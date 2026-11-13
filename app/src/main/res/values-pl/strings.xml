@@ -21,6 +21,13 @@
     <string name="intro_library_covers">Okładki, postęp czytania i statusy</string>
     <string name="intro_library_folders">Przeglądaj foldery jak w menedżerze plików</string>
     <string name="intro_library_search">Przeszukuj każdy plik PDF na urządzeniu</string>
+    <string name="intro_access_title">Zezwól na dostęp do plików</string>
+    <string name="intro_access_find">Znajduj i otwieraj wszystkie pliki PDF na tym urządzeniu bez tworzenia kopii</string>
+    <string name="intro_access_recent">Otwieraj dokumenty w Ostatnich nawet po cofnięciu dostępu przez aplikację, która je udostępniła</string>
+    <string name="intro_access_without">Bez dostępu do plików udostępnione pliki są kopiowane lub przestają się otwierać, a Biblioteka pozostaje pusta</string>
+    <string name="intro_access_privacy">Twoje pliki nigdy nie opuszczają urządzenia</string>
+    <string name="intro_access_allow">Zezwól na dostęp</string>
+    <string name="intro_access_allowed">Dostęp przyznany</string>
     <string name="intro_reading_title">Stworzone do długiego czytania</string>
     <string name="intro_reading_dark">Ciemny motyw dla samych stron</string>
     <string name="intro_reading_crop">Przycinaj marginesy dla lepszego skupienia</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">Zakładki</string>
     <string name="search">Szukaj</string>
     <string name="search_web">Szukaj w sieci</string>
+    <string name="copy_consent_title">MJ PDF nie może ponownie znaleźć tego pliku</string>
+    <string name="copy_consent_message">Inna aplikacja udostępniła ten plik aplikacji MJ PDF. MJ PDF może go teraz odczytać, ale bez dostępu do plików nie będzie mogła później samodzielnie go znaleźć. Plik zajmuje %1$s.</string>
+    <string name="copy_consent_message_unknown_size">Inna aplikacja udostępniła ten plik aplikacji MJ PDF. MJ PDF może go teraz odczytać, ale bez dostępu do plików nie będzie mogła później samodzielnie go znaleźć.</string>
+    <string name="copy_consent_message_with_access">Inna aplikacja udostępniła ten plik aplikacji MJ PDF. MJ PDF może go teraz odczytać, ale nie znalazła oryginału na urządzeniu. Link udostępnienia może później przestać działać.</string>
+    <string name="copy_consent_size">Plik zajmuje %1$s.</string>
+    <string name="copy_consent_no_space">Za mało wolnego miejsca, aby zachować kopię.</string>
+    <string name="copy_consent_copy">Zachowaj kopię</string>
+    <string name="copy_consent_grant">Zezwól na dostęp</string>
+    <string name="copy_consent_just_open">Tylko odczytaj</string>
+    <string name="copy_consent_remember">Zapamiętaj mój wybór dla udostępnionych plików</string>
     <string name="highlight_yellow">Zaznaczenie żółte</string>
     <string name="highlight_green">Zaznaczenie zielone</string>
     <string name="highlight_blue">Zaznaczenie niebieskie</string>
@@ -772,6 +789,25 @@
     <string name="hash_failed_notice">Nie udało się zidentyfikować tego pliku. Pozycja czytania i ustawienia nie zostaną zapisane w tej sesji.</string>
     <string name="shared_copy_saved_public">Kopia została zapisana w Documents/MJ PDF</string>
     <string name="shared_copy_saved_private">Kopia została zachowana w pamięci aplikacji, aby ten plik pozostał dostępny</string>
+    <string name="shared_copy_saved_public_without_access">Kopia zapisana w Documents/MJ PDF. MJ PDF nie może znaleźć udostępnionych plików bez dostępu do plików.</string>
+    <string name="shared_copy_saved_private_without_access">Kopia zapisana w pamięci aplikacji. MJ PDF nie może znaleźć udostępnionych plików bez dostępu do plików.</string>
+    <string name="shared_copy_allow_access">Zezwól na dostęp</string>
+    <string name="copy_cleanup_title">Usunąć kopie, których MJ PDF już nie potrzebuje?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF zachowała %1$d kopię, gdy nie miała dostępu do plików. Oryginał jest teraz na tym urządzeniu. Usunięcie kopii zwalnia miejsce.</item>
+        <item quantity="few">MJ PDF zachowała %1$d kopie, gdy nie miała dostępu do plików. Oryginały są teraz na tym urządzeniu. Usunięcie kopii zwalnia miejsce.</item>
+        <item quantity="many">MJ PDF zachowała %1$d kopii, gdy nie miała dostępu do plików. Oryginały są teraz na tym urządzeniu. Usunięcie kopii zwalnia miejsce.</item>
+        <item quantity="other">MJ PDF zachowała %1$d kopii, gdy nie miała dostępu do plików. Oryginały są teraz na tym urządzeniu. Usunięcie kopii zwalnia miejsce.</item>
+    </plurals>
+    <string name="copy_cleanup_more">i jeszcze %1$d</string>
+    <string name="copy_cleanup_remove">Usuń kopie</string>
+    <string name="copy_cleanup_keep">Zachowaj kopie</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">Usunięto %1$d kopię</item>
+        <item quantity="few">Usunięto %1$d kopie</item>
+        <item quantity="many">Usunięto %1$d kopii</item>
+        <item quantity="other">Usunięto %1$d kopii</item>
+    </plurals>
     <string name="home_open_anyway">Otwórz mimo to</string>
     <string name="home_cover_description">Okładka PDF</string>
     <string name="disable_home_library_title">Wyłącz bibliotekę na ekranie głównym</string>
@@ -814,7 +850,13 @@
     <string name="history_enabled_title">Zapisuj historię czytania</string>
     <string name="history_enabled_summary">Pamiętaj otwarte pliki, pozycje czytania i ustawienia dla poszczególnych plików.</string>
     <string name="keep_shared_copies_title">Zachowuj kopie udostępnionych plików</string>
-    <string name="keep_shared_copies_summary">Gdy plik PDF pojawia się przez tymczasowe udostępnienie z innej aplikacji, zapisz kopię w Documents/MJ PDF, aby pozostał dostępny.</string>
+    <string name="keep_shared_copies_summary">Wybierz, czy pytać, zawsze zachowywać kopię, czy nigdy jej nie zachowywać, gdy nie można zagwarantować ponownego otwarcia udostępnionego pliku.</string>
+    <string name="shared_copy_mode_always">Zawsze zachowuj kopię</string>
+    <string name="shared_copy_mode_always_summary">Zachowuj kopię, gdy nie można zagwarantować ponownego otwarcia udostępnionego pliku. Bardzo duże pliki i mała ilość wolnego miejsca nadal wymagają wcześniejszego potwierdzenia.</string>
+    <string name="shared_copy_mode_ask">Pytaj za każdym razem</string>
+    <string name="shared_copy_mode_ask_summary">Pytaj przed zachowaniem kopii, gdy nie można zagwarantować ponownego otwarcia udostępnionego pliku.</string>
+    <string name="shared_copy_mode_never">Nigdy nie zachowuj kopii</string>
+    <string name="shared_copy_mode_never_summary">Udostępnione pliki są odczytywane w ich pierwotnym miejscu. Później mogą przestać się otwierać z Ostatnich, a Biblioteka nie może ich znaleźć bez dostępu do plików.</string>
     <string name="reading_history">Historia czytania</string>
     <string name="reading_history_row_summary">Zobacz i usuń wszystko, co aplikacja pamięta o Twoich plikach</string>
     <string name="reading_history_empty">Brak historii czytania.</string>
@@ -933,13 +975,6 @@
     <string name="annotation_save_same_file_message">To jest plik, który właśnie czytasz. Zapisanie kopii pozostawia oryginał nietknięty, więc wybierz inną nazwę lub lokalizację.</string>
     <string name="annotation_save_same_file_title">Wybierz inny plik</string>
     <string name="backup_error_snapshot_not_retrievable">Migawka bezpieczeństwa została zapisana, ale nie można było jej potem odnaleźć.</string>
-    <string name="copy_consent_copy">Zachowaj kopię</string>
-    <string name="copy_consent_grant">Zezwól na dostęp</string>
-    <string name="copy_consent_just_open">Tylko odczytaj</string>
-    <string name="copy_consent_message">Ten plik został udostępniony aplikacji MJ PDF, a nie otwarty z Twojej pamięci, i zajmuje %1$s. MJ PDF może go teraz odczytać, ale link udostępnienia może później przestać działać, a aplikacja nie ma uprawnień, aby samodzielnie znaleźć ten plik ponownie.</string>
-    <string name="copy_consent_message_unknown_size">Ten plik został udostępniony aplikacji MJ PDF, a nie otwarty z Twojej pamięci. MJ PDF może go teraz odczytać, ale link udostępnienia może później przestać działać, a aplikacja nie ma uprawnień, aby samodzielnie znaleźć ten plik ponownie.</string>
-    <string name="copy_consent_no_space">Za mało wolnego miejsca, aby zachować kopię.</string>
-    <string name="copy_consent_title">Zachować kopię tego pliku?</string>
     <string name="hide_delay_summary">Jak długo nakładka pełnego ekranu i elementy sterujące trybu tekstowego pozostają widoczne, zanim zostaną ukryte.</string>
     <string name="hide_delay_title">Opóźnienie ukrywania sterowania</string>
     <string name="open_link">Otwórz link</string>
@@ -952,10 +987,6 @@
     <string name="reading_mode_summary">Jak strony są rozmieszczone i jak przechodzisz między nimi.</string>
     <string name="reading_mode_title">Tryb czytania</string>
     <string name="rotation_not_available">Obróć nie działa tutaj, ponieważ orientacją tego okna steruje system.</string>
-    <string name="shared_copy_mode_always">Zawsze zachowuj kopię</string>
-    <string name="shared_copy_mode_always_summary">Kopie są zapisywane bez pytania. Bardzo duże pliki i mało miejsca w pamięci nadal pytają najpierw.</string>
-    <string name="shared_copy_mode_ask">Pytaj za każdym razem</string>
-    <string name="shared_copy_mode_ask_summary">Każdy udostępniony plik pyta, zanim kopia zostanie zapisana.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d sekunda</item>

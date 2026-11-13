@@ -21,6 +21,13 @@
     <string name="intro_library_covers">Cover, Lesefortschritt und Status</string>
     <string name="intro_library_folders">Durchsuchen Sie Ihre Ordner wie in einem Dateimanager</string>
     <string name="intro_library_search">Durchsuchen Sie jedes PDF auf Ihrem Gerät</string>
+    <string name="intro_access_title">Dateizugriff erlauben</string>
+    <string name="intro_access_find">Alle PDFs auf diesem Gerät finden und öffnen, ohne Kopien anzulegen</string>
+    <string name="intro_access_recent">Dokumente unter Zuletzt bleiben verfügbar, auch wenn die teilende App den Zugriff entzieht</string>
+    <string name="intro_access_without">Ohne Dateizugriff werden geteilte Dateien kopiert oder lassen sich nicht mehr öffnen, und die Bibliothek bleibt leer</string>
+    <string name="intro_access_privacy">Ihre Dateien verlassen niemals Ihr Gerät</string>
+    <string name="intro_access_allow">Zugriff erlauben</string>
+    <string name="intro_access_allowed">Zugriff erlaubt</string>
     <string name="intro_reading_title">Gemacht für langes Lesen</string>
     <string name="intro_reading_dark">Dunkelmodus für die Seiten selbst</string>
     <string name="intro_reading_crop">Ränder ausblenden für konzentriertes Lesen</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">Lesezeichen</string>
     <string name="search">Suchen</string>
     <string name="search_web">Im Web suchen</string>
+    <string name="copy_consent_title">MJ PDF kann diese Datei nicht wiederfinden</string>
+    <string name="copy_consent_message">Eine andere App hat diese Datei mit MJ PDF geteilt. MJ PDF kann sie jetzt lesen, aber ohne Dateizugriff später nicht selbst wiederfinden. Die Datei ist %1$s groß.</string>
+    <string name="copy_consent_message_unknown_size">Eine andere App hat diese Datei mit MJ PDF geteilt. MJ PDF kann sie jetzt lesen, aber ohne Dateizugriff später nicht selbst wiederfinden.</string>
+    <string name="copy_consent_message_with_access">Eine andere App hat diese Datei mit MJ PDF geteilt. MJ PDF kann sie jetzt lesen, hat das Original auf Ihrem Gerät aber noch nicht gefunden. Der Freigabelink funktioniert später möglicherweise nicht mehr.</string>
+    <string name="copy_consent_size">Die Datei ist %1$s groß.</string>
+    <string name="copy_consent_no_space">Es ist nicht genug freier Speicherplatz vorhanden, um eine Kopie zu behalten.</string>
+    <string name="copy_consent_copy">Kopie behalten</string>
+    <string name="copy_consent_grant">Dateizugriff erlauben</string>
+    <string name="copy_consent_just_open">Nur lesen</string>
+    <string name="copy_consent_remember">Meine Auswahl für geteilte Dateien merken</string>
     <string name="highlight_yellow">Gelb hervorheben</string>
     <string name="highlight_green">Grün hervorheben</string>
     <string name="highlight_blue">Blau hervorheben</string>
@@ -762,6 +779,21 @@
     <string name="hash_failed_notice">Diese Datei konnte nicht identifiziert werden. Leseposition und Einstellungen werden in dieser Sitzung nicht gespeichert.</string>
     <string name="shared_copy_saved_public">Eine Kopie wurde in Documents/MJ PDF gespeichert</string>
     <string name="shared_copy_saved_private">Eine Kopie wurde im App-Speicher behalten, damit diese Datei verfügbar bleibt</string>
+    <string name="shared_copy_saved_public_without_access">Kopie in Documents/MJ PDF gespeichert. Ohne Dateizugriff kann MJ PDF geteilte Dateien nicht finden.</string>
+    <string name="shared_copy_saved_private_without_access">Kopie im App-Speicher gespeichert. Ohne Dateizugriff kann MJ PDF geteilte Dateien nicht finden.</string>
+    <string name="shared_copy_allow_access">Zugriff erlauben</string>
+    <string name="copy_cleanup_title">Kopien entfernen, die MJ PDF nicht mehr benötigt?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF hat %1$d Kopie behalten, als es keinen Dateizugriff hatte. Das Original befindet sich jetzt auf diesem Gerät. Das Entfernen der Kopie gibt Speicherplatz frei.</item>
+        <item quantity="other">MJ PDF hat %1$d Kopien behalten, als es keinen Dateizugriff hatte. Die Originale befinden sich jetzt auf diesem Gerät. Das Entfernen der Kopien gibt Speicherplatz frei.</item>
+    </plurals>
+    <string name="copy_cleanup_more">und %1$d weitere</string>
+    <string name="copy_cleanup_remove">Kopien entfernen</string>
+    <string name="copy_cleanup_keep">Kopien behalten</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">%1$d Kopie entfernt</item>
+        <item quantity="other">%1$d Kopien entfernt</item>
+    </plurals>
     <string name="home_open_anyway">Trotzdem öffnen</string>
     <string name="home_cover_description">PDF-Cover</string>
     <string name="disable_home_library_title">Startbibliothek deaktivieren</string>
@@ -802,7 +834,13 @@
     <string name="history_enabled_title">Leseverlauf speichern</string>
     <string name="history_enabled_summary">Merkt sich geöffnete Dateien, Lesepositionen und Einstellungen pro Datei.</string>
     <string name="keep_shared_copies_title">Kopien geteilter Dateien behalten</string>
-    <string name="keep_shared_copies_summary">Wenn ein PDF über eine temporäre Freigabe aus einer anderen App eintrifft, wird eine Kopie in Documents/MJ PDF gespeichert, damit es verfügbar bleibt.</string>
+    <string name="keep_shared_copies_summary">Wählen Sie, ob nachgefragt, immer eine Kopie behalten oder nie eine Kopie behalten wird, wenn sich eine geteilte Datei nicht zuverlässig erneut öffnen lässt.</string>
+    <string name="shared_copy_mode_always">Immer eine Kopie behalten</string>
+    <string name="shared_copy_mode_always_summary">Eine Kopie behalten, wenn sich eine geteilte Datei nicht zuverlässig erneut öffnen lässt. Bei sehr großen Dateien und wenig Speicherplatz wird trotzdem vorher gefragt.</string>
+    <string name="shared_copy_mode_ask">Jedes Mal fragen</string>
+    <string name="shared_copy_mode_ask_summary">Vor dem Behalten einer Kopie fragen, wenn sich eine geteilte Datei nicht zuverlässig erneut öffnen lässt.</string>
+    <string name="shared_copy_mode_never">Nie eine Kopie behalten</string>
+    <string name="shared_copy_mode_never_summary">Geteilte Dateien werden direkt gelesen. Später lassen sie sich möglicherweise nicht mehr unter Zuletzt öffnen, und ohne Dateizugriff kann die Bibliothek sie nicht finden.</string>
     <string name="reading_history">Leseverlauf</string>
     <string name="reading_history_row_summary">Zeigen und löschen Sie alles, was die App über Ihre Dateien weiß</string>
     <string name="reading_history_empty">Noch kein Leseverlauf.</string>
@@ -919,13 +957,6 @@
     <string name="annotation_save_same_file_message">Das ist die Datei, die Sie gerade lesen. Beim Speichern einer Kopie bleibt das Original unberührt, wählen Sie also einen anderen Namen oder Speicherort.</string>
     <string name="annotation_save_same_file_title">Eine andere Datei wählen</string>
     <string name="backup_error_snapshot_not_retrievable">Die Sicherheitskopie wurde geschrieben, konnte danach aber nicht wiedergefunden werden.</string>
-    <string name="copy_consent_copy">Kopie behalten</string>
-    <string name="copy_consent_grant">Dateizugriff erlauben</string>
-    <string name="copy_consent_just_open">Nur lesen</string>
-    <string name="copy_consent_message">Diese Datei wurde mit MJ PDF geteilt, statt aus Ihrem Speicher geöffnet zu werden, und sie ist %1$s groß. MJ PDF kann sie jetzt lesen, aber der Freigabelink funktioniert später möglicherweise nicht mehr, und die App hat keine Berechtigung, die Datei selbst wiederzufinden.</string>
-    <string name="copy_consent_message_unknown_size">Diese Datei wurde mit MJ PDF geteilt, statt aus Ihrem Speicher geöffnet zu werden. MJ PDF kann sie jetzt lesen, aber der Freigabelink funktioniert später möglicherweise nicht mehr, und die App hat keine Berechtigung, die Datei selbst wiederzufinden.</string>
-    <string name="copy_consent_no_space">Es ist nicht genug freier Speicherplatz vorhanden, um eine Kopie zu behalten.</string>
-    <string name="copy_consent_title">Eine Kopie dieser Datei behalten?</string>
     <string name="hide_delay_summary">Wie lange das Vollbild-Overlay und die Textmodus-Steuerelemente sichtbar bleiben, bevor sie ausgeblendet werden.</string>
     <string name="hide_delay_title">Ausblendeverzögerung der Steuerelemente</string>
     <string name="open_link">Link öffnen</string>
@@ -938,10 +969,6 @@
     <string name="reading_mode_summary">Wie Seiten angeordnet sind und wie Sie zwischen ihnen wechseln.</string>
     <string name="reading_mode_title">Lesemodus</string>
     <string name="rotation_not_available">Drehen hat hier keine Wirkung, weil das System die Ausrichtung dieses Fensters steuert.</string>
-    <string name="shared_copy_mode_always">Immer eine Kopie behalten</string>
-    <string name="shared_copy_mode_always_summary">Kopien werden ohne Nachfrage gespeichert. Bei sehr großen Dateien und wenig Speicherplatz wird trotzdem vorher gefragt.</string>
-    <string name="shared_copy_mode_ask">Jedes Mal fragen</string>
-    <string name="shared_copy_mode_ask_summary">Bei jeder geteilten Datei wird vor dem Speichern einer Kopie gefragt.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d Sekunde</item>

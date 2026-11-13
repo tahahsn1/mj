@@ -20,12 +20,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
+internal data class RedundantCopy(val record: PdfRecord, val originalPath: String)
+
 class HomeLibraryController(
     private val pdfRepository: PdfRepository,
     private val pref: Preferences,
     private val historyPolicy: HistoryPolicy,
 ) {
     fun observeRecords(): Flow<List<PdfRecord>> = pdfRepository.observeRecords()
+
+    internal fun redundantCopies(
+        scanIndex: LibraryIndex,
+        records: List<PdfRecord>,
+        isCopy: (Uri) -> Boolean,
+    ): List<RedundantCopy> {
+        val originals = scanIndex.entries.filter {
+            it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
+                ScanScope.contains(scanIndex.scopeRoots, it.path) && !isCopy(Uri.fromFile(File(it.path)))
+        }.groupBy { it.hash }
+        return records.mapNotNull { record ->
+            if (record.sourceUri == null || !isCopy(record.uri)) return@mapNotNull null
+            originals[record.hash]?.firstOrNull()?.let { RedundantCopy(record, it.path) }
+        }
+    }
 
     suspend fun recordItems(
         records: List<PdfRecord>,

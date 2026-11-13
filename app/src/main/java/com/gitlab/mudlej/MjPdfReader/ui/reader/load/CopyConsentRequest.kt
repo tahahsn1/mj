@@ -10,4 +10,5 @@ data class CopyConsentRequest(
     val name: String,
     val sizeBytes: Long?,
     val fitsOnDisk: Boolean,
+    val hasFullAccess: Boolean,
 )

@@ -107,21 +107,21 @@ class ChoiceRowSettingsTest : SettingsTestCase() {
     @TestId("SET-32")
     fun theKeepSharedCopiesModeIsStoredAsTheEnumNameTheIntakeFlowReads() {
         launchSettingsOn(SettingsPage.HISTORY_PRIVACY).use {
-            openChoiceDialog(sharedCopyTitle)
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.shared_copy_mode_ask))
-            SettingsDialog.awaitDismissed()
-
-            SettingsPrefs.awaitString(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-            SettingsScreen.awaitRowSummaryIs(
-                sharedCopyTitle,
-                SettingsStrings.of(R.string.shared_copy_mode_ask) + "\n" +
-                    SettingsStrings.of(R.string.shared_copy_mode_ask_summary),
-            )
+            for (mode in SharedCopyMode.entries) {
+                openChoiceDialog(sharedCopyTitle)
+                SettingsDialog.pickChoice(SettingsStrings.of(mode.labelRes))
+                SettingsDialog.awaitDismissed()
+                SettingsPrefs.awaitString(Preferences.sharedCopyModeKey, mode.name)
+                SettingsScreen.awaitRowSummaryIs(
+                    sharedCopyTitle,
+                    SettingsStrings.of(mode.labelRes) + "\n" + SettingsStrings.of(mode.summaryRes),
+                )
+            }
 
             openChoiceDialog(sharedCopyTitle)
             SettingsDialog.reset()
             SettingsDialog.awaitDismissed()
-            SettingsPrefs.awaitString(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
+            SettingsPrefs.awaitString(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
         }
     }
 

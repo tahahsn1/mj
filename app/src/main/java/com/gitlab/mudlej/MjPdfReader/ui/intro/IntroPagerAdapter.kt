@@ -28,6 +28,12 @@ class IntroPage(
     val features: List<IntroFeature>,
     val isLogo: Boolean = false,
     @StringRes val footerHtmlRes: Int = 0,
+    val action: IntroPageAction? = null,
+)
+
+class IntroPageAction(
+    @StringRes val buttonLabelRes: Int,
+    @StringRes val grantedLabelRes: Int,
 )
 
 class IntroFeature(
@@ -37,6 +43,8 @@ class IntroFeature(
 
 class IntroPagerAdapter(
     private val pages: List<IntroPage>,
+    private val hasAccess: () -> Boolean = { false },
+    private val onAction: () -> Unit = {},
 ) : RecyclerView.Adapter<IntroPagerAdapter.PageViewHolder>() {
 
     class PageViewHolder(val binding: IntroPageItemBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -59,6 +67,10 @@ class IntroPagerAdapter(
                 footerVisible = footer.visibility == View.VISIBLE,
                 footerText = footerContent,
                 footerLinkUrls = links,
+                actionButtonVisible = binding.pageActionButton.visibility == View.VISIBLE,
+                actionButtonText = binding.pageActionButton.text,
+                actionStateVisible = binding.pageActionState.visibility == View.VISIBLE,
+                actionStateText = binding.pageActionState.text,
             )
         }
 
@@ -83,6 +95,7 @@ class IntroPagerAdapter(
         holder.binding.pageTitle.setText(page.titleRes)
         bindFeatures(holder.binding, page)
         bindFooter(holder.binding, page)
+        bindAction(holder.binding, page)
     }
 
     private fun bindIcon(binding: IntroPageItemBinding, page: IntroPage) {
@@ -118,6 +131,26 @@ class IntroPagerAdapter(
             row.featureText.setText(feature.textRes)
             row.featureIcon.setImageResource(feature.iconRes)
         }
+    }
+
+    private fun bindAction(binding: IntroPageItemBinding, page: IntroPage) {
+        val action = page.action
+        val button = binding.pageActionButton
+        val label = binding.pageActionState
+        if (action == null) {
+            button.visibility = View.GONE
+            label.visibility = View.GONE
+            button.text = null
+            label.text = null
+            button.setOnClickListener(null)
+            return
+        }
+        val state = IntroAccessPage.state(hasAccess())
+        button.setText(action.buttonLabelRes)
+        label.setText(action.grantedLabelRes)
+        button.visibility = if (state.buttonVisible) View.VISIBLE else View.GONE
+        label.visibility = if (state.stateVisible) View.VISIBLE else View.GONE
+        button.setOnClickListener { onAction() }
     }
 
     private fun bindFooter(binding: IntroPageItemBinding, page: IntroPage) {

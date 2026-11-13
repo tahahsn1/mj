@@ -13,6 +13,8 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
+import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -86,6 +88,23 @@ class IntroRobot : Robot() {
         Await.untilNotNull("the intro page $position holder is bound", timeoutMs) { snapshotOrNull(position) }
 
     fun title(position: Int): String = awaitSnapshot(position).title?.toString().orEmpty()
+
+    fun actionButtonVisible(position: Int): Boolean = awaitSnapshot(position).actionButtonVisible
+
+    fun actionButtonText(position: Int): String =
+        awaitSnapshot(position).actionButtonText?.toString().orEmpty()
+
+    fun actionStateVisible(position: Int): Boolean = awaitSnapshot(position).actionStateVisible
+
+    fun actionStateText(position: Int): String =
+        awaitSnapshot(position).actionStateText?.toString().orEmpty()
+
+    fun tapPageAction(): IntroRobot {
+        onView(allOf(withId(R.id.pageActionButton), withEffectiveVisibility(Visibility.VISIBLE)))
+            .perform(ViewActions.scrollTo(), ViewActions.click())
+        waitForIdle()
+        return this
+    }
 
     fun awaitTitle(position: Int, expected: String, timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS): String =
         Await.untilValue(
@@ -198,7 +217,7 @@ class IntroRobot : Robot() {
         const val PAGE_DESCRIPTION_PREFIX = "intro-page:"
         const val DOT_ACTIVE = "intro-dot-active"
         const val DOT_INACTIVE = "intro-dot-inactive"
-        const val EXPECTED_PAGE_COUNT = 5
+        const val EXPECTED_PAGE_COUNT = 6
 
         private const val SWIPE_STEPS = 12
         private const val EDGE_INSET_FRACTION = 0.15f
@@ -206,6 +225,7 @@ class IntroRobot : Robot() {
         val PAGE_TITLE_RES = listOf(
             R.string.intro_welcome_title,
             R.string.intro_library_title,
+            R.string.intro_access_title,
             R.string.intro_reading_title,
             R.string.intro_annotate_title,
             R.string.intro_custom_title,

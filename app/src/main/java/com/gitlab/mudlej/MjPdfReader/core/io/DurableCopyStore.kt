@@ -24,6 +24,32 @@ object DurableCopyStore {
 
     private val directoryPublishLock = Any()
 
+    fun isCopyLocation(context: Context, uri: Uri): Boolean = runCatching {
+        when (uri.scheme) {
+            "file" -> uri.path?.let {
+                isUnderCopyDirectory(it, listOf(privateDirectory(context).path, publicDirectory().path))
+            } == true
+            "content" -> context.contentResolver.query(
+                uri, arrayOf(MediaStore.MediaColumns.DATA), null, null, null,
+            )?.use { cursor ->
+                val column = cursor.getColumnIndex(MediaStore.MediaColumns.DATA)
+                if (column < 0 || !cursor.moveToFirst()) false
+                else cursor.getString(column)?.let {
+                    isUnderCopyDirectory(it, listOf(publicDirectory().path))
+                } == true
+            } == true
+            else -> false
+        }
+    }.getOrDefault(false)
+
+    fun deleteCopy(context: Context, uri: Uri): Boolean = runCatching {
+        when (uri.scheme) {
+            "content" -> context.contentResolver.delete(uri, null, null) > 0
+            "file" -> uri.path?.let { File(it).delete() } == true
+            else -> false
+        }
+    }.getOrDefault(false)
+
     fun saveCopy(context: Context, source: Uri, displayName: String, expectedHash: String?): SavedCopy? {
         val fileName = ensurePdfFileName(displayName)
         val publicCopy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -157,4 +183,12 @@ object DurableCopyStore {
     private const val PDF_SUFFIX = ".pdf"
     private const val PARTIAL_SUFFIX = ".part"
     private const val MAX_NAME_ATTEMPTS = 100
+}
+
+internal fun isUnderCopyDirectory(path: String, directories: List<String>): Boolean {
+    val normalizedPath = File(path).absoluteFile.normalize().path
+    return directories.any {
+        val directory = File(it).absoluteFile.normalize().path
+        normalizedPath == directory || normalizedPath.startsWith(directory.trimEnd(File.separatorChar) + File.separator)
+    }
 }

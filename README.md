@@ -101,10 +101,10 @@ The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.
 - Open source with total privacy.
 - No data collection, no ads, no tracking.
 - Incognito mode that saves nothing about what you read.
-- Shared files can be kept as private copies so they reopen reliably: always, or ask each time.
+- Shared files offer three copy modes: Ask each time (default), Always keep a copy, or Never keep a copy.
 
 ## Permissions and privacy
-Your data stay on your device. MJ PDF has no ads or tracking of any kind.
+Your data stay on your device. MJ PDF has no ads or tracking of any kind. All files access is optional. Without it, you can open files and reopen files picked with the system picker from Recent, but the Library cannot find your PDFs. By default, a file shared by another app asks before a copy is kept when MJ PDF cannot reopen it reliably.
 
 If the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is **NEVER** sent without your approval.
 

@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.reader.load
 
+import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -43,4 +44,38 @@ class TemporaryCopyDecisionTest {
         assertTrue(temporaryCopyFits(size, null))
         assertFalse(temporaryCopyNeedsConsent(size, null))
     }
+
+    @Test fun neverCopySkipsEverySizeAndSpaceCondition() {
+        for ((size, free) in listOf(1L to 1000L, 251L to 1000L, 10L to 509L)) {
+            assertEquals(SharedCopyDecision.SKIP, sharedCopyDecision(SharedCopyMode.NEVER_COPY, size * megabyte, free * megabyte))
+        }
+        assertEquals(SharedCopyDecision.SKIP, sharedCopyDecision(SharedCopyMode.NEVER_COPY, null, null))
+    }
+
+    @Test fun askRequiresConsentForEverySizeAndSpaceCondition() {
+        for ((size, free) in listOf(1L to 1000L, 251L to 1000L, 10L to 509L)) {
+            assertEquals(SharedCopyDecision.ASK, sharedCopyDecision(SharedCopyMode.ASK, size * megabyte, free * megabyte))
+        }
+        assertEquals(SharedCopyDecision.ASK, sharedCopyDecision(SharedCopyMode.ASK, null, null))
+    }
+
+    @Test fun alwaysCopyStillAsksForLargeFilesAndLowSpace() {
+        assertEquals(SharedCopyDecision.COPY, sharedCopyDecision(SharedCopyMode.ALWAYS_COPY, megabyte, 1000 * megabyte))
+        assertEquals(SharedCopyDecision.ASK, sharedCopyDecision(SharedCopyMode.ALWAYS_COPY, 251 * megabyte, 1000 * megabyte))
+        assertEquals(SharedCopyDecision.ASK, sharedCopyDecision(SharedCopyMode.ALWAYS_COPY, 10 * megabyte, 509 * megabyte))
+        assertEquals(SharedCopyDecision.COPY, sharedCopyDecision(SharedCopyMode.ALWAYS_COPY, null, null))
+    }
+
+    @Test fun copyAndJustReadAreRememberedOnlyWhenChecked() {
+        assertNull(rememberedMode(CopyConsentChoice.COPY, false))
+        assertNull(rememberedMode(CopyConsentChoice.JUST_READ, false))
+        assertEquals(SharedCopyMode.ALWAYS_COPY, rememberedMode(CopyConsentChoice.COPY, true))
+        assertEquals(SharedCopyMode.NEVER_COPY, rememberedMode(CopyConsentChoice.JUST_READ, true))
+    }
+
+    @Test fun grantingAccessNeverChangesTheCopyMode() {
+        assertNull(rememberedMode(CopyConsentChoice.GRANT_ACCESS, false))
+        assertNull(rememberedMode(CopyConsentChoice.GRANT_ACCESS, true))
+    }
+
 }

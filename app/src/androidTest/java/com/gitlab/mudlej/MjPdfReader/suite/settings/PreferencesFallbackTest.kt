@@ -124,8 +124,8 @@ class PreferencesFallbackTest : SettingsTestCase() {
     fun theSharedCopyModeFallsBackToTheLegacyKeepCopiesBoolean() {
         SettingsPrefs.remove(Preferences.sharedCopyModeKey, Preferences.keepSharedCopiesKey)
         assertEquals(
-            "the legacy default is true, so shared files are copied without asking",
-            SharedCopyMode.ALWAYS_COPY,
+            "without an explicit mode or legacy key shared files ask before copying",
+            SharedCopyMode.ASK,
             Preferences(SettingsPrefs.store).getSharedCopyMode(),
         )
 
