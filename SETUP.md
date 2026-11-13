@@ -2,9 +2,18 @@
 
 This guide describes how to build and run MJ PDF from a fresh Linux install.
 
-## 1. Install System Packages
+## 1. Set Up the Environment
 
-Install Java 17, Python, CMake, Git, and basic build tools.
+Pick one.
+
+**In a box.** Needs only [distrobox](https://distrobox.it/). The box brings Java, the Android SDK and NDK, and Just.
+
+```bash
+distrobox assemble create --file distrobox.ini
+distrobox enter mj-pdf
+```
+
+**On your own machine.** Install Java 17 or newer, Python, CMake, Git, and basic build tools.
 
 Arch Linux:
 
@@ -18,93 +27,24 @@ Debian/Ubuntu:
 sudo apt install openjdk-17-jdk python3 python3-requests git build-essential cmake
 ```
 
-## 2. Install Android SDK Components
-
-Install Android Studio, then open:
-
-`More Actions` > `SDK Manager`
-
-Install these SDK components:
-
-- Android SDK Platform `API 36`
-- Android SDK Build-Tools
-- Android SDK Platform-Tools
-- Android SDK Command-line Tools
-- NDK (Side by side)
-- CMake
-
-The default Android Studio SDK path on Linux is usually:
-
-```text
-/home/user/Android/Sdk
-```
-
-Use your actual username/path if different.
-
-## 3. Configure `local.properties`
-
-Create `local.properties` in the project root if it does not already exist:
-
-```properties
-sdk.dir=/home/user/Android/Sdk
-```
-
-The crash-reporting values (`AI`, `AK`, `AU`) are committed in `gradle.properties`, so no
-extra setup is needed. To send crash reports to a different backend for local testing,
-override them in `~/.gradle/gradle.properties` or pass `-PAI=... -PAK=... -PAU=...`.
-
-## 4. Build Native Dependencies
-
-Find the installed NDK version:
+Then install Android Studio, add `Android SDK Command-line Tools` in its SDK Manager, and point to the SDK:
 
 ```bash
-ls /home/user/Android/Sdk/ndk
+export ANDROID_HOME=$HOME/Android/Sdk
 ```
 
-Then run the dependency build script with `ANDROID_NDK` pointing to that NDK directory:
+## 2. Run the Setup Script
 
 ```bash
-ANDROID_NDK=/home/user/Android/Sdk/ndk/30.0.14904198 python3 build_dependencies.py
+./first_time_setup.sh
 ```
 
-Replace `30.0.14904198` with the NDK version installed on your machine.
+It installs Just and the pinned SDK parts if they are missing, then builds the native libraries and the test PDFs. The first native build fetches PDFium and can take a while. It is safe to run again.
 
-This is the single entrypoint for native dependency and JNI builds. Add
-`--abi arm64-v8a` to build one architecture, or `--dry-run` to inspect the selected
-revision, patches and steps without fetching or modifying files.
-
-By default it fetches the exact PDFium revision from
-[`build_dependencies/patches/pdfium/series.json`](build_dependencies/patches/pdfium/series.json),
-syncs its DEPS and strictly applies the local patches before building. This needs
-depot_tools, GN and Ninja and can take a while. The source profile also contains
-the Android GN settings. See the [patchset maintenance guide](build_dependencies/patches/pdfium/README.md).
-
-Prepared source caches are revision/profile-specific. Existing checkouts are not
-reset or cleaned; unknown local edits and incomplete caches stop preparation.
-
-`--pdfium prebuilt` explicitly downloads an **unpatched** comparison build without
-the local Arabic fixes. It is not a fallback when patch application fails.
-
-The script places dependency libraries under:
-
-```text
-PdfiumAndroid/src/main/jni/lib
-```
-
-It then builds JNI and places the libraries Gradle packages under
-`PdfiumAndroid/src/main/libs`. After changing only JNI code, use the same
-entrypoint with `--native-only`. Do not combine it with `--fresh`, which removes
-the libraries JNI needs.
-
-## 5. Run it with Android Studio
-At this point Android Studio should be able to run it with no issues.
-
-## 6. Build the Debug APK
-
-From the project root:
+## 3. Build
 
 ```bash
-./gradlew :app:assembleDebug
+just build-debug
 ```
 
 The APK will be generated at:
@@ -113,24 +53,50 @@ The APK will be generated at:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 7. Build the Release APKs
+At this point Android Studio should also be able to run the app with no issues.
 
-From the project root:
+## 4. Recipes
+
+Run `just` to list them.
+
+| Recipe | Use |
+| --- | --- |
+| `just setup` | Check the tools, build what is missing |
+| `just build-native [abi]` | Build PDFium and the native libraries |
+| `just build-jni` | Rebuild only the JNI bridge |
+| `just preview-native-build` | Show what a native build would do |
+| `just build-debug` | Build the debug APK |
+| `just build-release` | Build the unsigned release APKs |
+| `just sign-release <keystore>` | Sign the release APKs into `signed/` |
+| `just release-guard` | Check that no test hook is left in the release APK |
+| `just unit-tests [module] [filter]` | Run the JVM unit tests |
+| `just check` | Run every test that needs no emulator |
+| `just generate-test-pdfs` | Generate the test PDFs |
+| `just e2e-test <serial> <class>` | Run one end to end test class on one emulator |
+| `just e2e-restart-scenario <serial> <id>` | Run one scenario that restarts the app |
+| `just e2e-full [serial ...]` | Run the whole end to end suite |
+
+## 5. Notes
+
+- The test PDFs for the end to end tests need extra fonts and libraries. The box has them. Elsewhere, `python3 tools/check-environment.py --require-test-pdf-tools` lists what is missing.
+- A release needs the native libraries for all four architectures. A debug build needs only one.
+- The native build uses NDK `28.2.13676358` from the SDK. Set `ANDROID_NDK` to use another one.
+- PDFium is built from the pinned revision with the local patches. See the [patchset maintenance guide](build_dependencies/patches/pdfium/README.md).
+- `--pdfium prebuilt` downloads an **unpatched** comparison build without the local Arabic fixes. It is not a fallback when patch application fails.
+- Do not combine `--native-only` with `--fresh`, which removes the libraries JNI needs.
+- The crash-reporting values (`AI`, `AK`, `AU`) are committed in `gradle.properties`. To use a different backend, override them in `~/.gradle/gradle.properties` or pass `-PAI=... -PAK=... -PAU=...`.
+
+## 6. Without Just
 
 ```bash
+python3 build_dependencies.py
+./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
-```
-
-This produces one APK per architecture plus a universal one under:
-
-```text
-app/build/outputs/apk/release/
-```
-
-The release APKs are unsigned. Sign each APK you distribute with your release keystore:
-
-```bash
 apksigner sign --ks your-keystore.jks --out mj-pdf.apk app-arm64-v8a-release-unsigned.apk
 ```
 
-`apksigner` is in the SDK's `build-tools` directory.
+Gradle reads the SDK path from `local.properties` in the project root:
+
+```properties
+sdk.dir=/home/user/Android/Sdk
+```

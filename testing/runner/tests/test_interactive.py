@@ -102,8 +102,8 @@ class SetupWizardTests(unittest.TestCase):
         self.assertTrue(advanced)
         self.assertEqual({"intake"}, self.wizard.selected_areas)
         rendered = "\n".join(self.panel.frames[-1])
-        self.assertIn("Document intake · 55 tests", rendered)
-        self.assertIn("1 areas · 55 unique tests", rendered)
+        self.assertIn("Document intake · 60 tests", rendered)
+        self.assertIn("1 areas · 60 unique tests", rendered)
 
     def test_area_screen_rejects_empty_selection(self) -> None:
         keys = FakeKeys("a", "n", "space", "n")
