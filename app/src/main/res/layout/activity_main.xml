@@ -458,6 +458,7 @@
                 <com.google.android.material.button.MaterialButton
                     style="@style/FullScreenOverlayButton"
                     android:id="@+id/toggleHorizontalSwipeButton"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/horizontal_lock"
@@ -475,6 +476,7 @@
                 <com.google.android.material.button.MaterialButton
                     style="@style/FullScreenOverlayButton"
                     android:id="@+id/toggleZoomLockButton"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/zoom_lock"

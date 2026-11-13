@@ -1274,7 +1274,7 @@ public class PDFView extends RelativeLayout {
         if (waitingDocumentConfigurator != null) {
             waitingDocumentConfigurator.load();
         }
-        if (isInEditMode() || state != State.SHOWN) {
+        if (isInEditMode() || !acceptsSizeChange(state, pdfFile != null)) {
             return;
         }
 
@@ -1305,6 +1305,10 @@ public class PDFView extends RelativeLayout {
         }
         moveTo(currentXOffset, currentYOffset);
         loadPageByOffset();
+    }
+
+    static boolean acceptsSizeChange(State state, boolean hasDocument) {
+        return hasDocument && (state == State.LOADED || state == State.SHOWN);
     }
 
     @Override
@@ -3770,7 +3774,7 @@ public class PDFView extends RelativeLayout {
         return escaped.toString();
     }
 
-    private enum State {DEFAULT, LOADED, SHOWN, ERROR}
+    enum State {DEFAULT, LOADED, SHOWN, ERROR}
 
     public class Configurator {
 

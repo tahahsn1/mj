@@ -48,10 +48,13 @@ class ReaderNavigationController(
     private val launchLinks: (Intent) -> Unit,
     private val launchSearch: (Intent) -> Unit,
     private val launchGoToPageGrid: (Intent) -> Unit,
+    private val onSearchBarTopBottomChanged: (Int) -> Unit = {},
 ) {
 
     private val searchNavigationController =
-        SearchNavigationController(activity, binding, pdf, pref, isIncognito, historyManager, scope, launchSearch)
+        SearchNavigationController(
+            activity, binding, pdf, pref, isIncognito, historyManager, scope, launchSearch, onSearchBarTopBottomChanged,
+        )
     private val tableOfContentsSnackbar = JumpBackSnackbar(binding.root)
     private val linkJumpSnackbar = JumpBackSnackbar(binding.root)
     private var tableOfContentsState = TableOfContentsState()

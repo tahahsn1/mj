@@ -6,9 +6,11 @@ import android.graphics.drawable.Drawable
 import android.view.HapticFeedbackConstants
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 
 class ZoomSwipeLockController(
     private val binding: ActivityMainBinding,
+    private val vm: ReaderViewModel,
     private val drawableOf: (Int) -> Drawable?,
 ) {
 
@@ -30,27 +32,40 @@ class ZoomSwipeLockController(
         }
     }
 
+    fun reapply() {
+        if (vm.zoomLocked) {
+            disableZooming()
+        }
+        if (vm.horizontalSwipeLocked) {
+            disableHorizontalSwiping()
+        }
+    }
+
     fun enableZooming() {
         binding.toggleZoomLockButton.icon = drawableOf(R.drawable.ic_zoom_out)
         binding.toggleZoomLockButton.isChecked = false
         binding.pdfView.isZoomDisabled = false
+        vm.zoomLocked = false
     }
 
     fun disableZooming() {
         binding.toggleZoomLockButton.icon = drawableOf(R.drawable.ic_lock)
         binding.toggleZoomLockButton.isChecked = true
         binding.pdfView.isZoomDisabled = true
+        vm.zoomLocked = true
     }
 
     fun enableHorizontalSwiping() {
         binding.toggleHorizontalSwipeButton.icon = drawableOf(R.drawable.ic_allow_horizontal_swipe)
         binding.toggleHorizontalSwipeButton.isChecked = false
         binding.pdfView.isHorizontalSwipeDisabled = false
+        vm.horizontalSwipeLocked = false
     }
 
     fun disableHorizontalSwiping() {
         binding.toggleHorizontalSwipeButton.icon = drawableOf(R.drawable.ic_horizontal_swipe_locked)
         binding.toggleHorizontalSwipeButton.isChecked = true
         binding.pdfView.isHorizontalSwipeDisabled = true
+        vm.horizontalSwipeLocked = true
     }
 }
