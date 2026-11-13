@@ -95,7 +95,7 @@ def parser() -> argparse.ArgumentParser:
     shape.add_argument("--force-stop", dest="force_stop", action="append", default=[],
                        metavar="PACKAGE", help="also force stop this package before each run, repeatable")
     shape.add_argument("--status-file", type=Path, metavar="PATH",
-                       help="live JSON status, default testing/runner/runs/fleet-<start time>.json")
+                       help="live JSON status, default testing/runner/runs/fleet-<start time>-<pid>.json")
     shape.add_argument("--dry-run", action="store_true",
                        help="check the emulators and print the plan, claim and run nothing")
     fleet = result.add_argument_group("emulators")
@@ -591,7 +591,7 @@ def run_fleet(options: argparse.Namespace, repo_root: Path, runner_dir: Path,
         print("Dry run: nothing claimed, nothing run.")
         return 0
     started = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    status_path = options.status_file or runner_dir / "runs" / f"fleet-{started}.json"
+    status_path = options.status_file or runner_dir / "runs" / f"fleet-{started}-{os.getpid()}.json"
     status = StatusFile(status_path, arguments)
     status.update(catalogTests=sum(unit.count for unit in every_unit))
     return FleetRun(options, repo_root, runner_dir, serials, units, adb, lease_script, agent,

@@ -78,6 +78,8 @@ Run `just` to list them.
 
 ## 5. Notes
 
+- The test PDFs for the end to end tests need extra fonts and libraries. The box has them. Elsewhere, `python3 tools/check-environment.py --require-test-pdf-tools` lists what is missing.
+- A release needs the native libraries for all four architectures. A debug build needs only one.
 - The native build uses NDK `28.2.13676358` from the SDK. Set `ANDROID_NDK` to use another one.
 - PDFium is built from the pinned revision with the local patches. See the [patchset maintenance guide](build_dependencies/patches/pdfium/README.md).
 - `--pdfium prebuilt` downloads an **unpatched** comparison build without the local Arabic fixes. It is not a fallback when patch application fails.

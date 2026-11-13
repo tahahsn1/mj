@@ -221,7 +221,7 @@ def test_pdf_fonts() -> dict[str, str]:
     return FONT_SHA256
 
 
-def test_pdf_font_item() -> Item:
+def test_pdf_font_item(required: bool) -> Item:
     fonts = test_pdf_fonts()
     problems = []
     for path, expected in fonts.items():
@@ -234,17 +234,17 @@ def test_pdf_font_item() -> Item:
     directory = Path(next(iter(fonts))).parent
     if problems:
         return Item(name, False, f"in {directory}, {', '.join(problems)}",
-                    f"sudo apt install {TEST_PDF_FONT_PACKAGE}", required=False)
-    return Item(name, True, f"{len(fonts)} pinned fonts in {directory}", required=False)
+                    f"sudo apt install {TEST_PDF_FONT_PACKAGE}", required=required)
+    return Item(name, True, f"{len(fonts)} pinned fonts in {directory}", required=required)
 
 
-def test_pdf_library_item(library: str, package: str) -> Item:
+def test_pdf_library_item(library: str, package: str, required: bool) -> Item:
     name = f"Library {library} for the test PDFs"
     found = ctypes.util.find_library(library)
     if found is None:
         return Item(name, False, "not found by ctypes.util.find_library", f"sudo apt install {package}",
-                    required=False)
-    return Item(name, True, found, required=False)
+                    required=required)
+    return Item(name, True, found, required=required)
 
 
 def test_pdf_item() -> Item:
@@ -254,7 +254,7 @@ def test_pdf_item() -> Item:
     return Item("Test PDFs", True, str(shown.parent), required=False)
 
 
-def collect_items() -> list[Item]:
+def collect_items(require_test_pdf_tools: bool = False) -> list[Item]:
     sdk_text, source = resolve_sdk()
     sdk_entry = sdk_item(sdk_text, source)
     sdk = Path(sdk_text) if sdk_entry.present and sdk_text else None
@@ -270,24 +270,28 @@ def collect_items() -> list[Item]:
         command_item("git"),
         command_item("cmake"),
         *(native_library_item(abi) for abi in ABIS),
-        test_pdf_font_item(),
-        *(test_pdf_library_item(library, package) for library, package in TEST_PDF_LIBRARIES),
+        test_pdf_font_item(require_test_pdf_tools),
+        *(test_pdf_library_item(library, package, require_test_pdf_tools)
+          for library, package in TEST_PDF_LIBRARIES),
         test_pdf_item(),
     ]
 
 
 def parser() -> argparse.ArgumentParser:
-    return argparse.ArgumentParser(
+    result = argparse.ArgumentParser(
         prog="tools/check-environment.py",
         description="Check that this machine can build MJ PDF Reader. Prints one line per item, "
                     "each MISSING line ending with the command that fixes it.",
         epilog="Exit status: 0 when every required item is present, 1 otherwise, 2 usage.",
     )
+    result.add_argument("--require-test-pdf-tools", action="store_true",
+                        help="also require the fonts and libraries that just generate-test-pdfs loads")
+    return result
 
 
 def main() -> int:
-    parser().parse_args()
-    items = collect_items()
+    options = parser().parse_args()
+    items = collect_items(options.require_test_pdf_tools)
     for item in items:
         print(item.line())
     missing = sum(1 for item in items if item.required and not item.present)

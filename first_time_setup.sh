@@ -368,6 +368,8 @@ ensure_local_properties() {
       info "local.properties exists without sdk.dir, left unchanged."
     elif [[ "$existing" == "$SDK_DIR" ]]; then
       info "local.properties exists and points sdk.dir to $existing, left unchanged."
+    elif [[ ! -d "$existing" && "$SDK_SOURCE" == "the directory search" ]]; then
+      fail "local.properties points sdk.dir to $existing, which does not exist, so Gradle cannot find the SDK. Set sdk.dir=$SDK_DIR in $file or delete the file, then run this script again."
     else
       info "local.properties exists and points sdk.dir to $existing, not $SDK_DIR, left unchanged."
     fi

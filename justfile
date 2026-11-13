@@ -13,8 +13,8 @@ default:
 # Once after cloning: checks the build tools, then makes any missing test PDFs and native libraries.
 setup:
     @python3 {{ quote(root / "tools/check-environment.py") }}
-    @[ -f {{ quote(root / "testing/fixtures/out/MANIFEST.json") }} ] || {{ just }} generate-test-pdfs
     @{{ just }} _require-native >/dev/null 2>&1 || {{ just }} build-native
+    @[ -f {{ quote(root / "testing/fixtures/out/MANIFEST.json") }} ] || { python3 {{ quote(root / "tools/check-environment.py") }} --require-test-pdf-tools >/dev/null || { echo "The app can be built now. The test PDFs for the end to end tests need more tools, run python3 tools/check-environment.py --require-test-pdf-tools to list them." >&2; exit 1; }; {{ just }} generate-test-pdfs; }
 
 # ------------------------------------------------------------ native build --
 
@@ -37,7 +37,7 @@ build-debug: _require-native
     @{{ gradlew }} :app:assembleDebug
 
 # For a release: builds unsigned APKs, one per ABI plus universal, into app/build/outputs/apk/release/.
-build-release: _require-native
+build-release: _require-native-all
     @{{ gradlew }} :app:assembleRelease
 
 # ----------------------------------------------------------------- release --
@@ -48,7 +48,7 @@ sign-release keystore:
     @python3 {{ quote(root / "tools/sign-release.py") }} --keystore {{ quote(keystore) }}
 
 # Before publishing: builds the release APK and fails if any debug only test hook is left in it.
-release-guard:
+release-guard: _require-native-all
     @{{ quote(root / "testing/runner/release-guard.sh") }}
 
 # ------------------------------------------------ tests without an emulator --
@@ -81,16 +81,10 @@ e2e-restart-scenario serial id: _require-native
 e2e-full *serials: _require-native
     @python3 {{ quote(root / "testing/runner/fleet.py") }} --full {{ prepend("--serial ", serials) }}
 
-# Stops with a hint to run just build-native when no ABI has all its packaged native libraries.
+# Stops with a hint to run just build-native when no ABI has its packaged native libraries.
 _require-native:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-        complete=true
-        for library in libc++_shared.so libjniPdfium.so libmodft2.so libmodpdfium.so libmodpng.so; do
-            [ -f {{ quote(root / "PdfiumAndroid/src/main/libs") }}/"$abi/$library" ] || { complete=false; break; }
-        done
-        [ "$complete" = false ] || exit 0
-    done
-    echo "No ABI in PdfiumAndroid/src/main/libs has all its native libraries, run just build-native first." >&2
-    exit 1
+    @bash {{ quote(root / "tools/require-native.sh") }} any
+
+# Stops with a hint to run just build-native when any ABI lacks its packaged native libraries.
+_require-native-all:
+    @bash {{ quote(root / "tools/require-native.sh") }} all
