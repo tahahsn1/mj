@@ -90,4 +90,4 @@ Emulators come from `--serial`, or from `testing/runner/fleet.local.txt`: one se
 `#` for comments, not tracked by Git. Copy `fleet.example.txt` to start.
 
 Every chosen emulator must be online and free, otherwise nothing is claimed and the run stops.
-Leases are always released at the end, also on Ctrl-C.
+Leases are always released at the end, also on Ctrl-C. A lease that could not be released is reported and the run exits 3.

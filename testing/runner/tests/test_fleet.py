@@ -436,6 +436,7 @@ class FleetRunTests(unittest.TestCase):
         for target, value in (
             ("fleet.load_tests", None), ("fleet.build_units", self.units),
             ("fleet.wait_for_boot", None), ("fleet.HostResourceMonitor", None),
+            ("fleet.still_leased", ()),
         ):
             patcher = patch(target, return_value=value) if value is not None else patch(target)
             patcher.start()
@@ -488,6 +489,23 @@ class FleetRunTests(unittest.TestCase):
         self.assertEqual("complete", status["phase"])
         self.assertTrue(status["leasesReleased"])
         self.assertEqual([True, True], [run["clean"] for run in status["runs"]])
+
+    def test_a_lease_that_stays_held_is_reported_and_exits_3(self) -> None:
+        FakeCoordinator.verdicts = ["CLEAN"]
+        with patch("fleet.still_leased", return_value=("emulator-5556",)):
+            code, _, stderr = self.run_fleet("--full")
+        self.assertEqual(3, code)
+        self.assertIn("could not release the lease on emulator-5556", stderr)
+        status = self.status()
+        self.assertFalse(status["leasesReleased"])
+        self.assertEqual(["emulator-5556"], status["leasesStillHeld"])
+
+    def test_a_lease_that_stays_held_keeps_a_failing_exit_status(self) -> None:
+        FakeCoordinator.verdicts = ["FAILED"]
+        with patch("fleet.still_leased", return_value=("emulator-5556",)):
+            code, _, _ = self.run_fleet("--full")
+        self.assertEqual(1, code)
+        self.assertFalse(self.status()["leasesReleased"])
 
     def test_a_failing_round_exits_1_and_lists_the_test(self) -> None:
         FakeCoordinator.verdicts = ["FAILED", "CLEAN"]

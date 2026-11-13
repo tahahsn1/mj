@@ -250,6 +250,21 @@ def check_reachable(adb: str, lease_script: Path, agent: str, serials: Iterable[
         raise FleetDeviceError("; ".join(problems))
 
 
+def still_leased(lease_script: Path, agent: str, serials: Iterable[str]) -> tuple[str, ...]:
+    environment = {**os.environ, "EMU_AGENT": agent}
+    held: list[str] = []
+    for serial in serials:
+        try:
+            check = subprocess.run([str(lease_script), "check", serial], capture_output=True, text=True,
+                                   env=environment, check=False, timeout=PREFLIGHT_TIMEOUT_SECONDS)
+        except (OSError, subprocess.TimeoutExpired):
+            held.append(serial)
+            continue
+        if check.stdout.strip() == "mine":
+            held.append(serial)
+    return tuple(held)
+
+
 @contextmanager
 def signals_blocked() -> Iterator[None]:
     previous = signal.pthread_sigmask(signal.SIG_BLOCK, HANDLED_SIGNALS)
@@ -497,13 +512,20 @@ class FleetRun:
             code = int(ExitCode.FAILED)
         finally:
             self.releasing = True
+            held: tuple[str, ...] = self.serials
             try:
                 with signals_blocked():
                     self.lease.release()
-                self.status.update(leasesReleased=True)
+                    held = still_leased(self.lease_script, self.agent, self.serials)
+                self.status.update(leasesReleased=not held, leasesStillHeld=list(held))
             finally:
                 for sig, handler in previous.items():
                     signal.signal(sig, handler)
+        if held:
+            print(f"fleet.py: could not release the lease on {', '.join(held)}, release it with "
+                  f"{self.lease_script} release <serial> or wait for it to expire", file=sys.stderr)
+            if code == 0:
+                code = int(ExitCode.DEVICE_OR_PIN)
         self.print_final(code)
         return code
 

@@ -198,6 +198,9 @@ install_just() {
   have="$(installed_just_version)"
   if has_command just && version_at_least "$have" "$JUST_VERSION"; then
     info "Just $have is already available."
+    if [[ "$(command -v just)" == "$BIN_DIR/just" ]]; then
+      PERSIST_BIN="true"
+    fi
     return
   fi
 
