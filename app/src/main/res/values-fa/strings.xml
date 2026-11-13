@@ -23,7 +23,7 @@
     <string name="intro_library_search">جستجوی هر PDF روی دستگاه شما</string>
     <string name="intro_access_title">اجازه دسترسی به پرونده‌ها</string>
     <string name="intro_access_find">همه PDFهای این دستگاه را بدون ساختن نسخه پیدا و باز کنید</string>
-    <string name="intro_access_recent">حتی وقتی برنامه هم‌رسان دسترسی را لغو می‌کند، سندها را از بخش اخیر باز کنید</string>
+    <string name="intro_access_recent">حتی وقتی برنامه هم‌رسان دسترسی را لغو می‌کند، سندها را از بخش اخیر باز کنید، اگر فایل اصلی روی این دستگاه باشد</string>
     <string name="intro_access_without">بدون دسترسی به پرونده‌ها، از پرونده‌های هم‌رسانی‌شده نسخه ساخته می‌شود یا دیگر باز نمی‌شوند و کتابخانه خالی می‌ماند</string>
     <string name="intro_access_privacy">پرونده‌های شما هرگز از دستگاه شما خارج نمی‌شوند</string>
     <string name="intro_access_allow">اجازه دسترسی</string>
@@ -794,6 +794,7 @@
         <item quantity="one">%1$d نسخه حذف شد</item>
         <item quantity="other">%1$d نسخه حذف شد</item>
     </plurals>
+    <string name="copy_cleanup_partial">%1$d حذف شد و %2$d باقی ماند، چون حذف ایمن ممکن نبود</string>
     <string name="home_open_anyway">به هر حال باز شود</string>
     <string name="home_cover_description">جلد PDF</string>
     <string name="disable_home_library_title">غیرفعال کردن کتابخانه خانه</string>

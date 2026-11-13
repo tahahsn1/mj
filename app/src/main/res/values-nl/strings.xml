@@ -23,7 +23,7 @@
     <string name="intro_library_search">Doorzoek elke PDF op je apparaat</string>
     <string name="intro_access_title">Bestandstoegang toestaan</string>
     <string name="intro_access_find">Vind en open alle PDF\'s op dit apparaat zonder kopieën te maken</string>
-    <string name="intro_access_recent">Blijf documenten in Recent openen wanneer de app die ze deelde de toegang intrekt</string>
+    <string name="intro_access_recent">Blijf documenten in Recent openen wanneer de app die ze deelde de toegang intrekt, als het origineel op dit apparaat staat</string>
     <string name="intro_access_without">Zonder bestandstoegang worden gedeelde bestanden gekopieerd of kunnen ze niet meer worden geopend, en blijft de Bibliotheek leeg</string>
     <string name="intro_access_privacy">Je bestanden verlaten nooit je apparaat</string>
     <string name="intro_access_allow">Toegang toestaan</string>
@@ -794,6 +794,7 @@
         <item quantity="one">%1$d kopie verwijderd</item>
         <item quantity="other">%1$d kopieën verwijderd</item>
     </plurals>
+    <string name="copy_cleanup_partial">%1$d verwijderd, %2$d bewaard omdat veilig verwijderen niet mogelijk was</string>
     <string name="home_open_anyway">Toch openen</string>
     <string name="home_cover_description">PDF-omslag</string>
     <string name="disable_home_library_title">Startbibliotheek uitschakelen</string>

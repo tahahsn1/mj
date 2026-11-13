@@ -2,7 +2,6 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
-import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -29,6 +28,11 @@ internal class CopyCleanupController(
 ) {
     private var showing = false
     private var removing = false
+    private val remover = RedundantCopyRemover(
+        repair = pdfRepository::repairRecordIdentity,
+        openCopy = { activity.contentResolver.openInputStream(it) },
+        deleteCopy = { DurableCopyStore.deleteCopy(activity, it) },
+    )
 
     fun offer(candidates: List<RedundantCopy>) {
         if (showing || removing || activity.isFinishing || activity.isDestroyed) return
@@ -53,40 +57,43 @@ internal class CopyCleanupController(
         removing = true
         scope.launch {
             try {
-                val removed = withContext(NonCancellable + Dispatchers.IO) {
-                    val count = candidates.count { candidate -> removeOne(candidate) }
+                val outcomes = withContext(NonCancellable + Dispatchers.IO) {
+                    val results = candidates.map { candidate -> candidate to removeOne(candidate) }
+                    val different = results.filter { it.second == CopyRemoval.DIFFERENT }.map { it.first.record.hash }
+                    if (different.isNotEmpty()) memory.decline(different)
                     libraryScanner.refresh(ScanRefreshReason.MANUAL)
-                    count
+                    results.map { it.second }
                 }
                 if (activity.isFinishing || activity.isDestroyed) return@launch
                 onChanged()
-                toast(
-                    activity,
-                    activity.resources.getQuantityString(R.plurals.copy_cleanup_removed, removed, removed),
-                    Toast.LENGTH_SHORT,
-                )
+                val removed = outcomes.count { it == CopyRemoval.REMOVED }
+                val kept = outcomes.size - removed
+                if (kept == 0) {
+                    toast(
+                        activity,
+                        activity.resources.getQuantityString(R.plurals.copy_cleanup_removed, removed, removed),
+                        Toast.LENGTH_SHORT,
+                    )
+                } else {
+                    toast(activity, activity.getString(R.string.copy_cleanup_partial, removed, kept), Toast.LENGTH_LONG)
+                }
             } finally {
                 removing = false
             }
         }
     }
 
-    private suspend fun removeOne(candidate: RedundantCopy): Boolean {
-        val original = File(candidate.originalPath)
+    private suspend fun removeOne(candidate: RedundantCopy): CopyRemoval {
         return try {
-            val repaired = pdfRepository.repairRecordIdentity(
-                candidate.record, Uri.fromFile(original), original.nameWithoutExtension,
-            ) { original.canRead() }
-            if (!repaired) return false
+            val outcome = remover.remove(candidate)
             val copyUri = candidate.record.uri
-            val deleted = DurableCopyStore.deleteCopy(activity, copyUri)
-            if (deleted && copyUri.scheme == "file") {
+            if (outcome == CopyRemoval.REMOVED && copyUri.scheme == "file") {
                 copyUri.path?.let { libraryScanner.onFileRemoved(it) }
             }
-            deleted
+            outcome
         } catch (error: Exception) {
             Log.w("CopyCleanup", "Could not relink a copy", error)
-            false
+            CopyRemoval.SKIPPED
         }
     }
 }

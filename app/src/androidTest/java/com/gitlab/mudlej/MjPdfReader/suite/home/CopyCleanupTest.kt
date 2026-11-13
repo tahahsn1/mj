@@ -27,6 +27,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import java.io.File
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -112,6 +113,29 @@ class CopyCleanupTest {
         assertEquals(
             "the declined set remains stored after Home is relaunched",
             setOf(seed.record.hash), SettingsSeeder.preferences.getStringSet(DECLINED_KEY, emptySet()),
+        )
+    }
+
+    @Test
+    @TestId("HOME-82")
+    fun anOriginalChangedWhileTheOfferIsOpenKeepsTheCopy() {
+        val seed = seedCopy("HOME-82")
+        launchWithCleanupDialog()
+        val copyBytes = seed.copy.readBytes()
+        Fixtures.pushBytes(copyBytes + ByteArray(1), seed.original)
+
+        HomeDialogs.tapPositive()
+
+        Toasts.awaitText("Removed 0, kept 1 that could not be removed safely")
+        assertTrue("a copy whose original changed after the scan must stay on disk", seed.copy.isFile)
+        assertArrayEquals("the kept copy must hold its original bytes", copyBytes, seed.copy.readBytes())
+        assertEquals(
+            "the record must keep pointing at the copy when the original no longer matches",
+            seed.record, HomeLibrary.requireRecord(seed.record.hash),
+        )
+        assertEquals(
+            "the changed original must be left as the other app wrote it",
+            copyBytes.size + 1L, seed.original.length(),
         )
     }
 

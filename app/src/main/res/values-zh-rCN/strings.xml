@@ -23,7 +23,7 @@
     <string name="intro_library_search">搜索设备上的每一个 PDF 文档</string>
     <string name="intro_access_title">允许访问文件</string>
     <string name="intro_access_find">查找并打开此设备上的所有 PDF，无需创建副本</string>
-    <string name="intro_access_recent">即使分享文件的应用撤销访问权限，也能继续打开最近中的文档</string>
+    <string name="intro_access_recent">即使分享文件的应用撤销访问权限，也能继续打开最近中的文档（原始文件须位于此设备上）</string>
     <string name="intro_access_without">没有文件访问权限时，分享的文件会被复制或无法再打开，资料库也会保持为空</string>
     <string name="intro_access_privacy">您的文件永远不会离开此设备</string>
     <string name="intro_access_allow">允许访问</string>
@@ -787,6 +787,7 @@
     <plurals name="copy_cleanup_removed">
         <item quantity="other">已删除 %1$d 个副本</item>
     </plurals>
+    <string name="copy_cleanup_partial">已移除 %1$d 个，另有 %2$d 个无法安全移除，已保留</string>
     <string name="home_open_anyway">仍要打开</string>
     <string name="home_cover_description">PDF 封面</string>
     <string name="disable_home_library_title">禁用主页资料库</string>

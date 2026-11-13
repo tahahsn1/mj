@@ -23,7 +23,7 @@
     <string name="intro_library_search">Шукайте серед усіх PDF на вашому пристрої</string>
     <string name="intro_access_title">Надати доступ до файлів</string>
     <string name="intro_access_find">Знаходьте та відкривайте всі PDF на цьому пристрої без створення копій</string>
-    <string name="intro_access_recent">Відкривайте документи в розділі Нещодавні, навіть коли застосунок, який ними поділився, відкличе доступ</string>
+    <string name="intro_access_recent">Відкривайте документи в розділі Нещодавні, навіть коли застосунок, який ними поділився, відкличе доступ, якщо оригінал зберігається на цьому пристрої</string>
     <string name="intro_access_without">Без доступу до файлів надіслані файли копіюються або перестають відкриватися, а Бібліотека залишається порожньою</string>
     <string name="intro_access_privacy">Ваші файли ніколи не залишають ваш пристрій</string>
     <string name="intro_access_allow">Надати доступ</string>
@@ -808,6 +808,7 @@
         <item quantity="many">Видалено %1$d копій</item>
         <item quantity="other">Видалено %1$d копії</item>
     </plurals>
+    <string name="copy_cleanup_partial">Видалено: %1$d. Залишено: %2$d, бо їх не вдалося безпечно видалити</string>
     <string name="home_open_anyway">Усе одно відкрити</string>
     <string name="home_cover_description">Обкладинка PDF</string>
     <string name="disable_home_library_title">Вимкнути домашню бібліотеку</string>

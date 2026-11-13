@@ -23,7 +23,7 @@
     <string name="intro_library_search">端末内のすべてのPDFを検索</string>
     <string name="intro_access_title">ファイルへのアクセスを許可</string>
     <string name="intro_access_find">コピーを作成せずに、この端末内のすべてのPDFを探して開けます</string>
-    <string name="intro_access_recent">共有元のアプリがアクセスを取り消しても、最近のドキュメントを引き続き開けます</string>
+    <string name="intro_access_recent">共有元のアプリがアクセスを取り消しても、最近のドキュメントを引き続き開けます（元のファイルがこのデバイスにある場合）</string>
     <string name="intro_access_without">ファイルへのアクセスがない場合、共有ファイルはコピーされるか開けなくなり、ライブラリは空のままです</string>
     <string name="intro_access_privacy">ファイルが端末の外に送信されることはありません</string>
     <string name="intro_access_allow">アクセスを許可</string>
@@ -883,6 +883,7 @@
     <plurals name="copy_cleanup_removed">
         <item quantity="other">%1$d 件のコピーを削除しました</item>
     </plurals>
+    <string name="copy_cleanup_partial">%1$d 件を削除し、安全に削除できなかった %2$d 件を残しました</string>
     <string name="home_open_anyway">そのまま開く</string>
     <string name="home_cover_description">PDFの表紙</string>
     <string name="disable_home_library_title">ホームのライブラリを無効にする</string>

@@ -23,7 +23,7 @@
     <string name="intro_library_search">अपने डिवाइस की हर PDF खोजें</string>
     <string name="intro_access_title">फ़ाइल एक्सेस की अनुमति दें</string>
     <string name="intro_access_find">बिना प्रतियां बनाए इस डिवाइस की सभी PDF ढूंढें और खोलें</string>
-    <string name="intro_access_recent">साझा करने वाला ऐप एक्सेस वापस ले ले, तब भी हाल ही में के दस्तावेज़ खोलते रहें</string>
+    <string name="intro_access_recent">साझा करने वाला ऐप एक्सेस वापस ले ले, तब भी हाल ही में के दस्तावेज़ खोलते रहें, अगर मूल फ़ाइल इस डिवाइस पर हो</string>
     <string name="intro_access_without">फ़ाइल एक्सेस के बिना, साझा की गई फ़ाइलों की प्रतियां बनती हैं या वे खुलना बंद हो जाती हैं और लाइब्रेरी खाली रहती है</string>
     <string name="intro_access_privacy">आपकी फ़ाइलें कभी भी आपके डिवाइस से बाहर नहीं जातीं</string>
     <string name="intro_access_allow">एक्सेस की अनुमति दें</string>
@@ -794,6 +794,7 @@
         <item quantity="one">%1$d प्रति हटाई गई</item>
         <item quantity="other">%1$d प्रतियां हटाई गईं</item>
     </plurals>
+    <string name="copy_cleanup_partial">%1$d हटाई गईं, %2$d रखी गईं क्योंकि उन्हें सुरक्षित रूप से हटाया नहीं जा सका</string>
     <string name="home_open_anyway">फिर भी खोलें</string>
     <string name="home_cover_description">PDF कवर</string>
     <string name="disable_home_library_title">होम लाइब्रेरी अक्षम करें</string>

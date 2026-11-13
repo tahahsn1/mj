@@ -23,7 +23,7 @@
     <string name="intro_library_search">Durchsuchen Sie jedes PDF auf Ihrem Gerät</string>
     <string name="intro_access_title">Dateizugriff erlauben</string>
     <string name="intro_access_find">Alle PDFs auf diesem Gerät finden und öffnen, ohne Kopien anzulegen</string>
-    <string name="intro_access_recent">Dokumente unter Zuletzt bleiben verfügbar, auch wenn die teilende App den Zugriff entzieht</string>
+    <string name="intro_access_recent">Dokumente unter Zuletzt bleiben verfügbar, auch wenn die teilende App den Zugriff entzieht, sofern das Original auf diesem Gerät liegt</string>
     <string name="intro_access_without">Ohne Dateizugriff werden geteilte Dateien kopiert oder lassen sich nicht mehr öffnen, und die Bibliothek bleibt leer</string>
     <string name="intro_access_privacy">Ihre Dateien verlassen niemals Ihr Gerät</string>
     <string name="intro_access_allow">Zugriff erlauben</string>
@@ -794,6 +794,7 @@
         <item quantity="one">%1$d Kopie entfernt</item>
         <item quantity="other">%1$d Kopien entfernt</item>
     </plurals>
+    <string name="copy_cleanup_partial">%1$d entfernt, %2$d behalten, da sicheres Entfernen nicht möglich war</string>
     <string name="home_open_anyway">Trotzdem öffnen</string>
     <string name="home_cover_description">PDF-Cover</string>
     <string name="disable_home_library_title">Startbibliothek deaktivieren</string>

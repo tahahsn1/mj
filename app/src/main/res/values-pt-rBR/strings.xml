@@ -23,7 +23,7 @@
     <string name="intro_library_search">Busque em todos os PDFs do seu dispositivo</string>
     <string name="intro_access_title">Permitir acesso a arquivos</string>
     <string name="intro_access_find">Encontre e abra todos os PDFs deste dispositivo sem criar cópias</string>
-    <string name="intro_access_recent">Continue abrindo documentos em Recentes quando o aplicativo que os compartilhou retirar o acesso</string>
+    <string name="intro_access_recent">Continue abrindo documentos em Recentes quando o aplicativo que os compartilhou retirar o acesso, se o original estiver neste dispositivo</string>
     <string name="intro_access_without">Sem acesso a arquivos, os arquivos compartilhados são copiados ou deixam de abrir, e a Biblioteca permanece vazia</string>
     <string name="intro_access_privacy">Seus arquivos nunca saem do seu dispositivo</string>
     <string name="intro_access_allow">Permitir acesso</string>
@@ -801,6 +801,7 @@
         <item quantity="many">%1$d cópias removidas</item>
         <item quantity="other">%1$d cópias removidas</item>
     </plurals>
+    <string name="copy_cleanup_partial">Removidas: %1$d. Mantidas: %2$d, pois não foi possível removê-las com segurança</string>
     <string name="home_open_anyway">Abrir Mesmo Assim</string>
     <string name="home_cover_description">Capa do PDF</string>
     <string name="disable_home_library_title">Desativar Biblioteca Inicial</string>

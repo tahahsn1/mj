@@ -23,7 +23,7 @@
     <string name="intro_library_search">Ищите среди всех PDF на устройстве</string>
     <string name="intro_access_title">Разрешить доступ к файлам</string>
     <string name="intro_access_find">Находите и открывайте все PDF на этом устройстве без создания копий</string>
-    <string name="intro_access_recent">Открывайте документы в разделе Недавние, даже если передавшее их приложение отзовёт доступ</string>
+    <string name="intro_access_recent">Открывайте документы в разделе Недавние, даже если передавшее их приложение отзовёт доступ, если оригинал хранится на этом устройстве</string>
     <string name="intro_access_without">Без доступа к файлам переданные файлы копируются или перестают открываться, а Библиотека остаётся пустой</string>
     <string name="intro_access_privacy">Ваши файлы никогда не покидают устройство</string>
     <string name="intro_access_allow">Разрешить доступ</string>
@@ -808,6 +808,7 @@
         <item quantity="many">Удалено %1$d копий</item>
         <item quantity="other">Удалено %1$d копии</item>
     </plurals>
+    <string name="copy_cleanup_partial">Удалено: %1$d. Оставлено: %2$d, так как их не удалось безопасно удалить</string>
     <string name="home_open_anyway">Всё равно открыть</string>
     <string name="home_cover_description">Обложка PDF</string>
     <string name="disable_home_library_title">Отключить главную библиотеку</string>

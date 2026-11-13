@@ -23,7 +23,7 @@
     <string name="intro_library_search">Cihazınızdaki her PDF\'i arayın</string>
     <string name="intro_access_title">Dosya erişimine izin ver</string>
     <string name="intro_access_find">Bu cihazdaki tüm PDF\'leri kopya oluşturmadan bulup açın</string>
-    <string name="intro_access_recent">Paylaşan uygulama erişimi kaldırdığında Son sekmesindeki belgeleri açmaya devam edin</string>
+    <string name="intro_access_recent">Paylaşan uygulama erişimi kaldırdığında Son sekmesindeki belgeleri açmaya devam edin, asıl dosya bu cihazdaysa</string>
     <string name="intro_access_without">Dosya erişimi olmadan paylaşılan dosyalar kopyalanır veya artık açılamaz ve Kitaplık boş kalır</string>
     <string name="intro_access_privacy">Dosyalarınız asla cihazınızdan çıkmaz</string>
     <string name="intro_access_allow">Erişime izin ver</string>
@@ -794,6 +794,7 @@
         <item quantity="one">%1$d kopya kaldırıldı</item>
         <item quantity="other">%1$d kopya kaldırıldı</item>
     </plurals>
+    <string name="copy_cleanup_partial">%1$d kaldırıldı, güvenle kaldırılamayan %2$d saklandı</string>
     <string name="home_open_anyway">Yine de Aç</string>
     <string name="home_cover_description">PDF kapağı</string>
     <string name="disable_home_library_title">Ana Kitaplığı Devre Dışı Bırak</string>

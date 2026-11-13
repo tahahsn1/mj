@@ -11,6 +11,7 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataState
+import com.gitlab.mudlej.MjPdfReader.data.entity.SourceFingerprint
 import com.gitlab.mudlej.MjPdfReader.support.InMemorySharedPreferences
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import java.io.File
@@ -28,7 +29,7 @@ class RedundantCopiesTest {
         val record = record()
         assertEquals(
             "the matching original becomes the cleanup destination",
-            listOf(RedundantCopy(record, "/books/original.pdf")),
+            listOf(RedundantCopy(record, "/books/original.pdf", SourceFingerprint("/books/original.pdf", 100, 1_000))),
             candidates(listOf(record), listOf(entry())),
         )
     }
@@ -76,7 +77,7 @@ class RedundantCopiesTest {
         val record = record()
         assertEquals(
             "index order decides between matching originals without sorting their paths",
-            listOf(RedundantCopy(record, "/books/z.pdf")),
+            listOf(RedundantCopy(record, "/books/z.pdf", SourceFingerprint("/books/z.pdf", 100, 1_000))),
             candidates(listOf(record), listOf(entry("/books/z.pdf"), entry("/books/a.pdf"))),
         )
     }
@@ -86,7 +87,7 @@ class RedundantCopiesTest {
         val second = record("first")
         assertEquals(
             "each record keeps its own matching destination and input order",
-            listOf(RedundantCopy(first, "/books/second.pdf"), RedundantCopy(second, "/books/first.pdf")),
+            listOf(RedundantCopy(first, "/books/second.pdf", SourceFingerprint("/books/second.pdf", 100, 1_000)), RedundantCopy(second, "/books/first.pdf", SourceFingerprint("/books/first.pdf", 100, 1_000))),
             candidates(
                 listOf(first, second),
                 listOf(entry("/books/first.pdf", "first"), entry("/books/second.pdf", "second")),

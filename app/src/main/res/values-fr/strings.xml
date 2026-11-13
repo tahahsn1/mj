@@ -23,7 +23,7 @@
     <string name="intro_library_search">Recherchez dans tous les PDF de votre appareil</string>
     <string name="intro_access_title">Autoriser l\'accès aux fichiers</string>
     <string name="intro_access_find">Trouvez et ouvrez tous les PDF sur cet appareil sans créer de copies</string>
-    <string name="intro_access_recent">Continuez à ouvrir les documents dans Récents lorsque l\'application qui les a partagés retire l\'accès</string>
+    <string name="intro_access_recent">Continuez à ouvrir les documents dans Récents lorsque l\'application qui les a partagés retire l\'accès, si l\'original se trouve sur cet appareil</string>
     <string name="intro_access_without">Sans accès aux fichiers, les fichiers partagés sont copiés ou ne s\'ouvrent plus, et la Bibliothèque reste vide</string>
     <string name="intro_access_privacy">Vos fichiers ne quittent jamais votre appareil</string>
     <string name="intro_access_allow">Autoriser l\'accès</string>
@@ -801,6 +801,7 @@
         <item quantity="many">%1$d copies supprimées</item>
         <item quantity="other">%1$d copies supprimées</item>
     </plurals>
+    <string name="copy_cleanup_partial">Supprimées : %1$d. Conservées : %2$d, car la suppression n\'était pas sûre</string>
     <string name="home_open_anyway">Ouvrir quand même</string>
     <string name="home_cover_description">Couverture du PDF</string>
     <string name="disable_home_library_title">Désactiver la bibliothèque d\'accueil</string>

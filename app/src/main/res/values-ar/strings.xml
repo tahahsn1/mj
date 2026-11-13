@@ -23,7 +23,7 @@
     <string name="intro_library_search">ابحث في كل ملفات PDF على جهازك</string>
     <string name="intro_access_title">السماح بالوصول إلى الملفات</string>
     <string name="intro_access_find">اعثر على كل ملفات PDF على هذا الجهاز وافتحها دون إنشاء نسخ</string>
-    <string name="intro_access_recent">استمر في فتح المستندات في الأخيرة عندما يسحب التطبيق الذي شاركها إذن الوصول</string>
+    <string name="intro_access_recent">استمر في فتح المستندات في الأخيرة عندما يسحب التطبيق الذي شاركها إذن الوصول، إذا كان الملف الأصلي على هذا الجهاز</string>
     <string name="intro_access_without">دون الوصول إلى الملفات، تُنسخ الملفات المشتركة أو تتوقف عن الفتح، وتبقى المكتبة فارغة</string>
     <string name="intro_access_privacy">لا تغادر ملفاتك جهازك أبدًا</string>
     <string name="intro_access_allow">السماح بالوصول</string>
@@ -822,6 +822,7 @@
         <item quantity="many">أُزيلت %1$d نسخة</item>
         <item quantity="other">أُزيلت %1$d نسخة</item>
     </plurals>
+    <string name="copy_cleanup_partial">أُزيلت %1$d وبقيت %2$d لتعذّر إزالتها بأمان</string>
     <string name="home_open_anyway">فتح على أي حال</string>
     <string name="home_cover_description">غلاف PDF</string>
     <string name="disable_home_library_title">تعطيل مكتبة الرئيسية</string>

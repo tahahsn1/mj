@@ -20,7 +20,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
-internal data class RedundantCopy(val record: PdfRecord, val originalPath: String)
+internal data class RedundantCopy(
+    val record: PdfRecord,
+    val originalPath: String,
+    val fingerprint: SourceFingerprint,
+)
 
 class HomeLibraryController(
     private val pdfRepository: PdfRepository,
@@ -40,7 +44,7 @@ class HomeLibraryController(
         }.groupBy { it.hash }
         return records.mapNotNull { record ->
             if (record.sourceUri == null || !isCopy(record.uri)) return@mapNotNull null
-            originals[record.hash]?.firstOrNull()?.let { RedundantCopy(record, it.path) }
+            originals[record.hash]?.firstOrNull()?.let { RedundantCopy(record, it.path, it.fingerprint) }
         }
     }
 

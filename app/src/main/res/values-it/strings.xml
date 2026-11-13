@@ -23,7 +23,7 @@
     <string name="intro_library_search">Cerca in tutti i PDF sul tuo dispositivo</string>
     <string name="intro_access_title">Consenti l\'accesso ai file</string>
     <string name="intro_access_find">Trova e apri tutti i PDF su questo dispositivo senza creare copie</string>
-    <string name="intro_access_recent">Continua ad aprire i documenti in Recenti quando l\'app che li ha condivisi revoca l\'accesso</string>
+    <string name="intro_access_recent">Continua ad aprire i documenti in Recenti quando l\'app che li ha condivisi revoca l\'accesso, se l\'originale si trova su questo dispositivo</string>
     <string name="intro_access_without">Senza accesso ai file, i file condivisi vengono copiati o non si aprono più e la Libreria rimane vuota</string>
     <string name="intro_access_privacy">I tuoi file non lasciano mai il dispositivo</string>
     <string name="intro_access_allow">Consenti accesso</string>
@@ -796,6 +796,7 @@
         <item quantity="many">Rimosse %1$d copie</item>
         <item quantity="other">Rimosse %1$d copie</item>
     </plurals>
+    <string name="copy_cleanup_partial">Rimosse: %1$d. Conservate: %2$d, perché non è stato possibile rimuoverle in sicurezza</string>
     <string name="home_open_anyway">Apri comunque</string>
     <string name="home_cover_description">Copertina PDF</string>
     <string name="disable_home_library_title">Disattiva libreria home</string>

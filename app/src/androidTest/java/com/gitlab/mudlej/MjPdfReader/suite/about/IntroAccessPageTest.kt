@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.about
 
+import android.content.Intent
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -9,8 +10,12 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.UiDevice
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
@@ -26,6 +31,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.intro.MainIntroActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -99,6 +105,38 @@ class IntroAccessPageTest {
         intro.awaitPage(ACCESS_PAGE + 1, string(R.string.intro_reading_title))
         assertFalse("The next page must not inherit the recycled access button", intro.actionButtonVisible(ACCESS_PAGE + 1))
         assertFalse("The next page must not inherit the recycled access confirmation", intro.actionStateVisible(ACCESS_PAGE + 1))
+    }
+
+    @Test
+    @TestId("ABOUT-58")
+    fun grantingAccessWhileTheIntroIsOpenRefreshesTheSamePage() {
+        Fixtures.simulateNoAllFilesAccess()
+        openAccessPage()
+        assertAccessButtonIsOffered()
+
+        val opened = Screens.awaitResumed(MainIntroActivity::class.java)
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        assertTrue("The system must accept the Home key", device.pressHome())
+        Screens.awaitStage(opened, Stage.STOPPED)
+        Fixtures.stopSimulatingAccess()
+        TestEnvironment.onMainThread {
+            opened.startActivity(
+                Intent(opened, MainIntroActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+            )
+        }
+
+        assertSame(
+            "Returning must resume the intro that was left, not a new one",
+            opened, Screens.awaitResumed(MainIntroActivity::class.java),
+        )
+        Await.until("the access page hides its request button after access is granted") {
+            !intro.actionButtonVisible(ACCESS_PAGE)
+        }
+        assertTrue("Granted access must show its confirmation", intro.actionStateVisible(ACCESS_PAGE))
+        assertEquals("The confirmation must read Access allowed", string(R.string.intro_access_allowed),
+            intro.actionStateText(ACCESS_PAGE))
+        assertEquals("The intro must stay on the access page", ACCESS_PAGE, intro.currentItem())
+        intro.awaitPage(ACCESS_PAGE, string(R.string.intro_access_title))
     }
 
     private fun openAccessPage() {

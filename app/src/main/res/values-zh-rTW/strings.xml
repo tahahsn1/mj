@@ -23,7 +23,7 @@
     <string name="intro_library_search">搜尋裝置上的每一份 PDF</string>
     <string name="intro_access_title">允許檔案存取權限</string>
     <string name="intro_access_find">尋找並開啟此裝置上的所有 PDF，無需建立副本</string>
-    <string name="intro_access_recent">即使分享檔案的應用程式撤銷存取權限，也能繼續開啟最近中的文件</string>
+    <string name="intro_access_recent">即使分享檔案的應用程式撤銷存取權限，也能繼續開啟最近中的文件（原始檔案須位於此裝置上）</string>
     <string name="intro_access_without">沒有檔案存取權限時，分享的檔案會被複製或無法再開啟，書庫也會保持空白</string>
     <string name="intro_access_privacy">您的檔案絕不會離開您的裝置</string>
     <string name="intro_access_allow">允許存取</string>
@@ -787,6 +787,7 @@
     <plurals name="copy_cleanup_removed">
         <item quantity="other">已移除 %1$d 個副本</item>
     </plurals>
+    <string name="copy_cleanup_partial">已移除 %1$d 個，另有 %2$d 個無法安全移除，已保留</string>
     <string name="home_open_anyway">仍要開啟</string>
     <string name="home_cover_description">PDF 封面</string>
     <string name="disable_home_library_title">停用首頁書庫</string>

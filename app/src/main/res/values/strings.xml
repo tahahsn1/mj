@@ -25,7 +25,7 @@
     <string name="intro_library_search">Search every PDF on your device</string>
     <string name="intro_access_title">Allow file access</string>
     <string name="intro_access_find">Find and open every PDF on this device, without making copies</string>
-    <string name="intro_access_recent">Keep documents in Recent working when the sharing app withdraws access</string>
+    <string name="intro_access_recent">Keep documents in Recent working when the sharing app withdraws access, if the original is on this device</string>
     <string name="intro_access_without">Without file access, shared files are copied or stop opening, and Library stays empty</string>
     <string name="intro_access_privacy">Your files never leave your device</string>
     <string name="intro_access_allow">Allow access</string>
@@ -915,6 +915,7 @@
         <item quantity="one">Removed %1$d copy</item>
         <item quantity="other">Removed %1$d copies</item>
     </plurals>
+    <string name="copy_cleanup_partial">Removed %1$d, kept %2$d that could not be removed safely</string>
     <string name="home_open_anyway">Open Anyway</string>
     <string name="home_cover_description">PDF cover</string>
     <string name="disable_home_library_title">Disable Home Library</string>
