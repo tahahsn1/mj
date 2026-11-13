@@ -7,7 +7,7 @@ emulator environment, seeds fixtures and checks shared storage for leftovers.
 
 - A Linux host with Python 3.10 or newer, adb and the Android SDK build tools.
 - One or more Android emulators. Only `emulator-NNNN` serials are discovered.
-- Fixture PDFs generated with `python3 testing/fixtures/generate.py`.
+- Fixture PDFs generated with `python3 testing/fixtures/generate.py`, or `just generate-test-pdfs`.
 
 ## Usage
 
@@ -18,6 +18,8 @@ python3 testing/runner/run.py --phase-scenario RES-54  a multi-process scenario 
 python3 testing/runner/run.py --help                   every option and exit status
 ```
 
+`just e2e-test <serial> <class>` and `just e2e-restart-scenario <serial> <id>` wrap the second and third.
+
 Results are written to `testing/runner/runs/<run id>/`.
 
 Unit tests for the runner itself:
@@ -25,6 +27,8 @@ Unit tests for the runner itself:
 ```
 cd testing/runner && python3 -m unittest discover -s tests
 ```
+
+`just check` runs them too.
 
 ## Environment
 
@@ -67,3 +71,23 @@ A lease script is called with `EMU_AGENT` in its environment and must support:
 
 Leases are renewed in the background while a run is active and released when
 it ends.
+
+## Fleet runs
+
+`fleet.py` runs the suite across several emulators at once, without the interactive setup.
+
+```
+python3 testing/runner/fleet.py --full                              every test once, over the fleet file
+python3 testing/runner/fleet.py --full --rounds 5                   five rounds
+python3 testing/runner/fleet.py --class FQCN[#method] --copies 3    one class on three different emulators
+python3 testing/runner/fleet.py --full --dry-run                    print the plan, claim and run nothing
+python3 testing/runner/fleet.py --help                              every option and exit status
+```
+
+`just e2e-full [serial ...]` wraps the first.
+
+Emulators come from `--serial`, or from `testing/runner/fleet.local.txt`: one serial per line,
+`#` for comments, not tracked by Git. Copy `fleet.example.txt` to start.
+
+Every chosen emulator must be online and free, otherwise nothing is claimed and the run stops.
+Leases are always released at the end, also on Ctrl-C.

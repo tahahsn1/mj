@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from build_dependencies import pdfium_source
-from build_dependencies.values import Arch
+from build_dependencies import common, pdfium_source
+from build_dependencies.values import Arch, PINNED_NDK_VERSION
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +39,16 @@ class CliTests(unittest.TestCase):
         (self.libs / "arm64-v8a").mkdir(parents=True)
         for name in ("libmodpdfium.so", "libmodft2.so", "libmodpng.so", "libc++_shared.so"):
             (self.libs / "arm64-v8a" / name).write_bytes(b"fixture library")
+        self.environment_ndk = self.make_ndk(self.root / "environment-ndk")
+        self.option_ndk = self.make_ndk(self.root / "option-ndk")
+        self.sdk = self.root / "sdk"
+        self.pinned_ndk = self.make_ndk(self.sdk / "ndk" / PINNED_NDK_VERSION)
+        self.missing_ndk = self.root / "missing-ndk"
+        self.enterContext(mock.patch.dict(os.environ, {"ANDROID_NDK": str(self.environment_ndk)}))
+        for name in ("ANDROID_SDK_ROOT", "ANDROID_HOME"):
+            os.environ.pop(name, None)
+        self.enterContext(mock.patch.object(common, "PROJECT_ROOT", self.root))
+        self.enterContext(mock.patch.object(common, "selected_ndk_path", None))
         os.chdir(self.caller)
 
         spec = importlib.util.spec_from_file_location("mj_pdf_build_dependencies_cli_tests", CLI_PATH)
@@ -71,6 +81,12 @@ class CliTests(unittest.TestCase):
                 return _open(file, mode, *args, **kwargs)
 
             self.enterContext(mock.patch.object(module, "open", side_effect=read_only_open))
+
+    @staticmethod
+    def make_ndk(path):
+        path.mkdir(parents=True)
+        (path / "ndk-build").write_text("#!/bin/sh\n")
+        return path
 
     def arguments(self, *arguments):
         return mock.patch.object(sys, "argv", [str(CLI_PATH), *arguments])
@@ -226,6 +242,83 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(self.events, [
                     (name, [Arch.arm64], PROJECT_ROOT / "build_dependencies") for name in expected
                 ])
+
+    def test_ndk_option_is_documented_with_its_resolution_order(self):
+        with self.arguments("--help"), self.assertRaises(SystemExit) as raised:
+            self.cli.parse_args()
+        self.assertEqual(raised.exception.code, 0)
+        help_text = " ".join(self.stdout.getvalue().split())
+        self.assertIn("--ndk PATH", help_text)
+        positions = [help_text.index(name) for name in (
+            "this option", "ANDROID_NDK", PINNED_NDK_VERSION, "ANDROID_SDK_ROOT", "ANDROID_HOME", "local.properties",
+        )]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_ndk_option_wins_over_environment_for_the_whole_build(self):
+        seen = []
+        with self.arguments("--native-only", "--abi", "arm64-v8a", "--ndk", str(self.option_ndk)), \
+                mock.patch.object(self.cli, "LIB_DIR_PATH", str(self.libs)), \
+                mock.patch.object(self.cli, "build_native_code",
+                                  side_effect=lambda arches: seen.append(common.find_ndk_path())):
+            self.cli.main()
+        self.assertEqual(seen, [str(self.option_ndk)])
+        self.assertEqual(Path.cwd(), self.caller)
+
+    def test_dry_run_reports_resolved_ndk_and_its_source(self):
+        cases = (
+            (("--ndk", str(self.option_ndk)), {}, self.option_ndk, "--ndk"),
+            ((), {}, self.environment_ndk, "ANDROID_NDK"),
+            ((), {"ANDROID_NDK": "", "ANDROID_SDK_ROOT": str(self.sdk)}, self.pinned_ndk, "ANDROID_SDK_ROOT"),
+        )
+        for arguments, environment, expected, source in cases:
+            with self.subTest(source=source), self.arguments("--native-only", "--dry-run", *arguments), \
+                    mock.patch.dict(os.environ, environment):
+                self.stdout.seek(0)
+                self.stdout.truncate()
+                self.cli.main()
+                line = next(line for line in self.stdout.getvalue().splitlines() if line.startswith("* NDK:"))
+                self.assertIn(str(expected), line)
+                self.assertIn(source, line)
+                self.assertEqual(self.events, [])
+
+    def test_bad_explicit_ndk_stops_before_any_build_step(self):
+        cases = (
+            (("--ndk", str(self.missing_ndk)), {"ANDROID_SDK_ROOT": str(self.sdk)}, "--ndk"),
+            (("--ndk", str(self.libs)), {"ANDROID_SDK_ROOT": str(self.sdk)}, "--ndk"),
+            ((), {"ANDROID_NDK": str(self.missing_ndk), "ANDROID_SDK_ROOT": str(self.sdk)}, "ANDROID_NDK"),
+        )
+        for arguments, environment, source in cases:
+            for extra in ((), ("--dry-run",)):
+                with self.subTest(arguments=arguments, extra=extra), self.arguments(
+                    "--abi", "arm64-v8a", *arguments, *extra,
+                ), mock.patch.dict(os.environ, environment), \
+                        mock.patch.object(os, "chdir", side_effect=AssertionError("Unexpected chdir")):
+                    self.stdout.seek(0)
+                    self.stdout.truncate()
+                    with self.assertRaises(SystemExit) as raised:
+                        self.cli.main()
+                    self.assertEqual(raised.exception.code, 1)
+                    self.assertIn(source, self.stdout.getvalue())
+                    self.assertNotIn("* NDK:", self.stdout.getvalue())
+                    self.assertEqual(self.events, [])
+                    self.assertIsNone(common.selected_ndk_path)
+
+    def test_no_ndk_fails_a_real_build_and_passes_a_dry_run(self):
+        with mock.patch.dict(os.environ, {"ANDROID_NDK": "", "ANDROID_SDK_ROOT": str(self.root / "no-sdk")}):
+            with self.arguments("--native-only", "--abi", "arm64-v8a"), \
+                    mock.patch.object(os, "chdir", side_effect=AssertionError("Unexpected chdir")):
+                with self.assertRaises(SystemExit) as raised:
+                    self.cli.main()
+                self.assertEqual(raised.exception.code, 1)
+                self.assertIn("--ndk", self.stdout.getvalue())
+                self.assertIn(PINNED_NDK_VERSION, self.stdout.getvalue())
+                self.assertEqual(self.events, [])
+            self.stdout.seek(0)
+            self.stdout.truncate()
+            with self.arguments("--native-only", "--dry-run"):
+                self.cli.main()
+            self.assertIn("* NDK: none found", self.stdout.getvalue())
+            self.assertEqual(self.events, [])
 
 
 if __name__ == "__main__":

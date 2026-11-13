@@ -1,5 +1,7 @@
 import hashlib
 import os
+from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -7,10 +9,17 @@ import tarfile
 import time
 from urllib.parse import unquote, urlsplit
 
-from build_dependencies.values import LIB_DIR_PATH, ARCH_NAMES, DEFAULT_TOOLCHAIN, ANDROID_TOOLCHAIN_FILENAME, \
+from build_dependencies.values import LIB_DIR_PATH, ARCH_NAMES, ANDROID_TOOLCHAIN_FILENAME, PINNED_NDK_VERSION, \
     get_toolchain_path, FILE_NAMES, Lib
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+NDK_OPTION = "--ndk"
+NDK_ENVIRONMENT_VARIABLE = "ANDROID_NDK"
+SDK_ENVIRONMENT_VARIABLES = ("ANDROID_SDK_ROOT", "ANDROID_HOME")
+LOCAL_PROPERTIES_SDK_SOURCE = "sdk.dir in local.properties"
+
 alternative_cpp_path = ""
+selected_ndk_path = None
 
 DOWNLOAD_RETRY_DELAYS = (1, 4, 9)
 DOWNLOAD_TIMEOUT = (15, 60)
@@ -171,23 +180,78 @@ def get_lib_path(arch, lib_filename, levels_up=2):
 
 
 def get_toolchain():
-    path = os.path.join(DEFAULT_TOOLCHAIN, ANDROID_TOOLCHAIN_FILENAME)
-    if os.path.exists(path):
-        return path
+    return os.path.join(get_toolchain_path(find_ndk_path()), ANDROID_TOOLCHAIN_FILENAME)
 
-    log(f"Searching for {ANDROID_TOOLCHAIN_FILENAME}")
-    toolchain_path = get_toolchain_path(find_ndk_path())
-    return os.path.join(toolchain_path, ANDROID_TOOLCHAIN_FILENAME)
+
+def select_ndk(path):
+    global selected_ndk_path
+    selected_ndk_path = path
 
 
 def find_ndk_path():
-    try:
-        return os.environ["ANDROID_NDK"]
-    except KeyError:
-        error(f"ANDROID_NDK env variable is empty. Thus, can't locate {ANDROID_TOOLCHAIN_FILENAME}\n"
-              f'Hint: Try running: find / -name "*android.toolchain.cmake*" 2>/dev/null\n'
-              f'      Then run ANDROID_NDK=SOME_PATH/android-ndk-SOMETHING/android-ndk-SOME_VERSION python build_dependencies.py')
-        exit(1)
+    if selected_ndk_path is None:
+        path, _ = resolve_ndk()
+        if path is None:
+            error(missing_ndk_message())
+        select_ndk(path)
+    return selected_ndk_path
+
+
+def resolve_ndk(option_path=None, environment=None):
+    environment = os.environ if environment is None else environment
+    if option_path is not None:
+        source = f"the {NDK_OPTION} option"
+        return _checked_ndk(option_path, source), source
+    if environment.get(NDK_ENVIRONMENT_VARIABLE):
+        source = f"the {NDK_ENVIRONMENT_VARIABLE} environment variable"
+        return _checked_ndk(environment[NDK_ENVIRONMENT_VARIABLE], source), source
+    for sdk_source, sdk_path in _sdk_locations(environment):
+        candidate = os.path.join(sdk_path, "ndk", PINNED_NDK_VERSION)
+        if _has_ndk_build(candidate):
+            return os.path.abspath(candidate), f"the pinned version {PINNED_NDK_VERSION} under {sdk_source}"
+    return None, None
+
+
+def missing_ndk_message():
+    return (f"No Android NDK found, so ndk-build and {ANDROID_TOOLCHAIN_FILENAME} cannot be located.\n"
+            f"Hint: pass {NDK_OPTION} PATH, set {NDK_ENVIRONMENT_VARIABLE}, or install NDK {PINNED_NDK_VERSION} "
+            f"at <sdk>/ndk/{PINNED_NDK_VERSION}, where <sdk> is {' or '.join(SDK_ENVIRONMENT_VARIABLES)} "
+            f"or {LOCAL_PROPERTIES_SDK_SOURCE}")
+
+
+def _checked_ndk(path, source):
+    if not os.path.isdir(path):
+        error(f"The NDK given by {source} does not exist: {path}")
+    if not _has_ndk_build(path):
+        error(f"The NDK given by {source} has no ndk-build: {path}")
+    return os.path.abspath(path)
+
+
+def _has_ndk_build(path):
+    return os.path.isfile(os.path.join(path, "ndk-build"))
+
+
+def _sdk_locations(environment):
+    for name in SDK_ENVIRONMENT_VARIABLES:
+        if environment.get(name):
+            yield name, environment[name]
+    sdk_dir = local_properties_sdk_dir()
+    if sdk_dir:
+        yield LOCAL_PROPERTIES_SDK_SOURCE, sdk_dir
+
+
+def local_properties_sdk_dir():
+    path = PROJECT_ROOT / "local.properties"
+    if not path.is_file():
+        return None
+    sdk_dir = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\s*sdk\.dir\s*[=:]\s*(.*?)\s*$", line)
+        if match:
+            sdk_dir = re.sub(r"\\(.)", r"\1", match.group(1))
+    if not sdk_dir:
+        return None
+    return os.path.join(PROJECT_ROOT, sdk_dir)
 
 
 def get_shared_cpp_libs_path():
