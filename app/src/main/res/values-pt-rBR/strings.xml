@@ -21,6 +21,13 @@
     <string name="intro_library_covers">Capas, progresso de leitura e status</string>
     <string name="intro_library_folders">Navegue por suas pastas como em um gerenciador de arquivos</string>
     <string name="intro_library_search">Busque em todos os PDFs do seu dispositivo</string>
+    <string name="intro_access_title">Permitir acesso a arquivos</string>
+    <string name="intro_access_find">Encontre e abra todos os PDFs deste dispositivo sem criar cópias</string>
+    <string name="intro_access_recent">Continue abrindo documentos em Recentes quando o aplicativo que os compartilhou retirar o acesso, se o original estiver neste dispositivo</string>
+    <string name="intro_access_without">Sem acesso a arquivos, os arquivos compartilhados são copiados ou deixam de abrir, e a Biblioteca permanece vazia</string>
+    <string name="intro_access_privacy">Seus arquivos nunca saem do seu dispositivo</string>
+    <string name="intro_access_allow">Permitir acesso</string>
+    <string name="intro_access_allowed">Acesso permitido</string>
     <string name="intro_reading_title">Feito para leituras longas</string>
     <string name="intro_reading_dark">Modo escuro para as próprias páginas</string>
     <string name="intro_reading_crop">Corte as margens para uma leitura mais focada</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">Favoritos</string>
     <string name="search">Buscar</string>
     <string name="search_web">Pesquisar na web</string>
+    <string name="copy_consent_title">O MJ PDF não consegue encontrar este arquivo novamente</string>
+    <string name="copy_consent_message">Outro aplicativo compartilhou este arquivo com o MJ PDF. O MJ PDF pode lê-lo agora, mas sem acesso a arquivos não conseguirá encontrá-lo sozinho mais tarde. O arquivo tem %1$s.</string>
+    <string name="copy_consent_message_unknown_size">Outro aplicativo compartilhou este arquivo com o MJ PDF. O MJ PDF pode lê-lo agora, mas sem acesso a arquivos não conseguirá encontrá-lo sozinho mais tarde.</string>
+    <string name="copy_consent_message_with_access">Outro aplicativo compartilhou este arquivo com o MJ PDF. O MJ PDF pode lê-lo agora, mas não encontrou o original no seu dispositivo. O link de compartilhamento pode parar de funcionar mais tarde.</string>
+    <string name="copy_consent_size">O arquivo tem %1$s.</string>
+    <string name="copy_consent_no_space">Não há espaço livre suficiente para manter uma cópia.</string>
+    <string name="copy_consent_copy">Manter uma cópia</string>
+    <string name="copy_consent_grant">Permitir acesso</string>
+    <string name="copy_consent_just_open">Apenas ler</string>
+    <string name="copy_consent_remember">Lembrar minha escolha para arquivos compartilhados</string>
     <string name="highlight_yellow">Destaque amarelo</string>
     <string name="highlight_green">Destaque verde</string>
     <string name="highlight_blue">Destaque azul</string>
@@ -767,6 +784,24 @@
     <string name="hash_failed_notice">Não foi possível identificar este arquivo. A posição de leitura e as configurações não serão salvas nesta sessão.</string>
     <string name="shared_copy_saved_public">Uma cópia foi salva em Documents/MJ PDF</string>
     <string name="shared_copy_saved_private">Uma cópia foi mantida no armazenamento do aplicativo para que este arquivo continue disponível</string>
+    <string name="shared_copy_saved_public_without_access">Cópia salva em Documents/MJ PDF. O MJ PDF não consegue encontrar arquivos compartilhados sem acesso a arquivos.</string>
+    <string name="shared_copy_saved_private_without_access">Cópia salva no armazenamento do aplicativo. O MJ PDF não consegue encontrar arquivos compartilhados sem acesso a arquivos.</string>
+    <string name="shared_copy_allow_access">Permitir acesso</string>
+    <string name="copy_cleanup_title">Remover cópias de que o MJ PDF não precisa mais?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">O MJ PDF manteve %1$d cópia enquanto não tinha acesso a arquivos. O original está neste dispositivo agora. Remover a cópia libera espaço.</item>
+        <item quantity="many">O MJ PDF manteve %1$d cópias enquanto não tinha acesso a arquivos. Os originais estão neste dispositivo agora. Remover as cópias libera espaço.</item>
+        <item quantity="other">O MJ PDF manteve %1$d cópias enquanto não tinha acesso a arquivos. Os originais estão neste dispositivo agora. Remover as cópias libera espaço.</item>
+    </plurals>
+    <string name="copy_cleanup_more">e mais %1$d</string>
+    <string name="copy_cleanup_remove">Remover cópias</string>
+    <string name="copy_cleanup_keep">Manter cópias</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">%1$d cópia removida</item>
+        <item quantity="many">%1$d cópias removidas</item>
+        <item quantity="other">%1$d cópias removidas</item>
+    </plurals>
+    <string name="copy_cleanup_partial">Removidas: %1$d. Mantidas: %2$d, pois não foi possível removê-las com segurança</string>
     <string name="home_open_anyway">Abrir Mesmo Assim</string>
     <string name="home_cover_description">Capa do PDF</string>
     <string name="disable_home_library_title">Desativar Biblioteca Inicial</string>
@@ -808,7 +843,13 @@
     <string name="history_enabled_title">Salvar Histórico de Leitura</string>
     <string name="history_enabled_summary">Lembre arquivos abertos, posições de leitura e configurações por arquivo.</string>
     <string name="keep_shared_copies_title">Manter Cópias de Arquivos Compartilhados</string>
-    <string name="keep_shared_copies_summary">Quando um PDF chega por um compartilhamento temporário de outro aplicativo, salve uma cópia em Documents/MJ PDF para que ele continue disponível.</string>
+    <string name="keep_shared_copies_summary">Escolha entre perguntar, sempre manter uma cópia ou nunca manter uma cópia quando não for possível garantir que um arquivo compartilhado possa ser reaberto.</string>
+    <string name="shared_copy_mode_always">Sempre manter uma cópia</string>
+    <string name="shared_copy_mode_always_summary">Manter uma cópia quando não for possível garantir que um arquivo compartilhado possa ser reaberto. Para arquivos muito grandes ou quando houver pouco espaço, ainda será solicitada confirmação antes.</string>
+    <string name="shared_copy_mode_ask">Perguntar toda vez</string>
+    <string name="shared_copy_mode_ask_summary">Perguntar antes de manter uma cópia quando não for possível garantir que um arquivo compartilhado possa ser reaberto.</string>
+    <string name="shared_copy_mode_never">Nunca manter uma cópia</string>
+    <string name="shared_copy_mode_never_summary">Os arquivos compartilhados são lidos no local original. Eles podem deixar de abrir em Recentes mais tarde, e a Biblioteca não pode encontrá-los sem acesso a arquivos.</string>
     <string name="reading_history">Histórico de Leitura</string>
     <string name="reading_history_row_summary">Veja e exclua tudo o que o aplicativo lembra sobre seus arquivos</string>
     <string name="reading_history_empty">Nenhum histórico de leitura ainda.</string>
@@ -925,13 +966,6 @@
     <string name="annotation_save_same_file_message">Esse é o arquivo que você está lendo. Salvar uma cópia mantém o original intacto, então escolha outro nome ou local.</string>
     <string name="annotation_save_same_file_title">Escolha um arquivo diferente</string>
     <string name="backup_error_snapshot_not_retrievable">O instantâneo de segurança foi gravado, mas não pôde ser encontrado novamente depois.</string>
-    <string name="copy_consent_copy">Manter uma cópia</string>
-    <string name="copy_consent_grant">Permitir acesso</string>
-    <string name="copy_consent_just_open">Apenas ler</string>
-    <string name="copy_consent_message">Este arquivo foi compartilhado com o MJ PDF em vez de aberto do seu armazenamento, e tem %1$s. O MJ PDF pode lê-lo agora, mas o link de compartilhamento pode parar de funcionar mais tarde, e o aplicativo não tem permissão para encontrar o arquivo novamente por conta própria.</string>
-    <string name="copy_consent_message_unknown_size">Este arquivo foi compartilhado com o MJ PDF em vez de aberto do seu armazenamento. O MJ PDF pode lê-lo agora, mas o link de compartilhamento pode parar de funcionar mais tarde, e o aplicativo não tem permissão para encontrar o arquivo novamente por conta própria.</string>
-    <string name="copy_consent_no_space">Não há espaço livre suficiente para manter uma cópia.</string>
-    <string name="copy_consent_title">Manter uma cópia deste arquivo?</string>
     <string name="hide_delay_summary">Por quanto tempo a sobreposição de tela cheia e os controles do modo texto ficam visíveis antes de se ocultarem.</string>
     <string name="hide_delay_title">Tempo para Ocultar os Controles</string>
     <string name="open_link">Abrir link</string>
@@ -944,10 +978,6 @@
     <string name="reading_mode_summary">Como as páginas são organizadas e como você navega entre elas.</string>
     <string name="reading_mode_title">Modo de Leitura</string>
     <string name="rotation_not_available">Girar não tem efeito aqui porque o sistema controla a orientação desta janela.</string>
-    <string name="shared_copy_mode_always">Sempre manter uma cópia</string>
-    <string name="shared_copy_mode_always_summary">As cópias são salvas sem perguntar. Arquivos muito grandes e pouco armazenamento ainda perguntam antes.</string>
-    <string name="shared_copy_mode_ask">Perguntar toda vez</string>
-    <string name="shared_copy_mode_ask_summary">Cada arquivo compartilhado pergunta antes de uma cópia ser salva.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d segundo</item>

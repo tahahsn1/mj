@@ -13,6 +13,8 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
+import com.gitlab.mudlej.MjPdfReader.core.io.DurableCopyStore
+import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityHomeBinding
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
@@ -31,6 +33,8 @@ internal class HomeRendering(
     private val libraryController: HomeLibraryController,
     private val libraryScanner: LibraryScanner,
     private val permissionManager: PermissionManager,
+    private val historyPolicy: HistoryPolicy,
+    private val copyCleanupController: CopyCleanupController,
     private val recentTab: RecentTabController,
     private val libraryTab: LibraryTabController,
     private val foldersTab: FoldersTabController,
@@ -50,6 +54,7 @@ internal class HomeRendering(
     private var committedRevision = -1L
     private var recordSnapshot: RecordSnapshot? = null
     private var lastRelinkStamp: RelinkStamp? = null
+    private var lastCopyCleanupGeneration: Long? = null
     private var storageAccess = initialAccess
     private var storageAccessRevision = 0L
     private var coversNeedRebind = false
@@ -208,7 +213,21 @@ internal class HomeRendering(
                     !current.active && recordCache.epoch == availability.epoch && permissionManager.hasFullAccess()
             },
         )
-        if (recordCache.epoch == availability.epoch && isStorageAccessCurrent(access)) lastRelinkStamp = stamp
+        if (recordCache.epoch != availability.epoch || !isStorageAccessCurrent(access)) return
+        lastRelinkStamp = stamp
+        if (lastCopyCleanupGeneration == scanIndex.generation || !historyPolicy.canRecord()) return
+        val candidates = withContext(Dispatchers.IO) {
+            libraryController.redundantCopies(scanIndex, requestedRecords) {
+                DurableCopyStore.isCopyLocation(activity, it)
+            }
+        }
+        val current = libraryScanner.index.value
+        if (current.generation != scanIndex.generation || current.revision != scanIndex.revision ||
+            current.active || recordCache.epoch != availability.epoch || !isStorageAccessCurrent(access) ||
+            !historyPolicy.canRecord()
+        ) return
+        lastCopyCleanupGeneration = scanIndex.generation
+        copyCleanupController.offer(candidates)
     }
 
     private suspend fun loadRecordMetadata(): RecordSnapshot? {

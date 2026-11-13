@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentSize
 import com.gitlab.mudlej.MjPdfReader.core.io.DurableCopyStore
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
@@ -27,7 +28,7 @@ class TemporaryCopyImporter(
     private val pref: Preferences,
     private val currentDocument: () -> Pair<Uri?, String>,
     private val scope: CoroutineScope,
-    private val onCopySaved: (String, Int) -> Unit,
+    private val onCopySaved: (String, Int, Boolean) -> Unit,
     private val onCopyNeedsConsent: (CopyConsentRequest) -> Unit,
 ) : DocumentListener {
 
@@ -76,20 +77,31 @@ class TemporaryCopyImporter(
         }
         val sizeBytes = DocumentSize.of(context, uri)
         val freeBytes = DocumentSize.availableBytes(context)
-        if (pref.getSharedCopyMode() == SharedCopyMode.ASK || temporaryCopyNeedsConsent(sizeBytes, freeBytes)) {
-            val fits = temporaryCopyFits(sizeBytes, freeBytes)
-            onCopyNeedsConsent(CopyConsentRequest(fileHash, uri, name, sizeBytes, fits))
-            return
+        when (sharedCopyDecision(pref.getSharedCopyMode(), sizeBytes, freeBytes)) {
+            SharedCopyDecision.SKIP -> return
+            SharedCopyDecision.ASK -> onCopyNeedsConsent(
+                CopyConsentRequest(
+                    fileHash, uri, name, sizeBytes, temporaryCopyFits(sizeBytes, freeBytes),
+                    PermissionManager.hasFullAccess(context),
+                )
+            )
+            SharedCopyDecision.COPY -> performCopy(fileHash, uri, name)
         }
-        performCopy(fileHash, uri, name)
     }
 
     suspend fun performCopy(fileHash: String, uri: Uri, name: String) {
         val record = pdfRepository.findRecord(fileHash) ?: return
+        val offerAccess = !PermissionManager.hasFullAccess(context)
         val copy = DurableCopyStore.saveCopy(context, uri, name, fileHash) ?: return
         pdfRepository.updateRecordIdentity(fileHash, copy.uri, record.fileName, record.lastOpened)
         pdfRepository.setRecordSourceUri(fileHash, uri.toString())
-        onCopySaved(fileHash, if (copy.isPublic) R.string.shared_copy_saved_public else R.string.shared_copy_saved_private)
+        val messageRes = when {
+            offerAccess && copy.isPublic -> R.string.shared_copy_saved_public_without_access
+            offerAccess -> R.string.shared_copy_saved_private_without_access
+            copy.isPublic -> R.string.shared_copy_saved_public
+            else -> R.string.shared_copy_saved_private
+        }
+        onCopySaved(fileHash, messageRes, offerAccess)
     }
 
     private fun isReadable(uri: Uri): Boolean {
@@ -134,3 +146,16 @@ private val EXCLUDED_AUTHORITIES = setOf(
     "com.android.providers.downloads.documents",
     "com.android.providers.media.documents",
 )
+
+internal enum class SharedCopyDecision { COPY, ASK, SKIP }
+
+internal fun sharedCopyDecision(mode: SharedCopyMode, sizeBytes: Long?, freeBytes: Long?): SharedCopyDecision =
+    when (mode) {
+        SharedCopyMode.NEVER_COPY -> SharedCopyDecision.SKIP
+        SharedCopyMode.ASK -> SharedCopyDecision.ASK
+        SharedCopyMode.ALWAYS_COPY -> if (temporaryCopyNeedsConsent(sizeBytes, freeBytes)) {
+            SharedCopyDecision.ASK
+        } else {
+            SharedCopyDecision.COPY
+        }
+    }

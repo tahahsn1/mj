@@ -21,6 +21,13 @@
     <string name="intro_library_covers">جلدها، پیشرفت خواندن و وضعیت‌ها</string>
     <string name="intro_library_folders">پوشه‌های خود را مانند یک مدیر پرونده مرور کنید</string>
     <string name="intro_library_search">جستجوی هر PDF روی دستگاه شما</string>
+    <string name="intro_access_title">اجازه دسترسی به پرونده‌ها</string>
+    <string name="intro_access_find">همه PDFهای این دستگاه را بدون ساختن نسخه پیدا و باز کنید</string>
+    <string name="intro_access_recent">حتی وقتی برنامه هم‌رسان دسترسی را لغو می‌کند، سندها را از بخش اخیر باز کنید، اگر فایل اصلی روی این دستگاه باشد</string>
+    <string name="intro_access_without">بدون دسترسی به پرونده‌ها، از پرونده‌های هم‌رسانی‌شده نسخه ساخته می‌شود یا دیگر باز نمی‌شوند و کتابخانه خالی می‌ماند</string>
+    <string name="intro_access_privacy">پرونده‌های شما هرگز از دستگاه شما خارج نمی‌شوند</string>
+    <string name="intro_access_allow">اجازه دسترسی</string>
+    <string name="intro_access_allowed">دسترسی مجاز است</string>
     <string name="intro_reading_title">ساخته شده برای خواندن طولانی</string>
     <string name="intro_reading_dark">حالت تیره برای خود صفحات</string>
     <string name="intro_reading_crop">برش حاشیه‌ها برای خواندن متمرکز</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">نشانه‌ها</string>
     <string name="search">جستجو</string>
     <string name="search_web">جستجوی وب</string>
+    <string name="copy_consent_title">MJ PDF نمی‌تواند این پرونده را دوباره پیدا کند</string>
+    <string name="copy_consent_message">برنامه دیگری این پرونده را با MJ PDF هم‌رسانی کرده است. MJ PDF اکنون می‌تواند آن را بخواند، اما بدون دسترسی به پرونده‌ها نمی‌تواند بعداً آن را به‌تنهایی پیدا کند. اندازه پرونده %1$s است.</string>
+    <string name="copy_consent_message_unknown_size">برنامه دیگری این پرونده را با MJ PDF هم‌رسانی کرده است. MJ PDF اکنون می‌تواند آن را بخواند، اما بدون دسترسی به پرونده‌ها نمی‌تواند بعداً آن را به‌تنهایی پیدا کند.</string>
+    <string name="copy_consent_message_with_access">برنامه دیگری این پرونده را با MJ PDF هم‌رسانی کرده است. MJ PDF اکنون می‌تواند آن را بخواند، اما نسخه اصلی را روی دستگاه شما پیدا نکرده است. پیوند اشتراک‌گذاری ممکن است بعداً از کار بیفتد.</string>
+    <string name="copy_consent_size">اندازه پرونده %1$s است.</string>
+    <string name="copy_consent_no_space">فضای خالی کافی برای نگه‌داری یک نسخه وجود ندارد.</string>
+    <string name="copy_consent_copy">نگه‌داری نسخه</string>
+    <string name="copy_consent_grant">اجازه دسترسی به پرونده</string>
+    <string name="copy_consent_just_open">فقط خواندن</string>
+    <string name="copy_consent_remember">انتخاب من برای پرونده‌های هم‌رسانی‌شده به خاطر سپرده شود</string>
     <string name="highlight_yellow">هایلایت زرد</string>
     <string name="highlight_green">هایلایت سبز</string>
     <string name="highlight_blue">هایلایت آبی</string>
@@ -762,6 +779,22 @@
     <string name="hash_failed_notice">این پرونده قابل شناسایی نبود. موقعیت خواندن و تنظیمات در این نشست ذخیره نخواهند شد.</string>
     <string name="shared_copy_saved_public">یک نسخه در Documents/MJ PDF ذخیره شد</string>
     <string name="shared_copy_saved_private">یک نسخه در حافظه برنامه نگه داشته شد تا این پرونده در دسترس بماند</string>
+    <string name="shared_copy_saved_public_without_access">نسخه‌ای در Documents/MJ PDF ذخیره شد. MJ PDF بدون دسترسی به پرونده‌ها نمی‌تواند پرونده‌های هم‌رسانی‌شده را پیدا کند.</string>
+    <string name="shared_copy_saved_private_without_access">نسخه‌ای در فضای ذخیره‌سازی برنامه ذخیره شد. MJ PDF بدون دسترسی به پرونده‌ها نمی‌تواند پرونده‌های هم‌رسانی‌شده را پیدا کند.</string>
+    <string name="shared_copy_allow_access">اجازه دسترسی</string>
+    <string name="copy_cleanup_title">نسخه‌هایی که MJ PDF دیگر نیاز ندارد حذف شوند؟</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF هنگامی که به پرونده‌ها دسترسی نداشت، %1$d نسخه نگه داشت. پرونده اصلی اکنون روی این دستگاه است. حذف نسخه فضا را آزاد می‌کند.</item>
+        <item quantity="other">MJ PDF هنگامی که به پرونده‌ها دسترسی نداشت، %1$d نسخه نگه داشت. پرونده‌های اصلی اکنون روی این دستگاه هستند. حذف نسخه‌ها فضا را آزاد می‌کند.</item>
+    </plurals>
+    <string name="copy_cleanup_more">و %1$d مورد دیگر</string>
+    <string name="copy_cleanup_remove">حذف نسخه‌ها</string>
+    <string name="copy_cleanup_keep">نگه‌داری نسخه‌ها</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">%1$d نسخه حذف شد</item>
+        <item quantity="other">%1$d نسخه حذف شد</item>
+    </plurals>
+    <string name="copy_cleanup_partial">%1$d حذف شد و %2$d باقی ماند، چون حذف ایمن ممکن نبود</string>
     <string name="home_open_anyway">به هر حال باز شود</string>
     <string name="home_cover_description">جلد PDF</string>
     <string name="disable_home_library_title">غیرفعال کردن کتابخانه خانه</string>
@@ -802,7 +835,13 @@
     <string name="history_enabled_title">ذخیره تاریخچه خواندن</string>
     <string name="history_enabled_summary">پرونده‌های بازشده، موقعیت‌های خواندن و تنظیمات هر پرونده را به خاطر بسپار.</string>
     <string name="keep_shared_copies_title">نگه‌داری نسخه‌ای از پرونده‌های اشتراکی</string>
-    <string name="keep_shared_copies_summary">وقتی یک PDF از طریق اشتراک‌گذاری موقت از برنامه‌ای دیگر می‌رسد، نسخه‌ای از آن را در Documents/MJ PDF ذخیره کن تا در دسترس بماند.</string>
+    <string name="keep_shared_copies_summary">وقتی باز شدن دوباره پرونده هم‌رسانی‌شده تضمین‌شده نیست، انتخاب کنید که پرسیده شود، همیشه نسخه‌ای نگه‌داری شود یا هرگز نسخه‌ای نگه‌داری نشود.</string>
+    <string name="shared_copy_mode_always">همیشه نسخه‌ای نگه‌داری شود</string>
+    <string name="shared_copy_mode_always_summary">وقتی باز شدن دوباره پرونده هم‌رسانی‌شده تضمین‌شده نیست، نسخه‌ای نگه‌داری شود. برای پرونده‌های بسیار بزرگ یا هنگام کمبود فضای ذخیره‌سازی همچنان ابتدا پرسیده می‌شود.</string>
+    <string name="shared_copy_mode_ask">هر بار پرسیده شود</string>
+    <string name="shared_copy_mode_ask_summary">وقتی باز شدن دوباره پرونده هم‌رسانی‌شده تضمین‌شده نیست، پیش از نگه‌داری نسخه پرسیده شود.</string>
+    <string name="shared_copy_mode_never">هرگز نسخه‌ای نگه‌داری نشود</string>
+    <string name="shared_copy_mode_never_summary">پرونده‌های هم‌رسانی‌شده از محل اصلی خوانده می‌شوند. ممکن است بعداً از بخش اخیر باز نشوند و کتابخانه بدون دسترسی به پرونده‌ها نمی‌تواند آن‌ها را پیدا کند.</string>
     <string name="reading_history">تاریخچه خواندن</string>
     <string name="reading_history_row_summary">دیدن و حذف هر آنچه برنامه درباره پرونده‌های شما به خاطر دارد</string>
     <string name="reading_history_empty">هنوز تاریخچه خواندنی نیست.</string>
@@ -919,13 +958,6 @@
     <string name="annotation_save_same_file_message">این همان پرونده‌ای است که در حال خواندن آن هستید. ذخیره یک نسخه، پرونده اصلی را دست‌نخورده نگه می‌دارد، پس نام یا محل دیگری انتخاب کنید.</string>
     <string name="annotation_save_same_file_title">پرونده‌ای دیگر انتخاب کنید</string>
     <string name="backup_error_snapshot_not_retrievable">تصویر لحظه‌ای ایمنی نوشته شد اما پس از آن دیگر پیدا نشد.</string>
-    <string name="copy_consent_copy">نگه‌داری نسخه</string>
-    <string name="copy_consent_grant">اجازه دسترسی به پرونده</string>
-    <string name="copy_consent_just_open">فقط خواندن</string>
-    <string name="copy_consent_message">این پرونده به‌جای باز شدن از فضای ذخیره‌سازی شما، با MJ PDF هم‌رسانی شده و اندازه آن %1$s است. MJ PDF اکنون می‌تواند آن را بخواند، اما پیوند اشتراک‌گذاری ممکن است بعداً از کار بیفتد و برنامه مجوزی برای پیدا کردن دوباره پرونده به‌تنهایی ندارد.</string>
-    <string name="copy_consent_message_unknown_size">این پرونده به‌جای باز شدن از فضای ذخیره‌سازی شما، با MJ PDF هم‌رسانی شده است. MJ PDF اکنون می‌تواند آن را بخواند، اما پیوند اشتراک‌گذاری ممکن است بعداً از کار بیفتد و برنامه مجوزی برای پیدا کردن دوباره پرونده به‌تنهایی ندارد.</string>
-    <string name="copy_consent_no_space">فضای خالی کافی برای نگه‌داری یک نسخه وجود ندارد.</string>
-    <string name="copy_consent_title">نسخه‌ای از این پرونده نگه‌داری شود؟</string>
     <string name="hide_delay_summary">روکش تمام‌صفحه و کنترل‌های حالت متنی چه مدت پیش از پنهان شدن نمایان بمانند.</string>
     <string name="hide_delay_title">تأخیر پنهان شدن کنترل‌ها</string>
     <string name="open_link">باز کردن پیوند</string>
@@ -938,10 +970,6 @@
     <string name="reading_mode_summary">نحوه چیدمان صفحات و نحوه جابه‌جایی شما بین آن‌ها.</string>
     <string name="reading_mode_title">حالت خواندن</string>
     <string name="rotation_not_available">چرخش اینجا اثری ندارد، زیرا سامانه جهت این پنجره را کنترل می‌کند.</string>
-    <string name="shared_copy_mode_always">همیشه نسخه‌ای نگه‌داری شود</string>
-    <string name="shared_copy_mode_always_summary">نسخه‌ها بدون پرسش ذخیره می‌شوند. پرونده‌های بسیار بزرگ و فضای ذخیره‌سازی کم همچنان ابتدا می‌پرسند.</string>
-    <string name="shared_copy_mode_ask">هر بار پرسیده شود</string>
-    <string name="shared_copy_mode_ask_summary">پیش از ذخیره نسخه هر پرونده اشتراکی، پرسیده می‌شود.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d ثانیه</item>

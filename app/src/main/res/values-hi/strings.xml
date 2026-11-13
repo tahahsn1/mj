@@ -21,6 +21,13 @@
     <string name="intro_library_covers">कवर, पढ़ने की प्रगति और स्थितियाँ</string>
     <string name="intro_library_folders">फ़ाइल मैनेजर की तरह अपने फ़ोल्डर ब्राउज़ करें</string>
     <string name="intro_library_search">अपने डिवाइस की हर PDF खोजें</string>
+    <string name="intro_access_title">फ़ाइल एक्सेस की अनुमति दें</string>
+    <string name="intro_access_find">बिना प्रतियां बनाए इस डिवाइस की सभी PDF ढूंढें और खोलें</string>
+    <string name="intro_access_recent">साझा करने वाला ऐप एक्सेस वापस ले ले, तब भी हाल ही में के दस्तावेज़ खोलते रहें, अगर मूल फ़ाइल इस डिवाइस पर हो</string>
+    <string name="intro_access_without">फ़ाइल एक्सेस के बिना, साझा की गई फ़ाइलों की प्रतियां बनती हैं या वे खुलना बंद हो जाती हैं और लाइब्रेरी खाली रहती है</string>
+    <string name="intro_access_privacy">आपकी फ़ाइलें कभी भी आपके डिवाइस से बाहर नहीं जातीं</string>
+    <string name="intro_access_allow">एक्सेस की अनुमति दें</string>
+    <string name="intro_access_allowed">एक्सेस की अनुमति है</string>
     <string name="intro_reading_title">लंबे समय तक पढ़ने के लिए बनाया गया</string>
     <string name="intro_reading_dark">पेजों के लिए स्वयं डार्क मोड</string>
     <string name="intro_reading_crop">एकाग्र पढ़ने के लिए मार्जिन क्रॉप करें</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">बुकमार्क</string>
     <string name="search">खोज</string>
     <string name="search_web">वेब पर खोजें</string>
+    <string name="copy_consent_title">MJ PDF यह फ़ाइल दोबारा नहीं ढूंढ सकता</string>
+    <string name="copy_consent_message">किसी अन्य ऐप ने यह फ़ाइल MJ PDF के साथ साझा की है। MJ PDF इसे अभी पढ़ सकता है, लेकिन फ़ाइल एक्सेस के बिना इसे बाद में स्वयं नहीं ढूंढ सकता। फ़ाइल का आकार %1$s है।</string>
+    <string name="copy_consent_message_unknown_size">किसी अन्य ऐप ने यह फ़ाइल MJ PDF के साथ साझा की है। MJ PDF इसे अभी पढ़ सकता है, लेकिन फ़ाइल एक्सेस के बिना इसे बाद में स्वयं नहीं ढूंढ सकता।</string>
+    <string name="copy_consent_message_with_access">किसी अन्य ऐप ने यह फ़ाइल MJ PDF के साथ साझा की है। MJ PDF इसे अभी पढ़ सकता है, लेकिन उसे आपके डिवाइस पर मूल फ़ाइल नहीं मिली है। साझा किया गया लिंक बाद में काम करना बंद कर सकता है।</string>
+    <string name="copy_consent_size">फ़ाइल का आकार %1$s है।</string>
+    <string name="copy_consent_no_space">प्रति रखने के लिए पर्याप्त खाली जगह नहीं है।</string>
+    <string name="copy_consent_copy">एक प्रति रखें</string>
+    <string name="copy_consent_grant">फ़ाइल पहुंच की अनुमति दें</string>
+    <string name="copy_consent_just_open">केवल पढ़ें</string>
+    <string name="copy_consent_remember">साझा की गई फ़ाइलों के लिए मेरी पसंद याद रखें</string>
     <string name="highlight_yellow">पीला हाइलाइट</string>
     <string name="highlight_green">हरा हाइलाइट</string>
     <string name="highlight_blue">नीला हाइलाइट</string>
@@ -762,6 +779,22 @@
     <string name="hash_failed_notice">इस फ़ाइल की पहचान नहीं हो सकी। इस सत्र में पढ़ने की स्थिति और सेटिंग्स सहेजी नहीं जाएंगी।</string>
     <string name="shared_copy_saved_public">एक प्रति Documents/MJ PDF में सहेजी गई</string>
     <string name="shared_copy_saved_private">इस फ़ाइल को उपलब्ध रखने के लिए एक प्रति ऐप स्टोरेज में रखी गई</string>
+    <string name="shared_copy_saved_public_without_access">प्रति Documents/MJ PDF में सहेजी गई। फ़ाइल एक्सेस के बिना MJ PDF साझा की गई फ़ाइलें नहीं ढूंढ सकता।</string>
+    <string name="shared_copy_saved_private_without_access">प्रति ऐप के स्टोरेज में सहेजी गई। फ़ाइल एक्सेस के बिना MJ PDF साझा की गई फ़ाइलें नहीं ढूंढ सकता।</string>
+    <string name="shared_copy_allow_access">एक्सेस की अनुमति दें</string>
+    <string name="copy_cleanup_title">वे प्रतियां हटाएं जिनकी MJ PDF को अब ज़रूरत नहीं है?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF ने फ़ाइल एक्सेस न होने पर %1$d प्रति रखी थी। मूल फ़ाइल अब इस डिवाइस पर है। प्रति हटाने से जगह खाली होती है।</item>
+        <item quantity="other">MJ PDF ने फ़ाइल एक्सेस न होने पर %1$d प्रतियां रखी थीं। मूल फ़ाइलें अब इस डिवाइस पर हैं। प्रतियां हटाने से जगह खाली होती है।</item>
+    </plurals>
+    <string name="copy_cleanup_more">और %1$d अन्य</string>
+    <string name="copy_cleanup_remove">प्रतियां हटाएं</string>
+    <string name="copy_cleanup_keep">प्रतियां रखें</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">%1$d प्रति हटाई गई</item>
+        <item quantity="other">%1$d प्रतियां हटाई गईं</item>
+    </plurals>
+    <string name="copy_cleanup_partial">%1$d हटाई गईं, %2$d रखी गईं क्योंकि उन्हें सुरक्षित रूप से हटाया नहीं जा सका</string>
     <string name="home_open_anyway">फिर भी खोलें</string>
     <string name="home_cover_description">PDF कवर</string>
     <string name="disable_home_library_title">होम लाइब्रेरी अक्षम करें</string>
@@ -802,7 +835,13 @@
     <string name="history_enabled_title">पढ़ने का इतिहास सहेजें</string>
     <string name="history_enabled_summary">खोली गई फ़ाइलों, पढ़ने की स्थितियों, और प्रति फ़ाइल सेटिंग्स को याद रखें।</string>
     <string name="keep_shared_copies_title">साझा की गई फ़ाइलों की प्रतियां रखें</string>
-    <string name="keep_shared_copies_summary">जब कोई PDF किसी अन्य ऐप से अस्थायी साझाकरण के ज़रिए आती है, तो उसे उपलब्ध रखने के लिए Documents/MJ PDF में एक प्रति सहेजें।</string>
+    <string name="keep_shared_copies_summary">जब किसी साझा की गई फ़ाइल के दोबारा खुलने की गारंटी न हो, तो चुनें कि पूछा जाए, हमेशा प्रति रखी जाए या कभी प्रति न रखी जाए।</string>
+    <string name="shared_copy_mode_always">हमेशा एक प्रति रखें</string>
+    <string name="shared_copy_mode_always_summary">जब किसी साझा की गई फ़ाइल के दोबारा खुलने की गारंटी न हो, तो एक प्रति रखें। बहुत बड़ी फ़ाइलों या कम स्टोरेज होने पर अब भी पहले पूछा जाता है।</string>
+    <string name="shared_copy_mode_ask">हर बार पूछें</string>
+    <string name="shared_copy_mode_ask_summary">जब किसी साझा की गई फ़ाइल के दोबारा खुलने की गारंटी न हो, तो प्रति रखने से पहले पूछें।</string>
+    <string name="shared_copy_mode_never">कभी प्रति न रखें</string>
+    <string name="shared_copy_mode_never_summary">साझा की गई फ़ाइलें उनके मूल स्थान से पढ़ी जाती हैं। हो सकता है कि वे बाद में हाल ही में से न खुलें और फ़ाइल एक्सेस के बिना लाइब्रेरी उन्हें न ढूंढ पाए।</string>
     <string name="reading_history">पढ़ने का इतिहास</string>
     <string name="reading_history_row_summary">ऐप आपकी फ़ाइलों के बारे में जो कुछ भी याद रखता है उसे देखें और हटाएं</string>
     <string name="reading_history_empty">अभी तक कोई पढ़ने का इतिहास नहीं।</string>
@@ -919,13 +958,6 @@
     <string name="annotation_save_same_file_message">यह वही फ़ाइल है जिसे आप पढ़ रहे हैं। कॉपी सहेजने से मूल फ़ाइल अछूती रहती है, इसलिए कोई दूसरा नाम या स्थान चुनें।</string>
     <string name="annotation_save_same_file_title">कोई दूसरी फ़ाइल चुनें</string>
     <string name="backup_error_snapshot_not_retrievable">सुरक्षा स्नैपशॉट लिखा गया लेकिन बाद में फिर से नहीं मिल सका।</string>
-    <string name="copy_consent_copy">एक प्रति रखें</string>
-    <string name="copy_consent_grant">फ़ाइल पहुंच की अनुमति दें</string>
-    <string name="copy_consent_just_open">केवल पढ़ें</string>
-    <string name="copy_consent_message">यह फ़ाइल आपके स्टोरेज से खोलने के बजाय MJ PDF के साथ साझा की गई थी, और इसका आकार %1$s है। MJ PDF इसे अभी पढ़ सकता है, लेकिन साझा किया गया लिंक बाद में काम करना बंद कर सकता है, और इसके पास फ़ाइल को फिर से स्वयं ढूंढने की अनुमति नहीं है।</string>
-    <string name="copy_consent_message_unknown_size">यह फ़ाइल आपके स्टोरेज से खोलने के बजाय MJ PDF के साथ साझा की गई थी। MJ PDF इसे अभी पढ़ सकता है, लेकिन साझा किया गया लिंक बाद में काम करना बंद कर सकता है, और इसके पास फ़ाइल को फिर से स्वयं ढूंढने की अनुमति नहीं है।</string>
-    <string name="copy_consent_no_space">प्रति रखने के लिए पर्याप्त खाली जगह नहीं है।</string>
-    <string name="copy_consent_title">इस फ़ाइल की एक प्रति रखें?</string>
     <string name="hide_delay_summary">फुलस्क्रीन ओवरले और टेक्स्ट मोड नियंत्रण छुपने से पहले कितनी देर दिखाई देते हैं।</string>
     <string name="hide_delay_title">नियंत्रण छुपाने की देरी</string>
     <string name="open_link">लिंक खोलें</string>
@@ -938,10 +970,6 @@
     <string name="reading_mode_summary">पेज कैसे व्यवस्थित होते हैं और आप उनके बीच कैसे जाते हैं।</string>
     <string name="reading_mode_title">पढ़ने का मोड</string>
     <string name="rotation_not_available">घुमाने का यहाँ कोई असर नहीं है क्योंकि इस विंडो का ओरिएंटेशन सिस्टम नियंत्रित करता है।</string>
-    <string name="shared_copy_mode_always">हमेशा एक प्रति रखें</string>
-    <string name="shared_copy_mode_always_summary">प्रतियां बिना पूछे सहेजी जाती हैं। बहुत बड़ी फ़ाइलें और कम स्टोरेज होने पर अब भी पहले पूछा जाता है।</string>
-    <string name="shared_copy_mode_ask">हर बार पूछें</string>
-    <string name="shared_copy_mode_ask_summary">प्रति सहेजने से पहले हर साझा की गई फ़ाइल के लिए पूछा जाता है।</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d सेकंड</item>

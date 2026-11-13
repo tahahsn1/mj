@@ -21,6 +21,13 @@
     <string name="intro_library_covers">Обложки, прогресс чтения и статусы</string>
     <string name="intro_library_folders">Просматривайте папки как в файловом менеджере</string>
     <string name="intro_library_search">Ищите среди всех PDF на устройстве</string>
+    <string name="intro_access_title">Разрешить доступ к файлам</string>
+    <string name="intro_access_find">Находите и открывайте все PDF на этом устройстве без создания копий</string>
+    <string name="intro_access_recent">Открывайте документы в разделе Недавние, даже если передавшее их приложение отзовёт доступ, если оригинал хранится на этом устройстве</string>
+    <string name="intro_access_without">Без доступа к файлам переданные файлы копируются или перестают открываться, а Библиотека остаётся пустой</string>
+    <string name="intro_access_privacy">Ваши файлы никогда не покидают устройство</string>
+    <string name="intro_access_allow">Разрешить доступ</string>
+    <string name="intro_access_allowed">Доступ разрешён</string>
     <string name="intro_reading_title">Создано для долгого чтения</string>
     <string name="intro_reading_dark">Тёмный режим для самих страниц</string>
     <string name="intro_reading_crop">Обрезка полей для сосредоточенного чтения</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">Закладки</string>
     <string name="search">Поиск</string>
     <string name="search_web">Поиск в интернете</string>
+    <string name="copy_consent_title">MJ PDF не может снова найти этот файл</string>
+    <string name="copy_consent_message">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но без доступа к файлам не сможет позже найти его самостоятельно. Размер файла: %1$s.</string>
+    <string name="copy_consent_message_unknown_size">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но без доступа к файлам не сможет позже найти его самостоятельно.</string>
+    <string name="copy_consent_message_with_access">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но оригинал на вашем устройстве ещё не найден. Ссылка для доступа к файлу позже может перестать работать.</string>
+    <string name="copy_consent_size">Размер файла: %1$s.</string>
+    <string name="copy_consent_no_space">Недостаточно свободного места, чтобы сохранить копию.</string>
+    <string name="copy_consent_copy">Сохранить копию</string>
+    <string name="copy_consent_grant">Разрешить доступ</string>
+    <string name="copy_consent_just_open">Просто открыть</string>
+    <string name="copy_consent_remember">Запомнить мой выбор для переданных файлов</string>
     <string name="highlight_yellow">Жёлтая подсветка</string>
     <string name="highlight_green">Зелёная подсветка</string>
     <string name="highlight_blue">Синяя подсветка</string>
@@ -772,6 +789,26 @@
     <string name="hash_failed_notice">Не удалось распознать этот файл. Позиция чтения и настройки не будут сохранены в этом сеансе.</string>
     <string name="shared_copy_saved_public">Копия сохранена в Documents/MJ PDF</string>
     <string name="shared_copy_saved_private">Копия сохранена в хранилище приложения, чтобы этот файл оставался доступным</string>
+    <string name="shared_copy_saved_public_without_access">Копия сохранена в Documents/MJ PDF. Без доступа к файлам MJ PDF не может найти переданные файлы.</string>
+    <string name="shared_copy_saved_private_without_access">Копия сохранена в хранилище приложения. Без доступа к файлам MJ PDF не может найти переданные файлы.</string>
+    <string name="shared_copy_allow_access">Разрешить доступ</string>
+    <string name="copy_cleanup_title">Удалить копии, которые больше не нужны MJ PDF?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF сохранил %1$d копию, когда у него не было доступа к файлам. Оригинал теперь есть на этом устройстве. Удаление копии освободит место.</item>
+        <item quantity="few">MJ PDF сохранил %1$d копии, когда у него не было доступа к файлам. Оригиналы теперь есть на этом устройстве. Удаление копий освободит место.</item>
+        <item quantity="many">MJ PDF сохранил %1$d копий, когда у него не было доступа к файлам. Оригиналы теперь есть на этом устройстве. Удаление копий освободит место.</item>
+        <item quantity="other">MJ PDF сохранил %1$d копии, когда у него не было доступа к файлам. Оригиналы теперь есть на этом устройстве. Удаление копий освободит место.</item>
+    </plurals>
+    <string name="copy_cleanup_more">и ещё %1$d</string>
+    <string name="copy_cleanup_remove">Удалить копии</string>
+    <string name="copy_cleanup_keep">Оставить копии</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">Удалена %1$d копия</item>
+        <item quantity="few">Удалены %1$d копии</item>
+        <item quantity="many">Удалено %1$d копий</item>
+        <item quantity="other">Удалено %1$d копии</item>
+    </plurals>
+    <string name="copy_cleanup_partial">Удалено: %1$d. Оставлено: %2$d, так как их не удалось безопасно удалить</string>
     <string name="home_open_anyway">Всё равно открыть</string>
     <string name="home_cover_description">Обложка PDF</string>
     <string name="disable_home_library_title">Отключить главную библиотеку</string>
@@ -814,7 +851,13 @@
     <string name="history_enabled_title">Сохранять историю чтения</string>
     <string name="history_enabled_summary">Запоминать открытые файлы, позиции чтения и настройки для каждого файла.</string>
     <string name="keep_shared_copies_title">Сохранять копии присланных файлов</string>
-    <string name="keep_shared_copies_summary">Когда PDF приходит через временный доступ из другого приложения, сохранять копию в Documents/MJ PDF, чтобы он оставался доступным.</string>
+    <string name="keep_shared_copies_summary">Выберите, нужно ли спрашивать, всегда сохранять копию или никогда не сохранять копию, если повторное открытие переданного файла не гарантировано.</string>
+    <string name="shared_copy_mode_always">Всегда сохранять копию</string>
+    <string name="shared_copy_mode_always_summary">Сохранять копию, если повторное открытие переданного файла не гарантировано. Для очень больших файлов и при нехватке места по-прежнему сначала запрашивается подтверждение.</string>
+    <string name="shared_copy_mode_ask">Спрашивать каждый раз</string>
+    <string name="shared_copy_mode_ask_summary">Спрашивать перед сохранением копии, если повторное открытие переданного файла не гарантировано.</string>
+    <string name="shared_copy_mode_never">Никогда не сохранять копию</string>
+    <string name="shared_copy_mode_never_summary">Переданные файлы читаются из исходного расположения. Позже они могут перестать открываться из раздела Недавние, а Библиотека не сможет найти их без доступа к файлам.</string>
     <string name="reading_history">История чтения</string>
     <string name="reading_history_row_summary">Просматривайте и удаляйте всё, что приложение помнит о ваших файлах</string>
     <string name="reading_history_empty">История чтения пока пуста.</string>
@@ -933,13 +976,6 @@
     <string name="annotation_save_same_file_message">Это тот файл, который вы сейчас читаете. Сохранение копии не изменяет оригинал, поэтому выберите другое имя или расположение.</string>
     <string name="annotation_save_same_file_title">Выберите другой файл</string>
     <string name="backup_error_snapshot_not_retrievable">Защитный снимок был записан, но после этого его не удалось найти.</string>
-    <string name="copy_consent_copy">Сохранить копию</string>
-    <string name="copy_consent_grant">Разрешить доступ</string>
-    <string name="copy_consent_just_open">Просто открыть</string>
-    <string name="copy_consent_message">Этот файл был передан в MJ PDF из другого приложения, а не открыт из вашего хранилища; его размер — %1$s. Сейчас MJ PDF может его прочитать, но временный доступ позже может перестать работать, а разрешения самостоятельно найти этот файл у приложения нет.</string>
-    <string name="copy_consent_message_unknown_size">Этот файл был передан в MJ PDF из другого приложения, а не открыт из вашего хранилища. Сейчас MJ PDF может его прочитать, но временный доступ позже может перестать работать, а разрешения самостоятельно найти этот файл у приложения нет.</string>
-    <string name="copy_consent_no_space">Недостаточно свободного места, чтобы сохранить копию.</string>
-    <string name="copy_consent_title">Сохранить копию этого файла?</string>
     <string name="hide_delay_summary">Как долго панель полноэкранного режима и элементы управления текстового режима остаются на экране, прежде чем скрыться.</string>
     <string name="hide_delay_title">Задержка скрытия элементов управления</string>
     <string name="open_link">Открыть ссылку</string>
@@ -952,10 +988,6 @@
     <string name="reading_mode_summary">Как располагаются страницы и как вы перемещаетесь между ними.</string>
     <string name="reading_mode_title">Режим чтения</string>
     <string name="rotation_not_available">Поворот здесь не действует, так как ориентацией этого окна управляет система.</string>
-    <string name="shared_copy_mode_always">Всегда сохранять копию</string>
-    <string name="shared_copy_mode_always_summary">Копии сохраняются без вопроса. Очень большие файлы и нехватка места по-прежнему сначала спрашивают.</string>
-    <string name="shared_copy_mode_ask">Спрашивать каждый раз</string>
-    <string name="shared_copy_mode_ask_summary">Перед сохранением копии для каждого присланного файла запрашивается подтверждение.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d секунда</item>

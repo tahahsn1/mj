@@ -21,6 +21,13 @@
     <string name="intro_library_covers">封面、阅读进度和状态</string>
     <string name="intro_library_folders">像文件管理器一样浏览文件夹</string>
     <string name="intro_library_search">搜索设备上的每一个 PDF 文档</string>
+    <string name="intro_access_title">允许访问文件</string>
+    <string name="intro_access_find">查找并打开此设备上的所有 PDF，无需创建副本</string>
+    <string name="intro_access_recent">即使分享文件的应用撤销访问权限，也能继续打开最近中的文档（原始文件须位于此设备上）</string>
+    <string name="intro_access_without">没有文件访问权限时，分享的文件会被复制或无法再打开，资料库也会保持为空</string>
+    <string name="intro_access_privacy">您的文件永远不会离开此设备</string>
+    <string name="intro_access_allow">允许访问</string>
+    <string name="intro_access_allowed">已允许访问</string>
     <string name="intro_reading_title">专为长时间阅读打造</string>
     <string name="intro_reading_dark">页面本身也支持深色模式</string>
     <string name="intro_reading_crop">裁切页边距，专注阅读</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">书签</string>
     <string name="search">搜索</string>
     <string name="search_web">搜索网页</string>
+    <string name="copy_consent_title">MJ PDF 无法再次找到此文件</string>
+    <string name="copy_consent_message">其他应用将此文件分享给了 MJ PDF。MJ PDF 现在可以读取它，但没有文件访问权限，以后无法自行找到此文件。文件大小为 %1$s。</string>
+    <string name="copy_consent_message_unknown_size">其他应用将此文件分享给了 MJ PDF。MJ PDF 现在可以读取它，但没有文件访问权限，以后无法自行找到此文件。</string>
+    <string name="copy_consent_message_with_access">其他应用将此文件分享给了 MJ PDF。MJ PDF 现在可以读取它，但尚未在您的设备上找到原文件。分享链接以后可能会失效。</string>
+    <string name="copy_consent_size">文件大小为 %1$s。</string>
+    <string name="copy_consent_no_space">可用空间不足，无法保留副本。</string>
+    <string name="copy_consent_copy">保留副本</string>
+    <string name="copy_consent_grant">允许访问文件</string>
+    <string name="copy_consent_just_open">仅阅读</string>
+    <string name="copy_consent_remember">记住我对分享文件的选择</string>
     <string name="highlight_yellow">黄色高亮</string>
     <string name="highlight_green">绿色高亮</string>
     <string name="highlight_blue">蓝色高亮</string>
@@ -757,6 +774,20 @@
     <string name="hash_failed_notice">无法识别此文件。本次会话中不会保存阅读位置和设置。</string>
     <string name="shared_copy_saved_public">已将副本保存至 Documents/MJ PDF</string>
     <string name="shared_copy_saved_private">已在应用存储中保留副本，以便此文件保持可用</string>
+    <string name="shared_copy_saved_public_without_access">副本已保存到 Documents/MJ PDF。没有文件访问权限，MJ PDF 无法找到分享的文件。</string>
+    <string name="shared_copy_saved_private_without_access">副本已保存到应用存储中。没有文件访问权限，MJ PDF 无法找到分享的文件。</string>
+    <string name="shared_copy_allow_access">允许访问</string>
+    <string name="copy_cleanup_title">删除 MJ PDF 不再需要的副本？</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="other">MJ PDF 在没有文件访问权限时保留了 %1$d 个副本。原文件现在已在此设备上。删除副本可以释放空间。</item>
+    </plurals>
+    <string name="copy_cleanup_more">以及另外 %1$d 个</string>
+    <string name="copy_cleanup_remove">删除副本</string>
+    <string name="copy_cleanup_keep">保留副本</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="other">已删除 %1$d 个副本</item>
+    </plurals>
+    <string name="copy_cleanup_partial">已移除 %1$d 个，另有 %2$d 个无法安全移除，已保留</string>
     <string name="home_open_anyway">仍要打开</string>
     <string name="home_cover_description">PDF 封面</string>
     <string name="disable_home_library_title">禁用主页资料库</string>
@@ -796,7 +827,13 @@
     <string name="history_enabled_title">保存阅读历史</string>
     <string name="history_enabled_summary">记住已打开的文件、阅读位置和按文件设置。</string>
     <string name="keep_shared_copies_title">保留共享文件的副本</string>
-    <string name="keep_shared_copies_summary">当 PDF 通过其他应用的临时分享传入时，在 Documents/MJ PDF 中保存一份副本，以便其保持可用。</string>
+    <string name="keep_shared_copies_summary">无法保证分享的文件能再次打开时，选择询问、始终保留副本或从不保留副本。</string>
+    <string name="shared_copy_mode_always">始终保留副本</string>
+    <string name="shared_copy_mode_always_summary">无法保证分享的文件能再次打开时保留副本。文件非常大或存储空间不足时，仍会先询问。</string>
+    <string name="shared_copy_mode_ask">每次都询问</string>
+    <string name="shared_copy_mode_ask_summary">无法保证分享的文件能再次打开时，在保留副本前询问。</string>
+    <string name="shared_copy_mode_never">从不保留副本</string>
+    <string name="shared_copy_mode_never_summary">直接从原位置读取分享的文件。以后可能无法从最近中打开这些文件，没有文件访问权限时，资料库也无法找到它们。</string>
     <string name="reading_history">阅读历史</string>
     <string name="reading_history_row_summary">查看和删除应用记住的关于您文件的一切</string>
     <string name="reading_history_empty">暂无阅读历史。</string>
@@ -912,13 +949,6 @@
     <string name="annotation_save_same_file_message">这就是您正在阅读的文件。另存副本不会改动原始文件，请选择其他名称或位置。</string>
     <string name="annotation_save_same_file_title">请选择其他文件</string>
     <string name="backup_error_snapshot_not_retrievable">安全快照已写入，但之后无法再找到它。</string>
-    <string name="copy_consent_copy">保留副本</string>
-    <string name="copy_consent_grant">允许访问文件</string>
-    <string name="copy_consent_just_open">仅阅读</string>
-    <string name="copy_consent_message">此文件是分享给 MJ PDF 的，而不是从您的存储中打开的，大小为 %1$s。MJ PDF 现在可以读取它，但分享链接之后可能会失效，且应用没有权限自行再次找到此文件。</string>
-    <string name="copy_consent_message_unknown_size">此文件是分享给 MJ PDF 的，而不是从您的存储中打开的。MJ PDF 现在可以读取它，但分享链接之后可能会失效，且应用没有权限自行再次找到此文件。</string>
-    <string name="copy_consent_no_space">可用空间不足，无法保留副本。</string>
-    <string name="copy_consent_title">保留此文件的副本？</string>
     <string name="hide_delay_summary">全屏悬浮层和文字模式控件在自动隐藏前保持可见的时长。</string>
     <string name="hide_delay_title">控件隐藏延迟</string>
     <string name="open_link">打开链接</string>
@@ -931,10 +961,6 @@
     <string name="reading_mode_summary">页面的排列方式，以及您在页面间移动的方式。</string>
     <string name="reading_mode_title">阅读模式</string>
     <string name="rotation_not_available">旋转在此处无效，因为此窗口的方向由系统控制。</string>
-    <string name="shared_copy_mode_always">始终保留副本</string>
-    <string name="shared_copy_mode_always_summary">副本会自动保存，无需询问。超大文件和存储空间不足时仍会先询问。</string>
-    <string name="shared_copy_mode_ask">每次都询问</string>
-    <string name="shared_copy_mode_ask_summary">保存副本前，每个共享文件都会先询问。</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d 秒</item>

@@ -16,13 +16,15 @@
 describe A backgrounded intro survives process death on the page it was left on
 
 # Verifies clean-install state without launching an activity. The host then
-# launches onboarding, advances to page four, and backgrounds the task.
+# launches onboarding, advances to page five, and backgrounds the task.
 phase com.gitlab.mudlej.MjPdfReader.suite.about.About16ProcessDeathTest#phaseOneAssertCleanInstallOnboardingState
 
 launch-task
 assert-ui-text Welcome to MJ PDF
 click-ui-text Next
 assert-ui-text All your PDFs in one place
+click-ui-text Next
+assert-ui-text Allow file access
 click-ui-text Next
 assert-ui-text Made for long reading
 click-ui-text Next

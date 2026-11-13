@@ -57,7 +57,7 @@ class MatrixDefaultsTest : SettingsTestCase() {
         assertEquals("auto scroll starts at speed three", 3, preferences.getScrollSpeed())
         assertEquals("the go to page grid is three columns", 3, preferences.getGoToPageGridColumns())
 
-        assertEquals("shared files are copied", SharedCopyMode.ALWAYS_COPY, preferences.getSharedCopyMode())
+        assertEquals("shared files ask before a copy is kept", SharedCopyMode.ASK, preferences.getSharedCopyMode())
         assertEquals("scanning is not configured", ScanMode.NOT_CONFIGURED, preferences.getScanMode())
         assertEquals("no scan location is chosen", emptySet<String>(), preferences.getScanLocations())
 

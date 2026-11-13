@@ -21,6 +21,13 @@
     <string name="intro_library_covers">Kapaklar, okuma ilerlemesi ve durumlar</string>
     <string name="intro_library_folders">Klasörlerinizde bir dosya yöneticisi gibi gezinin</string>
     <string name="intro_library_search">Cihazınızdaki her PDF\'i arayın</string>
+    <string name="intro_access_title">Dosya erişimine izin ver</string>
+    <string name="intro_access_find">Bu cihazdaki tüm PDF\'leri kopya oluşturmadan bulup açın</string>
+    <string name="intro_access_recent">Paylaşan uygulama erişimi kaldırdığında Son sekmesindeki belgeleri açmaya devam edin, asıl dosya bu cihazdaysa</string>
+    <string name="intro_access_without">Dosya erişimi olmadan paylaşılan dosyalar kopyalanır veya artık açılamaz ve Kitaplık boş kalır</string>
+    <string name="intro_access_privacy">Dosyalarınız asla cihazınızdan çıkmaz</string>
+    <string name="intro_access_allow">Erişime izin ver</string>
+    <string name="intro_access_allowed">Erişime izin verildi</string>
     <string name="intro_reading_title">Uzun okumalar için tasarlandı</string>
     <string name="intro_reading_dark">Sayfaların kendisi için koyu mod</string>
     <string name="intro_reading_crop">Odaklanmış okuma için kenar boşluklarını kırpın</string>
@@ -441,6 +448,16 @@
     <string name="bookmarks">Yer İşaretleri</string>
     <string name="search">Ara</string>
     <string name="search_web">Web\'de ara</string>
+    <string name="copy_consent_title">MJ PDF bu dosyayı yeniden bulamıyor</string>
+    <string name="copy_consent_message">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak dosya erişimi olmadan daha sonra kendi başına bulamaz. Dosyanın boyutu %1$s.</string>
+    <string name="copy_consent_message_unknown_size">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak dosya erişimi olmadan daha sonra kendi başına bulamaz.</string>
+    <string name="copy_consent_message_with_access">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak cihazınızda aslını bulamadı. Paylaşım bağlantısı daha sonra çalışmayı durdurabilir.</string>
+    <string name="copy_consent_size">Dosyanın boyutu %1$s.</string>
+    <string name="copy_consent_no_space">Kopya saklamak için yeterli boş alan yok.</string>
+    <string name="copy_consent_copy">Kopya sakla</string>
+    <string name="copy_consent_grant">Dosya erişimine izin ver</string>
+    <string name="copy_consent_just_open">Yalnızca oku</string>
+    <string name="copy_consent_remember">Paylaşılan dosyalar için seçimimi hatırla</string>
     <string name="highlight_yellow">Sarı vurgula</string>
     <string name="highlight_green">Yeşil vurgula</string>
     <string name="highlight_blue">Mavi vurgula</string>
@@ -762,6 +779,22 @@
     <string name="hash_failed_notice">Bu dosya tanımlanamadı. Okuma konumu ve ayarlar bu oturumda kaydedilmeyecek.</string>
     <string name="shared_copy_saved_public">Documents/MJ PDF konumuna bir kopya kaydedildi</string>
     <string name="shared_copy_saved_private">Bu dosyanın kullanılabilir kalması için uygulama depolamasında bir kopya saklandı</string>
+    <string name="shared_copy_saved_public_without_access">Kopya Documents/MJ PDF konumuna kaydedildi. MJ PDF, dosya erişimi olmadan paylaşılan dosyaları bulamaz.</string>
+    <string name="shared_copy_saved_private_without_access">Kopya uygulama depolamasına kaydedildi. MJ PDF, dosya erişimi olmadan paylaşılan dosyaları bulamaz.</string>
+    <string name="shared_copy_allow_access">Erişime izin ver</string>
+    <string name="copy_cleanup_title">MJ PDF\'in artık ihtiyaç duymadığı kopyalar kaldırılsın mı?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF, dosya erişimi yokken %1$d kopya sakladı. Asıl dosya artık bu cihazda. Kopyayı kaldırmak yer açar.</item>
+        <item quantity="other">MJ PDF, dosya erişimi yokken %1$d kopya sakladı. Asıl dosyalar artık bu cihazda. Kopyaları kaldırmak yer açar.</item>
+    </plurals>
+    <string name="copy_cleanup_more">ve %1$d tane daha</string>
+    <string name="copy_cleanup_remove">Kopyaları kaldır</string>
+    <string name="copy_cleanup_keep">Kopyaları sakla</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">%1$d kopya kaldırıldı</item>
+        <item quantity="other">%1$d kopya kaldırıldı</item>
+    </plurals>
+    <string name="copy_cleanup_partial">%1$d kaldırıldı, güvenle kaldırılamayan %2$d saklandı</string>
     <string name="home_open_anyway">Yine de Aç</string>
     <string name="home_cover_description">PDF kapağı</string>
     <string name="disable_home_library_title">Ana Kitaplığı Devre Dışı Bırak</string>
@@ -802,7 +835,13 @@
     <string name="history_enabled_title">Okuma Geçmişini Kaydet</string>
     <string name="history_enabled_summary">Açılan dosyaları, okuma konumlarını ve dosyaya özel ayarları hatırlar.</string>
     <string name="keep_shared_copies_title">Paylaşılan Dosyaların Kopyalarını Sakla</string>
-    <string name="keep_shared_copies_summary">Başka bir uygulamadan geçici bir paylaşımla PDF geldiğinde, kullanılabilir kalması için Documents/MJ PDF konumuna bir kopya kaydet.</string>
+    <string name="keep_shared_copies_summary">Paylaşılan bir dosyanın yeniden açılabileceği garanti edilemiyorsa sorulmasını, her zaman kopya saklanmasını veya asla kopya saklanmamasını seçin.</string>
+    <string name="shared_copy_mode_always">Her zaman bir kopya sakla</string>
+    <string name="shared_copy_mode_always_summary">Paylaşılan bir dosyanın yeniden açılabileceği garanti edilemiyorsa bir kopyasını sakla. Dosya çok büyükse veya depolama alanı azsa yine de önce sorulur.</string>
+    <string name="shared_copy_mode_ask">Her seferinde sor</string>
+    <string name="shared_copy_mode_ask_summary">Paylaşılan bir dosyanın yeniden açılabileceği garanti edilemiyorsa kopya saklamadan önce sor.</string>
+    <string name="shared_copy_mode_never">Asla kopya saklama</string>
+    <string name="shared_copy_mode_never_summary">Paylaşılan dosyalar bulundukları yerden okunur. Daha sonra Son sekmesinden açılamayabilirler ve dosya erişimi olmadan Kitaplık bu dosyaları bulamaz.</string>
     <string name="reading_history">Okuma Geçmişi</string>
     <string name="reading_history_row_summary">Uygulamanın dosyalarınız hakkında hatırladığı her şeyi görüntüleyin ve silin</string>
     <string name="reading_history_empty">Henüz okuma geçmişi yok.</string>
@@ -919,13 +958,6 @@
     <string name="annotation_save_same_file_message">Bu, okuduğunuz dosya. Kopya kaydetmek orijinali olduğu gibi bırakır, bu yüzden başka bir ad veya konum seçin.</string>
     <string name="annotation_save_same_file_title">Farklı bir dosya seçin</string>
     <string name="backup_error_snapshot_not_retrievable">Güvenlik anlık görüntüsü yazıldı ancak sonrasında tekrar bulunamadı.</string>
-    <string name="copy_consent_copy">Kopya sakla</string>
-    <string name="copy_consent_grant">Dosya erişimine izin ver</string>
-    <string name="copy_consent_just_open">Yalnızca oku</string>
-    <string name="copy_consent_message">Bu dosya depolamanızdan açılmak yerine MJ PDF ile paylaşıldı ve boyutu %1$s. MJ PDF dosyayı şu anda okuyabiliyor, ancak paylaşım bağlantısı daha sonra çalışmayı durdurabilir ve uygulamanın dosyayı kendi başına yeniden bulma izni yok.</string>
-    <string name="copy_consent_message_unknown_size">Bu dosya depolamanızdan açılmak yerine MJ PDF ile paylaşıldı. MJ PDF dosyayı şu anda okuyabiliyor, ancak paylaşım bağlantısı daha sonra çalışmayı durdurabilir ve uygulamanın dosyayı kendi başına yeniden bulma izni yok.</string>
-    <string name="copy_consent_no_space">Kopya saklamak için yeterli boş alan yok.</string>
-    <string name="copy_consent_title">Bu dosyanın bir kopyası saklansın mı?</string>
     <string name="hide_delay_summary">Tam ekran katmanının ve metin modu kontrollerinin gizlenmeden önce ne kadar süre görünür kalacağı.</string>
     <string name="hide_delay_title">Kontrolleri Gizleme Gecikmesi</string>
     <string name="open_link">Bağlantıyı aç</string>
@@ -938,10 +970,6 @@
     <string name="reading_mode_summary">Sayfaların nasıl düzenleneceği ve aralarında nasıl geçiş yapacağınız.</string>
     <string name="reading_mode_title">Okuma Modu</string>
     <string name="rotation_not_available">Bu pencerenin yönünü sistem kontrol ettiğinden Döndür\'ün burada bir etkisi yok.</string>
-    <string name="shared_copy_mode_always">Her zaman bir kopya sakla</string>
-    <string name="shared_copy_mode_always_summary">Kopyalar sorulmadan kaydedilir. Çok büyük dosyalar ve düşük depolama alanı yine de önce sorar.</string>
-    <string name="shared_copy_mode_ask">Her seferinde sor</string>
-    <string name="shared_copy_mode_ask_summary">Her paylaşılan dosya, bir kopya kaydedilmeden önce sorar.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d saniye</item>
