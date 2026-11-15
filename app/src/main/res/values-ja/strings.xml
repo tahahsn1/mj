@@ -693,6 +693,8 @@
     <string name="horizontal_lock_action">横方向の移動を固定</string>
     <string name="reading_direction">読む方向</string>
     <string name="reading_direction_message">読む方向を変更するには、横スクロールを有効にしてください。</string>
+    <string name="reading_direction_availability_note">読書モードが%1$sまたは%2$sのときのみ表示されます</string>
+    <string name="dual_page_availability_note">読書モードが%1$sまたは%2$sのときは表示されません</string>
     <string name="reading_direction_auto_ltr">自動（左から右）</string>
     <string name="reading_direction_auto_rtl">自動（右から左）</string>
     <string name="reading_direction_ltr">左から右</string>

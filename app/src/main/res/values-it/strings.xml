@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">Blocco orizzontale</string>
     <string name="reading_direction">Direzione di lettura</string>
     <string name="reading_direction_message">Lo scorrimento orizzontale deve essere abilitato per usare la direzione di lettura.</string>
+    <string name="reading_direction_availability_note">Visibile solo quando la modalità di lettura è %1$s o %2$s</string>
+    <string name="dual_page_availability_note">Nascosto quando la modalità di lettura è %1$s o %2$s</string>
     <string name="reading_direction_auto_ltr">Automatico (sinistra a destra)</string>
     <string name="reading_direction_auto_rtl">Automatico (destra a sinistra)</string>
     <string name="reading_direction_ltr">Sinistra a destra</string>

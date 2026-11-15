@@ -468,7 +468,7 @@
                     android:text="@string/horizontal_lock"
                     android:checkable="true"
                     app:toggleCheckedStateOnClick="false"
-                    app:icon="@drawable/ic_horizontal_swipe"
+                    app:icon="@drawable/ic_horizontal_unlock"
                     app:iconGravity="start"
                     app:iconSize="@dimen/fs_button_size"
                     tools:ignore="RtlSymmetry" />

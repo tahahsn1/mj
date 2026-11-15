@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">水平锁定</string>
     <string name="reading_direction">阅读方向</string>
     <string name="reading_direction_message">使用阅读方向前必须先启用水平滚动。</string>
+    <string name="reading_direction_availability_note">仅在阅读模式为%1$s或%2$s时显示</string>
+    <string name="dual_page_availability_note">阅读模式为%1$s或%2$s时隐藏</string>
     <string name="reading_direction_auto_ltr">自动（当前使用从左到右）</string>
     <string name="reading_direction_auto_rtl">自动（当前使用从右到左）</string>
     <string name="reading_direction_ltr">从左到右</string>

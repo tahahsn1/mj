@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">قفل افقی</string>
     <string name="reading_direction">جهت خواندن</string>
     <string name="reading_direction_message">برای استفاده از جهت خواندن، پیمایش افقی باید فعال باشد.</string>
+    <string name="reading_direction_availability_note">فقط وقتی حالت خواندن %1$s یا %2$s باشد نمایش داده می‌شود</string>
+    <string name="dual_page_availability_note">وقتی حالت خواندن %1$s یا %2$s باشد پنهان می‌شود</string>
     <string name="reading_direction_auto_ltr">خودکار (با استفاده از چپ‌به‌راست)</string>
     <string name="reading_direction_auto_rtl">خودکار (با استفاده از راست‌به‌چپ)</string>
     <string name="reading_direction_ltr">چپ‌به‌راست</string>

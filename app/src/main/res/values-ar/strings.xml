@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">القفل الأفقي</string>
     <string name="reading_direction">اتجاه القراءة</string>
     <string name="reading_direction_message">يجب تفعيل التصفح الأفقي لاستخدام اتجاه القراءة.</string>
+    <string name="reading_direction_availability_note">يظهر فقط عندما يكون وضع القراءة %1$s أو %2$s</string>
+    <string name="dual_page_availability_note">يُخفى عندما يكون وضع القراءة %1$s أو %2$s</string>
     <string name="reading_direction_auto_ltr">تلقائي (من اليسار إلى اليمين)</string>
     <string name="reading_direction_auto_rtl">تلقائي (من اليمين إلى اليسار)</string>
     <string name="reading_direction_ltr">من اليسار إلى اليمين</string>

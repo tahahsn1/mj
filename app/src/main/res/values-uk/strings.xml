@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">Горизонтальне блокування</string>
     <string name="reading_direction">Напрямок читання</string>
     <string name="reading_direction_message">Для використання напрямку читання необхідно ввімкнути горизонтальне гортання.</string>
+    <string name="reading_direction_availability_note">Показується, лише коли режим читання: %1$s або %2$s</string>
+    <string name="dual_page_availability_note">Приховано, коли режим читання: %1$s або %2$s</string>
     <string name="reading_direction_auto_ltr">Авто (зліва направо)</string>
     <string name="reading_direction_auto_rtl">Авто (справа наліво)</string>
     <string name="reading_direction_ltr">Зліва направо</string>

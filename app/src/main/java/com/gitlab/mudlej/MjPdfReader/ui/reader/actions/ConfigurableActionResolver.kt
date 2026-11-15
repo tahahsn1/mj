@@ -25,6 +25,7 @@ class ConfigurableActionResolver(
     private val canShowNavigationHistory: () -> Boolean,
     private val isCurrentPageBookmarked: () -> Boolean,
     private val isIncognito: () -> Boolean,
+    private val horizontalSwipeLocked: () -> Boolean,
     private val handlers: Handlers,
 ) {
 
@@ -92,13 +93,14 @@ class ConfigurableActionResolver(
             )
             ConfigurableAction.HORIZONTAL_LOCK -> ConfiguredAction(
                 R.string.horizontal_lock_action,
-                R.drawable.ic_horizontal_swipe,
+                if (horizontalSwipeLocked()) R.drawable.ic_horizontal_lock else R.drawable.ic_horizontal_unlock,
                 visible = fileAvailable,
+                checked = horizontalSwipeLocked(),
                 run = handlers.toggleHorizontalLock,
             )
             ConfigurableAction.READING_DIRECTION -> ConfiguredAction(
                 R.string.reading_direction,
-                R.drawable.ic_horizontal_swipe,
+                R.drawable.ic_reading_direction,
                 visible = fileAvailable && horizontalScrollEnabled(),
                 run = handlers.readingDirection,
             )

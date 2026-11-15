@@ -250,7 +250,7 @@ class ReaderComposition(
         AutoScrollManager(binding, vm, pref, autoScrollSpeedStore::onSpeedChanged)
     val fullScreenOptionsManager: FullScreenOptionsManager =
         FullScreenOptionsManager(binding, vm, pref)
-    val zoomSwipeLockController = ZoomSwipeLockController(binding, vm, ::drawableOf)
+    val zoomSwipeLockController = ZoomSwipeLockController(binding, vm, ::drawableOf, ::refreshActions)
     val brightnessController = BrightnessController(activity, binding, vm)
     val pdfThemeController = PdfThemeController(activity, binding, pref)
     val volumeKeyPager = VolumeKeyPager(binding, doc, pref)
@@ -393,6 +393,7 @@ class ReaderComposition(
         { readerHistory.hasTrail() },
         { userBookmarkController.isCurrentPageBookmarked },
         { vm.incognito },
+        { vm.horizontalSwipeLocked },
         createHandlers(),
     )
     val toolbarActionController = ToolbarActionController(

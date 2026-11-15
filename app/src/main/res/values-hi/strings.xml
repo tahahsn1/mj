@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">क्षैतिज लॉक</string>
     <string name="reading_direction">पढ़ने की दिशा</string>
     <string name="reading_direction_message">पढ़ने की दिशा का उपयोग करने के लिए क्षैतिज स्क्रॉलिंग सक्षम होना चाहिए।</string>
+    <string name="reading_direction_availability_note">केवल तब दिखता है जब पढ़ने का मोड %1$s या %2$s हो</string>
+    <string name="dual_page_availability_note">पढ़ने का मोड %1$s या %2$s होने पर छिपा रहता है</string>
     <string name="reading_direction_auto_ltr">स्वचालित (बाएँ से दाएँ)</string>
     <string name="reading_direction_auto_rtl">स्वचालित (दाएँ से बाएँ)</string>
     <string name="reading_direction_ltr">बाएँ से दाएँ</string>

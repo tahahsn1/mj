@@ -948,9 +948,11 @@ internal class SettingsPreferenceFactory(
         onActionSelected: (String) -> Unit,
     ) {
         val checkedIndex = actions.indexOfFirst { it.id == currentValue }
-        val dialog = MaterialAlertDialogBuilder(context)
+        val builder = MaterialAlertDialogBuilder(context)
+        val adapter = ActionPickerAdapter(builder.context, actions, actions.toEntryTitles())
+        val dialog = builder
             .setTitle(title)
-            .setSingleChoiceItems(actions.toEntryTitles(), checkedIndex) { dialog, which ->
+            .setSingleChoiceItems(adapter, checkedIndex) { dialog, which ->
                 onActionSelected(actions[which].id)
                 dialog.dismiss()
             }

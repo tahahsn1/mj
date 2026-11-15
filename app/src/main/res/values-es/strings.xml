@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">Bloqueo horizontal</string>
     <string name="reading_direction">Dirección de lectura</string>
     <string name="reading_direction_message">El desplazamiento horizontal debe estar habilitado para usar la dirección de lectura.</string>
+    <string name="reading_direction_availability_note">Solo aparece cuando el Modo de Lectura es %1$s o %2$s</string>
+    <string name="dual_page_availability_note">Se oculta cuando el Modo de Lectura es %1$s o %2$s</string>
     <string name="reading_direction_auto_ltr">Automático (izquierda a derecha)</string>
     <string name="reading_direction_auto_rtl">Automático (derecha a izquierda)</string>
     <string name="reading_direction_ltr">Izquierda a derecha</string>

@@ -593,6 +593,8 @@
     <string name="horizontal_lock_action">Verrouillage horizontal</string>
     <string name="reading_direction">Sens de lecture</string>
     <string name="reading_direction_message">Le défilement horizontal doit être activé pour utiliser le sens de lecture.</string>
+    <string name="reading_direction_availability_note">Visible uniquement quand le mode de lecture est %1$s ou %2$s</string>
+    <string name="dual_page_availability_note">Masqué quand le mode de lecture est %1$s ou %2$s</string>
     <string name="reading_direction_auto_ltr">Auto (utilisant Gauche à droite)</string>
     <string name="reading_direction_auto_rtl">Auto (utilisant Droite à gauche)</string>
     <string name="reading_direction_ltr">Gauche à droite</string>
