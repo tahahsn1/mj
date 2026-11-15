@@ -28,6 +28,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.DashPathEffect;
 import android.graphics.DrawFilter;
 import android.graphics.Paint;
 import android.graphics.Paint.Style;
@@ -142,6 +143,8 @@ public class PDFView extends RelativeLayout {
     public static final float NORMAL_SCALE = 1.0f;
 
     private static final float HIGHLIGHT_HIT_TOLERANCE = 2.5f;
+    private static final float NOTE_UNDERLINE_DOT_DP = 1.5f;
+    private static final float NOTE_UNDERLINE_SPACING_DP = 3.5f;
 
     private static final int FORM_FIELD_FILL_COLOR = 0x282196F3; // 16% Material blue tint
 
@@ -723,6 +726,10 @@ public class PDFView extends RelativeLayout {
 
     private final Path highlightAnnotationGroupPath = new Path();
 
+    private Paint noteUnderlinePaint;
+
+    private final List<RectF> noteUnderlineRects = new ArrayList<>();
+
     private Paint formFieldFillPaint;
 
     private Paint formFieldStrokePaint;
@@ -877,6 +884,13 @@ public class PDFView extends RelativeLayout {
         highlightAnnotationMultiplyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         highlightAnnotationMultiplyPaint.setStyle(Style.FILL);
         highlightAnnotationMultiplyPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
+        float density = getResources().getDisplayMetrics().density;
+        noteUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        noteUnderlinePaint.setStyle(Style.STROKE);
+        noteUnderlinePaint.setStrokeWidth(NOTE_UNDERLINE_DOT_DP * density);
+        noteUnderlinePaint.setStrokeCap(Paint.Cap.ROUND);
+        noteUnderlinePaint.setPathEffect(new DashPathEffect(
+                new float[]{0.01f, NOTE_UNDERLINE_SPACING_DP * density}, 0f));
         formFieldFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         formFieldFillPaint.setStyle(Style.FILL);
         formFieldFillPaint.setColor(FORM_FIELD_FILL_COLOR);
@@ -1520,10 +1534,12 @@ public class PDFView extends RelativeLayout {
                     pdfFile.peekHighlightAnnotationGroups(page, annotations);
             for (List<PdfDocument.HighlightAnnotation> members : groups.values()) {
                 Paint overlayPaint = highlightOverlayPaint(members.get(0));
-                if (overlayPaint == null) {
+                boolean hasNote = HighlightNoteMarker.groupHasNote(members);
+                if (overlayPaint == null && !hasNote) {
                     continue;
                 }
                 highlightAnnotationGroupPath.rewind();
+                noteUnderlineRects.clear();
                 boolean hasRect = false;
                 for (PdfDocument.HighlightAnnotation annotation : members) {
                     RectF bounds = annotation.getBounds();
@@ -1539,12 +1555,25 @@ public class PDFView extends RelativeLayout {
                         continue;
                     }
                     highlightAnnotationGroupPath.addRect(docRect, Path.Direction.CW);
+                    noteUnderlineRects.add(docRect);
                     hasRect = true;
                 }
-                if (hasRect) {
+                if (hasRect && overlayPaint != null) {
                     canvas.drawPath(highlightAnnotationGroupPath, overlayPaint);
                 }
+                if (hasNote) {
+                    drawNoteUnderlines(canvas, members.get(0).getColor());
+                }
             }
+        }
+    }
+
+    private void drawNoteUnderlines(Canvas canvas, int highlightColor) {
+        noteUnderlinePaint.setColor(HighlightNoteMarker.underlineColor(highlightColor, nightMode));
+        float offset = noteUnderlinePaint.getStrokeWidth();
+        for (RectF rect : noteUnderlineRects) {
+            float y = rect.bottom + offset;
+            canvas.drawLine(rect.left + offset, y, rect.right - offset, y, noteUnderlinePaint);
         }
     }
 
@@ -2499,26 +2528,45 @@ public class PDFView extends RelativeLayout {
             return null;
         }
         PointF point = pdfFile.documentToPdf(page, getZoom(), docX, docY);
+        PointF noteReach = pdfFile.documentToPdf(page, getZoom(), docX,
+                docY + 2f * noteUnderlinePaint.getStrokeWidth());
+        float noteTolerance = HIGHLIGHT_HIT_TOLERANCE
+                + Math.abs(noteReach.x - point.x) + Math.abs(noteReach.y - point.y);
+        PdfDocument.HighlightAnnotation hit = HighlightHitTesting.findHighlightAnnotationAt(
+                annotations, point.x, point.y, HIGHLIGHT_HIT_TOLERANCE, noteTolerance);
+        return hit == null ? null : toHighlightAnnotation(page, annotations, hit);
+    }
 
-        PdfDocument.HighlightAnnotation hit = null;
-        for (int i = annotations.size() - 1; i >= 0; i--) {
-            PdfDocument.HighlightAnnotation candidate = annotations.get(i);
-            String group = candidate.getGroupKey();
-            if (group == null || group.isEmpty()) {
-                continue;
-            }
-            RectF bounds = candidate.getBounds();
-            if (bounds != null && HighlightHitTesting.pdfRectContainsPoint(bounds, point.x, point.y, HIGHLIGHT_HIT_TOLERANCE)) {
-                hit = candidate;
-                break;
-            }
+    public HighlightAnnotation readHighlightAnnotationOffMainThread(int pageIndex, String groupKey, int annotationIndex) {
+        PdfFile file = pdfFile;
+        if (file == null || pageIndex < 0 || pageIndex >= file.getPagesCount()) {
+            return null;
         }
+        List<PdfDocument.HighlightAnnotation> annotations;
+        try {
+            annotations = file.getHighlightAnnotations(pageIndex);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "readHighlightAnnotationOffMainThread: failed to read highlights", throwable);
+            return null;
+        }
+        if (annotations == null || annotations.isEmpty()) {
+            return null;
+        }
+        PdfDocument.HighlightAnnotation hit = HighlightHitTesting.findHighlightAnnotation(
+                annotations, groupKey, annotationIndex);
         if (hit == null) {
             return null;
         }
+        float[] union = HighlightHitTesting.unionGroupBounds(annotations, hit.getGroupKey(), hit.getBounds());
+        RectF pdfBounds = union == null ? null : new RectF(union[0], union[1], union[2], union[3]);
+        return new HighlightAnnotation(pageIndex, hit.getAnnotationIndex(), hit.getGroupKey(), null, pdfBounds,
+                hit.getQuote(), hit.getNote());
+    }
 
-        String hitGroup = hit.getGroupKey();
-        float[] union = HighlightHitTesting.unionGroupBounds(annotations, hitGroup, hit.getBounds());
+    private HighlightAnnotation toHighlightAnnotation(int page, List<PdfDocument.HighlightAnnotation> annotations,
+                                                      PdfDocument.HighlightAnnotation hit) {
+        String group = hit.getGroupKey();
+        float[] union = HighlightHitTesting.unionGroupBounds(annotations, group, hit.getBounds());
         RectF pdfBounds = union == null ? null : new RectF(union[0], union[1], union[2], union[3]);
         RectF viewBounds = null;
         if (pdfBounds != null) {
@@ -2537,7 +2585,7 @@ public class PDFView extends RelativeLayout {
         return new HighlightAnnotation(
                 page,
                 hit.getAnnotationIndex(),
-                hitGroup,
+                group,
                 viewBounds,
                 pdfBounds,
                 hit.getQuote(),
@@ -2616,35 +2664,7 @@ public class PDFView extends RelativeLayout {
 
         PdfDocument.HighlightAnnotation first = HighlightHitTesting.findHighlightAnnotationMatching(
                 annotations, request.pdfRects);
-        if (first != null) {
-            String group = first.getGroupKey();
-            float[] union = HighlightHitTesting.unionGroupBounds(annotations, group, first.getBounds());
-            RectF pdfBounds = union == null ? null : new RectF(union[0], union[1], union[2], union[3]);
-            RectF viewBounds = null;
-            if (pdfBounds != null) {
-                viewBounds = pdfFile.pdfRectToDocument(
-                        page,
-                        getZoom(),
-                        pdfBounds.left,
-                        pdfBounds.bottom,
-                        pdfBounds.right,
-                        pdfBounds.top
-                );
-                if (viewBounds != null) {
-                    viewBounds.offset(getCurrentXOffset(), getCurrentYOffset());
-                }
-            }
-            return new HighlightAnnotation(
-                    page,
-                    first.getAnnotationIndex(),
-                    group,
-                    viewBounds,
-                    pdfBounds,
-                    first.getQuote(),
-                    first.getNote()
-            );
-        }
-        return null;
+        return first == null ? null : toHighlightAnnotation(page, annotations, first);
     }
 
     public boolean setHighlightAnnotationColor(HighlightAnnotation annotation, int color) {
@@ -2659,7 +2679,7 @@ public class PDFView extends RelativeLayout {
                     color
             );
             if (updated) {
-                overlayContentChanged(annotation.pageIndex);
+                highlightContentChanged(annotation);
             }
             return updated;
         } catch (Throwable throwable) {
@@ -2681,12 +2701,20 @@ public class PDFView extends RelativeLayout {
                     modifiedDate
             );
             if (updated) {
-                overlayContentChanged(annotation.pageIndex);
+                highlightContentChanged(annotation);
             }
             return updated;
         } catch (Throwable throwable) {
             Log.e(TAG, "setHighlightAnnotationNote: failed to update highlight", throwable);
             return false;
+        }
+    }
+
+    private void highlightContentChanged(HighlightAnnotation annotation) {
+        if (annotation.groupKey.isEmpty()) {
+            pageContentChanged(annotation.pageIndex);
+        } else {
+            overlayContentChanged(annotation.pageIndex);
         }
     }
 
@@ -2701,7 +2729,7 @@ public class PDFView extends RelativeLayout {
                     annotation.groupKey
             );
             if (removed) {
-                overlayContentChanged(annotation.pageIndex);
+                highlightContentChanged(annotation);
             }
             return removed;
         } catch (Throwable throwable) {

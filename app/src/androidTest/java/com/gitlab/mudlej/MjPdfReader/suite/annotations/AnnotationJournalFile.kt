@@ -25,6 +25,7 @@ class JournalLine(val raw: String, private val json: JSONObject) {
     val fieldName: String? get() = if (json.has("fieldName")) json.getString("fieldName") else null
     val text: String? get() = if (json.has("text")) json.getString("text") else null
     val checked: Boolean? get() = if (json.has("checked")) json.getBoolean("checked") else null
+    val index: Int? get() = if (json.has("index")) json.getInt("index") else null
     val strokeWidth: Float? get() = if (json.has("strokeWidth")) json.getDouble("strokeWidth").toFloat() else null
 
     val rects: List<List<Float>>

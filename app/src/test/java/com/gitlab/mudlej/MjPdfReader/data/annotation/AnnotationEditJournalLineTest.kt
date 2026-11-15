@@ -3,6 +3,8 @@
 package com.gitlab.mudlej.MjPdfReader.data.annotation
 
 import android.graphics.RectF
+import com.github.barteksc.pdfviewer.PDFView
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.journalIndex
 import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test
@@ -49,6 +51,40 @@ class AnnotationEditJournalLineTest {
 
         assertEquals(10, decoded.page)
         assertEquals("group-d", decoded.group)
+    }
+
+    @Test
+    fun editsOnAHighlightFromAnotherAppKeepItsAnnotationIndexThroughTheJournal() {
+        val foreign = PDFView.HighlightAnnotation(3, 6, "", null, "")
+        val edits = listOf(
+            AnnotationEdit.Recolor(3, foreign.groupKey, 42, foreign.journalIndex()),
+            AnnotationEdit.SetNote(3, foreign.groupKey, "note", "D:20261115100000Z", foreign.journalIndex()),
+            AnnotationEdit.Delete(3, foreign.groupKey, foreign.journalIndex()),
+        )
+
+        for (edit in edits) {
+            assertEquals(edit, AnnotationEdit.fromJsonLine(edit.toJsonLine()))
+        }
+        assertEquals(6, (edits.first() as AnnotationEdit.Recolor).annotationIndex)
+    }
+
+    @Test
+    fun journalLinesWrittenBeforeAnnotationIndexesStillDecode() {
+        val lines = listOf(
+            """{"op":"recolor","page":3,"group":"g","color":42}""",
+            """{"op":"setNote","page":3,"group":"g","note":"text"}""",
+            """{"op":"delete","page":3,"group":"g"}""",
+        )
+
+        val indexes = lines.map { line ->
+            when (val edit = AnnotationEdit.fromJsonLine(line)) {
+                is AnnotationEdit.Recolor -> edit.annotationIndex
+                is AnnotationEdit.SetNote -> edit.annotationIndex
+                is AnnotationEdit.Delete -> edit.annotationIndex
+                else -> fail("not decoded: $line")
+            }
+        }
+        assertEquals(List(3) { AnnotationEdit.NO_INDEX }, indexes)
     }
 
     @Test

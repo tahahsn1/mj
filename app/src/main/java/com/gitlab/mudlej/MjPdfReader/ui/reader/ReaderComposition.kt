@@ -380,6 +380,7 @@ class ReaderComposition(
         { intent -> searchLauncher.launch(intent) },
         { intent -> goToPageGridLauncher.launch(intent) },
         { bottomInWindow -> fullscreenController.onSearchBarTopBottomChanged(bottomInWindow) },
+        inlineAnnotationActionController::showHighlightCard,
     )
 
     val actionResolver: ConfigurableActionResolver = ConfigurableActionResolver(

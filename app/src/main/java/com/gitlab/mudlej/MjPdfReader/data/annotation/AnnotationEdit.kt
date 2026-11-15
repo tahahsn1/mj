@@ -24,6 +24,7 @@ sealed class AnnotationEdit {
         override val page: Int,
         val group: String,
         val color: Int,
+        val annotationIndex: Int = NO_INDEX,
     ) : AnnotationEdit()
 
     data class SetNote(
@@ -31,11 +32,13 @@ sealed class AnnotationEdit {
         val group: String,
         val note: String,
         val modifiedDate: String? = null,
+        val annotationIndex: Int = NO_INDEX,
     ) : AnnotationEdit()
 
     data class Delete(
         override val page: Int,
         val group: String,
+        val annotationIndex: Int = NO_INDEX,
     ) : AnnotationEdit()
 
     data class SetFieldText(
@@ -75,13 +78,18 @@ sealed class AnnotationEdit {
             is Recolor -> {
                 json.addProperty(KEY_GROUP, group)
                 json.addProperty(KEY_COLOR, color)
+                addIndex(json, annotationIndex)
             }
             is SetNote -> {
                 json.addProperty(KEY_GROUP, group)
                 json.addProperty(KEY_NOTE, note)
                 modifiedDate?.let { json.addProperty(KEY_MODIFIED, it) }
+                addIndex(json, annotationIndex)
             }
-            is Delete -> json.addProperty(KEY_GROUP, group)
+            is Delete -> {
+                json.addProperty(KEY_GROUP, group)
+                addIndex(json, annotationIndex)
+            }
             is SetFieldText -> {
                 json.addProperty(KEY_FIELD_INDEX, fieldIndex)
                 json.addProperty(KEY_FIELD_NAME, fieldName)
@@ -113,6 +121,7 @@ sealed class AnnotationEdit {
     }
 
     companion object {
+        const val NO_INDEX = -1
         private const val KEY_OP = "op"
         private const val KEY_PAGE = "page"
         private const val KEY_GROUP = "group"
@@ -126,6 +135,7 @@ sealed class AnnotationEdit {
         private const val KEY_FIELD_NAME = "fieldName"
         private const val KEY_TEXT = "text"
         private const val KEY_CHECKED = "checked"
+        private const val KEY_INDEX = "index"
         private const val OP_ADD = "add"
         private const val OP_RECOLOR = "recolor"
         private const val OP_SET_NOTE = "setNote"
@@ -153,14 +163,20 @@ sealed class AnnotationEdit {
                     page = page,
                     group = json.get(KEY_GROUP).asString,
                     color = json.get(KEY_COLOR).asInt,
+                    annotationIndex = optionalIndex(json),
                 )
                 OP_SET_NOTE -> SetNote(
                     page = page,
                     group = json.get(KEY_GROUP).asString,
                     note = json.get(KEY_NOTE).asString,
                     modifiedDate = optionalString(json, KEY_MODIFIED),
+                    annotationIndex = optionalIndex(json),
                 )
-                OP_DELETE -> Delete(page = page, group = json.get(KEY_GROUP).asString)
+                OP_DELETE -> Delete(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    annotationIndex = optionalIndex(json),
+                )
                 OP_SET_FIELD_TEXT -> SetFieldText(
                     page = page,
                     fieldIndex = json.get(KEY_FIELD_INDEX).asInt,
@@ -183,6 +199,17 @@ sealed class AnnotationEdit {
                 else -> null
             }
         }.getOrNull()
+
+        private fun addIndex(json: JsonObject, annotationIndex: Int) {
+            if (annotationIndex >= 0) {
+                json.addProperty(KEY_INDEX, annotationIndex)
+            }
+        }
+
+        private fun optionalIndex(json: JsonObject): Int {
+            val element = json.get(KEY_INDEX) ?: return NO_INDEX
+            return if (element.isJsonNull) NO_INDEX else element.asInt
+        }
 
         private fun optionalString(json: JsonObject, key: String): String? {
             val element = json.get(key) ?: return null

@@ -184,11 +184,18 @@ class AnnotationController(
             is AnnotationEdit.Add ->
                 pdfView.addHighlightAnnotation(edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate)
             is AnnotationEdit.Recolor ->
-                pdfView.setHighlightAnnotationColor(highlightReference(edit.page, edit.group), edit.color)
+                pdfView.setHighlightAnnotationColor(
+                    highlightReference(edit.page, edit.group, edit.annotationIndex),
+                    edit.color,
+                )
             is AnnotationEdit.SetNote ->
-                pdfView.setHighlightAnnotationNote(highlightReference(edit.page, edit.group), edit.note, edit.modifiedDate)
+                pdfView.setHighlightAnnotationNote(
+                    highlightReference(edit.page, edit.group, edit.annotationIndex),
+                    edit.note,
+                    edit.modifiedDate,
+                )
             is AnnotationEdit.Delete ->
-                pdfView.removeHighlightAnnotation(highlightReference(edit.page, edit.group))
+                pdfView.removeHighlightAnnotation(highlightReference(edit.page, edit.group, edit.annotationIndex))
             is AnnotationEdit.SetFieldText ->
                 pdfView.setFormFieldText(edit.page, edit.fieldIndex, edit.text)
             is AnnotationEdit.SetFieldChecked ->
@@ -201,8 +208,8 @@ class AnnotationController(
         }
     }
 
-    private fun highlightReference(page: Int, group: String): PDFView.HighlightAnnotation {
-        return PDFView.HighlightAnnotation(page, -1, group, null, "")
+    private fun highlightReference(page: Int, group: String, annotationIndex: Int): PDFView.HighlightAnnotation {
+        return PDFView.HighlightAnnotation(page, annotationIndex, group, null, "")
     }
 
     companion object {
