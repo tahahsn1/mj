@@ -29,6 +29,7 @@ object ColorUtil {
         val color = getBarColor(context)
 
         WindowCompat.setDecorFitsSystemWindows(window, true)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
         setCutoutMode(window, WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT)
         window.statusBarColor = color
         window.navigationBarColor = color
@@ -42,7 +43,10 @@ object ColorUtil {
         actionBar?.elevation = 0f
     }
 
-    fun enterFullscreen(window: Window) {
+    fun enterFullscreen(window: Window, drawUnderCutout: Boolean = false) {
+        if (drawUnderCutout) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        }
         setCutoutMode(window, WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES)
         setSystemBarBackgroundsVisible(window, false)
         setContentFitsSystemBars(window, false)

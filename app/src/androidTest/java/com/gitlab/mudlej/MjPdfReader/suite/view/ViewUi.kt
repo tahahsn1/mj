@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Point
 import android.graphics.PointF
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.view.View
@@ -17,6 +18,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.gitlab.mudlej.MjPdfReader.R
@@ -218,6 +220,66 @@ object ViewUi {
             location[0] + view.width,
             location[1] + view.height,
         )
+    }
+
+    data class PageFit(
+        val windowWidth: Int,
+        val windowHeight: Int,
+        val page: Rect,
+        val cutout: Insets,
+        val bars: Insets,
+        val toolbar: Rect?,
+    ) {
+        val hasCutout: Boolean get() = cutout != Insets.NONE
+
+        fun reachesCutoutEdges(): Boolean =
+            (cutout.left == 0 || page.left == 0) &&
+                (cutout.top == 0 || page.top == 0) &&
+                (cutout.right == 0 || page.right == windowWidth) &&
+                (cutout.bottom == 0 || page.bottom == windowHeight)
+
+        fun toolbarAndPageFillTheSpaceInsideTheBars(): Boolean =
+            toolbar != null &&
+                toolbar.top == bars.top &&
+                toolbar.left == bars.left &&
+                toolbar.right == windowWidth - bars.right &&
+                page.top == toolbar.bottom &&
+                page.left == bars.left &&
+                page.right == windowWidth - bars.right &&
+                page.bottom == windowHeight - bars.bottom
+    }
+
+    fun pageFit(): PageFit = onReader { activity ->
+        val decor = activity.window.decorView
+        val insets = ViewCompat.getRootWindowInsets(decor)
+        val toolbar = activity.findViewById<View>(androidx.appcompat.R.id.action_bar_container)
+        PageFit(
+            windowWidth = decor.width,
+            windowHeight = decor.height,
+            page = boundsInWindow(activity.findViewById(R.id.pdfView)),
+            cutout = insets?.getInsets(WindowInsetsCompat.Type.displayCutout()) ?: Insets.NONE,
+            bars = insets?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                ?: Insets.NONE,
+            toolbar = if (activity.supportActionBar?.isShowing == true && toolbar != null) boundsInWindow(toolbar) else null,
+        )
+    }
+
+    data class PanelOverCutout(val panel: Rect, val cutouts: List<Rect>) {
+        fun overlaps(): Boolean = cutouts.any { Rect.intersects(it, panel) }
+    }
+
+    fun overlayPanelOverCutout(): PanelOverCutout = onReader { activity ->
+        val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+        PanelOverCutout(
+            panel = boundsInWindow(activity.findViewById(R.id.fullScreenButtonsLayout)),
+            cutouts = insets?.displayCutout?.boundingRects.orEmpty(),
+        )
+    }
+
+    private fun boundsInWindow(view: View): Rect {
+        val location = IntArray(2)
+        view.getLocationInWindow(location)
+        return Rect(location[0], location[1], location[0] + view.width, location[1] + view.height)
     }
 
     fun seekBarProgress(@IdRes viewId: Int): Int = onView(viewId) { (it as android.widget.SeekBar).progress }

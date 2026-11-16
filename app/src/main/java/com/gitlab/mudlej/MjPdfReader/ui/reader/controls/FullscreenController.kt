@@ -91,7 +91,7 @@ class FullscreenController(
 
     fun refreshOnWindowFocus(hasFocus: Boolean) {
         if (hasFocus && vm.isFullScreenToggled) {
-            ColorUtil.enterFullscreen(activity.window)
+            ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
         }
     }
 
@@ -110,7 +110,7 @@ class FullscreenController(
         activity.supportActionBar?.hide()
         binding.appBarBottomShadow.visibility = View.GONE
         binding.secondBarScrollView.visibility = View.GONE
-        ColorUtil.enterFullscreen(activity.window)
+        ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
         applyOverlayColumnInsets()
     }
@@ -143,7 +143,7 @@ class FullscreenController(
         }
         params.marginStart = base + startInset
         params.topMargin = topMargin
-        binding.fullScreenButtonsLayout.requestLayout()
+        binding.fullScreenButtonsLayout.layoutParams = params
     }
 
     private fun searchBarBottomInPanelParent(): Int {

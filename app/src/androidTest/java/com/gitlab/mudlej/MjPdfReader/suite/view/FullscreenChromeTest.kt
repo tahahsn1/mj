@@ -21,6 +21,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -174,5 +175,46 @@ class FullscreenChromeTest : ViewTestCase() {
 
         ViewUi.awaitSystemBarsHidden()
         assertFalse("the action bar must still report not showing", ViewUi.actionBarShowing())
+    }
+
+    @Test
+    @TestId("VIEW-61")
+    @TestDuration(DurationCategory.NORMAL)
+    fun theFullscreenPageReachesTheWindowEdgeOnTheCutoutSide() {
+        openReader()
+        enterFullscreen()
+        ViewUi.awaitSystemBarsHidden()
+
+        val portrait = ViewUi.pageFit()
+        assumeTrue("this test needs a display cutout, but the window reports $portrait", portrait.hasCutout)
+        Await.untilValue(
+            condition = "the fullscreen page reaches the window edge on every cutout side in portrait",
+            read = { ViewUi.pageFit() },
+        ) { it.reachesCutoutEdges() }
+
+        TestEnvironment.uiDevice.setOrientationLeft()
+        reader.awaitState("the reader reconfigures to a landscape viewport", Await.LONG_TIMEOUT_MS) {
+            it.viewWidth != null && it.viewHeight != null && it.viewWidth!! > it.viewHeight!!
+        }
+        Await.untilValue(
+            condition = "the fullscreen page reaches the window edge on every cutout side in landscape",
+            read = { ViewUi.pageFit() },
+        ) { it.hasCutout && it.reachesCutoutEdges() }
+
+        exitFullscreenFromOverlay()
+        Await.until("the status bars report visible again") { ViewUi.statusBarsVisible() }
+        Await.untilValue(
+            condition = "after leaving fullscreen in landscape the toolbar sits right below the status bar and the page fills the rest inside the system bars",
+            read = { ViewUi.pageFit() },
+        ) { it.toolbarAndPageFillTheSpaceInsideTheBars() }
+
+        TestEnvironment.uiDevice.setOrientationNatural()
+        reader.awaitState("the reader reconfigures to a portrait viewport", Await.LONG_TIMEOUT_MS) {
+            it.viewWidth != null && it.viewHeight != null && it.viewWidth!! < it.viewHeight!!
+        }
+        Await.untilValue(
+            condition = "back in portrait the toolbar sits right below the status bar and the page fills the rest inside the system bars",
+            read = { ViewUi.pageFit() },
+        ) { it.toolbarAndPageFillTheSpaceInsideTheBars() }
     }
 }

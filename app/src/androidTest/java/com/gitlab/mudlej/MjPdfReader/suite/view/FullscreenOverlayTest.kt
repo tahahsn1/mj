@@ -14,12 +14,14 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -270,6 +272,28 @@ class FullscreenOverlayTest : ViewTestCase() {
         revealOverlay()
 
         ViewUi.awaitVisibility(R.id.fullScreenInfoLayout, View.GONE)
+    }
+
+    @Test
+    @TestId("VIEW-62")
+    @TestDuration(DurationCategory.NORMAL)
+    fun theOverlayPanelStaysClearOfTheDisplayCutoutInLandscape() {
+        seedLongOverlayDelay()
+        openReader()
+        TestEnvironment.uiDevice.setOrientationLeft()
+        reader.awaitState("the reader reconfigures to a landscape viewport", Await.LONG_TIMEOUT_MS) {
+            it.viewWidth != null && it.viewHeight != null && it.viewWidth!! > it.viewHeight!!
+        }
+
+        enterFullscreenWithOverlay()
+        ViewUi.awaitSystemBarsHidden()
+
+        val placement = ViewUi.overlayPanelOverCutout()
+        assumeTrue("this test needs a display cutout, but the window reports $placement", placement.cutouts.isNotEmpty())
+        Await.untilValue(
+            condition = "the fullscreen overlay panel does not overlap the display cutout",
+            read = { ViewUi.overlayPanelOverCutout() },
+        ) { !it.overlaps() }
     }
 
     private fun seedInfoPreferences(time: Boolean, name: Boolean, page: Boolean, percentage: Boolean) {
