@@ -57,6 +57,7 @@ class RelocateController(
                 pdfRepository.updateRecordIdentity(
                     hash, Uri.fromFile(file), file.nameWithoutExtension, record.lastOpened
                 )
+                PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
                 toast(activity, R.string.home_relocate_found, Toast.LENGTH_SHORT)
                 onHealed()
                 return@launch
@@ -89,6 +90,9 @@ class RelocateController(
                 pdfRepository.updateRecordIdentity(
                     pickedHash, durableUri, record.fileName, record.lastOpened
                 )
+                if (record.uri != uri) {
+                    PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
+                }
                 onHealed()
                 onOpen(durableUri, pickedHash)
             } else {

@@ -426,7 +426,7 @@
     <string name="no_navigation_history">No navigation history yet.\nJump through links, search, bookmarks, or pages to build history.</string>
     <string name="bookmark_page_label">Page %1$d</string>
     <string name="rename_bookmark">Rename Bookmark</string>
-    <string name="delete_bookmark_confirm_message">Remove "%1$s" from bookmarks?</string>
+    <string name="delete_bookmark_confirm_message">Remove \"%1$s\" from bookmarks?</string>
     <string name="bookmark_hash_unavailable">The file is still being identified, try again in a moment.</string>
     <string name="backup_folder_title">Backup Folder</string>
     <string name="backup_folder_summary_set">Backups are saved to %1$s.</string>
@@ -849,7 +849,7 @@
     <string name="home_rename_failed">Could not rename the file.</string>
     <string name="home_share_failed">Could not share the file.</string>
     <string name="home_delete_failed">Could not delete the file.</string>
-    <string name="home_delete_confirm_message">"%1$s" will be permanently deleted from this device.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" will be permanently deleted from this device.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">This file will be permanently deleted from this device.</item>
         <item quantity="other">%d files will be permanently deleted from this device.</item>
@@ -891,7 +891,7 @@
     <string name="home_selected_count">%1$d selected</string>
     <string name="home_set_status">Set Status</string>
     <string name="home_relocate_title">File Not Found</string>
-    <string name="home_relocate_message">"%1$s" is no longer at its saved location. Locate it to keep its reading progress and settings.</string>
+    <string name="home_relocate_message">\"%1$s\" is no longer at its saved location. Locate it to keep its reading progress and settings.</string>
     <string name="home_relocate_action">Re-locate</string>
     <string name="home_relocate_found">File found at its new location</string>
     <string name="home_relocate_mismatch_title">Different File</string>
@@ -958,6 +958,7 @@
     <string name="history_action_blocked">Not available while history saving is off</string>
     <string name="bookmark_incognito_blocked_title">Incognito is on</string>
     <string name="bookmark_incognito_blocked_message">Bookmarks are part of your reading history, so they are not saved while Incognito is on. Exit Incognito to bookmark this page.</string>
+    <string name="edit_incognito_blocked_message">Editing is turned off while Incognito is on, because Incognito keeps no recovery data and unsaved changes could be lost. Exit Incognito to highlight, add notes, fill forms or sign.</string>
     <string name="home_share_pdf">Share PDF File</string>
     <string name="open_in_incognito">Open in Incognito</string>
     <string name="open_in_incognito_hint">Choose a file to open in incognito</string>
@@ -979,7 +980,7 @@
     <string name="reading_history_row_summary">View and delete everything the app remembers about your files</string>
     <string name="reading_history_empty">No reading history yet.</string>
     <string name="reading_history_never_opened">Never opened</string>
-    <string name="reading_history_delete_message">Remove "%1$s" from history? Its saved position, bookmarks, and settings will be deleted. The file itself stays on your device.</string>
+    <string name="reading_history_delete_message">Remove \"%1$s\" from history? Its saved position, bookmarks, and settings will be deleted. The file itself stays on your device.</string>
     <string name="clear_reading_history_title">Clear Reading History</string>
     <string name="clear_reading_history_summary">Delete all remembered files, positions, passwords, and per file settings</string>
     <string name="clear_reading_history_message">Delete the whole reading history? Saved positions, per file settings, passwords, and covers will be removed. Your PDF files are not touched.</string>

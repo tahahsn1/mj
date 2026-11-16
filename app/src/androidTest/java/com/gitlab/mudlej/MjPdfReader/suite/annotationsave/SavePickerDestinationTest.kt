@@ -153,6 +153,41 @@ class SavePickerDestinationTest : SaveTestCase() {
     }
 
     @Test
+    @TestId("SAVE-63")
+    fun theOverwriteWarningReadsTheFileNameOffTheMainThread() {
+        val source = place(SaveFixtures.NORMAL)
+        val decoy = place(SaveFixtures.DECOY)
+        withholdAllFilesAccess()
+        val sourceUri = controlledDocument(source)
+        val decoyUri = controlledDocument(decoy)
+
+        launch(sourceUri).use {
+            val journal = journal()
+            makeOneHighlight(SaveFixtures.NORMAL)
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+
+            IntentStubs.stubUriResultFor(Intent.ACTION_OPEN_DOCUMENT, decoyUri)
+
+            tapSaveAndAwaitSheet()
+            SaveSheet.chooseUpdateExisting()
+            intended(hasAction(Intent.ACTION_OPEN_DOCUMENT))
+
+            AnnotationDialogs.awaitTitle(string(R.string.annotation_save_different_file_title), Await.LONG_TIMEOUT_MS)
+            assertTrue(
+                "the warning must name the file it is about to replace",
+                AnnotationDialogs.messageText().contains(decoy.name),
+            )
+            assertEquals(
+                "the warning must read the file name off the main thread",
+                0,
+                StubSharerProvider.mainThreadDisplayNameQueryCount(decoy.name),
+            )
+
+            AnnotationDialogs.pressNegative()
+        }
+    }
+
+    @Test
     @TestId("SAVE-11")
     fun confirmingTheOverwriteWritesToThatFileAndLeavesTheSourceAlone() {
         val source = place(SaveFixtures.NORMAL)

@@ -394,9 +394,10 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     }
 
     override fun updateTitle() {
-        if (pdf.name.isNotBlank() && taskDescriptionName != pdf.name) {
-            taskDescriptionName = pdf.name
-            setTaskDescription(ActivityManager.TaskDescription(pdf.name))
+        val taskLabel = if (vm.incognito) getString(R.string.mj_app_name) else pdf.name
+        if (taskLabel.isNotBlank() && taskDescriptionName != taskLabel) {
+            taskDescriptionName = taskLabel
+            setTaskDescription(ActivityManager.TaskDescription(taskLabel))
         }
         appTitle.text = pdf.getTitle()
         appTitlePageNumber.text = pdf.getPageCounterText()
@@ -810,6 +811,14 @@ class MainActivity : AppCompatActivity(), ReaderUi {
 
     internal fun downloadOrShowDownloadedFile(uri: Uri) {
         onlinePdfController.downloadOrShowDownloadedFile(uri)
+    }
+
+    override fun finish() {
+        if (vm.incognito && isTaskRoot) {
+            finishAndRemoveTask()
+        } else {
+            super.finish()
+        }
     }
 
     override fun onStop() {

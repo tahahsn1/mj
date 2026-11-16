@@ -257,6 +257,79 @@ class ScanProgressTest : ScanTestCase() {
         assertFalse("The swipe refresh spinner is not left showing", home.library().isRefreshing())
     }
 
+    @Test
+    @TestId("SCAN-54")
+    fun selectedLocationProgressCountsOnlyInScopePdfsAndMatchesTheGrid() {
+        grantAccess()
+        val root = testDirectory()
+        val selected = File(root, "selected")
+        val inScope = ScanFixtures.copyBulkMembers(1..IN_SCOPE_COUNT, selected)
+        val outOfScope = ScanFixtures.copyBulkMembers(
+            IN_SCOPE_COUNT + 1..IN_SCOPE_COUNT + OUT_OF_SCOPE_COUNT,
+            File(root, "elsewhere"),
+        )
+        ScanPrefs.seedSelected(selected)
+        SettingsSeeder.seed(Preferences.listFilterKey, ListFilter.ALL.name)
+        MetadataWorkerTestHooks.pauseDispatch()
+        val inScopePaths = inScope.map { it.absolutePath }.toSet()
+        val outOfScopePaths = outOfScope.map { it.absolutePath }
+
+        val scanner = LibraryScanner.getInstance(TestEnvironment.targetContext)
+        val watcher = startWatching()
+        val baseline = scanBaseline()
+        launchHome()
+        val discovered = awaitDiscoveryAfter(baseline)
+        assertTrue(
+            "The MediaStore pass sights every seeded PDF outside the selected folder",
+            discovered.entries.map { it.path }.containsAll(outOfScopePaths),
+        )
+
+        Await.untilTrueContinuously(
+            condition = "a rendered details progress row sits over a grid of the $IN_SCOPE_COUNT in scope PDFs",
+            stableForMs = 500L,
+            timeoutMs = Await.VERY_LONG_TIMEOUT_MS,
+        ) {
+            val index = scanner.index.value
+            val progress = home.library().scanProgress()?.progress as? ScanProgress.ReadingDetails
+            index.phase == ScanPhase.READING_DETAILS && index.showProgress && progress != null &&
+                home.library().scanProgressLabel() == detailsLabel(progress.completed, progress.total) &&
+                home.library().items().mapNotNull { it.uri.path }.toSet() == inScopePaths
+        }
+        assertEquals(
+            "The progress row counts only the PDFs in the selected folder",
+            detailsLabel(0, IN_SCOPE_COUNT),
+            home.library().scanProgressLabel(),
+        )
+        assertEquals(
+            "The displayed total matches the grid beneath it",
+            home.library().itemCount(),
+            (home.library().scanProgress()?.progress as ScanProgress.ReadingDetails).total,
+        )
+        val held = scanner.index.value
+        assertEquals("The found count is the in scope count", IN_SCOPE_COUNT, held.foundCount)
+        assertEquals("The details total is the in scope count", IN_SCOPE_COUNT, held.detailsTotal)
+        val overCounted = watcher.seen()
+            .filter { it.generation > baseline.generation }
+            .filter { it.foundCount > IN_SCOPE_COUNT || it.detailsTotal > IN_SCOPE_COUNT }
+        assertTrue(
+            "No publication of this scan counts PDFs outside the selected folder: $overCounted",
+            overCounted.isEmpty(),
+        )
+
+        scanner.resumeMetadataDispatch()
+        awaitScanComplete(baseline)
+        home.library().awaitItemCount(IN_SCOPE_COUNT, Await.LONG_TIMEOUT_MS)
+        assertEquals(
+            "The settled grid lists exactly the in scope PDFs",
+            inScopePaths,
+            home.library().items().mapNotNull { it.uri.path }.toSet(),
+        )
+        assertProgressRowStaysAbsent()
+    }
+
+    private fun detailsLabel(completed: Int, total: Int): String =
+        TestEnvironment.targetContext.getString(R.string.home_scan_reading_details, completed, total)
+
     private fun startWatching(): ScanIndexWatch = ScanIndexWatch.started().also { watch = it }
 
     private fun canonicalStableKeys(keys: List<String>): List<String> = keys.sortedWith(
@@ -275,5 +348,7 @@ class ScanProgressTest : ScanTestCase() {
     private companion object {
         const val EXTRA_REFRESHES = 3
         const val ANCHOR_OFFSET = 37
+        const val IN_SCOPE_COUNT = 3
+        const val OUT_OF_SCOPE_COUNT = 4
     }
 }

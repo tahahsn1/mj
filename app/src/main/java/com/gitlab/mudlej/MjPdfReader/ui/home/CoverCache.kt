@@ -45,7 +45,7 @@ class CoverCache private constructor(private val context: Context) {
         return memoryCache.get(key(hash, bucketFor(widthPx)))
     }
 
-    suspend fun load(hash: String, uri: Uri, widthPx: Int): Bitmap? {
+    suspend fun load(hash: String, uri: Uri, widthPx: Int, persist: Boolean = true): Bitmap? {
         val bucket = bucketFor(widthPx)
         val cacheKey = key(hash, bucket)
         memoryCache.get(cacheKey)?.let { return it }
@@ -53,7 +53,7 @@ class CoverCache private constructor(private val context: Context) {
         val deferred = inFlightMutex.withLock {
             inFlight[cacheKey] ?: scope.async {
                 try {
-                    loadFromDiskOrRender(hash, uri, bucket, cacheKey)
+                    loadFromDiskOrRender(hash, uri, bucket, cacheKey, persist)
                 } finally {
                     inFlightMutex.withLock { inFlight.remove(cacheKey) }
                 }
@@ -62,7 +62,14 @@ class CoverCache private constructor(private val context: Context) {
         return deferred.await()
     }
 
-    fun bind(view: ImageView, hash: String, uri: Uri, widthPx: Int, scope: CoroutineScope) {
+    fun bind(
+        view: ImageView,
+        hash: String,
+        uri: Uri,
+        widthPx: Int,
+        scope: CoroutineScope,
+        persist: Boolean = true,
+    ) {
         val cacheKey = key(hash, bucketFor(widthPx))
         view.tag = cacheKey
 
@@ -74,7 +81,7 @@ class CoverCache private constructor(private val context: Context) {
 
         view.setImageBitmap(null)
         scope.launch {
-            val bitmap = load(hash, uri, widthPx) ?: return@launch
+            val bitmap = load(hash, uri, widthPx, persist) ?: return@launch
             if (view.tag == cacheKey) {
                 view.alpha = 0f
                 view.setImageBitmap(bitmap)
@@ -126,7 +133,13 @@ class CoverCache private constructor(private val context: Context) {
         coverDir.listFiles()?.forEach { it.delete() }
     }
 
-    private fun loadFromDiskOrRender(hash: String, uri: Uri, bucket: Int, cacheKey: String): Bitmap? {
+    private fun loadFromDiskOrRender(
+        hash: String,
+        uri: Uri,
+        bucket: Int,
+        cacheKey: String,
+        persist: Boolean,
+    ): Bitmap? {
         val file = coverFile(hash, bucket)
         if (file.exists()) {
             BitmapFactory.decodeFile(file.absolutePath)?.let { decoded ->
@@ -138,6 +151,9 @@ class CoverCache private constructor(private val context: Context) {
 
         val rendered = renderCover(uri, bucket) ?: return null
         memoryCache.put(cacheKey, rendered)
+        if (!persist) {
+            return rendered
+        }
         runCatching {
             coverDir.mkdirs()
             val tmp = File(coverDir, file.name + ".tmp")

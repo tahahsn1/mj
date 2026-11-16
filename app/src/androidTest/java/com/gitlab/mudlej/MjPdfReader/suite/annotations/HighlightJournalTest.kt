@@ -4,8 +4,10 @@ package com.gitlab.mudlej.MjPdfReader.suite.annotations
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import android.widget.EditText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import androidx.test.uiautomator.By
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.annotationsave.SaveDigest
@@ -16,6 +18,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,27 +87,67 @@ class HighlightJournalTest : AnnotationTestCase() {
 
     @Test
     @TestId("ANN-32")
-    fun incognitoAnnotatesWithoutLeavingARecoveryTrail() {
-        openReader(AnnotationFixtures.NORMAL, incognito = true) { _, _ ->
-            findSelectionPointOnNormalPage()
-            AnnotationCard.tapSwatch(HighlightPalette.YELLOW)
-            awaitDirty(true)
+    fun incognitoRefusesEveryEditOfAnExistingHighlightAndLeavesNoRecoveryTrail() {
+        openReader(AnnotationFixtures.MJ_AUTHORED, incognito = true) { _, _ ->
+            val before = AnnotationDump.requireHighlightGroup(0, AnnotationFixtures.SINGLE_LINE_GROUP)
 
-            val groups = AnnotationDump.awaitHighlightGroups(0, 1)
+            openSingleLineCard()
+            AnnotationCard.tapSwatch(HighlightPalette.BLUE)
+            awaitIncognitoRefusal()
+            AnnotationDialogs.pressNegative()
+
+            openSingleLineCard()
+            AnnotationCard.tapButton(R.id.textSelectionDeleteHighlightButton)
+            awaitIncognitoRefusal()
+            AnnotationDialogs.pressNegative()
+
+            openSingleLineCard()
+            AnnotationCard.tapButton(R.id.textSelectionNoteButton)
+            AnnotationDialogs.awaitTextShown(AnnotationFixtures.SINGLE_LINE_NOTE)
             assertEquals(
-                "the edit still reaches the open document",
-                HighlightPalette.YELLOW.colorValue,
-                groups.single().color,
+                "reading a stored note stays available in incognito",
+                AnnotationFixtures.SINGLE_LINE_NOTE,
+                AnnotationDialogs.messageText(),
+            )
+            AnnotationDialogs.pressPositive()
+            awaitIncognitoRefusal()
+            assertFalse(
+                "the note editor must not open in incognito",
+                TestEnvironment.uiDevice.hasObject(By.clazz(EditText::class.java)),
+            )
+            AnnotationDialogs.pressNegative()
+
+            openSingleLineCard()
+            AnnotationCard.tapButton(R.id.textSelectionNoteButton)
+            AnnotationDialogs.awaitTextShown(AnnotationFixtures.SINGLE_LINE_NOTE)
+            AnnotationDialogs.pressNeutral()
+            awaitIncognitoRefusal()
+            AnnotationDialogs.assertTitleNeverShown(string(R.string.delete_note_title))
+            AnnotationDialogs.pressNegative()
+
+            assertEquals(
+                "every refused edit must leave the highlight exactly as it was",
+                before,
+                AnnotationDump.requireHighlightGroup(0, AnnotationFixtures.SINGLE_LINE_GROUP),
             )
             assertTrue(
                 "incognito must leave no journal behind, found ${AnnotationJournalFile.files().map { it.name }}",
                 AnnotationJournalFile.files().isEmpty(),
             )
-            AnnotationJournalFile.assertStaysAbsent(AnnotationJournalFile.fileOfOpenDocument(reader))
-
-            AnnotationReaderUi.awaitSaveFabVisible()
-            assertTrue("the discard button sits beside the save button in incognito", AnnotationReaderUi.discardFab().visible)
+            AnnotationReaderUi.assertBothFabsStayGone()
         }
+    }
+
+    private fun openSingleLineCard() {
+        if (!AnnotationCard.isShown()) {
+            tapPdfRect(AnnotationFixtures.singleLineRect)
+        }
+        AnnotationCard.awaitShown()
+    }
+
+    private fun awaitIncognitoRefusal() {
+        AnnotationDialogs.awaitTitle(string(R.string.bookmark_incognito_blocked_title))
+        AnnotationDialogs.awaitTextShown(string(R.string.edit_incognito_blocked_message))
     }
 
     @Test

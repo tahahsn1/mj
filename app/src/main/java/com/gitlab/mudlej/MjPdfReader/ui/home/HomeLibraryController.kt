@@ -2,7 +2,9 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
+import android.content.Context
 import android.net.Uri
+import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
@@ -76,11 +78,12 @@ class HomeLibraryController(
         availability: Map<String, Availability>,
         probe: AvailabilityProbe,
         isCurrent: () -> Boolean,
-    ) {
+    ): List<String> {
+        val relinked = mutableListOf<String>()
         if (!scanIndex.loaded || scanIndex.active ||
             scanIndex.phase !in setOf(ScanPhase.IDLE, ScanPhase.INCOMPLETE) ||
             !historyPolicy.canRecord() || !isCurrent()
-        ) return
+        ) return relinked
         HomeRelinkTestHooks.noteStarted()
         try {
             HomeRelinkTestHooks.awaitRelease()
@@ -90,7 +93,7 @@ class HomeLibraryController(
             }.groupBy { it.hash }
             for (record in records) {
                 if (availability[record.uri.toString()] != Availability.MISSING) continue
-                if (!historyPolicy.canRecord() || !isCurrent()) return
+                if (!historyPolicy.canRecord() || !isCurrent()) return relinked
                 val recordCandidates = candidates[record.hash] ?: continue
                 val stillMissing = withContext(Dispatchers.IO) {
                     probe.availabilityOf(record.uri) == Availability.MISSING
@@ -106,12 +109,20 @@ class HomeLibraryController(
                             file.canRead() && SourceFingerprint.normalized(file.path, file.length(), file.lastModified()) == entry.fingerprint &&
                             historyPolicy.canRecord() && isCurrent()
                     }
-                    if (repaired) break
+                    if (repaired) {
+                        relinked += record.uri.toString()
+                        break
+                    }
                 }
             }
         } finally {
             HomeRelinkTestHooks.noteFinished()
         }
+        return relinked
+    }
+
+    suspend fun releaseUnusedGrants(context: Context, uris: List<String>) {
+        PersistedGrantKeeper.releaseUnused(context, pdfRepository, uris)
     }
 
     fun sort(items: List<HomeItem>): List<HomeItem> {

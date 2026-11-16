@@ -828,6 +828,7 @@
     <string name="history_action_blocked">Nicht verfügbar, solange das Speichern des Leseverlaufs deaktiviert ist</string>
     <string name="bookmark_incognito_blocked_title">Inkognito ist aktiv</string>
     <string name="bookmark_incognito_blocked_message">Lesezeichen sind Teil Ihres Leseverlaufs und werden daher nicht gespeichert, solange Inkognito aktiv ist. Verlassen Sie Inkognito, um diese Seite als Lesezeichen zu setzen.</string>
+    <string name="edit_incognito_blocked_message">Bearbeiten ist ausgeschaltet, solange Inkognito aktiv ist, denn Inkognito speichert keine Wiederherstellungsdaten und ungespeicherte Änderungen könnten verloren gehen. Verlassen Sie Inkognito, um zu markieren, Notizen hinzuzufügen, Formulare auszufüllen oder zu unterschreiben.</string>
     <string name="open_in_incognito">In Inkognito öffnen</string>
     <string name="open_in_incognito_hint">Wählen Sie eine Datei, die in Inkognito geöffnet werden soll</string>
     <string name="settings_history_privacy">Verlauf und Datenschutz</string>

@@ -145,7 +145,6 @@ class PhaseScenarioTests(unittest.TestCase):
         expected = {
             "HIST-36": "task-after-start",
             "PRIV-19": "task-after-start",
-            "PRIV-31": "task-after-start",
             "RES-53": "view-after-start",
             "RES-54": "view-after-start",
         }

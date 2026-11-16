@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.ScanLifecycle
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -20,6 +21,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -100,18 +102,19 @@ class IncognitoStoreSuppressionTest {
         reader.awaitIdentity()
         val documentUri = reader.documentUri()
 
-        reader.createHighlightOnCurrentPage()
-        reader.awaitDirtyFab(visible = true)
+        reader.selectTextOnCurrentPage()
+        reader.tapFirstSwatch()
+        Dialogs.awaitText(string(R.string.edit_incognito_blocked_message))
 
         PrivacyStores.drainJournalWriter(documentUri)
         assertEquals(
-            "the journal for ${PrivacyStores.journalFor(documentUri).name} must not exist after an incognito edit",
+            "the journal for ${PrivacyStores.journalFor(documentUri).name} must not exist after an incognito edit attempt",
             emptyList<String>(),
             PrivacyStores.journalFiles().map { it.name },
         )
         PrivacyStores.holdNoJournal()
-        assertTrue(
-            "the highlight must still live in memory, so the unsaved indicator stays visible",
+        assertFalse(
+            "the refused edit must leave nothing unsaved, so the unsaved indicator stays hidden",
             reader.isDirtyFabVisible(),
         )
     }

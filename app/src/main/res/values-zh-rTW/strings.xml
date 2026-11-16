@@ -820,6 +820,7 @@
     <string name="history_action_blocked">在關閉記錄儲存時無法使用</string>
     <string name="bookmark_incognito_blocked_title">無痕模式已開啟</string>
     <string name="bookmark_incognito_blocked_message">書籤是閱讀記錄的一部分，因此在無痕模式開啟時不會被儲存。退出無痕模式以為此頁面加入書籤。</string>
+    <string name="edit_incognito_blocked_message">無痕模式開啟時無法編輯，因為無痕模式不保留復原資料，未儲存的變更可能會遺失。退出無痕模式即可加入醒目標示、加入筆記、填寫表單或簽名。</string>
     <string name="open_in_incognito">以無痕模式開啟</string>
     <string name="open_in_incognito_hint">選擇要以無痕模式開啟的檔案</string>
     <string name="settings_history_privacy">記錄與隱私</string>

@@ -836,6 +836,7 @@
     <string name="history_action_blocked">Non disponible lorsque l\'enregistrement de l\'historique de lecture est désactivé</string>
     <string name="bookmark_incognito_blocked_title">L\'incognito est activé</string>
     <string name="bookmark_incognito_blocked_message">Les marque-pages font partie de votre historique de lecture, ils ne sont donc pas enregistrés lorsque l\'incognito est activé. Quittez l\'incognito pour marquer cette page.</string>
+    <string name="edit_incognito_blocked_message">La modification est désactivée lorsque l\'incognito est activé, car l\'incognito ne conserve aucune donnée de récupération et les modifications non enregistrées pourraient être perdues. Quittez l\'incognito pour surligner, ajouter des notes, remplir des formulaires ou signer.</string>
     <string name="open_in_incognito">Ouvrir en incognito</string>
     <string name="open_in_incognito_hint">Choisissez un fichier à ouvrir en incognito</string>
     <string name="settings_history_privacy">Historique et confidentialité</string>

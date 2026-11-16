@@ -298,7 +298,7 @@
     <string name="customize">Personalizar</string>
     <string name="share_quote_book_name">Nome do livro</string>
     <string name="share_quote_author">Autor</string>
-    <string name="share_quote_show_made_by">Mostrar "feito com MJ PDF"</string>
+    <string name="share_quote_show_made_by">Mostrar \"feito com MJ PDF\"</string>
     <string name="share_quote_reflow">Remover quebras de linha</string>
     <string name="share_quote_shortened">A citação foi encurtada para caber no cartão</string>
     <string name="theme_rose">Rosa</string>
@@ -362,7 +362,7 @@
     <string name="no_navigation_history">Nenhum histórico de navegação ainda.\nNavegue por links, busca, marcadores ou páginas para criar histórico.</string>
     <string name="bookmark_page_label">Página %1$d</string>
     <string name="rename_bookmark">Renomear Marcador</string>
-    <string name="delete_bookmark_confirm_message">Remover "%1$s" dos marcadores?</string>
+    <string name="delete_bookmark_confirm_message">Remover \"%1$s\" dos marcadores?</string>
     <string name="bookmark_hash_unavailable">O arquivo ainda está sendo identificado, tente novamente em instantes.</string>
     <string name="backup_folder_title">Pasta de Backup</string>
     <string name="backup_folder_summary_set">Os backups são salvos em %1$s.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">Já existe um arquivo com esse nome.</string>
     <string name="home_rename_failed">Não foi possível renomear o arquivo.</string>
     <string name="home_delete_failed">Não foi possível excluir o arquivo.</string>
-    <string name="home_delete_confirm_message">"%1$s" será excluído permanentemente deste dispositivo.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" será excluído permanentemente deste dispositivo.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Este arquivo será excluído permanentemente deste dispositivo.</item>
         <item quantity="many">%d arquivos serão excluídos permanentemente deste dispositivo.</item>
@@ -775,7 +775,7 @@
     <string name="home_selected_count">%1$d selecionados</string>
     <string name="home_set_status">Definir Status</string>
     <string name="home_relocate_title">Arquivo Não Encontrado</string>
-    <string name="home_relocate_message">"%1$s" não está mais no local salvo. Localize-o para manter o progresso de leitura e as configurações.</string>
+    <string name="home_relocate_message">\"%1$s\" não está mais no local salvo. Localize-o para manter o progresso de leitura e as configurações.</string>
     <string name="home_relocate_action">Relocalizar</string>
     <string name="home_relocate_found">Arquivo encontrado no novo local</string>
     <string name="home_relocate_mismatch_title">Arquivo Diferente</string>
@@ -836,6 +836,7 @@
     <string name="history_action_blocked">Não disponível enquanto o salvamento de histórico estiver desativado</string>
     <string name="bookmark_incognito_blocked_title">Modo Anônimo ativado</string>
     <string name="bookmark_incognito_blocked_message">Marcadores fazem parte do seu histórico de leitura, então não são salvos enquanto o Modo Anônimo está ativado. Saia do Modo Anônimo para marcar esta página.</string>
+    <string name="edit_incognito_blocked_message">A edição fica desativada enquanto o Modo Anônimo está ativado, porque o Modo Anônimo não guarda dados de recuperação e alterações não salvas podem ser perdidas. Saia do Modo Anônimo para destacar, adicionar notas, preencher formulários ou assinar.</string>
     <string name="open_in_incognito">Abrir em Modo Anônimo</string>
     <string name="open_in_incognito_hint">Escolha um arquivo para abrir em modo anônimo</string>
     <string name="settings_history_privacy">Histórico e Privacidade</string>
@@ -856,7 +857,7 @@
     <string name="reading_history_row_summary">Veja e exclua tudo o que o aplicativo lembra sobre seus arquivos</string>
     <string name="reading_history_empty">Nenhum histórico de leitura ainda.</string>
     <string name="reading_history_never_opened">Nunca aberto</string>
-    <string name="reading_history_delete_message">Remover "%1$s" do histórico? A posição salva, os marcadores e as configurações serão excluídos. O arquivo em si permanece no seu dispositivo.</string>
+    <string name="reading_history_delete_message">Remover \"%1$s\" do histórico? A posição salva, os marcadores e as configurações serão excluídos. O arquivo em si permanece no seu dispositivo.</string>
     <string name="clear_reading_history_title">Limpar Histórico de Leitura</string>
     <string name="clear_reading_history_summary">Exclua todos os arquivos lembrados, posições, senhas e configurações por arquivo</string>
     <string name="clear_reading_history_message">Excluir todo o histórico de leitura? Posições salvas, configurações por arquivo, senhas e capas serão removidas. Seus arquivos PDF não são afetados.</string>

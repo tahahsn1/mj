@@ -60,6 +60,7 @@ class RenameAndDeleteTest {
             TestEnvironment.targetContext.getString(R.string.home_delete_confirm_message, "alpha"),
             HomeDialogs.confirmationMessage(),
         )
+        assertTrue("the file name is shown in quotes", HomeDialogs.confirmationMessage().contains("\"alpha\""))
         HomeDialogs.tapPositive()
         HomeDialogs.awaitConfirmationDialogGone()
 

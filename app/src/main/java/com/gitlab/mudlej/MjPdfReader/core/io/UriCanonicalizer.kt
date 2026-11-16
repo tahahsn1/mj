@@ -21,12 +21,15 @@ object UriCanonicalizer {
     private const val MEDIA_STORE_DOCUMENT_PREFIX = "msd:"
 
     fun canonicalize(context: Context, uri: Uri): File? {
-        val file = when (uri.scheme) {
+        return pathOf(context, uri)?.takeIf { it.exists() && it.canRead() }
+    }
+
+    fun pathOf(context: Context, uri: Uri): File? {
+        return when (uri.scheme) {
             "file" -> uri.path?.let { File(it) }
             "content" -> fromContentUri(context, uri)
             else -> null
         }
-        return file?.takeIf { it.exists() && it.canRead() }
     }
 
     private fun fromContentUri(context: Context, uri: Uri): File? {

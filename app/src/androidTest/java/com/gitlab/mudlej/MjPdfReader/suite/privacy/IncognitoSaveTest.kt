@@ -6,6 +6,10 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import android.content.Intent
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.intent.Intents.intended
 import androidx.test.espresso.intent.VerificationModes.times
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -16,6 +20,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -63,13 +68,13 @@ class IncognitoSaveTest {
         val destinationName = uniqueDestinationName()
         val destination = prepareDestination(destinationName)
 
-        ActivityScenario.launch<MainActivity>(PrivacyReader.incognitoViewIntent(PrivacyFixtures.NORMAL)).use {
+        ActivityScenario.launch<MainActivity>(PrivacyReader.viewIntent(PrivacyFixtures.NORMAL)).use {
             reader.awaitReady()
             reader.awaitIdentity()
             val sourceUri = reader.documentUri()
+            PrivacyStores.awaitRecordCount(1, Await.LONG_TIMEOUT_MS)
 
-            reader.createHighlightOnCurrentPage()
-            reader.awaitDirtyFab(visible = true)
+            reader.carryHighlightIntoIncognito()
 
             saveToNewCopy(destination)
 
@@ -88,8 +93,12 @@ class IncognitoSaveTest {
         }
         assertTrue("the saved copy must not be empty", destination.length() > 0L)
 
-        PrivacyStores.holdNoRecords()
-        assertEquals("saving in incognito must record no document", 0, PrivacyStores.recordCount())
+        PrivacyStores.holdRecordCount(1)
+        assertEquals(
+            "saving in incognito must record no document beyond the row the normal open wrote",
+            1,
+            PrivacyStores.recordCount(),
+        )
         assertEquals(
             "the chosen destination must not be remembered for next time",
             0,
@@ -107,7 +116,7 @@ class IncognitoSaveTest {
                     ?: throw ConditionTimeoutException("No resumed reader debug target")
             }
             assertEquals(
-                "the saved copy must carry the highlight made in incognito",
+                "the saved copy must carry the highlight carried into incognito",
                 1,
                 JSONArray(target.dumpPageHighlights(0)).length(),
             )
@@ -120,11 +129,10 @@ class IncognitoSaveTest {
         PrivacyFixtures.file(PrivacyFixtures.NORMAL)
         AnnotationTestHooks.setSaveFaultMode(TestEnvironment.targetContext, AnnotationTestHooks.FAULT_FAIL_WRITE)
 
-        ActivityScenario.launch<MainActivity>(PrivacyReader.incognitoViewIntent(PrivacyFixtures.NORMAL)).use {
+        ActivityScenario.launch<MainActivity>(PrivacyReader.viewIntent(PrivacyFixtures.NORMAL)).use {
             reader.awaitReady()
             reader.awaitIdentity()
-            reader.createHighlightOnCurrentPage()
-            reader.awaitDirtyFab(visible = true)
+            reader.carryHighlightIntoIncognito()
 
             saveToNewCopy(prepareDestination(uniqueDestinationName()))
             awaitFailureDialog(string(R.string.annotation_save_failed_title))
@@ -141,6 +149,7 @@ class IncognitoSaveTest {
                 emptyList<String>(),
                 PrivacyStores.rescueFiles().map { it.name },
             )
+            discardUnsavedEdits()
         }
 
         ActivityScenario.launch<MainActivity>(PrivacyReader.viewIntent(PrivacyFixtures.NORMAL)).use {
@@ -175,11 +184,10 @@ class IncognitoSaveTest {
         val destinationName = uniqueDestinationName()
         val destination = prepareDestination(destinationName)
 
-        ActivityScenario.launch<MainActivity>(PrivacyReader.incognitoViewIntent(PrivacyFixtures.NORMAL)).use {
+        ActivityScenario.launch<MainActivity>(PrivacyReader.viewIntent(PrivacyFixtures.NORMAL)).use {
             reader.awaitReady()
             reader.awaitIdentity()
-            reader.createHighlightOnCurrentPage()
-            reader.awaitDirtyFab(visible = true)
+            reader.carryHighlightIntoIncognito()
 
             saveToNewCopy(destination)
             Snackbars.awaitText(string(R.string.highlights_saved), Await.LONG_TIMEOUT_MS)
@@ -207,6 +215,18 @@ class IncognitoSaveTest {
         IntentStubs.stubUriResultFor(Intent.ACTION_CREATE_DOCUMENT, destinationUri)
         reader.saveAsNewCopy()
         intended(hasAction(Intent.ACTION_CREATE_DOCUMENT), times(expectedPickerLaunches))
+    }
+
+    private fun discardUnsavedEdits() {
+        Await.untilNoThrow("the discard button accepts a tap") {
+            onView(withId(R.id.discardAnnotationsFab)).perform(click())
+        }
+        Dialogs.awaitText(string(R.string.discard_unsaved_highlights_title))
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+        reader.awaitDirtyFab(visible = false, timeoutMs = Await.LONG_TIMEOUT_MS)
+        Await.until("the discarded edits leave no journal behind", Await.LONG_TIMEOUT_MS) {
+            PrivacyStores.journalFiles().isEmpty()
+        }
     }
 
     private fun prepareDestination(destinationName: String): File =

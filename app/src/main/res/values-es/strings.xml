@@ -362,7 +362,7 @@
     <string name="no_navigation_history">Aún no hay historial de navegación.\nSalte a través de enlaces, búsqueda, marcadores o páginas para generar historial.</string>
     <string name="bookmark_page_label">Página %1$d</string>
     <string name="rename_bookmark">Renombrar Marcador</string>
-    <string name="delete_bookmark_confirm_message">¿Quitar "%1$s" de los marcadores?</string>
+    <string name="delete_bookmark_confirm_message">¿Quitar \"%1$s\" de los marcadores?</string>
     <string name="bookmark_hash_unavailable">El archivo todavía se está identificando, inténtelo de nuevo en un momento.</string>
     <string name="backup_folder_title">Carpeta de Copia de Seguridad</string>
     <string name="backup_folder_summary_set">Las copias de seguridad se guardan en %1$s.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">Ya existe un archivo con ese nombre.</string>
     <string name="home_rename_failed">No se pudo renombrar el archivo.</string>
     <string name="home_delete_failed">No se pudo eliminar el archivo.</string>
-    <string name="home_delete_confirm_message">"%1$s" se eliminará permanentemente de este dispositivo.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" se eliminará permanentemente de este dispositivo.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Este archivo se eliminará permanentemente de este dispositivo.</item>
         <item quantity="other">%d archivos se eliminarán permanentemente de este dispositivo.</item>
@@ -770,7 +770,7 @@
     <string name="home_selected_count">%1$d seleccionados</string>
     <string name="home_set_status">Establecer Estado</string>
     <string name="home_relocate_title">Archivo No Encontrado</string>
-    <string name="home_relocate_message">"%1$s" ya no está en su ubicación guardada. Localícelo para conservar su progreso de lectura y configuración.</string>
+    <string name="home_relocate_message">\"%1$s\" ya no está en su ubicación guardada. Localícelo para conservar su progreso de lectura y configuración.</string>
     <string name="home_relocate_action">Relocalizar</string>
     <string name="home_relocate_found">Archivo encontrado en su nueva ubicación</string>
     <string name="home_relocate_mismatch_title">Archivo Diferente</string>
@@ -830,6 +830,7 @@
     <string name="history_action_blocked">No disponible mientras el guardado del historial de lectura esté desactivado</string>
     <string name="bookmark_incognito_blocked_title">Incógnito está activado</string>
     <string name="bookmark_incognito_blocked_message">Los marcadores son parte de su historial de lectura, por lo que no se guardan mientras Incógnito está activado. Salga de Incógnito para marcar esta página.</string>
+    <string name="edit_incognito_blocked_message">La edición está desactivada mientras Incógnito está activado, porque Incógnito no guarda datos de recuperación y los cambios sin guardar podrían perderse. Salga de Incógnito para resaltar, añadir notas, rellenar formularios o firmar.</string>
     <string name="open_in_incognito">Abrir en Incógnito</string>
     <string name="open_in_incognito_hint">Elija un archivo para abrir en incógnito</string>
     <string name="settings_history_privacy">Historial y Privacidad</string>
@@ -850,7 +851,7 @@
     <string name="reading_history_row_summary">Vea y elimine todo lo que la aplicación recuerda sobre sus archivos</string>
     <string name="reading_history_empty">Aún no hay historial de lectura.</string>
     <string name="reading_history_never_opened">Nunca abierto</string>
-    <string name="reading_history_delete_message">¿Quitar "%1$s" del historial? Se eliminarán su posición guardada, marcadores y configuración. El archivo en sí permanece en su dispositivo.</string>
+    <string name="reading_history_delete_message">¿Quitar \"%1$s\" del historial? Se eliminarán su posición guardada, marcadores y configuración. El archivo en sí permanece en su dispositivo.</string>
     <string name="clear_reading_history_title">Borrar Historial de Lectura</string>
     <string name="clear_reading_history_summary">Elimine todos los archivos recordados, posiciones, contraseñas y configuración por archivo</string>
     <string name="clear_reading_history_message">¿Eliminar todo el historial de lectura? Se eliminarán las posiciones guardadas, la configuración por archivo, las contraseñas y las portadas. Sus archivos PDF no se tocan.</string>

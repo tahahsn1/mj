@@ -77,7 +77,10 @@ final class ViewportMath {
         } else if (edge == SnapEdge.END) {
             offset = offset - length + pageLength;
         }
-        return offset;
+        if (swipeVertical) {
+            return -clampTargetYOffset(layout, width, height, zoom, true, -offset);
+        }
+        return -clampTargetXOffset(layout, width, height, zoom, false, -offset);
     }
 
     static int findFocusPage(Layout layout, int width, int height, float zoom, boolean swipeVertical, float xOffset, float yOffset) {

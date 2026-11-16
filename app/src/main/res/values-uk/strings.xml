@@ -844,6 +844,7 @@
     <string name="history_action_blocked">Недоступно, коли збереження історії вимкнено</string>
     <string name="bookmark_incognito_blocked_title">Інкогніто увімкнено</string>
     <string name="bookmark_incognito_blocked_message">Закладки є частиною історії читання, тому вони не зберігаються, поки увімкнено інкогніто. Вийдіть з інкогніто, щоб додати закладку на цю сторінку.</string>
+    <string name="edit_incognito_blocked_message">Редагування вимкнено, поки увімкнено інкогніто, тому що інкогніто не зберігає даних для відновлення і незбережені зміни можуть бути втрачені. Вийдіть з інкогніто, щоб виділяти текст, додавати нотатки, заповнювати форми або підписувати.</string>
     <string name="open_in_incognito">Відкрити в інкогніто</string>
     <string name="open_in_incognito_hint">Оберіть файл, щоб відкрити в інкогніто</string>
     <string name="settings_history_privacy">Історія та приватність</string>

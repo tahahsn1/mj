@@ -298,7 +298,7 @@
     <string name="customize">تخصيص</string>
     <string name="share_quote_book_name">اسم الكتاب</string>
     <string name="share_quote_author">المؤلف</string>
-    <string name="share_quote_show_made_by">إظهار "بواسطة MJ PDF"</string>
+    <string name="share_quote_show_made_by">إظهار \"بواسطة MJ PDF\"</string>
     <string name="share_quote_reflow">إزالة فواصل الأسطر</string>
     <string name="share_quote_shortened">تم اختصار الاقتباس ليلائم البطاقة</string>
     <string name="theme_rose">وردي</string>
@@ -362,7 +362,7 @@
     <string name="no_navigation_history">لا يوجد سجل تنقل بعد.\nانتقل عبر الروابط أو البحث أو العلامات أو الصفحات لبناء السجل.</string>
     <string name="bookmark_page_label">الصفحة %1$d</string>
     <string name="rename_bookmark">إعادة تسمية العلامة</string>
-    <string name="delete_bookmark_confirm_message">إزالة "%1$s" من العلامات؟</string>
+    <string name="delete_bookmark_confirm_message">إزالة \"%1$s\" من العلامات؟</string>
     <string name="bookmark_hash_unavailable">لا يزال يجري التعرف على الملف، حاول مرة أخرى بعد لحظة.</string>
     <string name="backup_folder_title">مجلد النسخ الاحتياطي</string>
     <string name="backup_folder_summary_set">تُحفظ النسخ الاحتياطية في %1$s.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">يوجد ملف بهذا الاسم مسبقًا.</string>
     <string name="home_rename_failed">تعذرت إعادة تسمية الملف.</string>
     <string name="home_delete_failed">تعذر حذف الملف.</string>
-    <string name="home_delete_confirm_message">سيُحذف "%1$s" نهائيًا من هذا الجهاز.</string>
+    <string name="home_delete_confirm_message">سيُحذف \"%1$s\" نهائيًا من هذا الجهاز.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="zero">لن يُحذف أي ملف نهائيًا من هذا الجهاز.</item>
         <item quantity="one">سيُحذف هذا الملف نهائيًا من هذا الجهاز.</item>
@@ -790,7 +790,7 @@
     <string name="home_selected_count">تم تحديد %1$d</string>
     <string name="home_set_status">تعيين الحالة</string>
     <string name="home_relocate_title">الملف غير موجود</string>
-    <string name="home_relocate_message">لم يعد "%1$s" في موقعه المحفوظ. حدد موقعه للحفاظ على تقدم قراءته وإعداداته.</string>
+    <string name="home_relocate_message">لم يعد \"%1$s\" في موقعه المحفوظ. حدد موقعه للحفاظ على تقدم قراءته وإعداداته.</string>
     <string name="home_relocate_action">إعادة التحديد</string>
     <string name="home_relocate_found">تم العثور على الملف في موقعه الجديد</string>
     <string name="home_relocate_mismatch_title">ملف مختلف</string>
@@ -860,6 +860,7 @@
     <string name="history_action_blocked">غير متاح أثناء إيقاف حفظ سجل القراءة</string>
     <string name="bookmark_incognito_blocked_title">الوضع الخفي مفعّل</string>
     <string name="bookmark_incognito_blocked_message">العلامات جزء من سجل قراءتك، لذا لا تُحفظ ما دام الوضع الخفي مفعّلاً. اخرج من الوضع الخفي لوضع علامة على هذه الصفحة.</string>
+    <string name="edit_incognito_blocked_message">التحرير معطّل ما دام الوضع الخفي مفعّلاً، لأن الوضع الخفي لا يحتفظ ببيانات استرداد وقد تضيع التغييرات غير المحفوظة. اخرج من الوضع الخفي للتظليل أو إضافة الملاحظات أو تعبئة النماذج أو التوقيع.</string>
     <string name="open_in_incognito">الفتح في الوضع الخفي</string>
     <string name="open_in_incognito_hint">اختر ملفًا لفتحه في الوضع الخفي</string>
     <string name="settings_history_privacy">السجل والخصوصية</string>
@@ -880,7 +881,7 @@
     <string name="reading_history_row_summary">اعرض واحذف كل ما يتذكره التطبيق عن ملفاتك</string>
     <string name="reading_history_empty">لا يوجد سجل قراءة بعد.</string>
     <string name="reading_history_never_opened">لم يُفتح من قبل</string>
-    <string name="reading_history_delete_message">إزالة "%1$s" من السجل؟ سيُحذف موضعه المحفوظ وعلاماته وإعداداته. يبقى الملف نفسه على جهازك.</string>
+    <string name="reading_history_delete_message">إزالة \"%1$s\" من السجل؟ سيُحذف موضعه المحفوظ وعلاماته وإعداداته. يبقى الملف نفسه على جهازك.</string>
     <string name="clear_reading_history_title">مسح سجل القراءة</string>
     <string name="clear_reading_history_summary">احذف كل الملفات المحفوظة والمواضع وكلمات المرور وإعدادات كل ملف</string>
     <string name="clear_reading_history_message">حذف سجل القراءة بالكامل؟ ستُزال المواضع المحفوظة وإعدادات كل ملف وكلمات المرور والأغلفة. لن تُمس ملفات PDF لديك.</string>
