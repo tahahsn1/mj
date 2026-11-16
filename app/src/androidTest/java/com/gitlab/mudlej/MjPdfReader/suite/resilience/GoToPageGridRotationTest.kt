@@ -95,6 +95,20 @@ class GoToPageGridRotationTest : ResilienceTestCase() {
                 columns,
                 spanAfter,
             )
+
+            Rotation.toPortrait(GoToPageActivity::class.java, Await.LONG_TIMEOUT_MS)
+            ListScreens.awaitItemsAtLeast(R.id.pageGrid, ResilienceFixtures.LARGE_PAGE_COUNT)
+            ListScreens.awaitLaidOut(R.id.pageGrid)
+            ListScreens.awaitLayoutSettled(R.id.pageGrid)
+
+            val firstBack = ListScreens.firstVisiblePosition(R.id.pageGrid)
+            val rowsOffBack = abs(rowStartAtOrBefore(firstBack, spanBefore) - firstBefore).toFloat() / spanBefore
+            assertTrue(
+                "rotating back must not add to the drift, so the first visible cell must still be within one row " +
+                    "of the pre-rotation anchor $firstBefore, but it came back at $firstBack, which is " +
+                    "$rowsOffBack rows away",
+                rowsOffBack <= 1f,
+            )
             FileDescriptors.awaitSettledCountOf(file, handlesWithGrid)
         }
     }

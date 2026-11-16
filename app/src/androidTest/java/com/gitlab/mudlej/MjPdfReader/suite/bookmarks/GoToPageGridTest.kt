@@ -233,20 +233,17 @@ class GoToPageGridTest {
             goToPage.scrollGridTo(ROTATION_PAGE_INDEX)
             goToPage.awaitGridScrollIdle()
             val firstBefore = goToPage.gridFirstVisiblePosition()
-            val normalizedPositionBefore =
-                firstBefore.toFloat() / (BookmarksFixtures.LARGE_PAGES - 1)
             val spanBefore = goToPage.spanCount()
 
             Rotation.toLandscape(GoToPageActivity::class.java)
             goToPage.awaitGridShown()
 
             val firstAfter = goToPage.gridFirstVisiblePosition()
-            val normalizedPositionAfter =
-                firstAfter.toFloat() / (BookmarksFixtures.LARGE_PAGES - 1)
+            val rowsOff = abs(firstAfter - firstBefore).toFloat() / spanBefore
             assertTrue(
-                "rotation keeps the same deep grid neighborhood, normalized position " +
-                    "$normalizedPositionBefore before and $normalizedPositionAfter after",
-                abs(normalizedPositionAfter - normalizedPositionBefore) <= ROTATION_POSITION_TOLERANCE,
+                "the first visible cell after rotation must be within one row of $firstBefore, " +
+                    "but it came back at $firstAfter, which is $rowsOff rows away",
+                rowsOff <= 1f,
             )
             assertEquals("the column count is unchanged by the rotation", spanBefore, goToPage.spanCount())
 
@@ -336,7 +333,6 @@ class GoToPageGridTest {
     private companion object {
         const val TARGET_PAGE_INDEX = 299
         const val ROTATION_PAGE_INDEX = 200
-        const val ROTATION_POSITION_TOLERANCE = 0.1f
         const val SLIDER_TOLERANCE = 0.001f
     }
 }
