@@ -423,7 +423,9 @@ class AnnotationSaveController(
         annotationController.resetContentTags()
         annotationController.setCurrentSaveDestination(outcome.destinationUri, durable = outcome.saveDestinationDurable)
         onDocumentSaved()
-        activity.setTaskDescription(ActivityManager.TaskDescription(pdf.name))
+        if (!vm.incognito) {
+            activity.setTaskDescription(ActivityManager.TaskDescription(pdf.name))
+        }
         AppSnackbar.make(binding.root, R.string.highlights_saved, Snackbar.LENGTH_SHORT).show()
         val postSaveAction = vm.pendingPostSaveAction
         val postSaveActionUri = vm.pendingPostSaveActionUri
