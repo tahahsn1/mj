@@ -62,6 +62,7 @@ class RelocateTest {
             TestEnvironment.targetContext.getString(R.string.home_relocate_message, "alpha"),
             HomeDialogs.confirmationMessage(),
         )
+        assertTrue("the file name is shown in quotes", HomeDialogs.confirmationMessage().contains("\"alpha\""))
 
         val before = HomeLibrary.requireRecord(library.hashOf("alpha"))
         HomeDialogs.tapNegative()

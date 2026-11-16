@@ -43,7 +43,7 @@ class SnapAndDragTest {
             reader.awaitPageIndex(0)
             ReaderNavigation.jumpToPage(reader, MIDDLE_PAGE)
 
-            dragUpShort(cancelled = false)
+            dragShort(cancelled = false)
             val settled = awaitSnapSettled()
 
             assertEquals("a drag shorter than half a page stays on its page", MIDDLE_PAGE as Int?, settled.page)
@@ -61,10 +61,39 @@ class SnapAndDragTest {
             reader.awaitPageIndex(0)
             ReaderNavigation.jumpToPage(reader, MIDDLE_PAGE)
 
-            dragUpShort(cancelled = true)
+            dragShort(cancelled = true)
             val settled = awaitSnapSettled()
 
             assertEquals("the cancelled drag travelled less than half a page", MIDDLE_PAGE as Int?, settled.page)
+        }
+    }
+
+    @Test
+    @TestId("NAV-54")
+    fun theFirstAndLastRowsOfShortPagesRestSnapped() {
+        SettingsSeeder.seed(Preferences.pageSnapKey, true)
+
+        launchNormal().use {
+            val ready = navigation.awaitReady()
+            assertEquals("page snap must be applied", true as Boolean?, ready.pageSnap)
+            reader.awaitPageIndex(0)
+            val opened = reader.awaitMotionSettled()
+            assertEquals("the top of the document must report a snapped position", true as Boolean?, opened.snapAligned)
+
+            dragShort(cancelled = false)
+            val top = reader.awaitMotionSettled()
+            assertEquals("a short drag from the top returns to the first page", 0 as Int?, top.page)
+            assertEquals("the first page must settle on a snapped position", true as Boolean?, top.snapAligned)
+            assertEquals("the first page must settle at the top", 0f, top.offsetY ?: Float.NaN, SNAP_TOLERANCE_PX)
+
+            ReaderNavigation.jumpToLastPage(reader)
+            val end = reader.awaitMotionSettled()
+            assertEquals("the end of the document must report a snapped position", true as Boolean?, end.snapAligned)
+
+            dragShort(cancelled = false, upward = false)
+            val bottom = reader.awaitMotionSettled()
+            assertEquals("a short drag from the end returns to the last page", LAST_PAGE as Int?, bottom.page)
+            assertEquals("the last page must settle on a snapped position", true as Boolean?, bottom.snapAligned)
         }
     }
 
@@ -75,11 +104,12 @@ class SnapAndDragTest {
         return reader.awaitMotionSettled()
     }
 
-    private fun dragUpShort(cancelled: Boolean) {
+    private fun dragShort(cancelled: Boolean, upward: Boolean = true) {
         val bounds = ReaderRobot.pdfViewBounds()
         val x = bounds.width() * CENTRE
         val fromY = bounds.height() * DRAG_START_FRACTION
-        val toY = bounds.height() * (DRAG_START_FRACTION - DRAG_DISTANCE_FRACTION)
+        val distance = if (upward) DRAG_DISTANCE_FRACTION else -DRAG_DISTANCE_FRACTION
+        val toY = bounds.height() * (DRAG_START_FRACTION - distance)
         if (cancelled) {
             NavigationDirectInput.dispatchCancelledDrag(navigation.pdfView(), x, fromY, x, toY)
         } else {
@@ -98,5 +128,7 @@ class SnapAndDragTest {
         const val DRAG_START_FRACTION = 0.6f
         const val DRAG_DISTANCE_FRACTION = 0.15f
         const val MIDDLE_PAGE = 10
+        const val LAST_PAGE = NavigationFixtures.NORMAL_PAGES - 1
+        const val SNAP_TOLERANCE_PX = 1f
     }
 }

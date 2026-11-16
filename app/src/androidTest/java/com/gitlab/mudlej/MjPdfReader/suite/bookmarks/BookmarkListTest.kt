@@ -119,6 +119,7 @@ class BookmarkListTest {
                 TestEnvironment.targetContext.getString(R.string.delete_bookmark_confirm_message, "Intro"),
                 bookmarks.confirmMessage(),
             )
+            assertTrue("the name is shown in quotes", bookmarks.confirmMessage().contains("\"Intro\""))
             assertEquals(
                 "the confirmation title",
                 TestEnvironment.targetContext.getString(R.string.remove_bookmark),
@@ -151,6 +152,10 @@ class BookmarkListTest {
                     bookmarks.pageLabel(8),
                 ),
                 bookmarks.confirmMessage(),
+            )
+            assertTrue(
+                "the page label is shown in quotes",
+                bookmarks.confirmMessage().contains("\"${bookmarks.pageLabel(8)}\""),
             )
 
             bookmarks.cancelDelete()

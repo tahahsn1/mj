@@ -244,6 +244,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         coverCache = CoverCache.getInstance(applicationContext)
         historyPolicy = HistoryPolicy(pref)
         historyCleaner = HistoryCleaner(
+            context = applicationContext,
             pdfRepository = pdfRepository,
             annotationJournal = AnnotationJournal(applicationContext),
             signatureStore = SignatureStore(applicationContext),

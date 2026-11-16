@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.load
 
 import android.net.Uri
 import android.util.Log
+import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
@@ -161,6 +162,9 @@ internal class DocumentRecords(
             recordFileName(doc.name),
             LocalDateTime.now(),
         )
+        if (storedUri != null && storedUri != currentUri) {
+            PersistedGrantKeeper.releaseUnused(context, pdfRepository, listOf(storedUri.toString()))
+        }
     }
 
     private companion object {

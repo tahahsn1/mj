@@ -519,6 +519,15 @@ class TextModeRobot {
         awaitScrollIdle()
     }
 
+    fun swipeDownOnce() {
+        val bounds = recyclerBounds()
+        RawInput.dragWithoutFling(
+            PointF(bounds.exactCenterX(), bounds.top + bounds.height() * SWIPE_NEAR_FRACTION),
+            PointF(bounds.exactCenterX(), bounds.top + bounds.height() * SWIPE_FAR_FRACTION),
+        )
+        awaitScrollIdle()
+    }
+
     fun flingUpOnce() {
         val bounds = recyclerBounds()
         TestEnvironment.uiDevice.swipe(

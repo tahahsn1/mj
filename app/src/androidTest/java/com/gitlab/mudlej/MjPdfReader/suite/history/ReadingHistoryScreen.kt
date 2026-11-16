@@ -23,6 +23,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.history.ReadingHistoryActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.hamcrest.CoreMatchers.allOf
+import org.hamcrest.CoreMatchers.containsString
 import org.hamcrest.CoreMatchers.not
 
 data class HistoryRow(val title: String, val subtitle: String)
@@ -66,6 +67,10 @@ object ReadingHistoryScreen {
 
     fun confirmDialogMessageShown(message: String) {
         onView(withText(message)).inRoot(isDialog()).check(matches(isDisplayed()))
+    }
+
+    fun confirmDialogMessageContains(fragment: String) {
+        onView(withText(containsString(fragment))).inRoot(isDialog()).check(matches(isDisplayed()))
     }
 
     fun tapConfirm(label: String) {

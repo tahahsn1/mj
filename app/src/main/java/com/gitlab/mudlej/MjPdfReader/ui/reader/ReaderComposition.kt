@@ -156,6 +156,9 @@ class ReaderComposition(
                 val durableUri = canonicalFile?.let(Uri::fromFile) ?: pickedUri
                 if (historyPolicy.canRecord()) {
                     pdfRepository.updateRecordIdentity(pickedHash, durableUri, record.fileName, record.lastOpened)
+                    if (record.uri != pickedUri) {
+                        PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
+                    }
                 }
                 activity.displayFromUri(durableUri)
             } else {
@@ -849,6 +852,7 @@ class ReaderComposition(
                 val healedUri = Uri.fromFile(scannedFile)
                 if (historyPolicy.canRecord()) {
                     pdfRepository.updateRecordIdentity(record.hash, healedUri, record.fileName, record.lastOpened)
+                    PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
                 }
                 AppSnackbar.make(binding.root, R.string.home_relocate_found, Snackbar.LENGTH_SHORT).show()
                 activity.displayFromUri(healedUri)

@@ -298,7 +298,7 @@
     <string name="customize">Personalizza</string>
     <string name="share_quote_book_name">Nome del libro</string>
     <string name="share_quote_author">Autore</string>
-    <string name="share_quote_show_made_by">Mostra la scritta "Realizzato con MJ PDF"</string>
+    <string name="share_quote_show_made_by">Mostra la scritta \"Realizzato con MJ PDF\"</string>
     <string name="share_quote_reflow">Rimuovi interruzioni di riga</string>
     <string name="share_quote_shortened">La citazione è stata accorciata per adattarsi alla scheda</string>
     <string name="theme_rose">Rosa</string>
@@ -362,7 +362,7 @@
     <string name="no_navigation_history">Ancora nessuna cronologia di navigazione.\nSpostati tra link, ricerche, segnalibri o pagine per costruire la cronologia.</string>
     <string name="bookmark_page_label">Pagina %1$d</string>
     <string name="rename_bookmark">Rinomina segnalibro</string>
-    <string name="delete_bookmark_confirm_message">Rimuovere "%1$s" dai segnalibri?</string>
+    <string name="delete_bookmark_confirm_message">Rimuovere \"%1$s\" dai segnalibri?</string>
     <string name="bookmark_hash_unavailable">Il file è ancora in fase di identificazione, riprova tra un momento.</string>
     <string name="backup_folder_title">Cartella di backup</string>
     <string name="backup_folder_summary_set">I backup vengono salvati in %1$s.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">Esiste già un file con questo nome.</string>
     <string name="home_rename_failed">Impossibile rinominare il file.</string>
     <string name="home_delete_failed">Impossibile eliminare il file.</string>
-    <string name="home_delete_confirm_message">"%1$s" verrà eliminato permanentemente da questo dispositivo.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" verrà eliminato permanentemente da questo dispositivo.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Questo file verrà eliminato permanentemente da questo dispositivo.</item>
         <item quantity="other">%d file verranno eliminati permanentemente da questo dispositivo.</item>
@@ -770,7 +770,7 @@
     <string name="home_selected_count">%1$d selezionati</string>
     <string name="home_set_status">Imposta stato</string>
     <string name="home_relocate_title">File non trovato</string>
-    <string name="home_relocate_message">"%1$s" non si trova più nella posizione salvata. Individualo per mantenere il suo avanzamento di lettura e le impostazioni.</string>
+    <string name="home_relocate_message">\"%1$s\" non si trova più nella posizione salvata. Individualo per mantenere il suo avanzamento di lettura e le impostazioni.</string>
     <string name="home_relocate_action">Individua di nuovo</string>
     <string name="home_relocate_found">File trovato nella nuova posizione</string>
     <string name="home_relocate_mismatch_title">File diverso</string>
@@ -851,7 +851,7 @@
     <string name="reading_history_row_summary">Visualizza ed elimina tutto ciò che l\'app ricorda dei tuoi file</string>
     <string name="reading_history_empty">Ancora nessuna cronologia di lettura.</string>
     <string name="reading_history_never_opened">Mai aperto</string>
-    <string name="reading_history_delete_message">Rimuovere "%1$s" dalla cronologia? La posizione salvata, i segnalibri e le impostazioni verranno eliminati. Il file rimane sul tuo dispositivo.</string>
+    <string name="reading_history_delete_message">Rimuovere \"%1$s\" dalla cronologia? La posizione salvata, i segnalibri e le impostazioni verranno eliminati. Il file rimane sul tuo dispositivo.</string>
     <string name="clear_reading_history_title">Cancella cronologia di lettura</string>
     <string name="clear_reading_history_summary">Elimina tutti i file ricordati, le posizioni, le password e le impostazioni per singolo file</string>
     <string name="clear_reading_history_message">Eliminare l\'intera cronologia di lettura? Le posizioni salvate, le impostazioni per singolo file, le password e le copertine verranno rimosse. I tuoi file PDF non vengono toccati.</string>

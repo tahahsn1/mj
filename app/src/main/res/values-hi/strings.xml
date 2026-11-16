@@ -362,7 +362,7 @@
     <string name="no_navigation_history">अभी तक कोई नेविगेशन इतिहास नहीं।\nइतिहास बनाने के लिए लिंक, खोज, बुकमार्क या पेजों के माध्यम से जाएं।</string>
     <string name="bookmark_page_label">पेज %1$d</string>
     <string name="rename_bookmark">बुकमार्क का नाम बदलें</string>
-    <string name="delete_bookmark_confirm_message">बुकमार्क से "%1$s" हटाएं?</string>
+    <string name="delete_bookmark_confirm_message">बुकमार्क से \"%1$s\" हटाएं?</string>
     <string name="bookmark_hash_unavailable">फ़ाइल की पहचान अभी भी हो रही है, कुछ देर बाद फिर से कोशिश करें।</string>
     <string name="backup_folder_title">बैकअप फ़ोल्डर</string>
     <string name="backup_folder_summary_set">बैकअप %1$s में सहेजे जाते हैं।</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">उस नाम की फ़ाइल पहले से मौजूद है।</string>
     <string name="home_rename_failed">फ़ाइल का नाम नहीं बदला जा सका।</string>
     <string name="home_delete_failed">फ़ाइल हटाई नहीं जा सकी।</string>
-    <string name="home_delete_confirm_message">"%1$s" इस डिवाइस से स्थायी रूप से हटा दी जाएगी।</string>
+    <string name="home_delete_confirm_message">\"%1$s\" इस डिवाइस से स्थायी रूप से हटा दी जाएगी।</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">यह फ़ाइल इस डिवाइस से स्थायी रूप से हटा दी जाएगी।</item>
         <item quantity="other">%d फ़ाइलें इस डिवाइस से स्थायी रूप से हटा दी जाएंगी।</item>
@@ -770,7 +770,7 @@
     <string name="home_selected_count">%1$d चयनित</string>
     <string name="home_set_status">स्थिति सेट करें</string>
     <string name="home_relocate_title">फ़ाइल नहीं मिली</string>
-    <string name="home_relocate_message">"%1$s" अब अपने सहेजे गए स्थान पर नहीं है। इसकी पढ़ने की प्रगति और सेटिंग्स रखने के लिए इसे ढूंढें।</string>
+    <string name="home_relocate_message">\"%1$s\" अब अपने सहेजे गए स्थान पर नहीं है। इसकी पढ़ने की प्रगति और सेटिंग्स रखने के लिए इसे ढूंढें।</string>
     <string name="home_relocate_action">फिर से ढूंढें</string>
     <string name="home_relocate_found">फ़ाइल अपने नए स्थान पर मिली</string>
     <string name="home_relocate_mismatch_title">अलग फ़ाइल</string>
@@ -849,7 +849,7 @@
     <string name="reading_history_row_summary">ऐप आपकी फ़ाइलों के बारे में जो कुछ भी याद रखता है उसे देखें और हटाएं</string>
     <string name="reading_history_empty">अभी तक कोई पढ़ने का इतिहास नहीं।</string>
     <string name="reading_history_never_opened">कभी नहीं खोला गया</string>
-    <string name="reading_history_delete_message">इतिहास से "%1$s" हटाएं? इसकी सहेजी गई स्थिति, बुकमार्क, और सेटिंग्स हटा दी जाएंगी। फ़ाइल खुद आपके डिवाइस पर बनी रहेगी।</string>
+    <string name="reading_history_delete_message">इतिहास से \"%1$s\" हटाएं? इसकी सहेजी गई स्थिति, बुकमार्क, और सेटिंग्स हटा दी जाएंगी। फ़ाइल खुद आपके डिवाइस पर बनी रहेगी।</string>
     <string name="clear_reading_history_title">पढ़ने का इतिहास साफ़ करें</string>
     <string name="clear_reading_history_summary">सभी याद रखी गई फ़ाइलें, स्थितियाँ, पासवर्ड, और प्रति फ़ाइल सेटिंग्स हटाएं</string>
     <string name="clear_reading_history_message">पूरा पढ़ने का इतिहास हटाएं? सहेजी गई स्थितियाँ, प्रति फ़ाइल सेटिंग्स, पासवर्ड, और कवर हटा दिए जाएंगे। आपकी PDF फ़ाइलों को नहीं छुआ जाता।</string>

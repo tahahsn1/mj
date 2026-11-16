@@ -362,7 +362,7 @@
     <string name="no_navigation_history">Nog geen navigatiegeschiedenis.\nSpring via koppelingen, zoeken, bladwijzers of pagina\'s om geschiedenis op te bouwen.</string>
     <string name="bookmark_page_label">Pagina %1$d</string>
     <string name="rename_bookmark">Bladwijzer hernoemen</string>
-    <string name="delete_bookmark_confirm_message">"%1$s" verwijderen uit bladwijzers?</string>
+    <string name="delete_bookmark_confirm_message">\"%1$s\" verwijderen uit bladwijzers?</string>
     <string name="bookmark_hash_unavailable">Het bestand wordt nog geïdentificeerd, probeer het straks opnieuw.</string>
     <string name="backup_folder_title">Back-upmap</string>
     <string name="backup_folder_summary_set">Back-ups worden opgeslagen in %1$s.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">Er bestaat al een bestand met die naam.</string>
     <string name="home_rename_failed">Kon het bestand niet hernoemen.</string>
     <string name="home_delete_failed">Kon het bestand niet verwijderen.</string>
-    <string name="home_delete_confirm_message">"%1$s" wordt definitief van dit apparaat verwijderd.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" wordt definitief van dit apparaat verwijderd.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Dit bestand wordt definitief van dit apparaat verwijderd.</item>
         <item quantity="other">%d bestanden worden definitief van dit apparaat verwijderd.</item>
@@ -770,7 +770,7 @@
     <string name="home_selected_count">%1$d geselecteerd</string>
     <string name="home_set_status">Status instellen</string>
     <string name="home_relocate_title">Bestand niet gevonden</string>
-    <string name="home_relocate_message">"%1$s" bevindt zich niet meer op de opgeslagen locatie. Lokaliseer het om de leesvoortgang en instellingen te behouden.</string>
+    <string name="home_relocate_message">\"%1$s\" bevindt zich niet meer op de opgeslagen locatie. Lokaliseer het om de leesvoortgang en instellingen te behouden.</string>
     <string name="home_relocate_action">Opnieuw lokaliseren</string>
     <string name="home_relocate_found">Bestand gevonden op de nieuwe locatie</string>
     <string name="home_relocate_mismatch_title">Ander bestand</string>
@@ -849,7 +849,7 @@
     <string name="reading_history_row_summary">Bekijk en verwijder alles wat de app over je bestanden onthoudt</string>
     <string name="reading_history_empty">Nog geen leesgeschiedenis.</string>
     <string name="reading_history_never_opened">Nooit geopend</string>
-    <string name="reading_history_delete_message">"%1$s" verwijderen uit geschiedenis? De opgeslagen positie, bladwijzers en instellingen worden verwijderd. Het bestand zelf blijft op je apparaat staan.</string>
+    <string name="reading_history_delete_message">\"%1$s\" verwijderen uit geschiedenis? De opgeslagen positie, bladwijzers en instellingen worden verwijderd. Het bestand zelf blijft op je apparaat staan.</string>
     <string name="clear_reading_history_title">Leesgeschiedenis wissen</string>
     <string name="clear_reading_history_summary">Verwijder alle onthouden bestanden, posities, wachtwoorden en instellingen per bestand</string>
     <string name="clear_reading_history_message">De hele leesgeschiedenis verwijderen? Opgeslagen posities, instellingen per bestand, wachtwoorden en omslagen worden verwijderd. Je PDF-bestanden worden niet aangeraakt.</string>

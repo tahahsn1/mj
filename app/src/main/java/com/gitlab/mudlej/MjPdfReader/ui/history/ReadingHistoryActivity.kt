@@ -28,6 +28,7 @@ class ReadingHistoryActivity : AppCompatActivity() {
     private val pdfRepository by lazy { PdfRepository(AppDatabase.getInstance(applicationContext)) }
     private val historyCleaner by lazy {
         HistoryCleaner(
+            applicationContext,
             pdfRepository,
             AnnotationJournal(applicationContext),
             SignatureStore(applicationContext),

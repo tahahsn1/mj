@@ -362,7 +362,7 @@
     <string name="no_navigation_history">هنوز تاریخچه پیمایشی نیست.\nبرای ساخت تاریخچه، از طریق پیوندها، جستجو، نشانه‌ها یا صفحات بپرید.</string>
     <string name="bookmark_page_label">صفحه %1$d</string>
     <string name="rename_bookmark">بازنامگذاری نشانه</string>
-    <string name="delete_bookmark_confirm_message">"%1$s" از نشانه‌ها حذف شود؟</string>
+    <string name="delete_bookmark_confirm_message">\"%1$s\" از نشانه‌ها حذف شود؟</string>
     <string name="bookmark_hash_unavailable">پرونده هنوز در حال شناسایی است، لحظه‌ای دیگر دوباره تلاش کنید.</string>
     <string name="backup_folder_title">پوشه پشتیبان</string>
     <string name="backup_folder_summary_set">پشتیبان‌ها در %1$s ذخیره می‌شوند.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">پرونده‌ای با این نام از پیش وجود دارد.</string>
     <string name="home_rename_failed">بازنامگذاری پرونده ممکن نشد.</string>
     <string name="home_delete_failed">حذف پرونده ممکن نشد.</string>
-    <string name="home_delete_confirm_message">"%1$s" برای همیشه از این دستگاه حذف خواهد شد.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" برای همیشه از این دستگاه حذف خواهد شد.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">این پرونده برای همیشه از این دستگاه حذف خواهد شد.</item>
         <item quantity="other">%d پرونده برای همیشه از این دستگاه حذف خواهند شد.</item>
@@ -770,7 +770,7 @@
     <string name="home_selected_count">%1$d انتخاب شد</string>
     <string name="home_set_status">تعیین وضعیت</string>
     <string name="home_relocate_title">پرونده پیدا نشد</string>
-    <string name="home_relocate_message">"%1$s" دیگر در محل ذخیره‌شده خود نیست. برای حفظ پیشرفت خواندن و تنظیماتش، آن را پیدا کنید.</string>
+    <string name="home_relocate_message">\"%1$s\" دیگر در محل ذخیره‌شده خود نیست. برای حفظ پیشرفت خواندن و تنظیماتش، آن را پیدا کنید.</string>
     <string name="home_relocate_action">پیدا کردن دوباره</string>
     <string name="home_relocate_found">پرونده در محل تازه‌اش پیدا شد</string>
     <string name="home_relocate_mismatch_title">پرونده متفاوت</string>
@@ -849,7 +849,7 @@
     <string name="reading_history_row_summary">دیدن و حذف هر آنچه برنامه درباره پرونده‌های شما به خاطر دارد</string>
     <string name="reading_history_empty">هنوز تاریخچه خواندنی نیست.</string>
     <string name="reading_history_never_opened">هرگز باز نشده</string>
-    <string name="reading_history_delete_message">"%1$s" از تاریخچه حذف شود؟ موقعیت ذخیره‌شده، نشانه‌ها و تنظیمات آن حذف خواهند شد. خود پرونده روی دستگاه شما باقی می‌ماند.</string>
+    <string name="reading_history_delete_message">\"%1$s\" از تاریخچه حذف شود؟ موقعیت ذخیره‌شده، نشانه‌ها و تنظیمات آن حذف خواهند شد. خود پرونده روی دستگاه شما باقی می‌ماند.</string>
     <string name="clear_reading_history_title">پاک کردن تاریخچه خواندن</string>
     <string name="clear_reading_history_summary">حذف همه پرونده‌ها، موقعیت‌ها، گذرواژه‌ها و تنظیمات به‌خاطرسپرده‌شده هر پرونده</string>
     <string name="clear_reading_history_message">کل تاریخچه خواندن حذف شود؟ موقعیت‌های ذخیره‌شده، تنظیمات هر پرونده، گذرواژه‌ها و جلدها حذف خواهند شد. پرونده‌های PDF شما دست‌نخورده باقی می‌مانند.</string>

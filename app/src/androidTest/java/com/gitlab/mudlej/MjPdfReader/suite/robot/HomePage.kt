@@ -86,6 +86,13 @@ class HomePage(val tab: HomeTab) {
     fun scanProgress(): HomeSection.ScanProgressRow? =
         sections().filterIsInstance<HomeSection.ScanProgressRow>().firstOrNull()
 
+    fun scanProgressLabel(): String? = TestEnvironment.onMainThread {
+        val recycler = recycler()
+        (0 until recycler.childCount).firstNotNullOfOrNull {
+            recycler.getChildAt(it).findViewById<TextView>(R.id.scanLabel)?.takeIf { label -> label.isShown }
+        }?.text?.toString()
+    }
+
     fun heroItems(): List<HomeItem> =
         sections().filterIsInstance<HomeSection.Hero>().firstOrNull()?.items.orEmpty()
 

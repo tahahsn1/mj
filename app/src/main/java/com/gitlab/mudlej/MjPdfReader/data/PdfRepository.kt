@@ -125,6 +125,13 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
+    suspend fun isUriStored(uri: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            database.pdfRecordDao().findByUri(uri) != null ||
+                database.pdfAnnotationSaveDestinationDao().findByDestinationUri(uri) != null
+        }
+    }
+
     suspend fun repairRecordIdentity(
         previous: PdfRecord,
         uri: android.net.Uri,
@@ -154,6 +161,12 @@ class PdfRepository(private val database: AppDatabase) {
     suspend fun findAnnotationSaveDestinationByDestinationUri(destinationUri: String): PdfAnnotationSaveDestination? {
         return withContext(Dispatchers.IO) {
             database.pdfAnnotationSaveDestinationDao().findByDestinationUri(destinationUri)
+        }
+    }
+
+    suspend fun findAllAnnotationSaveDestinations(): List<PdfAnnotationSaveDestination> {
+        return withContext(Dispatchers.IO) {
+            database.pdfAnnotationSaveDestinationDao().findAll()
         }
     }
 

@@ -37,6 +37,33 @@ public class ViewportSnapAndFocusTest extends PdfiumTestSupport.InitializedTest 
     }
 
     @Test
+    public void centeredSnapTargetsOfEdgeRowsStayInsideTheScrollRange() {
+        PdfFile vertical = PdfFileTestSupport.uniform(5, 100, 200)
+                .view(100, 200).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+        assertEquals(0f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 1, true, 0, SnapEdge.CENTER), 0f);
+        assertEquals(350f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 1, true, 2, SnapEdge.CENTER), 0f);
+        assertEquals(700f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 1, true, 4, SnapEdge.CENTER), 0f);
+
+        PdfFile horizontal = PdfFileTestSupport.uniform(5, 100, 200)
+                .view(100, 200).vertical(false).rtl(false).pagesPerRow(1).spacing(0).build();
+        assertEquals(0f, ViewportMath.snapOffsetForPage(horizontal, 150, 200, 1, false, 0, SnapEdge.CENTER), 0f);
+        assertEquals(175f, ViewportMath.snapOffsetForPage(horizontal, 150, 200, 1, false, 2, SnapEdge.CENTER), 0f);
+        assertEquals(350f, ViewportMath.snapOffsetForPage(horizontal, 150, 200, 1, false, 4, SnapEdge.CENTER), 0f);
+
+        PdfFile dual = PdfFileTestSupport.uniform(6, 100, 200)
+                .view(200, 200).vertical(true).rtl(false).pagesPerRow(2).spacing(0).build();
+        assertEquals(0f, ViewportMath.snapOffsetForPage(dual, 200, 300, 1, true, 1, SnapEdge.CENTER), 0f);
+        assertEquals(150f, ViewportMath.snapOffsetForPage(dual, 200, 300, 1, true, 3, SnapEdge.CENTER), 0f);
+        assertEquals(300f, ViewportMath.snapOffsetForPage(dual, 200, 300, 1, true, 5, SnapEdge.CENTER), 0f);
+
+        assertEquals(0f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 1.25f, true, 0, SnapEdge.CENTER), 0f);
+        assertEquals(475f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 1.25f, true, 2, SnapEdge.CENTER), 0f);
+        assertEquals(950f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 1.25f, true, 4, SnapEdge.CENTER), 0f);
+        assertEquals(800f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 2, true, 2, SnapEdge.START), 0f);
+        assertEquals(900f, ViewportMath.snapOffsetForPage(vertical, 100, 300, 2, true, 2, SnapEdge.END), 0f);
+    }
+
+    @Test
     public void focusAtReversedDocumentEdgesUsesLayoutOrder() {
         PdfFile file = PdfFileTestSupport.uniform(3, 100, 200)
                 .view(100, 200).vertical(false).rtl(true).pagesPerRow(1).spacing(0).build();

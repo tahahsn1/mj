@@ -362,7 +362,7 @@
     <string name="no_navigation_history">Henüz gezinme geçmişi yok.\nGeçmiş oluşturmak için bağlantılar, arama, yer işaretleri veya sayfalar arasında atlayın.</string>
     <string name="bookmark_page_label">Sayfa %1$d</string>
     <string name="rename_bookmark">Yer İşaretini Yeniden Adlandır</string>
-    <string name="delete_bookmark_confirm_message">"%1$s" yer işaretlerinden kaldırılsın mı?</string>
+    <string name="delete_bookmark_confirm_message">\"%1$s\" yer işaretlerinden kaldırılsın mı?</string>
     <string name="bookmark_hash_unavailable">Dosya hâlâ tanımlanıyor, bir süre sonra tekrar deneyin.</string>
     <string name="backup_folder_title">Yedekleme Klasörü</string>
     <string name="backup_folder_summary_set">Yedekler %1$s konumuna kaydedilir.</string>
@@ -728,7 +728,7 @@
     <string name="home_rename_exists">Bu isimde bir dosya zaten mevcut.</string>
     <string name="home_rename_failed">Dosya yeniden adlandırılamadı.</string>
     <string name="home_delete_failed">Dosya silinemedi.</string>
-    <string name="home_delete_confirm_message">"%1$s" bu cihazdan kalıcı olarak silinecek.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" bu cihazdan kalıcı olarak silinecek.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Bu dosya bu cihazdan kalıcı olarak silinecek.</item>
         <item quantity="other">%d dosya bu cihazdan kalıcı olarak silinecek.</item>
@@ -770,7 +770,7 @@
     <string name="home_selected_count">%1$d seçildi</string>
     <string name="home_set_status">Durum Belirle</string>
     <string name="home_relocate_title">Dosya Bulunamadı</string>
-    <string name="home_relocate_message">"%1$s" artık kaydedilmiş konumunda değil. Okuma ilerlemesini ve ayarlarını korumak için onu bulun.</string>
+    <string name="home_relocate_message">\"%1$s\" artık kaydedilmiş konumunda değil. Okuma ilerlemesini ve ayarlarını korumak için onu bulun.</string>
     <string name="home_relocate_action">Yeniden Bul</string>
     <string name="home_relocate_found">Dosya yeni konumunda bulundu</string>
     <string name="home_relocate_mismatch_title">Farklı Dosya</string>
@@ -849,7 +849,7 @@
     <string name="reading_history_row_summary">Uygulamanın dosyalarınız hakkında hatırladığı her şeyi görüntüleyin ve silin</string>
     <string name="reading_history_empty">Henüz okuma geçmişi yok.</string>
     <string name="reading_history_never_opened">Hiç açılmadı</string>
-    <string name="reading_history_delete_message">"%1$s" geçmişten kaldırılsın mı? Kaydedilmiş konumu, yer işaretleri ve ayarları silinecek. Dosyanın kendisi cihazınızda kalır.</string>
+    <string name="reading_history_delete_message">\"%1$s\" geçmişten kaldırılsın mı? Kaydedilmiş konumu, yer işaretleri ve ayarları silinecek. Dosyanın kendisi cihazınızda kalır.</string>
     <string name="clear_reading_history_title">Okuma Geçmişini Temizle</string>
     <string name="clear_reading_history_summary">Hatırlanan tüm dosyaları, konumları, şifreleri ve dosyaya özel ayarları siler</string>
     <string name="clear_reading_history_message">Tüm okuma geçmişi silinsin mi? Kaydedilmiş konumlar, dosyaya özel ayarlar, şifreler ve kapaklar kaldırılacak. PDF dosyalarınıza dokunulmaz.</string>

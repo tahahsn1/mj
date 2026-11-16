@@ -205,7 +205,7 @@ internal class HomeRendering(
         ) return
         val stamp = RelinkStamp(scanIndex.generation, scanIndex.revision, availability.epoch)
         if (stamp == lastRelinkStamp) return
-        libraryController.relinkCompletedIndex(
+        val relinked = libraryController.relinkCompletedIndex(
             scanIndex, requestedRecords, availability.availability, probe,
             isCurrent = {
                 val current = libraryScanner.index.value
@@ -213,6 +213,7 @@ internal class HomeRendering(
                     !current.active && recordCache.epoch == availability.epoch && permissionManager.hasFullAccess()
             },
         )
+        libraryController.releaseUnusedGrants(activity.applicationContext, relinked)
         if (recordCache.epoch != availability.epoch || !isStorageAccessCurrent(access)) return
         lastRelinkStamp = stamp
         if (lastCopyCleanupGeneration == scanIndex.generation || !historyPolicy.canRecord()) return
