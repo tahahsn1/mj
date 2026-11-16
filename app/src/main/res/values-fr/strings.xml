@@ -289,6 +289,8 @@
     <string name="export_failed">Échec de l\'exportation</string>
     <string name="export_by_author">par %1$s</string>
     <string name="export_quote_label">Citation</string>
+    <string name="export_section_start">--- %1$s : début</string>
+    <string name="export_section_end">--- %1$s : fin</string>
     <string name="export_notes_line">%1$d notes · exporté le %2$s</string>
     <string name="user_highlights_title">Mes surlignages</string>
     <string name="no_user_highlights">Aucun surlignage dans ce document</string>

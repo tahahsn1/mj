@@ -289,6 +289,8 @@
     <string name="export_failed">Exporteren mislukt</string>
     <string name="export_by_author">door %1$s</string>
     <string name="export_quote_label">Citaat</string>
+    <string name="export_section_start">--- %1$s begin</string>
+    <string name="export_section_end">--- %1$s einde</string>
     <string name="export_notes_line">%1$d notities · geëxporteerd %2$s</string>
     <string name="user_highlights_title">Mijn markeringen</string>
     <string name="no_user_highlights">Geen markeringen in dit document</string>

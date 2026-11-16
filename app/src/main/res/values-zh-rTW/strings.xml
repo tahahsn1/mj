@@ -289,6 +289,8 @@
     <string name="export_failed">匯出失敗</string>
     <string name="export_by_author">作者：%1$s</string>
     <string name="export_quote_label">引言</string>
+    <string name="export_section_start">--- %1$s開始</string>
+    <string name="export_section_end">--- %1$s結束</string>
     <string name="export_notes_line">%1$d 則筆記．匯出於 %2$s</string>
     <string name="user_highlights_title">我的醒目標示</string>
     <string name="no_user_highlights">此文件中沒有醒目標示</string>

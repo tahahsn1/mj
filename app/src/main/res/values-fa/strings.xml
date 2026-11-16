@@ -289,6 +289,8 @@
     <string name="export_failed">برون‌بری ناموفق بود</string>
     <string name="export_by_author">نوشته %1$s</string>
     <string name="export_quote_label">نقل‌قول</string>
+    <string name="export_section_start">--- آغاز %1$s</string>
+    <string name="export_section_end">--- پایان %1$s</string>
     <string name="export_notes_line">%1$d یادداشت · برون‌بری‌شده %2$s</string>
     <string name="user_highlights_title">هایلایت‌های من</string>
     <string name="no_user_highlights">هیچ هایلایتی در این سند نیست</string>

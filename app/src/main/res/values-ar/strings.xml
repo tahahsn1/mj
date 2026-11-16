@@ -289,6 +289,8 @@
     <string name="export_failed">فشل التصدير</string>
     <string name="export_by_author">بواسطة %1$s</string>
     <string name="export_quote_label">اقتباس</string>
+    <string name="export_section_start">--- بداية %1$s</string>
+    <string name="export_section_end">--- نهاية %1$s</string>
     <string name="export_notes_line">%1$d ملاحظات · صُدِّر في %2$s</string>
     <string name="user_highlights_title">تظليلاتي</string>
     <string name="no_user_highlights">لا توجد تظليلات في هذا المستند</string>

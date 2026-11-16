@@ -289,6 +289,8 @@
     <string name="export_failed">Dışa aktarma başarısız</string>
     <string name="export_by_author">%1$s tarafından</string>
     <string name="export_quote_label">Alıntı</string>
+    <string name="export_section_start">--- %1$s Başlangıcı</string>
+    <string name="export_section_end">--- %1$s Sonu</string>
     <string name="export_notes_line">%1$d not · dışa aktarıldı: %2$s</string>
     <string name="user_highlights_title">Vurgularım</string>
     <string name="no_user_highlights">Bu belgede vurgu yok</string>

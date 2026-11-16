@@ -317,6 +317,8 @@
     <string name="export_failed">エクスポートに失敗しました</string>
     <string name="export_by_author">著者：%1$s</string>
     <string name="export_quote_label">引用</string>
+    <string name="export_section_start">--- %1$s 開始</string>
+    <string name="export_section_end">--- %1$s 終了</string>
     <string name="export_notes_line">メモ%1$d件 · エクスポート日時：%2$s</string>
     <string name="user_highlights_title">自分のハイライト</string>
     <string name="no_user_highlights">この文書にはハイライトがありません</string>

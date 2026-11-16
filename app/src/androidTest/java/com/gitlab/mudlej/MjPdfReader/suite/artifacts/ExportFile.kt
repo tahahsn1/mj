@@ -12,9 +12,9 @@ data class ExportBlock(
     val lines: List<String>,
 ) {
     fun section(label: String): String? {
-        val start = lines.indexOf("--- $label Start")
+        val start = lines.indexOf(ExportFile.sectionStart(label))
         if (start < 0) return null
-        val end = lines.indexOf("--- $label End")
+        val end = lines.indexOf(ExportFile.sectionEnd(label))
         if (end <= start) return null
         return lines.subList(start + 1, end).joinToString("\n")
     }
@@ -31,6 +31,12 @@ class ExportFile(val file: File) {
     val text: String = strictDecode(bytes)
 
     val lines: List<String> = text.split("\n")
+
+    private val sectionEnds: Map<String, String> =
+        listOf(R.string.export_quote_label, R.string.note).associate { resId ->
+            val label = TestEnvironment.appString(resId)
+            sectionStart(label) to sectionEnd(label)
+        }
 
     fun hasByteOrderMark(): Boolean = ArtifactBytes.startsWith(file, ArtifactBytes.UTF8_BOM)
 
@@ -92,18 +98,17 @@ class ExportFile(val file: File) {
 
     fun linesStartingWith(prefix: String): List<String> = lines.filter { it.startsWith(prefix) }
 
-    private fun sectionTerminator(line: String): String? =
-        if (line.startsWith("--- ") && line.endsWith(" Start")) {
-            "${line.removeSuffix(" Start")} End"
-        } else {
-            null
-        }
+    private fun sectionTerminator(line: String): String? = sectionEnds[line]
 
     companion object {
         const val SEPARATOR = "----------------------------------------"
         const val REPLACEMENT = "�"
 
         private const val LF: Byte = 0x0A
+
+        fun sectionStart(label: String): String = TestEnvironment.appString(R.string.export_section_start, label)
+
+        fun sectionEnd(label: String): String = TestEnvironment.appString(R.string.export_section_end, label)
 
         fun strictDecode(bytes: ByteArray): String {
             val decoder = Charsets.UTF_8.newDecoder()

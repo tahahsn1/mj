@@ -289,6 +289,8 @@
     <string name="export_failed">Export fehlgeschlagen</string>
     <string name="export_by_author">von %1$s</string>
     <string name="export_quote_label">Zitat</string>
+    <string name="export_section_start">--- %1$s Anfang</string>
+    <string name="export_section_end">--- %1$s Ende</string>
     <string name="export_notes_line">%1$d Notizen · exportiert %2$s</string>
     <string name="user_highlights_title">Meine Hervorhebungen</string>
     <string name="no_user_highlights">Keine Hervorhebungen in diesem Dokument</string>

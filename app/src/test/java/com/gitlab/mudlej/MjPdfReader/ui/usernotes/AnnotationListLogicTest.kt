@@ -15,7 +15,8 @@ class AnnotationListLogicTest {
 
     private val labels = AnnotationExportLabels(
         author = { "By $it" }, summary = { "$it annotations" }, page = { "Page $it" },
-        date = { it }, quote = "Quote", note = "Note", color = { "Color $it" },
+        date = { it }, quote = "Quote", note = "Note",
+        sectionStart = { "--- $it Start" }, sectionEnd = { "--- $it End" }, color = { "Color $it" },
     )
 
     @Test fun filteringCombinesColorWithCaseInsensitiveNoteOrQuoteMatches() {
@@ -94,6 +95,19 @@ class AnnotationListLogicTest {
         }
         assertEquals(listOf("old", "recent"), quotes(false))
         assertEquals(listOf("recent", "old"), quotes(true))
+    }
+
+    @Test fun sectionMarkersComeFromTheGivenTemplates() {
+        val arabic = labels.copy(
+            quote = "اقتباس", note = "ملاحظة",
+            sectionStart = { "--- بداية $it" }, sectionEnd = { "--- نهاية $it" },
+        )
+        val value = item("entry", quote = "quoted", note = "noted")
+        val lines = buildAnnotationExport("Book", null, listOf(value), { null }, arabic, false, false).lines()
+        assertEquals(
+            listOf("--- بداية اقتباس", "quoted", "--- نهاية اقتباس", "--- بداية ملاحظة", "noted", "--- نهاية ملاحظة"),
+            lines.subList(lines.indexOf("--- بداية اقتباس"), lines.indexOf("--- نهاية ملاحظة") + 1),
+        )
     }
 
     @Test fun paletteNamesRequireAnExactArgbMatchAndOtherwiseUseRgbHex() {
