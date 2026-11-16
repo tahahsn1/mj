@@ -340,7 +340,7 @@ internal class SettingsPreferenceFactory(
         @StringRes summaryRes: Int?,
         breadcrumb: String?,
     ): SwitchPreferenceCompat {
-        return SwitchPreferenceCompat(context).apply {
+        return UnstoredDefaultSwitchPreference(context).apply {
             title = getString(titleRes)
             this.key = key
             setDefaultValue(defaultValue)
@@ -572,7 +572,7 @@ internal class SettingsPreferenceFactory(
 
     fun autoBackupSwitchPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
-        return SwitchPreferenceCompat(context).apply {
+        return UnstoredDefaultSwitchPreference(context).apply {
             title = getString(R.string.auto_backup_title)
             key = Preferences.autoBackupEnabledKey
             setDefaultValue(Preferences.autoBackupEnabledDefault)
@@ -830,7 +830,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun dictionaryDefineWordsPreference(breadcrumb: String?): Preference {
-        return SwitchPreferenceCompat(context).apply {
+        return UnstoredDefaultSwitchPreference(context).apply {
             title = getString(R.string.dictionary_define_words_title)
             key = Preferences.dictionaryDefineWordsKey
             setDefaultValue(Preferences.dictionaryDefineWordsDefault)
@@ -1074,6 +1074,23 @@ internal class SettingsPreferenceFactory(
 
     private fun dp(value: Int): Int {
         return (value * fragment.resources.displayMetrics.density).roundToInt()
+    }
+
+    private class UnstoredDefaultSwitchPreference(context: android.content.Context) : SwitchPreferenceCompat(context) {
+        private var settingInitialValue = false
+
+        override fun onSetInitialValue(defaultValue: Any?) {
+            settingInitialValue = true
+            try {
+                super.onSetInitialValue(defaultValue)
+            } finally {
+                settingInitialValue = false
+            }
+        }
+
+        override fun persistBoolean(value: Boolean): Boolean {
+            return !settingInitialValue && super.persistBoolean(value)
+        }
     }
 
     private class ThemeChoicePreference(
