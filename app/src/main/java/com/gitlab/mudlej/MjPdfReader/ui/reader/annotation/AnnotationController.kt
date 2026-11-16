@@ -84,13 +84,6 @@ class AnnotationController(
         pageContentTags[edit.page] = 31 * previous + hash
     }
 
-    private fun renderAffectingHash(edit: AnnotationEdit): Int? = when (edit) {
-        is AnnotationEdit.AddSignature,
-        is AnnotationEdit.SetFieldText,
-        is AnnotationEdit.SetFieldChecked -> edit.toJsonLine().hashCode()
-        else -> null
-    }
-
     fun hasJournal(uri: Uri?): Boolean {
         return uri != null && journal.hasRecords(uri)
     }
@@ -216,5 +209,14 @@ class AnnotationController(
         private const val TAG = "AnnotationController"
 
         fun sourceKey(uri: Uri): String = SourceKey.of(uri)
+
+        internal fun renderAffectingHash(edit: AnnotationEdit): Int? = when (edit) {
+            is AnnotationEdit.AddSignature,
+            is AnnotationEdit.SetFieldText,
+            is AnnotationEdit.SetFieldChecked -> edit.toJsonLine().hashCode()
+            is AnnotationEdit.Recolor -> edit.takeIf { it.annotationIndex >= 0 }?.toJsonLine()?.hashCode()
+            is AnnotationEdit.Delete -> edit.takeIf { it.annotationIndex >= 0 }?.toJsonLine()?.hashCode()
+            else -> null
+        }
     }
 }

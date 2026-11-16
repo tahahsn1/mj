@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -249,6 +250,20 @@ class SearchNavigationController(
                 publishTopBarBottom(view)
             }
         }
+        val marginRefresher = ViewTreeObserver.OnGlobalLayoutListener {
+            if (snackbar === bar) {
+                refreshTopMargin(bar.view)
+            }
+        }
+        bar.view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                view.viewTreeObserver.addOnGlobalLayoutListener(marginRefresher)
+            }
+
+            override fun onViewDetachedFromWindow(view: View) {
+                view.viewTreeObserver.removeOnGlobalLayoutListener(marginRefresher)
+            }
+        })
         val textView = bar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
         textView.paintFlags = textView.paintFlags or Paint.UNDERLINE_TEXT_FLAG
         textView.setOnClickListener { openResultsList() }
@@ -436,6 +451,19 @@ class SearchNavigationController(
             params.gravity = gravity
             params.topMargin = topMargin
             bar.view.layoutParams = params
+        }
+    }
+
+    private fun refreshTopMargin(barView: View) {
+        val params = barView.layoutParams as? FrameLayout.LayoutParams ?: return
+        val baseTopMargin = barBaseTopMargin ?: return
+        if (params.gravity and Gravity.VERTICAL_GRAVITY_MASK != Gravity.TOP) {
+            return
+        }
+        val topMargin = topMarginBelowBars(barView, baseTopMargin)
+        if (params.topMargin != topMargin) {
+            params.topMargin = topMargin
+            barView.layoutParams = params
         }
     }
 

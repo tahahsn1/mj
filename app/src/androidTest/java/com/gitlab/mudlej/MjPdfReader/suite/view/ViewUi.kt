@@ -25,6 +25,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.suite.search.SearchBar
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.github.barteksc.pdfviewer.scroll.DefaultScrollHandle
 import com.google.android.material.button.MaterialButton
@@ -274,6 +275,11 @@ object ViewUi {
             panel = boundsInWindow(activity.findViewById(R.id.fullScreenButtonsLayout)),
             cutouts = insets?.displayCutout?.boundingRects.orEmpty(),
         )
+    }
+
+    fun searchBarGapBelowBars(): Int {
+        val fit = pageFit()
+        return SearchBar.barBounds().top - maxOf(fit.bars.top, fit.toolbar?.bottom ?: 0)
     }
 
     private fun boundsInWindow(view: View): Rect {

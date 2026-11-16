@@ -14,8 +14,12 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.SearchIdle
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.search.SearchBar
+import com.gitlab.mudlej.MjPdfReader.suite.search.SearchFixtures
+import com.gitlab.mudlej.MjPdfReader.suite.search.SearchRobot
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 import org.junit.Assert.assertEquals
@@ -294,6 +298,56 @@ class FullscreenOverlayTest : ViewTestCase() {
             condition = "the fullscreen overlay panel does not overlap the display cutout",
             read = { ViewUi.overlayPanelOverCutout() },
         ) { !it.overlaps() }
+    }
+
+    @Test
+    @TestId("VIEW-63")
+    @TestDuration(DurationCategory.NORMAL)
+    fun theSearchBarAtTheTopKeepsItsGapThroughFullscreenAndRotation() {
+        seedLongOverlayDelay()
+        launchAt(SearchFixtures.place(SearchFixtures.TEXT, suite.testDirectory.directory()))
+        try {
+            SearchRobot(reader).search(SearchFixtures.MANAGE)
+            SearchBar.awaitCounterOf(1, SearchFixtures.MANAGE_HITS)
+            SearchBar.tapPrevious()
+            SearchBar.awaitCounterOf(SearchFixtures.MANAGE_HITS, SearchFixtures.MANAGE_HITS)
+            Await.until("the search bar moves to the top for the hit on the last line of the document") {
+                SearchBar.isAnchoredToTop()
+            }
+            reader.awaitMotionSettled()
+            val gap = ViewUi.searchBarGapBelowBars()
+
+            enterFullscreen()
+            ViewUi.awaitSystemBarsHidden()
+            val fit = ViewUi.pageFit()
+            assumeTrue("this test needs a display cutout, but the window reports $fit", fit.hasCutout)
+            awaitSearchBarGap("in fullscreen", gap)
+
+            TestEnvironment.uiDevice.setOrientationLeft()
+            reader.awaitState("the reader reconfigures to a landscape viewport", Await.LONG_TIMEOUT_MS) {
+                it.viewWidth != null && it.viewHeight != null && it.viewWidth!! > it.viewHeight!!
+            }
+            awaitSearchBarGap("in fullscreen after rotating to landscape", gap)
+
+            TestEnvironment.uiDevice.setOrientationNatural()
+            reader.awaitState("the reader reconfigures to a portrait viewport", Await.LONG_TIMEOUT_MS) {
+                it.viewWidth != null && it.viewHeight != null && it.viewWidth!! < it.viewHeight!!
+            }
+            awaitSearchBarGap("in fullscreen after rotating back to portrait", gap)
+
+            exitFullscreenFromOverlay()
+            Await.until("the status bars report visible again") { ViewUi.statusBarsVisible() }
+            awaitSearchBarGap("after leaving fullscreen", gap)
+        } finally {
+            runCatching { SearchIdle.clear() }
+        }
+    }
+
+    private fun awaitSearchBarGap(situation: String, expected: Int) {
+        Await.untilValue(
+            condition = "the search bar sits $expected px below the status bar, the cutout and the toolbar $situation",
+            read = { ViewUi.searchBarGapBelowBars() },
+        ) { it == expected }
     }
 
     private fun seedInfoPreferences(time: Boolean, name: Boolean, page: Boolean, percentage: Boolean) {
