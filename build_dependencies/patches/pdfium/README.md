@@ -39,6 +39,7 @@ snapshot supplies every architecture in the invocation, so an edit to
 | `save-unreferenced-objects.patch` | Leave new objects that nothing refers to out of a full save, such as removed annotations and their appearance streams. |
 | `libjpeg-arithmetic-decoding.patch` | Decode arithmetic coded JPEG images. Applied in `third_party/libjpeg_turbo`. |
 | `arithmetic-jpeg-test.patch` | Unit test that an arithmetic coded JPEG decodes to its colors. |
+| `content-stream-budget.patch` | Refuse page content above 100 MiB decoded, per page and per form, and stop Flate and LZW decoding at that size instead of materialising the whole stream. |
 
 The shared-library patch replaces the previous build/header/toolchain patch
 collection. At this revision, the tested standalone build needs only changes in

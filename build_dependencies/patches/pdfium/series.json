@@ -52,6 +52,10 @@
     {
       "file": "arithmetic-jpeg-test.patch",
       "sha256": "4577a0f8f66763ce7dcc30a6c0e1a5bc142d043d18c2fcd8ffdd8bfc9cafccfe"
+    },
+    {
+      "file": "content-stream-budget.patch",
+      "sha256": "c3e8818a16db9dd793b45a93ea57843fd79066e09295d7f844c908ce8867d1f3"
     }
   ]
 }
