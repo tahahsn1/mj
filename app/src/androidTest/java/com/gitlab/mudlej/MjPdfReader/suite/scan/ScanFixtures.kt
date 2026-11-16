@@ -2,8 +2,10 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.scan
 
+import android.provider.MediaStore
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import java.io.File
 
@@ -81,6 +83,30 @@ object ScanFixtures {
         awaitLength(target, source.length())
         return target
     }
+
+    fun placeUnlisted(source: File, target: File): File {
+        val parent = createDirectory(
+            target.parentFile ?: throw ConditionTimeoutException("${target.absolutePath} has no parent directory")
+        )
+        val staging = generateSequence(parent) { it.parentFile }.first { directory ->
+            directory.absolutePath.none { it.isWhitespace() }
+        }
+        val staged = Fixtures.replaceWithShellCopy(source, File(staging, "staged-${target.name}"))
+        if (!staged.renameTo(target)) {
+            throw ConditionTimeoutException("Could not move ${staged.absolutePath} to ${target.absolutePath}")
+        }
+        awaitLength(target, source.length())
+        return target
+    }
+
+    fun mediaStoreLists(target: File): Boolean =
+        TestEnvironment.targetContext.contentResolver.query(
+            MediaStore.Files.getContentUri(Fixtures.EXTERNAL_VOLUME),
+            arrayOf(MediaStore.MediaColumns.DATA),
+            "${MediaStore.MediaColumns.DATA} = ?",
+            arrayOf(target.absolutePath),
+            null,
+        )?.use { it.count > 0 } ?: false
 
     fun createDirectory(target: File): File {
         Fixtures.ensureAllFilesAccess()

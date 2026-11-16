@@ -71,7 +71,11 @@ sealed interface ScanEvent {
         val source: DiscoverySource,
         val entries: List<ScannedPdfEntry>,
     ) : ScanEvent
-    data class DiscoverySourceFinished(val generation: Long, val source: DiscoverySource) : ScanEvent
+    data class DiscoverySourceFinished(
+        val generation: Long,
+        val source: DiscoverySource,
+        val unreadableDirectories: List<String> = emptyList(),
+    ) : ScanEvent
     data class DiscoverySourceFailed(
         val generation: Long,
         val source: DiscoverySource,

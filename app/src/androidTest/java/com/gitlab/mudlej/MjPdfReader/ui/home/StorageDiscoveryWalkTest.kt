@@ -102,6 +102,26 @@ class StorageDiscoveryWalkTest {
         }
     }
 
+    @Test fun everyVolumeWalksAndroidMediaButNotAppPrivateDirectories() {
+        val volumes = listOf(File(root, "primary"), File(root, "secondary"))
+        val expected = volumes.map { volume ->
+            pdf("${volume.name}/Android/data/app/private.pdf")
+            pdf("${volume.name}/Android/obb/app/private.pdf")
+            pdf("${volume.name}/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents/shared.pdf")
+        }.toSet()
+
+        val rootSets = listOf(
+            volumes,
+            volumes.map { File(it, "Android") },
+            volumes.map { File(it, "Android/media") },
+        )
+        for (roots in rootSets) {
+            val found = StorageManager().readAllFiles(roots, volumeRoots = volumes)
+                .filter { it.isFile && it.extension == "pdf" }.toSet()
+            assertEquals(expected, found)
+        }
+    }
+
     @Test fun directoryListingFailureIsNotASuccessfulEmptyWalk() {
         val unreadable = object : File(root, "unreadable") {
             override fun isDirectory() = true
@@ -131,12 +151,18 @@ class StorageDiscoveryWalkTest {
                 override fun listFiles(): Array<File> = arrayOf(unreadable, sibling.parentFile!!)
             }
             val failures = mutableListOf<Exception>()
+            val directories = mutableListOf<File>()
 
             val files = StorageManager().readAllFiles(
-                listOf(parent, later.parentFile!!), onError = { failures.add(it) },
+                listOf(parent, later.parentFile!!),
+                onError = { directory, error ->
+                    directories.add(directory)
+                    failures.add(error)
+                },
             ).filter { it.extension == "pdf" }.toList()
 
             assertEquals(listOf(sibling, later), files)
+            assertEquals(listOf(unreadable.path), directories.map { it.path })
             assertEquals(1, failures.size)
             if (denied) assertSame(securityError, failures.single())
             else assertTrue(failures.single() is IOException)
@@ -152,7 +178,7 @@ class StorageDiscoveryWalkTest {
         val failures = mutableListOf<Exception>()
 
         val files = StorageManager().readAllFiles(
-            listOf(unreadable, later.parentFile!!), onError = { failures.add(it) },
+            listOf(unreadable, later.parentFile!!), onError = { _, error -> failures.add(error) },
         ).filter { it.extension == "pdf" }.toList()
 
         assertEquals(listOf(later), files)
@@ -171,7 +197,7 @@ class StorageDiscoveryWalkTest {
 
         val thrown = assertThrows(CancellationException::class.java) {
             StorageManager().readAllFiles(
-                listOf(unreadable, later.parentFile!!), onError = { throw cancellation },
+                listOf(unreadable, later.parentFile!!), onError = { _, _ -> throw cancellation },
             ).forEach { visited.add(it) }
         }
 
