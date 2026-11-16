@@ -43,6 +43,10 @@
     {
       "file": "save-unreferenced-objects.patch",
       "sha256": "185fdf6ca0ecc9ca8fb249d963639f699b93aa96e4540bcd0d50374ac905a1ed"
+    },
+    {
+      "file": "content-stream-budget.patch",
+      "sha256": "c3e8818a16db9dd793b45a93ea57843fd79066e09295d7f844c908ce8867d1f3"
     }
   ]
 }

@@ -149,7 +149,7 @@ class CoverCache private constructor(private val context: Context) {
             }
         }
 
-        val rendered = renderCover(uri, bucket) ?: return null
+        val rendered = renderUnlessKilledTwice(renderMarker(hash, bucket)) { renderCover(uri, bucket) } ?: return null
         memoryCache.put(cacheKey, rendered)
         if (!persist) {
             return rendered
@@ -199,11 +199,13 @@ class CoverCache private constructor(private val context: Context) {
     }
 
     private fun trimDisk() {
-        val files = coverDir.listFiles()?.toList() ?: return
+        val files = coverDir.listFiles { file -> !file.name.endsWith(RENDER_MARKER_SUFFIX) }?.toList() ?: return
         trimPlan(files.map { it.length() to it.lastModified() }).forEach { files[it].delete() }
     }
 
     private fun coverFile(hash: String, bucket: Int) = File(coverDir, "${key(hash, bucket)}.jpg")
+
+    private fun renderMarker(hash: String, bucket: Int) = File(coverDir, "${key(hash, bucket)}$RENDER_MARKER_SUFFIX")
 
     companion object {
         @Volatile
@@ -213,6 +215,8 @@ class CoverCache private constructor(private val context: Context) {
         private const val JPEG_QUALITY = 80
         private const val MAX_DISK_BYTES = 64L * 1024 * 1024
         private const val CROSS_FADE_MILLIS = 150L
+        private const val RENDER_MARKER_SUFFIX = ".rendering"
+        private const val MAX_KILLED_RENDERS = 2
         private val BUCKETS = listOf(160, 320, 640)
 
         internal fun key(hash: String, bucket: Int) = "$hash-w$bucket"
@@ -221,6 +225,22 @@ class CoverCache private constructor(private val context: Context) {
 
         internal fun coverHeight(bucket: Int, pageWidth: Int, pageHeight: Int) =
             (bucket.toFloat() * pageHeight / pageWidth).toInt().coerceAtLeast(1)
+
+        internal fun <T> renderUnlessKilledTwice(marker: File, render: () -> T?): T? {
+            val killedRenders = runCatching { marker.readText().trim().toInt() }.getOrDefault(0)
+            if (killedRenders >= MAX_KILLED_RENDERS) {
+                return null
+            }
+            runCatching {
+                marker.parentFile?.mkdirs()
+                marker.writeText((killedRenders + 1).toString())
+            }
+            try {
+                return render()
+            } finally {
+                marker.delete()
+            }
+        }
 
         internal fun trimPlan(files: List<Pair<Long, Long>>): List<Int> {
             var total = files.sumOf { it.first }
