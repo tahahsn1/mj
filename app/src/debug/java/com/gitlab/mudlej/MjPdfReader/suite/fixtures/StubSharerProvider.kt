@@ -14,10 +14,13 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 class StubSharerProvider : ContentProvider() {
 
@@ -30,10 +33,16 @@ class StubSharerProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val name = nameOf(uri)
+        if (mode != READ_ONLY_MODE) {
+            requestedWriteModes.getOrPut(name) { CopyOnWriteArrayList() }.add(mode)
+        }
         if (mode != READ_ONLY_MODE && !writableNames.contains(name)) {
             throw FileNotFoundException(
                 "$AUTHORITY serves read only descriptors, so mode \"$mode\" is refused for $uri"
             )
+        }
+        if (refusedWriteModes[name]?.contains(mode) == true) {
+            throw FileNotFoundException("$AUTHORITY refuses mode \"$mode\" for $uri")
         }
         val file = resolveFile(name)
             ?: throw FileNotFoundException("$AUTHORITY has nothing published under $name")
@@ -45,18 +54,53 @@ class StubSharerProvider : ContentProvider() {
                 }
             }
         }
+        if (mode != READ_ONLY_MODE && pipeWriteNames.contains(name)) {
+            return pipeInto(name, file)
+        }
+        val truncate = if (oldBytesKeepingModes[name]?.contains(mode) == true) 0 else ParcelFileDescriptor.MODE_TRUNCATE
         val descriptorMode = when (mode) {
             READ_ONLY_MODE -> ParcelFileDescriptor.MODE_READ_ONLY
             "w", "wt" -> ParcelFileDescriptor.MODE_WRITE_ONLY or
-                ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE
+                ParcelFileDescriptor.MODE_CREATE or truncate
             "wa" -> ParcelFileDescriptor.MODE_WRITE_ONLY or
                 ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_APPEND
             "rw" -> ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_CREATE
             "rwt" -> ParcelFileDescriptor.MODE_READ_WRITE or
-                ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE
+                ParcelFileDescriptor.MODE_CREATE or truncate
             else -> throw FileNotFoundException("$AUTHORITY does not support mode \"$mode\" for $uri")
         }
-        return ParcelFileDescriptor.open(file, descriptorMode)
+        if (mode == READ_ONLY_MODE) {
+            pipeCopies[name]?.await(PIPE_COPY_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        }
+        val descriptor = ParcelFileDescriptor.open(file, descriptorMode)
+        if (mode == READ_ONLY_MODE) {
+            if (writeDescriptors[name]?.fileDescriptor?.valid() == true) {
+                readsWhileWriteOpen.getOrPut(name) { AtomicInteger() }.incrementAndGet()
+            }
+        } else {
+            writeDescriptors[name] = descriptor
+        }
+        return descriptor
+    }
+
+    private fun pipeInto(name: String, file: File): ParcelFileDescriptor {
+        val (readSide, writeSide) = ParcelFileDescriptor.createReliablePipe()
+        val copied = CountDownLatch(1)
+        pipeCopies[name] = copied
+        writeDescriptors[name] = writeSide
+        Thread {
+            try {
+                ParcelFileDescriptor.AutoCloseInputStream(readSide).use { input ->
+                    FileOutputStream(file).use { output ->
+                        input.copyTo(output)
+                        output.fd.sync()
+                    }
+                }
+            } finally {
+                copied.countDown()
+            }
+        }.start()
+        return writeSide
     }
 
     override fun query(
@@ -110,6 +154,13 @@ class StubSharerProvider : ContentProvider() {
         private val canonicalPathNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val writableNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val openGates = ConcurrentHashMap<String, OpenGate>()
+        private val refusedWriteModes = ConcurrentHashMap<String, Set<String>>()
+        private val requestedWriteModes = ConcurrentHashMap<String, CopyOnWriteArrayList<String>>()
+        private val writeDescriptors = ConcurrentHashMap<String, ParcelFileDescriptor>()
+        private val readsWhileWriteOpen = ConcurrentHashMap<String, AtomicInteger>()
+        private val oldBytesKeepingModes = ConcurrentHashMap<String, Set<String>>()
+        private val pipeWriteNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
+        private val pipeCopies = ConcurrentHashMap<String, CountDownLatch>()
 
         private class OpenGate(
             val condition: () -> Boolean,
@@ -158,6 +209,28 @@ class StubSharerProvider : ContentProvider() {
             return uri
         }
 
+        fun registerWritablePath(name: String, absolutePath: String): Uri {
+            val uri = registerPath(name, absolutePath)
+            writableNames.add(name)
+            return uri
+        }
+
+        fun refuseWriteModes(name: String, vararg modes: String) {
+            refusedWriteModes[name] = modes.toSet()
+        }
+
+        fun keepOldBytesOnWrite(name: String, vararg modes: String) {
+            oldBytesKeepingModes[name] = modes.toSet()
+        }
+
+        fun serveWritesThroughPipe(name: String) {
+            pipeWriteNames.add(name)
+        }
+
+        fun requestedWriteModes(name: String): List<String> = requestedWriteModes[name]?.toList().orEmpty()
+
+        fun readsWhileWriteOpen(name: String): Int = readsWhileWriteOpen[name]?.get() ?: 0
+
         fun setDisplayName(name: String, reported: String) {
             reportedDisplayNames[name] = reported
         }
@@ -190,9 +263,17 @@ class StubSharerProvider : ContentProvider() {
             reportedDisplayNames.clear()
             canonicalPathNames.clear()
             writableNames.clear()
+            refusedWriteModes.clear()
+            requestedWriteModes.clear()
+            writeDescriptors.clear()
+            readsWhileWriteOpen.clear()
+            oldBytesKeepingModes.clear()
+            pipeWriteNames.clear()
+            pipeCopies.clear()
             runCatching { stagingRoot.deleteRecursively() }
         }
 
         private const val OPEN_GATE_TIMEOUT_MS = 120_000L
+        private const val PIPE_COPY_TIMEOUT_MS = 30_000L
     }
 }

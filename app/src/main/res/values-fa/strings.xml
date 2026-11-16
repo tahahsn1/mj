@@ -470,6 +470,9 @@
     <string name="unsaved_highlights_prompt">پیش از ترک این سند، تغییرات خود را ذخیره کنید؟</string>
     <string name="save_highlights">ذخیره تغییرات</string>
     <string name="update_existing_file">به‌روزرسانی همان پرونده</string>
+    <string name="update_existing_file_pick">انتخاب پرونده‌ای که به‌روز شود</string>
+    <string name="update_device_copy">به‌روزرسانی رونوشت روی این دستگاه</string>
+    <string name="send_back">بازفرستادن</string>
     <string name="save_as_new_copy">ذخیره به‌صورت پرونده تازه</string>
     <string name="highlights_saved">تغییرات ذخیره شدند</string>
     <string name="highlight_failed">افزودن هایلایت ناموفق بود</string>

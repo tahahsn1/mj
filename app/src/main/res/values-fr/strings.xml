@@ -470,6 +470,9 @@
     <string name="unsaved_highlights_prompt">Enregistrer vos modifications avant de quitter ce document ?</string>
     <string name="save_highlights">Enregistrer les modifications</string>
     <string name="update_existing_file">Mettre à jour le fichier lui-même</string>
+    <string name="update_existing_file_pick">Choisir le fichier à mettre à jour</string>
+    <string name="update_device_copy">Mettre à jour la copie sur cet appareil</string>
+    <string name="send_back">Renvoyer</string>
     <string name="save_as_new_copy">Enregistrer comme nouveau fichier</string>
     <string name="highlights_saved">Modifications enregistrées</string>
     <string name="highlight_failed">Impossible d\'ajouter le surlignage</string>

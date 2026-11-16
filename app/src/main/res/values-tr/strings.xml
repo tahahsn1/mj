@@ -470,6 +470,9 @@
     <string name="unsaved_highlights_prompt">Bu belgeden ayrılmadan önce değişiklikleriniz kaydedilsin mi?</string>
     <string name="save_highlights">Değişiklikleri kaydet</string>
     <string name="update_existing_file">Aynı dosyayı güncelle</string>
+    <string name="update_existing_file_pick">Güncellenecek dosyayı seç</string>
+    <string name="update_device_copy">Bu cihazdaki kopyayı güncelle</string>
+    <string name="send_back">Geri gönder</string>
     <string name="save_as_new_copy">Yeni dosya olarak kaydet</string>
     <string name="highlights_saved">Değişiklikler kaydedildi</string>
     <string name="highlight_failed">Vurgu eklenemedi</string>

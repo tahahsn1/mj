@@ -470,6 +470,9 @@
     <string name="unsaved_highlights_prompt">Зберегти ваші зміни перед тим, як закрити цей документ?</string>
     <string name="save_highlights">Зберегти зміни</string>
     <string name="update_existing_file">Оновити той самий файл</string>
+    <string name="update_existing_file_pick">Вибрати файл для оновлення</string>
+    <string name="update_device_copy">Оновити копію на цьому пристрої</string>
+    <string name="send_back">Надіслати назад</string>
     <string name="save_as_new_copy">Зберегти як новий файл</string>
     <string name="highlights_saved">Зміни збережено</string>
     <string name="highlight_failed">Не вдалося додати виділення</string>

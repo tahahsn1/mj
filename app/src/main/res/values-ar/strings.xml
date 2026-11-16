@@ -470,6 +470,9 @@
     <string name="unsaved_highlights_prompt">حفظ التغييرات قبل مغادرة هذا المستند؟</string>
     <string name="save_highlights">حفظ التغييرات</string>
     <string name="update_existing_file">تحديث الملف نفسه</string>
+    <string name="update_existing_file_pick">اختر الملف لتحديثه</string>
+    <string name="update_device_copy">تحديث النسخة على هذا الجهاز</string>
+    <string name="send_back">إرجاع</string>
     <string name="save_as_new_copy">حفظ كملف جديد</string>
     <string name="highlights_saved">تم حفظ التغييرات</string>
     <string name="highlight_failed">تعذر إضافة التظليل</string>

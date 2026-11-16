@@ -470,6 +470,9 @@
     <string name="unsaved_highlights_prompt">离开此文档前是否保存更改？</string>
     <string name="save_highlights">保存更改</string>
     <string name="update_existing_file">更新同一文件</string>
+    <string name="update_existing_file_pick">选择要更新的文件</string>
+    <string name="update_device_copy">更新此设备上的副本</string>
+    <string name="send_back">发回</string>
     <string name="save_as_new_copy">另存为新文件</string>
     <string name="highlights_saved">更改已保存</string>
     <string name="highlight_failed">无法添加高亮</string>
