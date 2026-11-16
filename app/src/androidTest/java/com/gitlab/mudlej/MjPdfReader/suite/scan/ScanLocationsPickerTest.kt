@@ -343,26 +343,33 @@ class ScanLocationsPickerTest : ScanTestCase() {
         ScanFixtures.copySharedAs(ScanFixtures.NORMAL, File(root, "visible"), "keep.pdf")
         ScanFixtures.copySharedAs(ScanFixtures.NORMAL, File(root, ".hiddenfolder"), "x.pdf")
         ScanFixtures.copySharedAs(ScanFixtures.NORMAL, root, "loose.pdf")
+        val media = File(Fixtures.externalRoot, "Android/media")
+        val created = if (media.exists()) null else media
+        try {
+            ScanFixtures.createDirectory(media)
 
-        launchHome()
-        home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
-        openPickerFromMenu()
+            launchHome()
+            home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
+            openPickerFromMenu()
 
-        picker.enterVolume(Fixtures.externalRoot)
-        val rootNames = picker.folderNames()
-        assertTrue("The volume root lists the Android folder, it shows $rootNames", rootNames.contains("Android"))
-        assertFalse("The Android folder can be opened but not selected", picker.isCheckboxEnabled("Android"))
-        assertFalse("The volume root hides the data tree", rootNames.contains("data"))
+            picker.enterVolume(Fixtures.externalRoot)
+            val rootNames = picker.folderNames()
+            assertTrue("The volume root lists the Android folder, it shows $rootNames", rootNames.contains("Android"))
+            assertFalse("The Android folder can be opened but not selected", picker.isCheckboxEnabled("Android"))
+            assertFalse("The volume root hides the data tree", rootNames.contains("data"))
 
-        picker.navigateInto("Android")
-        assertEquals("The Android folder lists only media", listOf("media"), picker.folderNames())
-        picker.goUp()
+            picker.navigateInto("Android")
+            assertEquals("The Android folder lists only media", listOf("media"), picker.folderNames())
+            picker.goUp()
 
-        picker.navigateIntoPathOf(root, Fixtures.externalRoot)
-        val names = picker.folderNames()
-        assertTrue("A normal directory is listed, it shows $names", names.contains("visible"))
-        assertFalse("A dot prefixed directory is hidden, it shows $names", names.contains(".hiddenfolder"))
-        assertFalse("A file is not a folder row, it shows $names", names.contains("loose.pdf"))
+            picker.navigateIntoPathOf(root, Fixtures.externalRoot)
+            val names = picker.folderNames()
+            assertTrue("A normal directory is listed, it shows $names", names.contains("visible"))
+            assertFalse("A dot prefixed directory is hidden, it shows $names", names.contains(".hiddenfolder"))
+            assertFalse("A file is not a folder row, it shows $names", names.contains("loose.pdf"))
+        } finally {
+            created?.let(Fixtures::delete)
+        }
     }
 
     @Test
