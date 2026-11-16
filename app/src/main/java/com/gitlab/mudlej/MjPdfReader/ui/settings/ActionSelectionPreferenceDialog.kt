@@ -121,6 +121,7 @@ private class ActionSelectionViewHolder(
 
     private val checkbox = view.findViewWithTag<MaterialCheckBox>(CHECKBOX_TAG)
     private val title = view.findViewWithTag<TextView>(TITLE_TAG)
+    private val note = view.findViewWithTag<TextView>(NOTE_TAG)
     private val dragHandle = view.findViewWithTag<AppCompatImageView>(DRAG_HANDLE_TAG)
 
     @SuppressLint("ClickableViewAccessibility")
@@ -133,6 +134,9 @@ private class ActionSelectionViewHolder(
         checkbox.isEnabled = !row.locked
         checkbox.setOnCheckedChangeListener { _, isChecked -> row.enabled = isChecked }
         title.text = itemView.context.getString(row.action.titleRes)
+        val noteText = itemView.context.actionAvailabilityNote(row.action)
+        note.text = noteText.orEmpty()
+        note.visibility = if (noteText == null) View.GONE else View.VISIBLE
         itemView.setOnClickListener(
             if (row.locked) {
                 null
@@ -185,11 +189,27 @@ private fun ViewGroup.createRowView(): View {
                 isClickable = false
                 isFocusable = false
             },
-            TextView(context).apply {
-                tag = TITLE_TAG
-                setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
-                textSize = 16f
+            LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, context.dp(6), 0, context.dp(6))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                addView(
+                    TextView(context).apply {
+                        tag = TITLE_TAG
+                        setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
+                        textSize = 16f
+                    }
+                )
+                addView(
+                    TextView(context).apply {
+                        tag = NOTE_TAG
+                        setTextColor(
+                            MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant)
+                        )
+                        textSize = 13f
+                        visibility = View.GONE
+                    }
+                )
             },
         )
     )
@@ -210,4 +230,5 @@ private fun Context.dp(value: Int): Int {
 
 private const val CHECKBOX_TAG = "checkbox"
 private const val TITLE_TAG = "title"
+private const val NOTE_TAG = "note"
 private const val DRAG_HANDLE_TAG = "dragHandle"

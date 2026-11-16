@@ -11,10 +11,14 @@ import android.graphics.RectF
 import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.SearchTestHooks
@@ -49,6 +53,7 @@ class SearchNavigationController(
     private val historyManager: ReaderHistoryManager,
     private val scope: CoroutineScope,
     private val launchSearch: (Intent) -> Unit,
+    private val onTopBarBottomChanged: (Int) -> Unit = {},
 ) {
 
     private val cursor = SearchHitCursor()
@@ -56,6 +61,8 @@ class SearchNavigationController(
     private var ignoreAccents = false
     private var activeHighlightPageNumber: Int? = null
     private var snackbar: Snackbar? = null
+    private var barBaseTopMargin: Int? = null
+    private var publishedTopBarBottom = 0
     private var counterView: TextView? = null
     private var messageView: TextView? = null
     private var pendingLabelRestore: Runnable? = null
@@ -204,6 +211,8 @@ class SearchNavigationController(
         cancelPendingLabelRestore()
         snackbar?.dismiss()
         snackbar = null
+        barBaseTopMargin = null
+        notifyTopBarBottom(0)
         counterView = null
         messageView = null
         previousButton = null
@@ -227,11 +236,32 @@ class SearchNavigationController(
                     clearHighlight()
                     cancelPendingLabelRestore()
                     snackbar = null
+                    barBaseTopMargin = null
+                    notifyTopBarBottom(0)
                     counterView = null
                     messageView = null
                     previousButton = null
                     nextButton = null
                 }
+            }
+        })
+        bar.view.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            if (snackbar === bar) {
+                publishTopBarBottom(view)
+            }
+        }
+        val marginRefresher = ViewTreeObserver.OnGlobalLayoutListener {
+            if (snackbar === bar) {
+                refreshTopMargin(bar.view)
+            }
+        }
+        bar.view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) {
+                view.viewTreeObserver.addOnGlobalLayoutListener(marginRefresher)
+            }
+
+            override fun onViewDetachedFromWindow(view: View) {
+                view.viewTreeObserver.removeOnGlobalLayoutListener(marginRefresher)
             }
         })
         val textView = bar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
@@ -415,10 +445,70 @@ class SearchNavigationController(
         } else {
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         }
-        if (params.gravity != gravity) {
+        val baseTopMargin = barBaseTopMargin ?: params.topMargin.also { barBaseTopMargin = it }
+        val topMargin = if (nearBottom) topMarginBelowBars(bar.view, baseTopMargin) else baseTopMargin
+        if (params.gravity != gravity || params.topMargin != topMargin) {
             params.gravity = gravity
+            params.topMargin = topMargin
             bar.view.layoutParams = params
         }
+    }
+
+    private fun refreshTopMargin(barView: View) {
+        val params = barView.layoutParams as? FrameLayout.LayoutParams ?: return
+        val baseTopMargin = barBaseTopMargin ?: return
+        if (params.gravity and Gravity.VERTICAL_GRAVITY_MASK != Gravity.TOP) {
+            return
+        }
+        val topMargin = topMarginBelowBars(barView, baseTopMargin)
+        if (params.topMargin != topMargin) {
+            params.topMargin = topMargin
+            barView.layoutParams = params
+        }
+    }
+
+    private fun publishTopBarBottom(barView: View) {
+        val params = barView.layoutParams as? FrameLayout.LayoutParams
+        val parent = barView.parent as? View
+        val atTop = params != null && params.gravity and Gravity.VERTICAL_GRAVITY_MASK == Gravity.TOP
+        if (!atTop || parent == null || !barView.isAttachedToWindow) {
+            notifyTopBarBottom(0)
+            return
+        }
+        val parentLocation = IntArray(2)
+        parent.getLocationInWindow(parentLocation)
+        notifyTopBarBottom(parentLocation[1] + barView.bottom)
+    }
+
+    private fun notifyTopBarBottom(bottomInWindow: Int) {
+        if (bottomInWindow == publishedTopBarBottom) {
+            return
+        }
+        publishedTopBarBottom = bottomInWindow
+        onTopBarBottomChanged(bottomInWindow)
+    }
+
+    private fun topMarginBelowBars(barView: View, baseTopMargin: Int): Int {
+        val parent = barView.parent as? View ?: return baseTopMargin
+        val parentLocation = IntArray(2)
+        parent.getLocationInWindow(parentLocation)
+        val statusBarBottom = ViewCompat.getRootWindowInsets(parent)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            ?.top ?: 0
+        return SearchBarPlacement.topMargin(baseTopMargin, parentLocation[1], statusBarBottom, visibleAppBarBottom())
+    }
+
+    private fun visibleAppBarBottom(): Int {
+        if ((activity as? AppCompatActivity)?.supportActionBar?.isShowing != true) {
+            return 0
+        }
+        val container = activity.findViewById<View>(androidx.appcompat.R.id.action_bar_container) ?: return 0
+        if (!container.isShown) {
+            return 0
+        }
+        val location = IntArray(2)
+        container.getLocationInWindow(location)
+        return location[1] + container.height
     }
 
     private fun updateControls() {

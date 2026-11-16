@@ -610,6 +610,8 @@
     <string name="horizontal_lock_action">Yatay kilitleme</string>
     <string name="reading_direction">Okuma yönü</string>
     <string name="reading_direction_message">Okuma yönünü kullanmak için yatay kaydırma etkin olmalıdır.</string>
+    <string name="reading_direction_availability_note">Yalnızca Okuma Modu %1$s veya %2$s olduğunda görünür</string>
+    <string name="dual_page_availability_note">Okuma Modu %1$s veya %2$s olduğunda gizlenir</string>
     <string name="reading_direction_auto_ltr">Otomatik (soldan sağa)</string>
     <string name="reading_direction_auto_rtl">Otomatik (sağdan sola)</string>
     <string name="reading_direction_ltr">Soldan sağa</string>

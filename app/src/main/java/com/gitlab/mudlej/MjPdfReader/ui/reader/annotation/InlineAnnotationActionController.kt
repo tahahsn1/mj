@@ -121,9 +121,7 @@ class InlineAnnotationActionController(
 
     fun handleImmediatePdfTap(event: MotionEvent): Boolean {
         val annotation = binding.pdfView.findHighlightAnnotationAt(event.x, event.y) ?: return false
-        clearActiveSearchResultHighlight()
-        binding.pdfView.clearTextSelection()
-        showHighlightAnnotationActions(annotation)
+        showHighlightCard(annotation)
         return true
     }
 
@@ -177,6 +175,12 @@ class InlineAnnotationActionController(
         }
         val params = card.layoutParams as ConstraintLayout.LayoutParams
         return params.verticalBias >= 0.5f
+    }
+
+    fun showHighlightCard(annotation: PDFView.HighlightAnnotation) {
+        clearActiveSearchResultHighlight()
+        binding.pdfView.clearTextSelection()
+        showHighlightAnnotationActions(annotation)
     }
 
     private fun showHighlightAnnotationActions(annotation: PDFView.HighlightAnnotation) {
@@ -357,7 +361,9 @@ class InlineAnnotationActionController(
             return
         }
         hideActions()
-        onAnnotationEdit(AnnotationEdit.SetNote(annotation.pageIndex, annotation.groupKey, note, date))
+        onAnnotationEdit(
+            AnnotationEdit.SetNote(annotation.pageIndex, annotation.groupKey, note, date, annotation.journalIndex())
+        )
     }
 
     private fun addNoteToSelection(note: String) {
@@ -399,7 +405,9 @@ class InlineAnnotationActionController(
         }
 
         hideActions()
-        onAnnotationEdit(AnnotationEdit.Recolor(annotation.pageIndex, annotation.groupKey, color))
+        onAnnotationEdit(
+            AnnotationEdit.Recolor(annotation.pageIndex, annotation.groupKey, color, annotation.journalIndex())
+        )
     }
 
     private fun deleteActiveHighlightAnnotation() {
@@ -414,7 +422,9 @@ class InlineAnnotationActionController(
         }
 
         hideActions()
-        onAnnotationEdit(AnnotationEdit.Delete(annotation.pageIndex, annotation.groupKey))
+        onAnnotationEdit(
+            AnnotationEdit.Delete(annotation.pageIndex, annotation.groupKey, annotation.journalIndex())
+        )
     }
 
     private fun copySelectedText(): Boolean {
@@ -560,3 +570,6 @@ internal fun dictionaryCandidate(text: String): String? {
     }
     return word
 }
+
+internal fun PDFView.HighlightAnnotation.journalIndex(): Int =
+    if (groupKey.isEmpty()) annotationIndex else AnnotationEdit.NO_INDEX

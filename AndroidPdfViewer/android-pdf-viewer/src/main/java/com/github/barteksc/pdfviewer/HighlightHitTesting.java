@@ -114,18 +114,51 @@ final class HighlightHitTesting {
         return null;
     }
 
+    static PdfDocument.HighlightAnnotation findHighlightAnnotationAt(
+            List<PdfDocument.HighlightAnnotation> annotations, float pdfX, float pdfY,
+            float tolerance, float noteTolerance) {
+        for (int i = annotations.size() - 1; i >= 0; i--) {
+            PdfDocument.HighlightAnnotation candidate = annotations.get(i);
+            if (candidate.isSearchResult()) {
+                continue;
+            }
+            RectF bounds = candidate.getBounds();
+            float reach = candidate.getNote().trim().isEmpty() ? tolerance : noteTolerance;
+            if (bounds != null && pdfRectContainsPoint(bounds, pdfX, pdfY, reach)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    static PdfDocument.HighlightAnnotation findHighlightAnnotation(
+            List<PdfDocument.HighlightAnnotation> annotations, String groupKey, int annotationIndex) {
+        boolean grouped = groupKey != null && !groupKey.isEmpty();
+        for (PdfDocument.HighlightAnnotation candidate : annotations) {
+            if (candidate.isSearchResult()) {
+                continue;
+            }
+            if (grouped ? groupKey.equals(candidate.getGroupKey())
+                    : candidate.getAnnotationIndex() == annotationIndex && candidate.getGroupKey().isEmpty()) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     static PdfDocument.HighlightAnnotation findHighlightAnnotationMatching(
             List<PdfDocument.HighlightAnnotation> annotations, List<RectF> rects) {
         Map<String, List<PdfDocument.HighlightAnnotation>> groups = new HashMap<>();
         for (PdfDocument.HighlightAnnotation candidate : annotations) {
-            String group = candidate.getGroupKey();
-            if (group == null || group.isEmpty()) {
+            if (candidate.isSearchResult()) {
                 continue;
             }
-            List<PdfDocument.HighlightAnnotation> members = groups.get(group);
+            String group = candidate.getGroupKey();
+            String key = group == null || group.isEmpty() ? "#" + candidate.getAnnotationIndex() : "g" + group;
+            List<PdfDocument.HighlightAnnotation> members = groups.get(key);
             if (members == null) {
                 members = new ArrayList<>();
-                groups.put(group, members);
+                groups.put(key, members);
             }
             members.add(candidate);
         }

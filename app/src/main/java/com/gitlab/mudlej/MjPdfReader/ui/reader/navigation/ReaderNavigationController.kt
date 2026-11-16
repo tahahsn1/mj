@@ -15,6 +15,9 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
 import android.graphics.RectF
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.gitlab.mudlej.MjPdfReader.pdf.SearchResult
 import com.gitlab.mudlej.MjPdfReader.pdf.grantPdfReadAccess
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
@@ -48,10 +51,14 @@ class ReaderNavigationController(
     private val launchLinks: (Intent) -> Unit,
     private val launchSearch: (Intent) -> Unit,
     private val launchGoToPageGrid: (Intent) -> Unit,
+    private val onSearchBarTopBottomChanged: (Int) -> Unit = {},
+    private val showHighlightCard: (PDFView.HighlightAnnotation) -> Unit = {},
 ) {
 
     private val searchNavigationController =
-        SearchNavigationController(activity, binding, pdf, pref, isIncognito, historyManager, scope, launchSearch)
+        SearchNavigationController(
+            activity, binding, pdf, pref, isIncognito, historyManager, scope, launchSearch, onSearchBarTopBottomChanged,
+        )
     private val tableOfContentsSnackbar = JumpBackSnackbar(binding.root)
     private val linkJumpSnackbar = JumpBackSnackbar(binding.root)
     private var tableOfContentsState = TableOfContentsState()
@@ -237,8 +244,35 @@ class ReaderNavigationController(
         }
         val targetZoom = max(binding.pdfView.zoom, binding.pdfView.midZoom)
             .coerceAtMost(binding.pdfView.maxZoom)
-        if (binding.pdfView.focusOnPdfRect(pageIndex, bounds, targetZoom) == null) {
+        val focusedBounds = binding.pdfView.focusOnPdfRect(pageIndex, bounds, targetZoom)
+        if (focusedBounds == null) {
             binding.pdfView.jumpTo(pageIndex)
+            return
+        }
+        openHighlightCard(pageIndex, groupKey, annotationIndex, focusedBounds)
+    }
+
+    private fun openHighlightCard(pageIndex: Int, groupKey: String?, annotationIndex: Int, viewBounds: RectF) {
+        val pdfView = binding.pdfView
+        val documentUri = pdf.uri
+        scope.launch {
+            val annotation = withContext(Dispatchers.IO) {
+                pdfView.readHighlightAnnotationOffMainThread(pageIndex, groupKey, annotationIndex)
+            } ?: return@launch
+            if (pdf.uri != documentUri) {
+                return@launch
+            }
+            showHighlightCard(
+                PDFView.HighlightAnnotation(
+                    annotation.pageIndex,
+                    annotation.annotationIndex,
+                    annotation.groupKey,
+                    viewBounds,
+                    annotation.pdfBounds,
+                    annotation.quote,
+                    annotation.note,
+                ),
+            )
         }
     }
 

@@ -610,6 +610,8 @@
     <string name="horizontal_lock_action">Horizontale Sperre</string>
     <string name="reading_direction">Leserichtung</string>
     <string name="reading_direction_message">Horizontales Scrollen muss aktiviert sein, um die Leserichtung zu verwenden.</string>
+    <string name="reading_direction_availability_note">Nur sichtbar, wenn der Lesemodus %1$s oder %2$s ist</string>
+    <string name="dual_page_availability_note">Ausgeblendet, wenn der Lesemodus %1$s oder %2$s ist</string>
     <string name="reading_direction_auto_ltr">Automatisch (links nach rechts)</string>
     <string name="reading_direction_auto_rtl">Automatisch (rechts nach links)</string>
     <string name="reading_direction_ltr">Links nach rechts</string>

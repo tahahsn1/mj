@@ -32,6 +32,8 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
     var userOrientationLock = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     var orientationDocId: String? = null
     var isFullScreenToggled = false
+    var zoomLocked = false
+    var horizontalSwipeLocked = false
     var incognito = false
     var pendingIncognitoNotice: Boolean? = null
     var isBrightnessClicked = false

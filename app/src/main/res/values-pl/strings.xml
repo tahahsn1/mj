@@ -610,6 +610,8 @@
     <string name="horizontal_lock_action">Blokada pozioma</string>
     <string name="reading_direction">Kierunek czytania</string>
     <string name="reading_direction_message">Przewijanie poziome musi być włączone, aby użyć kierunku czytania.</string>
+    <string name="reading_direction_availability_note">Widoczne tylko, gdy tryb czytania to %1$s lub %2$s</string>
+    <string name="dual_page_availability_note">Ukryte, gdy tryb czytania to %1$s lub %2$s</string>
     <string name="reading_direction_auto_ltr">Automatycznie (używając od lewej do prawej)</string>
     <string name="reading_direction_auto_rtl">Automatycznie (używając od prawej do lewej)</string>
     <string name="reading_direction_ltr">Od lewej do prawej</string>
