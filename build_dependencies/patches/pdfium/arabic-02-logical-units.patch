@@ -1,8 +1,8 @@
 diff --git a/core/fpdftext/cpdf_textpage.cpp b/core/fpdftext/cpdf_textpage.cpp
-index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bbc3548357 100644
+index 6a05cc268b92577d549a9f37a2481afc949bab86..bf12456028d36383156c0c16baff92755dd7f1b9 100644
 --- a/core/fpdftext/cpdf_textpage.cpp
 +++ b/core/fpdftext/cpdf_textpage.cpp
-@@ -882,38 +882,60 @@ void CPDF_TextPage::CloseTempLine() {
+@@ -900,38 +900,60 @@ void CPDF_TextPage::CloseTempLine() {
    if (rtl_) {
      bidi.SetOverallDirectionRight();
    }
@@ -88,9 +88,9 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
 +  };
 +  visit(bidi, 0, emit);
    temp_char_list_.clear();
-   temp_text_buf_.Delete(0, temp_text_buf_.GetLength());
+   temp_text_buf_.Clear();
  }
-@@ -1080,6 +1102,7 @@ void CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
+@@ -1102,6 +1124,7 @@ bool CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
    }
  
    const size_t original_size = temp_char_list_.size();
@@ -98,7 +98,7 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
    for (size_t k = 0; k < actual_text.GetLength(); ++k) {
      wchar_t wc = actual_text[k];
      if (wc <= 0x80 && !isprint(wc)) {
-@@ -1096,6 +1119,7 @@ void CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
+@@ -1118,6 +1141,7 @@ bool CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
      temp_char_list_.push_back(CharInfo(CharType::kActualText,
                                          CPDF_Font::kInvalidCharCode, wc, origin,
                                          char_box, matrix, text_obj));
@@ -106,7 +106,7 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
    }
    if (temp_char_list_.size() != original_size) {
      processed_actual_text_[obj.form_occurrence_].insert(actual_text_item);
-@@ -1127,6 +1151,21 @@ void CPDF_TextPage::ReverseTempTextBufs(size_t char_list_index,
+@@ -1150,6 +1174,21 @@ void CPDF_TextPage::ReverseTempTextBufs(size_t char_list_index,
      pdfium::span<wchar_t> reverse_span = temp_span.subspan(buf_index);
      std::ranges::reverse(reverse_span);
    }
@@ -128,7 +128,7 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
  }
  
  void CPDF_TextPage::ProcessTransformedTextObjects() {
-@@ -1431,6 +1470,7 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
+@@ -1458,6 +1497,7 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
    RetainPtr<CPDF_Font> const font = text_object->GetFont();
  
    float spacing = 0;
@@ -136,7 +136,7 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
    const size_t nItems = text_object->CountItems();
    const std::vector<float>& kernings = text_object->GetCharKernings();
    for (size_t i = 0; i < nItems; ++i) {
-@@ -1490,6 +1530,7 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
+@@ -1517,6 +1557,7 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
      if (unicode.IsEmpty()) {
        temp_char_list_.push_back(charinfo);
        temp_text_buf_.AppendChar(0xfffe);
@@ -144,7 +144,7 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
        continue;
      }
  
-@@ -1516,7 +1557,34 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
+@@ -1543,7 +1584,34 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
        }
      }
      if (add_unicode) {
@@ -180,10 +180,10 @@ index 44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8..411646e65dbfff8620d1378e151359bb
          temp_text_buf_.AppendChar(c ? c : 0xfffe);
          temp_char_list_.push_back(charinfo);
 diff --git a/core/fpdftext/cpdf_textpage.h b/core/fpdftext/cpdf_textpage.h
-index 31cb9662a7986d88edb63c1fa92104830a9330fa..cf58ceb17e36f475a32fdd46558ff4475ae31cfb 100644
+index 8708ff486ff7d5a5e9eb47cf78c8163baf8199f1..938e858fd8136fd640384cd109ef0d7c5ce3cf3c 100644
 --- a/core/fpdftext/cpdf_textpage.h
 +++ b/core/fpdftext/cpdf_textpage.h
-@@ -63,6 +63,13 @@ class CPDF_TextPage {
+@@ -62,6 +62,13 @@ class CPDF_TextPage {
  
      uint32_t char_code() const { return char_code_; }
  
@@ -197,7 +197,7 @@ index 31cb9662a7986d88edb63c1fa92104830a9330fa..cf58ceb17e36f475a32fdd46558ff447
      wchar_t unicode() const { return unicode_; }
      void set_unicode(wchar_t unicode) { unicode_ = unicode; }
  
-@@ -78,8 +85,10 @@ class CPDF_TextPage {
+@@ -77,8 +84,10 @@ class CPDF_TextPage {
  
     private:
      CharType char_type_ = CharType::kNormal;
@@ -208,7 +208,7 @@ index 31cb9662a7986d88edb63c1fa92104830a9330fa..cf58ceb17e36f475a32fdd46558ff447
      CFX_PointF origin_;
      CFX_FloatRect char_box_;
      CFX_FloatRect loose_char_box_;
-@@ -211,6 +220,7 @@ class CPDF_TextPage {
+@@ -214,6 +223,7 @@ class CPDF_TextPage {
    CFX_FloatRect curline_rect_;
    size_t form_occurrence_ = 0;
    size_t next_form_occurrence_ = 0;
@@ -217,37 +217,36 @@ index 31cb9662a7986d88edb63c1fa92104830a9330fa..cf58ceb17e36f475a32fdd46558ff447
    std::map<size_t, std::map<const CPDF_ContentMarkItem*, CFX_FloatRect>>
        actual_text_bounds_;
 diff --git a/fpdfsdk/fpdf_text_embeddertest.cpp b/fpdfsdk/fpdf_text_embeddertest.cpp
-index 43b0f60496a4650c04002c9c8ea2f43c94b59515..983e920e4b8dc92f2311f7366560c51cc61c3d76 100644
+index 7d0e058cf1843da8d491692af798fcfe418c15ed..a9cbf26bcf833052d6c5d064c06b99cc3bbf8527 100644
 --- a/fpdfsdk/fpdf_text_embeddertest.cpp
 +++ b/fpdfsdk/fpdf_text_embeddertest.cpp
-@@ -2706,8 +2706,8 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
+@@ -2703,10 +2703,8 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
         0x05de, 0x05d9, 0x05dd, '\r', '\n',
         // Third line:
         'M', 'i', 'r', 'r', 'o', 'r', 'e', 'd', ' ',
 -       // ם:
+-       // TODO(crbug.com/525087036): Should be {0x05dd, '[', ')'}, since
+-       // /ActualText should not be modified.
 -       0x05dd, ']', '(', '\r', '\n',
 +       // ActualText supplies logical punctuation; do not mirror it again.
 +       0x05dd, '[', ')', '\r', '\n',
         // Pure RTL case:
         // שלום (logical order):
         0x05e9, 0x05dc, 0x05d5, 0x05dd, '\r', '\n',
-@@ -2746,9 +2746,9 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
+@@ -2746,7 +2744,8 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
         // מים (logical order):
         0x05de, 0x05d9, 0x05dd, '\r', '\n',
         // Literal RTL text followed by RTL /ActualText case:
--       // TODO(crbug.com/525087036): Should be in logical order.
--       // םולש (/ActualText):
--       0x05dd, 0x05d5, 0x05dc, 0x05e9,
+-       // שלום (/ActualText, logical order):
 +       // crbug.com/525087036 is resolved by ordering source units: move the
 +       // /ActualText occurrence intact, preserving its logical payload.
-+       0x05e9, 0x05dc, 0x05d5, 0x05dd,
+        0x05e9, 0x05dc, 0x05d5, 0x05dd,
         // בן (literal text):
         0x05d1, 0x05df, '\0'});
-   static constexpr int kExpectedTextSize = std::size(kExpectedText);
-@@ -2759,3 +2759,213 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
+@@ -2881,4 +2880,213 @@ TEST_F(FPDFTextEmbedderTest, RtlMultiCharGlyph) {
+             FPDFText_GetText(text_page.get(), 0, std::size(buffer), buffer));
    EXPECT_THAT(pdfium::span(buffer).first<kExpectedTextSize>(),
                ElementsAreArray(kExpectedText));
- }
 +
 +TEST_F(FPDFTextEmbedderTest, ActualTextRtlMixedUnits) {
 +  ASSERT_TRUE(OpenDocument("actualtext_rtl_units.pdf"));
@@ -457,7 +456,7 @@ index 43b0f60496a4650c04002c9c8ea2f43c94b59515..983e920e4b8dc92f2311f7366560c51c
 +    }
 +    EXPECT_FALSE(FPDFText_FindNext(search.get()));
 +  }
-+}
+ }
 diff --git a/testing/resources/actualtext_rtl_units.in b/testing/resources/actualtext_rtl_units.in
 new file mode 100644
 index 0000000000000000000000000000000000000000..9cb11a7867b7daaa29557c61205e45bb818d57f3

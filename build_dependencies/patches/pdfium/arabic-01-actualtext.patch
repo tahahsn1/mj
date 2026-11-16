@@ -1,8 +1,8 @@
 diff --git a/core/fpdftext/cpdf_textpage.cpp b/core/fpdftext/cpdf_textpage.cpp
-index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6d38e74a8 100644
+index c048ba3a8bdce5aa5e018eb423913abe2b65cf37..6a05cc268b92577d549a9f37a2481afc949bab86 100644
 --- a/core/fpdftext/cpdf_textpage.cpp
 +++ b/core/fpdftext/cpdf_textpage.cpp
-@@ -739,11 +739,53 @@ void CPDF_TextPage::AppendGeneratedCharacter(wchar_t unicode,
+@@ -747,11 +747,53 @@ void CPDF_TextPage::AppendGeneratedCharacter(wchar_t unicode,
    }
  }
  
@@ -57,7 +57,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    textline_dir_ = FindTextlineFlowOrientation();
    for (auto it = page_->begin(); it != page_->end(); ++it) {
      CPDF_PageObject* page_obj = it->get();
-@@ -764,6 +806,8 @@ void CPDF_TextPage::ProcessObject() {
+@@ -772,6 +814,8 @@ void CPDF_TextPage::ProcessObject() {
  
  void CPDF_TextPage::ProcessFormObject(CPDF_FormObject* form_obj,
                                        const CFX_Matrix& form_matrix) {
@@ -66,7 +66,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    CFX_Matrix actual_form_matrix = form_obj->form_matrix() * form_matrix;
    const CPDF_PageObjectHolder* holder = form_obj->form();
    for (auto it = holder->begin(); it != holder->end(); ++it) {
-@@ -778,6 +822,7 @@ void CPDF_TextPage::ProcessFormObject(CPDF_FormObject* form_obj,
+@@ -786,6 +830,7 @@ void CPDF_TextPage::ProcessFormObject(CPDF_FormObject* form_obj,
        ProcessFormObject(page_obj->AsForm(), actual_form_matrix);
      }
    }
@@ -74,7 +74,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
  }
  
  void CPDF_TextPage::AddCharInfo(wchar_t wc, const CharInfo& info, bool is_rtl) {
-@@ -885,6 +930,7 @@ void CPDF_TextPage::ProcessTextObject(
+@@ -903,6 +948,7 @@ void CPDF_TextPage::ProcessTextObject(
    TransformedTextObject new_obj;
    new_obj.text_obj_ = text_obj;
    new_obj.form_matrix_ = form_matrix;
@@ -82,7 +82,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    if (text_objects_.empty()) {
      text_objects_.push_back(new_obj);
      return;
-@@ -942,7 +988,8 @@ void CPDF_TextPage::ProcessTextObject(
+@@ -960,7 +1006,8 @@ void CPDF_TextPage::ProcessTextObject(
  }
  
  CPDF_TextPage::MarkedContentState CPDF_TextPage::PreMarkedContent(
@@ -92,7 +92,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    const CPDF_ContentMarks* marks = text_obj->GetContentMarks();
    const size_t content_marks_count = marks->CountItems();
    if (content_marks_count == 0) {
-@@ -950,37 +997,36 @@ CPDF_TextPage::MarkedContentState CPDF_TextPage::PreMarkedContent(
+@@ -968,37 +1015,36 @@ CPDF_TextPage::MarkedContentState CPDF_TextPage::PreMarkedContent(
    }
  
    WideString actual_text;
@@ -143,7 +143,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    for (size_t i = 0; i < actual_text.GetLength(); ++i) {
      wchar_t wc = actual_text[i];
      if ((wc > 0x80 && wc < 0xFFFD) || (wc <= 0x80 && isprint(wc))) {
-@@ -1000,11 +1046,17 @@ void CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
+@@ -1018,11 +1064,17 @@ bool CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
    const CPDF_ContentMarks* marks = text_obj->GetContentMarks();
    const size_t content_marks_count = marks->CountItems();
    WideString actual_text;
@@ -162,9 +162,9 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
      }
    }
    if (actual_text.IsEmpty()) {
-@@ -1013,7 +1065,10 @@ void CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
- 
-   const bool is_rtl = IsRightToLeft(*text_obj);
+@@ -1035,7 +1087,10 @@ bool CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
+        CFX_BidiString(actual_text, /*auto_order=*/true).OverallDirection() ==
+            CFX_BidiChar::Direction::kRight);
    CFX_Matrix matrix = text_obj->GetTextMatrix() * obj.form_matrix_;
 -  CFX_FloatRect rect = text_obj->GetRect();
 +  const CFX_PointF origin = obj.form_matrix_.Transform(text_obj->GetPos());
@@ -174,7 +174,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    float step = 0;
  
    if (is_rtl) {
-@@ -1024,7 +1079,7 @@ void CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
+@@ -1046,7 +1101,7 @@ bool CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
      step = rect.Width();
    }
  
@@ -183,7 +183,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
    for (size_t k = 0; k < actual_text.GetLength(); ++k) {
      wchar_t wc = actual_text[k];
      if (wc <= 0x80 && !isprint(wc)) {
-@@ -1036,10 +1091,14 @@ void CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
+@@ -1058,10 +1113,14 @@ bool CPDF_TextPage::ProcessMarkedContent(const TransformedTextObject& obj) {
  
      CFX_FloatRect char_box(rect);
      char_box.Translate(k * step, 0);
@@ -199,9 +199,9 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
 +  if (temp_char_list_.size() != original_size) {
 +    processed_actual_text_[obj.form_occurrence_].insert(actual_text_item);
    }
+   return is_rtl;
  }
- 
-@@ -1078,7 +1137,7 @@ void CPDF_TextPage::ProcessTransformedTextObjects() {
+@@ -1101,7 +1160,7 @@ void CPDF_TextPage::ProcessTransformedTextObjects() {
      }
  
      const CFX_Matrix& form_matrix = obj.form_matrix_;
@@ -211,7 +211,7 @@ index 13ff0303792ee6c023515f3cd22999eaed91e487..44bde7f76f4605e06a11bdf2e0ebb2d6
        prev_text_obj_ = text_obj;
        prev_matrix_ = form_matrix;
 diff --git a/core/fpdftext/cpdf_textpage.h b/core/fpdftext/cpdf_textpage.h
-index be83cc9879919e77f71197dca9a94b5cbf494774..31cb9662a7986d88edb63c1fa92104830a9330fa 100644
+index 9269509297909d770beec9f8e36f3efeb0f5e343..8708ff486ff7d5a5e9eb47cf78c8163baf8199f1 100644
 --- a/core/fpdftext/cpdf_textpage.h
 +++ b/core/fpdftext/cpdf_textpage.h
 @@ -10,7 +10,9 @@
@@ -224,7 +224,7 @@ index be83cc9879919e77f71197dca9a94b5cbf494774..31cb9662a7986d88edb63c1fa9210483
  #include <vector>
  
  #include "core/fpdfapi/page/cpdf_pageobjectholder.h"
-@@ -21,6 +23,7 @@
+@@ -20,6 +22,7 @@
  #include "core/fxcrt/widestring.h"
  #include "core/fxcrt/widetext_buffer.h"
  
@@ -232,7 +232,7 @@ index be83cc9879919e77f71197dca9a94b5cbf494774..31cb9662a7986d88edb63c1fa9210483
  class CPDF_FormObject;
  class CPDF_Page;
  class CPDF_TextObject;
-@@ -135,10 +138,14 @@ class CPDF_TextPage {
+@@ -134,10 +137,14 @@ class CPDF_TextPage {
  
      UnownedPtr<CPDF_TextObject> text_obj_;
      CFX_Matrix form_matrix_;
@@ -247,16 +247,16 @@ index be83cc9879919e77f71197dca9a94b5cbf494774..31cb9662a7986d88edb63c1fa9210483
    void ProcessObject();
    void ProcessFormObject(CPDF_FormObject* form_obj,
                           const CFX_Matrix& form_matrix);
-@@ -172,7 +179,7 @@ class CPDF_TextPage {
+@@ -171,7 +178,7 @@ class CPDF_TextPage {
    bool IsSameTextObject(CPDF_TextObject* text_obj1,
                          CPDF_TextObject* text_obj2) const;
    void CloseTempLine();
 -  MarkedContentState PreMarkedContent(const CPDF_TextObject* text_obj);
 +  MarkedContentState PreMarkedContent(const TransformedTextObject& obj) const;
-   void ProcessMarkedContent(const TransformedTextObject& obj);
-   void FindPreviousTextObject();
-   void AddCharInfo(wchar_t wc, const CharInfo& info, bool is_rtl);
-@@ -202,6 +209,11 @@ class CPDF_TextPage {
+   // Processes `/ActualText` marked content for `obj` and appends character info
+   // and text to `temp_char_list_` and `temp_text_buf_`.
+   // Returns true if the caller needs to call ReverseTempTextBufs() because the
+@@ -205,6 +212,11 @@ class CPDF_TextPage {
    std::vector<TransformedTextObject> text_objects_;
    TextOrientation textline_dir_ = TextOrientation::kUnknown;
    CFX_FloatRect curline_rect_;
@@ -269,10 +269,10 @@ index be83cc9879919e77f71197dca9a94b5cbf494774..31cb9662a7986d88edb63c1fa9210483
  
  #endif  // CORE_FPDFTEXT_CPDF_TEXTPAGE_H_
 diff --git a/fpdfsdk/fpdf_text_embeddertest.cpp b/fpdfsdk/fpdf_text_embeddertest.cpp
-index 7740e9e8179a147a3bb890a249c276552689caaf..43b0f60496a4650c04002c9c8ea2f43c94b59515 100644
+index 62daa5d20a2769a7afdf1c529da340961f15e4e0..7d0e058cf1843da8d491692af798fcfe418c15ed 100644
 --- a/fpdfsdk/fpdf_text_embeddertest.cpp
 +++ b/fpdfsdk/fpdf_text_embeddertest.cpp
-@@ -2507,6 +2507,186 @@ TEST_F(FPDFTextEmbedderTest, Bug554790604) {
+@@ -2504,6 +2504,186 @@ TEST_F(FPDFTextEmbedderTest, Bug554790604) {
                ElementsAreArray(kExpectedChars));
  }
  
