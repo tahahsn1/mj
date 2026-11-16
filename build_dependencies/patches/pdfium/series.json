@@ -43,6 +43,15 @@
     {
       "file": "save-unreferenced-objects.patch",
       "sha256": "185fdf6ca0ecc9ca8fb249d963639f699b93aa96e4540bcd0d50374ac905a1ed"
+    },
+    {
+      "file": "libjpeg-arithmetic-decoding.patch",
+      "sha256": "4ddab170cd7766348471e6c1217630d07b584d1cb117a2dc29fecbdbf10ee766",
+      "repository": "third_party/libjpeg_turbo"
+    },
+    {
+      "file": "arithmetic-jpeg-test.patch",
+      "sha256": "4577a0f8f66763ce7dcc30a6c0e1a5bc142d043d18c2fcd8ffdd8bfc9cafccfe"
     }
   ]
 }

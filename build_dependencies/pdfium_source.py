@@ -58,6 +58,19 @@ def _read_patch(entry):
     return data
 
 
+def _patch_repository(entry):
+    repository = entry.get("repository")
+    if repository is None:
+        return None
+    if (
+        not isinstance(repository, str)
+        or any(char in repository for char in ("\\", "\0", ":"))
+        or any(part in ("", ".", "..") for part in repository.split("/"))
+    ):
+        raise ValueError(f"Invalid PDFium patch repository: {repository!r}")
+    return repository
+
+
 def load_patchset():
     data = _safe_path(Path(PATCH_DIR) / "series.json").read_bytes()
     config = json.loads(data)
@@ -83,6 +96,7 @@ def load_patchset():
     seen = set()
     for entry in patches:
         _read_patch(entry)
+        _patch_repository(entry)
         if entry["file"] in seen:
             raise ValueError(f"Duplicate PDFium patch: {entry['file']}")
         seen.add(entry["file"])
@@ -278,6 +292,8 @@ def sync_pdfium(root, env, config):
     entries = ast.literal_eval(statements[0].value)
     if not isinstance(entries, dict) or entries.get("pdfium") != config["url"]:
         raise ValueError(f"PDFium dependency inventory has the wrong root: {inventory}")
+    patched = {_patch_repository(entry) for entry in config["patches"]} - {None}
+    dependencies = {}
     for name, url in entries.items():
         if name == "pdfium":
             continue
@@ -295,21 +311,46 @@ def sync_pdfium(root, env, config):
         if pin is None:
             raise ValueError(f"PDFium Git dependency is not pinned to a full commit hash: {name}")
         _validate_repository(dependency, pin[1], env)
-        if (
+        repository = "/".join(parts[1:])
+        if repository in patched:
+            dependencies[repository] = (dependency, pin[1])
+        elif (
             _git(dependency, env, "diff", *_DIFF_ARGS, "HEAD", "--").stdout
             or _git(dependency, env, "ls-files", "--others", "--exclude-standard", "-z").stdout
         ):
             raise ValueError(f"Refusing modified PDFium dependency: {dependency}")
-    apply_pdfium_patches(source, config, env)
+    apply_pdfium_patches(source, config, env, dependencies)
     if not existing:
         with stamp.open("x", encoding="utf-8") as output:
             output.write(json.dumps(prepared, sort_keys=True) + "\n")
     return source
 
 
-def apply_pdfium_patches(source, config, env):
+def apply_pdfium_patches(source, config, env, dependencies=None):
     env = _git_env(env)
-    source = _validate_repository(source, config["revision"], env)
+    scratch = _safe_path(source).parent
+    series = {}
+    for entry in config["patches"]:
+        series.setdefault(_patch_repository(entry), []).append(entry)
+    targets = []
+    for repository, patches in series.items():
+        if repository is None:
+            targets.append((source, config["revision"], patches))
+        elif repository in (dependencies or {}):
+            targets.append((*dependencies[repository], patches))
+        else:
+            raise ValueError(f"PDFium patch repository is not a pinned dependency: {repository}")
+    pending = [
+        (repository, _preflight_patches(repository, revision, patches, env, scratch))
+        for repository, revision, patches in targets
+    ]
+    for repository, combined in pending:
+        if combined is not None:
+            _git(repository, env, "apply", "--whitespace=error-all", "-", input=combined)
+
+
+def _preflight_patches(source, revision, patches, env, scratch):
+    source = _validate_repository(source, revision, env)
 
     def git(*args, **kwargs):
         return _git(source, env, *args, **kwargs)
@@ -329,7 +370,7 @@ def apply_pdfium_patches(source, config, env):
             and git("diff", "--quiet", *_DIFF_ARGS, "--", allow_difference=True).returncode == 0
         )
 
-    with tempfile.TemporaryDirectory(prefix=".pdfium-preflight-", dir=source.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix=".pdfium-preflight-", dir=scratch) as temporary:
         temporary = Path(temporary)
         (temporary / "objects").mkdir()
         env = dict(
@@ -339,13 +380,13 @@ def apply_pdfium_patches(source, config, env):
             GIT_ALTERNATE_OBJECT_DIRECTORIES=json.dumps(str(objects), ensure_ascii=False),
         )
         git("read-tree", "HEAD")
-        for entry in config["patches"]:
+        for entry in patches:
             git("apply", "--cached", "--whitespace=error-all", "-", input=_read_patch(entry))
         affected_paths = git(
             "diff", "--cached", "--name-only", "-z", "--no-renames", *_DIFF_ARGS, "HEAD", "--",
         ).stdout.split(b"\0")[:-1]
         if matches_worktree():
-            return
+            return None
         combined = git(
             "diff", "--cached", "--binary", "--full-index", "--no-renames", *_DIFF_ARGS,
             "--src-prefix=a/", "--dst-prefix=b/", "HEAD", "--",
@@ -353,7 +394,7 @@ def apply_pdfium_patches(source, config, env):
         git("read-tree", "HEAD")
         if not matches_worktree():
             raise ValueError(f"PDFium source is neither pristine nor exactly patched: {source}")
-        git("apply", "--whitespace=error-all", "-", input=combined)
+        return combined
 
 
 def build_arch(source, arch, env, config):

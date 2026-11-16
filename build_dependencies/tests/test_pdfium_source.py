@@ -53,6 +53,14 @@ diff --git a/public/feature.h b/public/feature.h
 +#define FEATURE 2
 """
 
+DEPENDENCY_PATCH = """diff --git a/BUILD.gn b/BUILD.gn
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -1 +1 @@
+-dependency = pristine
++dependency = patched
+"""
+
 # Do not count missing APIs, wrong signatures, or safety-guard failures as rejection.
 REJECTION = (ValueError, RuntimeError, OSError, subprocess.CalledProcessError, SystemExit)
 
@@ -690,6 +698,85 @@ class PdfiumSourceTests(unittest.TestCase):
             pdfium_source.sync_pdfium(self.checkout_root, self.env, self.config)
         self.assertEqual(self.commands, [])
         self.assertEqual(self.snapshot(self.root), before)
+
+    def add_dependency_patch(self, text=DEPENDENCY_PATCH, repository="build"):
+        (self.patch_dir / "dependency.patch").write_text(text)
+        self.manifest["patches"].append({
+            "file": "dependency.patch",
+            "sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "repository": repository,
+        })
+        self.write_manifest()
+
+    def test_load_patchset_rejects_invalid_patch_repository(self):
+        for repository in ("", ".", "..", "../build", "/build", "build/", "a//b", "a\\b", "build:x", 42):
+            with self.subTest(repository=repository):
+                self.manifest["patches"][0]["repository"] = repository
+                self.write_manifest()
+                with self.assertRaises(REJECTION):
+                    pdfium_source.load_patchset()
+
+    def test_dependency_patch_applies_in_its_own_repository_and_repeat_sync_noops(self):
+        self.add_dependency_patch()
+        self.external_command = self.fake_gclient
+        source = Path(pdfium_source.sync_pdfium(self.checkout_root, self.env, self.config))
+        dependency = source / "build"
+        self.assertEqual((source / "engine.txt").read_text(), ENGINE.replace("stock", "final"))
+        self.assertEqual((dependency / "BUILD.gn").read_text(), "dependency = patched\n")
+        self.assertEqual(self.git(dependency, "rev-parse", "HEAD"), self.dependency_revision)
+        self.assertEqual(self.git(dependency, "diff", "--cached", "--name-only"), "")
+        self.assertTrue((source.parent / ".prepared").is_file())
+        self.commands.clear()
+        before = self.snapshot(self.checkout_root)
+        self.assertEqual(Path(pdfium_source.sync_pdfium(self.checkout_root, self.env, self.config)), source)
+        self.assertEqual(self.commands, [])
+        self.assertEqual(self.snapshot(self.checkout_root), before)
+
+    def test_patched_dependency_with_other_changes_is_refused_untouched(self):
+        self.add_dependency_patch()
+        self.external_command = self.fake_gclient
+        prepared = Path(pdfium_source.sync_pdfium(self.checkout_root, self.env, self.config))
+        for change in ("edited", "untracked", "staged"):
+            with self.subTest(change=change):
+                root = self.root / ("dependency-" + change)
+                shutil.copytree(self.checkout_root, root)
+                dependency = root / prepared.relative_to(self.checkout_root) / "build"
+                if change == "untracked":
+                    (dependency / "notes.txt").write_text("user work\n")
+                else:
+                    (dependency / "BUILD.gn").write_text("dependency = user_work\n")
+                    if change == "staged":
+                        self.git(dependency, "add", "BUILD.gn")
+                before = self.snapshot(self.root)
+                with self.assertRaises(REJECTION):
+                    pdfium_source.sync_pdfium(root, self.env, self.config)
+                self.assertEqual(self.snapshot(self.root), before)
+
+    def test_dependency_patch_failure_leaves_every_repository_pristine(self):
+        self.add_dependency_patch(DEPENDENCY_PATCH.replace("-dependency = pristine", "-dependency = other"))
+        self.external_command = self.fake_gclient
+        with self.assertRaises(REJECTION):
+            pdfium_source.sync_pdfium(self.checkout_root, self.env, self.config)
+        source = self.cache_path() / "pdfium"
+        self.assertEqual((source / "engine.txt").read_text(), ENGINE)
+        self.assertFalse((source / "public/feature.h").exists())
+        self.assertEqual((source / "build/BUILD.gn").read_text(), "dependency = pristine\n")
+        self.assertFalse((source.parent / ".prepared").exists())
+
+    def test_patch_for_unknown_or_unpinned_repository_is_refused_before_writes(self):
+        for repository in ("missing", "tools", "disabled"):
+            with self.subTest(repository=repository):
+                root = self.root / ("unknown-" + repository)
+                root.mkdir()
+                self.manifest["patches"] = self.manifest["patches"][:2]
+                self.add_dependency_patch(repository=repository)
+                self.external_command = self.fake_gclient
+                with self.assertRaises(REJECTION):
+                    pdfium_source.sync_pdfium(root, self.env, self.config)
+                cache = root / self.cache_path().relative_to(self.checkout_root)
+                self.assertEqual((cache / "pdfium/engine.txt").read_text(), ENGINE)
+                self.assertEqual((cache / "pdfium/build/BUILD.gn").read_text(), "dependency = pristine\n")
+                self.assertFalse((cache / ".prepared").exists())
 
     def test_build_pdfium_syncs_once_before_building_all_arches(self):
         events = []
