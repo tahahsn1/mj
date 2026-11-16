@@ -826,6 +826,7 @@
     <string name="history_action_blocked">در زمانی که ذخیره تاریخچه خواندن خاموش است در دسترس نیست</string>
     <string name="bookmark_incognito_blocked_title">حالت ناشناس روشن است</string>
     <string name="bookmark_incognito_blocked_message">نشانه‌ها بخشی از تاریخچه خواندن شما هستند، بنابراین وقتی حالت ناشناس روشن است ذخیره نمی‌شوند. برای نشانه‌گذاری این صفحه، از حالت ناشناس خارج شوید.</string>
+    <string name="edit_incognito_blocked_message">ویرایش تا وقتی حالت ناشناس روشن است خاموش است، چون حالت ناشناس هیچ داده بازیابی نگه نمی‌دارد و تغییرات ذخیره‌نشده ممکن است از دست بروند. برای هایلایت، افزودن یادداشت، پر کردن فرم یا امضا، از حالت ناشناس خارج شوید.</string>
     <string name="open_in_incognito">باز کردن در حالت ناشناس</string>
     <string name="open_in_incognito_hint">برای باز کردن در حالت ناشناس، یک پرونده انتخاب کنید</string>
     <string name="settings_history_privacy">تاریخچه و حریم خصوصی</string>

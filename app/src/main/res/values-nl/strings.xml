@@ -826,6 +826,7 @@
     <string name="history_action_blocked">Niet beschikbaar terwijl het opslaan van geschiedenis is uitgeschakeld</string>
     <string name="bookmark_incognito_blocked_title">Incognito staat aan</string>
     <string name="bookmark_incognito_blocked_message">Bladwijzers maken deel uit van je leesgeschiedenis, dus ze worden niet opgeslagen terwijl Incognito aan staat. Verlaat Incognito om deze pagina met een bladwijzer te markeren.</string>
+    <string name="edit_incognito_blocked_message">Bewerken staat uit terwijl Incognito aan staat, omdat Incognito geen herstelgegevens bewaart en niet-opgeslagen wijzigingen verloren kunnen gaan. Verlaat Incognito om te markeren, notities toe te voegen, formulieren in te vullen of te ondertekenen.</string>
     <string name="open_in_incognito">Openen in Incognito</string>
     <string name="open_in_incognito_hint">Kies een bestand om in incognito te openen</string>
     <string name="settings_history_privacy">Geschiedenis en privacy</string>

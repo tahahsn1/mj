@@ -288,6 +288,9 @@ class InlineAnnotationActionController(
     }
 
     private fun showNoteEditorDialog(annotation: PDFView.HighlightAnnotation?) {
+        if (!canEditDocument()) {
+            return
+        }
         val density = activity.resources.displayMetrics.density
         val editText = EditText(activity).apply {
             inputType = InputType.TYPE_CLASS_TEXT or
@@ -325,6 +328,9 @@ class InlineAnnotationActionController(
             .setPositiveButton(R.string.edit) { _, _ -> showNoteEditorDialog(annotation) }
             .setNegativeButton(R.string.close, null)
             .setNeutralButton(R.string.delete) { _, _ ->
+                if (!canEditDocument()) {
+                    return@setNeutralButton
+                }
                 confirmDialog(
                     activity,
                     R.string.delete_note_title,
@@ -339,6 +345,9 @@ class InlineAnnotationActionController(
 
     private fun applyNoteToAnnotation(annotation: PDFView.HighlightAnnotation, note: String) {
         if (note.isBlank() && annotation.note.isBlank()) {
+            return
+        }
+        if (!canEditDocument()) {
             return
         }
         val date = pdfDateNow()
@@ -380,6 +389,9 @@ class InlineAnnotationActionController(
     }
 
     private fun updateActiveHighlightAnnotationColor(annotation: PDFView.HighlightAnnotation, color: Int) {
+        if (!canEditDocument()) {
+            return
+        }
         val updated = binding.pdfView.setHighlightAnnotationColor(annotation, color)
         if (!updated) {
             AppSnackbar.make(binding.root, R.string.highlight_update_failed, Snackbar.LENGTH_SHORT).show()

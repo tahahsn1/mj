@@ -828,6 +828,7 @@
     <string name="history_action_blocked">Non disponibile mentre il salvataggio della cronologia è disattivato</string>
     <string name="bookmark_incognito_blocked_title">Incognito è attiva</string>
     <string name="bookmark_incognito_blocked_message">I segnalibri fanno parte della cronologia di lettura, quindi non vengono salvati mentre Incognito è attiva. Esci da incognito per aggiungere un segnalibro a questa pagina.</string>
+    <string name="edit_incognito_blocked_message">La modifica è disattivata mentre Incognito è attiva, perché Incognito non conserva dati di recupero e le modifiche non salvate potrebbero andare perse. Esci da incognito per evidenziare, aggiungere note, compilare moduli o firmare.</string>
     <string name="open_in_incognito">Apri in incognito</string>
     <string name="open_in_incognito_hint">Scegli un file da aprire in incognito</string>
     <string name="settings_history_privacy">Cronologia e privacy</string>

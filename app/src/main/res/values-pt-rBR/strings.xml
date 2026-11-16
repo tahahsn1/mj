@@ -834,6 +834,7 @@
     <string name="history_action_blocked">Não disponível enquanto o salvamento de histórico estiver desativado</string>
     <string name="bookmark_incognito_blocked_title">Modo Anônimo ativado</string>
     <string name="bookmark_incognito_blocked_message">Marcadores fazem parte do seu histórico de leitura, então não são salvos enquanto o Modo Anônimo está ativado. Saia do Modo Anônimo para marcar esta página.</string>
+    <string name="edit_incognito_blocked_message">A edição fica desativada enquanto o Modo Anônimo está ativado, porque o Modo Anônimo não guarda dados de recuperação e alterações não salvas podem ser perdidas. Saia do Modo Anônimo para destacar, adicionar notas, preencher formulários ou assinar.</string>
     <string name="open_in_incognito">Abrir em Modo Anônimo</string>
     <string name="open_in_incognito_hint">Escolha um arquivo para abrir em modo anônimo</string>
     <string name="settings_history_privacy">Histórico e Privacidade</string>

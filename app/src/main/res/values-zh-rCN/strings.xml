@@ -818,6 +818,7 @@
     <string name="history_action_blocked">历史记录保存关闭时不可用</string>
     <string name="bookmark_incognito_blocked_title">无痕模式已开启</string>
     <string name="bookmark_incognito_blocked_message">书签是阅读历史的一部分，因此在无痕模式开启时不会被保存。退出无痕模式以为此页面添加书签。</string>
+    <string name="edit_incognito_blocked_message">无痕模式开启时无法编辑，因为无痕模式不保留恢复数据，未保存的更改可能会丢失。退出无痕模式即可添加高亮、添加笔记、填写表单或签名。</string>
     <string name="open_in_incognito">以无痕模式打开</string>
     <string name="open_in_incognito_hint">选择要以无痕模式打开的文件</string>
     <string name="settings_history_privacy">历史记录与隐私</string>

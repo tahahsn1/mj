@@ -828,6 +828,7 @@
     <string name="history_action_blocked">No disponible mientras el guardado del historial de lectura esté desactivado</string>
     <string name="bookmark_incognito_blocked_title">Incógnito está activado</string>
     <string name="bookmark_incognito_blocked_message">Los marcadores son parte de su historial de lectura, por lo que no se guardan mientras Incógnito está activado. Salga de Incógnito para marcar esta página.</string>
+    <string name="edit_incognito_blocked_message">La edición está desactivada mientras Incógnito está activado, porque Incógnito no guarda datos de recuperación y los cambios sin guardar podrían perderse. Salga de Incógnito para resaltar, añadir notas, rellenar formularios o firmar.</string>
     <string name="open_in_incognito">Abrir en Incógnito</string>
     <string name="open_in_incognito_hint">Elija un archivo para abrir en incógnito</string>
     <string name="settings_history_privacy">Historial y Privacidad</string>

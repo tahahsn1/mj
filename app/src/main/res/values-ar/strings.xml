@@ -858,6 +858,7 @@
     <string name="history_action_blocked">غير متاح أثناء إيقاف حفظ سجل القراءة</string>
     <string name="bookmark_incognito_blocked_title">الوضع الخفي مفعّل</string>
     <string name="bookmark_incognito_blocked_message">العلامات جزء من سجل قراءتك، لذا لا تُحفظ ما دام الوضع الخفي مفعّلاً. اخرج من الوضع الخفي لوضع علامة على هذه الصفحة.</string>
+    <string name="edit_incognito_blocked_message">التحرير معطّل ما دام الوضع الخفي مفعّلاً، لأن الوضع الخفي لا يحتفظ ببيانات استرداد وقد تضيع التغييرات غير المحفوظة. اخرج من الوضع الخفي للتظليل أو إضافة الملاحظات أو تعبئة النماذج أو التوقيع.</string>
     <string name="open_in_incognito">الفتح في الوضع الخفي</string>
     <string name="open_in_incognito_hint">اختر ملفًا لفتحه في الوضع الخفي</string>
     <string name="settings_history_privacy">السجل والخصوصية</string>

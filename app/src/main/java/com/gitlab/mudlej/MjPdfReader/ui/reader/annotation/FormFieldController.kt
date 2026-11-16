@@ -31,7 +31,9 @@ class FormFieldController(
         }
         return when (field.type) {
             PdfDocument.FormField.TYPE_TEXT_FIELD -> {
-                showTextFieldDialog(field)
+                if (canEditDocument()) {
+                    showTextFieldDialog(field)
+                }
                 true
             }
             PdfDocument.FormField.TYPE_CHECKBOX -> setChecked(field, !field.checked)

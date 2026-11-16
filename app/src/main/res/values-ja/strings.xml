@@ -922,6 +922,7 @@
     <string name="history_action_blocked">履歴の保存がオフの間は利用できません</string>
     <string name="bookmark_incognito_blocked_title">シークレットモードがオンです</string>
     <string name="bookmark_incognito_blocked_message">しおりは閲覧履歴の一部のため、シークレットモードがオンの間は保存されません。このページにしおりを付けるには、シークレットモードを終了してください。</string>
+    <string name="edit_incognito_blocked_message">シークレットモードがオンの間は編集できません。シークレットモードでは復元用のデータが残らないため、保存していない変更が失われるおそれがあります。ハイライト、メモの追加、フォームの入力、署名を行うには、シークレットモードを終了してください。</string>
     <string name="home_share_pdf">PDFファイルを共有</string>
     <string name="open_in_incognito">シークレットモードで開く</string>
     <string name="open_in_incognito_hint">シークレットモードで開くファイルを選んでください</string>

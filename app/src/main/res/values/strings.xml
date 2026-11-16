@@ -956,6 +956,7 @@
     <string name="history_action_blocked">Not available while history saving is off</string>
     <string name="bookmark_incognito_blocked_title">Incognito is on</string>
     <string name="bookmark_incognito_blocked_message">Bookmarks are part of your reading history, so they are not saved while Incognito is on. Exit Incognito to bookmark this page.</string>
+    <string name="edit_incognito_blocked_message">Editing is turned off while Incognito is on, because Incognito keeps no recovery data and unsaved changes could be lost. Exit Incognito to highlight, add notes, fill forms or sign.</string>
     <string name="home_share_pdf">Share PDF File</string>
     <string name="open_in_incognito">Open in Incognito</string>
     <string name="open_in_incognito_hint">Choose a file to open in incognito</string>

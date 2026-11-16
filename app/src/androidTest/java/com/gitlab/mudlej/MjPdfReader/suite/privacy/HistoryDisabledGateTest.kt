@@ -10,6 +10,7 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.data.Records
@@ -117,8 +118,9 @@ class HistoryDisabledGateTest {
         val documentUri = reader.documentUri()
 
         reader.jumpToPageIndex(READ_TO_INDEX)
-        reader.createHighlightOnCurrentPage()
-        reader.awaitDirtyFab(visible = true)
+        reader.selectTextOnCurrentPage()
+        reader.tapFirstSwatch()
+        Dialogs.awaitText(TestEnvironment.targetContext.getString(R.string.edit_incognito_blocked_message))
         PrivacyStores.drainJournalWriter(documentUri)
 
         reader.finishTask()

@@ -826,6 +826,7 @@
     <string name="history_action_blocked">Geçmiş kaydı kapalıyken kullanılamaz</string>
     <string name="bookmark_incognito_blocked_title">Gizli mod açık</string>
     <string name="bookmark_incognito_blocked_message">Yer imleri okuma geçmişinizin bir parçasıdır, bu yüzden Gizli mod açıkken kaydedilmezler. Bu sayfayı yer imlerine eklemek için Gizli moddan çıkın.</string>
+    <string name="edit_incognito_blocked_message">Gizli mod açıkken düzenleme kapalıdır, çünkü Gizli mod kurtarma verisi tutmaz ve kaydedilmemiş değişiklikler kaybolabilir. Vurgulamak, not eklemek, form doldurmak veya imzalamak için Gizli moddan çıkın.</string>
     <string name="open_in_incognito">Gizli Modda Aç</string>
     <string name="open_in_incognito_hint">Gizli modda açmak için bir dosya seçin</string>
     <string name="settings_history_privacy">Geçmiş ve Gizlilik</string>

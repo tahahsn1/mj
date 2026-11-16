@@ -826,6 +826,7 @@
     <string name="history_action_blocked">इतिहास सहेजना बंद होने पर उपलब्ध नहीं</string>
     <string name="bookmark_incognito_blocked_title">गुप्त मोड चालू है</string>
     <string name="bookmark_incognito_blocked_message">बुकमार्क आपके पढ़ने के इतिहास का हिस्सा हैं, इसलिए गुप्त मोड चालू होने पर उन्हें सहेजा नहीं जाता। इस पेज को बुकमार्क करने के लिए गुप्त मोड से बाहर निकलें।</string>
+    <string name="edit_incognito_blocked_message">गुप्त मोड चालू होने पर संपादन बंद रहता है, क्योंकि गुप्त मोड कोई रिकवरी डेटा नहीं रखता और बिना सहेजे बदलाव खो सकते हैं। हाइलाइट करने, नोट जोड़ने, फ़ॉर्म भरने या हस्ताक्षर करने के लिए गुप्त मोड से बाहर निकलें।</string>
     <string name="open_in_incognito">गुप्त मोड में खोलें</string>
     <string name="open_in_incognito_hint">गुप्त मोड में खोलने के लिए एक फ़ाइल चुनें</string>
     <string name="settings_history_privacy">इतिहास और गोपनीयता</string>

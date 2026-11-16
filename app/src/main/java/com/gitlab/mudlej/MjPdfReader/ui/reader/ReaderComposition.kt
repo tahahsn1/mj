@@ -77,6 +77,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.showGoToPageDialog
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
@@ -929,10 +930,21 @@ class ReaderComposition(
     }
 
     private fun canEditDocument(): Boolean {
-        if (!annotationController.isSaving) {
-            return true
+        when (documentEditBlock(vm.incognito, annotationController.isSaving)) {
+            null -> return true
+            DocumentEditBlock.INCOGNITO -> confirmDialog(
+                activity,
+                R.string.bookmark_incognito_blocked_title,
+                activity.getString(R.string.edit_incognito_blocked_message),
+                R.string.incognito_exit,
+                ::toggleIncognito,
+            )
+            DocumentEditBlock.SAVING -> AppSnackbar.make(
+                binding.root,
+                R.string.annotation_edit_blocked_while_saving,
+                Snackbar.LENGTH_SHORT,
+            ).show()
         }
-        AppSnackbar.make(binding.root, R.string.annotation_edit_blocked_while_saving, Snackbar.LENGTH_SHORT).show()
         return false
     }
 
@@ -1074,4 +1086,12 @@ class ReaderComposition(
         private const val TAG = "ReaderComposition"
         private val backgroundSaveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
+}
+
+internal enum class DocumentEditBlock { INCOGNITO, SAVING }
+
+internal fun documentEditBlock(isIncognito: Boolean, isSaving: Boolean): DocumentEditBlock? = when {
+    isIncognito -> DocumentEditBlock.INCOGNITO
+    isSaving -> DocumentEditBlock.SAVING
+    else -> null
 }

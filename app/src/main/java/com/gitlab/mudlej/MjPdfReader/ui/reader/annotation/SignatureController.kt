@@ -30,6 +30,9 @@ class SignatureController(
 ) {
 
     fun showSignatureDialog() {
+        if (!canEditDocument()) {
+            return
+        }
         if (binding.pdfView.hasPendingStampPlacement()) {
             AppSnackbar.make(binding.root, R.string.signature_pending_hint, Snackbar.LENGTH_SHORT).show()
             return
@@ -107,10 +110,10 @@ class SignatureController(
     fun hasPendingPlacement(): Boolean = binding.pdfView.hasPendingStampPlacement()
 
     fun commitPendingSignature(): Boolean {
+        val pending = binding.pdfView.getPendingStampPlacement() ?: return true
         if (!canEditDocument()) {
             return false
         }
-        val pending = binding.pdfView.getPendingStampPlacement() ?: return true
         if (!binding.pdfView.commitPendingStampPlacement()) {
             AppSnackbar.make(binding.root, R.string.signature_commit_failed, Snackbar.LENGTH_SHORT).show()
             return false

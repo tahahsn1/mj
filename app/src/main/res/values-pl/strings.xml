@@ -842,6 +842,7 @@
     <string name="history_action_blocked">Niedostępne, gdy zapisywanie historii jest wyłączone</string>
     <string name="bookmark_incognito_blocked_title">Incognito jest włączone</string>
     <string name="bookmark_incognito_blocked_message">Zakładki są częścią historii czytania, więc nie są zapisywane, gdy Incognito jest włączone. Wyjdź z incognito, aby dodać zakładkę do tej strony.</string>
+    <string name="edit_incognito_blocked_message">Edycja jest wyłączona, gdy Incognito jest włączone, ponieważ Incognito nie przechowuje danych odzyskiwania i niezapisane zmiany mogłyby zostać utracone. Wyjdź z incognito, aby zaznaczać, dodawać notatki, wypełniać formularze lub podpisywać.</string>
     <string name="open_in_incognito">Otwórz w incognito</string>
     <string name="open_in_incognito_hint">Wybierz plik do otwarcia w incognito</string>
     <string name="settings_history_privacy">Historia i prywatność</string>
