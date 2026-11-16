@@ -17,6 +17,8 @@ import androidx.test.espresso.intent.rule.IntentsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationJournalFile
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationReaderUi
 import com.gitlab.mudlej.MjPdfReader.suite.actions.ShareIntents
@@ -31,6 +33,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.StubSharerProvider
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -218,6 +221,7 @@ class SaveSharedUriTest : SaveTestCase() {
 
     private fun keptCopyOfASharedFile(): KeptCopy {
         grantAllFilesAccess()
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
         val source = place(SaveFixtures.NORMAL)
         val name = ownedName(SaveFixtures.NORMAL)
         val shared = StubSharerProvider.registerPath(name, source.absolutePath)
