@@ -286,9 +286,9 @@ class UserHighlightsActivity : AppCompatActivity() {
             highlightAdapter.tableOfContentsPathResolver::resolve,
             AnnotationExportLabels(
                 author = { getString(R.string.export_by_author, it) },
-                summary = { getString(R.string.export_highlights_line, it, localizeDate(LocalDateTime.now().format(appDateTimeFormatter), resources.configuration.locales[0])) },
+                summary = { getString(R.string.export_highlights_line, it, localizeDate(LocalDateTime.now().format(appDateTimeFormatter), resources.configuration)) },
                 page = { getString(R.string.bookmark_page_label, it) },
-                date = { date -> convertDateString(date)?.let { localizeDate(it, resources.configuration.locales[0]) } },
+                date = { date -> convertDateString(date)?.let { localizeDate(it, resources.configuration) } },
                 quote = getString(R.string.export_quote_label),
                 note = getString(R.string.note),
                 sectionStart = { getString(R.string.export_section_start, it) },

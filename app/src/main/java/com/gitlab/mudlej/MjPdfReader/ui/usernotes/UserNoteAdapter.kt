@@ -78,7 +78,7 @@ class UserNoteAdapter(
             binding.noteLocationPill.visibility = if (expanded && tocPath != null) View.VISIBLE else View.GONE
             binding.noteLocationPill.text = tocPath
 
-            val date = convertDateString(item.creationDate)?.let { localizeDate(it, context.resources.configuration.locales[0]) }
+            val date = convertDateString(item.creationDate)?.let { localizeDate(it, context.resources.configuration) }
             binding.noteDate.visibility = if (expanded && date != null) View.VISIBLE else View.GONE
             binding.noteDate.text = date
 

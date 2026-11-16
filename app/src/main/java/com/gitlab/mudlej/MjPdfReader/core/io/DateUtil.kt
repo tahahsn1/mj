@@ -3,6 +3,8 @@
 package com.gitlab.mudlej.MjPdfReader.core.io
 
 import android.content.Context
+import android.content.res.Configuration
+import androidx.core.os.ConfigurationCompat
 import com.gitlab.mudlej.MjPdfReader.R
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -27,6 +29,9 @@ fun localizeDigits(text: String, locale: Locale): String {
 
 fun localizeDate(text: String, locale: Locale): String =
     localizeDigits(if (locale.language == "ar") text.replace('-', '/') else text, locale)
+
+fun localizeDate(text: String, configuration: Configuration): String =
+    localizeDate(text, ConfigurationCompat.getLocales(configuration)[0] ?: Locale.getDefault())
 
 fun formatRelativeDate(context: Context, dateTime: LocalDateTime): String {
     val (unit, count) = relativeDateBucket(dateTime.toLocalDate(), LocalDate.now())
