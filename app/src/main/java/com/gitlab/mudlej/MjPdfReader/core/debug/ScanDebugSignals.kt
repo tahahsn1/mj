@@ -180,6 +180,11 @@ object ScanDebugSignals {
         if (BuildConfig.DEBUG) Log.w(TAG, "source failure source=$source", error)
     }
 
+    fun noteUnreadableDirectory(path: String, error: Exception) {
+        val directory = if (BuildConfig.DEBUG) path else path.hashCode().toUInt().toString(16)
+        Log.w(TAG, "unreadable directory skipped path=$directory error=${error.javaClass.simpleName}")
+    }
+
     fun logPreDispatchMemory(
         generation: Long,
         workerPid: Int,

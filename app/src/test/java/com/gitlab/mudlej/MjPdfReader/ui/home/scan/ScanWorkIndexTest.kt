@@ -242,6 +242,49 @@ class ScanWorkIndexTest {
         }
     }
 
+    @Test fun rowsInsideUnreadableFoldersAreNotRemovalCandidatesButRowsElsewhereAre() {
+        val locked = first.copy(path = "/books/locked/c.pdf")
+        val nested = first.copy(path = "/books/locked/deeper/d.pdf")
+        val sibling = first.copy(path = "/books/locked-out/e.pdf")
+        work.restore(listOf(first, locked, nested, sibling), null)
+
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.MEDIA_STORE))
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.FILESYSTEM, listOf("/books/locked")))
+
+        assertTrue(work.discoveryComplete)
+        assertTrue(work.sourceFailures.isEmpty())
+        assertEquals(listOf(first, sibling), work.reconciliationCandidates(listOf("/books"), emptyList()))
+    }
+
+    @Test fun missingProbeKeepsARowInsideAnUnreadableFolderAndPrunesARowOutsideIt() = runBlocking {
+        val repository = PdfRepository(AppDatabase_Impl())
+        val locked = second.copy(path = "/books/locked/b.pdf")
+        work.restore(listOf(first, locked), null)
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.MEDIA_STORE))
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.FILESYSTEM, listOf("/books/locked")))
+
+        work.reconcileSource(locked.fingerprint, ScanPathState.Missing, repository)
+        val prune = runCatching { work.reconcileSource(first.fingerprint, ScanPathState.Missing, repository) }
+
+        assertEquals(listOf(first, locked), snapshot().entries)
+        assertTrue(prune.isFailure)
+    }
+
+    @Test fun scopeResetClearsTheUnreadableFoldersOfThePreviousGeneration() = runBlocking {
+        val repository = PdfRepository(AppDatabase_Impl())
+        val locked = first.copy(path = "/books/locked/a.pdf")
+        work.restore(listOf(locked), null)
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.MEDIA_STORE))
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.FILESYSTEM, listOf("/books/locked")))
+        assertTrue(work.reconciliationCandidates(listOf("/books"), emptyList()).isEmpty())
+
+        work.resetScope(null, setOf(DiscoverySource.MEDIA_STORE))
+        work.sourceFinished(ScanEvent.DiscoverySourceFinished(0, DiscoverySource.MEDIA_STORE))
+
+        assertEquals(listOf(locked), work.reconciliationCandidates(emptyList()))
+        assertTrue(runCatching { work.reconcileSource(locked.fingerprint, ScanPathState.Missing, repository) }.isFailure)
+    }
+
     @Test fun terminalSnapshotRetainsCacheWhileScopeRetirementClearsQueueAndReservation() {
         work.restore(listOf(first, second), null)
         work.rebuildPending(listOf(first, second))

@@ -146,7 +146,7 @@ class ScanLocationsActivity : AppCompatActivity() {
                 path = path,
                 name = name,
                 checkedState = selection.stateOf(path),
-                checkboxEnabled = !selection.isLocked(path),
+                checkboxEnabled = !selection.isLocked(path) && !isVolumeAndroid(File(path)),
             )
         }
         locationsAdapter.submitList(rows)
@@ -154,12 +154,14 @@ class ScanLocationsActivity : AppCompatActivity() {
 
     private fun listChildren(dir: File): List<File> {
         val atVolumeRoot = isVolumeRoot(dir)
+        val atVolumeAndroid = isVolumeAndroid(dir)
         return dir.listFiles()
             .orEmpty()
             .filter { file ->
                 file.isDirectory
                     && !file.isHidden
-                    && !(atVolumeRoot && (file.name == "Android" || file.name == "data"))
+                    && !(atVolumeRoot && file.name == "data")
+                    && (!atVolumeAndroid || file.name == "media")
             }
             .sortedBy { it.name.lowercase() }
     }
@@ -191,6 +193,10 @@ class ScanLocationsActivity : AppCompatActivity() {
 
     private fun isVolumeRoot(dir: File): Boolean {
         return volumes.any { it.absolutePath == dir.absolutePath }
+    }
+
+    private fun isVolumeAndroid(dir: File): Boolean {
+        return dir.name == "Android" && dir.parentFile?.let(::isVolumeRoot) == true
     }
 
     private fun volumeLabel(volume: File): String {

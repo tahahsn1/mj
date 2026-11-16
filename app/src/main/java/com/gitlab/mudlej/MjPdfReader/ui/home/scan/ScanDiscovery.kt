@@ -85,6 +85,7 @@ class ScanDiscovery(
                     cancellation.cancel()
                 }
             }
+            emptyList()
         }
 
     private fun queryMediaStorePdfs(signal: CancellationSignal): Cursor? {
@@ -144,13 +145,16 @@ class ScanDiscovery(
             val probe = ScanPathProbe(context)
             val storage = StorageManager()
             val volumeRoots = storage.volumeRoots(context)
-            var failure: Exception? = null
+            val unreadable = LinkedHashSet<String>()
             for (walk in walks) {
                 currentCoroutineContext().ensureActive()
                 for (file in storage.readAllFiles(
                     walk.roots.map(::File), walk.excludedRoots.map(::File),
                     volumeRoots = volumeRoots,
-                    onError = { if (failure == null) failure = it },
+                    onError = { directory, error ->
+                        val path = directory.absoluteFile.normalize().path
+                        if (unreadable.add(path)) ScanDebugSignals.noteUnreadableDirectory(path, error)
+                    },
                 )) {
                     currentCoroutineContext().ensureActive()
                     if (!file.extension.equals(PDF_SUFFIX, ignoreCase = true)) continue
@@ -158,21 +162,22 @@ class ScanDiscovery(
                     if (state is ScanPathState.Present) batch.add(state.entry)
                 }
             }
-            failure?.let { throw it }
+            unreadable.toList()
         }
 
     private suspend fun discover(
         generation: Long,
         source: DiscoverySource,
-        read: suspend (ScanBatch) -> Unit,
+        read: suspend (ScanBatch) -> List<String>,
     ) {
+        var unreadable = emptyList<String>()
         try {
             coroutineScope {
                 ensureActive()
                 val batch = ScanBatch(generation, source, emit, this)
                 try {
                     try {
-                        read(batch)
+                        unreadable = read(batch)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -187,11 +192,12 @@ class ScanDiscovery(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
+            unreadable = emptyList()
             currentCoroutineContext().ensureActive()
             emit(ScanEvent.DiscoverySourceFailed(generation, source, error))
         }
         currentCoroutineContext().ensureActive()
-        emit(ScanEvent.DiscoverySourceFinished(generation, source))
+        emit(ScanEvent.DiscoverySourceFinished(generation, source, unreadable))
     }
 
     companion object {

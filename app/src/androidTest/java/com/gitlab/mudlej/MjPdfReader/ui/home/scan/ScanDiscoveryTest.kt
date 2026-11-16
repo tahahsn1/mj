@@ -167,7 +167,7 @@ class ScanDiscoveryTest {
         }
     }
 
-    @Test fun unreadableRootDoesNotAbortLaterRootsOrWalksAndFlushesBeforeFailure() = runBlocking {
+    @Test fun unreadableRootDoesNotAbortLaterRootsOrWalksAndIsReportedWhenTheFilesystemFinishes() = runBlocking {
         val unreadable = File(root, "blocked").also { check(it.mkdirs()) }
         val laterRoot = File(root, "later-root").also { check(it.mkdirs()) }
         val laterWalk = File(root, "later-walk").also { check(it.mkdirs()) }
@@ -191,20 +191,19 @@ class ScanDiscoveryTest {
             )
 
             assertEquals(files.map { it.path }, entries(events).map { it.path })
-            val failure = events.filterIsInstance<ScanEvent.DiscoverySourceFailed>().single()
-            assertEquals(12L, failure.generation)
-            assertEquals(DiscoverySource.FILESYSTEM, failure.source)
+            assertFalse(events.any { it is ScanEvent.DiscoverySourceFailed })
             assertEquals(
                 listOf(
                     ScanEvent.DiscoverySourceFinished(12, DiscoverySource.MEDIA_STORE),
-                    failure,
-                    ScanEvent.DiscoverySourceFinished(12, DiscoverySource.FILESYSTEM),
+                    ScanEvent.DiscoverySourceFinished(12, DiscoverySource.FILESYSTEM, listOf(unreadable.path)),
                 ),
                 terminals(events),
             )
             assertTrue(events.filterIsInstance<ScanEvent.DiscoveryBatch>().all { it.source == DiscoverySource.FILESYSTEM })
-            assertEquals(entries(events), entries(events.take(events.indexOf(failure))))
-            assertEquals(ScanEvent.DiscoverySourceFinished(12, DiscoverySource.FILESYSTEM), events.last())
+            assertEquals(
+                ScanEvent.DiscoverySourceFinished(12, DiscoverySource.FILESYSTEM, listOf(unreadable.path)),
+                events.last(),
+            )
         } finally {
             Os.chmod(unreadable.path, mode)
         }
