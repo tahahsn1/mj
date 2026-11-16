@@ -19,6 +19,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.data.Records
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.StubSharerProvider
+import com.gitlab.mudlej.MjPdfReader.suite.privacy.PrivacyReader
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.Assert.assertEquals
@@ -37,9 +38,12 @@ class SavePrivacyTest : SaveTestCase() {
     fun incognitoWritesTheFileAndNothingElse() {
         grantAllFilesAccess()
 
-        openReader(SaveFixtures.SMALL, incognito = true) { _, file ->
+        openReader(SaveFixtures.SMALL) { _, file ->
             val before = SaveDigest.of(file)
             makeOneHighlight(SaveFixtures.SMALL)
+            turnIncognitoOnKeepingTheEdit()
+            Records.awaitRowCount(1)
+            val previewsBefore = settledPreviewCacheNames()
 
             tapSaveAndAwaitSheet()
             SaveSheet.chooseUpdateExisting()
@@ -54,11 +58,12 @@ class SavePrivacyTest : SaveTestCase() {
                 "incognito must leave no journal behind, found ${AnnotationJournalFile.files().map { it.name }}",
                 AnnotationJournalFile.files().isEmpty(),
             )
-            Records.assertRowCountStays(0)
+            Records.assertRowCountStays(1)
             SaveDestinations.assertRowCountStays(0)
-            assertTrue(
-                "incognito must leave no preview cache behind",
-                previewCacheEntries().isEmpty(),
+            assertEquals(
+                "the incognito save must add no preview cache entry",
+                previewsBefore,
+                previewCacheNames(),
             )
         }
 
@@ -74,9 +79,10 @@ class SavePrivacyTest : SaveTestCase() {
         grantAllFilesAccess()
         SaveFaults.armFailWrite()
 
-        openReader(SaveFixtures.SMALL, incognito = true) { _, file ->
+        openReader(SaveFixtures.SMALL) { _, file ->
             val before = SaveDigest.of(file)
             makeOneHighlight(SaveFixtures.SMALL)
+            turnIncognitoOnKeepingTheEdit()
 
             tapSaveAndAwaitSheet()
             SaveSheet.chooseSaveAsNewCopy()
@@ -193,8 +199,41 @@ class SavePrivacyTest : SaveTestCase() {
         return (imported + documents).filter { it.isFile }
     }
 
+    private fun turnIncognitoOnKeepingTheEdit() {
+        AnnotationJournalFile.awaitLineCount(journal(), 1)
+        val privacy = PrivacyReader(reader)
+        privacy.toggleIncognito()
+        privacy.awaitIncognitoIcon(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
+        awaitReaderReady()
+        reader.awaitState("the edit made before incognito is still unsaved", Await.LONG_TIMEOUT_MS) {
+            it.hasUnsavedAnnotations == true
+        }
+        AnnotationReaderUi.awaitSaveFabVisible(Await.LONG_TIMEOUT_MS)
+    }
+
+    private fun settledPreviewCacheNames(): Set<String> {
+        var last = previewCacheNames()
+        Await.untilTrueContinuously(
+            "the preview cache stops changing after incognito is turned on",
+            PREVIEW_SETTLE_MS,
+            Await.LONG_TIMEOUT_MS,
+        ) {
+            val now = previewCacheNames()
+            val unchanged = now == last
+            last = now
+            unchanged
+        }
+        return last
+    }
+
+    private fun previewCacheNames(): Set<String> = previewCacheEntries().map { it.name }.toSet()
+
     private fun previewCacheEntries(): List<File> =
         File(TestEnvironment.targetContext.cacheDir, "previews").listFiles()?.toList().orEmpty()
 
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
+
+    private companion object {
+        const val PREVIEW_SETTLE_MS = 1_500L
+    }
 }

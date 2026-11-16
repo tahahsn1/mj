@@ -31,6 +31,8 @@ internal data class AnnotationExportLabels(
     val date: (String?) -> String?,
     val quote: String,
     val note: String,
+    val sectionStart: (String) -> String,
+    val sectionEnd: (String) -> String,
     val color: ((Int) -> String)? = null,
 )
 
@@ -57,10 +59,10 @@ internal fun buildAnnotationExport(
         labels.color?.let { infoParts.add(it(item.color)) }
         builder.appendLine(infoParts.joinToString(" | "))
         if (item.quotedText.isNotBlank()) {
-            builder.appendExportSection(labels.quote, item.quotedText.trim())
+            builder.appendExportSection(labels.sectionStart(labels.quote), item.quotedText.trim(), labels.sectionEnd(labels.quote))
         }
         if (includeBlankNotes || item.note.isNotBlank()) {
-            builder.appendExportSection(labels.note, item.note)
+            builder.appendExportSection(labels.sectionStart(labels.note), item.note, labels.sectionEnd(labels.note))
         }
     }
     return builder.toString()

@@ -41,17 +41,8 @@ class ResourceBombTest {
 
     private val reader = ReaderRobot()
 
-    @Ignore("BUG-027: requires a PDFium decoded-stream limit")
     @Test
     @TestId("SEC-06")
-    @HarnessHostile(
-        bug = "BUG-027",
-        damage = "Rendering bomb.pdf inflates a 4 MB content stream towards 4 GB, the app passes 1.9 GB " +
-            "resident in under a second, and lowmemorykiller clears headroom by killing " +
-            "androidx.test.services, which is the orchestrator's shell executor, so the whole " +
-            "instrumentation dies and every later test in the run is lost. Run this one alone and record " +
-            "its result by hand",
-    )
     fun aDecompressionBombInAContentStreamDoesNotExhaustMemory() {
         assertBoundedRender(SecurityFixtures.BOMB, HeapSampler.BUDGET_256_MB)
     }

@@ -101,10 +101,10 @@ The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.
 - Open source with total privacy.
 - No data collection, no ads, no tracking.
 - Incognito mode that saves nothing about what you read.
-- Shared files can be kept as private copies so they reopen reliably: always, or ask each time.
+- Shared files offer three copy modes: Ask each time (default), Always keep a copy, or Never keep a copy.
 
 ## Permissions and privacy
-Your data stay on your device. MJ PDF has no ads or tracking of any kind.
+Your data stay on your device. MJ PDF has no ads or tracking of any kind. All files access is optional. Without it, you can open files and reopen files picked with the system picker from Recent, but the Library cannot find your PDFs. By default, a file shared by another app asks before a copy is kept when MJ PDF cannot reopen it reliably.
 
 If the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is **NEVER** sent without your approval.
 
@@ -116,17 +116,17 @@ Permissions:
 ```sh
 git clone https://gitlab.com/mudlej_android/mj_pdf_reader.git
 cd mj_pdf_reader
-ANDROID_NDK=/path/to/android-ndk python3 build_dependencies.py
-./gradlew assembleDebug
+./first_time_setup.sh
+just build-debug
 ```
 
 Native libraries are generated locally, not included in Git. Gradle packages them
 but does not run the native dependency build automatically.
 
 - To set up a build environment from a fresh Linux install, see [SETUP.md](SETUP.md).
-- Use `build_dependencies.py` as the single native-build entrypoint. Add `--abi arm64-v8a` for one architecture or `--dry-run` to inspect the build without changing files.
+- Use `just build-native` to build the native libraries. Add `arm64-v8a` for one architecture, or run `just preview-native-build` to inspect the build without changing files.
 - PDFium's pinned revision, Android build settings and local Arabic patches live together in [build_dependencies/patches/pdfium](build_dependencies/patches/pdfium/README.md). Source builds apply them automatically and refuse unexpected local source changes.
-- After editing `mainJNILib.cpp`, run `ANDROID_NDK=/path/to/android-ndk python3 build_dependencies.py --native-only` to rebuild JNI using the existing dependency libraries.
+- After editing `mainJNILib.cpp`, run `just build-jni` to rebuild JNI using the existing dependency libraries.
 
 The repository is three modules:
 

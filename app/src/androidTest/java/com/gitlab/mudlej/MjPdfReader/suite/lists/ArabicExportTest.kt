@@ -41,6 +41,13 @@ class ArabicExportTest : ListsTestCase() {
         openReader(ListsFixtures.ARABIC) { _, _ ->
             val list = openHighlightsAndScan()
             list.awaitItemCount(ListsFixtures.arabicQuotes.size)
+            list.scrollTo(0)
+            list.tapExpandArrow(0)
+            val rowDate = list.rowDate(0)
+            assertTrue(
+                "the row date must read yyyy/MM/dd HH:mm in Arabic-Indic digits, it reads \"$rowDate\"",
+                ARABIC_DATE_TIME.matches(rowDate),
+            )
 
             list.export()
             ExportPicker.saveIntoDownloadsKeepingName()
@@ -68,17 +75,27 @@ class ArabicExportTest : ListsTestCase() {
             val arabicNoteLabel = arabicString(R.string.note)
             assertTrue(
                 "the quote label is not the Arabic string, the file reads:\n${exported.text}",
-                exported.lines.contains("--- $arabicQuoteLabel Start") &&
-                    exported.lines.contains("--- $arabicQuoteLabel End"),
+                exported.lines.contains(arabicString(R.string.export_section_start, arabicQuoteLabel)) &&
+                    exported.lines.contains(arabicString(R.string.export_section_end, arabicQuoteLabel)),
             )
             assertTrue(
                 "the note label is not the Arabic string, the file reads:\n${exported.text}",
-                exported.lines.contains("--- $arabicNoteLabel Start") &&
-                    exported.lines.contains("--- $arabicNoteLabel End"),
+                exported.lines.contains(arabicString(R.string.export_section_start, arabicNoteLabel)) &&
+                    exported.lines.contains(arabicString(R.string.export_section_end, arabicNoteLabel)),
             )
             assertFalse(
                 "the English quote label survived into an Arabic export",
                 exported.lines.contains("--- Quote Start"),
+            )
+            assertFalse(
+                "an English Start or End marker survived into an Arabic export, the file reads:\n${exported.text}",
+                exported.lines.any { it.startsWith("--- ") && (it.endsWith(" Start") || it.endsWith(" End")) },
+            )
+
+            val infoLines = ListExport.infoLines(exported)
+            assertTrue(
+                "each info line must carry its date as yyyy/MM/dd HH:mm in Arabic-Indic digits, the lines read $infoLines",
+                infoLines.isNotEmpty() && infoLines.all { line -> line.split(" | ").any(ARABIC_DATE_TIME::matches) },
             )
 
             assertEquals(
@@ -91,6 +108,8 @@ class ArabicExportTest : ListsTestCase() {
 
     private fun arabicString(resId: Int): String = arabicContext().getString(resId)
 
+    private fun arabicString(resId: Int, vararg formatArgs: Any): String = arabicContext().getString(resId, *formatArgs)
+
     private fun arabicContext(): Context {
         val base = TestEnvironment.targetContext
         val configuration = Configuration(base.resources.configuration)
@@ -101,5 +120,6 @@ class ArabicExportTest : ListsTestCase() {
     private companion object {
         const val ARABIC_LANGUAGE = "ar"
         const val REPLACEMENT_CHARACTER = "�"
+        val ARABIC_DATE_TIME = Regex("^[\u0660-\u0669]{4}/[\u0660-\u0669]{2}/[\u0660-\u0669]{2} [\u0660-\u0669]{2}:[\u0660-\u0669]{2}$")
     }
 }

@@ -83,6 +83,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private val historyCleaner by lazy {
         val appContext = requireContext().applicationContext
         HistoryCleaner(
+            appContext,
             PdfRepository(AppDatabase.getInstance(appContext)),
             AnnotationJournal(appContext),
             SignatureStore(appContext),

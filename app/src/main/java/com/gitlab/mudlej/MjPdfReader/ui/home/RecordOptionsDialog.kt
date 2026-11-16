@@ -59,7 +59,7 @@ class RecordOptionsDialog(
 
         binding.optionsTitle.text = item.title
         binding.optionsInfo.text = buildInfoLine(item, item.length)
-        coverCache.bind(binding.optionsCover, item.coverKey, item.uri, COVER_WIDTH_PX, scope)
+        coverCache.bind(binding.optionsCover, item.coverKey, item.uri, COVER_WIDTH_PX, scope, persist = false)
 
         if (item.length <= 0) {
             scope.launch {

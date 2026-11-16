@@ -5,9 +5,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from build_dependencies.common import log, error
+from build_dependencies.common import log, error, missing_ndk_message, resolve_ndk, select_ndk
 from build_dependencies.values import ABI_CHOICES, ALL_ARCHES, ARCH_NAMES, LIB_DIR_PATH, resolve_arches, \
-    FILE_NAMES, LIB_EXTENSION, Lib
+    FILE_NAMES, LIB_EXTENSION, Lib, PINNED_NDK_VERSION
 from build_dependencies.pdfium import fetch_prebuilt_pdfium
 from build_dependencies.pdfium_source import build_pdfium_from_source, load_patchset
 from build_dependencies.libpng import build_libpng_libs
@@ -31,6 +31,10 @@ def parse_args():
                         help="Skip dependencies and only rebuild the JNI bridge (ndk-build).")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print what would be built and exit without building.")
+    parser.add_argument("--ndk", metavar="PATH",
+                        help="Android NDK directory, taken from this option, then the ANDROID_NDK environment "
+                             f"variable, then ndk/{PINNED_NDK_VERSION} under ANDROID_SDK_ROOT, ANDROID_HOME or "
+                             "sdk.dir in local.properties, in that order.")
     args = parser.parse_args()
     if args.fresh and args.native_only:
         parser.error("--fresh cannot be combined with --native-only: it removes the required dependency libraries")
@@ -45,7 +49,7 @@ def build_pdfium(mode, arches):
         fetch_prebuilt_pdfium(arches)
 
 
-def summarize(args, arches):
+def summarize(args, arches, ndk_path, ndk_source):
     steps = []
     if args.fresh:
         steps.append("clean outputs")
@@ -65,7 +69,10 @@ def summarize(args, arches):
     else:
         log("WARNING: prebuilt PDFium does not include the local Arabic patches.")
     log("ABIs: " + ", ".join(ARCH_NAMES[arch] for arch in arches))
-    log("NDK: " + os.environ.get("ANDROID_NDK", "<not set>"))
+    if ndk_path is None:
+        log("NDK: none found, a real build would stop here")
+    else:
+        log("NDK: " + ndk_path + " (from " + ndk_source + ")")
     log("Output: " + str(PROJECT_ROOT / LIB_DIR_PATH))
     log("Steps: " + " -> ".join(steps))
 
@@ -109,9 +116,13 @@ def verify_native_deps(arches):
 def main():
     args = parse_args()
     arches = resolve_arches(args.abi)
+    ndk_path, ndk_source = resolve_ndk(args.ndk)
     if args.dry_run:
-        summarize(args, arches)
+        summarize(args, arches, ndk_path, ndk_source)
         return
+    if ndk_path is None:
+        error(missing_ndk_message())
+    select_ndk(ndk_path)
     if not args.native_only and args.pdfium == "from-source":
         load_patchset()
     previous = Path.cwd()

@@ -343,21 +343,70 @@ class ScanLocationsPickerTest : ScanTestCase() {
         ScanFixtures.copySharedAs(ScanFixtures.NORMAL, File(root, "visible"), "keep.pdf")
         ScanFixtures.copySharedAs(ScanFixtures.NORMAL, File(root, ".hiddenfolder"), "x.pdf")
         ScanFixtures.copySharedAs(ScanFixtures.NORMAL, root, "loose.pdf")
+        val media = File(Fixtures.externalRoot, "Android/media")
+        val created = if (media.exists()) null else media
+        try {
+            ScanFixtures.createDirectory(media)
 
-        launchHome()
-        home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
-        openPickerFromMenu()
+            launchHome()
+            home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
+            openPickerFromMenu()
 
-        picker.enterVolume(Fixtures.externalRoot)
-        val rootNames = picker.folderNames()
-        assertFalse("The volume root hides the Android tree", rootNames.contains("Android"))
-        assertFalse("The volume root hides the data tree", rootNames.contains("data"))
+            picker.enterVolume(Fixtures.externalRoot)
+            val rootNames = picker.folderNames()
+            assertTrue("The volume root lists the Android folder, it shows $rootNames", rootNames.contains("Android"))
+            assertFalse("The Android folder can be opened but not selected", picker.isCheckboxEnabled("Android"))
+            assertFalse("The volume root hides the data tree", rootNames.contains("data"))
 
-        picker.navigateIntoPathOf(root, Fixtures.externalRoot)
-        val names = picker.folderNames()
-        assertTrue("A normal directory is listed, it shows $names", names.contains("visible"))
-        assertFalse("A dot prefixed directory is hidden, it shows $names", names.contains(".hiddenfolder"))
-        assertFalse("A file is not a folder row, it shows $names", names.contains("loose.pdf"))
+            picker.navigateInto("Android")
+            assertEquals("The Android folder lists only media", listOf("media"), picker.folderNames())
+            picker.goUp()
+
+            picker.navigateIntoPathOf(root, Fixtures.externalRoot)
+            val names = picker.folderNames()
+            assertTrue("A normal directory is listed, it shows $names", names.contains("visible"))
+            assertFalse("A dot prefixed directory is hidden, it shows $names", names.contains(".hiddenfolder"))
+            assertFalse("A file is not a folder row, it shows $names", names.contains("loose.pdf"))
+        } finally {
+            created?.let(Fixtures::delete)
+        }
+    }
+
+    @Test
+    @TestId("SCAN-56")
+    fun aSelectedLocationUnderAndroidMediaFindsAPdfThatMediaStoreDoesNotList() {
+        grantAccess()
+        val owner = File(Fixtures.externalRoot, "Android/media/com.whatsapp")
+        val created = if (owner.exists()) null else owner
+        val documents = File(owner, "WhatsApp/Media/WhatsApp Documents")
+        val shared = File(documents, "scan56-whatsapp.pdf")
+        try {
+            ScanFixtures.placeUnlisted(ScanFixtures.sharedFile(ScanFixtures.NORMAL), shared)
+            assertFalse(
+                "MediaStore does not list ${shared.absolutePath}, so only the filesystem walk can find it",
+                ScanFixtures.mediaStoreLists(shared),
+            )
+
+            launchHome()
+            home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
+            openPickerFromMenu()
+            picker.navigateIntoPathOf(documents.parentFile!!, Fixtures.externalRoot)
+            picker.tapCheckbox(documents.name)
+            picker.awaitSaveEnabled(true)
+            val baseline = scanBaseline()
+            picker.tapSave()
+            awaitPickerGone()
+
+            ScanPrefs.awaitLocations(setOf(documents.absolutePath))
+            ScanPrefs.awaitMode(ScanMode.SELECTED_LOCATIONS)
+            awaitScanComplete(baseline)
+
+            val row = ScanCache.awaitHashed(shared)
+            ScanCache.assertCurrentIdentity(row, "The row for the PDF under Android/media")
+            home.library().awaitContains("scan56-whatsapp", Await.VERY_LONG_TIMEOUT_MS)
+        } finally {
+            Fixtures.delete(created ?: shared)
+        }
     }
 
     @Test

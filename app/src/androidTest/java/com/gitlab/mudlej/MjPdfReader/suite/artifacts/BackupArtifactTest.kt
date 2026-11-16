@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.artifacts
 
+import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.core.app.ActivityScenario
@@ -197,6 +198,7 @@ class BackupArtifactTest {
     @Test
     @TestId("ART-35")
     fun theSourceLinkOfAnImportedDocumentIsCarriedInTheBackup() {
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
         val tree = tree()
         cleanup.ownMediaUnder(MediaStoreProbe.DOCUMENTS_PATH)
         val source = ArtifactFixtures.require(ArtifactFixtures.SMALL)

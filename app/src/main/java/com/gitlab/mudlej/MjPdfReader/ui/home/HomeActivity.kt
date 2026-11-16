@@ -75,6 +75,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     private lateinit var libraryScanner: LibraryScanner
     private lateinit var selectionController: HomeSelectionController
     private lateinit var relocateController: RelocateController
+    private lateinit var copyCleanupController: CopyCleanupController
     private lateinit var menuDialog: HomeMenuDialog
     private lateinit var scanSetupDialog: ScanSetupDialog
     private lateinit var recordOptionsDialog: RecordOptionsDialog
@@ -160,6 +161,8 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             libraryController = libraryController,
             libraryScanner = libraryScanner,
             permissionManager = permissionManager,
+            historyPolicy = historyPolicy,
+            copyCleanupController = copyCleanupController,
             recentTab = recentTab,
             libraryTab = libraryTab,
             foldersTab = foldersTab,
@@ -241,6 +244,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         coverCache = CoverCache.getInstance(applicationContext)
         historyPolicy = HistoryPolicy(pref)
         historyCleaner = HistoryCleaner(
+            context = applicationContext,
             pdfRepository = pdfRepository,
             annotationJournal = AnnotationJournal(applicationContext),
             signatureStore = SignatureStore(applicationContext),
@@ -278,6 +282,14 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     }
 
     private fun createControllers() {
+        copyCleanupController = CopyCleanupController(
+            activity = this,
+            pdfRepository = pdfRepository,
+            libraryScanner = libraryScanner,
+            memory = CopyCleanupMemory(PreferenceManager.getDefaultSharedPreferences(this)),
+            scope = lifecycleScope,
+            onChanged = { rendering.invalidateAvailability() },
+        )
         recordOptionsDialog = RecordOptionsDialog(
             activity = this,
             pdfRepository = pdfRepository,

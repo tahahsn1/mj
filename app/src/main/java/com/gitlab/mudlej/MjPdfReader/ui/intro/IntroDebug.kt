@@ -21,6 +21,10 @@ data class IntroPageSnapshot(
     val footerVisible: Boolean,
     val footerText: CharSequence?,
     val footerLinkUrls: List<String>,
+    val actionButtonVisible: Boolean,
+    val actionButtonText: CharSequence?,
+    val actionStateVisible: Boolean,
+    val actionStateText: CharSequence?,
 )
 
 object IntroDebug {

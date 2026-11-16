@@ -2,8 +2,8 @@
 
 package com.gitlab.mudlej.MjPdfReader.core.io
 
-fun StringBuilder.appendExportSection(label: String, text: String) {
-    appendLine("--- $label Start")
+fun StringBuilder.appendExportSection(start: String, text: String, end: String) {
+    appendLine(start)
     appendLine(text)
-    appendLine("--- $label End")
+    appendLine(end)
 }

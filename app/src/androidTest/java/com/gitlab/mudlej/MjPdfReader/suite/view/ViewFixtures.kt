@@ -13,6 +13,7 @@ object ViewFixtures {
     const val THREE_PAGE = "three-page.pdf"
     const val LARGE = "large.pdf"
     const val ARABIC = "arabic-rtl.pdf"
+    const val ARITHMETIC_JPEG = "arithmetic-jpeg.pdf"
 
     const val NORMAL_PAGE_COUNT = 20
     const val THREE_PAGE_PAGE_COUNT = 3

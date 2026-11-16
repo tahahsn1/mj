@@ -89,6 +89,13 @@ class LocaleFormattingTest : LocaleTestCase() {
 
             val list = NotesListRobot()
             list.awaitScanFinished()
+            list.scrollTo(0)
+            list.tapExpandArrow(0)
+            val rowDate = list.rowDate(0)
+            assertTrue(
+                "the notes screen must show the note date in Persian digits; observed \"$rowDate\"",
+                PERSIAN_TIMESTAMP_SHAPE.matches(rowDate),
+            )
             list.export()
             ExportPicker.awaitShown()
             ExportPicker.saveIntoDownloadsKeepingName()
@@ -111,9 +118,23 @@ class LocaleFormattingTest : LocaleTestCase() {
 
             val timestamp = header.removePrefix(prefix).removeSuffix(suffix)
             assertTrue(
-                "the exported timestamp must use ASCII digits under Persian; observed \"$timestamp\"",
-                TIMESTAMP_SHAPE.matches(timestamp),
+                "the exported timestamp must use Persian digits under Persian; observed \"$timestamp\"",
+                PERSIAN_TIMESTAMP_SHAPE.matches(timestamp),
             )
+
+            val infoLines = ListExport.infoLines(exported)
+            assertTrue("the export must carry an info line per note", infoLines.isNotEmpty())
+            infoLines.forEach { line ->
+                val fields = line.split(INFO_SEPARATOR)
+                assertTrue(
+                    "the page label must use Persian digits; the info line reads \"$line\"",
+                    fields.first().none { it in '0'..'9' } && LocaleFixtures.containsPersianDigit(fields.first()),
+                )
+                assertTrue(
+                    "the note date must use Persian digits; the info line reads \"$line\"",
+                    fields.any(PERSIAN_TIMESTAMP_SHAPE::matches),
+                )
+            }
         }
     }
 
@@ -305,6 +326,7 @@ class LocaleFormattingTest : LocaleTestCase() {
         const val NOTE_TEXT = "loc30"
         const val RICH_DOCUMENT_TITLE = "The Memory Model"
         const val TIMESTAMP_MARKER = "\u0001timestamp\u0001"
+        const val INFO_SEPARATOR = " | "
         const val AGED_DAYS = 400L
         const val YEAR_DIGITS = 4
         const val RADIX = 10
@@ -318,7 +340,7 @@ class LocaleFormattingTest : LocaleTestCase() {
         val SELECTION_FRACTIONS = listOf(0.30f, 0.35f, 0.40f, 0.45f, 0.25f, 0.50f)
         val PDF_DATE = Regex("^D:[0-9]{14}$")
         val DATE_SHAPE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-        val TIMESTAMP_SHAPE = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$")
+        val PERSIAN_TIMESTAMP_SHAPE = Regex("^[\u06F0-\u06F9]{4}-[\u06F0-\u06F9]{2}-[\u06F0-\u06F9]{2} [\u06F0-\u06F9]{2}:[\u06F0-\u06F9]{2}$")
         val SIZE_SHAPE = Regex("[0-9]+\\.[0-9]{2} MB")
     }
 }

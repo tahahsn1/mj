@@ -16,6 +16,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.provider.MediaStore
 import android.system.Os
+import android.system.OsConstants
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
@@ -220,7 +221,7 @@ class ScanRefreshPolicyTest {
         assertEquals(3, context.queries.get())
     }
 
-    @Test fun unreadableRootRetainsCacheAndDiscoversLaterRootUntilSuccessfulRescanPrunesMissing() {
+    @Test fun unreadableRootKeepsItsCacheWhileTheSameRescanPrunesMissingAndDiscoversTheLaterRoot() {
         val unreadable = File(root, "blocked")
         val laterRoot = File(root, "readable-later")
         val cached = writePdf(File(unreadable, "cached.pdf"))
@@ -239,12 +240,12 @@ class ScanRefreshPolicyTest {
             val before = scanner.index.value.generation
 
             scanner.refresh(ScanRefreshReason.FULL_RESCAN)
-            val incomplete = awaitTerminal(scanner, before)
+            val completed = awaitTerminal(scanner, before)
 
-            assertEquals(ScanPhase.INCOMPLETE, incomplete.phase)
-            assertEquals(setOf(DiscoverySource.FILESYSTEM), incomplete.sourceFailures)
-            assertEquals(setOf(cached, missing, added), incomplete.entries.toSet())
-            assertEquals(setOf(cached, missing, added), database.scannedPdfEntryDao().findAll().toSet())
+            assertEquals(ScanPhase.IDLE, completed.phase)
+            assertTrue(completed.sourceFailures.isEmpty())
+            assertEquals(setOf(cached, added), completed.entries.toSet())
+            assertEquals(setOf(cached, added), database.scannedPdfEntryDao().findAll().toSet())
             assertTrue(database.scannedPdfEntryDao().findPending().isEmpty())
             assertEquals(1, context.queries.get())
         } finally {
@@ -260,6 +261,37 @@ class ScanRefreshPolicyTest {
         assertEquals(setOf(cached, added), recovered.entries.toSet())
         assertEquals(setOf(cached, added), database.scannedPdfEntryDao().findAll().toSet())
         assertEquals(2, context.queries.get())
+    }
+
+    @Test fun unreadableNestedFolderKeepsItsCachedRowWhileADeletedSiblingIsPrunedAndTheBaselineIsSaved() {
+        val locked = File(root, "locked")
+        val kept = writePdf(File(locked, "inner/kept.pdf"))
+        val deleted = writePdf(File(root, "sibling/deleted.pdf"))
+        database.scannedPdfEntryDao().upsertAll(listOf(kept, deleted))
+        val scanner = startCoordinator()
+        assertEquals(listOf(root.path), scanner.index.value.scopeRoots)
+        assertNull(preferences.getScanBaselineScope())
+        check(File(kept.path).delete())
+        check(File(deleted.path).delete())
+        val mode = Os.stat(locked.path).st_mode and 0xFFF
+
+        try {
+            Os.chmod(locked.path, OsConstants.S_IXUSR)
+            assertNull("A directory without read permission must be unlistable", locked.listFiles())
+            assertEquals(ScanPathState.Missing, ScanPathProbe(context).read(kept.path))
+            val before = scanner.index.value.generation
+
+            scanner.refresh(ScanRefreshReason.FULL_RESCAN)
+            val completed = awaitTerminal(scanner, before)
+
+            assertEquals(ScanPhase.IDLE, completed.phase)
+            assertTrue(completed.sourceFailures.isEmpty())
+            assertEquals(listOf(kept), completed.entries)
+            assertEquals(listOf(kept), database.scannedPdfEntryDao().findAll())
+            assertEquals(LibraryScanCoordinator.baselineScopeKey(listOf(root.path)), preferences.getScanBaselineScope())
+        } finally {
+            Os.chmod(locked.path, mode)
+        }
     }
 
     @Test fun scopeExpansionWalksOnlyAddedSubtreesAndKeepsTheGlobalMediaStoreCache() {

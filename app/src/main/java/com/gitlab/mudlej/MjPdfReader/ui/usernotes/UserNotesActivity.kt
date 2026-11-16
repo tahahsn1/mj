@@ -17,6 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.DebugRootDescription
 import com.gitlab.mudlej.MjPdfReader.core.io.appDateTimeFormatter
 import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
+import com.gitlab.mudlej.MjPdfReader.core.io.localizeDate
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.attachFilterSearchView
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
@@ -228,11 +229,13 @@ class UserNotesActivity : AppCompatActivity() {
             noteAdapter.tableOfContentsPathResolver::resolve,
             AnnotationExportLabels(
                 author = { getString(R.string.export_by_author, it) },
-                summary = { getString(R.string.export_notes_line, it, LocalDateTime.now().format(appDateTimeFormatter)) },
+                summary = { getString(R.string.export_notes_line, it, localizeDate(LocalDateTime.now().format(appDateTimeFormatter), resources.configuration.locales[0])) },
                 page = { getString(R.string.bookmark_page_label, it) },
-                date = ::convertDateString,
+                date = { date -> convertDateString(date)?.let { localizeDate(it, resources.configuration.locales[0]) } },
                 quote = getString(R.string.export_quote_label),
                 note = getString(R.string.note),
+                sectionStart = { getString(R.string.export_section_start, it) },
+                sectionEnd = { getString(R.string.export_section_end, it) },
             ),
             sortByDate = sortByDate,
             includeBlankNotes = true,

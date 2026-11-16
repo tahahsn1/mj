@@ -46,11 +46,11 @@ object ListExport {
     const val CLOSE_QUOTE = "”"
     val downloads: File = File(Fixtures.externalRoot, "Download")
 
-    fun quoteStart(): String = "--- ${string(R.string.export_quote_label)} Start"
+    fun quoteStart(): String = ExportFile.sectionStart(string(R.string.export_quote_label))
 
-    fun quoteEnd(): String = "--- ${string(R.string.export_quote_label)} End"
+    fun quoteEnd(): String = ExportFile.sectionEnd(string(R.string.export_quote_label))
 
-    fun noteStart(): String = "--- ${string(R.string.note)} Start"
+    fun noteStart(): String = ExportFile.sectionStart(string(R.string.note))
 
     fun highlightsFileName(documentTitle: String): String =
         "$documentTitle - ${string(R.string.user_highlights_title)}.txt"

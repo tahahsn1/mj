@@ -22,6 +22,15 @@ ARABIC = (
     "يرفضه. حيث يكون النص كثيفا تتباطأ العين، وحيث ينفتح تسبق العين الفهم. "
 )
 
+ARITHMETIC_JPEG = bytes.fromhex(
+    "ffd8ffe000104a46494600010100000100010000ffdb0043000302020302020303030304"
+    "030304050805050404050a070706080c0a0c0c0b0a0b0b0d0e12100d0e110e0b0b101610"
+    "1113141515150c0f171816141812141514ffdb00430103040405040509050509140d0b0d"
+    "141414141414141414141414141414141414141414141414141414141414141414141414"
+    "1414141414141414141414141414ffc90011080010001003011100021101031101ffcc00"
+    "0a0010100501101105ffda000c03010002110311003f00ff00d20ea5e08ac36c40ffd9"
+)
+
 
 def _wrap_rtl(doc, text, font, size, max_width):
     """Wrap on logical words, measuring the shaped width of each candidate line."""
@@ -73,6 +82,7 @@ def build(root):
     _single_and_small(root)
     _tall_page(root)
     _corrupt(root)
+    _arithmetic_jpeg(root)
 
 
 def _tall_page(root):
@@ -340,3 +350,18 @@ def _single_and_small(root):
     manifest.register("three-page.pdf", path,
                       "Exactly 3 pages, so autoscroll reaches the end in one test",
                       pages=3).tag("core")
+
+
+def _arithmetic_jpeg(root):
+    d = Document(title="Arithmetic JPEG")
+    p = d.add_page()
+    p.image(36, 36, p.width - 72, p.height - 72, png_bytes=ARITHMETIC_JPEG, size=(16, 16))
+    path = out_path(root, "arithmetic-jpeg.pdf")
+    d.save(path)
+    manifest.register(
+        "arithmetic-jpeg.pdf", path,
+        "One page filled by an arithmetic coded JPEG image, which renders black "
+        "without an arithmetic decoder",
+        pages=1, image_coding="arithmetic coded baseline JPEG, SOF9",
+        image_color="RGB 200, 40, 40", image_margin_points=36,
+    ).tag("core")

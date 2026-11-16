@@ -1,6 +1,6 @@
 {
   "url": "https://pdfium.googlesource.com/pdfium.git",
-  "revision": "d13ede8e6034ed7a65c4cbd0ab7b76211a63a600",
+  "revision": "1f02bc7d908ab301fa2a2babd87226a19311ff38",
   "gn_args": [
     "target_os = \"android\"",
     "is_debug = false",
@@ -22,23 +22,40 @@
   "patches": [
     {
       "file": "standalone.patch",
-      "sha256": "11dc47d311d39b7d0a60f853889c738df46efc28800ffa58bd0d7b673768ec25"
+      "sha256": "200e1c8885d566d82e0e3a013aa6af3f0c8aa11c7a568b266e6cd561fb8bfe16"
     },
     {
       "file": "arabic-01-actualtext.patch",
-      "sha256": "f680941b7dfe610575132d52f81fb12fd36078370799a036cc542173066c83aa"
+      "sha256": "aacb0194ab63b5faffdcd9f0e82f2ce951acbfa7aba984a8e4e758f3868cd884"
     },
     {
       "file": "arabic-02-logical-units.patch",
-      "sha256": "91091df7105cc479a8d54d2eb8958b4fd10b60a17b3d6aa3671fa37e4ca8e266"
+      "sha256": "20fab4e7a012c5177a2c9459826909aa2ee78c814e7b723148b3a27bbdb05862"
     },
     {
       "file": "arabic-03-rtl-semantic.patch",
-      "sha256": "7fe2b18fb2b00cc369a6187deb682685c4fab571150fd26b4304d013c6038a27"
+      "sha256": "0e37dfd1a8ad1b23a729f880e6497e7b5c6afb5762eb580acec2d1a18b1df74e"
     },
     {
       "file": "arabic-04-detached-marks.patch",
-      "sha256": "e3a55cb5beabfbb2a8942a3ceadee8747f438595266e71e6abccbd7a970e4ae4"
+      "sha256": "f8436f8fc37b6a1822123f40927ad63d979a8b6e911957b2a943695546ee89af"
+    },
+    {
+      "file": "save-unreferenced-objects.patch",
+      "sha256": "185fdf6ca0ecc9ca8fb249d963639f699b93aa96e4540bcd0d50374ac905a1ed"
+    },
+    {
+      "file": "libjpeg-arithmetic-decoding.patch",
+      "sha256": "4ddab170cd7766348471e6c1217630d07b584d1cb117a2dc29fecbdbf10ee766",
+      "repository": "third_party/libjpeg_turbo"
+    },
+    {
+      "file": "arithmetic-jpeg-test.patch",
+      "sha256": "4577a0f8f66763ce7dcc30a6c0e1a5bc142d043d18c2fcd8ffdd8bfc9cafccfe"
+    },
+    {
+      "file": "content-stream-budget.patch",
+      "sha256": "c3e8818a16db9dd793b45a93ea57843fd79066e09295d7f844c908ce8867d1f3"
     }
   ]
 }

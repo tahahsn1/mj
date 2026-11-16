@@ -164,6 +164,35 @@ class ScanScopeTest : ScanTestCase() {
     }
 
     @Test
+    @TestId("SCAN-55")
+    fun aWholeDeviceScanFindsAPdfUnderAndroidMediaThatMediaStoreDoesNotList() {
+        grantAccess()
+        val owner = File(volumeRoots().first(), "Android/media/com.whatsapp")
+        val created = if (owner.exists()) null else owner
+        val shared = File(owner, "WhatsApp/Media/WhatsApp Documents/scan55-whatsapp.pdf")
+        try {
+            ScanFixtures.placeUnlisted(ScanFixtures.sharedFile(ScanFixtures.NORMAL), shared)
+            assertFalse(
+                "MediaStore does not list ${shared.absolutePath}, so only the filesystem walk can find it",
+                ScanFixtures.mediaStoreLists(shared),
+            )
+
+            launchHome()
+            home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
+            openScanSetupDialogFromCard()
+            val baseline = scanBaseline()
+            chooseWholeDevice()
+            awaitScanComplete(baseline)
+
+            val row = ScanCache.awaitHashed(shared)
+            ScanCache.assertCurrentIdentity(row, "The row for the PDF under Android/media")
+            home.library().awaitContains("scan55-whatsapp", Await.VERY_LONG_TIMEOUT_MS)
+        } finally {
+            Fixtures.delete(created ?: shared)
+        }
+    }
+
+    @Test
     @TestId("SCAN-20")
     fun filesOutsideTheSelectedLocationsAreCachedButNeverHashedOrListed() {
         grantAccess()

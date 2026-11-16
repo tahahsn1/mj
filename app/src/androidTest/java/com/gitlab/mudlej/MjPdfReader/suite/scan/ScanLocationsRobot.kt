@@ -230,12 +230,14 @@ class ScanLocationsRobot : Robot() {
     ): List<ScanLocationRow> {
         val volumePaths = volumeRoots().map { it.absolutePath }.toSet()
         val atVolumeRoot = directory.absolutePath in volumePaths
+        val atVolumeAndroid = directory.name == "Android" && directory.parentFile?.absolutePath in volumePaths
         val expectedPaths = directory.listFiles()
             .orEmpty()
             .filter { child ->
                 child.isDirectory &&
                     !child.isHidden &&
-                    !(atVolumeRoot && (child.name == "Android" || child.name == "data"))
+                    !(atVolumeRoot && child.name == "data") &&
+                    (!atVolumeAndroid || child.name == "media")
             }
             .sortedBy { it.name.lowercase() }
             .map { it.absolutePath }

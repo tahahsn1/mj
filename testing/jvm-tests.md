@@ -5,6 +5,14 @@ The JVM tests run on the development machine without an emulator. They pin the d
 ## Running
 
 ```sh
+just unit-tests
+just unit-tests app
+just unit-tests app '*BackupCodecTest*'
+```
+
+Or with Gradle directly:
+
+```sh
 ./gradlew :app:testDebugUnitTest
 ./gradlew :AndroidPdfViewer:android-pdf-viewer:testDebugUnitTest
 ./gradlew :PdfiumAndroid:testDebugUnitTest

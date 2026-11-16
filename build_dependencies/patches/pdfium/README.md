@@ -26,6 +26,8 @@ the JNI wrapper. Gradle then packages the resulting native libraries:
 
 `series.json` is the source of truth. Patches are applied in its listed order,
 after syncing the exact upstream commit and its DEPS, before GN or Ninja runs.
+A patch with a `repository` field applies inside that pinned DEPS checkout,
+for example `third_party/libjpeg_turbo`. Other patches apply to PDFium itself.
 Every patch is checked against its recorded SHA-256. One validated profile
 snapshot supplies every architecture in the invocation, so an edit to
 `series.json` cannot change the settings halfway through a multi-ABI build.
@@ -34,6 +36,10 @@ snapshot supplies every architecture in the invocation, so an edit to
 | --- | --- |
 | `standalone.patch` | Build one shared PDFium library, export its public interface, and retain Android symbol visibility. |
 | `arabic-*.patch` | Arabic geometry, replacement-text occurrence handling, logical units, conservative RTL reconstruction, combining-mark ownership, and regression tests. |
+| `save-unreferenced-objects.patch` | Leave new objects that nothing refers to out of a full save, such as removed annotations and their appearance streams. |
+| `libjpeg-arithmetic-decoding.patch` | Decode arithmetic coded JPEG images. Applied in `third_party/libjpeg_turbo`. |
+| `arithmetic-jpeg-test.patch` | Unit test that an arithmetic coded JPEG decodes to its colors. |
+| `content-stream-budget.patch` | Refuse page content above 100 MiB decoded, per page and per form, and stop Flate and LZW decoding at that size instead of materialising the whole stream. |
 
 The shared-library patch replaces the previous build/header/toolchain patch
 collection. At this revision, the tested standalone build needs only changes in

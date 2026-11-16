@@ -28,6 +28,7 @@ internal class ScanWorkIndex {
     private var activeFingerprint: SourceFingerprint? = null
     private var allSourcesFinished = false
     private var failures = emptySet<DiscoverySource>()
+    private var unreadableDirectories = emptyList<String>()
 
     val generation: Long get() = currentGeneration
     val scopeRoots: List<String>? get() = generationRoots
@@ -56,6 +57,7 @@ internal class ScanWorkIndex {
         cachedPaths = entries.keys.toSet()
         allSourcesFinished = false
         failures = emptySet()
+        unreadableDirectories = emptyList()
         finishedSources.clear()
         seenPaths.clear()
         deferredMetadata.clear()
@@ -97,6 +99,7 @@ internal class ScanWorkIndex {
 
     fun sourceFinished(event: ScanEvent.DiscoverySourceFinished): Boolean {
         if (event.generation != generation || event.source !in plannedSources || !finishedSources.add(event.source)) return false
+        if (event.source == DiscoverySource.FILESYSTEM) unreadableDirectories = event.unreadableDirectories
         if (!finishedSources.containsAll(plannedSources)) return false
         allSourcesFinished = true
         return true
@@ -114,7 +117,8 @@ internal class ScanWorkIndex {
     fun reconciliationCandidates(walks: List<ScanWalk>): List<ScannedPdfEntry> {
         if (!discoveryComplete || sourceFailures.isNotEmpty()) return emptyList()
         return entries.values.filter { row ->
-            row.path in cachedPaths && eligible(row.path) && row.path !in seenPaths[DiscoverySource.FILESYSTEM].orEmpty() && (
+            row.path in cachedPaths && eligible(row.path) && row.path !in seenPaths[DiscoverySource.FILESYSTEM].orEmpty() &&
+                !ScanScope.contains(unreadableDirectories, row.path) && (
                 (DiscoverySource.MEDIA_STORE in plannedSources && row.path !in seenPaths[DiscoverySource.MEDIA_STORE].orEmpty()) ||
                     (DiscoverySource.FILESYSTEM in plannedSources && walks.any { it.contains(row.path) })
                 )
@@ -132,6 +136,7 @@ internal class ScanWorkIndex {
                 if (eligible(changed.path)) enqueue(changed.fingerprint)
             }
             ScanPathState.Missing -> {
+                if (ScanScope.contains(unreadableDirectories, fingerprint.path)) return
                 if (repository.pruneScannedPdf(fingerprint)) {
                     if (entries[fingerprint.path]?.fingerprint == fingerprint) entries.remove(fingerprint.path)
                     pending.removeAll { it == fingerprint }

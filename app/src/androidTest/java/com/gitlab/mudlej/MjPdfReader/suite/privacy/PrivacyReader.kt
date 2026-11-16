@@ -170,12 +170,41 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
     }
 
     fun createHighlightOnCurrentPage(): ReaderState {
-        selection.longPressInsidePage(SELECTION_X_FRACTION, SELECTION_Y_FRACTION)
-        selection.dragEndHandleBy(SELECTION_DRAG_PX, 0f)
+        selectTextOnCurrentPage()
         tapFirstSwatch()
         return reader.awaitState("the reader reports an unsaved edit", Await.LONG_TIMEOUT_MS) {
             it.hasUnsavedAnnotations == true
         }
+    }
+
+    fun carryHighlightIntoIncognito() {
+        val documentUri = documentUri()
+        createHighlightOnCurrentPage()
+        awaitDirtyFab(visible = true)
+        PrivacyStores.drainJournalWriter(documentUri)
+        toggleIncognito()
+        awaitIncognitoIcon(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
+        awaitReady()
+        reader.awaitState("the highlight made before incognito is still unsaved", Await.LONG_TIMEOUT_MS) {
+            it.hasUnsavedAnnotations == true
+        }
+        awaitDirtyFab(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
+    }
+
+    fun selectTextOnCurrentPage() {
+        selection.longPressInsidePage(SELECTION_X_FRACTION, SELECTION_Y_FRACTION)
+        selection.dragEndHandleBy(SELECTION_DRAG_PX, 0f)
+    }
+
+    fun tapSelectionCopy() {
+        val copy = Await.untilNotNull("the inline selection card offers Copy") {
+            TestEnvironment.onMainThread {
+                TestEnvironment.resumedActivityOfType(MainActivity::class.java)
+                    ?.findViewById<View>(R.id.textSelectionCopyButton)
+                    ?.takeIf { it.isShown && it.width > 0 && it.height > 0 }
+            }
+        }
+        Taps.tapCentreOf(copy)
     }
 
     fun tapFirstSwatch() {

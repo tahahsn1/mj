@@ -5,14 +5,24 @@ package com.gitlab.mudlej.MjPdfReader.suite.privacy
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.uiautomator.By
+import com.gitlab.mudlej.MjPdfReader.R
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 
+import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.json.JSONArray
@@ -41,51 +51,64 @@ class IncognitoAnnotationTest {
     }
 
     @Test
-    @TestId("PRIV-30")
-    @TestDuration(DurationCategory.SHORT)
-    fun aHighlightMadeInIncognitoIsAppliedOnScreenButNeverJournaled() {
+    @TestId("PRIV-42")
+    fun editingInIncognitoIsRefusedWithAnOfferToExitWhileCopyStillWorks() {
         PrivacyFixtures.file(PrivacyFixtures.NORMAL)
+        IntentStubs.clearClipboard()
 
         ActivityScenario.launch<MainActivity>(PrivacyReader.incognitoViewIntent(PrivacyFixtures.NORMAL)).use {
             reader.awaitReady()
             reader.awaitIdentity()
             val documentUri = reader.documentUri()
 
-            reader.createHighlightOnCurrentPage()
-            reader.awaitDirtyFab(visible = true)
+            reader.selectTextOnCurrentPage()
+            reader.tapFirstSwatch()
+            awaitEditRefusal()
+            onView(withText(string(R.string.cancel))).inRoot(isDialog()).perform(click())
+            TestEnvironment.waitForIdleSync()
 
-            val afterCreation = highlightGroups(0)
-            assertEquals(
-                "the incognito highlight must exist as a real annotation group",
-                1,
-                afterCreation,
+            assertEquals("a refused highlight must not reach the document", 0, highlightGroups(0))
+            assertFalse(
+                "a refused edit must leave the session without unsaved changes",
+                reader.reader.readState().hasUnsavedAnnotations == true,
             )
-
-            reader.jumpToPageIndex(AWAY_PAGE_INDEX)
-            reader.jumpToPageIndex(0)
-            reader.reader.awaitFullQualityRender(Await.LONG_TIMEOUT_MS)
-
-            assertEquals(
-                "the highlight must survive a re render of page 1 inside the session",
-                1,
-                highlightGroups(0),
-            )
+            assertFalse("the unsaved annotations indicator must stay hidden", reader.isDirtyFabVisible())
             PrivacyStores.drainJournalWriter(documentUri)
             assertEquals(
-                "no journal may be written for an incognito edit",
+                "no journal may be written for a refused incognito edit",
                 emptyList<String>(),
                 PrivacyStores.journalFiles().map { it.name },
             )
-            assertTrue(
-                "the unsaved annotations indicator must stay visible",
-                reader.isDirtyFabVisible(),
+
+            reader.tapSelectionCopy()
+            val copied = Await.untilValue(
+                "Copy still places the selection on the clipboard in incognito",
+                Await.LONG_TIMEOUT_MS,
+                read = { IntentStubs.clipboardText() },
+            ) { !it.isNullOrBlank() }
+            assertTrue("the clipboard must carry the selected text, it read $copied", !copied.isNullOrBlank())
+
+            reader.selectTextOnCurrentPage()
+            reader.tapFirstSwatch()
+            awaitEditRefusal()
+            onView(withText(string(R.string.incognito_exit))).inRoot(isDialog()).perform(click())
+
+            reader.awaitIncognitoIcon(visible = false, timeoutMs = Await.LONG_TIMEOUT_MS)
+            reader.awaitReady()
+            assertFalse(
+                "the incognito treatment must be gone once the offer is taken",
+                reader.isIncognitoIconVisible(),
             )
+
+            reader.createHighlightOnCurrentPage()
+            reader.awaitDirtyFab(visible = true)
+            assertEquals("the converted session applies the highlight", 1, highlightGroups(0))
         }
     }
 
     @Test
     @TestId("PRIV-38")
-    fun aSignaturePlacedInIncognitoWorksButDoesNotPersistTheTemplate() {
+    fun addingASignatureInIncognitoIsRefusedAndStoresNoTemplate() {
         PrivacyFixtures.file(PrivacyFixtures.NORMAL)
         assertFalse(
             "the signature template must be absent before this test runs",
@@ -95,49 +118,44 @@ class IncognitoAnnotationTest {
         ActivityScenario.launch<MainActivity>(PrivacyReader.incognitoViewIntent(PrivacyFixtures.NORMAL)).use {
             reader.awaitReady()
             reader.awaitIdentity()
-            val generationBefore = reader.reader.readState().pageGeneration ?: 0
 
-            reader.openSignatureDialog()
-            reader.drawSignatureStroke()
-            reader.tapSignaturePlace()
-
-            val pending = Await.untilValue(
-                "the pending stamp placement is reported",
-                Await.LONG_TIMEOUT_MS,
-                read = { TestEnvironment.onMainThread { readerDebug().dumpPendingStamp() } },
-            ) { it.isNotBlank() && it != EMPTY_OBJECT }
-            assertTrue("the placement dump must describe a real stamp, it read $pending", pending.contains("page"))
-
-            reader.commitPendingStampWithoutSaving()
-
-            reader.reader.awaitState("the page generation advances after the stamp lands", Await.LONG_TIMEOUT_MS) {
-                (it.pageGeneration ?: 0) > generationBefore
-            }
-
-            PrivacyStores.holdNoSignatureTemplate()
+            reader.openActions()
+            reader.tapTile(string(R.string.add_signature))
+            awaitEditRefusal()
             assertFalse(
-                "a template drawn during an incognito session must not be written to disk",
-                PrivacyStores.signatureFile.exists(),
+                "the signature pad must not open in incognito",
+                TestEnvironment.uiDevice.hasObject(By.res(TestEnvironment.targetContext.packageName, "signatureView")),
             )
+            onView(withText(string(R.string.cancel))).inRoot(isDialog()).perform(click())
+            TestEnvironment.waitForIdleSync()
+
             assertEquals(
-                "the journal stays off for an incognito signature",
+                "no stamp placement may start in incognito",
+                EMPTY_OBJECT,
+                TestEnvironment.onMainThread { readerDebug().dumpPendingStamp() },
+            )
+            assertFalse("the unsaved annotations indicator must stay hidden", reader.isDirtyFabVisible())
+            PrivacyStores.holdNoSignatureTemplate()
+            assertEquals(
+                "the journal stays off for a refused incognito signature",
                 emptyList<String>(),
                 PrivacyStores.journalFiles().map { it.name },
             )
         }
 
         PrivacyStores.holdNoRecords()
-        assertEquals("an incognito signing session must record nothing", 0, PrivacyStores.recordCount())
-
-        ActivityScenario.launch<MainActivity>(PrivacyReader.viewIntent(PrivacyFixtures.SECOND)).use {
-            reader.awaitReady()
-            reader.awaitIdentity()
-            assertFalse(
-                "opening a different document normally must find no remembered template",
-                PrivacyStores.signatureFile.exists(),
-            )
-        }
+        assertEquals("an incognito session must record nothing", 0, PrivacyStores.recordCount())
     }
+
+    private fun awaitEditRefusal() {
+        Dialogs.awaitText(string(R.string.edit_incognito_blocked_message))
+        onView(withText(string(R.string.bookmark_incognito_blocked_title))).inRoot(isDialog())
+            .check(matches(isDisplayed()))
+        onView(withText(string(R.string.edit_incognito_blocked_message))).inRoot(isDialog())
+            .check(matches(isDisplayed()))
+    }
+
+    private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 
     private fun highlightGroups(pageIndex: Int): Int =
         JSONArray(readerDebug().dumpPageHighlights(pageIndex)).length()
@@ -149,7 +167,6 @@ class IncognitoAnnotationTest {
     }
 
     private companion object {
-        const val AWAY_PAGE_INDEX = 2
         const val EMPTY_OBJECT = "{}"
     }
 }

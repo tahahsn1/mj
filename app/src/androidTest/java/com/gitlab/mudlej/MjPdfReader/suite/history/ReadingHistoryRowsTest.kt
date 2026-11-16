@@ -56,6 +56,27 @@ class ReadingHistoryRowsTest {
     }
 
     @Test
+    @TestId("HIST-07")
+    fun deletingASingleEntryRemovesItFromTheListAndTheDatabase() {
+        val alphaHash = HistoryFlows.readAndLeave(HistoryFixtures.ALPHA)
+        HistoryFlows.readAndLeave(HistoryFixtures.BETA)
+
+        val list = ReadingHistoryScreen.open()
+        list.awaitRowCount(2)
+        list.tapDeleteOn(HistoryFixtures.ALPHA_TITLE)
+
+        ReadingHistoryScreen.confirmDialogTitleShown(string(R.string.delete_dialog_title))
+        ReadingHistoryScreen.confirmDialogMessageContains("\"${HistoryFixtures.ALPHA_TITLE}\"")
+        ReadingHistoryScreen.tapDelete()
+
+        Records.awaitRowDisappears(alphaHash)
+        val remaining = list.awaitRowCount(1)
+        assertEquals("the other document survives the delete", HistoryFixtures.BETA_TITLE, remaining.single().title)
+        assertEquals("exactly one record remains", 1, Records.rowCount())
+        assertEquals("the surviving record", HistoryFixtures.BETA_TITLE, Records.all().single().fileName)
+    }
+
+    @Test
     @TestId("HIST-08")
     @TestDuration(DurationCategory.NORMAL)
     fun cancellingASingleDeleteKeepsTheEntry() {

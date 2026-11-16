@@ -2,6 +2,9 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.security
 
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
+import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import android.content.Intent
@@ -28,6 +31,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,6 +51,11 @@ class HostileNameTest {
     val intents = IntentsRule()
 
     private val reader = ReaderRobot()
+
+    @Before
+    fun keepCopiesSilently() {
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
+    }
 
     @After
     fun clearStagedShares() {

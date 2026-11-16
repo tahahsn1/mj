@@ -77,6 +77,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.showGoToPageDialog
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
@@ -85,6 +86,8 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.TemporaryCopyImporter
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.CopyConsentChoice
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.rememberedMode
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.CopyConsentRequest
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.CopyConsentDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -153,6 +156,9 @@ class ReaderComposition(
                 val durableUri = canonicalFile?.let(Uri::fromFile) ?: pickedUri
                 if (historyPolicy.canRecord()) {
                     pdfRepository.updateRecordIdentity(pickedHash, durableUri, record.fileName, record.lastOpened)
+                    if (record.uri != pickedUri) {
+                        PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
+                    }
                 }
                 activity.displayFromUri(durableUri)
             } else {
@@ -470,10 +476,16 @@ class ReaderComposition(
         pref,
         { doc.uri to doc.name },
         backgroundSaveScope,
-        { fileHash, messageRes ->
+        { fileHash, messageRes, offerAccess ->
             binding.root.post {
                 if (!activity.isFinishing && !activity.isDestroyed && doc.fileHash == fileHash) {
-                    AppSnackbar.make(binding.root, messageRes, Snackbar.LENGTH_SHORT).show()
+                    val duration = if (offerAccess) Snackbar.LENGTH_LONG else Snackbar.LENGTH_SHORT
+                    AppSnackbar.make(binding.root, messageRes, duration).apply {
+                        if (offerAccess) {
+                            setTextMaxLines(4)
+                            setAction(R.string.shared_copy_allow_access) { readerPermissionManager.requestFullAccess() }
+                        }
+                    }.show()
                 }
             }
         },
@@ -491,10 +503,14 @@ class ReaderComposition(
                 activity,
                 request,
                 onGrantAccess = { readerPermissionManager.requestFullAccess() },
-                onCopy = {
+                onCopy = { remember ->
+                    rememberedMode(CopyConsentChoice.COPY, remember)?.let(pref::setSharedCopyMode)
                     backgroundSaveScope.launch {
                         temporaryCopyImporter.performCopy(request.fileHash, request.uri, request.name)
                     }
+                },
+                onJustRead = { remember ->
+                    rememberedMode(CopyConsentChoice.JUST_READ, remember)?.let(pref::setSharedCopyMode)
                 },
             )
         }
@@ -837,6 +853,7 @@ class ReaderComposition(
                 val healedUri = Uri.fromFile(scannedFile)
                 if (historyPolicy.canRecord()) {
                     pdfRepository.updateRecordIdentity(record.hash, healedUri, record.fileName, record.lastOpened)
+                    PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
                 }
                 AppSnackbar.make(binding.root, R.string.home_relocate_found, Snackbar.LENGTH_SHORT).show()
                 activity.displayFromUri(healedUri)
@@ -922,10 +939,21 @@ class ReaderComposition(
     }
 
     private fun canEditDocument(): Boolean {
-        if (!annotationController.isSaving) {
-            return true
+        when (documentEditBlock(vm.incognito, annotationController.isSaving)) {
+            null -> return true
+            DocumentEditBlock.INCOGNITO -> confirmDialog(
+                activity,
+                R.string.bookmark_incognito_blocked_title,
+                activity.getString(R.string.edit_incognito_blocked_message),
+                R.string.incognito_exit,
+                ::toggleIncognito,
+            )
+            DocumentEditBlock.SAVING -> AppSnackbar.make(
+                binding.root,
+                R.string.annotation_edit_blocked_while_saving,
+                Snackbar.LENGTH_SHORT,
+            ).show()
         }
-        AppSnackbar.make(binding.root, R.string.annotation_edit_blocked_while_saving, Snackbar.LENGTH_SHORT).show()
         return false
     }
 
@@ -1067,4 +1095,12 @@ class ReaderComposition(
         private const val TAG = "ReaderComposition"
         private val backgroundSaveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
+}
+
+internal enum class DocumentEditBlock { INCOGNITO, SAVING }
+
+internal fun documentEditBlock(isIncognito: Boolean, isSaving: Boolean): DocumentEditBlock? = when {
+    isIncognito -> DocumentEditBlock.INCOGNITO
+    isSaving -> DocumentEditBlock.SAVING
+    else -> null
 }

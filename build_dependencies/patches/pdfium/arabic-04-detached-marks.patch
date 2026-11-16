@@ -1,5 +1,5 @@
 diff --git a/core/fpdftext/BUILD.gn b/core/fpdftext/BUILD.gn
-index f2a315c7c8db72e587c3eb6ee64dc1379a8ed32e..6ac7f616a221ece0c9f12282d5e32008503525b3 100644
+index aee79a8e886783e65d1636467e3a7ae240a87e39..05ae68fcd02e93d626883509601b6c4a1d6236c9 100644
 --- a/core/fpdftext/BUILD.gn
 +++ b/core/fpdftext/BUILD.gn
 @@ -11,6 +11,7 @@ source_set("fpdftext") {
@@ -11,7 +11,7 @@ index f2a315c7c8db72e587c3eb6ee64dc1379a8ed32e..6ac7f616a221ece0c9f12282d5e32008
      "cpdf_textpagefind.cpp",
      "cpdf_textpagefind.h",
 diff --git a/core/fpdftext/cpdf_textpage.cpp b/core/fpdftext/cpdf_textpage.cpp
-index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bbaae51f38 100644
+index 38edaa4ea63a6c3eded73dac22882f37448c5eb3..63cdf532554c2b54852e3eb68e5330bde30a8082 100644
 --- a/core/fpdftext/cpdf_textpage.cpp
 +++ b/core/fpdftext/cpdf_textpage.cpp
 @@ -668,7 +668,8 @@ CPDF_TextPage::TextOrientation CPDF_TextPage::FindTextlineFlowOrientation()
@@ -24,7 +24,7 @@ index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bb
        continue;
      }
  
-@@ -787,6 +788,7 @@ void CPDF_TextPage::ProcessObject() {
+@@ -795,6 +796,7 @@ void CPDF_TextPage::ProcessObject() {
    // Collect complete replacement spans before spatial sorting can emit them.
    size_t next_form_occurrence = 0;
    CollectActualTextBounds(page_, 0, next_form_occurrence);
@@ -32,7 +32,7 @@ index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bb
    textline_dir_ = FindTextlineFlowOrientation();
    for (auto it = page_->begin(); it != page_->end(); ++it) {
      CPDF_PageObject* page_obj = it->get();
-@@ -1108,6 +1110,9 @@ void CPDF_TextPage::ProcessTextObject(
+@@ -1126,6 +1128,9 @@ void CPDF_TextPage::ProcessTextObject(
      const CFX_Matrix& form_matrix,
      const CPDF_PageObjectHolder* obj_list,
      CPDF_PageObjectHolder::const_iterator obj_iter) {
@@ -42,17 +42,17 @@ index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bb
    if (fabs(text_obj->GetRect().Width()) < kSizeEpsilon) {
      return;
    }
-@@ -1376,7 +1381,8 @@ void CPDF_TextPage::ProcessTransformedTextObjects() {
-     const size_t orig_char_list_index = temp_char_list_.size();
-     const size_t orig_buf_index = temp_text_buf_.GetLength();
+@@ -1403,7 +1408,8 @@ void CPDF_TextPage::ProcessTransformedTextObjects() {
+     prev_matrix_ = form_matrix;
  
+     const CFX_Matrix matrix = text_obj->GetTextMatrix() * form_matrix;
 -    if (ProcessTextObjectItems(text_obj, form_matrix, matrix)) {
 +    if (ProcessTextObjectItems(text_obj, form_matrix, matrix,
 +                               obj.form_occurrence_)) {
        ReverseTempTextBufs(orig_char_list_index, orig_buf_index);
      }
    }
-@@ -1446,10 +1452,19 @@ bool CPDF_TextPage::IsHyphen(wchar_t current_char) const {
+@@ -1473,10 +1479,19 @@ bool CPDF_TextPage::IsHyphen(wchar_t current_char) const {
  }
  
  const CPDF_TextPage::CharInfo* CPDF_TextPage::GetPrevCharInfo() const {
@@ -75,7 +75,7 @@ index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bb
  }
  
  CPDF_TextPage::GenerateCharacter CPDF_TextPage::ProcessInsertObject(
-@@ -1626,8 +1641,9 @@ bool CPDF_TextPage::ProcessGenerateCharacter(GenerateCharacter type,
+@@ -1653,8 +1668,9 @@ bool CPDF_TextPage::ProcessGenerateCharacter(GenerateCharacter type,
  }
  
  bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
@@ -87,7 +87,7 @@ index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bb
    const float base_space = CalculateBaseSpace(text_object, matrix) +
                             CalculateBaseSpaceAdjustment(text_object, matrix);
    RetainPtr<CPDF_Font> const font = text_object->GetFont();
-@@ -1752,6 +1768,7 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
+@@ -1779,6 +1795,7 @@ bool CPDF_TextPage::ProcessTextObjectItems(CPDF_TextObject* text_object,
          temp_text_buf_.AppendChar(c ? c : 0xfffe);
          temp_char_list_.push_back(charinfo);
        }
@@ -96,10 +96,10 @@ index 0b6e8e00ce2384eefbc673b6725f0fc067805dc5..68f2a6e62a603a5e1a821bd64aaaa6bb
        WideStringView str = temp_text_buf_.AsStringView();
        if (!str.IsEmpty() && str.Back() == L' ') {
 diff --git a/core/fpdftext/cpdf_textpage.h b/core/fpdftext/cpdf_textpage.h
-index 8de7102d9a32ce6e7e15bd066ba08aa0d35511c4..c17cebf7ed30f96bb43de186f64413866b8da874 100644
+index 3860f921bfde1920afb35f6007c4b50d98b2a3af..d0cf71ed127da0a669d82b2040abfbe898c57f61 100644
 --- a/core/fpdftext/cpdf_textpage.h
 +++ b/core/fpdftext/cpdf_textpage.h
-@@ -65,6 +65,8 @@ class CPDF_TextPage {
+@@ -64,6 +64,8 @@ class CPDF_TextPage {
  
      uint32_t logical_unit() const { return logical_unit_; }
      bool has_logical_unicode() const { return logical_unicode_; }
@@ -108,7 +108,7 @@ index 8de7102d9a32ce6e7e15bd066ba08aa0d35511c4..c17cebf7ed30f96bb43de186f6441386
      void set_logical_unit(uint32_t unit, bool logical_unicode) {
        logical_unit_ = unit;
        logical_unicode_ = logical_unicode;
-@@ -86,6 +88,7 @@ class CPDF_TextPage {
+@@ -85,6 +87,7 @@ class CPDF_TextPage {
     private:
      CharType char_type_ = CharType::kNormal;
      bool logical_unicode_ = false;
@@ -116,7 +116,7 @@ index 8de7102d9a32ce6e7e15bd066ba08aa0d35511c4..c17cebf7ed30f96bb43de186f6441386
      wchar_t unicode_ = 0;  // Above `char_code_` to potentially pack tighter.
      uint32_t char_code_ = 0;
      uint32_t logical_unit_ = 0;
-@@ -155,6 +158,14 @@ class CPDF_TextPage {
+@@ -154,6 +157,14 @@ class CPDF_TextPage {
    void CollectActualTextBounds(const CPDF_PageObjectHolder* holder,
                                 size_t form_occurrence,
                                 size_t& next_form_occurrence);
@@ -131,7 +131,7 @@ index 8de7102d9a32ce6e7e15bd066ba08aa0d35511c4..c17cebf7ed30f96bb43de186f6441386
    void ProcessObject();
    bool TryProcessSemanticRtl();
    void ProcessFormObject(CPDF_FormObject* form_obj,
-@@ -178,8 +189,9 @@ class CPDF_TextPage {
+@@ -177,8 +188,9 @@ class CPDF_TextPage {
    // text is RTL with a mirrored transformation matrix, requiring the newly
    // appended character order to be reversed.
    bool ProcessTextObjectItems(CPDF_TextObject* text_object,
@@ -143,7 +143,7 @@ index 8de7102d9a32ce6e7e15bd066ba08aa0d35511c4..c17cebf7ed30f96bb43de186f6441386
    const CharInfo* GetPrevCharInfo() const;
    std::optional<CharInfo> GenerateCharInfo(wchar_t unicode,
                                             const CFX_Matrix& form_matrix);
-@@ -222,6 +234,11 @@ class CPDF_TextPage {
+@@ -225,6 +237,11 @@ class CPDF_TextPage {
    size_t form_occurrence_ = 0;
    size_t next_form_occurrence_ = 0;
    uint32_t next_logical_unit_ = 0;
@@ -636,10 +636,94 @@ index 0000000000000000000000000000000000000000..5a6b40f908c4fe2a7504bc1632544b4b
 +  }
 +}
 diff --git a/fpdfsdk/fpdf_text_embeddertest.cpp b/fpdfsdk/fpdf_text_embeddertest.cpp
-index 0131e1cce854c57c3cca46139af9051ea1e60670..5bac4c62f543033acd37d0612add5eafb71da3b0 100644
+index 78b4e88237538914e0736c09677b70fdc98bb854..19b01bea9ed6179370ace2ab2dc477587ff9d59d 100644
 --- a/fpdfsdk/fpdf_text_embeddertest.cpp
 +++ b/fpdfsdk/fpdf_text_embeddertest.cpp
-@@ -3093,6 +3093,253 @@ TEST_F(FPDFTextEmbedderTest, ArabicMarkedPresentationForm) {
+@@ -2709,11 +2709,10 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
+        // שלום (logical order):
+        0x05e9, 0x05dc, 0x05d5, 0x05dd, '\r', '\n',
+        // Predominantly RTL case:
+-       // TODO(crbug.com/525087036): The two RTL segments should trade places.
+-       // מים (logical order):
+-       0x05de, 0x05d9, 0x05dd, ' ', 'H', 'a', ' ',
+        // שלום (logical order):
+-       0x05e9, 0x05dc, 0x05d5, 0x05dd, '\r', '\n',
++       0x05e9, 0x05dc, 0x05d5, 0x05dd, ' ', 'H', 'a', ' ',
++       // מים (logical order):
++       0x05de, 0x05d9, 0x05dd, '\r', '\n',
+        // Tie-Breaker case:
+        'H', 'e', ' ',
+        // שלום (logical order):
+@@ -2772,21 +2771,12 @@ TEST_F(FPDFTextEmbedderTest, ActualTextOnRtlGlyphsWithNumbersAndPunctuation) {
+   static constexpr auto kExpectedText = std::to_array<unsigned short>(
+       {// בין (literal text):
+        0x05d1, 0x05d9, 0x05df, '\r', '\n',
+-       // TODO(crbug.com/525087036): Should be {0x05d1, 0x05d9, 0x05df}.
+-       0x05df, 0x05d9, 0x05d1, '\r', '\n',
+-       // TODO(crbug.com/525087036): Should be
+-       // {0x05d1, '\'', 0x05d9, 0x05df, '.'}.
+-       0x05d1, '\'', 0x05df, 0x05d9, '.', '\r', '\n',
+-       // TODO(crbug.com/525087036): Should be
+-       // {0x05d1, 0x05d9, 0x05df, '1', '2', '3'}.
+-       0x05df, 0x05d9, 0x05d1, '3', '2', '1', '\r', '\n',
+-       // TODO(crbug.com/525087036): Should be {'H', 'e', 'l', 'l', 'o', ' ',
+-       // 'w', 'o', 'r', 'l', 'd', ' ', 0x05d1, 0x05d9, 0x05df, '.'}.
+-       'H', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd', ' ', '.', 0x05df,
+-       0x05d9, 0x05d1, '\r', '\n',
+-       // TODO(crbug.com/525087036): Should be
+-       // {'1', '-', ' ', 0x05d1, 0x05d9, 0x05df}.
+-       '-', '1', ' ', 0x05df, 0x05d9, 0x05d1, '\0'});
++       0x05d1, 0x05d9, 0x05df, '\r', '\n',
++       0x05d1, '\'', 0x05d9, 0x05df, '.', '\r', '\n',
++       0x05d1, 0x05d9, 0x05df, '1', '2', '3', '\r', '\n',
++       'H', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd', ' ', 0x05d1,
++       0x05d9, 0x05df, '.', '\r', '\n',
++       '1', '-', ' ', 0x05d1, 0x05d9, 0x05df, '\0'});
+   static constexpr int kExpectedTextSize = std::size(kExpectedText);
+ 
+   unsigned short buffer[128] = {};
+@@ -2823,21 +2813,13 @@ TEST_F(FPDFTextEmbedderTest, ArabicActualTextOrdering) {
+   // testing combinations of visual vs logical span order and diacritic vs base
+   // character stream order within each span. All 4 should have the exact same
+   // extracted text.
+-  //
+-  // Variant 2 (visual order of spans, base character first within span)
+-  // is the only one that extracts correctly as:
+-  // {0x0628, 0x0650, 0x0633, 0x0652, 0x0645, 0x0650, '\0'}
+-  //
+-  // TODO(crbug.com/525093248): Text extraction for the remaining variants
+-  // currently produces differing results with unintended linebreaks/spaces
+-  // and reversed characters within spans.
++  const std::vector<unsigned short> kExpected = {
++      0x0628, 0x0650, 0x0633, 0x0652, 0x0645, 0x0650, '\0'};
+   const std::vector<unsigned short> kExpectedPages[] = {
+-      {0x0650, 0x0645, '\r', '\n', 0x0628, 0x0650, 0x0633, 0x0652, '\0'},
+-      {0x0628, 0x0650, 0x0633, 0x0652, 0x0645, 0x0650, '\0'},
+-      {0x0628, 0x0650, 0x0633, 0x0652, ' ', 0x0650, 0x0628, '\r', '\n', 0x0645,
+-       0x0650, '\0'},
+-      {0x0628, 0x0650, 0x0633, 0x0652, ' ', 0x0628, 0x0650, '\r', '\n', 0x0633,
+-       0x0652, 0x0645, 0x0650, '\r', '\n', 0x0650, 0x0645, '\0'},
++      kExpected,
++      kExpected,
++      kExpected,
++      kExpected,
+   };
+ 
+   int page_index = 0;
+@@ -2866,10 +2848,8 @@ TEST_F(FPDFTextEmbedderTest, RtlMultiCharGlyph) {
+   ASSERT_TRUE(text_page);
+ 
+   static constexpr auto kExpectedText = std::to_array<unsigned short>(
+-      {// TODO(crbug.com/575985355): Should be سلام کلاس لاله, with lam and
+-       // alef in ToUnicode order.
+-       0x0633, 0x0627, 0x0644, 0x0645, ' ', 0x06a9, 0x0627, 0x0644, 0x0633, ' ',
+-       0x0627, 0x0644, 0x0644, 0x0647, '\r', '\n',
++      {0x0633, 0x0644, 0x0627, 0x0645, ' ', 0x06a9, 0x0644, 0x0627, 0x0633, ' ',
++       0x0644, 0x0627, 0x0644, 0x0647, '\r', '\n',
+        // سلام کلاس لاله (mirrored matrix):
+        0x0633, 0x0644, 0x0627, 0x0645, ' ', 0x06a9, 0x0644, 0x0627, 0x0633, ' ',
+        0x0644, 0x0627, 0x0644, 0x0647, '\0'});
+@@ -3215,6 +3195,253 @@ TEST_F(FPDFTextEmbedderTest, ArabicMarkedPresentationForm) {
    }
  }
  
@@ -893,7 +977,7 @@ index 0131e1cce854c57c3cca46139af9051ea1e60670..5bac4c62f543033acd37d0612add5eaf
  TEST_F(FPDFTextEmbedderTest, ArabicOrphanMarkPositions) {
    ASSERT_TRUE(OpenDocument("arabic_orphan_mark_positions.pdf"));
    // A leading zero-width orphan does not establish visual source order.
-@@ -3246,6 +3493,391 @@ TEST_F(FPDFTextEmbedderTest, ArabicOrphanMarkPositions) {
+@@ -3368,6 +3595,391 @@ TEST_F(FPDFTextEmbedderTest, ArabicOrphanMarkPositions) {
    }
  }
  
@@ -1285,7 +1369,7 @@ index 0131e1cce854c57c3cca46139af9051ea1e60670..5bac4c62f543033acd37d0612add5eaf
  TEST_F(FPDFTextEmbedderTest, ViewerRtlPreservesLatinText) {
    ASSERT_TRUE(OpenDocument("viewer_rtl_ltr_text.pdf"));
    ScopedPage page = LoadScopedPage(0);
-@@ -3283,3 +3915,215 @@ TEST_F(FPDFTextEmbedderTest, ViewerRtlPreservesLatinText) {
+@@ -3405,3 +4017,215 @@ TEST_F(FPDFTextEmbedderTest, ViewerRtlPreservesLatinText) {
      EXPECT_FALSE(FPDFText_FindNext(search.get()));
    }
  }

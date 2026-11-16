@@ -21,6 +21,13 @@
     <string name="intro_library_covers">Omslagen, leesvoortgang en statussen</string>
     <string name="intro_library_folders">Blader door je mappen zoals in een bestandsbeheerder</string>
     <string name="intro_library_search">Doorzoek elke PDF op je apparaat</string>
+    <string name="intro_access_title">Bestandstoegang toestaan</string>
+    <string name="intro_access_find">Vind en open alle PDF\'s op dit apparaat zonder kopieën te maken</string>
+    <string name="intro_access_recent">Blijf documenten in Recent openen wanneer de app die ze deelde de toegang intrekt, als het origineel op dit apparaat staat</string>
+    <string name="intro_access_without">Zonder bestandstoegang worden gedeelde bestanden gekopieerd of kunnen ze niet meer worden geopend, en blijft de Bibliotheek leeg</string>
+    <string name="intro_access_privacy">Je bestanden verlaten nooit je apparaat</string>
+    <string name="intro_access_allow">Toegang toestaan</string>
+    <string name="intro_access_allowed">Toegang toegestaan</string>
     <string name="intro_reading_title">Gemaakt voor lang lezen</string>
     <string name="intro_reading_dark">Donkere modus voor de pagina\'s zelf</string>
     <string name="intro_reading_crop">Marges bijsnijden voor geconcentreerd lezen</string>
@@ -282,6 +289,8 @@
     <string name="export_failed">Exporteren mislukt</string>
     <string name="export_by_author">door %1$s</string>
     <string name="export_quote_label">Citaat</string>
+    <string name="export_section_start">--- %1$s begin</string>
+    <string name="export_section_end">--- %1$s einde</string>
     <string name="export_notes_line">%1$d notities · geëxporteerd %2$s</string>
     <string name="user_highlights_title">Mijn markeringen</string>
     <string name="no_user_highlights">Geen markeringen in dit document</string>
@@ -355,7 +364,7 @@
     <string name="no_navigation_history">Nog geen navigatiegeschiedenis.\nSpring via koppelingen, zoeken, bladwijzers of pagina\'s om geschiedenis op te bouwen.</string>
     <string name="bookmark_page_label">Pagina %1$d</string>
     <string name="rename_bookmark">Bladwijzer hernoemen</string>
-    <string name="delete_bookmark_confirm_message">"%1$s" verwijderen uit bladwijzers?</string>
+    <string name="delete_bookmark_confirm_message">\"%1$s\" verwijderen uit bladwijzers?</string>
     <string name="bookmark_hash_unavailable">Het bestand wordt nog geïdentificeerd, probeer het straks opnieuw.</string>
     <string name="backup_folder_title">Back-upmap</string>
     <string name="backup_folder_summary_set">Back-ups worden opgeslagen in %1$s.</string>
@@ -441,6 +450,16 @@
     <string name="bookmarks">Bladwijzers</string>
     <string name="search">Zoeken</string>
     <string name="search_web">Zoeken op internet</string>
+    <string name="copy_consent_title">MJ PDF kan dit bestand niet terugvinden</string>
+    <string name="copy_consent_message">Een andere app heeft dit bestand met MJ PDF gedeeld. MJ PDF kan het nu lezen, maar kan het zonder bestandstoegang later niet zelf terugvinden. Het bestand is %1$s.</string>
+    <string name="copy_consent_message_unknown_size">Een andere app heeft dit bestand met MJ PDF gedeeld. MJ PDF kan het nu lezen, maar kan het zonder bestandstoegang later niet zelf terugvinden.</string>
+    <string name="copy_consent_message_with_access">Een andere app heeft dit bestand met MJ PDF gedeeld. MJ PDF kan het nu lezen, maar heeft het origineel op je apparaat niet gevonden. De deelkoppeling kan later stoppen met werken.</string>
+    <string name="copy_consent_size">Het bestand is %1$s.</string>
+    <string name="copy_consent_no_space">Er is niet genoeg vrije ruimte om een kopie te bewaren.</string>
+    <string name="copy_consent_copy">Kopie bewaren</string>
+    <string name="copy_consent_grant">Bestandstoegang toestaan</string>
+    <string name="copy_consent_just_open">Gewoon lezen</string>
+    <string name="copy_consent_remember">Mijn keuze voor gedeelde bestanden onthouden</string>
     <string name="highlight_yellow">Markering geel</string>
     <string name="highlight_green">Markering groen</string>
     <string name="highlight_blue">Markering blauw</string>
@@ -714,7 +733,7 @@
     <string name="home_rename_exists">Er bestaat al een bestand met die naam.</string>
     <string name="home_rename_failed">Kon het bestand niet hernoemen.</string>
     <string name="home_delete_failed">Kon het bestand niet verwijderen.</string>
-    <string name="home_delete_confirm_message">"%1$s" wordt definitief van dit apparaat verwijderd.</string>
+    <string name="home_delete_confirm_message">\"%1$s\" wordt definitief van dit apparaat verwijderd.</string>
     <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Dit bestand wordt definitief van dit apparaat verwijderd.</item>
         <item quantity="other">%d bestanden worden definitief van dit apparaat verwijderd.</item>
@@ -756,7 +775,7 @@
     <string name="home_selected_count">%1$d geselecteerd</string>
     <string name="home_set_status">Status instellen</string>
     <string name="home_relocate_title">Bestand niet gevonden</string>
-    <string name="home_relocate_message">"%1$s" bevindt zich niet meer op de opgeslagen locatie. Lokaliseer het om de leesvoortgang en instellingen te behouden.</string>
+    <string name="home_relocate_message">\"%1$s\" bevindt zich niet meer op de opgeslagen locatie. Lokaliseer het om de leesvoortgang en instellingen te behouden.</string>
     <string name="home_relocate_action">Opnieuw lokaliseren</string>
     <string name="home_relocate_found">Bestand gevonden op de nieuwe locatie</string>
     <string name="home_relocate_mismatch_title">Ander bestand</string>
@@ -767,6 +786,22 @@
     <string name="hash_failed_notice">Dit bestand kon niet worden geïdentificeerd. De leespositie en instellingen worden in deze sessie niet opgeslagen.</string>
     <string name="shared_copy_saved_public">Er is een kopie opgeslagen in Documents/MJ PDF</string>
     <string name="shared_copy_saved_private">Er is een kopie in de app-opslag bewaard zodat dit bestand beschikbaar blijft</string>
+    <string name="shared_copy_saved_public_without_access">Kopie opgeslagen in Documents/MJ PDF. MJ PDF kan gedeelde bestanden niet vinden zonder bestandstoegang.</string>
+    <string name="shared_copy_saved_private_without_access">Kopie opgeslagen in de appopslag. MJ PDF kan gedeelde bestanden niet vinden zonder bestandstoegang.</string>
+    <string name="shared_copy_allow_access">Toegang toestaan</string>
+    <string name="copy_cleanup_title">Kopieën verwijderen die MJ PDF niet meer nodig heeft?</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="one">MJ PDF heeft %1$d kopie bewaard toen de app geen bestandstoegang had. Het origineel staat nu op dit apparaat. De kopie verwijderen maakt ruimte vrij.</item>
+        <item quantity="other">MJ PDF heeft %1$d kopieën bewaard toen de app geen bestandstoegang had. De originelen staan nu op dit apparaat. De kopieën verwijderen maakt ruimte vrij.</item>
+    </plurals>
+    <string name="copy_cleanup_more">en nog %1$d</string>
+    <string name="copy_cleanup_remove">Kopieën verwijderen</string>
+    <string name="copy_cleanup_keep">Kopieën bewaren</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="one">%1$d kopie verwijderd</item>
+        <item quantity="other">%1$d kopieën verwijderd</item>
+    </plurals>
+    <string name="copy_cleanup_partial">%1$d verwijderd, %2$d bewaard omdat veilig verwijderen niet mogelijk was</string>
     <string name="home_open_anyway">Toch openen</string>
     <string name="home_cover_description">PDF-omslag</string>
     <string name="disable_home_library_title">Startbibliotheek uitschakelen</string>
@@ -798,6 +833,7 @@
     <string name="history_action_blocked">Niet beschikbaar terwijl het opslaan van geschiedenis is uitgeschakeld</string>
     <string name="bookmark_incognito_blocked_title">Incognito staat aan</string>
     <string name="bookmark_incognito_blocked_message">Bladwijzers maken deel uit van je leesgeschiedenis, dus ze worden niet opgeslagen terwijl Incognito aan staat. Verlaat Incognito om deze pagina met een bladwijzer te markeren.</string>
+    <string name="edit_incognito_blocked_message">Bewerken staat uit terwijl Incognito aan staat, omdat Incognito geen herstelgegevens bewaart en niet-opgeslagen wijzigingen verloren kunnen gaan. Verlaat Incognito om te markeren, notities toe te voegen, formulieren in te vullen of te ondertekenen.</string>
     <string name="open_in_incognito">Openen in Incognito</string>
     <string name="open_in_incognito_hint">Kies een bestand om in incognito te openen</string>
     <string name="settings_history_privacy">Geschiedenis en privacy</string>
@@ -807,12 +843,18 @@
     <string name="history_enabled_title">Leesgeschiedenis opslaan</string>
     <string name="history_enabled_summary">Onthoud geopende bestanden, leesposities en instellingen per bestand.</string>
     <string name="keep_shared_copies_title">Kopieën van gedeelde bestanden bewaren</string>
-    <string name="keep_shared_copies_summary">Wanneer een PDF via een tijdelijke deling uit een andere app binnenkomt, sla een kopie op in Documents/MJ PDF zodat deze beschikbaar blijft.</string>
+    <string name="keep_shared_copies_summary">Kies of je wilt dat de app vraagt, altijd een kopie bewaart of nooit een kopie bewaart wanneer een gedeeld bestand niet betrouwbaar opnieuw kan worden geopend.</string>
+    <string name="shared_copy_mode_always">Altijd een kopie bewaren</string>
+    <string name="shared_copy_mode_always_summary">Bewaar een kopie wanneer een gedeeld bestand niet betrouwbaar opnieuw kan worden geopend. Bij zeer grote bestanden of weinig opslagruimte wordt nog steeds eerst om toestemming gevraagd.</string>
+    <string name="shared_copy_mode_ask">Elke keer vragen</string>
+    <string name="shared_copy_mode_ask_summary">Vraag voordat een kopie wordt bewaard wanneer een gedeeld bestand niet betrouwbaar opnieuw kan worden geopend.</string>
+    <string name="shared_copy_mode_never">Nooit een kopie bewaren</string>
+    <string name="shared_copy_mode_never_summary">Gedeelde bestanden worden op hun oorspronkelijke locatie gelezen. Later kunnen ze mogelijk niet meer vanuit Recent worden geopend, en de Bibliotheek kan ze niet vinden zonder bestandstoegang.</string>
     <string name="reading_history">Leesgeschiedenis</string>
     <string name="reading_history_row_summary">Bekijk en verwijder alles wat de app over je bestanden onthoudt</string>
     <string name="reading_history_empty">Nog geen leesgeschiedenis.</string>
     <string name="reading_history_never_opened">Nooit geopend</string>
-    <string name="reading_history_delete_message">"%1$s" verwijderen uit geschiedenis? De opgeslagen positie, bladwijzers en instellingen worden verwijderd. Het bestand zelf blijft op je apparaat staan.</string>
+    <string name="reading_history_delete_message">\"%1$s\" verwijderen uit geschiedenis? De opgeslagen positie, bladwijzers en instellingen worden verwijderd. Het bestand zelf blijft op je apparaat staan.</string>
     <string name="clear_reading_history_title">Leesgeschiedenis wissen</string>
     <string name="clear_reading_history_summary">Verwijder alle onthouden bestanden, posities, wachtwoorden en instellingen per bestand</string>
     <string name="clear_reading_history_message">De hele leesgeschiedenis verwijderen? Opgeslagen posities, instellingen per bestand, wachtwoorden en omslagen worden verwijderd. Je PDF-bestanden worden niet aangeraakt.</string>
@@ -924,13 +966,6 @@
     <string name="annotation_save_same_file_message">Dat is het bestand dat je aan het lezen bent. Bij het opslaan van een kopie blijft het origineel onaangeroerd, kies dus een andere naam of locatie.</string>
     <string name="annotation_save_same_file_title">Kies een ander bestand</string>
     <string name="backup_error_snapshot_not_retrievable">De veiligheidsmomentopname is geschreven maar kon daarna niet meer worden teruggevonden.</string>
-    <string name="copy_consent_copy">Kopie bewaren</string>
-    <string name="copy_consent_grant">Bestandstoegang toestaan</string>
-    <string name="copy_consent_just_open">Gewoon lezen</string>
-    <string name="copy_consent_message">Dit bestand is met MJ PDF gedeeld in plaats van geopend vanuit je opslag, en het is %1$s. MJ PDF kan het nu lezen, maar de deelkoppeling kan later stoppen met werken, en de app heeft geen toestemming om het bestand zelf terug te vinden.</string>
-    <string name="copy_consent_message_unknown_size">Dit bestand is met MJ PDF gedeeld in plaats van geopend vanuit je opslag. MJ PDF kan het nu lezen, maar de deelkoppeling kan later stoppen met werken, en de app heeft geen toestemming om het bestand zelf terug te vinden.</string>
-    <string name="copy_consent_no_space">Er is niet genoeg vrije ruimte om een kopie te bewaren.</string>
-    <string name="copy_consent_title">Een kopie van dit bestand bewaren?</string>
     <string name="hide_delay_summary">Hoe lang de overlay in volledig scherm en de bediening van Tekstmodus zichtbaar blijven voordat ze worden verborgen.</string>
     <string name="hide_delay_title">Vertraging voor verbergen van bediening</string>
     <string name="open_link">Koppeling openen</string>
@@ -943,10 +978,6 @@
     <string name="reading_mode_summary">Hoe pagina\'s worden gerangschikt en hoe je ertussen beweegt.</string>
     <string name="reading_mode_title">Leesmodus</string>
     <string name="rotation_not_available">Draaien heeft hier geen effect omdat het systeem de oriëntatie van dit venster bepaalt.</string>
-    <string name="shared_copy_mode_always">Altijd een kopie bewaren</string>
-    <string name="shared_copy_mode_always_summary">Kopieën worden opgeslagen zonder te vragen. Zeer grote bestanden en weinig opslagruimte vragen nog steeds eerst.</string>
-    <string name="shared_copy_mode_ask">Elke keer vragen</string>
-    <string name="shared_copy_mode_ask_summary">Elk gedeeld bestand vraagt voordat een kopie wordt opgeslagen.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d seconde</item>

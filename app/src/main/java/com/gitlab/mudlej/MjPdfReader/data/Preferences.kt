@@ -271,7 +271,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeSortDefault = "NAME"
         const val historyEnabledDefault = true
         const val keepSharedCopiesDefault = true
-        const val sharedCopyModeDefault = "ALWAYS_COPY"
+        const val sharedCopyModeDefault = "ASK"
         const val scanModeDefault = "NOT_CONFIGURED"
         val scanLocationsDefault: Set<String> = emptySet()
         const val themeSystem = "system"
@@ -530,7 +530,7 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun getKeepSharedCopies() = safeGetBoolean(keepSharedCopiesKey, keepSharedCopiesDefault)
     fun getSharedCopyMode(): SharedCopyMode {
-        val fallback = if (getKeepSharedCopies()) sharedCopyModeDefault else SharedCopyMode.ASK.name
+        val fallback = sharedCopyModeFallback(prefMan.contains(keepSharedCopiesKey), getKeepSharedCopies()).name
         return safeGetEnum(sharedCopyModeKey, fallback)
     }
     fun getScanMode() = safeGetEnum<ScanMode>(scanModeKey, scanModeDefault)
@@ -679,3 +679,6 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setScanBaselineScope(value: String) = prefMan.edit().putString(scanBaselineScopeKey, value).apply()
 
 }
+
+internal fun sharedCopyModeFallback(legacyKeyPresent: Boolean, legacyValue: Boolean): SharedCopyMode =
+    if (legacyKeyPresent && legacyValue) SharedCopyMode.ALWAYS_COPY else SharedCopyMode.ASK

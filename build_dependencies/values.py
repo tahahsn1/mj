@@ -17,8 +17,7 @@ def get_toolchain_path(ndk_path):
 
 
 # Toolchain path
-NDK_PATH = "/opt/android-ndk/"
-DEFAULT_TOOLCHAIN = get_toolchain_path(NDK_PATH)
+PINNED_NDK_VERSION = "28.2.13676358"
 ANDROID_TOOLCHAIN_FILENAME = "android.toolchain.cmake"
 ANDROID_PLATFORM = "19"
 

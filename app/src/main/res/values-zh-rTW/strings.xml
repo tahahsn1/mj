@@ -21,6 +21,13 @@
     <string name="intro_library_covers">封面、閱讀進度與狀態</string>
     <string name="intro_library_folders">像檔案管理程式一樣瀏覽資料夾</string>
     <string name="intro_library_search">搜尋裝置上的每一份 PDF</string>
+    <string name="intro_access_title">允許檔案存取權限</string>
+    <string name="intro_access_find">尋找並開啟此裝置上的所有 PDF，無需建立副本</string>
+    <string name="intro_access_recent">即使分享檔案的應用程式撤銷存取權限，也能繼續開啟最近中的文件（原始檔案須位於此裝置上）</string>
+    <string name="intro_access_without">沒有檔案存取權限時，分享的檔案會被複製或無法再開啟，書庫也會保持空白</string>
+    <string name="intro_access_privacy">您的檔案絕不會離開您的裝置</string>
+    <string name="intro_access_allow">允許存取</string>
+    <string name="intro_access_allowed">已允許存取</string>
     <string name="intro_reading_title">專為長時間閱讀而設計</string>
     <string name="intro_reading_dark">頁面本身也支援深色模式</string>
     <string name="intro_reading_crop">裁切邊距，專注閱讀</string>
@@ -282,6 +289,8 @@
     <string name="export_failed">匯出失敗</string>
     <string name="export_by_author">作者：%1$s</string>
     <string name="export_quote_label">引言</string>
+    <string name="export_section_start">--- %1$s開始</string>
+    <string name="export_section_end">--- %1$s結束</string>
     <string name="export_notes_line">%1$d 則筆記．匯出於 %2$s</string>
     <string name="user_highlights_title">我的醒目標示</string>
     <string name="no_user_highlights">此文件中沒有醒目標示</string>
@@ -441,6 +450,16 @@
     <string name="bookmarks">書籤</string>
     <string name="search">搜索</string>
     <string name="search_web">搜尋網路</string>
+    <string name="copy_consent_title">MJ PDF 無法再次找到此檔案</string>
+    <string name="copy_consent_message">其他應用程式將此檔案分享給了 MJ PDF。MJ PDF 目前可以讀取此檔案，但沒有檔案存取權限，之後無法自行找到此檔案。檔案大小為 %1$s。</string>
+    <string name="copy_consent_message_unknown_size">其他應用程式將此檔案分享給了 MJ PDF。MJ PDF 目前可以讀取此檔案，但沒有檔案存取權限，之後無法自行找到此檔案。</string>
+    <string name="copy_consent_message_with_access">其他應用程式將此檔案分享給了 MJ PDF。MJ PDF 目前可以讀取此檔案，但尚未在您的裝置上找到原始檔案。分享連結之後可能會失效。</string>
+    <string name="copy_consent_size">檔案大小為 %1$s。</string>
+    <string name="copy_consent_no_space">可用空間不足，無法保留副本。</string>
+    <string name="copy_consent_copy">保留副本</string>
+    <string name="copy_consent_grant">允許檔案存取</string>
+    <string name="copy_consent_just_open">僅閱讀</string>
+    <string name="copy_consent_remember">記住我對分享檔案的選擇</string>
     <string name="highlight_yellow">黃色醒目標示</string>
     <string name="highlight_green">綠色醒目標示</string>
     <string name="highlight_blue">藍色醒目標示</string>
@@ -762,6 +781,20 @@
     <string name="hash_failed_notice">無法辨識此檔案。本次工作階段將不會儲存閱讀位置與設定。</string>
     <string name="shared_copy_saved_public">已將副本儲存至 Documents/MJ PDF</string>
     <string name="shared_copy_saved_private">已在應用程式儲存空間中保留副本，以確保此檔案持續可用</string>
+    <string name="shared_copy_saved_public_without_access">副本已儲存至 Documents/MJ PDF。沒有檔案存取權限，MJ PDF 無法找到分享的檔案。</string>
+    <string name="shared_copy_saved_private_without_access">副本已儲存至應用程式儲存空間。沒有檔案存取權限，MJ PDF 無法找到分享的檔案。</string>
+    <string name="shared_copy_allow_access">允許存取</string>
+    <string name="copy_cleanup_title">要移除 MJ PDF 不再需要的副本嗎？</string>
+    <plurals name="copy_cleanup_message">
+        <item quantity="other">MJ PDF 在沒有檔案存取權限時保留了 %1$d 個副本。原始檔案現在已在此裝置上。移除副本可釋放空間。</item>
+    </plurals>
+    <string name="copy_cleanup_more">以及另外 %1$d 個</string>
+    <string name="copy_cleanup_remove">移除副本</string>
+    <string name="copy_cleanup_keep">保留副本</string>
+    <plurals name="copy_cleanup_removed">
+        <item quantity="other">已移除 %1$d 個副本</item>
+    </plurals>
+    <string name="copy_cleanup_partial">已移除 %1$d 個，另有 %2$d 個無法安全移除，已保留</string>
     <string name="home_open_anyway">仍要開啟</string>
     <string name="home_cover_description">PDF 封面</string>
     <string name="disable_home_library_title">停用首頁書庫</string>
@@ -792,6 +825,7 @@
     <string name="history_action_blocked">在關閉記錄儲存時無法使用</string>
     <string name="bookmark_incognito_blocked_title">無痕模式已開啟</string>
     <string name="bookmark_incognito_blocked_message">書籤是閱讀記錄的一部分，因此在無痕模式開啟時不會被儲存。退出無痕模式以為此頁面加入書籤。</string>
+    <string name="edit_incognito_blocked_message">無痕模式開啟時無法編輯，因為無痕模式不保留復原資料，未儲存的變更可能會遺失。退出無痕模式即可加入醒目標示、加入筆記、填寫表單或簽名。</string>
     <string name="open_in_incognito">以無痕模式開啟</string>
     <string name="open_in_incognito_hint">選擇要以無痕模式開啟的檔案</string>
     <string name="settings_history_privacy">記錄與隱私</string>
@@ -801,7 +835,13 @@
     <string name="history_enabled_title">儲存閱讀記錄</string>
     <string name="history_enabled_summary">記住已開啟的檔案、閱讀位置與個別檔案設定。</string>
     <string name="keep_shared_copies_title">保留分享檔案的副本</string>
-    <string name="keep_shared_copies_summary">當 PDF 透過其他應用程式的暫時分享傳入時，將副本儲存至 Documents/MJ PDF，以確保檔案持續可用。</string>
+    <string name="keep_shared_copies_summary">無法保證分享的檔案能再次開啟時，選擇詢問、一律保留副本或永不保留副本。</string>
+    <string name="shared_copy_mode_always">一律保留副本</string>
+    <string name="shared_copy_mode_always_summary">無法保證分享的檔案能再次開啟時保留副本。檔案非常大或儲存空間不足時，仍會先詢問。</string>
+    <string name="shared_copy_mode_ask">每次都詢問</string>
+    <string name="shared_copy_mode_ask_summary">無法保證分享的檔案能再次開啟時，在保留副本前詢問。</string>
+    <string name="shared_copy_mode_never">永不保留副本</string>
+    <string name="shared_copy_mode_never_summary">直接從原始位置讀取分享的檔案。之後可能無法從最近開啟這些檔案，沒有檔案存取權限時，書庫也無法找到它們。</string>
     <string name="reading_history">閱讀記錄</string>
     <string name="reading_history_row_summary">檢視並刪除應用程式對您檔案的所有記憶</string>
     <string name="reading_history_empty">尚無閱讀記錄。</string>
@@ -917,13 +957,6 @@
     <string name="annotation_save_same_file_message">這是您正在閱讀的檔案。另存副本不會更動原始檔案，請選擇其他名稱或位置。</string>
     <string name="annotation_save_same_file_title">請選擇其他檔案</string>
     <string name="backup_error_snapshot_not_retrievable">安全快照已寫入，但之後無法再找到。</string>
-    <string name="copy_consent_copy">保留副本</string>
-    <string name="copy_consent_grant">允許檔案存取</string>
-    <string name="copy_consent_just_open">僅閱讀</string>
-    <string name="copy_consent_message">此檔案是分享給 MJ PDF 的，而非從您的儲存空間開啟，大小為 %1$s。MJ PDF 目前可以讀取此檔案，但分享連結之後可能會失效，且 MJ PDF 沒有權限自行再次找到此檔案。</string>
-    <string name="copy_consent_message_unknown_size">此檔案是分享給 MJ PDF 的，而非從您的儲存空間開啟。MJ PDF 目前可以讀取此檔案，但分享連結之後可能會失效，且 MJ PDF 沒有權限自行再次找到此檔案。</string>
-    <string name="copy_consent_no_space">可用空間不足，無法保留副本。</string>
-    <string name="copy_consent_title">要保留此檔案的副本嗎？</string>
     <string name="hide_delay_summary">全螢幕浮層與文字模式控制項在隱藏前保持顯示的時間。</string>
     <string name="hide_delay_title">控制項隱藏延遲</string>
     <string name="open_link">開啟連結</string>
@@ -936,10 +969,6 @@
     <string name="reading_mode_summary">頁面的排列方式，以及您在頁面之間的移動方式。</string>
     <string name="reading_mode_title">閱讀模式</string>
     <string name="rotation_not_available">旋轉在此沒有作用，因為此視窗的方向由系統控制。</string>
-    <string name="shared_copy_mode_always">一律保留副本</string>
-    <string name="shared_copy_mode_always_summary">副本會自動儲存，不會詢問。非常大的檔案和儲存空間不足時仍會先詢問。</string>
-    <string name="shared_copy_mode_ask">每次都詢問</string>
-    <string name="shared_copy_mode_ask_summary">儲存副本前，每個分享的檔案都會先詢問。</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d 秒</item>

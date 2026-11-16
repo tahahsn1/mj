@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.core.ui
 
+import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.gitlab.mudlej.MjPdfReader.R
@@ -22,6 +23,9 @@ fun AppCompatActivity.clearIncognitoNightMode() {
 
 fun AppCompatActivity.applyIncognitoOverlay() {
     theme.applyStyle(R.style.IncognitoThemeOverlay, true)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        setRecentsScreenshotEnabled(false)
+    }
 }
 
 fun AppCompatActivity.isIncognitoLaunch(): Boolean =

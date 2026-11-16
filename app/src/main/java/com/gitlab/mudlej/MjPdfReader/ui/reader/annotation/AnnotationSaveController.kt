@@ -167,21 +167,32 @@ class AnnotationSaveController(
     }
 
     private fun confirmOverwritingDifferentFile(destinationUri: Uri, sourceUri: Uri, durable: Boolean) {
-        val destinationName = runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
         val postSaveAction = vm.pendingPostSaveAction
         val postSaveActionUri = vm.pendingPostSaveActionUri
         vm.pendingPostSaveAction = null
         vm.pendingPostSaveActionUri = null
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.annotation_save_different_file_title)
-            .setMessage(activity.getString(R.string.annotation_save_different_file_message, destinationName))
-            .setPositiveButton(R.string.annotation_save_overwrite_action) { _, _ ->
-                vm.pendingPostSaveAction = postSaveAction
-                vm.pendingPostSaveActionUri = postSaveActionUri
-                saveHighlightsToUri(destinationUri, sourceUri, saveDestinationDurably = durable)
+        val loadToken = vm.currentLoadToken
+        scope.launch {
+            val destinationName = withContext(Dispatchers.IO) {
+                runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+            if (!vm.isCurrent(loadToken, sourceUri)) {
+                return@launch
+            }
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.annotation_save_different_file_title)
+                .setMessage(activity.getString(R.string.annotation_save_different_file_message, destinationName))
+                .setPositiveButton(R.string.annotation_save_overwrite_action) { _, _ ->
+                    if (!vm.isCurrent(loadToken, sourceUri)) {
+                        return@setPositiveButton
+                    }
+                    vm.pendingPostSaveAction = postSaveAction
+                    vm.pendingPostSaveActionUri = postSaveActionUri
+                    saveHighlightsToUri(destinationUri, sourceUri, saveDestinationDurably = durable)
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
     }
 
     private fun resolvesToSameDocument(first: Uri, second: Uri): Boolean {
@@ -458,7 +469,9 @@ class AnnotationSaveController(
         annotationController.resetContentTags()
         annotationController.setCurrentSaveDestination(outcome.destinationUri, durable = outcome.saveDestinationDurable)
         onDocumentSaved()
-        activity.setTaskDescription(ActivityManager.TaskDescription(pdf.name))
+        if (!vm.incognito) {
+            activity.setTaskDescription(ActivityManager.TaskDescription(pdf.name))
+        }
         if (outcome.updatedCopyOfSharedFile) {
             AppSnackbar.make(binding.root, R.string.highlights_saved, Snackbar.LENGTH_LONG)
                 .setAction(R.string.send_back) { shareSavedFile(outcome.destinationUri) }

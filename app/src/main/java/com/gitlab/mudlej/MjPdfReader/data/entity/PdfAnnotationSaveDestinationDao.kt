@@ -9,6 +9,9 @@ import androidx.room.Query
 
 @Dao
 interface PdfAnnotationSaveDestinationDao {
+    @Query("SELECT * FROM PdfAnnotationSaveDestination")
+    fun findAll(): List<PdfAnnotationSaveDestination>
+
     @Query("SELECT * FROM PdfAnnotationSaveDestination WHERE sourceKey = :sourceKey LIMIT 1")
     fun findBySourceKey(sourceKey: String): PdfAnnotationSaveDestination?
 

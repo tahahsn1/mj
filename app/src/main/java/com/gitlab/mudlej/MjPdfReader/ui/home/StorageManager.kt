@@ -19,12 +19,12 @@ class StorageManager {
         roots: List<File>,
         excludedRoots: List<File> = emptyList(),
         volumeRoots: List<File> = listOf(File(ROOT_DIR)),
-        onError: (Exception) -> Unit = { throw it },
+        onError: (File, Exception) -> Unit = { _, error -> throw error },
     ): Sequence<File> = sequence {
         val pending = ArrayDeque<File>()
         val excluded = excludedRoots.map { it.absoluteFile.normalize().path }
         val systemDirectories = volumeRoots.flatMap { root ->
-            listOf(File(root, "Android"), File(root, "data"))
+            listOf(File(root, "Android/data"), File(root, "Android/obb"), File(root, "data"))
         }.toSet()
         roots.asReversed().forEach(pending::addLast)
         while (pending.isNotEmpty()) {
@@ -37,10 +37,10 @@ class StorageManager {
                 ScanDebugSignals.noteFilesystemDirectory()
                 file.listFiles() ?: throw IOException("Cannot list scan directory: $path")
             } catch (error: IOException) {
-                onError(error)
+                onError(file, error)
                 continue
             } catch (error: SecurityException) {
-                onError(error)
+                onError(file, error)
                 continue
             }
             for (index in children.indices.reversed()) pending.addLast(children[index])

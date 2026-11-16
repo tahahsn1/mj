@@ -10,6 +10,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import com.gitlab.mudlej.MjPdfReader.core.debug.PdfExtractorDebug
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -108,6 +109,45 @@ class TextModeJumpTest {
     }
 
     @Test
+    @TestId("TXT-37")
+    fun aFarJumpInAVeryLargeDocumentLoadsOnlyTheTargetWindow() {
+        TextFixtures.launchReader(TextFixtures.LARGE).use {
+            text.enterFromReader()
+            awaitExtractionsSettled()
+
+            PdfExtractorDebug.resetPageExtractions()
+            text.goToPage(FAR_PAGE)
+            val target = FAR_PAGE - 1
+            text.awaitPageText(target)
+            text.awaitPageCounter(text.counterFor(FAR_PAGE, TextFixtures.LARGE_PAGES))
+            text.hideControls()
+
+            text.swipeUpOnce()
+            assertAlreadyLoaded(text.firstVisiblePosition(), "the forward prefetch window")
+
+            text.swipeDownOnce()
+            text.swipeDownOnce()
+            assertAlreadyLoaded(text.firstVisiblePosition(), "the backward prefetch window")
+
+            val extractions = PdfExtractorDebug.pageExtractions()
+            assertTrue(
+                "the extraction counter must have moved, otherwise the budget below is satisfied by a hook " +
+                    "that is not counting rather than by a jump that stayed inside its window. The test " +
+                    "waited for page $target to show text, so at least one extraction must have happened " +
+                    "since resetPageExtractions",
+                extractions > 0,
+            )
+            assertTrue(
+                "a far jump must extract only its own window, but $extractions pages were extracted since the " +
+                    "jump baseline, which means pages 2 to ${target - 1} were touched",
+                extractions < EXTRACTION_BUDGET,
+            )
+
+            text.finish()
+        }
+    }
+
+    @Test
     @TestId("TXT-38")
     fun aLongScrollThroughALongDocumentKeepsRenderingPages() {
         val since = TextLogcat.since()
@@ -145,6 +185,29 @@ class TextModeJumpTest {
         }
     }
 
+    private fun awaitExtractionsSettled() {
+        var last = PdfExtractorDebug.pageExtractions()
+        Await.untilTrueContinuously(
+            condition = "the initial text mode window stops extracting pages",
+            stableForMs = Await.ABSENCE_WINDOW_MS,
+            timeoutMs = Await.LONG_TIMEOUT_MS,
+        ) {
+            val current = PdfExtractorDebug.pageExtractions()
+            (current == last).also { last = current }
+        }
+    }
+
+    private fun assertAlreadyLoaded(position: Int, window: String) {
+        val snapshot = text.snapshot(position)
+            ?: throw AssertionError("The item at position $position is not bound after scrolling into $window")
+        assertTrue(
+            "page ${position + 1} must already carry text from $window rather than showing a spinner, its " +
+                "snapshot reads visible=${snapshot.pageTextVisible} text=" +
+                CapturedReflow.literal(snapshot.pageText?.toString()?.take(SNAPSHOT_PREVIEW)),
+            snapshot.pageTextVisible && !snapshot.pageText.isNullOrBlank(),
+        )
+    }
+
     private fun gridSelector() = By.res(TestEnvironment.targetPackage, GRID_ID)
 
     private fun gridThumbnail(oneBasedPage: Int): UiObject2 {
@@ -175,7 +238,10 @@ class TextModeJumpTest {
         const val GRID_ID = "pageGrid"
         const val GRID_SCROLL_BUDGET = 8
         const val GRID_SCROLL_FRACTION = 0.4f
+        const val FAR_PAGE = 300
+        const val EXTRACTION_BUDGET = 20
         const val FLING_COUNT = 20
+        const val SNAPSHOT_PREVIEW = 60
         const val OUT_OF_MEMORY = "OutOfMemoryError"
     }
 }

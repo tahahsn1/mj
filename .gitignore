@@ -4,6 +4,7 @@ signed/
 /testing/goldens/reviews/
 /testing/runner/runs/
 /testing/runner/artifacts*/
+/testing/runner/fleet.local.txt
 build_dependencies/depot_tools/
 build_dependencies/ndk/
 build_dependencies/pdfium_source/
