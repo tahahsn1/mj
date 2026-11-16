@@ -85,11 +85,12 @@ class GoToPageActivity : AppCompatActivity() {
         binding.pageGrid.adapter = gridAdapter
         GridScrollHandle(binding.pageGrid, binding.scrollHandleThumb)
 
-        val targetPosition = if (restoredScrollPosition >= 0) restoredScrollPosition else currentPageIndex
+        val restoring = restoredScrollPosition >= 0
+        val targetPosition = if (restoring) restoredScrollPosition else currentPageIndex
         binding.pageGrid.post {
             layoutManager.scrollToPositionWithOffset(
                 targetPosition.coerceIn(0, pageCount - 1),
-                binding.pageGrid.height / 3,
+                if (restoring) -binding.pageGrid.paddingTop else binding.pageGrid.height / 3,
             )
         }
     }
