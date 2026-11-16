@@ -165,14 +165,21 @@ class AnnotationSaveController(
         val postSaveActionUri = vm.pendingPostSaveActionUri
         vm.pendingPostSaveAction = null
         vm.pendingPostSaveActionUri = null
+        val loadToken = vm.currentLoadToken
         scope.launch {
             val destinationName = withContext(Dispatchers.IO) {
                 runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
+            }
+            if (!vm.isCurrent(loadToken, sourceUri)) {
+                return@launch
             }
             MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.annotation_save_different_file_title)
                 .setMessage(activity.getString(R.string.annotation_save_different_file_message, destinationName))
                 .setPositiveButton(R.string.annotation_save_overwrite_action) { _, _ ->
+                    if (!vm.isCurrent(loadToken, sourceUri)) {
+                        return@setPositiveButton
+                    }
                     vm.pendingPostSaveAction = postSaveAction
                     vm.pendingPostSaveActionUri = postSaveActionUri
                     saveHighlightsToUri(destinationUri, sourceUri, saveDestinationDurably = durable)

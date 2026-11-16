@@ -51,7 +51,7 @@ object PersistedGrantKeeper {
                 resolver.persistedUriPermissions.map { GrantInfo(it.uri.toString(), it.persistedTime, it.isWritePermission) }
             }.getOrDefault(emptyList())
             val sameFile = sameFileGrants(grants, filePaths) { uri ->
-                runCatching { UriCanonicalizer.canonicalize(context, Uri.parse(uri))?.path }.getOrNull()
+                runCatching { UriCanonicalizer.pathOf(context, Uri.parse(uri))?.path }.getOrNull()
             }
             val released = contentCandidates + sameFile
             val stillStored = grants.map { it.uri }.filter { it in released && pdfRepository.isUriStored(it) }.toSet()
