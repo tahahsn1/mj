@@ -7,8 +7,10 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationCard
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.userhighlights.UserHighlightsActivity
@@ -41,6 +43,7 @@ class ListNavigationTest : ListsTestCase() {
             awaitReaderSettledOn(8)
 
             assertEquals("the resumed activity", MainActivity::class.java.name, Screens.resumedName())
+            AnnotationCard.awaitButtonShown(R.id.textSelectionDeleteHighlightButton)
         }
     }
 
@@ -135,6 +138,12 @@ class ListNavigationTest : ListsTestCase() {
                 abs(achieved - expectedZoom) <= ZOOM_TOLERANCE,
             )
             assertFalse("a notes list is still on screen", Screens.isInTask(UserNotesActivity::class.java))
+            AnnotationCard.awaitButtonShown(R.id.textSelectionNoteButton)
+            assertEquals(
+                "the card opened from a note row must offer to view that note",
+                TestEnvironment.targetContext.getString(R.string.view_note),
+                AnnotationCard.buttonDescription(R.id.textSelectionNoteButton),
+            )
         }
     }
 

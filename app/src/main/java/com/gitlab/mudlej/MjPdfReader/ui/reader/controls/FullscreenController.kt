@@ -27,6 +27,8 @@ class FullscreenController(
     private val updateShortcutBarVisibility: () -> Unit,
 ) {
 
+    private var searchBarTopBottomInWindow = 0
+
     init {
         ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { _, insets ->
             applyOverlayColumnInsets()
@@ -60,6 +62,14 @@ class FullscreenController(
         zoomSwipeLockController.enableHorizontalSwiping()
     }
 
+    fun onSearchBarTopBottomChanged(bottomInWindow: Int) {
+        if (bottomInWindow == searchBarTopBottomInWindow) {
+            return
+        }
+        searchBarTopBottomInWindow = bottomInWindow
+        applyOverlayColumnInsets()
+    }
+
     fun reapplyStateAfterLoad() {
         if (vm.isFullScreenToggled) {
             hideSystemUi()
@@ -81,7 +91,7 @@ class FullscreenController(
 
     fun refreshOnWindowFocus(hasFocus: Boolean) {
         if (hasFocus && vm.isFullScreenToggled) {
-            ColorUtil.enterFullscreen(activity.window)
+            ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
         }
     }
 
@@ -100,7 +110,7 @@ class FullscreenController(
         activity.supportActionBar?.hide()
         binding.appBarBottomShadow.visibility = View.GONE
         binding.secondBarScrollView.visibility = View.GONE
-        ColorUtil.enterFullscreen(activity.window)
+        ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
         applyOverlayColumnInsets()
     }
@@ -121,14 +131,33 @@ class FullscreenController(
         val cutout = if (vm.isFullScreenToggled) overlayCutoutInsets() else Insets.NONE
         val isRtl = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val startInset = if (isRtl) cutout.right else cutout.left
-        val topInset = if (topCutoutOverlapsPanel(cutout.top, base + startInset)) cutout.top + base else 0
+        val topInset = if (topCutoutOverlapsPanel(cutout.top, base + startInset)) {
+            OverlayPanelPlacement.cutoutClearance(cutout.top, panelParentTopInWindow(), base)
+        } else {
+            0
+        }
+        val topMargin = OverlayPanelPlacement.topMargin(topBase, topInset, searchBarBottomInPanelParent(), base)
         val params = binding.fullScreenButtonsLayout.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        if (params.marginStart == base + startInset && params.topMargin == maxOf(topBase, topInset)) {
+        if (params.marginStart == base + startInset && params.topMargin == topMargin) {
             return
         }
         params.marginStart = base + startInset
-        params.topMargin = maxOf(topBase, topInset)
-        binding.fullScreenButtonsLayout.requestLayout()
+        params.topMargin = topMargin
+        binding.fullScreenButtonsLayout.layoutParams = params
+    }
+
+    private fun searchBarBottomInPanelParent(): Int {
+        if (!vm.isFullScreenToggled || searchBarTopBottomInWindow <= 0) {
+            return 0
+        }
+        return (searchBarTopBottomInWindow - panelParentTopInWindow()).coerceAtLeast(0)
+    }
+
+    private fun panelParentTopInWindow(): Int {
+        val parent = binding.fullScreenButtonsLayout.parent as? View ?: return 0
+        val location = IntArray(2)
+        parent.getLocationInWindow(location)
+        return location[1]
     }
 
     private fun topCutoutOverlapsPanel(cutoutTop: Int, panelStart: Int): Boolean {

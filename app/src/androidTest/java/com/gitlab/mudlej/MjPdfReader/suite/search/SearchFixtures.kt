@@ -61,6 +61,9 @@ object SearchFixtures {
     const val FILTER_REMAINING_ROWS = 2
     const val FILTER_REMAINING_PAGE_NUMBER = 11
 
+    const val MANAGE = "manage"
+    const val MANAGE_HITS = 36
+
     const val LOW_HIT_INDEX = 1
     const val HIGH_HIT_INDEX = 0
 

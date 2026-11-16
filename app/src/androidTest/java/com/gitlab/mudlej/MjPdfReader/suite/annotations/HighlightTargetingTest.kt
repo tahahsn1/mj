@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
@@ -113,18 +114,51 @@ class HighlightTargetingTest : AnnotationTestCase() {
 
     @Test
     @TestId("ANN-15")
-    fun aThirdPartyHighlightIsNotTargetedAndTheTapFallsThrough() {
-        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
-
+    fun aThirdPartyHighlightOpensTheHighlightCardWithItsNote() {
         openReader(AnnotationFixtures.FOREIGN) { _, _ ->
             val journal = journal()
 
-            AnnotationReaderUi.requireScrollHandleHidden()
             tapPdfRect(AnnotationFixtures.foreignRect)
 
-            AnnotationCard.assertStaysGone()
-            AnnotationReaderUi.awaitScrollHandleVisible(true)
+            AnnotationCard.awaitShown()
+            assertTrue(
+                "a highlight written by another app must offer delete",
+                AnnotationCard.isButtonShown(R.id.textSelectionDeleteHighlightButton),
+            )
+            assertFalse(
+                "a highlight card must not offer the selection discard button",
+                AnnotationCard.isButtonShown(R.id.textSelectionDiscardButton),
+            )
+            assertEquals(
+                "the note another app wrote must be offered for viewing",
+                string(R.string.view_note),
+                AnnotationCard.buttonDescription(R.id.textSelectionNoteButton),
+            )
             AnnotationJournalFile.assertStaysAbsent(journal)
+        }
+    }
+
+    @Test
+    @TestId("ANN-67")
+    fun deletingAThirdPartyHighlightRemovesItAndRecordsItsAnnotationIndex() {
+        openReader(AnnotationFixtures.FOREIGN) { _, _ ->
+            val journal = journal()
+
+            tapPdfRect(AnnotationFixtures.foreignRect)
+            AnnotationCard.awaitShown()
+            AnnotationCard.tapButton(R.id.textSelectionDeleteHighlightButton)
+
+            val line = AnnotationJournalFile.awaitLineCount(journal, 1).single()
+            assertEquals("the journalled operation", AnnotationJournalFile.OP_DELETE, line.op)
+            assertEquals("the journalled group", "", line.group)
+            assertEquals("the journalled annotation index", 0, line.index)
+            Await.until("the deleted highlight leaves the live highlight dump") {
+                AnnotationDump.highlights(0).isEmpty()
+            }
+            AnnotationCard.awaitGone()
+
+            tapPdfRect(AnnotationFixtures.foreignRect)
+            AnnotationCard.assertStaysGone()
         }
     }
 

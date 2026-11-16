@@ -56,6 +56,63 @@ class ConfigurableActionResolverTest {
     }
 
     @Test
+    fun everyActionTheReadingModeHidesCarriesTheNoteThatMatchesItsRule() {
+        for (action in ConfigurableAction.values()) {
+            val visibleVertical = ResolverState().resolver.action(action.id)?.visible
+            val visibleHorizontal = ResolverState().apply { horizontal = true }.resolver.action(action.id)?.visible
+            val expectedNote = when {
+                visibleVertical == visibleHorizontal -> null
+                visibleHorizontal == true -> R.string.reading_direction_availability_note
+                else -> R.string.dual_page_availability_note
+            }
+
+            assertEquals(action.id, expectedNote, action.availabilityNoteRes)
+        }
+    }
+
+    @Test
+    fun noTwoActionsShareAnIconInAnyReaderState() {
+        val ownerByIcon = mutableMapOf<Int, String>()
+        for (flags in 0 until (1 shl 7)) {
+            val state = ResolverState().apply {
+                horizontal = flags and 1 != 0
+                cropMargins = flags and 2 != 0
+                dualPage = flags and 4 != 0
+                darkTheme = flags and 8 != 0
+                bookmarked = flags and 16 != 0
+                incognito = flags and 32 != 0
+                horizontalLocked = flags and 64 != 0
+            }
+            for (action in ConfigurableAction.values()) {
+                val icon = state.resolver.action(action.id)?.iconRes ?: continue
+                if (icon == 0) continue
+                val owner = ownerByIcon.getOrPut(icon) { action.id }
+                assertEquals("${action.id} reuses the icon of $owner", owner, action.id)
+            }
+        }
+    }
+
+    @Test
+    fun horizontalLockStateChangesTheIconAndCheckmark() {
+        val state = ResolverState()
+        state.assertAppearance(
+            "horizontal_lock",
+            R.string.horizontal_lock_action,
+            R.drawable.ic_horizontal_unlock,
+            checked = false,
+        )
+
+        state.horizontalLocked = true
+
+        state.assertAppearance(
+            "horizontal_lock",
+            R.string.horizontal_lock_action,
+            R.drawable.ic_horizontal_lock,
+            checked = true,
+        )
+    }
+
+    @Test
     fun navigationVisibilityFollowsEachHistoryCapabilityAndFileAvailability() {
         val state = ResolverState()
 
@@ -159,6 +216,7 @@ class ConfigurableActionResolverTest {
         var history = false
         var bookmarked = false
         var incognito = false
+        var horizontalLocked = false
         val calls = mutableListOf<String>()
 
         val resolver = ConfigurableActionResolver(
@@ -172,6 +230,7 @@ class ConfigurableActionResolverTest {
             canShowNavigationHistory = { history },
             isCurrentPageBookmarked = { bookmarked },
             isIncognito = { incognito },
+            horizontalSwipeLocked = { horizontalLocked },
             handlers = ConfigurableActionResolver.Handlers(
                 toggleFullscreen = { calls.add("fullscreen") },
                 exitFullscreen = { calls.add("exit_fullscreen") },

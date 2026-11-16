@@ -727,6 +727,8 @@
     <string name="horizontal_lock_action">Horizontal Lock</string>
     <string name="reading_direction">Reading Direction</string>
     <string name="reading_direction_message">Horizontal Scrolling must be enabled to use reading direction.</string>
+    <string name="reading_direction_availability_note">Shows only when Reading Mode is %1$s or %2$s</string>
+    <string name="dual_page_availability_note">Hidden when Reading Mode is %1$s or %2$s</string>
     <string name="reading_direction_auto_ltr">Auto (using Left to Right)</string>
     <string name="reading_direction_auto_rtl">Auto (using Right to Left)</string>
     <string name="reading_direction_ltr">Left to Right</string>

@@ -610,6 +610,8 @@
     <string name="horizontal_lock_action">Horiz. vergrendeling</string>
     <string name="reading_direction">Leesrichting</string>
     <string name="reading_direction_message">Horizontaal bladeren moet zijn ingeschakeld om leesrichting te gebruiken.</string>
+    <string name="reading_direction_availability_note">Alleen zichtbaar als de leesmodus %1$s of %2$s is</string>
+    <string name="dual_page_availability_note">Verborgen als de leesmodus %1$s of %2$s is</string>
     <string name="reading_direction_auto_ltr">Automatisch (gebruikt van links naar rechts)</string>
     <string name="reading_direction_auto_rtl">Automatisch (gebruikt van rechts naar links)</string>
     <string name="reading_direction_ltr">Van links naar rechts</string>

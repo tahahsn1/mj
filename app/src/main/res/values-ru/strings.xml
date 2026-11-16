@@ -610,6 +610,8 @@
     <string name="horizontal_lock_action">Горизонтальная блокировка</string>
     <string name="reading_direction">Направление чтения</string>
     <string name="reading_direction_message">Горизонтальная прокрутка должна быть включена, чтобы использовать направление чтения.</string>
+    <string name="reading_direction_availability_note">Показывается, только когда режим чтения: %1$s или %2$s</string>
+    <string name="dual_page_availability_note">Скрыто, когда режим чтения: %1$s или %2$s</string>
     <string name="reading_direction_auto_ltr">Автоматически (слева направо)</string>
     <string name="reading_direction_auto_rtl">Автоматически (справа налево)</string>
     <string name="reading_direction_ltr">Слева направо</string>

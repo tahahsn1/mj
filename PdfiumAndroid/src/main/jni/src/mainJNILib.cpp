@@ -469,6 +469,25 @@ static bool isAppHighlightAnnotation(FPDF_ANNOTATION annot) {
     return wideEqualsAscii(getAnnotWideString(annot, "T"), "MJ PDF");
 }
 
+static bool isEditableHighlightAnnotation(FPDF_ANNOTATION annot, const std::vector<FPDF_WCHAR>& group) {
+    if (group.empty()) {
+        return annot != NULL
+                && FPDFAnnot_GetSubtype(annot) == FPDF_ANNOT_HIGHLIGHT
+                && getAnnotWideString(annot, "MJSearch").empty();
+    }
+    return isAppHighlightAnnotation(annot) && wideEquals(getAnnotWideString(annot, "MJGroup"), group);
+}
+
+static int linkedPopupIndex(FPDF_PAGE page, FPDF_ANNOTATION annot) {
+    FPDF_ANNOTATION popup = FPDFAnnot_GetLinkedAnnot(annot, "Popup");
+    if (popup == NULL) {
+        return -1;
+    }
+    int index = FPDFAnnot_GetSubtype(popup) == FPDF_ANNOT_POPUP ? FPDFPage_GetAnnotIndex(page, popup) : -1;
+    FPDFPage_CloseAnnot(popup);
+    return index;
+}
+
 static bool setAppHighlightsHidden(FPDF_PAGE page, bool hidden) {
     if (page == NULL) {
         return false;
@@ -1936,8 +1955,7 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationColor)(JNI_ARGS,
             continue;
         }
 
-        bool matches = isAppHighlightAnnotation(annot)
-                && (group.empty() || wideEquals(getAnnotWideString(annot, "MJGroup"), group));
+        bool matches = isEditableHighlightAnnotation(annot, group);
         if (matches) {
             updatedAny = true;
             FPDFAnnot_SetAP(annot, FPDF_ANNOT_APPEARANCEMODE_NORMAL, NULL);
@@ -1983,8 +2001,7 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationNote)(JNI_ARGS,
             continue;
         }
 
-        bool matches = isAppHighlightAnnotation(annot)
-                && (group.empty() || wideEquals(getAnnotWideString(annot, "MJGroup"), group));
+        bool matches = isEditableHighlightAnnotation(annot, group);
         if (matches) {
             updatedAny = true;
             if (!setAnnotWideString(env, annot, "Contents", note)
@@ -2025,12 +2042,18 @@ JNI_FUNC(jboolean, PdfiumCore, nativeRemoveHighlightAnnotation)(JNI_ARGS,
         if (annot == NULL) {
             continue;
         }
-        bool matches = isAppHighlightAnnotation(annot)
-                && (group.empty() || wideEquals(getAnnotWideString(annot, "MJGroup"), group));
+        bool matches = isEditableHighlightAnnotation(annot, group);
+        int popupIndex = matches && group.empty() ? linkedPopupIndex(page, annot) : -1;
         FPDFPage_CloseAnnot(annot);
         if (matches) {
             removedAny = true;
+            if (popupIndex > i && !FPDFPage_RemoveAnnot(page, popupIndex)) {
+                success = false;
+            }
             if (!FPDFPage_RemoveAnnot(page, i)) {
+                success = false;
+            }
+            if (popupIndex >= 0 && popupIndex < i && !FPDFPage_RemoveAnnot(page, popupIndex)) {
                 success = false;
             }
         }

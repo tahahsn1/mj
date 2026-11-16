@@ -84,13 +84,6 @@ class AnnotationController(
         pageContentTags[edit.page] = 31 * previous + hash
     }
 
-    private fun renderAffectingHash(edit: AnnotationEdit): Int? = when (edit) {
-        is AnnotationEdit.AddSignature,
-        is AnnotationEdit.SetFieldText,
-        is AnnotationEdit.SetFieldChecked -> edit.toJsonLine().hashCode()
-        else -> null
-    }
-
     fun hasJournal(uri: Uri?): Boolean {
         return uri != null && journal.hasRecords(uri)
     }
@@ -184,11 +177,18 @@ class AnnotationController(
             is AnnotationEdit.Add ->
                 pdfView.addHighlightAnnotation(edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate)
             is AnnotationEdit.Recolor ->
-                pdfView.setHighlightAnnotationColor(highlightReference(edit.page, edit.group), edit.color)
+                pdfView.setHighlightAnnotationColor(
+                    highlightReference(edit.page, edit.group, edit.annotationIndex),
+                    edit.color,
+                )
             is AnnotationEdit.SetNote ->
-                pdfView.setHighlightAnnotationNote(highlightReference(edit.page, edit.group), edit.note, edit.modifiedDate)
+                pdfView.setHighlightAnnotationNote(
+                    highlightReference(edit.page, edit.group, edit.annotationIndex),
+                    edit.note,
+                    edit.modifiedDate,
+                )
             is AnnotationEdit.Delete ->
-                pdfView.removeHighlightAnnotation(highlightReference(edit.page, edit.group))
+                pdfView.removeHighlightAnnotation(highlightReference(edit.page, edit.group, edit.annotationIndex))
             is AnnotationEdit.SetFieldText ->
                 pdfView.setFormFieldText(edit.page, edit.fieldIndex, edit.text)
             is AnnotationEdit.SetFieldChecked ->
@@ -201,13 +201,22 @@ class AnnotationController(
         }
     }
 
-    private fun highlightReference(page: Int, group: String): PDFView.HighlightAnnotation {
-        return PDFView.HighlightAnnotation(page, -1, group, null, "")
+    private fun highlightReference(page: Int, group: String, annotationIndex: Int): PDFView.HighlightAnnotation {
+        return PDFView.HighlightAnnotation(page, annotationIndex, group, null, "")
     }
 
     companion object {
         private const val TAG = "AnnotationController"
 
         fun sourceKey(uri: Uri): String = SourceKey.of(uri)
+
+        internal fun renderAffectingHash(edit: AnnotationEdit): Int? = when (edit) {
+            is AnnotationEdit.AddSignature,
+            is AnnotationEdit.SetFieldText,
+            is AnnotationEdit.SetFieldChecked -> edit.toJsonLine().hashCode()
+            is AnnotationEdit.Recolor -> edit.takeIf { it.annotationIndex >= 0 }?.toJsonLine()?.hashCode()
+            is AnnotationEdit.Delete -> edit.takeIf { it.annotationIndex >= 0 }?.toJsonLine()?.hashCode()
+            else -> null
+        }
     }
 }

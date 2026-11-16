@@ -252,7 +252,7 @@ class ReaderComposition(
         AutoScrollManager(binding, vm, pref, autoScrollSpeedStore::onSpeedChanged)
     val fullScreenOptionsManager: FullScreenOptionsManager =
         FullScreenOptionsManager(binding, vm, pref)
-    val zoomSwipeLockController = ZoomSwipeLockController(binding, ::drawableOf)
+    val zoomSwipeLockController = ZoomSwipeLockController(binding, vm, ::drawableOf, ::refreshActions)
     val brightnessController = BrightnessController(activity, binding, vm)
     val pdfThemeController = PdfThemeController(activity, binding, pref)
     val volumeKeyPager = VolumeKeyPager(binding, doc, pref)
@@ -381,6 +381,8 @@ class ReaderComposition(
         { intent -> linksLauncher.launch(intent) },
         { intent -> searchLauncher.launch(intent) },
         { intent -> goToPageGridLauncher.launch(intent) },
+        { bottomInWindow -> fullscreenController.onSearchBarTopBottomChanged(bottomInWindow) },
+        inlineAnnotationActionController::showHighlightCard,
     )
 
     val actionResolver: ConfigurableActionResolver = ConfigurableActionResolver(
@@ -394,6 +396,7 @@ class ReaderComposition(
         { readerHistory.hasTrail() },
         { userBookmarkController.isCurrentPageBookmarked },
         { vm.incognito },
+        { vm.horizontalSwipeLocked },
         createHandlers(),
     )
     val toolbarActionController = ToolbarActionController(
@@ -589,6 +592,7 @@ class ReaderComposition(
                 }
                 fullScreenButtonController.configure()
                 fullscreenController.reapplyStateAfterLoad()
+                zoomSwipeLockController.reapply()
                 autoScrollManager.setSpeed(doc.autoScrollSpeed ?: pref.getScrollSpeed())
                 if (event.pageCount == 1) {
                     fullScreenOptionsManager.permanentlyHidePageHandle()

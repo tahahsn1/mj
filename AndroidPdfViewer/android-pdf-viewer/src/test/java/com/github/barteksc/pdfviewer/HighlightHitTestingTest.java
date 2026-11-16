@@ -79,14 +79,66 @@ public class HighlightHitTestingTest {
     }
 
     @Test
-    public void matchingSkipsUngroupedAnnotationsAndRejectsUnmatchedGroups() {
-        HighlightAnnotation ungrouped = annotation(0, "", 0);
-        HighlightAnnotation grouped = annotation(1, "group", 20);
-        List<HighlightAnnotation> annotations = Arrays.asList(ungrouped, grouped);
+    public void matchingTreatsEachUngroupedHighlightAsItsOwnGroupAndSkipsSearchResults() {
+        HighlightAnnotation firstForeign = annotation(0, "", 0);
+        HighlightAnnotation secondForeign = annotation(1, "", 20);
+        HighlightAnnotation grouped = annotation(2, "group", 40);
+        HighlightAnnotation search = searchResult(3, 60);
+        List<HighlightAnnotation> annotations = Arrays.asList(firstForeign, secondForeign, grouped, search);
+
+        assertSame(secondForeign, HighlightHitTesting.findHighlightAnnotationMatching(annotations,
+                Collections.singletonList(secondForeign.getBounds())));
         assertNull(HighlightHitTesting.findHighlightAnnotationMatching(annotations,
-                Collections.singletonList(ungrouped.getBounds())));
+                Arrays.asList(firstForeign.getBounds(), secondForeign.getBounds())));
         assertSame(grouped, HighlightHitTesting.findHighlightAnnotationMatching(annotations,
                 Collections.singletonList(grouped.getBounds())));
+        assertNull(HighlightHitTesting.findHighlightAnnotationMatching(annotations,
+                Collections.singletonList(search.getBounds())));
+    }
+
+    @Test
+    public void aTapTargetsTheTopmostHighlightFromAnyAppButNeverASearchResult() {
+        HighlightAnnotation foreign = annotation(0, "", 0);
+        HighlightAnnotation grouped = annotation(1, "group", 0);
+        HighlightAnnotation search = searchResult(2, 0);
+
+        assertSame(foreign, HighlightHitTesting.findHighlightAnnotationAt(
+                Collections.singletonList(foreign), 5, 5, 0, 0));
+        assertSame(grouped, HighlightHitTesting.findHighlightAnnotationAt(
+                Arrays.asList(foreign, grouped, search), 5, 5, 0, 0));
+        assertSame(foreign, HighlightHitTesting.findHighlightAnnotationAt(
+                Arrays.asList(grouped, foreign, search), 5, 5, 0, 0));
+        assertNull(HighlightHitTesting.findHighlightAnnotationAt(
+                Collections.singletonList(search), 5, 5, 0, 0));
+        assertNull(HighlightHitTesting.findHighlightAnnotationAt(
+                Arrays.asList(foreign, grouped), 30, 5, 0, 0));
+    }
+
+    @Test
+    public void aTapOnTheNoteDotsBelowAHighlightTargetsThatHighlight() {
+        HighlightAnnotation noted = new HighlightAnnotation(0, "", rectF(0, 10, 10, 0), "", 0xFFFFFF00,
+                false, false, "a note", null);
+        HighlightAnnotation plain = annotation(1, "", 20);
+        List<HighlightAnnotation> annotations = Arrays.asList(noted, plain);
+
+        assertSame(noted, HighlightHitTesting.findHighlightAnnotationAt(annotations, 5, -3, 1, 4));
+        assertNull(HighlightHitTesting.findHighlightAnnotationAt(annotations, 25, -3, 1, 4));
+        assertNull(HighlightHitTesting.findHighlightAnnotationAt(annotations, 5, -5, 1, 4));
+    }
+
+    @Test
+    public void aListRowFindsAGroupByKeyAndAnUngroupedHighlightOnlyByItsOwnIndex() {
+        HighlightAnnotation grouped = annotation(0, "group", 0);
+        HighlightAnnotation foreign = annotation(1, "", 20);
+        HighlightAnnotation search = searchResult(2, 40);
+        List<HighlightAnnotation> annotations = Arrays.asList(grouped, foreign, search);
+
+        assertSame(grouped, HighlightHitTesting.findHighlightAnnotation(annotations, "group", 9));
+        assertSame(foreign, HighlightHitTesting.findHighlightAnnotation(annotations, "", 1));
+        assertSame(foreign, HighlightHitTesting.findHighlightAnnotation(annotations, null, 1));
+        assertNull(HighlightHitTesting.findHighlightAnnotation(annotations, "", 0));
+        assertNull(HighlightHitTesting.findHighlightAnnotation(annotations, "", 2));
+        assertNull(HighlightHitTesting.findHighlightAnnotation(annotations, "missing", 0));
     }
 
     @Test
@@ -114,5 +166,10 @@ public class HighlightHitTestingTest {
 
     private static HighlightAnnotation annotation(int index, String group, float left) {
         return new HighlightAnnotation(index, group, rectF(left, 10, left + 10, 0), "");
+    }
+
+    private static HighlightAnnotation searchResult(int index, float left) {
+        return new HighlightAnnotation(index, "", rectF(left, 10, left + 10, 0), "", 0xFFFF0000,
+                false, true, null, null);
     }
 }
