@@ -1,5 +1,5 @@
 diff --git a/core/fpdftext/BUILD.gn b/core/fpdftext/BUILD.gn
-index cea247e6b5fe5dad5197aa47d2c47eaba60cad33..f2a315c7c8db72e587c3eb6ee64dc1379a8ed32e 100644
+index 8a27e32d52c067d7164289cfc357eebed3aef5e0..aee79a8e886783e65d1636467e3a7ae240a87e39 100644
 --- a/core/fpdftext/BUILD.gn
 +++ b/core/fpdftext/BUILD.gn
 @@ -11,6 +11,7 @@ source_set("fpdftext") {
@@ -11,18 +11,18 @@ index cea247e6b5fe5dad5197aa47d2c47eaba60cad33..f2a315c7c8db72e587c3eb6ee64dc137
      "cpdf_textpagefind.h",
      "unicodenormalizationdata.cpp",
 diff --git a/core/fpdftext/cpdf_textpage.cpp b/core/fpdftext/cpdf_textpage.cpp
-index 411646e65dbfff8620d1378e151359bbc3548357..0b6e8e00ce2384eefbc673b6725f0fc067805dc5 100644
+index bf12456028d36383156c0c16baff92755dd7f1b9..38edaa4ea63a6c3eded73dac22882f37448c5eb3 100644
 --- a/core/fpdftext/cpdf_textpage.cpp
 +++ b/core/fpdftext/cpdf_textpage.cpp
-@@ -11,6 +11,7 @@
- 
+@@ -12,6 +12,7 @@
  #include <algorithm>
  #include <array>
+ #include <cmath>
 +#include <limits>
  #include <utility>
  #include <vector>
  
-@@ -802,6 +803,7 @@ void CPDF_TextPage::ProcessObject() {
+@@ -810,6 +811,7 @@ void CPDF_TextPage::ProcessObject() {
    ProcessTransformedTextObjects();
    text_objects_.clear();
    CloseTempLine();
@@ -30,11 +30,11 @@ index 411646e65dbfff8620d1378e151359bbc3548357..0b6e8e00ce2384eefbc673b6725f0fc0
  }
  
  void CPDF_TextPage::ProcessFormObject(CPDF_FormObject* form_obj,
-@@ -878,10 +880,145 @@ void CPDF_TextPage::CloseTempLine() {
-     }
-     prev_char_is_space = true;
+@@ -896,10 +898,145 @@ void CPDF_TextPage::CloseTempLine() {
    }
--  CFX_BidiString bidi(str, /*auto_order=*/false);
+ 
+   const WideString str = temp_text_buf_.MakeString();
+-  CFX_BidiString bidi(str, /*auto_order=*/true);
 -  if (rtl_) {
 +  // Infer an unambiguously RTL visual line, but preserve the default direction
 +  // for mixed-language lines and logical ActualText replacements.
@@ -178,7 +178,7 @@ index 411646e65dbfff8620d1378e151359bbc3548357..0b6e8e00ce2384eefbc673b6725f0fc0
    // Bidi may move glyphs/replacement occurrences, but must not reverse or split
    // the logical Unicode sequence inside a ToUnicode mapping or ActualText span.
    std::map<uint32_t, std::vector<size_t>> mappings;
-@@ -912,7 +1049,11 @@ void CPDF_TextPage::CloseTempLine() {
+@@ -930,7 +1067,11 @@ void CPDF_TextPage::CloseTempLine() {
      mappings.erase(mapping);
    };
    const auto emit = [&](size_t index, bool is_rtl) {
@@ -191,7 +191,7 @@ index 411646e65dbfff8620d1378e151359bbc3548357..0b6e8e00ce2384eefbc673b6725f0fc0
    };
    const auto visit = [&](const CFX_BidiString& order, size_t offset,
                           auto&& visit_character) {
-@@ -936,6 +1077,28 @@ void CPDF_TextPage::CloseTempLine() {
+@@ -954,6 +1095,28 @@ void CPDF_TextPage::CloseTempLine() {
      }
    };
    visit(bidi, 0, emit);
@@ -218,13 +218,13 @@ index 411646e65dbfff8620d1378e151359bbc3548357..0b6e8e00ce2384eefbc673b6725f0fc0
 +    }
 +  }
    temp_char_list_.clear();
-   temp_text_buf_.Delete(0, temp_text_buf_.GetLength());
+   temp_text_buf_.Clear();
  }
 diff --git a/core/fpdftext/cpdf_textpage.h b/core/fpdftext/cpdf_textpage.h
-index cf58ceb17e36f475a32fdd46558ff4475ae31cfb..8de7102d9a32ce6e7e15bd066ba08aa0d35511c4 100644
+index 938e858fd8136fd640384cd109ef0d7c5ce3cf3c..3860f921bfde1920afb35f6007c4b50d98b2a3af 100644
 --- a/core/fpdftext/cpdf_textpage.h
 +++ b/core/fpdftext/cpdf_textpage.h
-@@ -156,6 +156,7 @@ class CPDF_TextPage {
+@@ -155,6 +155,7 @@ class CPDF_TextPage {
                                 size_t form_occurrence,
                                 size_t& next_form_occurrence);
    void ProcessObject();
@@ -968,13 +968,15 @@ index 0000000000000000000000000000000000000000..551cdb90ba2394e633e6f3497da9f251
 +  return true;
 +}
 diff --git a/fpdfsdk/fpdf_text_embeddertest.cpp b/fpdfsdk/fpdf_text_embeddertest.cpp
-index 983e920e4b8dc92f2311f7366560c51cc61c3d76..0131e1cce854c57c3cca46139af9051ea1e60670 100644
+index a9cbf26bcf833052d6c5d064c06b99cc3bbf8527..78b4e88237538914e0736c09677b70fdc98bb854 100644
 --- a/fpdfsdk/fpdf_text_embeddertest.cpp
 +++ b/fpdfsdk/fpdf_text_embeddertest.cpp
-@@ -2760,6 +2760,129 @@ TEST_F(FPDFTextEmbedderTest, ActualTextRtl) {
+@@ -2880,6 +2880,130 @@ TEST_F(FPDFTextEmbedderTest, RtlMultiCharGlyph) {
+             FPDFText_GetText(text_page.get(), 0, std::size(buffer), buffer));
+   EXPECT_THAT(pdfium::span(buffer).first<kExpectedTextSize>(),
                ElementsAreArray(kExpectedText));
- }
- 
++}
++
 +TEST_F(FPDFTextEmbedderTest, ArabicVisualWordOrder) {
 +  ASSERT_TRUE(OpenDocument("arabic_visual_units.pdf"));
 +  ASSERT_EQ(2, FPDF_GetPageCount(document()));
@@ -1097,11 +1099,10 @@ index 983e920e4b8dc92f2311f7366560c51cc61c3d76..0131e1cce854c57c3cca46139af9051e
 +    EXPECT_FALSE(FPDFText_FindNext(search.get()));
 +  }
 +}
-+
+ 
  TEST_F(FPDFTextEmbedderTest, ActualTextRtlMixedUnits) {
    ASSERT_TRUE(OpenDocument("actualtext_rtl_units.pdf"));
-   // Page 0 paints [ActualText SHEEN], ordinary YA AIN LAM LAM. The replacement
-@@ -2969,3 +3092,194 @@ TEST_F(FPDFTextEmbedderTest, ArabicMarkedPresentationForm) {
+@@ -3090,3 +3214,194 @@ TEST_F(FPDFTextEmbedderTest, ArabicMarkedPresentationForm) {
      EXPECT_FALSE(FPDFText_FindNext(search.get()));
    }
  }

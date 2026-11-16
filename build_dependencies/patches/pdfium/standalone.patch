@@ -1,8 +1,8 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index b8a3630d7299b16011b2009d134b29ce568bfb92..f5eaedb8c4bac079ab71b2cbc4c5d835ce2d8b4e 100644
+index 6834a5e159e75f95067e0dfb3c2f1f37fa0831e3..ece66a2916fc4f99b93b974008864e0eb1d90528 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
-@@ -137,7 +137,12 @@ config("pdfium_common_config") {
+@@ -133,7 +133,12 @@ config("pdfium_common_config") {
  }
  
  config("pdfium_implementation_config") {
@@ -16,7 +16,7 @@ index b8a3630d7299b16011b2009d134b29ce568bfb92..f5eaedb8c4bac079ab71b2cbc4c5d835
    visibility = [ ":pdfium_public_headers" ]
  }
  
-@@ -231,12 +236,16 @@ group("pdfium_public_headers") {
+@@ -229,12 +234,16 @@ group("pdfium_public_headers") {
    ]
  }
  
