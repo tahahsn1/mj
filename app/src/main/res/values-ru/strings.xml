@@ -289,6 +289,8 @@
     <string name="export_failed">Ошибка экспорта</string>
     <string name="export_by_author">автор: %1$s</string>
     <string name="export_quote_label">Цитата</string>
+    <string name="export_section_start">--- %1$s: начало</string>
+    <string name="export_section_end">--- %1$s: конец</string>
     <string name="export_notes_line">%1$d заметок · экспортировано %2$s</string>
     <string name="user_highlights_title">Мои подсветки</string>
     <string name="no_user_highlights">В этом документе нет подсветок</string>

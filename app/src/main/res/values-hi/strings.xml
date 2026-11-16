@@ -289,6 +289,8 @@
     <string name="export_failed">निर्यात विफल</string>
     <string name="export_by_author">%1$s द्वारा</string>
     <string name="export_quote_label">उद्धरण</string>
+    <string name="export_section_start">--- %1$s आरंभ</string>
+    <string name="export_section_end">--- %1$s समाप्त</string>
     <string name="export_notes_line">%1$d नोट्स · %2$s को निर्यात किया गया</string>
     <string name="user_highlights_title">मेरी हाइलाइट्स</string>
     <string name="no_user_highlights">इस दस्तावेज़ में कोई हाइलाइट नहीं</string>

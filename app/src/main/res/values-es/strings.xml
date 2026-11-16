@@ -289,6 +289,8 @@
     <string name="export_failed">Error al exportar</string>
     <string name="export_by_author">por %1$s</string>
     <string name="export_quote_label">Cita</string>
+    <string name="export_section_start">--- %1$s: inicio</string>
+    <string name="export_section_end">--- %1$s: fin</string>
     <string name="export_notes_line">%1$d notas · exportado %2$s</string>
     <string name="user_highlights_title">Mis Resaltados</string>
     <string name="no_user_highlights">No hay resaltados en este documento</string>

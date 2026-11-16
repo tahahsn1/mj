@@ -336,6 +336,8 @@
     <string name="export_failed">Export failed</string>
     <string name="export_by_author">by %1$s</string>
     <string name="export_quote_label">Quote</string>
+    <string name="export_section_start">--- %1$s Start</string>
+    <string name="export_section_end">--- %1$s End</string>
     <string name="export_notes_line">%1$d notes · exported %2$s</string>
     <string name="user_highlights_title">My Highlights</string>
     <string name="no_user_highlights">No highlights in this document</string>

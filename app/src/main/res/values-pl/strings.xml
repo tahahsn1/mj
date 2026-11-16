@@ -289,6 +289,8 @@
     <string name="export_failed">Eksport nie powiódł się</string>
     <string name="export_by_author">autor: %1$s</string>
     <string name="export_quote_label">Cytat</string>
+    <string name="export_section_start">--- %1$s: początek</string>
+    <string name="export_section_end">--- %1$s: koniec</string>
     <string name="export_notes_line">%1$d notatek · wyeksportowano %2$s</string>
     <string name="user_highlights_title">Moje zaznaczenia</string>
     <string name="no_user_highlights">Brak zaznaczeń w tym dokumencie</string>

@@ -289,6 +289,8 @@
     <string name="export_failed">Помилка експорту</string>
     <string name="export_by_author">від %1$s</string>
     <string name="export_quote_label">Цитата</string>
+    <string name="export_section_start">--- %1$s: початок</string>
+    <string name="export_section_end">--- %1$s: кінець</string>
     <string name="export_notes_line">%1$d нотаток · експортовано %2$s</string>
     <string name="user_highlights_title">Мої виділення</string>
     <string name="no_user_highlights">Немає виділень у цьому документі</string>

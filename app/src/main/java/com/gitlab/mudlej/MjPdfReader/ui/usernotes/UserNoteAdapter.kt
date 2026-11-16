@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
+import com.gitlab.mudlej.MjPdfReader.core.io.localizeDate
 import com.gitlab.mudlej.MjPdfReader.databinding.RowUserNoteBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
@@ -77,7 +78,7 @@ class UserNoteAdapter(
             binding.noteLocationPill.visibility = if (expanded && tocPath != null) View.VISIBLE else View.GONE
             binding.noteLocationPill.text = tocPath
 
-            val date = convertDateString(item.creationDate)
+            val date = convertDateString(item.creationDate)?.let { localizeDate(it, context.resources.configuration.locales[0]) }
             binding.noteDate.visibility = if (expanded && date != null) View.VISIBLE else View.GONE
             binding.noteDate.text = date
 

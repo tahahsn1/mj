@@ -11,12 +11,22 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 val appDateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 val appDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 private val pdfDateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("'D:'yyyyMMddHHmmss")
 
 fun pdfDateNow(): String = LocalDateTime.now().format(pdfDateFormatter)
+
+fun localizeDigits(text: String, locale: Locale): String {
+    val zero = DecimalFormatSymbols.getInstance(locale).zeroDigit
+    return text.map { if (it in '0'..'9') zero + (it - '0') else it }.joinToString("")
+}
+
+fun localizeDate(text: String, locale: Locale): String =
+    localizeDigits(if (locale.language == "ar") text.replace('-', '/') else text, locale)
 
 fun formatRelativeDate(context: Context, dateTime: LocalDateTime): String {
     val (unit, count) = relativeDateBucket(dateTime.toLocalDate(), LocalDate.now())
