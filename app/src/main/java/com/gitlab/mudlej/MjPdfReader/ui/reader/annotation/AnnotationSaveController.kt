@@ -161,21 +161,25 @@ class AnnotationSaveController(
     }
 
     private fun confirmOverwritingDifferentFile(destinationUri: Uri, sourceUri: Uri, durable: Boolean) {
-        val destinationName = runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
         val postSaveAction = vm.pendingPostSaveAction
         val postSaveActionUri = vm.pendingPostSaveActionUri
         vm.pendingPostSaveAction = null
         vm.pendingPostSaveActionUri = null
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.annotation_save_different_file_title)
-            .setMessage(activity.getString(R.string.annotation_save_different_file_message, destinationName))
-            .setPositiveButton(R.string.annotation_save_overwrite_action) { _, _ ->
-                vm.pendingPostSaveAction = postSaveAction
-                vm.pendingPostSaveActionUri = postSaveActionUri
-                saveHighlightsToUri(destinationUri, sourceUri, saveDestinationDurably = durable)
+        scope.launch {
+            val destinationName = withContext(Dispatchers.IO) {
+                runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.annotation_save_different_file_title)
+                .setMessage(activity.getString(R.string.annotation_save_different_file_message, destinationName))
+                .setPositiveButton(R.string.annotation_save_overwrite_action) { _, _ ->
+                    vm.pendingPostSaveAction = postSaveAction
+                    vm.pendingPostSaveActionUri = postSaveActionUri
+                    saveHighlightsToUri(destinationUri, sourceUri, saveDestinationDurably = durable)
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
     }
 
     private fun resolvesToSameDocument(first: Uri, second: Uri): Boolean {

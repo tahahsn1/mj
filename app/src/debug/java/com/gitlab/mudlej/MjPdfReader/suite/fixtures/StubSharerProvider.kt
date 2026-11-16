@@ -8,6 +8,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.MediaStore
@@ -15,6 +16,7 @@ import android.provider.OpenableColumns
 import java.io.File
 import java.io.FileNotFoundException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -67,9 +69,16 @@ class StubSharerProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor {
         val name = nameOf(uri)
+        val columns = projection?.toList() ?: listOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            mainThreadQueryNames.add(name)
+            if (OpenableColumns.DISPLAY_NAME in columns) {
+                mainThreadDisplayNameQueryNames.add(name)
+            }
+        }
+        queryDelays[name]?.let { Thread.sleep(it) }
         val file = resolveFile(name)
             ?: throw FileNotFoundException("$AUTHORITY has nothing published under $name")
-        val columns = projection?.toList() ?: listOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
         val cursor = MatrixCursor(columns.toTypedArray())
         val row: Array<Any?> = columns.map { column ->
             when (column) {
@@ -110,6 +119,9 @@ class StubSharerProvider : ContentProvider() {
         private val canonicalPathNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val writableNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val openGates = ConcurrentHashMap<String, OpenGate>()
+        private val queryDelays = ConcurrentHashMap<String, Long>()
+        private val mainThreadQueryNames = CopyOnWriteArrayList<String>()
+        private val mainThreadDisplayNameQueryNames = CopyOnWriteArrayList<String>()
 
         private class OpenGate(
             val condition: () -> Boolean,
@@ -162,6 +174,15 @@ class StubSharerProvider : ContentProvider() {
             reportedDisplayNames[name] = reported
         }
 
+        fun delayQueries(name: String, delayMs: Long) {
+            queryDelays[name] = delayMs
+        }
+
+        fun mainThreadQueryCount(name: String): Int = mainThreadQueryNames.count { it == name }
+
+        fun mainThreadDisplayNameQueryCount(name: String): Int =
+            mainThreadDisplayNameQueryNames.count { it == name }
+
         fun blockFirstOpenMatching(name: String, condition: () -> Boolean) {
             openGates.remove(name)?.release?.countDown()
             openGates[name] = OpenGate(condition)
@@ -190,6 +211,9 @@ class StubSharerProvider : ContentProvider() {
             reportedDisplayNames.clear()
             canonicalPathNames.clear()
             writableNames.clear()
+            queryDelays.clear()
+            mainThreadQueryNames.clear()
+            mainThreadDisplayNameQueryNames.clear()
             runCatching { stagingRoot.deleteRecursively() }
         }
 

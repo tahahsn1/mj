@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.reader.load
 
+import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
 import androidx.core.net.toUri
@@ -27,6 +28,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfPasswordException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,6 +51,7 @@ class DocumentLoader(
 
     private val listeners = mutableListOf<DocumentListener>()
     private var hashErrorShownForToken = -1L
+    private var displayNameJob: Job? = null
     private val doc get() = vm.doc
     private val context get() = binding.root.context
 
@@ -107,9 +110,10 @@ class DocumentLoader(
             return
         }
 
+        val sameDocument = doc.uri == uri
         prepareNewDocument(uri)
 
-        doc.name = getFileName(context, uri)
+        resolveDisplayName(uri, sameDocument)
         ui.updateActionBar()
         ui.updateTitle()
         doc.resetLength()
@@ -123,6 +127,25 @@ class DocumentLoader(
         }
         else {
             loadCurrentDocument(savePassword)
+        }
+    }
+
+    private fun resolveDisplayName(uri: Uri, keepCurrentName: Boolean) {
+        displayNameJob?.cancel()
+        displayNameJob = null
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            doc.name = getFileName(context, uri)
+            return
+        }
+        if (!keepCurrentName) {
+            doc.name = ""
+        }
+        displayNameJob = scope.launch {
+            val name = withContext(Dispatchers.IO) { getFileName(context, uri) }
+            if (doc.uri == uri) {
+                doc.name = name
+                ui.updateTitle()
+            }
         }
     }
 
@@ -232,6 +255,7 @@ class DocumentLoader(
             doc.detectedReadingDirection = readingDirectionState.detectedDirection
             doc.effectiveReadingDirection = readingDirectionState.effectiveDirection
             doc.readingDirectionResolved = true
+            displayNameJob?.join()
             withContext(Dispatchers.Main) {
                 if (vm.isCurrent(loadToken, documentUri)) {
                     configureAndLoad(
