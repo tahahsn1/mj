@@ -135,7 +135,9 @@ object OnlineDocumentStore {
         val directory = incognitoDirectory(context)
         val files = directory.listFiles()
         if (files == null) {
-            incognitoMayHoldFiles = directory.exists()
+            if (directory.exists()) {
+                incognitoMayHoldFiles = true
+            }
             return
         }
         files.forEach { file ->

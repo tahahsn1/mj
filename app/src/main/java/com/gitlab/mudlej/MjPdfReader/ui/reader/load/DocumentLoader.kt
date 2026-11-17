@@ -516,6 +516,9 @@ class DocumentLoader(
                 doc.fileHash = hash
                 emit { it.onFileHashComputed() }
                 attachPreviewDiskIfCurrent(hash, loadToken, documentUri)
+                if (!vm.isCurrent(loadToken, documentUri)) {
+                    return@launch
+                }
                 if (historyPolicy.canRecord() && vm.canPersistPosition(pageNumber)) {
                     pdfRepository.setPageNumber(hash, pageNumber, positionOrder)
                 }
