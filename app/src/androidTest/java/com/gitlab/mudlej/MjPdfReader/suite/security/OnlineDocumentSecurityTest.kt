@@ -322,10 +322,7 @@ class OnlineDocumentSecurityTest {
                             "declared ($label)",
                     )
                 } else {
-                    Await.until("the $label case reports an error", Await.LONG_TIMEOUT_MS) {
-                        Snackbars.currentText() != null ||
-                            reader.readStateOrNull()?.loadState == DocumentLoadState.FAILED
-                    }
+                    Snackbars.awaitText(string(R.string.toast_download_not_a_pdf), Await.LONG_TIMEOUT_MS)
                     assertEquals(
                         "the $label case must not replace the open document",
                         documentUri,
@@ -336,6 +333,7 @@ class OnlineDocumentSecurityTest {
                             IntakeReader.onlineCacheFiles().map { it.name },
                         IntakeReader.onlineCacheFiles().isEmpty(),
                     )
+                    Snackbars.awaitGone()
                 }
             }
         }

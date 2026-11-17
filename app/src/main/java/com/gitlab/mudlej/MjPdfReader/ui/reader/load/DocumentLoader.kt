@@ -86,6 +86,7 @@ class DocumentLoader(
         state = LoadState.Idle
         emit { it.onDocumentReset() }
         vm.beginNewDocument(uri, pref.getAlwaysHideMargins())
+        vm.pendingDownloadUrl = null
         OnlineDocumentStore.sweepIncognito(context, keepIncognitoFile)
         ui.updateDirtyUi()
     }
@@ -111,11 +112,7 @@ class DocumentLoader(
             return
         }
 
-        val scheme = uri.scheme
-        val isOnline = scheme.equals("http", ignoreCase = true) ||
-            scheme.equals("https", ignoreCase = true) ||
-            scheme?.contains("org.nextcloud.documents") == true
-        if (isOnline) {
+        if (uri.isOnlineDocument()) {
             openOnlineDocument(uri)
             return
         }
@@ -563,6 +560,11 @@ class DocumentLoader(
         const val TAG = "DocumentLoader"
         const val LOCAL_LOAD_PROGRESS_DELAY_MS = 150L
     }
+}
+
+internal fun Uri.isOnlineDocument(): Boolean {
+    val scheme = scheme
+    return scheme.isOnlinePdfScheme() || scheme?.contains("org.nextcloud.documents") == true
 }
 
 internal data class IdentityDecision(

@@ -29,6 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.reflect.KMutableProperty0
 
 class OnlinePdfController(
     private val activity: MainActivity,
@@ -37,13 +38,14 @@ class OnlinePdfController(
     private val scope: CoroutineScope,
     private val isIncognito: () -> Boolean,
     private val requestSaveToDownloadPermission: () -> Unit,
-    private val loadFromFile: (Uri, File) -> Unit,
+    private val loadFromFile: (Uri, File) -> Boolean,
     private val openConfirmedLink: (Uri) -> Unit,
+    pendingDownloadUrl: KMutableProperty0<String?>,
 ) {
 
-    private var downloadGeneration = 0L
+    private var freshDownloadUrl: String? = null
 
-    var downloadingUrl: String? = null
+    var downloadingUrl: String? by pendingDownloadUrl
         private set
 
     fun showOpenOnlinePdfDialog(
@@ -109,14 +111,16 @@ class OnlinePdfController(
     }
 
     fun downloadOrShowDownloadedFile(uri: Uri) {
-        val file = OnlineDocumentStore.fileFor(activity, uri.toString())
+        val url = uri.toString()
+        if (url == downloadingUrl) {
+            return
+        }
+        val file = OnlineDocumentStore.fileFor(activity, url)
         if (file != null) {
-            downloadGeneration++
-            downloadingUrl = null
-            loadFromFile(uri, file)
+            showDownloadedFile(uri, file)
         }
         else {
-            startDownload(uri.toString())
+            startDownload(url)
         }
     }
 
@@ -125,22 +129,18 @@ class OnlinePdfController(
         binding.progressBar.progress = 0
         binding.progressBar.visibility = View.VISIBLE
         binding.pickFileButton.visibility = View.GONE
-        val generation = ++downloadGeneration
-        val shownUri = pdf.uri
         downloadingUrl = url
         scope.launch {
             val result = withContext(Dispatchers.IO) { download(url, allowInsecureRedirect) }
-            if (generation != downloadGeneration) {
-                return@launch
-            }
-            downloadingUrl = null
-            if (pdf.uri != shownUri) {
+            if (downloadingUrl != url) {
                 return@launch
             }
             when (result) {
                 is DownloadResult.Success -> {
+                    downloadingUrl = null
                     binding.progressBar.isIndeterminate = true
-                    saveToFileAndDisplay(url.toUri(), result.file)
+                    freshDownloadUrl = url
+                    showDownloadedFile(url.toUri(), result.file)
                 }
                 is DownloadResult.InsecureRedirect -> askToProceedOverCleartext(url, result.target)
                 is DownloadResult.TooLarge -> showDownloadError(R.string.toast_download_too_large)
@@ -208,6 +208,7 @@ class OnlinePdfController(
     }
 
     private fun showDownloadError(messageRes: Int) {
+        downloadingUrl = null
         activity.hideProgress()
         if (binding.pdfView.pageCount == 0) {
             binding.pickFileButton.visibility = View.VISIBLE
@@ -215,14 +216,19 @@ class OnlinePdfController(
         AppSnackbar.make(binding.root, messageRes, Snackbar.LENGTH_LONG).show()
     }
 
-    fun saveToFileAndDisplay(uri: Uri, file: File?) {
+    private fun showDownloadedFile(uri: Uri, file: File?) {
         if (file == null) {
             showDownloadError(R.string.toast_generic_download_error)
             return
         }
-        loadFromFile(uri, file)
-        if (!isIncognito()) {
-            saveToDownloadFolderIfAllowed(file)
+        if (!loadFromFile(uri, file)) {
+            return
+        }
+        if (freshDownloadUrl == uri.toString()) {
+            freshDownloadUrl = null
+            if (!isIncognito()) {
+                saveToDownloadFolderIfAllowed(file)
+            }
         }
     }
 

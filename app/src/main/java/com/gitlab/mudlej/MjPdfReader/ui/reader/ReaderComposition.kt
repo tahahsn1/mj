@@ -351,8 +351,9 @@ class ReaderComposition(
         scope,
         { vm.incognito },
         { saveToDownloadPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) },
-        { uri, file -> documentLoader.displayDownloadedFile(uri, file) },
-        { uri -> ui.runAfterDirtyAnnotationPrompt(PostSaveAction.DISPLAY_URI, uri) },
+        { uri, file -> activity.displayDownloadedFile(uri, file) },
+        { uri -> activity.displayFromUri(uri, savePassword = true) },
+        vm::pendingDownloadUrl,
     )
 
     val readerHistory: ReaderHistoryManager = ReaderHistoryManager({ binding.pdfView }, ::onHistoryChanged)

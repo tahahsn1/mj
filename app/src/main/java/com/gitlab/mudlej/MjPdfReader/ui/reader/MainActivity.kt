@@ -57,6 +57,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfPropertiesSummary
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.ReaderAnnotationDebug
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.LoadState
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.isOnlineDocument
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -188,10 +189,13 @@ class MainActivity : AppCompatActivity(), ReaderUi {
 
     private fun openInitialDocument(savedInstanceState: Bundle?) {
         var pendingCleartextUri: Uri? = null
+        var interruptedDownload: Uri? = null
         if (savedInstanceState != null) {
             restoreInstanceState(savedInstanceState)
             pendingCleartextUri = externalIntentUri()
                 ?.takeIf { it.isCleartextHttp() && !isDisplayingUri(it.toString()) }
+            interruptedDownload = vm.pendingDownloadUrl?.takeIf { it != pdf.uri?.toString() }?.let(Uri::parse)
+            vm.pendingDownloadUrl = null
         }
         else {
             val intentUri = intent.data
@@ -214,6 +218,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         }
 
         displayFromUri(pdf.uri, true)
+        interruptedDownload?.let { displayFromUri(it, true) }
         pendingCleartextUri?.let(::openExternalUri)
     }
 
@@ -263,6 +268,8 @@ class MainActivity : AppCompatActivity(), ReaderUi {
                 onCancel = { clearPendingExternalUri(uri) },
                 onConfirmed = { clearPendingExternalUri(uri) },
             )
+        } else if (uri.isOnlineDocument()) {
+            displayFromUri(uri, savePassword = true)
         } else {
             runAfterDirtyAnnotationPrompt(PostSaveAction.DISPLAY_URI, uri)
         }
@@ -391,6 +398,21 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         if (uri != null) {
             closeOtherReaderWindows()
         }
+    }
+
+    internal fun displayDownloadedFile(uri: Uri, file: File): Boolean {
+        val restoring = pdf.uri == uri && documentLoader.state is LoadState.Idle
+        if (!restoring && annotationController.hasUnsavedAnnotations) {
+            if (onlinePdfController.downloadingUrl == null) {
+                hideProgress()
+            }
+            runAfterDirtyAnnotationPrompt(PostSaveAction.DISPLAY_URI, uri)
+            return false
+        }
+        documentLoader.displayDownloadedFile(uri, file)
+        updatePickFileButtonVisibility()
+        closeOtherReaderWindows()
+        return true
     }
 
     override fun updateTitle() {

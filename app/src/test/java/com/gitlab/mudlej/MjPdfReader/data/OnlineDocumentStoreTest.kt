@@ -111,6 +111,26 @@ class OnlineDocumentStoreTest {
     }
 
     @Test
+    fun twoOverlappingWritesOfTheSameAddressBothStoreTheWholeFile() {
+        val bytes = pdfBytes(4096)
+        var inner: OnlineDocumentStore.WriteResult? = null
+        val outerInput = object : ByteArrayInputStream(bytes) {
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+                if (inner == null) {
+                    inner = OnlineDocumentStore.write(context, "shared", false, bytes.inputStream(), 4096)
+                }
+                return super.read(buffer, offset, minOf(length, 1024))
+            }
+        }
+        val outer = OnlineDocumentStore.write(context, "shared", false, outerInput, 4096)
+
+        assertTrue(inner is OnlineDocumentStore.WriteResult.Stored)
+        assertTrue(outer is OnlineDocumentStore.WriteResult.Stored)
+        assertArrayEquals(bytes, OnlineDocumentStore.fileFor(context, "shared")!!.readBytes())
+        assertNoPartialFiles()
+    }
+
+    @Test
     fun theNextWritePrunesAnOldFileAndKeepsARecentFile() {
         val directory = File(context.cacheDir, "online-pdf").apply { mkdirs() }
         val old = File(directory, "old.pdf").apply { writeText("%PDF-old") }
