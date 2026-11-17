@@ -2,10 +2,12 @@
 package com.github.barteksc.pdfviewer;
 
 import android.graphics.Bitmap;
+import android.graphics.RectF;
 import com.github.barteksc.pdfviewer.support.PdfiumTestSupport;
 import com.github.barteksc.pdfviewer.util.Constants;
 import com.github.barteksc.pdfviewer.util.Util;
 import com.shockwave.pdfium.util.Size;
+import com.shockwave.pdfium.util.SizeF;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -138,8 +140,150 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
         assertEquals(6 * (1f / 7), last.boundsTop, 0f);
         assertEquals(1f, last.boundsRight, 0f);
         assertEquals(1f, last.boundsBottom, 0f);
-        assertEquals((256 / (1f / 7)) * (1 - 6 * (1f / 7)), last.renderWidth, 0f);
+        assertEquals(256f, last.renderWidth, 0f);
         assertEquals(last.renderWidth, last.renderHeight, 0f);
+    }
+
+    @Test
+    public void tilesRenderAtTheirOnScreenPixelSizeAtFitWidth() {
+        assertTilesMatchTheScreen(1f, 9, 360f);
+    }
+
+    @Test
+    public void tilesRenderAtTheirOnScreenPixelSizeWhenZoomedIn() {
+        assertTilesMatchTheScreen(2f, 15, 432f);
+    }
+
+    @Test
+    public void tilesDrawOneToOneOnWholeDevicePixelsAfterAPinch() {
+        float zoom = 1.327f;
+        float translationX = -176.746f;
+        float translationY = -145.515f;
+        PdfFile file = PdfFileTestSupport.uniform(1, 612, 792)
+                .view(1080, 1563).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+        Loader loader = new Loader(file, 1080, 1563, true);
+        when(loader.view.getZoom()).thenReturn(zoom);
+        loader.loader.loadPages();
+        assertFalse(loader.tasks.isEmpty());
+        for (RenderTask task : loader.tasks) {
+            RectF bounds = new RectF();
+            bounds.left = task.boundsLeft;
+            bounds.top = task.boundsTop;
+            bounds.right = task.boundsRight;
+            bounds.bottom = task.boundsBottom;
+            RectF destination = new RectF();
+            PagesLoader.tileDestination(destination, bounds, file.getPageSize(task.page), zoom, translationX, translationY);
+            assertEquals(task.renderWidth, destination.right - destination.left, 0.001f);
+            assertEquals(task.renderHeight, destination.bottom - destination.top, 0.001f);
+            assertOnDevicePixel(translationX + destination.left);
+            assertOnDevicePixel(translationY + destination.top);
+        }
+    }
+
+    @Test
+    public void zoomInSnapshotCoversOnlyTheVisiblePartOfThePageWithHeadroom() {
+        Loader loader = pinchLoader();
+        loader.loader.loadViewportSnapshot(true, 1080f, 0f);
+        assertEquals(1, loader.tasks.size());
+        RenderTask snapshot = loader.tasks.get(0);
+        assertTrue(snapshot.snapshot);
+        assertEquals(540f, snapshot.boundsLeft * 2160f, 0.01f);
+        assertEquals(1620f, snapshot.boundsRight * 2160f, 0.01f);
+        assertEquals(600f, snapshot.boundsTop * pinchPageHeight(loader), 0.01f);
+        assertEquals(2163f, snapshot.boundsBottom * pinchPageHeight(loader), 0.01f);
+        assertEquals(1080f * Constants.Pinch.SCALE_IN_HEADROOM, snapshot.renderWidth, 1f);
+        assertEquals(1563f * Constants.Pinch.SCALE_IN_HEADROOM, snapshot.renderHeight, 1f);
+    }
+
+    @Test
+    public void zoomOutSnapshotReachesTheAreaTheNextStepRevealsAtScreenResolution() {
+        Loader loader = pinchLoader();
+        loader.loader.loadViewportSnapshot(false, 540f, 781.5f);
+        assertEquals(1, loader.tasks.size());
+        RenderTask snapshot = loader.tasks.get(0);
+        assertTrue(snapshot.snapshot);
+        assertEquals(405f, snapshot.boundsLeft * 2160f, 0.01f);
+        assertEquals(1755f, snapshot.boundsRight * 2160f, 0.01f);
+        assertEquals(404f, snapshot.boundsTop * pinchPageHeight(loader), 0.01f);
+        assertEquals(2359f, snapshot.boundsBottom * pinchPageHeight(loader), 0.01f);
+        assertEquals(1350f, snapshot.renderWidth, 0f);
+        assertEquals(1955f, snapshot.renderHeight, 1f);
+    }
+
+    @Test
+    public void zoomOutSnapshotReachesAwayFromAnOffCentrePinch() {
+        Loader loader = pinchLoader();
+        loader.loader.loadViewportSnapshot(false, 1080f, 0f);
+        assertEquals(1, loader.tasks.size());
+        RenderTask snapshot = loader.tasks.get(0);
+        assertEquals(270f, snapshot.boundsLeft * 2160f, 0.01f);
+        assertEquals(1620f, snapshot.boundsRight * 2160f, 0.01f);
+        assertEquals(600f, snapshot.boundsTop * pinchPageHeight(loader), 0.01f);
+        assertEquals(2554f, snapshot.boundsBottom * pinchPageHeight(loader), 0.01f);
+        assertEquals(1350f, snapshot.renderWidth, 0f);
+        assertEquals(1954f, snapshot.renderHeight, 1f);
+    }
+
+    @Test
+    public void zoomOutSnapshotReachesTheSideAPageEdgeRevealsWhenThePinchIsAwayFromIt() {
+        Loader loader = pinchLoader();
+        when(loader.view.getCurrentXOffset()).thenReturn(-1080f);
+        loader.loader.loadViewportSnapshot(false, 0f, 781.5f);
+        assertEquals(1, loader.tasks.size());
+        RenderTask snapshot = loader.tasks.get(0);
+        assertEquals(810f, snapshot.boundsLeft * 2160f, 0.01f);
+        assertEquals(2160f, snapshot.boundsRight * 2160f, 0.01f);
+        assertEquals(1350f, snapshot.renderWidth, 0f);
+    }
+
+    @Test
+    public void zoomOutSnapshotIsSkippedWhenCachedPartsAlreadyCoverItAtScreenResolution() {
+        Loader loader = pinchLoader();
+        when(loader.view.cacheManager.coversAtScale(eq(0), any(), eq(2160f), eq(pinchPageHeight(loader)))).thenReturn(true);
+        loader.loader.loadViewportSnapshot(false, 540f, 781.5f);
+        assertTrue(loader.tasks.isEmpty());
+        loader.loader.loadViewportSnapshot(true, 540f, 781.5f);
+        assertEquals(1, loader.tasks.size());
+    }
+
+    private static float pinchPageHeight(Loader loader) {
+        return loader.view.pdfFile.getPageSize(0).getHeight() * 2f;
+    }
+
+    private static Loader pinchLoader() {
+        PdfFile file = PdfFileTestSupport.uniform(1, 612, 792)
+                .view(1080, 1563).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+        Loader loader = new Loader(file, 1080, 1563, true);
+        when(loader.view.getZoom()).thenReturn(2f);
+        when(loader.view.getCurrentXOffset()).thenReturn(-540f);
+        when(loader.view.getCurrentYOffset()).thenReturn(-600f);
+        return loader;
+    }
+
+    private static void assertOnDevicePixel(float deviceCoordinate) {
+        assertEquals(Math.round(deviceCoordinate), deviceCoordinate, 0.001f);
+    }
+
+    private static void assertTilesMatchTheScreen(float zoom, int tileCount, float tileWidth) {
+        float original = Constants.PART_SIZE;
+        try {
+            Constants.PART_SIZE = 512;
+            PdfFile file = PdfFileTestSupport.uniform(1, 612, 792)
+                    .view(1080, 1563).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+            Loader loader = new Loader(file, 1080, 1563, true);
+            when(loader.view.getZoom()).thenReturn(zoom);
+            loader.loader.loadPages();
+            SizeF onScreen = file.getScaledPageSize(0, zoom);
+            assertEquals(tileCount, loader.tasks.size());
+            for (RenderTask task : loader.tasks) {
+                float exactHeight = (task.boundsBottom - task.boundsTop) * onScreen.getHeight();
+                assertEquals(tileWidth, task.renderWidth, 0f);
+                assertEquals(exactHeight, task.renderHeight, 1f);
+                assertEquals((int) task.renderHeight, task.renderHeight, 0f);
+            }
+        } finally {
+            Constants.PART_SIZE = original;
+        }
     }
 
     @Test
