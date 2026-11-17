@@ -82,9 +82,11 @@ import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.navIntent
+import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.TemporaryCopyImporter
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.recordFileName
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.CopyConsentChoice
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.rememberedMode
@@ -154,8 +156,9 @@ class ReaderComposition(
                 }
                 val canonicalFile = withContext(Dispatchers.IO) { UriCanonicalizer.canonicalize(activity, pickedUri) }
                 val durableUri = canonicalFile?.let(Uri::fromFile) ?: pickedUri
+                val fileName = withContext(Dispatchers.IO) { recordFileName(getFileName(activity, durableUri)) }
                 if (historyPolicy.canRecord()) {
-                    pdfRepository.updateRecordIdentity(pickedHash, durableUri, record.fileName, record.lastOpened)
+                    pdfRepository.updateRecordIdentity(pickedHash, durableUri, fileName, record.lastOpened)
                     if (record.uri != pickedUri) {
                         PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
                     }
@@ -851,7 +854,7 @@ class ReaderComposition(
             if (scannedFile != null) {
                 val healedUri = Uri.fromFile(scannedFile)
                 if (historyPolicy.canRecord()) {
-                    pdfRepository.updateRecordIdentity(record.hash, healedUri, record.fileName, record.lastOpened)
+                    pdfRepository.updateRecordIdentity(record.hash, healedUri, recordFileName(scannedFile.name), record.lastOpened)
                     PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
                 }
                 AppSnackbar.make(binding.root, R.string.home_relocate_found, Snackbar.LENGTH_SHORT).show()

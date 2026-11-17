@@ -211,6 +211,11 @@ class RelocateTest {
             healed.reading,
         )
         assertTrue("identity is decided by content, so the favourite mark follows the copy", healed.favorite)
+        assertEquals(
+            "the record must carry the picked copy's file name",
+            HomeFixtures.ALPHA_COPY.removeSuffix(".pdf"),
+            healed.fileName,
+        )
         assertTrue(
             "no mismatch is due when the bytes are the same",
             !HomeDialogs.isDialogTitleShowing(),

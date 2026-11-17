@@ -77,7 +77,8 @@ class RelocateIntakeTest {
         Snackbars.awaitText(IntakeDialogs.string(R.string.home_relocate_found), Await.LONG_TIMEOUT_MS)
         IntakeDialogs.holdAbsent(IntakeDialogs.string(R.string.home_relocate_title))
 
-        IntakeDb.awaitRecordUri(identity, Uri.fromFile(healed).toString(), Await.LONG_TIMEOUT_MS)
+        val record = IntakeDb.awaitRecordUri(identity, Uri.fromFile(healed).toString(), Await.LONG_TIMEOUT_MS)
+        assertEquals("the record must carry the found file's name", healed.nameWithoutExtension, record.fileName)
 
         reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
         val state = reader.awaitFullQualityRender()
@@ -115,6 +116,7 @@ class RelocateIntakeTest {
             record.uri.toString(),
         )
         assertEquals("the reading position must survive the move", DEEP_PAGE, record.pageNumber)
+        assertEquals("the record must carry the new file name", RELOCATED_NAME.removeSuffix(".pdf"), record.fileName)
     }
 
     @Test

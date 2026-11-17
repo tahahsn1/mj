@@ -15,6 +15,8 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
+import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.recordFileName
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -88,7 +90,7 @@ class RelocateController(
                 val canonicalFile = UriCanonicalizer.canonicalize(activity, uri)
                 val durableUri = canonicalFile?.let(Uri::fromFile) ?: uri
                 pdfRepository.updateRecordIdentity(
-                    pickedHash, durableUri, record.fileName, record.lastOpened
+                    pickedHash, durableUri, recordFileName(getFileName(activity, durableUri)), record.lastOpened
                 )
                 if (record.uri != uri) {
                     PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
