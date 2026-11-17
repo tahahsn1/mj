@@ -5,9 +5,9 @@ package com.gitlab.mudlej.MjPdfReader.data.signature
 import android.content.Context
 import java.io.File
 
-class SignatureStore(context: Context) {
+class SignatureStore(private val context: Context) {
 
-    private val file = File(File(context.filesDir, DIRECTORY), FILE_NAME)
+    private val file by lazy { File(File(context.filesDir, DIRECTORY), FILE_NAME) }
 
     fun load(): SignatureData? {
         if (!file.exists()) {

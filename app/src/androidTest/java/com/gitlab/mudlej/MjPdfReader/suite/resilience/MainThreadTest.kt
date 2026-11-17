@@ -5,10 +5,11 @@ package com.gitlab.mudlej.MjPdfReader.suite.resilience
 import androidx.test.core.app.ActivityScenario
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.suite.core.CrashGate
+import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
@@ -17,9 +18,9 @@ import org.junit.runners.Parameterized
 @RunWith(Parameterized::class)
 class MainThreadTest(private val fixtureName: String) : ResilienceTestCase() {
 
-    @Ignore("RES-36: zero main-thread disk reads on startup is an unsettled requirement")
     @Test
     @TestId("RES-36")
+    @TestDuration(DurationCategory.SHORT)
     fun openingADocumentTouchesNeitherPdfiumNorDiskOnTheMainThread() {
         val file = fixture(fixtureName)
         val since = ResilienceLogcat.since()

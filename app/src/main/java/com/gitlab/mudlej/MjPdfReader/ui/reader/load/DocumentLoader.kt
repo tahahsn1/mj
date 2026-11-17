@@ -156,13 +156,19 @@ class DocumentLoader(
 
     fun loadCurrentDocument(savePassword: Boolean = false) {
         val uri = doc.uri ?: return
-        val file = OnlineDocumentStore.fileFor(context, uri.toString())
-        val configurator = if (file != null) {
-            binding.pdfView.fromFile(file)
-        } else {
-            binding.pdfView.fromUri(uri)
+        val loadToken = vm.currentLoadToken
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { OnlineDocumentStore.fileFor(context, uri.toString()) }
+            if (!vm.isCurrent(loadToken, uri)) {
+                return@launch
+            }
+            val configurator = if (file != null) {
+                binding.pdfView.fromFile(file)
+            } else {
+                binding.pdfView.fromUri(uri)
+            }
+            initPdfViewAndLoad(configurator, savePassword = savePassword)
         }
-        initPdfViewAndLoad(configurator, savePassword = savePassword)
     }
 
     fun initPdfViewAndLoad(viewConfigurator: Configurator, savePassword: Boolean = false) {
@@ -521,12 +527,13 @@ class DocumentLoader(
 
     private suspend fun attachPreviewDiskIfCurrent(fileHash: String, loadToken: Long, documentUri: Uri?) {
         val sizeBytes = source.sizeBytes(doc.uri)
+        val cacheDir = withContext(Dispatchers.IO) { context.cacheDir }
         if (!vm.isCurrent(loadToken, documentUri)) {
             return
         }
         PreviewDiskCoordinator.attach(
             pdfView = binding.pdfView,
-            cacheDir = context.cacheDir,
+            cacheDir = cacheDir,
             fileHash = fileHash,
             pageCount = binding.pdfView.getPageCount(),
             sizeBytes = sizeBytes,

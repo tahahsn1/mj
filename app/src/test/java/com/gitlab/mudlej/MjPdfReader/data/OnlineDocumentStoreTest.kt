@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.data
 
+import android.content.ContextWrapper
 import com.gitlab.mudlej.MjPdfReader.support.FakeFilesContext
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -155,6 +156,55 @@ class OnlineDocumentStoreTest {
         assertEquals("online-pdf-incognito", result.file.parentFile!!.name)
         assertEquals(result.file, OnlineDocumentStore.fileFor(context, "private"))
         assertArrayEquals(bytes, OnlineDocumentStore.fileFor(context, "private")!!.readBytes())
+    }
+
+    @Test
+    fun aSweepDeletesTheIncognitoCopyWrittenSinceTheLastSweep() {
+        OnlineDocumentStore.sweepIncognito(context)
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(stored.file.exists())
+        assertNull(OnlineDocumentStore.fileFor(context, "private"))
+    }
+
+    @Test
+    fun aSweepWithNoIncognitoWriteSinceTheLastSweepDoesNotTouchStorage() {
+        OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+        OnlineDocumentStore.sweepIncognito(context)
+        val probe = StorageProbeContext()
+
+        OnlineDocumentStore.sweepIncognito(probe)
+
+        assertEquals(0, probe.cacheDirReads)
+    }
+
+    @Test
+    fun aKeptIncognitoCopySurvivesItsSweepAndGoesInTheNextOne() {
+        val kept = OnlineDocumentStore.write(context, "kept", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        val other = OnlineDocumentStore.write(context, "other", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+
+        OnlineDocumentStore.sweepIncognito(context, kept.file)
+
+        assertTrue(kept.file.exists())
+        assertFalse(other.file.exists())
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(kept.file.exists())
+    }
+
+    private inner class StorageProbeContext : ContextWrapper(null) {
+        var cacheDirReads = 0
+
+        override fun getCacheDir(): File {
+            cacheDirReads++
+            return context.cacheDir
+        }
     }
 
     private fun pdfBytes(size: Int, headerOffset: Int = 0): ByteArray =

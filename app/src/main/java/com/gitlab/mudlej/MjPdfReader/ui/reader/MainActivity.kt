@@ -144,7 +144,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         if (incognito) {
             applyIncognitoOverlay()
         }
-        pref = Preferences(PreferenceManager.getDefaultSharedPreferences(this))
+        pref = Preferences(PreferenceManager.getDefaultSharedPreferences(applicationContext))
 
         if (savedInstanceState == null) {
             vm.incognito = intent.getBooleanExtra(PDF.incognitoKey, false)
