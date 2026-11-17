@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.suite.annotationsave
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.widget.TextView
 import androidx.core.content.IntentCompat
 import androidx.test.espresso.Espresso.onView
@@ -64,6 +65,7 @@ class SaveSharedUriTest : SaveTestCase() {
     @TestId("SAVE-57")
     fun updatingASharedFileWithoutAWriteGrantSaysItOpensThePicker() {
         grantAllFilesAccess()
+        neverKeepCopies()
         val source = place(SaveFixtures.NORMAL)
         val name = ownedName(SaveFixtures.NORMAL)
         val shared = StubSharerProvider.registerPath(name, source.absolutePath)
@@ -126,6 +128,21 @@ class SaveSharedUriTest : SaveTestCase() {
         val shared = sharedWithWriteGrant(padded = true)
         StubSharerProvider.serveWritesThroughPipe(shared.name)
         assertWritesBackWithoutAPicker(shared, expectedModes = listOf("wt"))
+    }
+
+    @Test
+    @TestId("SAVE-66")
+    fun aDocumentSharedWithAWriteGrantWritesThroughTheSharedUriWithoutAllFilesAccess() {
+        neverKeepCopies()
+        val source = place(SaveFixtures.NORMAL)
+        val name = ownedName(SaveFixtures.NORMAL)
+        val uri = StubSharerProvider.registerWritableDocumentPath(name, source.absolutePath)
+        assertTrue(
+            "the shared link is a documents provider link",
+            DocumentsContract.isDocumentUri(TestEnvironment.targetContext, uri),
+        )
+        withholdAllFilesAccess()
+        assertWritesBackWithoutAPicker(SharedFile(name, uri, source), expectedModes = listOf("wt"))
     }
 
     @Test
@@ -219,6 +236,10 @@ class SaveSharedUriTest : SaveTestCase() {
         val copyBefore: FileFingerprint,
     )
 
+    private fun neverKeepCopies() {
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.NEVER_COPY.name)
+    }
+
     private fun keptCopyOfASharedFile(): KeptCopy {
         grantAllFilesAccess()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
@@ -251,6 +272,7 @@ class SaveSharedUriTest : SaveTestCase() {
 
     private fun sharedWithWriteGrant(padded: Boolean = false): SharedFile {
         grantAllFilesAccess()
+        neverKeepCopies()
         val source = place(SaveFixtures.NORMAL)
         if (padded) {
             padWithAnEmptyUpdate(source)

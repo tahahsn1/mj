@@ -298,12 +298,15 @@ class AnnotationSaveController(
     }
 
     private fun hasSharedWriteGrant(uri: Uri): Boolean {
-        if (!isSharedContentUri(uri)) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
             return false
         }
         val intent = activity.intent
         if (intent?.data == uri && intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0) {
             return true
+        }
+        if (!isSharedContentUri(uri)) {
+            return false
         }
         return activity.checkCallingOrSelfUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) ==
             PackageManager.PERMISSION_GRANTED
