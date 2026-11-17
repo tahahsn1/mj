@@ -40,6 +40,7 @@ import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.ui.about.WhatsNewActivity
 import com.gitlab.mudlej.MjPdfReader.ui.about.WhatsNewRelease
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentRelocator
 import com.gitlab.mudlej.MjPdfReader.ui.intro.MainIntroActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
@@ -362,6 +363,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             activity = this,
             pdfRepository = pdfRepository,
             libraryScanner = libraryScanner,
+            relocator = DocumentRelocator(this, pdfRepository, historyPolicy),
             vm = homeViewModel,
             scope = lifecycleScope,
             onOpen = ::openInReader,

@@ -8,6 +8,7 @@ import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
@@ -19,6 +20,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.robot.HomeRobot
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.robot.SafPickerRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.Assert.assertEquals
@@ -27,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -221,6 +224,61 @@ class RelocateTest {
             !HomeDialogs.isDialogTitleShowing(),
         )
         HomeLibrary.awaitRecordCount(1)
+    }
+
+    @Test
+    @TestId("HOME-83")
+    @TestDuration(DurationCategory.NORMAL)
+    fun withHistoryOffAFileFoundByTheScanOpensWithoutChangingTheRecord() {
+        val library = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pageNumber = 4, pages = 10, lastOpened = daysAgo(0)),
+        )
+        val found = library.books.single().file
+        val hash = library.hashOf("alpha")
+        HomeLibrary.replaceRecordUri(hash, Uri.fromFile(File(found.parentFile, "gone.pdf")))
+        SettingsSeeder.seed(Preferences.historyEnabledKey, false)
+        val before = HomeLibrary.requireRecord(hash)
+
+        openHomeAskingToRelocate(hash)
+
+        Screens.awaitResumed(MainActivity::class.java)
+        reader.awaitShown()
+        reader.awaitLoaded()
+        val intent = TestEnvironment.onMainThread {
+            TestEnvironment.resumedActivityOfType(MainActivity::class.java)?.intent
+                ?: throw AssertionError("MainActivity is not resumed, so it has no intent to read")
+        }
+        assertEquals("the reader opens the file the scan found", Uri.fromFile(found), intent.data)
+        HomeLibrary.holdRecordUnchanged(before)
+    }
+
+    @Test
+    @TestId("HOME-84")
+    @TestDuration(DurationCategory.NORMAL)
+    fun withHistoryOffLocatingTheFileOpensItWithoutChangingTheRecord() {
+        val library = seedLostBook(HomeFixtures.EIGHT_PAGE, HomeFixtures.EIGHT_PAGE_PAGES)
+        val selectable = Fixtures.pickerFixture(HomeFixtures.EIGHT_PAGE)
+        val hash = library.hashes.single()
+        SettingsSeeder.seed(Preferences.historyEnabledKey, false)
+        val before = HomeLibrary.requireRecord(hash)
+
+        openHomeAskingToRelocate(hash)
+        HomeDialogs.awaitConfirmationDialog()
+        HomeDialogs.tapPositive()
+        picker.awaitShown()
+        picker.navigateToDownloads().chooseFileNamed(selectable.name)
+        picker.awaitPickerDismissed()
+
+        Screens.awaitResumed(MainActivity::class.java)
+        reader.awaitShown()
+        reader.awaitLoaded()
+        val intent = TestEnvironment.onMainThread {
+            TestEnvironment.resumedActivityOfType(MainActivity::class.java)?.intent
+                ?: throw AssertionError("MainActivity is not resumed, so it has no intent to read")
+        }
+        assertEquals("the reader opens the picked file", Uri.fromFile(selectable), intent.data)
+        HomeLibrary.holdRecordUnchanged(before)
     }
 
     private fun seedLostBook(fixture: String = HomeFixtures.ALPHA, pages: Int = 10): SeededLibrary {

@@ -79,14 +79,11 @@ import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
-import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
-import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.navIntent
-import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.TemporaryCopyImporter
-import com.gitlab.mudlej.MjPdfReader.ui.reader.load.recordFileName
+import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentRelocator
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.CopyConsentChoice
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.rememberedMode
@@ -148,22 +145,9 @@ class ReaderComposition(
                 activity.displayFromUri(pickedUri, savePassword = true)
                 return@launch
             }
-            val identities = DocumentIdentity.of(activity, pickedUri)
-            if (identities != null && identities.matches(record.hash)) {
-                val pickedHash = pdfRepository.resolveIdentity(identities)
-                if (!vm.incognito) {
-                    PersistedGrantKeeper.takeReadGrant(activity, pickedUri)
-                }
-                val canonicalFile = withContext(Dispatchers.IO) { UriCanonicalizer.canonicalize(activity, pickedUri) }
-                val durableUri = canonicalFile?.let(Uri::fromFile) ?: pickedUri
-                val fileName = withContext(Dispatchers.IO) { recordFileName(getFileName(activity, durableUri)) }
-                if (historyPolicy.canRecord()) {
-                    pdfRepository.updateRecordIdentity(pickedHash, durableUri, fileName, record.lastOpened)
-                    if (record.uri != pickedUri) {
-                        PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
-                    }
-                }
-                activity.displayFromUri(durableUri)
+            val relocated = documentRelocator.relocateToPicked(record, pickedUri, keepGrant = !vm.incognito)
+            if (relocated != null) {
+                activity.displayFromUri(relocated.uri)
             } else {
                 showRelocateMismatchDialog(pickedUri)
             }
@@ -254,6 +238,7 @@ class ReaderComposition(
 
     val pdfRepository: PdfRepository = PdfRepository(AppDatabase.getInstance(activity.applicationContext))
     val historyPolicy: HistoryPolicy = HistoryPolicy(pref) { vm.incognito }
+    private val documentRelocator = DocumentRelocator(activity, pdfRepository, historyPolicy)
     val autoScrollSpeedStore = AutoScrollSpeedStore(doc, pdfRepository, historyPolicy, scope, backgroundSaveScope)
     val autoScrollManager: AutoScrollManager =
         AutoScrollManager(binding, vm, pref, autoScrollSpeedStore::onSpeedChanged)
@@ -852,13 +837,9 @@ class ReaderComposition(
                 return@launch
             }
             if (scannedFile != null) {
-                val healedUri = Uri.fromFile(scannedFile)
-                if (historyPolicy.canRecord()) {
-                    pdfRepository.updateRecordIdentity(record.hash, healedUri, recordFileName(scannedFile.name), record.lastOpened)
-                    PersistedGrantKeeper.releaseUnused(activity, pdfRepository, listOf(record.uri.toString()))
-                }
+                val healed = documentRelocator.relocateToScanned(record, scannedFile)
                 AppSnackbar.make(binding.root, R.string.home_relocate_found, Snackbar.LENGTH_SHORT).show()
-                activity.displayFromUri(healedUri)
+                activity.displayFromUri(healed.uri)
                 return@launch
             }
             showRelocateDialog(record)
