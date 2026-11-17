@@ -46,9 +46,23 @@ object OnlineDocumentStore {
         maxBytes: Long,
         onBytesWritten: ((Long) -> Unit)? = null,
     ): WriteResult {
-        if (incognito) {
-            incognitoMayHoldFiles = true
+        try {
+            return store(context, uri, incognito, input, maxBytes, onBytesWritten)
+        } finally {
+            if (incognito) {
+                incognitoMayHoldFiles = true
+            }
         }
+    }
+
+    private fun store(
+        context: Context,
+        uri: String,
+        incognito: Boolean,
+        input: InputStream,
+        maxBytes: Long,
+        onBytesWritten: ((Long) -> Unit)?,
+    ): WriteResult {
         val directory = if (incognito) incognitoDirectory(context) else normalDirectory(context)
         directory.mkdirs()
         pruneOldFiles(directory)
@@ -101,9 +115,6 @@ object OnlineDocumentStore {
             part.delete()
             return WriteResult.Failed
         }
-        if (incognito) {
-            incognitoMayHoldFiles = true
-        }
         return WriteResult.Stored(target)
     }
 
@@ -135,7 +146,8 @@ object OnlineDocumentStore {
         val directory = incognitoDirectory(context)
         val files = directory.listFiles()
         if (files == null) {
-            if (directory.exists()) {
+            val siblings = directory.parentFile?.list()
+            if (siblings == null || directory.name in siblings) {
                 incognitoMayHoldFiles = true
             }
             return

@@ -227,6 +227,57 @@ class OnlineDocumentStoreTest {
         assertFalse(leftover.exists())
     }
 
+    @Test
+    fun aPartFileLeftByAFailedIncognitoWriteGoesInTheNextSweep() {
+        OnlineDocumentStore.write(context, "earlier", true, pdfBytes(32).inputStream(), 32)
+        val failing = SweepOnFirstStorageReadContext()
+
+        assertThrows(IllegalStateException::class.java) {
+            OnlineDocumentStore.write(failing, "failing", true, pdfBytes(4096).inputStream(), 4096) {
+                throw IllegalStateException("progress failed")
+            }
+        }
+        val directory = File(context.cacheDir, "online-pdf-incognito")
+        assertEquals(1, directory.listFiles()!!.count { it.extension == "part" })
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertEquals(emptyList<File>(), directory.listFiles()!!.toList())
+    }
+
+    @Test
+    fun aSweepThatFindsNoIncognitoDirectoryStopsTouchingStorage() {
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        assertTrue(stored.file.parentFile!!.deleteRecursively())
+        OnlineDocumentStore.sweepIncognito(context)
+        val probe = StorageProbeContext()
+
+        OnlineDocumentStore.sweepIncognito(probe)
+
+        assertEquals(0, probe.cacheDirReads)
+    }
+
+    @Test
+    fun aSweepThatCannotTellWhetherTheIncognitoDirectoryExistsRetriesOnTheNextSweep() {
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        val directory = stored.file.parentFile!!
+        assertTrue(directory.deleteRecursively())
+        assertTrue(context.cacheDir.setReadable(false))
+        try {
+            OnlineDocumentStore.sweepIncognito(context)
+        } finally {
+            assertTrue(context.cacheDir.setReadable(true))
+        }
+        assertTrue(directory.mkdirs())
+        val leftover = File(directory, "leftover.pdf").apply { writeBytes(pdfBytes(32)) }
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(leftover.exists())
+    }
+
     private inner class SweepOnFirstStorageReadContext : ContextWrapper(null) {
         private var swept = false
 

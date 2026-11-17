@@ -491,6 +491,9 @@ class DocumentLoader(
         }
         vm.setPage(pageNumber)
         val positionOrder = PdfRepository.nextPositionOrder()
+        val savePosition = historyPolicy.canRecord() && vm.canPersistPosition(pageNumber)
+        val knownHash = doc.fileHash ?: expectedFileHash
+        val pageDocumentUri = doc.uri
         doc.pageRangeStart = binding.pdfView.getRowFirstPage(pageNumber)
         doc.pageRangeEnd = binding.pdfView.getRowLastPage(pageNumber)
         doc.initPdfLength(pageCount)
@@ -505,10 +508,15 @@ class DocumentLoader(
         binding.pdfView.announceForAccessibility(announcement)
 
         scope.launch {
-            if (!vm.isCurrent(loadToken, documentUri)) {
+            if (!savePosition && !vm.isCurrent(loadToken, documentUri)) {
                 return@launch
             }
-            val hash = doc.fileHash ?: expectedFileHash ?: resolveDocumentIdentity(doc.uri)
+            val hash = knownHash ?: resolveDocumentIdentity(pageDocumentUri)
+            if (hash != null && savePosition) {
+                launch {
+                    pdfRepository.setPageNumber(hash, pageNumber, positionOrder)
+                }
+            }
             if (!vm.isCurrent(loadToken, documentUri)) {
                 return@launch
             }
@@ -516,12 +524,6 @@ class DocumentLoader(
                 doc.fileHash = hash
                 emit { it.onFileHashComputed() }
                 attachPreviewDiskIfCurrent(hash, loadToken, documentUri)
-                if (!vm.isCurrent(loadToken, documentUri)) {
-                    return@launch
-                }
-                if (historyPolicy.canRecord() && vm.canPersistPosition(pageNumber)) {
-                    pdfRepository.setPageNumber(hash, pageNumber, positionOrder)
-                }
             }
             else {
                 showFailedToComputeHashError()
