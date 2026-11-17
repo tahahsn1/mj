@@ -1701,6 +1701,7 @@ public class PDFView extends RelativeLayout {
             }
 
             Rect srcRect = new Rect(srcLeft, srcTop, srcRight, srcBottom);
+            dstRect.offset(PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY));
             drawPageBitmap(canvas, bitmap, srcRect, dstRect);
 
             canvas.translate(-localTranslationX, -localTranslationY);
@@ -1741,20 +1742,12 @@ public class PDFView extends RelativeLayout {
             Rect srcRect = new Rect(0, 0, renderedBitmap.getWidth(),
                 renderedBitmap.getHeight());
 
-            float offsetX = toCurrentScale(pageRelativeBounds.left * size.getWidth());
-            float offsetY = toCurrentScale(pageRelativeBounds.top * size.getHeight());
-            float width = toCurrentScale(pageRelativeBounds.width() * size.getWidth());
-            float height = toCurrentScale(pageRelativeBounds.height() * size.getHeight());
-
-            // If we use float values for this rectangle, there will be a possible gap between
-            // page parts, especially when the zoom level is high.
-            RectF dstRect = new RectF((int) offsetX, (int) offsetY,
-                (int) (offsetX + width),
-                (int) (offsetY + height));
-
-            // Check if bitmap is in the screen
             float translationX = currentXOffset + localTranslationX;
             float translationY = currentYOffset + localTranslationY;
+            RectF dstRect = new RectF();
+            PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom, translationX, translationY);
+
+            // Check if bitmap is in the screen
             if (translationX + dstRect.left >= getWidth() || translationX + dstRect.right <= 0 ||
                 translationY + dstRect.top >= getHeight() || translationY + dstRect.bottom <= 0) {
                 canvas.translate(-localTranslationX, -localTranslationY);
@@ -1812,13 +1805,13 @@ public class PDFView extends RelativeLayout {
      * replacing any queued render tasks. Used for cheap whole-viewport
      * refreshes during a pinch gesture.
      */
-    void loadViewportSnapshot() {
+    void loadViewportSnapshot(boolean zoomingIn) {
         if (pdfFile == null || renderScheduler == null) {
             return;
         }
 
         renderScheduler.beginWave(RenderQueue.WaveKind.SNAPSHOT);
-        pagesLoader.loadViewportSnapshot();
+        pagesLoader.loadViewportSnapshot(zoomingIn);
         renderScheduler.endWave();
         redraw();
     }

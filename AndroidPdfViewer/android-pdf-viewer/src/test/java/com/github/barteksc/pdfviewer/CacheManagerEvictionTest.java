@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import android.graphics.Bitmap;
 import android.graphics.RectF;
@@ -56,7 +57,7 @@ public class CacheManagerEvictionTest {
         manager.makeANewSet();
         stale.markStale();
 
-        assertFalse(manager.upPartIfContained(2, stale.getPageRelativeBounds(), 99));
+        assertFalse(manager.upPartIfContained(2, stale.getPageRelativeBounds(), 99, 0, 0));
 
         assertEquals(Collections.singletonList(stale), manager.getPageParts());
         assertNull(manager.debugActivePart(2, stale.getPageRelativeBounds()));
@@ -71,12 +72,72 @@ public class CacheManagerEvictionTest {
         manager.cachePart(stale);
         stale.markStale();
 
-        assertFalse(manager.upPartIfContained(2, stale.getPageRelativeBounds(), 99));
+        assertFalse(manager.upPartIfContained(2, stale.getPageRelativeBounds(), 99, 0, 0));
 
         assertSame(stale, manager.debugActivePart(2, stale.getPageRelativeBounds()));
         assertEquals(Collections.singletonList(stale), manager.getPageParts());
         assertEquals(3, stale.getCacheOrder());
         verify(stale.getRenderedBitmap(), never()).recycle();
+    }
+
+    @Test
+    public void hitRenderedAtAnotherZoomIsRenderedAgainAndDrawnUntilReplaced() {
+        for (boolean passive : new boolean[]{false, true}) {
+            CacheManager manager = new CacheManager();
+            PagePart previous = part(2, 3);
+            when(previous.getRenderedBitmap().getWidth()).thenReturn(360);
+            when(previous.getRenderedBitmap().getHeight()).thenReturn(466);
+            manager.cachePart(previous);
+            if (passive) {
+                manager.makeANewSet();
+            }
+
+            assertFalse(manager.upPartIfContained(2, previous.getPageRelativeBounds(), 99, 478, 618));
+            assertEquals(Collections.singletonList(previous), manager.getPageParts());
+            assertEquals(3, previous.getCacheOrder());
+            verify(previous.getRenderedBitmap(), never()).recycle();
+
+            assertTrue(manager.upPartIfContained(2, previous.getPageRelativeBounds(), 99, 360, 466));
+            assertEquals(Collections.singletonList(previous), manager.getPageParts());
+        }
+    }
+
+    @Test
+    public void coverageNeedsEverySampleUnderAFreshPartOfAtLeastScreenResolution() {
+        CacheManager manager = new CacheManager();
+        PagePart[] quadrants = new PagePart[4];
+        for (int i = 0; i < 4; i++) {
+            quadrants[i] = tile(2, (i % 2) * 0.5f, (i / 2) * 0.5f, 500, 700, i);
+            manager.cachePart(quadrants[i]);
+        }
+        manager.makeANewSet();
+        manager.cachePart(tile(3, 0f, 0f, 500, 700, 9));
+        RectF area = new RectF();
+        area.left = 0.1f;
+        area.top = 0.1f;
+        area.right = 0.9f;
+        area.bottom = 0.9f;
+
+        assertTrue(manager.coversAtScale(2, area, 1000f, 1400f));
+        assertTrue(manager.coversAtScale(2, area, 800f, 1120f));
+        assertFalse(manager.coversAtScale(2, area, 1200f, 1400f));
+        assertFalse(manager.coversAtScale(2, area, 1000f, 1680f));
+        assertFalse(manager.coversAtScale(3, area, 1000f, 1400f));
+
+        quadrants[3].markStale();
+        assertFalse(manager.coversAtScale(2, area, 1000f, 1400f));
+    }
+
+    private static PagePart tile(int page, float left, float top, int width, int height, int order) {
+        RectF bounds = new RectF();
+        bounds.left = left;
+        bounds.top = top;
+        bounds.right = left + 0.5f;
+        bounds.bottom = top + 0.5f;
+        Bitmap bitmap = mock(Bitmap.class);
+        when(bitmap.getWidth()).thenReturn(width);
+        when(bitmap.getHeight()).thenReturn(height);
+        return new PagePart(page, bitmap, bounds, order);
     }
 
     @Test
@@ -87,7 +148,7 @@ public class CacheManagerEvictionTest {
         manager.makeANewSet();
         assertNull(manager.debugActivePart(2, hit.getPageRelativeBounds()));
 
-        assertTrue(manager.upPartIfContained(2, hit.getPageRelativeBounds(), 99));
+        assertTrue(manager.upPartIfContained(2, hit.getPageRelativeBounds(), 99, 0, 0));
 
         assertSame(hit, manager.debugActivePart(2, hit.getPageRelativeBounds()));
         assertEquals(Collections.singletonList(hit), manager.getPageParts());

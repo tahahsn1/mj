@@ -55,6 +55,8 @@ public class Constants {
         /** Zoom ratio change during a pinch gesture that triggers a re-render of visible parts */
         public static float RENDER_DURING_SCALE_STEP = 1.25f;
 
+        public static float SCALE_IN_HEADROOM = 1.14f;
+
     }
 
 }

@@ -41,6 +41,8 @@ class CacheManager {
 
     private final Object passiveActiveLock = new Object();
 
+    private static final int COVERAGE_SAMPLES = 16;
+
     private final PagePartComparator orderComparator = new PagePartComparator();
 
     private volatile boolean scaling = false;
@@ -274,13 +276,13 @@ class CacheManager {
         }
     }
 
-    public boolean upPartIfContained(int page, RectF pageRelativeBounds, int toOrder) {
+    public boolean upPartIfContained(int page, RectF pageRelativeBounds, int toOrder, int renderWidth, int renderHeight) {
         PagePart fakePart = new PagePart(page, null, pageRelativeBounds, 0);
 
         PagePart found;
         synchronized (passiveActiveLock) {
             if ((found = find(passiveCache, fakePart)) != null) {
-                if (found.isStale()) {
+                if (found.isStale() || !hasRenderSize(found, renderWidth, renderHeight)) {
                     return false;
                 }
                 passiveCache.remove(found);
@@ -290,8 +292,51 @@ class CacheManager {
             }
 
             found = find(activeCache, fakePart);
-            return found != null && !found.isStale();
+            return found != null && !found.isStale() && hasRenderSize(found, renderWidth, renderHeight);
         }
+    }
+
+    public boolean coversAtScale(int page, RectF pageRelativeBounds, float pageWidthPixels, float pageHeightPixels) {
+        synchronized (passiveActiveLock) {
+            float stepX = (pageRelativeBounds.right - pageRelativeBounds.left) / COVERAGE_SAMPLES;
+            float stepY = (pageRelativeBounds.bottom - pageRelativeBounds.top) / COVERAGE_SAMPLES;
+            for (int row = 0; row < COVERAGE_SAMPLES; row++) {
+                float y = pageRelativeBounds.top + (row + 0.5f) * stepY;
+                for (int col = 0; col < COVERAGE_SAMPLES; col++) {
+                    float x = pageRelativeBounds.left + (col + 0.5f) * stepX;
+                    if (!coveredAt(activeCache, page, x, y, pageWidthPixels, pageHeightPixels)
+                            && !coveredAt(passiveCache, page, x, y, pageWidthPixels, pageHeightPixels)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+    }
+
+    private static boolean coveredAt(Collection<PagePart> parts, int page, float x, float y,
+                                     float pageWidthPixels, float pageHeightPixels) {
+        for (PagePart part : parts) {
+            if (part.getPage() != page || part.isStale()) {
+                continue;
+            }
+            RectF bounds = part.getPageRelativeBounds();
+            if (x < bounds.left || x >= bounds.right || y < bounds.top || y >= bounds.bottom) {
+                continue;
+            }
+            Bitmap bitmap = part.getRenderedBitmap();
+            if (bitmap != null
+                    && bitmap.getWidth() >= Math.floor((bounds.right - bounds.left) * pageWidthPixels)
+                    && bitmap.getHeight() >= Math.floor((bounds.bottom - bounds.top) * pageHeightPixels)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasRenderSize(PagePart part, int renderWidth, int renderHeight) {
+        Bitmap bitmap = part.getRenderedBitmap();
+        return bitmap != null && bitmap.getWidth() == renderWidth && bitmap.getHeight() == renderHeight;
     }
 
     @Nullable

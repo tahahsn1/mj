@@ -38,8 +38,6 @@ class PagesLoader {
     private float yOffset;
     private float pageRelativePartWidth;
     private float pageRelativePartHeight;
-    private float partRenderWidth;
-    private float partRenderHeight;
     private final int preloadOffset;
 
     static class Holder {
@@ -151,8 +149,41 @@ class PagesLoader {
     private void calculatePartSize(GridSize grid) {
         pageRelativePartWidth = 1f / (float) grid.cols;
         pageRelativePartHeight = 1f / (float) grid.rows;
-        partRenderWidth = Constants.PART_SIZE / pageRelativePartWidth;
-        partRenderHeight = Constants.PART_SIZE / pageRelativePartHeight;
+    }
+
+    static int tilePixelEdge(float pageRelativeEdge, float pageLength, float zoom) {
+        return (int) (pageRelativeEdge * pageLength * zoom);
+    }
+
+    static int tilePixelSpan(float pageRelativeStart, float pageRelativeEnd, float pageLength, float zoom) {
+        return tilePixelEdge(pageRelativeEnd, pageLength, zoom) - tilePixelEdge(pageRelativeStart, pageLength, zoom);
+    }
+
+    static void visiblePageBounds(RectF pageRelativeBounds, float pageLeft, float pageTop, float pageWidth, float pageHeight,
+                                  float viewWidth, float viewHeight, float marginX, float marginY) {
+        pageRelativeBounds.left = visibleEdge(-pageLeft - marginX, pageWidth, false);
+        pageRelativeBounds.top = visibleEdge(-pageTop - marginY, pageHeight, false);
+        pageRelativeBounds.right = visibleEdge(viewWidth - pageLeft + marginX, pageWidth, true);
+        pageRelativeBounds.bottom = visibleEdge(viewHeight - pageTop + marginY, pageHeight, true);
+    }
+
+    private static float visibleEdge(float pagePixel, float pageLength, boolean end) {
+        float pixel = (float) (end ? Math.ceil(pagePixel) : Math.floor(pagePixel));
+        return Math.max(0f, Math.min(1f, pixel / pageLength));
+    }
+
+    static float devicePixelSnap(float translation) {
+        return Math.round(translation) - translation;
+    }
+
+    static void tileDestination(RectF destination, RectF pageRelativeBounds, SizeF pageSize, float zoom,
+                                float translationX, float translationY) {
+        float snapX = devicePixelSnap(translationX);
+        float snapY = devicePixelSnap(translationY);
+        destination.left = tilePixelEdge(pageRelativeBounds.left, pageSize.getWidth(), zoom) + snapX;
+        destination.top = tilePixelEdge(pageRelativeBounds.top, pageSize.getHeight(), zoom) + snapY;
+        destination.right = tilePixelEdge(pageRelativeBounds.right, pageSize.getWidth(), zoom) + snapX;
+        destination.bottom = tilePixelEdge(pageRelativeBounds.bottom, pageSize.getHeight(), zoom) + snapY;
     }
 
 
@@ -319,18 +350,18 @@ class PagesLoader {
         float relWidth = pageRelativePartWidth;
         float relHeight = pageRelativePartHeight;
 
-        float renderWidth = partRenderWidth;
-        float renderHeight = partRenderHeight;
         if (relX + relWidth > 1) {
             relWidth = 1 - relX;
         }
         if (relY + relHeight > 1) {
             relHeight = 1 - relY;
         }
-        renderWidth *= relWidth;
-        renderHeight *= relHeight;
         float relRight = relX + relWidth;
         float relBottom = relY + relHeight;
+        SizeF pageSize = pdfView.pdfFile.getPageSize(page);
+        float zoom = pdfView.getZoom();
+        float renderWidth = tilePixelSpan(relX, relRight, pageSize.getWidth(), zoom);
+        float renderHeight = tilePixelSpan(relY, relBottom, pageSize.getHeight(), zoom);
         RectF pageRelativeBounds = new RectF();
         pageRelativeBounds.left = relX;
         pageRelativeBounds.top = relY;
@@ -339,7 +370,8 @@ class PagesLoader {
 
         if (renderWidth > 0 && renderHeight > 0) {
             debugRecordCell(page, pageRelativeBounds);
-            if (!pdfView.cacheManager.upPartIfContained(page, pageRelativeBounds, cacheOrder)) {
+            if (!pdfView.cacheManager.upPartIfContained(page, pageRelativeBounds, cacheOrder,
+                    Math.round(renderWidth), Math.round(renderHeight))) {
                 pdfView.renderScheduler.submit(RenderTask.tile(page,
                         relX, relY, relRight, relBottom,
                         renderWidth, renderHeight, false, cacheOrder,
@@ -365,7 +397,7 @@ class PagesLoader {
         loadVisible();
     }
 
-    void loadViewportSnapshot() {
+    void loadViewportSnapshot(boolean zoomingIn) {
         debugBeginPass();
         xOffset = -MathUtils.max(pdfView.getCurrentXOffset(), 0);
         yOffset = -MathUtils.max(pdfView.getCurrentYOffset(), 0);
@@ -376,32 +408,40 @@ class PagesLoader {
 
         for (RenderRange range : getRenderRangeList(firstXOffset, firstYOffset, lastXOffset, lastYOffset)) {
             loadPreview(range.page);
-            loadSnapshotPart(range);
+            loadSnapshotPart(range, zoomingIn);
         }
     }
 
-    private void loadSnapshotPart(RenderRange range) {
-        calculatePartSize(range.gridSize);
-        float relLeft = range.leftTop.col * pageRelativePartWidth;
-        float relTop = range.leftTop.row * pageRelativePartHeight;
-        float relRight = Math.min((range.rightBottom.col + 1) * pageRelativePartWidth, 1f);
-        float relBottom = Math.min((range.rightBottom.row + 1) * pageRelativePartHeight, 1f);
-
-        float renderWidth = partRenderWidth * (relRight - relLeft);
-        float renderHeight = partRenderHeight * (relBottom - relTop);
+    private void loadSnapshotPart(RenderRange range, boolean zoomingIn) {
+        SizeF pageSize = pdfView.pdfFile.getPageSize(range.page);
+        float zoom = pdfView.getZoom();
+        RectF pageRelativeBounds = new RectF();
+        float pageOffset = pdfView.pdfFile.getPageOffset(range.page, zoom);
+        float secondaryOffset = pdfView.pdfFile.getSecondaryPageOffset(range.page, zoom);
+        boolean vertical = pdfView.isSwipeVertical();
+        float reach = zoomingIn ? 0f : (Constants.Pinch.RENDER_DURING_SCALE_STEP - 1f) / 2f;
+        visiblePageBounds(pageRelativeBounds,
+                pdfView.getCurrentXOffset() + (vertical ? secondaryOffset : pageOffset),
+                pdfView.getCurrentYOffset() + (vertical ? pageOffset : secondaryOffset),
+                pageSize.getWidth() * zoom, pageSize.getHeight() * zoom,
+                pdfView.getWidth(), pdfView.getHeight(),
+                preloadOffset + reach * pdfView.getWidth(), preloadOffset + reach * pdfView.getHeight());
+        float renderScale = zoomingIn ? Constants.Pinch.SCALE_IN_HEADROOM : 1f;
+        float renderWidth = tilePixelSpan(pageRelativeBounds.left, pageRelativeBounds.right, pageSize.getWidth(), zoom * renderScale);
+        float renderHeight = tilePixelSpan(pageRelativeBounds.top, pageRelativeBounds.bottom, pageSize.getHeight(), zoom * renderScale);
         if (renderWidth <= 0 || renderHeight <= 0) {
             return;
         }
+        if (!zoomingIn && pdfView.cacheManager.coversAtScale(range.page, pageRelativeBounds,
+                pageSize.getWidth() * zoom, pageSize.getHeight() * zoom)) {
+            return;
+        }
 
-        RectF pageRelativeBounds = new RectF();
-        pageRelativeBounds.left = relLeft;
-        pageRelativeBounds.top = relTop;
-        pageRelativeBounds.right = relRight;
-        pageRelativeBounds.bottom = relBottom;
         debugRecordCell(range.page, pageRelativeBounds);
-        if (!pdfView.cacheManager.upPartIfContained(range.page, pageRelativeBounds, cacheOrder)) {
+        if (!pdfView.cacheManager.upPartIfContained(range.page, pageRelativeBounds, cacheOrder,
+                Math.round(renderWidth), Math.round(renderHeight))) {
             pdfView.renderScheduler.submit(RenderTask.tile(range.page,
-                    relLeft, relTop, relRight, relBottom,
+                    pageRelativeBounds.left, pageRelativeBounds.top, pageRelativeBounds.right, pageRelativeBounds.bottom,
                     renderWidth, renderHeight, true, cacheOrder,
                     pdfView.isBestQuality(), pdfView.isAnnotationRendering()));
         }

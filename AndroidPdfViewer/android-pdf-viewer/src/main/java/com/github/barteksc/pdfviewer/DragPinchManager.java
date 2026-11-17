@@ -18,6 +18,7 @@ package com.github.barteksc.pdfviewer;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.MAXIMUM_ZOOM;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.MINIMUM_ZOOM;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.RENDER_DURING_SCALE_STEP;
+import static com.github.barteksc.pdfviewer.util.Constants.Pinch.SCALE_IN_HEADROOM;
 
 import android.graphics.PointF;
 import android.view.GestureDetector;
@@ -376,12 +377,13 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return;
         }
         float zoom = pdfView.getZoom();
-        float step = zoom > scaleRenderZoom ? zoom / scaleRenderZoom : scaleRenderZoom / zoom;
+        boolean zoomingIn = zoom > scaleRenderZoom;
+        float step = zoomingIn ? zoom / scaleRenderZoom : scaleRenderZoom / zoom;
         if (step < RENDER_DURING_SCALE_STEP) {
             return;
         }
-        scaleRenderZoom = zoom;
-        pdfView.loadViewportSnapshot();
+        scaleRenderZoom = zoomingIn ? zoom * SCALE_IN_HEADROOM : zoom;
+        pdfView.loadViewportSnapshot(zoomingIn);
     }
 
     @Override
