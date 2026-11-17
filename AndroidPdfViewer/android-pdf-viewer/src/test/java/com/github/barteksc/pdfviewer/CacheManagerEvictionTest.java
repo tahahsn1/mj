@@ -141,6 +141,8 @@ public class CacheManagerEvictionTest {
         assertFalse(coverage(strip(0f, 0f, 1f, 0.98f)).coversAtScale(2, page, 1000f, 1400f));
         assertFalse(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5f, 0f, 1f, 0.6f), strip(0.7f, 0.6f, 1f, 1f))
                 .coversAtScale(2, page, 1000f, 1400f));
+        assertFalse(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5008f, 0f, 1f, 1f), strip(0f, 0f, 0.5004f, 0.1f))
+                .coversAtScale(2, page, 1000f, 1400f));
 
         assertTrue(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5f, 0f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
         assertTrue(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5003f, 0f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));

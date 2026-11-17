@@ -225,6 +225,18 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
     }
 
     @Test
+    public void zoomOutSnapshotReachesTheSideAPageEdgeRevealsWhenThePinchIsAwayFromIt() {
+        Loader loader = pinchLoader();
+        when(loader.view.getCurrentXOffset()).thenReturn(-1080f);
+        loader.loader.loadViewportSnapshot(false, 0f, 781.5f);
+        assertEquals(1, loader.tasks.size());
+        RenderTask snapshot = loader.tasks.get(0);
+        assertEquals(810f, snapshot.boundsLeft * 2160f, 0.01f);
+        assertEquals(2160f, snapshot.boundsRight * 2160f, 0.01f);
+        assertEquals(1350f, snapshot.renderWidth, 0f);
+    }
+
+    @Test
     public void zoomOutSnapshotIsSkippedWhenCachedPartsAlreadyCoverItAtScreenResolution() {
         Loader loader = pinchLoader();
         when(loader.view.cacheManager.coversAtScale(eq(0), any(), eq(2160f), eq(pinchPageHeight(loader)))).thenReturn(true);

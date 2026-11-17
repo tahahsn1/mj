@@ -313,12 +313,19 @@ class CacheManager {
                 edges[count++] = Math.max(pageRelativeBounds.left, Math.min(pageRelativeBounds.right, bounds.right));
             }
             Arrays.sort(edges);
+            float uncoveredWidth = 0f;
             for (int i = 0; i + 1 < count; i++) {
-                if (edges[i + 1] - edges[i] <= toleranceX) {
+                float width = edges[i + 1] - edges[i];
+                if (width <= 0f) {
                     continue;
                 }
-                if (!columnCovered(covering, (edges[i] + edges[i + 1]) / 2f,
+                if (columnCovered(covering, (edges[i] + edges[i + 1]) / 2f,
                         pageRelativeBounds.top, pageRelativeBounds.bottom, toleranceY)) {
+                    uncoveredWidth = 0f;
+                    continue;
+                }
+                uncoveredWidth += width;
+                if (uncoveredWidth > toleranceX) {
                     return false;
                 }
             }

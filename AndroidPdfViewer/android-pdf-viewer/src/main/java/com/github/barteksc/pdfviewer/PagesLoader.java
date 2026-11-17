@@ -407,13 +407,50 @@ class PagesLoader {
         float firstYOffset = -yOffset + preloadOffset;
         float lastYOffset = -yOffset - pdfView.getHeight() - preloadOffset;
 
+        RectF reveal = new RectF();
+        if (!zoomingIn) {
+            nextZoomOutReveal(reveal, focusX, focusY);
+        }
+
         for (RenderRange range : getRenderRangeList(firstXOffset, firstYOffset, lastXOffset, lastYOffset)) {
             loadPreview(range.page);
-            loadSnapshotPart(range, zoomingIn, focusX, focusY);
+            loadSnapshotPart(range, zoomingIn, reveal);
         }
     }
 
-    private void loadSnapshotPart(RenderRange range, boolean zoomingIn, float focusX, float focusY) {
+    private void nextZoomOutReveal(RectF reveal, float focusX, float focusY) {
+        float step = Constants.Pinch.RENDER_DURING_SCALE_STEP;
+        int viewWidth = pdfView.getWidth();
+        int viewHeight = pdfView.getHeight();
+        float nextZoom = pdfView.getZoom() / step;
+        boolean vertical = pdfView.isSwipeVertical();
+        float xOffset = pdfView.getCurrentXOffset();
+        float yOffset = pdfView.getCurrentYOffset();
+        float pivotX = Math.max(0f, Math.min(viewWidth, focusX));
+        float pivotY = Math.max(0f, Math.min(viewHeight, focusY));
+        float nextXOffset = ViewportMath.clampTargetXOffset(pdfView.pdfFile, viewWidth, viewHeight, nextZoom, vertical,
+                zoomOutOffset(xOffset, pivotX, step));
+        float nextYOffset = ViewportMath.clampTargetYOffset(pdfView.pdfFile, viewWidth, viewHeight, nextZoom, vertical,
+                zoomOutOffset(yOffset, pivotY, step));
+        reveal.left = revealBefore(xOffset, nextXOffset, step);
+        reveal.top = revealBefore(yOffset, nextYOffset, step);
+        reveal.right = revealAfter(xOffset, nextXOffset, viewWidth, step);
+        reveal.bottom = revealAfter(yOffset, nextYOffset, viewHeight, step);
+    }
+
+    static float zoomOutOffset(float offset, float pivot, float step) {
+        return pivot + (offset - pivot) / step;
+    }
+
+    static float revealBefore(float offset, float nextOffset, float step) {
+        return Math.max(0f, step * nextOffset - offset);
+    }
+
+    static float revealAfter(float offset, float nextOffset, float viewLength, float step) {
+        return Math.max(0f, offset + step * (viewLength - nextOffset) - viewLength);
+    }
+
+    private void loadSnapshotPart(RenderRange range, boolean zoomingIn, RectF reveal) {
         SizeF pageSize = pdfView.pdfFile.getPageSize(range.page);
         float zoom = pdfView.getZoom();
         RectF pageRelativeBounds = new RectF();
@@ -422,16 +459,13 @@ class PagesLoader {
         boolean vertical = pdfView.isSwipeVertical();
         float viewWidth = pdfView.getWidth();
         float viewHeight = pdfView.getHeight();
-        float reveal = zoomingIn ? 0f : Constants.Pinch.RENDER_DURING_SCALE_STEP - 1f;
-        float pivotX = Math.max(0f, Math.min(viewWidth, focusX));
-        float pivotY = Math.max(0f, Math.min(viewHeight, focusY));
         visiblePageBounds(pageRelativeBounds,
                 pdfView.getCurrentXOffset() + (vertical ? secondaryOffset : pageOffset),
                 pdfView.getCurrentYOffset() + (vertical ? pageOffset : secondaryOffset),
                 pageSize.getWidth() * zoom, pageSize.getHeight() * zoom,
                 viewWidth, viewHeight,
-                preloadOffset + reveal * pivotX, preloadOffset + reveal * pivotY,
-                preloadOffset + reveal * (viewWidth - pivotX), preloadOffset + reveal * (viewHeight - pivotY));
+                preloadOffset + reveal.left, preloadOffset + reveal.top,
+                preloadOffset + reveal.right, preloadOffset + reveal.bottom);
         float renderScale = zoomingIn ? Constants.Pinch.SCALE_IN_HEADROOM : 1f;
         float renderWidth = tilePixelSpan(pageRelativeBounds.left, pageRelativeBounds.right, pageSize.getWidth(), zoom * renderScale);
         float renderHeight = tilePixelSpan(pageRelativeBounds.top, pageRelativeBounds.bottom, pageSize.getHeight(), zoom * renderScale);
