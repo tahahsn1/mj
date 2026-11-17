@@ -48,7 +48,7 @@ object OnlineDocumentStore {
         pruneOldFiles(directory)
         val name = fileNameFor(uri) ?: return WriteResult.Failed
         val target = File(directory, name)
-        val part = File(directory, "$name.part")
+        val part = File.createTempFile("$name.", ".part", directory)
         var refusal: WriteResult? = null
         try {
             FileOutputStream(part).use { output ->
@@ -118,8 +118,8 @@ object OnlineDocumentStore {
         return false
     }
 
-    fun sweepIncognito(context: Context) {
-        incognitoDirectory(context).listFiles()?.forEach { it.delete() }
+    fun sweepIncognito(context: Context, keep: File? = null) {
+        incognitoDirectory(context).listFiles()?.filter { it != keep }?.forEach { it.delete() }
     }
 
     private fun pruneOldFiles(directory: File) {

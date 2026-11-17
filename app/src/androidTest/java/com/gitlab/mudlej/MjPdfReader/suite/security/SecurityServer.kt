@@ -102,6 +102,13 @@ class SecurityServer : ExternalResource(), Closeable {
         return urlFor(path)
     }
 
+    fun serveRedirectTo(path: String, location: String): String {
+        primaryRoutes[path] = MockResponse()
+            .setResponseCode(302)
+            .setHeader("Location", location)
+        return urlFor(path)
+    }
+
     fun serveThrottledOversizedBody(path: String, totalBytes: Long, bytesPerPeriod: Long, periodMs: Long): String {
         check(streaming == null) { "Only one streaming response may be active per test" }
         val server = ServerSocket(0, 1, InetAddress.getByName(LOOPBACK))

@@ -62,6 +62,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
     var pendingRelocate: PendingRelocate? = null
     var pendingPostSaveAction: PostSaveAction? = null
     var pendingPostSaveActionUri: Uri? = null
+    var pendingDownloadUrl: String? = null
     var pendingAnnotationSourceUri: Uri? = null
     var pendingAnnotationDestinationIsCopy = false
     var alwaysHideMarginsAtSettingsOpen: Boolean? = null
@@ -190,6 +191,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         }
         out.putString(KEY_POST_SAVE_ACTION, pendingPostSaveAction?.name)
         out.putParcelable(KEY_POST_SAVE_URI, pendingPostSaveActionUri)
+        out.putString(KEY_PENDING_DOWNLOAD_URL, pendingDownloadUrl)
         out.putParcelable(KEY_ANNOTATION_SOURCE_URI, pendingAnnotationSourceUri)
         out.putBoolean(KEY_ANNOTATION_DESTINATION_COPY, pendingAnnotationDestinationIsCopy)
         alwaysHideMarginsAtSettingsOpen?.let { out.putBoolean(KEY_MARGINS_BASELINE, it) }
@@ -250,6 +252,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
             PostSaveAction.entries.firstOrNull { it.name == name }
         }
         pendingPostSaveActionUri = saved.getParcelable(KEY_POST_SAVE_URI)
+        pendingDownloadUrl = saved.getString(KEY_PENDING_DOWNLOAD_URL)
         pendingAnnotationSourceUri = saved.getParcelable(KEY_ANNOTATION_SOURCE_URI)
         pendingAnnotationDestinationIsCopy = saved.getBoolean(KEY_ANNOTATION_DESTINATION_COPY, false)
         if (saved.containsKey(KEY_MARGINS_BASELINE)) {
@@ -271,6 +274,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         const val KEY_RELOCATE_HASH = "relocatePendingHash"
         const val KEY_POST_SAVE_ACTION = "pendingPostSaveAction"
         const val KEY_POST_SAVE_URI = "pendingPostSaveActionUri"
+        const val KEY_PENDING_DOWNLOAD_URL = "pendingDownloadUrl"
         const val KEY_ANNOTATION_SOURCE_URI = "pendingAnnotationSourceUri"
         const val KEY_ANNOTATION_DESTINATION_COPY = "pendingAnnotationDestinationIsCopy"
         const val KEY_MARGINS_BASELINE = "alwaysHideMarginsAtSettingsOpen"

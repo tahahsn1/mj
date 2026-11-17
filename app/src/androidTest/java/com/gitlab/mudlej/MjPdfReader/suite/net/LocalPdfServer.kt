@@ -12,6 +12,7 @@ import org.junit.rules.ExternalResource
 import java.io.Closeable
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 
@@ -20,6 +21,7 @@ class LocalPdfServer : ExternalResource(), Closeable {
     private val server = MockWebServer()
     private val routes = LinkedHashMap<String, MockResponse>()
     private val requestedPaths = CopyOnWriteArrayList<String>()
+    private val firstResponses = ConcurrentHashMap<String, MockResponse>()
     private var started = false
 
     val requestCount: Int get() = server.requestCount
@@ -43,7 +45,8 @@ class LocalPdfServer : ExternalResource(), Closeable {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty()
                 requestedPaths += path
-                return routes[path] ?: routes[path.substringBefore('?')] ?: MockResponse().setResponseCode(404)
+                return firstResponses.remove(path)
+                    ?: routes[path] ?: routes[path.substringBefore('?')] ?: MockResponse().setResponseCode(404)
             }
         }
         started = true
@@ -93,6 +96,15 @@ class LocalPdfServer : ExternalResource(), Closeable {
             .setBody(Buffer().write(bytes))
             .throttleBody(bytesPerPeriod, periodMs, TimeUnit.MILLISECONDS)
         return urlFor(path)
+    }
+
+    fun cutTheFirstResponseMidBody(path: String, bytes: ByteArray, bytesPerPeriod: Long, periodMs: Long) {
+        firstResponses[path] = MockResponse()
+            .setResponseCode(200)
+            .setHeader("Content-Type", PDF_MIME_TYPE)
+            .setBody(Buffer().write(bytes))
+            .throttleBody(bytesPerPeriod, periodMs, TimeUnit.MILLISECONDS)
+            .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
     }
 
     fun serveNotFound(path: String): String {
