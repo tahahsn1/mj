@@ -1805,13 +1805,13 @@ public class PDFView extends RelativeLayout {
      * replacing any queued render tasks. Used for cheap whole-viewport
      * refreshes during a pinch gesture.
      */
-    void loadViewportSnapshot(boolean zoomingIn) {
+    void loadViewportSnapshot(boolean zoomingIn, float focusX, float focusY) {
         if (pdfFile == null || renderScheduler == null) {
             return;
         }
 
         renderScheduler.beginWave(RenderQueue.WaveKind.SNAPSHOT);
-        pagesLoader.loadViewportSnapshot(zoomingIn);
+        pagesLoader.loadViewportSnapshot(zoomingIn, focusX, focusY);
         renderScheduler.endWave();
         redraw();
     }

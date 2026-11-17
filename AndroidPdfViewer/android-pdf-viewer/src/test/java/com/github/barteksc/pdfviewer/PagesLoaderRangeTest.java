@@ -183,7 +183,7 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
     @Test
     public void zoomInSnapshotCoversOnlyTheVisiblePartOfThePageWithHeadroom() {
         Loader loader = pinchLoader();
-        loader.loader.loadViewportSnapshot(true);
+        loader.loader.loadViewportSnapshot(true, 1080f, 0f);
         assertEquals(1, loader.tasks.size());
         RenderTask snapshot = loader.tasks.get(0);
         assertTrue(snapshot.snapshot);
@@ -198,7 +198,7 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
     @Test
     public void zoomOutSnapshotReachesTheAreaTheNextStepRevealsAtScreenResolution() {
         Loader loader = pinchLoader();
-        loader.loader.loadViewportSnapshot(false);
+        loader.loader.loadViewportSnapshot(false, 540f, 781.5f);
         assertEquals(1, loader.tasks.size());
         RenderTask snapshot = loader.tasks.get(0);
         assertTrue(snapshot.snapshot);
@@ -211,12 +211,26 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
     }
 
     @Test
+    public void zoomOutSnapshotReachesAwayFromAnOffCentrePinch() {
+        Loader loader = pinchLoader();
+        loader.loader.loadViewportSnapshot(false, 1080f, 0f);
+        assertEquals(1, loader.tasks.size());
+        RenderTask snapshot = loader.tasks.get(0);
+        assertEquals(270f, snapshot.boundsLeft * 2160f, 0.01f);
+        assertEquals(1620f, snapshot.boundsRight * 2160f, 0.01f);
+        assertEquals(600f, snapshot.boundsTop * pinchPageHeight(loader), 0.01f);
+        assertEquals(2554f, snapshot.boundsBottom * pinchPageHeight(loader), 0.01f);
+        assertEquals(1350f, snapshot.renderWidth, 0f);
+        assertEquals(1954f, snapshot.renderHeight, 1f);
+    }
+
+    @Test
     public void zoomOutSnapshotIsSkippedWhenCachedPartsAlreadyCoverItAtScreenResolution() {
         Loader loader = pinchLoader();
         when(loader.view.cacheManager.coversAtScale(eq(0), any(), eq(2160f), eq(pinchPageHeight(loader)))).thenReturn(true);
-        loader.loader.loadViewportSnapshot(false);
+        loader.loader.loadViewportSnapshot(false, 540f, 781.5f);
         assertTrue(loader.tasks.isEmpty());
-        loader.loader.loadViewportSnapshot(true);
+        loader.loader.loadViewportSnapshot(true, 540f, 781.5f);
         assertEquals(1, loader.tasks.size());
     }
 

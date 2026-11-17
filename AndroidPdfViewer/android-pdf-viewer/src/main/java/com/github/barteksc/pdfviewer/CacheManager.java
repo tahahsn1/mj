@@ -26,6 +26,7 @@ import androidx.annotation.Nullable;
 import com.github.barteksc.pdfviewer.model.PagePart;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -40,8 +41,6 @@ class CacheManager {
     private final PriorityQueue<PagePart> activeCache;
 
     private final Object passiveActiveLock = new Object();
-
-    private static final int COVERAGE_SAMPLES = 16;
 
     private final PagePartComparator orderComparator = new PagePartComparator();
 
@@ -298,40 +297,66 @@ class CacheManager {
 
     public boolean coversAtScale(int page, RectF pageRelativeBounds, float pageWidthPixels, float pageHeightPixels) {
         synchronized (passiveActiveLock) {
-            float stepX = (pageRelativeBounds.right - pageRelativeBounds.left) / COVERAGE_SAMPLES;
-            float stepY = (pageRelativeBounds.bottom - pageRelativeBounds.top) / COVERAGE_SAMPLES;
-            for (int row = 0; row < COVERAGE_SAMPLES; row++) {
-                float y = pageRelativeBounds.top + (row + 0.5f) * stepY;
-                for (int col = 0; col < COVERAGE_SAMPLES; col++) {
-                    float x = pageRelativeBounds.left + (col + 0.5f) * stepX;
-                    if (!coveredAt(activeCache, page, x, y, pageWidthPixels, pageHeightPixels)
-                            && !coveredAt(passiveCache, page, x, y, pageWidthPixels, pageHeightPixels)) {
-                        return false;
-                    }
+            List<RectF> covering = new ArrayList<>();
+            collectCovering(activeCache, page, pageWidthPixels, pageHeightPixels, covering);
+            collectCovering(passiveCache, page, pageWidthPixels, pageHeightPixels, covering);
+            Collections.sort(covering, (first, second) -> Float.compare(first.top, second.top));
+
+            float toleranceX = 0.5f / pageWidthPixels;
+            float toleranceY = 0.5f / pageHeightPixels;
+            float[] edges = new float[covering.size() * 2 + 2];
+            int count = 0;
+            edges[count++] = pageRelativeBounds.left;
+            edges[count++] = pageRelativeBounds.right;
+            for (RectF bounds : covering) {
+                edges[count++] = Math.max(pageRelativeBounds.left, Math.min(pageRelativeBounds.right, bounds.left));
+                edges[count++] = Math.max(pageRelativeBounds.left, Math.min(pageRelativeBounds.right, bounds.right));
+            }
+            Arrays.sort(edges);
+            for (int i = 0; i + 1 < count; i++) {
+                if (edges[i + 1] - edges[i] <= toleranceX) {
+                    continue;
+                }
+                if (!columnCovered(covering, (edges[i] + edges[i + 1]) / 2f,
+                        pageRelativeBounds.top, pageRelativeBounds.bottom, toleranceY)) {
+                    return false;
                 }
             }
             return true;
         }
     }
 
-    private static boolean coveredAt(Collection<PagePart> parts, int page, float x, float y,
-                                     float pageWidthPixels, float pageHeightPixels) {
+    private static void collectCovering(Collection<PagePart> parts, int page,
+                                        float pageWidthPixels, float pageHeightPixels, List<RectF> into) {
         for (PagePart part : parts) {
             if (part.getPage() != page || part.isStale()) {
                 continue;
             }
             RectF bounds = part.getPageRelativeBounds();
-            if (x < bounds.left || x >= bounds.right || y < bounds.top || y >= bounds.bottom) {
-                continue;
-            }
             Bitmap bitmap = part.getRenderedBitmap();
             if (bitmap != null
                     && bitmap.getWidth() >= Math.floor((bounds.right - bounds.left) * pageWidthPixels)
                     && bitmap.getHeight() >= Math.floor((bounds.bottom - bounds.top) * pageHeightPixels)) {
+                into.add(bounds);
+            }
+        }
+    }
+
+    private static boolean columnCovered(List<RectF> coveringByTop, float x, float top, float bottom, float tolerance) {
+        float reached = top;
+        for (RectF bounds : coveringByTop) {
+            if (bounds.left > x || bounds.right < x) {
+                continue;
+            }
+            if (bounds.top > reached + tolerance) {
+                return false;
+            }
+            reached = Math.max(reached, bounds.bottom);
+            if (reached >= bottom - tolerance) {
                 return true;
             }
         }
-        return false;
+        return reached >= bottom - tolerance;
     }
 
     private static boolean hasRenderSize(PagePart part, int renderWidth, int renderHeight) {

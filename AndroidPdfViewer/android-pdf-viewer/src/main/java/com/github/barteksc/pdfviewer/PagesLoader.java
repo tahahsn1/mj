@@ -160,11 +160,12 @@ class PagesLoader {
     }
 
     static void visiblePageBounds(RectF pageRelativeBounds, float pageLeft, float pageTop, float pageWidth, float pageHeight,
-                                  float viewWidth, float viewHeight, float marginX, float marginY) {
-        pageRelativeBounds.left = visibleEdge(-pageLeft - marginX, pageWidth, false);
-        pageRelativeBounds.top = visibleEdge(-pageTop - marginY, pageHeight, false);
-        pageRelativeBounds.right = visibleEdge(viewWidth - pageLeft + marginX, pageWidth, true);
-        pageRelativeBounds.bottom = visibleEdge(viewHeight - pageTop + marginY, pageHeight, true);
+                                  float viewWidth, float viewHeight,
+                                  float marginLeft, float marginTop, float marginRight, float marginBottom) {
+        pageRelativeBounds.left = visibleEdge(-pageLeft - marginLeft, pageWidth, false);
+        pageRelativeBounds.top = visibleEdge(-pageTop - marginTop, pageHeight, false);
+        pageRelativeBounds.right = visibleEdge(viewWidth - pageLeft + marginRight, pageWidth, true);
+        pageRelativeBounds.bottom = visibleEdge(viewHeight - pageTop + marginBottom, pageHeight, true);
     }
 
     private static float visibleEdge(float pagePixel, float pageLength, boolean end) {
@@ -397,7 +398,7 @@ class PagesLoader {
         loadVisible();
     }
 
-    void loadViewportSnapshot(boolean zoomingIn) {
+    void loadViewportSnapshot(boolean zoomingIn, float focusX, float focusY) {
         debugBeginPass();
         xOffset = -MathUtils.max(pdfView.getCurrentXOffset(), 0);
         yOffset = -MathUtils.max(pdfView.getCurrentYOffset(), 0);
@@ -408,24 +409,29 @@ class PagesLoader {
 
         for (RenderRange range : getRenderRangeList(firstXOffset, firstYOffset, lastXOffset, lastYOffset)) {
             loadPreview(range.page);
-            loadSnapshotPart(range, zoomingIn);
+            loadSnapshotPart(range, zoomingIn, focusX, focusY);
         }
     }
 
-    private void loadSnapshotPart(RenderRange range, boolean zoomingIn) {
+    private void loadSnapshotPart(RenderRange range, boolean zoomingIn, float focusX, float focusY) {
         SizeF pageSize = pdfView.pdfFile.getPageSize(range.page);
         float zoom = pdfView.getZoom();
         RectF pageRelativeBounds = new RectF();
         float pageOffset = pdfView.pdfFile.getPageOffset(range.page, zoom);
         float secondaryOffset = pdfView.pdfFile.getSecondaryPageOffset(range.page, zoom);
         boolean vertical = pdfView.isSwipeVertical();
-        float reach = zoomingIn ? 0f : (Constants.Pinch.RENDER_DURING_SCALE_STEP - 1f) / 2f;
+        float viewWidth = pdfView.getWidth();
+        float viewHeight = pdfView.getHeight();
+        float reveal = zoomingIn ? 0f : Constants.Pinch.RENDER_DURING_SCALE_STEP - 1f;
+        float pivotX = Math.max(0f, Math.min(viewWidth, focusX));
+        float pivotY = Math.max(0f, Math.min(viewHeight, focusY));
         visiblePageBounds(pageRelativeBounds,
                 pdfView.getCurrentXOffset() + (vertical ? secondaryOffset : pageOffset),
                 pdfView.getCurrentYOffset() + (vertical ? pageOffset : secondaryOffset),
                 pageSize.getWidth() * zoom, pageSize.getHeight() * zoom,
-                pdfView.getWidth(), pdfView.getHeight(),
-                preloadOffset + reach * pdfView.getWidth(), preloadOffset + reach * pdfView.getHeight());
+                viewWidth, viewHeight,
+                preloadOffset + reveal * pivotX, preloadOffset + reveal * pivotY,
+                preloadOffset + reveal * (viewWidth - pivotX), preloadOffset + reveal * (viewHeight - pivotY));
         float renderScale = zoomingIn ? Constants.Pinch.SCALE_IN_HEADROOM : 1f;
         float renderWidth = tilePixelSpan(pageRelativeBounds.left, pageRelativeBounds.right, pageSize.getWidth(), zoom * renderScale);
         float renderHeight = tilePixelSpan(pageRelativeBounds.top, pageRelativeBounds.bottom, pageSize.getHeight(), zoom * renderScale);

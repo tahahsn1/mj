@@ -368,11 +368,11 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             dr = maxZoom / pdfView.getZoom();
         }
         pdfView.zoomCenteredRelativeTo(dr, new PointF(detector.getFocusX(), detector.getFocusY()));
-        loadSnapshotDuringScaleStep();
+        loadSnapshotDuringScaleStep(detector);
         return true;
     }
 
-    private void loadSnapshotDuringScaleStep() {
+    private void loadSnapshotDuringScaleStep(ScaleGestureDetector detector) {
         if (!pdfView.doRenderDuringScale()) {
             return;
         }
@@ -383,7 +383,7 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return;
         }
         scaleRenderZoom = zoomingIn ? zoom * SCALE_IN_HEADROOM : zoom;
-        pdfView.loadViewportSnapshot(zoomingIn);
+        pdfView.loadViewportSnapshot(zoomingIn, detector.getFocusX(), detector.getFocusY());
     }
 
     @Override

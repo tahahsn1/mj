@@ -99,38 +99,39 @@ public class DragPinchManagerZoomTest extends GestureTestSupport.GestureTest {
     public void zoomingInTakesASnapshotAtTheStepAndWaitsForItsHeadroomToRunOut() {
         ScaleGestureDetector detector = beginSnapshotScale(1f);
         scaleTo(detector, 1.249f);
-        verify(pdfView, never()).loadViewportSnapshot(anyBoolean());
+        verify(pdfView, never()).loadViewportSnapshot(anyBoolean(), anyFloat(), anyFloat());
         scaleTo(detector, 1.25f);
-        verify(pdfView).loadViewportSnapshot(true);
+        verify(pdfView).loadViewportSnapshot(true, 300f, 700f);
         scaleTo(detector, 1.5625f);
         scaleTo(detector, 1.77f);
-        verify(pdfView).loadViewportSnapshot(anyBoolean());
+        verify(pdfView).loadViewportSnapshot(anyBoolean(), anyFloat(), anyFloat());
         scaleTo(detector, 1.79f);
-        verify(pdfView, times(2)).loadViewportSnapshot(true);
+        verify(pdfView, times(2)).loadViewportSnapshot(true, 300f, 700f);
     }
 
     @Test
     public void zoomingOutTakesASnapshotAtEachStepAndAdvancesItsReferenceZoom() {
         ScaleGestureDetector detector = beginSnapshotScale(2f);
         scaleTo(detector, 1.601f);
-        verify(pdfView, never()).loadViewportSnapshot(anyBoolean());
+        verify(pdfView, never()).loadViewportSnapshot(anyBoolean(), anyFloat(), anyFloat());
         scaleTo(detector, 1.6f);
-        verify(pdfView).loadViewportSnapshot(false);
+        verify(pdfView).loadViewportSnapshot(false, 300f, 700f);
         scaleTo(detector, 1.3f);
-        verify(pdfView).loadViewportSnapshot(anyBoolean());
+        verify(pdfView).loadViewportSnapshot(anyBoolean(), anyFloat(), anyFloat());
+        when(detector.getFocusX()).thenReturn(900f);
         scaleTo(detector, 1.28f);
-        verify(pdfView, times(2)).loadViewportSnapshot(false);
+        verify(pdfView).loadViewportSnapshot(false, 900f, 700f);
     }
 
     @Test
     public void zoomingBackOutAfterAZoomInSnapshotMeasuresTheStepFromItsHeadroom() {
         ScaleGestureDetector detector = beginSnapshotScale(1f);
         scaleTo(detector, 1.25f);
-        verify(pdfView).loadViewportSnapshot(true);
+        verify(pdfView).loadViewportSnapshot(true, 300f, 700f);
         scaleTo(detector, 1.15f);
-        verify(pdfView).loadViewportSnapshot(anyBoolean());
+        verify(pdfView).loadViewportSnapshot(anyBoolean(), anyFloat(), anyFloat());
         scaleTo(detector, 1.13f);
-        verify(pdfView).loadViewportSnapshot(false);
+        verify(pdfView).loadViewportSnapshot(false, 300f, 700f);
     }
 
     private ScaleGestureDetector beginSnapshotScale(float initialZoom) {
@@ -140,6 +141,8 @@ public class DragPinchManagerZoomTest extends GestureTestSupport.GestureTest {
         when(pdfView.doRenderDuringScale()).thenReturn(true);
         ScaleGestureDetector detector = mock(ScaleGestureDetector.class);
         when(detector.getScaleFactor()).thenReturn(1f);
+        when(detector.getFocusX()).thenReturn(300f);
+        when(detector.getFocusY()).thenReturn(700f);
         assertTrue(manager.onScaleBegin(detector));
         return detector;
     }

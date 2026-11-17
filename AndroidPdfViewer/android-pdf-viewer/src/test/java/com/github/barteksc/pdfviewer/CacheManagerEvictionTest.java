@@ -128,6 +128,49 @@ public class CacheManagerEvictionTest {
         assertFalse(manager.coversAtScale(2, area, 1000f, 1400f));
     }
 
+    @Test
+    public void coverageRejectsANarrowUncoveredStripAndAcceptsASubPixelSeam() {
+        RectF page = new RectF();
+        page.right = 1f;
+        page.bottom = 1f;
+
+        assertFalse(coverage(strip(0f, 0f, 0.98f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertFalse(coverage(strip(0.02f, 0f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertFalse(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.52f, 0f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertFalse(coverage(strip(0f, 0f, 1f, 0.5f), strip(0f, 0.52f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertFalse(coverage(strip(0f, 0f, 1f, 0.98f)).coversAtScale(2, page, 1000f, 1400f));
+        assertFalse(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5f, 0f, 1f, 0.6f), strip(0.7f, 0.6f, 1f, 1f))
+                .coversAtScale(2, page, 1000f, 1400f));
+
+        assertTrue(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5f, 0f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertTrue(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5003f, 0f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertTrue(coverage(strip(0f, 0f, 1f, 0.5f), strip(0f, 0.5002f, 1f, 1f)).coversAtScale(2, page, 1000f, 1400f));
+        assertTrue(coverage(strip(0f, 0f, 0.5f, 1f), strip(0.5f, 0f, 1f, 0.6f), strip(0.4f, 0.6f, 1f, 1f))
+                .coversAtScale(2, page, 1000f, 1400f));
+    }
+
+    private static CacheManager coverage(PagePart... parts) {
+        CacheManager manager = new CacheManager();
+        for (PagePart part : parts) {
+            manager.cachePart(part);
+        }
+        return manager;
+    }
+
+    private static int stripOrder;
+
+    private static PagePart strip(float left, float top, float right, float bottom) {
+        RectF bounds = new RectF();
+        bounds.left = left;
+        bounds.top = top;
+        bounds.right = right;
+        bounds.bottom = bottom;
+        Bitmap bitmap = mock(Bitmap.class);
+        when(bitmap.getWidth()).thenReturn((int) Math.ceil((right - left) * 1000f));
+        when(bitmap.getHeight()).thenReturn((int) Math.ceil((bottom - top) * 1400f));
+        return new PagePart(2, bitmap, bounds, stripOrder++);
+    }
+
     private static PagePart tile(int page, float left, float top, int width, int height, int order) {
         RectF bounds = new RectF();
         bounds.left = left;
