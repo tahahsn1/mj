@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">Je wijzigingen opslaan voordat je dit document verlaat?</string>
     <string name="save_highlights">Wijzigingen opslaan</string>
     <string name="update_existing_file">Hetzelfde bestand bijwerken</string>
+    <string name="update_existing_file_pick">Kies het bestand om bij te werken</string>
+    <string name="update_device_copy">De kopie op dit apparaat bijwerken</string>
+    <string name="send_back">Terugsturen</string>
     <string name="save_as_new_copy">Opslaan als nieuw bestand</string>
     <string name="highlights_saved">Wijzigingen opgeslagen</string>
     <string name="highlight_failed">Kon markering niet toevoegen</string>

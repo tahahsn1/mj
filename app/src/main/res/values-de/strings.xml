@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">Änderungen vor dem Verlassen dieses Dokuments speichern?</string>
     <string name="save_highlights">Änderungen speichern</string>
     <string name="update_existing_file">Dieselbe Datei aktualisieren</string>
+    <string name="update_existing_file_pick">Zu aktualisierende Datei auswählen</string>
+    <string name="update_device_copy">Kopie auf diesem Gerät aktualisieren</string>
+    <string name="send_back">Zurücksenden</string>
     <string name="save_as_new_copy">Als neue Datei speichern</string>
     <string name="highlights_saved">Änderungen gespeichert</string>
     <string name="highlight_failed">Hervorhebung konnte nicht hinzugefügt werden</string>

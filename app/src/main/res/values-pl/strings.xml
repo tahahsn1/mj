@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">Zapisać zmiany przed opuszczeniem tego dokumentu?</string>
     <string name="save_highlights">Zapisz zmiany</string>
     <string name="update_existing_file">Zaktualizuj ten sam plik</string>
+    <string name="update_existing_file_pick">Wybierz plik do zaktualizowania</string>
+    <string name="update_device_copy">Zaktualizuj kopię na tym urządzeniu</string>
+    <string name="send_back">Odeślij</string>
     <string name="save_as_new_copy">Zapisz jako nowy plik</string>
     <string name="highlights_saved">Zmiany zapisane</string>
     <string name="highlight_failed">Nie udało się dodać zaznaczenia</string>

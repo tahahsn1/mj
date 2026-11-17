@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">Сохранить изменения перед выходом из этого документа?</string>
     <string name="save_highlights">Сохранить изменения</string>
     <string name="update_existing_file">Обновить тот же файл</string>
+    <string name="update_existing_file_pick">Выбрать файл для обновления</string>
+    <string name="update_device_copy">Обновить копию на этом устройстве</string>
+    <string name="send_back">Отправить обратно</string>
     <string name="save_as_new_copy">Сохранить как новый файл</string>
     <string name="highlights_saved">Изменения сохранены</string>
     <string name="highlight_failed">Не удалось добавить подсветку</string>

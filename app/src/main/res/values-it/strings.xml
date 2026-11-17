@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">Salvare le modifiche prima di lasciare questo documento?</string>
     <string name="save_highlights">Salva modifiche</string>
     <string name="update_existing_file">Aggiorna lo stesso file</string>
+    <string name="update_existing_file_pick">Scegli il file da aggiornare</string>
+    <string name="update_device_copy">Aggiorna la copia su questo dispositivo</string>
+    <string name="send_back">Invia indietro</string>
     <string name="save_as_new_copy">Salva come nuovo file</string>
     <string name="highlights_saved">Modifiche salvate</string>
     <string name="highlight_failed">Impossibile aggiungere l\'evidenziazione</string>

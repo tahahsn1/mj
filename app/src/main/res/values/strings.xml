@@ -591,6 +591,9 @@
     <string name="unsaved_highlights_prompt">Save your changes before leaving this document?</string>
     <string name="save_highlights">Save changes</string>
     <string name="update_existing_file">Update the same file</string>
+    <string name="update_existing_file_pick">Pick the file to update</string>
+    <string name="update_device_copy">Update the copy on this device</string>
+    <string name="send_back">Send back</string>
     <string name="save_as_new_copy">Save as a new file</string>
     <string name="highlights_saved">Changes saved</string>
     <string name="highlight_failed">Couldn\'t add highlight</string>

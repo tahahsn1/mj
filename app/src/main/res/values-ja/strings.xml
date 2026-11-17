@@ -567,6 +567,9 @@
     <string name="unsaved_highlights_prompt">この文書を閉じる前に変更を保存しますか？</string>
     <string name="save_highlights">変更を保存</string>
     <string name="update_existing_file">元のファイルに上書き保存</string>
+    <string name="update_existing_file_pick">上書きするファイルを選択</string>
+    <string name="update_device_copy">この端末のコピーに上書き保存</string>
+    <string name="send_back">送り返す</string>
     <string name="save_as_new_copy">新しいファイルとして保存</string>
     <string name="highlights_saved">変更を保存しました</string>
     <string name="highlight_failed">ハイライトを追加できませんでした</string>

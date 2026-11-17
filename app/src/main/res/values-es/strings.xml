@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">¿Guardar sus cambios antes de salir de este documento?</string>
     <string name="save_highlights">Guardar cambios</string>
     <string name="update_existing_file">Actualizar el mismo archivo</string>
+    <string name="update_existing_file_pick">Elegir el archivo que actualizar</string>
+    <string name="update_device_copy">Actualizar la copia de este dispositivo</string>
+    <string name="send_back">Devolver</string>
     <string name="save_as_new_copy">Guardar como archivo nuevo</string>
     <string name="highlights_saved">Cambios guardados</string>
     <string name="highlight_failed">No se pudo agregar el resaltado</string>

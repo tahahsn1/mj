@@ -5,9 +5,12 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
@@ -40,6 +43,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.time.LocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +60,7 @@ sealed interface SaveOutcome {
         val sizeBytes: Long,
         val isCurrent: Boolean,
         val saveDestinationDurable: Boolean,
+        val updatedCopyOfSharedFile: Boolean = false,
     ) : SaveOutcome
 
     data class Failure(
@@ -90,6 +95,7 @@ class AnnotationSaveController(
     private val updateDirtyUi: () -> Unit,
     private val beforeSave: () -> Boolean,
     private val runPostSaveAction: (PostSaveAction, Uri?) -> Unit,
+    private val shareSavedFile: (Uri) -> Unit,
     private val onDocumentSaved: () -> Unit,
 ) {
     fun saveHighlights(postSaveAction: PostSaveAction? = null, actionUri: Uri? = null) {
@@ -212,8 +218,14 @@ class AnnotationSaveController(
         val sourceUri = pdf.uri ?: return
         scope.launch {
             val savedCopyDestination = findDurableSavedCopyDestination(sourceUri, pdf.fileHash)
-            showSaveDestinationSheet(savedCopyDestination)
+            val standsInForSharedFile = standsInForSharedFile(sourceUri, pdf.fileHash)
+            showSaveDestinationSheet(savedCopyDestination, standsInForSharedFile)
         }
+    }
+
+    private suspend fun standsInForSharedFile(sourceUri: Uri, fileHash: String?): Boolean {
+        val sharedSource = fileHash?.let { pdfRepository.findRecord(it) }?.sourceUri ?: return false
+        return sharedSource != sourceUri.toString()
     }
 
     private suspend fun findDurableSavedCopyDestination(sourceUri: Uri, fileHash: String?): Uri? {
@@ -232,20 +244,29 @@ class AnnotationSaveController(
         }
     }
 
-    private fun showSaveDestinationSheet(savedCopyDestination: Uri?) {
+    private fun showSaveDestinationSheet(savedCopyDestination: Uri?, standsInForSharedFile: Boolean) {
         val sourceUri = pdf.uri ?: return
+        val directDestination = directWriteDestination(sourceUri)
+        val sharedUriWritable = directDestination == null && hasSharedWriteGrant(sourceUri)
+        val updateLabel = when {
+            directDestination != null && standsInForSharedFile -> R.string.update_device_copy
+            directDestination == null && !sharedUriWritable && savedCopyDestination == null &&
+                isSharedContentUri(sourceUri) -> R.string.update_existing_file_pick
+            else -> R.string.update_existing_file
+        }
         val options = arrayOf(
-            activity.getString(R.string.update_existing_file),
+            activity.getString(updateLabel),
             activity.getString(R.string.save_as_new_copy),
         )
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.save_highlights)
             .setItems(options) { _, which ->
                 if (which == 0) {
-                    val directDestination = directWriteDestination(sourceUri)
                     when {
                         directDestination != null ->
                             saveHighlightsToUri(directDestination, sourceUri, saveDestinationDurably = true)
+                        sharedUriWritable ->
+                            saveHighlightsToUri(sourceUri, sourceUri, saveDestinationDurably = false)
                         savedCopyDestination != null ->
                             confirmOverwritingDifferentFile(savedCopyDestination, sourceUri, durable = true)
                         else -> launchUpdateDestinationPicker()
@@ -275,6 +296,24 @@ class AnnotationSaveController(
         }
         return Uri.fromFile(file)
     }
+
+    private fun hasSharedWriteGrant(uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            return false
+        }
+        val intent = activity.intent
+        if (intent?.data == uri && intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0) {
+            return true
+        }
+        if (!isSharedContentUri(uri)) {
+            return false
+        }
+        return activity.checkCallingOrSelfUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) ==
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun isSharedContentUri(uri: Uri): Boolean =
+        uri.scheme == ContentResolver.SCHEME_CONTENT && !DocumentsContract.isDocumentUri(activity, uri)
 
     private fun launchUpdateDestinationPicker() {
         val sourceUri = pdf.uri ?: return
@@ -332,6 +371,8 @@ class AnnotationSaveController(
             var outcome: SaveOutcome =
                 SaveOutcome.Failure(rescueFileName = null, unconfirmed = false, sourceMayBeIncomplete = overwritesSource)
             try {
+                val updatesCopyOfSharedFile = overwritesSource &&
+                    runCatching { standsInForSharedFile(sourceUri, oldHash) }.getOrDefault(false)
                 val writeResult = writeDocumentToSaf(destinationUri, fault)
                 if (writeResult is WriteResult.Success) {
                     val destinationName = getFileName(activity, destinationUri)
@@ -376,6 +417,7 @@ class AnnotationSaveController(
                         sizeBytes = writeResult.sizeBytes,
                         isCurrent = isCurrent,
                         saveDestinationDurable = saveDestinationDurably,
+                        updatedCopyOfSharedFile = updatesCopyOfSharedFile,
                     )
                 } else if (writeResult is WriteResult.Failure) {
                     outcome = SaveOutcome.Failure(
@@ -433,7 +475,13 @@ class AnnotationSaveController(
         if (!vm.incognito) {
             activity.setTaskDescription(ActivityManager.TaskDescription(pdf.name))
         }
-        AppSnackbar.make(binding.root, R.string.highlights_saved, Snackbar.LENGTH_SHORT).show()
+        if (outcome.updatedCopyOfSharedFile) {
+            AppSnackbar.make(binding.root, R.string.highlights_saved, Snackbar.LENGTH_LONG)
+                .setAction(R.string.send_back) { shareSavedFile(outcome.destinationUri) }
+                .show()
+        } else {
+            AppSnackbar.make(binding.root, R.string.highlights_saved, Snackbar.LENGTH_SHORT).show()
+        }
         val postSaveAction = vm.pendingPostSaveAction
         val postSaveActionUri = vm.pendingPostSaveActionUri
         vm.pendingPostSaveAction = null
@@ -538,7 +586,10 @@ class AnnotationSaveController(
     private fun attemptContentWrite(destinationUri: Uri, tmp: File, fault: SaveFault): Result<Boolean> {
         AnnotationTestHooks.awaitSaveWrite(fault)
         return runCatching {
-            activity.contentResolver.openOutputStream(destinationUri, "wt")?.use { output ->
+            val resolver = activity.contentResolver
+            openForRewrite { mode ->
+                resolver.openFileDescriptor(destinationUri, mode)?.let { ParcelFileDescriptor.AutoCloseOutputStream(it) }
+            }?.use { output ->
                 tmp.inputStream().use { input -> AnnotationTestHooks.copySaveBytes(fault, input, output) }
             } != null
         }
@@ -615,6 +666,26 @@ internal suspend fun retryContentDestination(
     }
     if (!wrote.getOrDefault(false)) return failure(false, true)
     return if (sink.matches()) success else failure(true, true)
+}
+
+internal fun openForRewrite(open: (mode: String) -> FileOutputStream?): FileOutputStream? {
+    val stream = runCatching { open("wt") }.getOrNull()
+        ?: runCatching { open("rwt") }.getOrNull()
+        ?: open("w")
+        ?: return null
+    try {
+        val channel = stream.channel
+        if (channel.size() > 0) {
+            channel.truncate(0)
+        }
+        if (channel.size() != 0L) {
+            throw IOException("The destination could not be emptied before the rewrite")
+        }
+    } catch (e: Throwable) {
+        runCatching { stream.close() }
+        throw e
+    }
+    return stream
 }
 
 internal fun writeAnnotationRescueCopy(

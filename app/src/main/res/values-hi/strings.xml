@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">इस दस्तावेज़ को छोड़ने से पहले अपने बदलाव सहेजें?</string>
     <string name="save_highlights">बदलाव सहेजें</string>
     <string name="update_existing_file">उसी फ़ाइल को अपडेट करें</string>
+    <string name="update_existing_file_pick">अपडेट करने के लिए फ़ाइल चुनें</string>
+    <string name="update_device_copy">इस डिवाइस पर रखी कॉपी अपडेट करें</string>
+    <string name="send_back">वापस भेजें</string>
     <string name="save_as_new_copy">नई फ़ाइल के रूप में सहेजें</string>
     <string name="highlights_saved">बदलाव सहेजे गए</string>
     <string name="highlight_failed">हाइलाइट जोड़ नहीं सका</string>

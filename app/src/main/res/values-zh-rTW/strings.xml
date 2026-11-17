@@ -489,6 +489,9 @@
     <string name="unsaved_highlights_prompt">離開此文件前要儲存變更嗎？</string>
     <string name="save_highlights">儲存變更</string>
     <string name="update_existing_file">更新同一個檔案</string>
+    <string name="update_existing_file_pick">選擇要更新的檔案</string>
+    <string name="update_device_copy">更新此裝置上的副本</string>
+    <string name="send_back">傳回</string>
     <string name="save_as_new_copy">另存新檔</string>
     <string name="highlights_saved">變更已儲存</string>
     <string name="highlight_failed">無法新增醒目標示</string>

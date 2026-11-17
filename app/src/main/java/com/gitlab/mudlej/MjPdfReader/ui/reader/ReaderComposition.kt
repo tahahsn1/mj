@@ -326,6 +326,7 @@ class ReaderComposition(
         ui::updateDirtyUi,
         { signatureController.commitPendingSignature() },
         activity::performPostSaveAction,
+        activity::shareFile,
     ) {
         ui.updateTitle()
     }
