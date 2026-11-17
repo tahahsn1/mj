@@ -322,9 +322,11 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
-    suspend fun setPageNumber(fileHash: String, page: Int) {
-        safeWrite {
-            database.pdfRecordDao().updatePageNumber(fileHash, page)
+    suspend fun setPageNumber(fileHash: String, page: Int, order: Long = nextPositionOrder()) {
+        positionWriteOrder.writeIfNewest(fileHash, order) {
+            safeWrite {
+                database.pdfRecordDao().updatePageNumber(fileHash, page)
+            }
         }
     }
 
@@ -593,7 +595,10 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
-    private companion object {
-        const val TAG = "PdfRepository"
+    companion object {
+        private const val TAG = "PdfRepository"
+        private val positionWriteOrder = PositionWriteOrder()
+
+        fun nextPositionOrder(): Long = positionWriteOrder.next()
     }
 }

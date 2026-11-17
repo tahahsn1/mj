@@ -490,6 +490,7 @@ class DocumentLoader(
             return
         }
         vm.setPage(pageNumber)
+        val positionOrder = PdfRepository.nextPositionOrder()
         doc.pageRangeStart = binding.pdfView.getRowFirstPage(pageNumber)
         doc.pageRangeEnd = binding.pdfView.getRowLastPage(pageNumber)
         doc.initPdfLength(pageCount)
@@ -516,7 +517,7 @@ class DocumentLoader(
                 emit { it.onFileHashComputed() }
                 attachPreviewDiskIfCurrent(hash, loadToken, documentUri)
                 if (historyPolicy.canRecord() && vm.canPersistPosition(pageNumber)) {
-                    pdfRepository.setPageNumber(hash, pageNumber)
+                    pdfRepository.setPageNumber(hash, pageNumber, positionOrder)
                 }
             }
             else {

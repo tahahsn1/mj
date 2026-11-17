@@ -101,6 +101,9 @@ object OnlineDocumentStore {
             part.delete()
             return WriteResult.Failed
         }
+        if (incognito) {
+            incognitoMayHoldFiles = true
+        }
         return WriteResult.Stored(target)
     }
 
@@ -129,7 +132,13 @@ object OnlineDocumentStore {
             return
         }
         incognitoMayHoldFiles = false
-        incognitoDirectory(context).listFiles()?.forEach { file ->
+        val directory = incognitoDirectory(context)
+        val files = directory.listFiles()
+        if (files == null) {
+            incognitoMayHoldFiles = directory.exists()
+            return
+        }
+        files.forEach { file ->
             if (file == keep || !file.delete()) {
                 incognitoMayHoldFiles = true
             }
