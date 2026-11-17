@@ -30,6 +30,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.robot.SelectionRobot
 import com.gitlab.mudlej.MjPdfReader.suite.security.OnlineDocumentRobot
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
+import com.gitlab.mudlej.MjPdfReader.suite.state.DocumentLoadState
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -246,6 +247,7 @@ class OnlineLoadTest : ResilienceTestCase() {
             THROTTLE_PERIOD_MS,
         )
         launchReaderOutsideScenario(ReaderRobot.viewIntent(fixture(ResilienceFixtures.NORMAL)))
+        val openDocument = state().documentUri
         openLinkInTheOpenReader(url)
         awaitDownloadProgressAbove(MINIMUM_PROGRESS_PERCENT)
 
@@ -254,6 +256,16 @@ class OnlineLoadTest : ResilienceTestCase() {
         Await.until("the reader activity is recreated", Await.LONG_TIMEOUT_MS) {
             ReaderProbe.resumedReaderOrNull()?.let { System.identityHashCode(it) != before } == true
         }
+        reader.awaitState("the open document is shown again after the recreation", Await.LONG_TIMEOUT_MS) {
+            it.documentUri == openDocument && it.loadState == DocumentLoadState.LOADED
+        }
+        reader.awaitRenderIdle()
+        assertEquals(
+            "the download progress bar must stay up after the open document has loaded again, the download " +
+                "is still running",
+            View.VISIBLE,
+            ReaderProbe.visibility(R.id.progressBar),
+        )
 
         reader.awaitState(
             "the download interrupted by the recreation is taken up again and its document opens",
@@ -293,6 +305,47 @@ class OnlineLoadTest : ResilienceTestCase() {
             1,
             server.requestCount,
         )
+        ReaderProbe.finishAndRemoveReaderTasks()
+    }
+
+    @Test
+    @TestId("RES-63")
+    fun anOlderFailedRequestForALinkDoesNotCancelANewerOne() {
+        val large = fixture(ResilienceFixtures.LARGE).readBytes()
+        val url = server.serveThrottledPdfBytes(
+            RETRY_PATH,
+            large,
+            SLOW_THROTTLE_BYTES_PER_PERIOD,
+            THROTTLE_PERIOD_MS,
+        )
+        server.cutTheFirstResponseMidBody(RETRY_PATH, large, CUT_THROTTLE_BYTES_PER_PERIOD, THROTTLE_PERIOD_MS)
+        val other = server.serveThrottledPdfBytes(
+            OTHER_PATH,
+            large,
+            CUT_THROTTLE_BYTES_PER_PERIOD,
+            THROTTLE_PERIOD_MS,
+        )
+        val error = TestEnvironment.targetContext.getString(R.string.toast_generic_download_error)
+        launchReaderOutsideScenario(ReaderRobot.viewIntent(fixture(ResilienceFixtures.NORMAL)))
+
+        openLinkInTheOpenReader(url)
+        openLinkInTheOpenReader(other)
+        openLinkInTheOpenReader(url)
+        assertEquals("each of the three opens must reach the server", 3, server.requestCount)
+
+        Await.until(
+            "the link opens, or the cut first request reports an error over the request that replaced it",
+            Await.VERY_LONG_TIMEOUT_MS,
+        ) {
+            reader.readStateOrNull()?.documentUri == url || Snackbars.currentText() == error
+        }
+        assertFalse(
+            "a request that was replaced must not report its failure, the newer request is still running",
+            Snackbars.currentText() == error,
+        )
+        reader.awaitState("the newer request for the link opens its document", Await.VERY_LONG_TIMEOUT_MS) {
+            it.documentUri == url && it.pageCount == ResilienceFixtures.LARGE_PAGE_COUNT
+        }
         ReaderProbe.finishAndRemoveReaderTasks()
     }
 
@@ -471,6 +524,9 @@ class OnlineLoadTest : ResilienceTestCase() {
         const val REPEAT_PATH = "/resilience-res60.pdf"
         const val WINDOW_PATH = "/resilience-res61.pdf"
         const val SAVE_PATH = "/resilience-res62.pdf"
+        const val RETRY_PATH = "/resilience-res63.pdf"
+        const val OTHER_PATH = "/resilience-res63-other.pdf"
+        const val CUT_THROTTLE_BYTES_PER_PERIOD = 60L * 1024
         const val SLOW_THROTTLE_BYTES_PER_PERIOD = 100L * 1024
         const val HIGHLIGHTED_LINE = 3
         const val THROTTLE_BYTES_PER_PERIOD = 200L * 1024

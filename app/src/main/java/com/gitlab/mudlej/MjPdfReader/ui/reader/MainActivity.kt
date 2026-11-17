@@ -403,9 +403,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     internal fun displayDownloadedFile(uri: Uri, file: File): Boolean {
         val restoring = pdf.uri == uri && documentLoader.state is LoadState.Idle
         if (!restoring && annotationController.hasUnsavedAnnotations) {
-            if (onlinePdfController.downloadingUrl == null) {
-                hideProgress()
-            }
+            hideProgress()
             runAfterDirtyAnnotationPrompt(PostSaveAction.DISPLAY_URI, uri)
             return false
         }
@@ -866,11 +864,17 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     }
 
     override fun showProgress() {
+        if (vm.pendingDownloadUrl != null) {
+            return
+        }
         binding.progressBar.isIndeterminate = true
         binding.progressBar.visibility = View.VISIBLE
     }
 
     override fun hideProgress() {
+        if (vm.pendingDownloadUrl != null) {
+            return
+        }
         binding.progressBar.visibility = View.GONE
         binding.progressBar.isIndeterminate = true
         binding.progressBar.progress = 0

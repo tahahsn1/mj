@@ -43,6 +43,7 @@ class OnlinePdfController(
     pendingDownloadUrl: KMutableProperty0<String?>,
 ) {
 
+    private var downloadGeneration = 0L
     private var freshDownloadUrl: String? = null
 
     var downloadingUrl: String? by pendingDownloadUrl
@@ -129,10 +130,11 @@ class OnlinePdfController(
         binding.progressBar.progress = 0
         binding.progressBar.visibility = View.VISIBLE
         binding.pickFileButton.visibility = View.GONE
+        val generation = ++downloadGeneration
         downloadingUrl = url
         scope.launch {
             val result = withContext(Dispatchers.IO) { download(url, allowInsecureRedirect) }
-            if (downloadingUrl != url) {
+            if (generation != downloadGeneration || downloadingUrl != url) {
                 return@launch
             }
             when (result) {
@@ -153,7 +155,7 @@ class OnlinePdfController(
     }
 
     private fun askToProceedOverCleartext(url: String, target: String) {
-        activity.hideProgress()
+        binding.progressBar.visibility = View.GONE
         if (activity.isFinishing || activity.isDestroyed) {
             return
         }
