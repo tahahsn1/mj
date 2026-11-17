@@ -281,6 +281,44 @@ class RelocateTest {
         HomeLibrary.holdRecordUnchanged(before)
     }
 
+    @Test
+    @TestId("HOME-85")
+    @TestDuration(DurationCategory.NORMAL)
+    fun withHistoryOffLocatingAnOldFormatRecordKeepsItsIdentity() {
+        val library = seedLostBook(HomeFixtures.EIGHT_PAGE, HomeFixtures.EIGHT_PAGE_PAGES)
+        val selectable = Fixtures.pickerFixture(HomeFixtures.EIGHT_PAGE)
+        val book = library.books.single()
+        val legacy = IntakeFixtures.expectedLegacyIdentity(selectable)
+        HomeLibrary.deleteRecords(listOf(book.hash))
+        HomeLibrary.insertRecord(book.copy(hash = legacy))
+        HomeLibrary.insertBookmark(legacy, 2, "kept")
+        SettingsSeeder.seed(Preferences.historyEnabledKey, false)
+        val before = HomeLibrary.requireRecord(legacy)
+
+        openHomeAskingToRelocate(legacy)
+        HomeDialogs.awaitConfirmationDialog()
+        HomeDialogs.tapPositive()
+        picker.awaitShown()
+        picker.navigateToDownloads().chooseFileNamed(selectable.name)
+        picker.awaitPickerDismissed()
+
+        Screens.awaitResumed(MainActivity::class.java)
+        reader.awaitShown()
+        reader.awaitLoaded()
+        val intent = TestEnvironment.onMainThread {
+            TestEnvironment.resumedActivityOfType(MainActivity::class.java)?.intent
+                ?: throw AssertionError("MainActivity is not resumed, so it has no intent to read")
+        }
+        assertEquals(
+            "the reader is told the record's own identity",
+            legacy,
+            intent.getStringExtra(HomeActivity.EXTRA_RECORD_HASH),
+        )
+        HomeLibrary.holdRecordUnchanged(before)
+        assertNull("no record may appear under the new identity", HomeLibrary.record(book.hash))
+        assertEquals("the bookmark stays under the old identity", 1, HomeLibrary.bookmarks(legacy).size)
+    }
+
     private fun seedLostBook(fixture: String = HomeFixtures.ALPHA, pages: Int = 10): SeededLibrary {
         val library = HomeBaselines.scopedLibrary(
             rules.testDirectory.directory(),

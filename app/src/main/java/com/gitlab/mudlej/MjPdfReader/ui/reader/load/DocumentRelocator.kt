@@ -28,7 +28,7 @@ class DocumentRelocator(
         if (identities == null || !identities.matches(record.hash)) {
             return null
         }
-        val pickedHash = pdfRepository.resolveIdentity(identities)
+        val pickedHash = if (historyPolicy.canRecord()) pdfRepository.resolveIdentity(identities) else record.hash
         if (keepGrant) {
             PersistedGrantKeeper.takeReadGrant(context, pickedUri)
         }
