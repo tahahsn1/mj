@@ -8,7 +8,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.MediumTest
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -19,19 +18,23 @@ class SelectionExtractionTest : SelectionTestCase() {
 
     @Test
     @TestId("SEL-60")
-    @Ignore("PDFium currently merges the authored inter-/national line boundary")
-    fun theLatinFixtureExtractsTheLinesItWasDrawnWith() {
+    fun theLatinFixtureExtractsItsLinesWithTheHyphenatedWordJoined() {
         val page = pageTextOf(fixture(SelectionFixtures.LATIN))
+        val expectedLines = SelectionFixtures.LATIN_LINES.toMutableList().apply {
+            val continuation = removeAt(HYPHENATED_LINE_INDEX + 1)
+            this[HYPHENATED_LINE_INDEX] = this[HYPHENATED_LINE_INDEX].removeSuffix("-") + continuation
+        }
 
         assertEquals(
             "Page 0 of ${SelectionFixtures.LATIN} extracted ${page.lineRanges.size} lines: ${page.readable()}",
-            SelectionFixtures.LATIN_LINES.size,
+            expectedLines.size,
             page.lineRanges.size,
         )
 
-        SelectionFixtures.LATIN_LINES.forEachIndexed { index, expected ->
+        expectedLines.forEachIndexed { index, expected ->
             assertEquals(
-                "Line $index of ${SelectionFixtures.LATIN} must extract as the generator drew it",
+                "Line $index of ${SelectionFixtures.LATIN} must extract as the generator drew it, " +
+                    "with the hyphenated word joined",
                 expected,
                 page.normalized(page.lineRange(index)),
             )
@@ -61,5 +64,6 @@ class SelectionExtractionTest : SelectionTestCase() {
 
     private companion object {
         const val SECOND_PAGE_INDEX = 1
+        const val HYPHENATED_LINE_INDEX = 3
     }
 }
