@@ -351,7 +351,7 @@ class ReaderComposition(
         scope,
         { vm.incognito },
         { saveToDownloadPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) },
-        { file -> documentLoader.initPdfViewAndLoad(binding.pdfView.fromFile(file)) },
+        { uri, file -> documentLoader.displayDownloadedFile(uri, file) },
         { uri -> ui.runAfterDirtyAnnotationPrompt(PostSaveAction.DISPLAY_URI, uri) },
     )
 

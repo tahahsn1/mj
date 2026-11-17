@@ -32,6 +32,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class DocumentLoader(
     private val binding: ActivityMainBinding,
@@ -78,14 +79,14 @@ class DocumentLoader(
         listeners.forEach(action)
     }
 
-    fun prepareNewDocument(uri: Uri) {
+    fun prepareNewDocument(uri: Uri, keepIncognitoFile: File? = null) {
         if (doc.uri == uri) {
             return
         }
         state = LoadState.Idle
         emit { it.onDocumentReset() }
         vm.beginNewDocument(uri, pref.getAlwaysHideMargins())
-        OnlineDocumentStore.sweepIncognito(context)
+        OnlineDocumentStore.sweepIncognito(context, keepIncognitoFile)
         ui.updateDirtyUi()
     }
 
@@ -110,24 +111,31 @@ class DocumentLoader(
             return
         }
 
-        val sameDocument = doc.uri == uri
-        prepareNewDocument(uri)
-
-        resolveDisplayName(uri, sameDocument)
-        ui.updateActionBar()
-        ui.updateTitle()
-        doc.resetLength()
-
         val scheme = uri.scheme
         val isOnline = scheme.equals("http", ignoreCase = true) ||
             scheme.equals("https", ignoreCase = true) ||
             scheme?.contains("org.nextcloud.documents") == true
         if (isOnline) {
             openOnlineDocument(uri)
+            return
         }
-        else {
-            loadCurrentDocument(savePassword)
-        }
+
+        adoptDocument(uri)
+        loadCurrentDocument(savePassword)
+    }
+
+    fun displayDownloadedFile(uri: Uri, file: File) {
+        adoptDocument(uri, file)
+        initPdfViewAndLoad(binding.pdfView.fromFile(file))
+    }
+
+    private fun adoptDocument(uri: Uri, keepIncognitoFile: File? = null) {
+        val sameDocument = doc.uri == uri
+        prepareNewDocument(uri, keepIncognitoFile)
+        resolveDisplayName(uri, sameDocument)
+        ui.updateActionBar()
+        ui.updateTitle()
+        doc.resetLength()
     }
 
     private fun resolveDisplayName(uri: Uri, keepCurrentName: Boolean) {

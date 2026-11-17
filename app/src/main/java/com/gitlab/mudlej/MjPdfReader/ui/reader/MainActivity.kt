@@ -253,7 +253,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     }
 
     fun isDisplayingUri(uri: String): Boolean {
-        return pdf.uri?.toString() == uri
+        return pdf.uri?.toString() == uri || onlinePdfController.downloadingUrl == uri
     }
 
     private fun openExternalUri(uri: Uri) {
@@ -569,7 +569,8 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     }
 
     private fun updatePickFileButtonVisibility() {
-        binding.pickFileButton.visibility = if (pdf.uri == null || documentLoader.state is LoadState.Failed) {
+        val noDocument = pdf.uri == null || documentLoader.state is LoadState.Failed
+        binding.pickFileButton.visibility = if (noDocument && onlinePdfController.downloadingUrl == null) {
             View.VISIBLE
         } else {
             View.GONE

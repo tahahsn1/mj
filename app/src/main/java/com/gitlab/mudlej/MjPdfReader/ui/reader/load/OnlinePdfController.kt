@@ -37,9 +37,14 @@ class OnlinePdfController(
     private val scope: CoroutineScope,
     private val isIncognito: () -> Boolean,
     private val requestSaveToDownloadPermission: () -> Unit,
-    private val loadFromFile: (File) -> Unit,
+    private val loadFromFile: (Uri, File) -> Unit,
     private val openConfirmedLink: (Uri) -> Unit,
 ) {
+
+    private var downloadGeneration = 0L
+
+    var downloadingUrl: String? = null
+        private set
 
     fun showOpenOnlinePdfDialog(
         initialUri: Uri? = null,
@@ -106,7 +111,9 @@ class OnlinePdfController(
     fun downloadOrShowDownloadedFile(uri: Uri) {
         val file = OnlineDocumentStore.fileFor(activity, uri.toString())
         if (file != null) {
-            loadFromFile(file)
+            downloadGeneration++
+            downloadingUrl = null
+            loadFromFile(uri, file)
         }
         else {
             startDownload(uri.toString())
@@ -118,15 +125,22 @@ class OnlinePdfController(
         binding.progressBar.progress = 0
         binding.progressBar.visibility = View.VISIBLE
         binding.pickFileButton.visibility = View.GONE
+        val generation = ++downloadGeneration
+        val shownUri = pdf.uri
+        downloadingUrl = url
         scope.launch {
             val result = withContext(Dispatchers.IO) { download(url, allowInsecureRedirect) }
-            if (!activity.isDisplayingUri(url)) {
+            if (generation != downloadGeneration) {
+                return@launch
+            }
+            downloadingUrl = null
+            if (pdf.uri != shownUri) {
                 return@launch
             }
             when (result) {
                 is DownloadResult.Success -> {
                     binding.progressBar.isIndeterminate = true
-                    saveToFileAndDisplay(result.file)
+                    saveToFileAndDisplay(url.toUri(), result.file)
                 }
                 is DownloadResult.InsecureRedirect -> askToProceedOverCleartext(url, result.target)
                 is DownloadResult.TooLarge -> showDownloadError(R.string.toast_download_too_large)
@@ -201,12 +215,12 @@ class OnlinePdfController(
         AppSnackbar.make(binding.root, messageRes, Snackbar.LENGTH_LONG).show()
     }
 
-    fun saveToFileAndDisplay(file: File?) {
+    fun saveToFileAndDisplay(uri: Uri, file: File?) {
         if (file == null) {
             showDownloadError(R.string.toast_generic_download_error)
             return
         }
-        loadFromFile(file)
+        loadFromFile(uri, file)
         if (!isIncognito()) {
             saveToDownloadFolderIfAllowed(file)
         }

@@ -15,6 +15,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
+import com.gitlab.mudlej.MjPdfReader.suite.intake.IntakeDb
 import com.gitlab.mudlej.MjPdfReader.suite.intake.IntakeReader
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
@@ -79,7 +80,7 @@ class OnlineDocumentSecurityTest {
 
             online.pressOpen()
             online.awaitDismissed()
-            reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
+            awaitLoadedFrom(url)
             server.awaitRequestCount(1)
         }
     }
@@ -135,7 +136,7 @@ class OnlineDocumentSecurityTest {
     fun aRedirectChainIsFollowedAtMostFiveTimes() {
         val url = server.serveRedirectLoop(LOOP_PATH)
 
-        openReader {
+        openReader { documentUri ->
             online.open()
             online.openCleartext(url)
 
@@ -146,15 +147,76 @@ class OnlineDocumentSecurityTest {
                     "$MAX_REQUESTS times, it made ${requests.size}: $requests",
                 requests.size <= MAX_REQUESTS,
             )
-            assertNotEquals(
-                "a redirect loop must not end in a loaded document",
-                DocumentLoadState.LOADED,
-                reader.readStateOrNull()?.loadState,
+            assertEquals(
+                "a redirect loop must not replace the open document",
+                documentUri,
+                reader.readState().documentUri,
             )
             assertTrue(
                 "a refused redirect chain must leave nothing in the online cache",
                 IntakeReader.onlineCacheFiles().isEmpty(),
             )
+        }
+    }
+
+    @Test
+    @TestId("SEC-52")
+    fun aRedirectToAFileOrContentTargetIsRefused() {
+        val database = File(FileTree.dataDirectory, DATABASE_PATH)
+        val targets = listOf(
+            "file://${database.absolutePath}",
+            "content://com.android.externalstorage.documents/document/primary%3A",
+        )
+
+        openReader {
+            val before = reader.readState()
+            val documentUri = before.documentUri
+            val fileHash = checkNotNull(before.fileHash) { "the open document must be identified first" }
+            val title = IntakeReader.actionBarTitle()
+            val record = IntakeDb.awaitRecord(fileHash)
+            for ((index, location) in targets.withIndex()) {
+                val url = server.serveRedirectTo("$REDIRECT_PATH$index", location)
+                online.open()
+                online.openCleartext(url)
+
+                Snackbars.awaitText(string(R.string.toast_http_code_error), Await.LONG_TIMEOUT_MS)
+
+                val after = reader.readState()
+                assertEquals(
+                    "the open document must stay loaded after a refused redirect to $location",
+                    DocumentLoadState.LOADED,
+                    after.loadState,
+                )
+                assertEquals(
+                    "the reader must keep the open document, not switch to $url or its redirect target",
+                    documentUri,
+                    after.documentUri,
+                )
+                assertEquals(
+                    "the open document must keep its identity, or Bookmark Page waits for it forever",
+                    fileHash,
+                    after.fileHash,
+                )
+                assertEquals(
+                    "the title must stay on the open document, not the name of $url",
+                    title,
+                    IntakeReader.actionBarTitle(),
+                )
+                assertEquals(
+                    "the open document's record must be unchanged",
+                    record,
+                    IntakeDb.record(fileHash)?.copy(lastOpened = record.lastOpened),
+                )
+                assertTrue(
+                    "a refused open must leave no record for $url",
+                    IntakeDb.records().none { it.uri.toString() == url },
+                )
+                assertTrue(
+                    "a refused redirect must leave nothing in the online cache",
+                    IntakeReader.onlineCacheFiles().isEmpty(),
+                )
+                Snackbars.awaitGone()
+            }
         }
     }
 
@@ -166,7 +228,7 @@ class OnlineDocumentSecurityTest {
         val url = server.serveHttpsRedirectTo(DOWNGRADE_PATH, cleartextTarget)
         server.clearRequestLog()
 
-        openReader {
+        openReader { documentUri ->
             online.open()
             online.openWithoutWarning(url)
 
@@ -182,10 +244,10 @@ class OnlineDocumentSecurityTest {
             )
             server.holdRequestLogEmpty("the cleartext redirect before the user acknowledges its warning")
 
-            assertNotEquals(
-                "a silent downgrade must not end in a loaded document",
-                DocumentLoadState.LOADED,
-                reader.readStateOrNull()?.loadState,
+            assertEquals(
+                "a silent downgrade must not replace the open document",
+                documentUri,
+                reader.readState().documentUri,
             )
 
             Dialogs.tapNegative()
@@ -246,7 +308,7 @@ class OnlineDocumentSecurityTest {
             Triple("pdf body declared as html", pdfBytes, SecurityServer.HTML_MIME_TYPE),
         )
 
-        openReader {
+        openReader { documentUri ->
             for ((index, case) in cases.withIndex()) {
                 val (label, body, contentType) = case
                 val url = server.serveBytes("$SNIFF_PATH$index.pdf", body, contentType)
@@ -254,22 +316,20 @@ class OnlineDocumentSecurityTest {
                 online.openCleartext(url)
 
                 if (body.contentEquals(pdfBytes)) {
-                    reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
-                    assertEquals(
+                    awaitLoadedFrom(
+                        url,
                         "the bytes are what matter, so a valid PDF must load whatever Content-Type was " +
                             "declared ($label)",
-                        DocumentLoadState.LOADED,
-                        reader.readState().loadState,
                     )
                 } else {
                     Await.until("the $label case reports an error", Await.LONG_TIMEOUT_MS) {
                         Snackbars.currentText() != null ||
                             reader.readStateOrNull()?.loadState == DocumentLoadState.FAILED
                     }
-                    assertNotEquals(
-                        "the $label case must not end in a loaded document",
-                        DocumentLoadState.LOADED,
-                        reader.readStateOrNull()?.loadState,
+                    assertEquals(
+                        "the $label case must not replace the open document",
+                        documentUri,
+                        reader.readState().documentUri,
                     )
                     assertTrue(
                         "nothing may be left in the online cache for the $label case, it holds " +
@@ -318,15 +378,15 @@ class OnlineDocumentSecurityTest {
         val url = server.serveOverHttps(PATH, SecurityFixtures.file(SecurityFixtures.NORMAL).readBytes())
         val downloadsBefore = downloadsListing()
 
-        openReader {
+        openReader { documentUri ->
             online.open()
             online.openWithoutWarning(url)
 
             Snackbars.awaitText(string(R.string.toast_ssl_error), Await.LONG_TIMEOUT_MS)
-            assertNotEquals(
-                "a connection that cannot be verified must not end in a loaded document",
-                DocumentLoadState.LOADED,
-                reader.readStateOrNull()?.loadState,
+            assertEquals(
+                "a connection that cannot be verified must not replace the open document",
+                documentUri,
+                reader.readState().documentUri,
             )
             assertTrue(
                 "nothing may be written to the online cache",
@@ -353,16 +413,21 @@ class OnlineDocumentSecurityTest {
             android.os.Environment.DIRECTORY_DOWNLOADS
         )
 
-    private fun openReader(block: () -> Unit) {
+    private fun openReader(block: (documentUri: String?) -> Unit) {
         ActivityScenario.launch<MainActivity>(
             SecurityReader.fixtureViewIntent(SecurityFixtures.NORMAL)
         ).use {
             reader.awaitReady()
-            reader.awaitFullQualityRender()
-            block()
+            val state = reader.awaitFullQualityRender()
+            block(state.documentUri)
         }
         Screens.awaitGone(MainActivity::class.java, Await.LONG_TIMEOUT_MS)
     }
+
+    private fun awaitLoadedFrom(url: String, condition: String = "the document from $url reports Loaded") =
+        reader.awaitState(condition, Await.LONG_TIMEOUT_MS) {
+            it.documentUri == url && it.loadState == DocumentLoadState.LOADED
+        }
 
     private fun string(resId: Int, vararg formatArgs: Any): String =
         TestEnvironment.targetContext.getString(resId, *formatArgs)
@@ -371,6 +436,8 @@ class OnlineDocumentSecurityTest {
         const val READER_CLASS = ".ui.reader.MainActivity"
         const val PATH = "/normal.pdf"
         const val LOOP_PATH = "/loop.pdf"
+        const val REDIRECT_PATH = "/redirect"
+        const val DATABASE_PATH = "databases/app-db.db"
         const val OVERSIZED_PATH = "/oversized.pdf"
         const val SNIFF_PATH = "/sniff"
         const val STALL_PATH = "/stall.pdf"

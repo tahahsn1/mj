@@ -118,8 +118,8 @@ object OnlineDocumentStore {
         return false
     }
 
-    fun sweepIncognito(context: Context) {
-        incognitoDirectory(context).listFiles()?.forEach { it.delete() }
+    fun sweepIncognito(context: Context, keep: File? = null) {
+        incognitoDirectory(context).listFiles()?.filter { it != keep }?.forEach { it.delete() }
     }
 
     private fun pruneOldFiles(directory: File) {
