@@ -689,7 +689,7 @@ internal class SettingsPreferenceFactory(
             setOnPreferenceClickListener {
                 val manager = host?.childFragmentManager
                 if (manager != null && manager.findFragmentByTag(PageBackgroundPreferenceDialog.TAG) == null) {
-                    PageBackgroundPreferenceDialog().show(manager, PageBackgroundPreferenceDialog.TAG)
+                    PageBackgroundPreferenceDialog().showNow(manager, PageBackgroundPreferenceDialog.TAG)
                 }
                 true
             }

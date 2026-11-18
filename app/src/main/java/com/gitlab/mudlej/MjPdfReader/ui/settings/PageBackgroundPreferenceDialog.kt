@@ -7,8 +7,10 @@ import android.content.Context
 import android.content.DialogInterface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -65,10 +67,7 @@ class PageBackgroundPreferenceDialog : DialogFragment() {
                     shape = GradientDrawable.OVAL
                     setColor(color)
                 }
-                contentDescription = formatHexColor(color)
-                layoutParams = LinearLayout.LayoutParams(0, context.dp(32), 1f).apply {
-                    marginEnd = context.dp(8)
-                }
+                layoutParams = FrameLayout.LayoutParams(context.dp(32), context.dp(32), Gravity.CENTER)
             }
         }
 
@@ -119,11 +118,16 @@ class PageBackgroundPreferenceDialog : DialogFragment() {
         }
 
         swatchViews.forEachIndexed { index, swatch ->
-            swatch.setOnClickListener {
-                setHexText(pageBackgroundSwatches[index])
-                setMode(PageBackgroundMode.CUSTOM)
+            val cell = FrameLayout(context).apply {
+                layoutParams = LinearLayout.LayoutParams(0, context.dp(40), 1f)
+                contentDescription = formatHexColor(pageBackgroundSwatches[index])
+                addView(swatch)
+                setOnClickListener {
+                    setHexText(pageBackgroundSwatches[index])
+                    setMode(PageBackgroundMode.CUSTOM)
+                }
             }
-            swatchRow.addView(swatch)
+            swatchRow.addView(cell)
         }
         hexInput.doAfterTextChanged { text ->
             if (updatingText) return@doAfterTextChanged
