@@ -687,8 +687,9 @@ internal class SettingsPreferenceFactory(
             summary = formatSummary(breadcrumb, detail)
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
-                showPageBackgroundPreferenceDialog(context, appPreferences) {
-                    host?.refreshPreferences()
+                val manager = host?.childFragmentManager
+                if (manager != null && manager.findFragmentByTag(PageBackgroundPreferenceDialog.TAG) == null) {
+                    PageBackgroundPreferenceDialog().show(manager, PageBackgroundPreferenceDialog.TAG)
                 }
                 true
             }
