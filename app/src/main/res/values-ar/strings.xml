@@ -210,6 +210,7 @@
     <string name="ok">موافق</string>
     <string name="libs">مكتبات التطبيق</string>
     <string name="code">الكود</string>
+    <string name="report_issue">الإبلاغ عن خطأ أو طلب ميزة</string>
     <string name="share">مشاركة</string>
     <string name="share_file">مشاركة الملف</string>
     <string name="share_link_option">مشاركة الرابط</string>
@@ -637,6 +638,17 @@
     <string name="always_horizontal_summary">استخدام الوضع الأفقي دائمًا بدلاً من الوضع العمودي.</string>
     <string name="dark_theme_for_app">واجهة المستخدم تتبع ثيم النظام</string>
     <string name="dark_theme_for_pdf">صفحات الملف تتبع ثيم النظام</string>
+    <string name="page_background_title">الخلفية حول الصفحات</string>
+    <string name="page_background_follow_app">مطابقة سمة الواجهة</string>
+    <string name="page_background_follow_pdf">مطابقة سمة صفحات PDF</string>
+    <string name="page_background_custom">لون مخصص</string>
+    <string name="page_background_custom_summary">لون مخصص %1$s</string>
+    <string name="page_background_hex_hint">لون سداسي عشري</string>
+    <string name="page_background_invalid">أدخل لونًا مثل #000000</string>
+    <string name="page_background_more_colors">المزيد من الألوان</string>
+    <string name="page_background_hue">درجة اللون</string>
+    <string name="page_background_saturation">التشبع</string>
+    <string name="page_background_lightness">السطوع</string>
     <string name="primary_button_action">الزر الأساسي في شريط الأدوات</string>
     <string name="secondary_button_action">الزر الثانوي في شريط الأدوات</string>
     <string name="fullscreen_buttons">إجراءات الشاشة الكاملة</string>

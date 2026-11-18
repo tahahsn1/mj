@@ -147,6 +147,10 @@
                     layout="@layout/about_row_item" />
 
                 <include
+                    android:id="@+id/reportIssueRow"
+                    layout="@layout/about_row_item" />
+
+                <include
                     android:id="@+id/librariesRow"
                     layout="@layout/about_row_item" />
             </LinearLayout>

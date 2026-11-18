@@ -234,6 +234,7 @@
     <string name="ok">OK</string>
     <string name="libs">オープンソースライブラリ</string>
     <string name="code">ソースコード</string>
+    <string name="report_issue">バグの報告・機能のリクエスト</string>
     <string name="share">共有</string>
     <string name="share_file">共有</string>
     <string name="share_link_option">リンクを共有</string>
@@ -730,6 +731,17 @@
     <string name="always_horizontal_summary">PDFを開くと画面を横向きにします。</string>
     <string name="dark_theme_for_app">アプリのテーマ</string>
     <string name="dark_theme_for_pdf">PDFページのテーマ</string>
+    <string name="page_background_title">ページ周囲の背景</string>
+    <string name="page_background_follow_app">インターフェースのテーマに合わせる</string>
+    <string name="page_background_follow_pdf">PDFページのテーマに合わせる</string>
+    <string name="page_background_custom">カスタムカラー</string>
+    <string name="page_background_custom_summary">カスタムカラー %1$s</string>
+    <string name="page_background_hex_hint">16進カラー</string>
+    <string name="page_background_invalid">#000000 のように色を入力してください</string>
+    <string name="page_background_more_colors">その他の色</string>
+    <string name="page_background_hue">色相</string>
+    <string name="page_background_saturation">彩度</string>
+    <string name="page_background_lightness">明度</string>
     <string name="pdf_theme_follows_system_dialog">PDFのテーマが「システム設定に従う」になっているため、端末のテーマに合わせて表示され、直接切り替えることはできません。変更するには、ここでテーマを選んでください。</string>
     <string name="primary_button_action">ツールバーのメインボタン</string>
     <string name="secondary_button_action">ツールバーのサブボタン</string>

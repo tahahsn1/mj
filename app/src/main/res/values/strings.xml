@@ -246,6 +246,7 @@
 
     <string name="libs">Open Source Libraries</string>
     <string name="code">Source Code</string>
+    <string name="report_issue">Report a Bug or Request a Feature</string>
 
     <string name="share">Share</string>
     <string name="share_file">Share</string>
@@ -754,6 +755,17 @@
     <string name="always_horizontal_summary">Rotate the screen to landscape layout by default when opening PDFs.</string>
     <string name="dark_theme_for_app">Interface Theme</string>
     <string name="dark_theme_for_pdf">PDF Pages Theme</string>
+    <string name="page_background_title">Background Around Pages</string>
+    <string name="page_background_follow_app">Match the interface theme</string>
+    <string name="page_background_follow_pdf">Match the PDF pages theme</string>
+    <string name="page_background_custom">Custom color</string>
+    <string name="page_background_custom_summary">Custom color %1$s</string>
+    <string name="page_background_hex_hint">Hex color</string>
+    <string name="page_background_invalid">Enter a color like #000000</string>
+    <string name="page_background_more_colors">More colors</string>
+    <string name="page_background_hue">Hue</string>
+    <string name="page_background_saturation">Saturation</string>
+    <string name="page_background_lightness">Lightness</string>
     <string name="pdf_theme_follows_system_dialog">The PDF theme is set to System, so it follows your device theme and can\'t be toggled directly. Pick a theme here to change it.</string>
     <string name="primary_button_action">Primary Toolbar Button</string>
     <string name="secondary_button_action">Secondary Toolbar Button</string>

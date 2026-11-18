@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
@@ -71,11 +72,7 @@ class PdfThemeController(
 
     private fun applyPdfThemeToView(darkTheme: Boolean, reloadPages: Boolean) {
         binding.pdfView.setNightMode(darkTheme)
-        if (!darkTheme) {
-            binding.pdfView.setBackgroundColor(Preferences.pdfDarkBackgroundColor)
-        } else {
-            binding.pdfView.setBackgroundColor(Preferences.pdfLightBackgroundColor)
-        }
+        binding.pdfView.setBackgroundColor(pageBackgroundColor(activity, pref))
         if (reloadPages) {
             binding.pdfView.invalidate()
         }
@@ -84,6 +81,30 @@ class PdfThemeController(
     companion object {
         fun effectivePdfDarkTheme(context: Context, pref: Preferences): Boolean {
             return when (pref.getPdfPagesTheme()) {
+                Preferences.themeSystem -> isSystemDarkTheme(context)
+                Preferences.themeDark -> true
+                else -> false
+            }
+        }
+
+        fun pageBackgroundColor(context: Context, pref: Preferences): Int {
+            return when (pref.getPageBackgroundMode()) {
+                PageBackgroundMode.CUSTOM -> pref.getPageBackgroundColor()
+                PageBackgroundMode.APP_THEME -> themeBackgroundColor(effectiveInterfaceDarkTheme(context, pref))
+                PageBackgroundMode.PDF_THEME -> themeBackgroundColor(effectivePdfDarkTheme(context, pref))
+            }
+        }
+
+        fun pageThemesDiffer(context: Context, pref: Preferences): Boolean {
+            return effectiveInterfaceDarkTheme(context, pref) != effectivePdfDarkTheme(context, pref)
+        }
+
+        private fun themeBackgroundColor(darkTheme: Boolean): Int {
+            return if (darkTheme) Preferences.pdfLightBackgroundColor else Preferences.pdfDarkBackgroundColor
+        }
+
+        private fun effectiveInterfaceDarkTheme(context: Context, pref: Preferences): Boolean {
+            return when (pref.getInterfaceTheme()) {
                 Preferences.themeSystem -> isSystemDarkTheme(context)
                 Preferences.themeDark -> true
                 else -> false

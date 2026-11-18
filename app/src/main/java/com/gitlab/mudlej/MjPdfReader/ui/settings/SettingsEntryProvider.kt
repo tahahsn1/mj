@@ -95,6 +95,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ) { breadcrumb ->
                 pdfPagesThemePreference(breadcrumb = breadcrumb)
             },
+            SettingEntry(
+                page = SettingsPage.APPEARANCE,
+                titleRes = R.string.page_background_title,
+                keywords = listOf("background", "color", "black", "oled", "amoled", "gray", "theme"),
+                sectionRes = R.string.appearance_section_theme,
+            ) { breadcrumb ->
+                pageBackgroundPreference(breadcrumb)
+            },
 
             switchEntry(
                 page = SettingsPage.APPEARANCE,

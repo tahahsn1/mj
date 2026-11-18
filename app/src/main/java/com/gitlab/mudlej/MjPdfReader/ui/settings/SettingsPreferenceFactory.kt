@@ -19,6 +19,7 @@ import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.BackupFolder
+import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.PageFitPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.ReadingMode
@@ -665,6 +666,31 @@ internal class SettingsPreferenceFactory(
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
                 host?.startSafetyRestore()
+                true
+            }
+        }
+    }
+
+    fun pageBackgroundPreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        val detail = when (appPreferences.getPageBackgroundMode()) {
+            PageBackgroundMode.APP_THEME -> getString(R.string.page_background_follow_app)
+            PageBackgroundMode.PDF_THEME -> getString(R.string.page_background_follow_pdf)
+            PageBackgroundMode.CUSTOM -> fragment.getString(
+                R.string.page_background_custom_summary,
+                formatHexColor(appPreferences.getPageBackgroundColor()),
+            )
+        }
+        return Preference(context).apply {
+            title = getString(R.string.page_background_title)
+            key = Preferences.pageBackgroundModeKey
+            summary = formatSummary(breadcrumb, detail)
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                val manager = host?.childFragmentManager
+                if (manager != null && manager.findFragmentByTag(PageBackgroundPreferenceDialog.TAG) == null) {
+                    PageBackgroundPreferenceDialog().showNow(manager, PageBackgroundPreferenceDialog.TAG)
+                }
                 true
             }
         }

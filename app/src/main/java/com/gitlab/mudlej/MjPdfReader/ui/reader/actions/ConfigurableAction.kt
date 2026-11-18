@@ -116,6 +116,8 @@ enum class ConfigurableAction(
             BOOKMARK_PAGE,
             USER_BOOKMARKS,
             RELOAD,
+            SHARE,
+            PRINT,
             SCREENSHOT,
             INCOGNITO,
             TOGGLE_LABELS,
@@ -203,6 +205,8 @@ enum class ConfigurableAction(
             TABLE_OF_CONTENTS,
             BOOKMARK_PAGE,
             USER_BOOKMARKS,
+            SHARE,
+            PRINT,
             INCOGNITO,
         )
 

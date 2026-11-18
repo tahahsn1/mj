@@ -210,6 +210,7 @@
     <string name="ok">OK</string>
     <string name="libs">Biblioteki Open Source</string>
     <string name="code">Kod źródłowy</string>
+    <string name="report_issue">Zgłoś błąd lub zaproponuj funkcję</string>
     <string name="share">Udostępnij</string>
     <string name="share_file">Udostępnij plik</string>
     <string name="share_link_option">Udostępnij link</string>
@@ -637,6 +638,17 @@
     <string name="always_horizontal_summary">Zawsze używaj trybu krajobrazowego / poziomego zamiast trybu portretowego.</string>
     <string name="dark_theme_for_app">Interfejs użytkownika zgodny z motywem systemu</string>
     <string name="dark_theme_for_pdf">PDF zgodny z motywem systemu</string>
+    <string name="page_background_title">Tło wokół stron</string>
+    <string name="page_background_follow_app">Zgodnie z motywem interfejsu</string>
+    <string name="page_background_follow_pdf">Zgodnie z motywem stron PDF</string>
+    <string name="page_background_custom">Własny kolor</string>
+    <string name="page_background_custom_summary">Własny kolor %1$s</string>
+    <string name="page_background_hex_hint">Kolor szesnastkowy</string>
+    <string name="page_background_invalid">Wpisz kolor, np. #000000</string>
+    <string name="page_background_more_colors">Więcej kolorów</string>
+    <string name="page_background_hue">Odcień</string>
+    <string name="page_background_saturation">Nasycenie</string>
+    <string name="page_background_lightness">Jasność</string>
     <string name="primary_button_action">Główny przycisk paska narzędzi</string>
     <string name="secondary_button_action">Dodatkowy przycisk paska narzędzi</string>
     <string name="fullscreen_buttons">Akcje pełnego ekranu</string>

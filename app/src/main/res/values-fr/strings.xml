@@ -210,6 +210,7 @@
     <string name="ok">OK</string>
     <string name="libs">Bibliothèques open source</string>
     <string name="code">Code source</string>
+    <string name="report_issue">Signaler un bug ou demander une fonctionnalité</string>
     <string name="share">Partager</string>
     <string name="share_file">Partager le fichier</string>
     <string name="share_link_option">Partager le lien</string>
@@ -637,6 +638,17 @@
     <string name="always_horizontal_summary">Toujours utiliser le mode horizontal/paysage au lieu du mode vertical/portrait.</string>
     <string name="dark_theme_for_app">L\'interface utilisateur respecte le thème du système</string>
     <string name="dark_theme_for_pdf">Le PDF respecte le thème du système</string>
+    <string name="page_background_title">Arrière-plan autour des pages</string>
+    <string name="page_background_follow_app">Suivre le thème de l\'interface</string>
+    <string name="page_background_follow_pdf">Suivre le thème des pages PDF</string>
+    <string name="page_background_custom">Couleur personnalisée</string>
+    <string name="page_background_custom_summary">Couleur personnalisée %1$s</string>
+    <string name="page_background_hex_hint">Couleur hexadécimale</string>
+    <string name="page_background_invalid">Saisissez une couleur comme #000000</string>
+    <string name="page_background_more_colors">Plus de couleurs</string>
+    <string name="page_background_hue">Teinte</string>
+    <string name="page_background_saturation">Saturation</string>
+    <string name="page_background_lightness">Luminosité</string>
     <string name="primary_button_action">Bouton principal de la barre d\'outils</string>
     <string name="secondary_button_action">Bouton secondaire de la barre d\'outils</string>
     <string name="fullscreen_buttons">Actions du plein écran</string>
