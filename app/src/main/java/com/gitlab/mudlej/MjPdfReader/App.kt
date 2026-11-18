@@ -7,7 +7,7 @@ import android.content.Context
 import android.os.StrictMode
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
-import com.gitlab.mudlej.MjPdfReader.core.crash.ConsentPluginLoader
+import com.gitlab.mudlej.MjPdfReader.core.crash.CrashReporting
 import com.gitlab.mudlej.MjPdfReader.core.process.AppProcess
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.AutoBackupScheduler
@@ -18,11 +18,6 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
 import com.google.android.material.color.DynamicColors
 import com.shockwave.pdfium.PdfiumCore
 import org.acra.ACRA
-import org.acra.ReportField
-import org.acra.config.dialog
-import org.acra.config.httpSender
-import org.acra.data.StringFormat
-import org.acra.ktx.initAcra
 import kotlin.concurrent.thread
 
 class App : Application() {
@@ -71,34 +66,6 @@ class App : Application() {
             return
         }
 
-        initAcra {
-            buildConfigClass = BuildConfig::class.java
-            reportFormat = StringFormat.JSON
-            pluginLoader = ConsentPluginLoader()
-            reportContent = listOf(
-                ReportField.STACK_TRACE,
-                ReportField.APP_VERSION_CODE,
-                ReportField.APP_VERSION_NAME,
-                ReportField.USER_CRASH_DATE,
-                ReportField.PACKAGE_NAME,
-                ReportField.ANDROID_VERSION,
-                ReportField.PHONE_MODEL,
-                ReportField.LOGCAT,
-                ReportField.AVAILABLE_MEM_SIZE,
-            )
-            httpSender {
-                uri = getString(R.string.CRASH_REPORT_API_URI)
-                httpHeaders = mapOf(
-                    "X-Parse-Application-Id" to getString(R.string.CRASH_REPORT_APP_ID),
-                    "X-Parse-REST-API-Key" to getString(R.string.CRASH_REPORT_API_KEY)
-                )
-            }
-            dialog {
-                title = getString(R.string.send_crash_report_title)
-                text = "${getString(R.string.send_crash_report_title)}\n\n${getString(R.string.send_crash_report_message)}"
-                positiveButtonText = getString(R.string.send)
-                negativeButtonText = getString(R.string.no)
-            }
-        }
+        ACRA.init(this, CrashReporting.configuration(this, getString(R.string.CRASH_REPORT_API_URI)))
     }
 }
