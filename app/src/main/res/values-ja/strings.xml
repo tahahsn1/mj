@@ -240,6 +240,11 @@
     <string name="share_pdf_option">PDFファイルを共有</string>
     <string name="share_text_no_link">共有されたテキストに開けるリンクがありません</string>
     <string name="print_file">印刷</string>
+    <string name="add_to_home_screen">ホーム画面に追加</string>
+    <string name="add_to_home_screen_needs_access">PDF をホーム画面に追加するには、アイコンから毎回ファイルを直接開けるように、MJ PDF にすべてのファイルへのアクセスが必要です。Android の設定画面が開くので、そこで許可してください。</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF は端末のストレージ内にこの PDF を見つけられないため、ホーム画面に追加できません。MJ PDF のライブラリからファイルを開いて、もう一度お試しください。</string>
+    <string name="add_to_home_screen_not_supported">お使いのホームアプリはショートカットの追加に対応していません。</string>
+    <string name="add_to_home_screen_failed">PDF をホーム画面に追加できませんでした。</string>
     <string name="print_cannot_print">このPDFの印刷準備ができませんでした。</string>
     <string name="print_failed">このPDFを印刷できませんでした。</string>
     <string name="share_failed">ファイルを共有できませんでした。</string>

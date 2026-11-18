@@ -215,6 +215,11 @@
     <string name="share_link_option">Bağlantıyı Paylaş</string>
     <string name="share_pdf_option">PDF Dosyasını Paylaş</string>
     <string name="print_file">Dosya Yazdır</string>
+    <string name="add_to_home_screen">Ana ekrana ekle</string>
+    <string name="add_to_home_screen_needs_access">Bir PDF\'yi ana ekrana eklemek için MJ PDF\'nin tüm dosyalara erişmesi gerekir, böylece simge dosyayı her seferinde doğrudan açabilir. Android, izin verebileceğiniz bir ayarlar ekranı açacak.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF bu PDF\'yi cihaz depolamasında bulamıyor, bu yüzden ana ekrana eklenemiyor. Dosyayı MJ PDF kitaplığından açıp yeniden deneyin.</string>
+    <string name="add_to_home_screen_not_supported">Ana ekran uygulamanız kısayol eklemeyi desteklemiyor.</string>
+    <string name="add_to_home_screen_failed">PDF ana ekrana eklenemedi.</string>
     <string name="full_screen">Tam Ekran</string>
     <string name="none">Hiçbiri</string>
     <string name="app_info">Uygulama Bilgisi</string>

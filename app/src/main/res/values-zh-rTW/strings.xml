@@ -215,6 +215,11 @@
     <string name="share_link_option">分享連結</string>
     <string name="share_pdf_option">分享 PDF 檔案</string>
     <string name="print_file">列印檔案</string>
+    <string name="add_to_home_screen">新增至主畫面</string>
+    <string name="add_to_home_screen_needs_access">如要將 PDF 新增至主畫面，MJ PDF 需要存取所有檔案的權限，這樣圖示每次都能直接開啟該檔案。Android 會開啟一個設定畫面，你可以在那裡允許。</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF 在裝置儲存空間中找不到這個 PDF，因此無法將其新增至主畫面。請從 MJ PDF 書庫開啟該檔案後再試一次。</string>
+    <string name="add_to_home_screen_not_supported">你的主畫面應用程式不支援新增捷徑。</string>
+    <string name="add_to_home_screen_failed">無法將 PDF 新增至主畫面。</string>
     <string name="full_screen">全螢幕</string>
     <string name="none">無</string>
     <string name="app_info">應用程式資訊</string>

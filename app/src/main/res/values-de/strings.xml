@@ -215,6 +215,11 @@
     <string name="share_link_option">Link teilen</string>
     <string name="share_pdf_option">PDF-Datei teilen</string>
     <string name="print_file">Datei drucken</string>
+    <string name="add_to_home_screen">Zum Startbildschirm hinzufügen</string>
+    <string name="add_to_home_screen_needs_access">Um ein PDF zum Startbildschirm hinzuzufügen, braucht MJ PDF Zugriff auf alle Dateien, damit das Symbol die Datei jedes Mal direkt öffnen kann. Android öffnet eine Einstellungsseite, auf der du den Zugriff erlauben kannst.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF findet dieses PDF nicht im Gerätespeicher, daher kann es nicht zum Startbildschirm hinzugefügt werden. Öffne die Datei aus der MJ PDF-Bibliothek und versuche es erneut.</string>
+    <string name="add_to_home_screen_not_supported">Deine Startbildschirm-App unterstützt keine Verknüpfungen.</string>
+    <string name="add_to_home_screen_failed">Das PDF konnte nicht zum Startbildschirm hinzugefügt werden.</string>
     <string name="full_screen">Vollbild</string>
     <string name="none">Keine</string>
     <string name="app_info">App-Info</string>

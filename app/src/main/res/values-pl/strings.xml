@@ -215,6 +215,11 @@
     <string name="share_link_option">Udostępnij link</string>
     <string name="share_pdf_option">Udostępnij plik PDF</string>
     <string name="print_file">Drukuj plik</string>
+    <string name="add_to_home_screen">Dodaj do ekranu głównego</string>
+    <string name="add_to_home_screen_needs_access">Aby dodać plik PDF do ekranu głównego, MJ PDF potrzebuje dostępu do wszystkich plików, żeby ikona za każdym razem otwierała plik bezpośrednio. Android otworzy ekran ustawień, na którym możesz na to zezwolić.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF nie może znaleźć tego pliku PDF w pamięci urządzenia, więc nie można dodać go do ekranu głównego. Otwórz plik z biblioteki MJ PDF i spróbuj ponownie.</string>
+    <string name="add_to_home_screen_not_supported">Twoja aplikacja ekranu głównego nie obsługuje dodawania skrótów.</string>
+    <string name="add_to_home_screen_failed">Nie udało się dodać pliku PDF do ekranu głównego.</string>
     <string name="full_screen">Pełny ekran</string>
     <string name="none">Brak</string>
     <string name="app_info">Informacje o aplikacji</string>

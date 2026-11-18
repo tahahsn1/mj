@@ -215,6 +215,11 @@
     <string name="share_link_option">Поділитися посиланням</string>
     <string name="share_pdf_option">Поділитися PDF-файлом</string>
     <string name="print_file">Надрукувати</string>
+    <string name="add_to_home_screen">Додати на головний екран</string>
+    <string name="add_to_home_screen_needs_access">Щоб додати PDF на головний екран, MJ PDF потрібен доступ до всіх файлів, щоб значок щоразу відкривав файл напряму. Android відкриє екран налаштувань, де це можна дозволити.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF не може знайти цей PDF у пам\'яті пристрою, тому його не можна додати на головний екран. Відкрийте файл із бібліотеки MJ PDF і спробуйте ще раз.</string>
+    <string name="add_to_home_screen_not_supported">Ваш застосунок головного екрана не підтримує додавання ярликів.</string>
+    <string name="add_to_home_screen_failed">Не вдалося додати PDF на головний екран.</string>
     <string name="full_screen">На весь екран</string>
     <string name="none">Немає</string>
     <string name="app_info">Інформація про застосунок</string>

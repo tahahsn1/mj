@@ -25,6 +25,17 @@ class ConfigurableActionResolverTest {
     }
 
     @Test
+    fun addToHomeScreenNeedsAnOpenFile() {
+        val state = ResolverState().apply { hasFile = false }
+        assertFalse(state.resolver.perform("add_to_home_screen"))
+
+        state.hasFile = true
+
+        assertTrue(state.resolver.perform("add_to_home_screen"))
+        assertEquals(listOf("add_to_home_screen"), state.calls)
+    }
+
+    @Test
     fun searchRunsOnceAfterAFileBecomesAvailable() {
         val state = ResolverState().apply { hasFile = false }
         assertFalse(state.resolver.perform("search"))
@@ -263,6 +274,7 @@ class ConfigurableActionResolverTest {
                 userHighlights = { calls.add("user_highlights") },
                 linksInFile = { calls.add("links_in_file") },
                 print = { calls.add("print") },
+                addToHomeScreen = { calls.add("add_to_home_screen") },
                 addSignature = { calls.add("add_signature") },
                 toggleIncognito = { calls.add("incognito") },
             ),

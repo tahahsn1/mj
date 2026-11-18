@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -26,6 +27,7 @@ class PermissionManager(
 
     private var lastKnownAccess = hasFullAccess()
     private var legacyDeniedPermanently = false
+    private var onGranted: (() -> Unit)? = null
 
     fun hasFullAccess(): Boolean = hasFullAccess(activity)
 
@@ -39,17 +41,33 @@ class PermissionManager(
         return true
     }
 
-    fun requestFullAccess() {
+    fun requestFullAccess(
+        @StringRes messageRes: Int = R.string.storage_permission_rationale_message,
+        onGranted: (() -> Unit)? = null,
+    ) {
         if (hasFullAccess()) {
             recheck()
+            onGranted?.invoke()
             return
         }
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.storage_permission_rationale_title)
-            .setMessage(R.string.storage_permission_rationale_message)
-            .setPositiveButton(R.string.storage_permission_continue) { _, _ -> launchAccessRequest() }
+            .setMessage(messageRes)
+            .setPositiveButton(R.string.storage_permission_continue) { _, _ ->
+                this.onGranted = onGranted
+                launchAccessRequest()
+            }
             .setNegativeButton(R.string.storage_permission_not_now, null)
             .show()
+    }
+
+    private fun finishAccessRequest() {
+        recheck()
+        val pending = onGranted
+        onGranted = null
+        if (pending != null && hasFullAccess()) {
+            pending()
+        }
     }
 
     private fun launchAccessRequest() {
@@ -91,11 +109,12 @@ class PermissionManager(
                 return
             }
         }
+        onGranted = null
     }
 
     private val settingsLauncher =
         activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            recheck()
+            finishAccessRequest()
         }
 
     private val legacyPermissionLauncher =
@@ -107,7 +126,7 @@ class PermissionManager(
             ) {
                 legacyDeniedPermanently = true
             }
-            recheck()
+            finishAccessRequest()
         }
 
     companion object {

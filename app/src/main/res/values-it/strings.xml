@@ -215,6 +215,11 @@
     <string name="share_link_option">Condividi il link</string>
     <string name="share_pdf_option">Condividi il file PDF</string>
     <string name="print_file">Stampa file</string>
+    <string name="add_to_home_screen">Aggiungi alla schermata Home</string>
+    <string name="add_to_home_screen_needs_access">Per aggiungere un PDF alla schermata Home, MJ PDF ha bisogno dell\'accesso a tutti i file, così l\'icona può aprire il file direttamente ogni volta. Android aprirà una schermata delle impostazioni dove puoi consentirlo.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF non trova questo PDF nella memoria del dispositivo, quindi non può essere aggiunto alla schermata Home. Apri il file dalla libreria di MJ PDF e riprova.</string>
+    <string name="add_to_home_screen_not_supported">La tua app della schermata Home non supporta l\'aggiunta di scorciatoie.</string>
+    <string name="add_to_home_screen_failed">Impossibile aggiungere il PDF alla schermata Home.</string>
     <string name="full_screen">Schermo intero</string>
     <string name="none">Nessuno</string>
     <string name="app_info">Informazioni sull\'app</string>

@@ -215,6 +215,11 @@
     <string name="share_link_option">هم‌رسانی پیوند</string>
     <string name="share_pdf_option">هم‌رسانی پرونده PDF</string>
     <string name="print_file">چاپ پرونده</string>
+    <string name="add_to_home_screen">افزودن به صفحه اصلی</string>
+    <string name="add_to_home_screen_needs_access">برای افزودن یک PDF به صفحه اصلی، MJ PDF به دسترسی به همه فایل‌ها نیاز دارد تا نماد هر بار فایل را مستقیم باز کند. Android صفحه تنظیماتی را باز می‌کند که می‌توانید در آن اجازه دهید.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF این PDF را در حافظه دستگاه پیدا نمی‌کند، پس نمی‌توان آن را به صفحه اصلی افزود. فایل را از کتابخانه MJ PDF باز کنید و دوباره امتحان کنید.</string>
+    <string name="add_to_home_screen_not_supported">برنامه صفحه اصلی شما از افزودن میان‌بر پشتیبانی نمی‌کند.</string>
+    <string name="add_to_home_screen_failed">افزودن PDF به صفحه اصلی ممکن نشد.</string>
     <string name="full_screen">تمام‌صفحه</string>
     <string name="none">هیچ‌کدام</string>
     <string name="app_info">درباره برنامه</string>

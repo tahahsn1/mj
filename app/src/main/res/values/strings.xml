@@ -253,6 +253,11 @@
     <string name="share_pdf_option">Share the PDF file</string>
     <string name="share_text_no_link">The shared text has no link to open</string>
     <string name="print_file">Print</string>
+    <string name="add_to_home_screen">Add to Home Screen</string>
+    <string name="add_to_home_screen_needs_access">To add a PDF to the home screen, MJ PDF needs access to all files, so the icon can open the file directly every time. Android will open a settings screen where you can allow it.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF cannot find this PDF in the device storage, so it cannot be added to the home screen. Open the file from the MJ PDF library and try again.</string>
+    <string name="add_to_home_screen_not_supported">Your home screen app does not support adding shortcuts.</string>
+    <string name="add_to_home_screen_failed">Could not add the PDF to the home screen.</string>
     <string name="print_cannot_print">Couldn\'t prepare this PDF for printing.</string>
     <string name="print_failed">Couldn\'t print this PDF.</string>
     <string name="share_failed">Couldn\'t share the file.</string>

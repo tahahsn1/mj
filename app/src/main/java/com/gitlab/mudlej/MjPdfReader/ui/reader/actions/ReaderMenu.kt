@@ -75,6 +75,7 @@ class ReaderMenu(
             action(ConfigurableAction.EXTRACT_TEXT),
             action(ConfigurableAction.SHARE),
             action(ConfigurableAction.PRINT),
+            action(ConfigurableAction.ADD_TO_HOME_SCREEN),
             action(ConfigurableAction.ADD_SIGNATURE),
             action(ConfigurableAction.RELOAD),
             action(ConfigurableAction.OPEN_ONLINE),

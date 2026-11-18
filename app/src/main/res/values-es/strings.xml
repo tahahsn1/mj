@@ -215,6 +215,11 @@
     <string name="share_link_option">Compartir el enlace</string>
     <string name="share_pdf_option">Compartir el archivo PDF</string>
     <string name="print_file">Imprimir archivo</string>
+    <string name="add_to_home_screen">Añadir a la pantalla de inicio</string>
+    <string name="add_to_home_screen_needs_access">Para añadir un PDF a la pantalla de inicio, MJ PDF necesita acceso a todos los archivos, para que el icono abra el archivo directamente cada vez. Android abrirá una pantalla de ajustes donde puedes permitirlo.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF no encuentra este PDF en el almacenamiento del dispositivo, así que no se puede añadir a la pantalla de inicio. Abre el archivo desde la biblioteca de MJ PDF y vuelve a intentarlo.</string>
+    <string name="add_to_home_screen_not_supported">Tu aplicación de pantalla de inicio no admite añadir accesos directos.</string>
+    <string name="add_to_home_screen_failed">No se pudo añadir el PDF a la pantalla de inicio.</string>
     <string name="full_screen">Pantalla completa</string>
     <string name="none">Ninguno</string>
     <string name="app_info">Información de la app</string>

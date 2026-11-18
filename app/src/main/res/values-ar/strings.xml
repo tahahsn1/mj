@@ -215,6 +215,11 @@
     <string name="share_link_option">مشاركة الرابط</string>
     <string name="share_pdf_option">مشاركة ملف PDF</string>
     <string name="print_file">طباعة الملف</string>
+    <string name="add_to_home_screen">إضافة إلى الشاشة الرئيسية</string>
+    <string name="add_to_home_screen_needs_access">لإضافة ملف PDF إلى الشاشة الرئيسية، يحتاج MJ PDF إلى إذن الوصول إلى كل الملفات، حتى تفتح الأيقونة الملف مباشرة في كل مرة. سيفتح Android شاشة إعدادات يمكنك السماح منها.</string>
+    <string name="add_to_home_screen_not_a_device_file">لا يستطيع MJ PDF العثور على ملف PDF هذا في مساحة تخزين الجهاز، لذا لا يمكن إضافته إلى الشاشة الرئيسية. افتح الملف من مكتبة MJ PDF وحاول مرة أخرى.</string>
+    <string name="add_to_home_screen_not_supported">تطبيق الشاشة الرئيسية لديك لا يدعم إضافة الاختصارات.</string>
+    <string name="add_to_home_screen_failed">تعذّرت إضافة ملف PDF إلى الشاشة الرئيسية.</string>
     <string name="full_screen">شاشة كاملة</string>
     <string name="none">بلا</string>
     <string name="app_info">معلومات عن التطبيق</string>

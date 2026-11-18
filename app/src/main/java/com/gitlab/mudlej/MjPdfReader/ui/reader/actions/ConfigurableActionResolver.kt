@@ -61,6 +61,7 @@ class ConfigurableActionResolver(
         val userHighlights: () -> Unit,
         val linksInFile: () -> Unit,
         val print: () -> Unit,
+        val addToHomeScreen: () -> Unit,
         val addSignature: () -> Unit,
         val toggleIncognito: () -> Unit,
     )
@@ -259,6 +260,12 @@ class ConfigurableActionResolver(
                 R.drawable.ic_print,
                 visible = fileAvailable,
                 run = handlers.print,
+            )
+            ConfigurableAction.ADD_TO_HOME_SCREEN -> ConfiguredAction(
+                R.string.add_to_home_screen,
+                R.drawable.ic_add_to_home_screen,
+                visible = fileAvailable,
+                run = handlers.addToHomeScreen,
             )
             ConfigurableAction.ADD_SIGNATURE -> ConfiguredAction(
                 R.string.add_signature,

@@ -41,6 +41,7 @@ class RecordOptionsDialog(
     private val historyCleaner: HistoryCleaner,
     private val scope: CoroutineScope,
     private val onOpenIncognito: (HomeItem) -> Unit,
+    private val onAddToHomeScreen: (HomeItem) -> Unit,
     private val onChanged: () -> Unit,
 ) {
 
@@ -136,6 +137,11 @@ class RecordOptionsDialog(
         binding.sharePdfRow.setOnClickListener {
             dialog.dismiss()
             sharePdf(item, record)
+        }
+
+        binding.addToHomeScreenRow.setOnClickListener {
+            dialog.dismiss()
+            onAddToHomeScreen(item)
         }
 
         binding.optionsInfoButton.setOnClickListener { showFullProperties(item, record) }

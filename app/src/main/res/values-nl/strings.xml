@@ -215,6 +215,11 @@
     <string name="share_link_option">Koppeling delen</string>
     <string name="share_pdf_option">PDF-bestand delen</string>
     <string name="print_file">Bestand afdrukken</string>
+    <string name="add_to_home_screen">Toevoegen aan startscherm</string>
+    <string name="add_to_home_screen_needs_access">Om een pdf aan het startscherm toe te voegen, heeft MJ PDF toegang tot alle bestanden nodig, zodat het pictogram het bestand elke keer direct kan openen. Android opent een instellingenscherm waar je dit kunt toestaan.</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF kan deze pdf niet vinden in de opslag van het apparaat, dus hij kan niet aan het startscherm worden toegevoegd. Open het bestand vanuit de MJ PDF-bibliotheek en probeer het opnieuw.</string>
+    <string name="add_to_home_screen_not_supported">Je startscherm-app ondersteunt het toevoegen van snelkoppelingen niet.</string>
+    <string name="add_to_home_screen_failed">De pdf kon niet aan het startscherm worden toegevoegd.</string>
     <string name="full_screen">Volledig scherm</string>
     <string name="none">Geen</string>
     <string name="app_info">App-info</string>

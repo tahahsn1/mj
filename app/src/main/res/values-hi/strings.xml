@@ -215,6 +215,11 @@
     <string name="share_link_option">लिंक साझा करें</string>
     <string name="share_pdf_option">पीडीएफ फ़ाइल साझा करें</string>
     <string name="print_file">फाइल प्रिंट करें</string>
+    <string name="add_to_home_screen">होम स्क्रीन पर जोड़ें</string>
+    <string name="add_to_home_screen_needs_access">किसी PDF को होम स्क्रीन पर जोड़ने के लिए MJ PDF को सभी फ़ाइलों तक पहुँच चाहिए, ताकि आइकन हर बार फ़ाइल को सीधे खोल सके। Android एक सेटिंग स्क्रीन खोलेगा जहाँ आप इसकी अनुमति दे सकते हैं।</string>
+    <string name="add_to_home_screen_not_a_device_file">MJ PDF को यह PDF डिवाइस स्टोरेज में नहीं मिल रही, इसलिए इसे होम स्क्रीन पर नहीं जोड़ा जा सकता। फ़ाइल को MJ PDF लाइब्रेरी से खोलें और फिर से कोशिश करें।</string>
+    <string name="add_to_home_screen_not_supported">आपका होम स्क्रीन ऐप शॉर्टकट जोड़ने की सुविधा नहीं देता।</string>
+    <string name="add_to_home_screen_failed">PDF को होम स्क्रीन पर नहीं जोड़ा जा सका।</string>
     <string name="full_screen">पूर्ण स्क्रीन</string>
     <string name="none">कोई नहीं</string>
     <string name="app_info">ऐप जानकारी</string>

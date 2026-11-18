@@ -42,6 +42,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableActionResolver
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.FullScreenButtonController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PageTextCopier
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ReaderMenu
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ScreenshotController
@@ -483,6 +484,10 @@ class ReaderComposition(
 
     private val readerPermissionManager = PermissionManager(activity)
 
+    private val homeScreenPinner = HomeScreenPinner(activity, readerPermissionManager, scope) { message ->
+        AppSnackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+    }
+
     private fun showCopyConsent(request: CopyConsentRequest) {
         binding.root.post {
             if (activity.isFinishing || activity.isDestroyed || doc.fileHash != request.fileHash) {
@@ -771,6 +776,7 @@ class ReaderComposition(
             userHighlights = ::showUserHighlights,
             linksInFile = { readerNavigationController.showLinks() },
             print = ::printFile,
+            addToHomeScreen = ::addToHomeScreen,
             addSignature = { signatureController.showSignatureDialog() },
             toggleIncognito = ::toggleIncognito,
         )
@@ -1014,6 +1020,14 @@ class ReaderComposition(
             return
         }
         activity.runAfterAnnotationSaveGate(PostSaveAction.SHOW_USER_HIGHLIGHTS)
+    }
+
+    private fun addToHomeScreen() {
+        if (!ui.checkHasFile()) {
+            return
+        }
+        val uri = doc.uri ?: return
+        homeScreenPinner.pin(uri, doc.fileHash, doc.getTitle())
     }
 
     private fun printFile() {

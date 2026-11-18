@@ -57,6 +57,7 @@ enum class ConfigurableAction(
     USER_HIGHLIGHTS("user_highlights", R.string.user_highlights_title, R.drawable.ic_highlight),
     LINKS_IN_FILE("links_in_file", R.string.links_in_file, R.drawable.ic_links_in_file),
     PRINT("print", R.string.print_file, R.drawable.ic_print),
+    ADD_TO_HOME_SCREEN("add_to_home_screen", R.string.add_to_home_screen, R.drawable.ic_add_to_home_screen),
     ADD_SIGNATURE("add_signature", R.string.add_signature, R.drawable.ic_signature),
     INCOGNITO("incognito", R.string.incognito, R.drawable.ic_incognito);
 
@@ -89,6 +90,7 @@ enum class ConfigurableAction(
             RELOAD,
             SHARE,
             PRINT,
+            ADD_TO_HOME_SCREEN,
             SCREENSHOT,
             FILE_METADATA,
             INCOGNITO,
@@ -149,6 +151,7 @@ enum class ConfigurableAction(
             RELOAD,
             SHARE,
             PRINT,
+            ADD_TO_HOME_SCREEN,
             SCREENSHOT,
             FILE_METADATA,
             INCOGNITO,
