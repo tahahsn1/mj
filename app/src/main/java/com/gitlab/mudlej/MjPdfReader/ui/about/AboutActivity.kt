@@ -64,6 +64,9 @@ class AboutActivity : AppCompatActivity() {
         bindRow(binding.sourceCodeRow, R.drawable.code_icon, R.string.code) {
             openLink(REPO_URL)
         }
+        bindRow(binding.reportIssueRow, R.drawable.ic_github, R.string.report_issue, getString(R.string.github)) {
+            openLink(ISSUES_URL)
+        }
         bindRow(binding.librariesRow, R.drawable.lib_icon, R.string.libs) {
             OpenSourceLibrariesDialog().show(supportFragmentManager, OpenSourceLibrariesDialog.TAG)
         }
@@ -132,6 +135,7 @@ class AboutActivity : AppCompatActivity() {
         private const val OFFICIAL_SITE_URL = "https://mudlej.com/projects/mj-pdf/"
         private const val AUTHOR_SITE_URL = "https://mudlej.com"
         private const val REPO_URL = "https://gitlab.com/mudlej_android/mj_pdf_reader"
+        private const val ISSUES_URL = "https://github.com/mudlej/mj_pdf/issues"
         private const val GITLAB_URL = "https://gitlab.com/mudlej"
         private const val GITHUB_URL = "https://github.com/mudlej"
         private const val LICENSE_URL = "https://gitlab.com/mudlej_android/mj_pdf_reader/-/blob/main/LICENSE"

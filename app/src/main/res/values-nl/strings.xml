@@ -210,6 +210,7 @@
     <string name="ok">OK</string>
     <string name="libs">Open Source-bibliotheken</string>
     <string name="code">Broncode</string>
+    <string name="report_issue">Bug melden of functie aanvragen</string>
     <string name="share">Delen</string>
     <string name="share_file">Bestand delen</string>
     <string name="share_link_option">Koppeling delen</string>
@@ -637,6 +638,17 @@
     <string name="always_horizontal_summary">Altijd de landschaps- / horizontale modus gebruiken in plaats van de portretmodus.</string>
     <string name="dark_theme_for_app">UI volgt Systeemthema</string>
     <string name="dark_theme_for_pdf">PDF volgt Systeemthema</string>
+    <string name="page_background_title">Achtergrond rond pagina\'s</string>
+    <string name="page_background_follow_app">Volg het interfacethema</string>
+    <string name="page_background_follow_pdf">Volg het thema van de PDF-pagina\'s</string>
+    <string name="page_background_custom">Aangepaste kleur</string>
+    <string name="page_background_custom_summary">Aangepaste kleur %1$s</string>
+    <string name="page_background_hex_hint">Hexkleur</string>
+    <string name="page_background_invalid">Voer een kleur in zoals #000000</string>
+    <string name="page_background_more_colors">Meer kleuren</string>
+    <string name="page_background_hue">Tint</string>
+    <string name="page_background_saturation">Verzadiging</string>
+    <string name="page_background_lightness">Helderheid</string>
     <string name="primary_button_action">Primaire werkbalkknop</string>
     <string name="secondary_button_action">Secundaire werkbalkknop</string>
     <string name="fullscreen_buttons">Acties volledig scherm</string>

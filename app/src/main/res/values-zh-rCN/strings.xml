@@ -210,6 +210,7 @@
     <string name="ok">确认</string>
     <string name="libs">开放源代码库</string>
     <string name="code">源代码</string>
+    <string name="report_issue">报告错误或请求功能</string>
     <string name="share">分享</string>
     <string name="share_file">分享文档</string>
     <string name="share_link_option">分享链接</string>
@@ -637,6 +638,17 @@
     <string name="always_horizontal_summary">总是使用横屏模式而不是竖屏模式。</string>
     <string name="dark_theme_for_app">UI 跟随系统主题</string>
     <string name="dark_theme_for_pdf">PDF 跟随系统主题</string>
+    <string name="page_background_title">页面周围的背景</string>
+    <string name="page_background_follow_app">跟随界面主题</string>
+    <string name="page_background_follow_pdf">跟随 PDF 页面主题</string>
+    <string name="page_background_custom">自定义颜色</string>
+    <string name="page_background_custom_summary">自定义颜色 %1$s</string>
+    <string name="page_background_hex_hint">十六进制颜色</string>
+    <string name="page_background_invalid">请输入类似 #000000 的颜色</string>
+    <string name="page_background_more_colors">更多颜色</string>
+    <string name="page_background_hue">色相</string>
+    <string name="page_background_saturation">饱和度</string>
+    <string name="page_background_lightness">亮度</string>
     <string name="primary_button_action">主要工具栏按钮</string>
     <string name="secondary_button_action">次要工具栏按钮</string>
     <string name="fullscreen_buttons">全屏操作</string>

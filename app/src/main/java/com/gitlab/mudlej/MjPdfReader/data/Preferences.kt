@@ -119,6 +119,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val pdfFollowSystemThemeKey = "pdfFollowSystemTheme"
         const val interfaceThemeKey = "interfaceTheme"
         const val pdfPagesThemeKey = "pdfPagesTheme"
+        const val pageBackgroundModeKey = "pageBackgroundMode"
+        const val pageBackgroundColorKey = "pageBackgroundColor"
         const val enableReloadButtonKey = "enableReloadButton"
         const val primaryButtonActionKey = "primaryButtonAction"
         const val secondaryButtonActionKey = "secondaryButtonAction"
@@ -272,6 +274,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val historyEnabledDefault = true
         const val keepSharedCopiesDefault = true
         const val sharedCopyModeDefault = "ASK"
+        const val pageBackgroundModeDefault = "APP_THEME"
+        const val pageBackgroundColorDefault = -0x1000000     // 0xff000000
         const val scanModeDefault = "NOT_CONFIGURED"
         val scanLocationsDefault: Set<String> = emptySet()
         const val themeSystem = "system"
@@ -328,7 +332,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
                 homeGridTitleLinesKey, autoBackupHourKey, autoBackupMinuteKey, lastSeenVersionCodeKey,
-                textModeHorizontalMarginKey,
+                textModeHorizontalMarginKey, pageBackgroundColorKey,
             ).forEach { put(it, kindInt) }
             listOf(
                 autoBackupLastRunKey, autoBackupErrorAcknowledgedRunKey, autoBackupEnabledAtKey,
@@ -344,7 +348,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
-                sharedCopyModeKey,
+                sharedCopyModeKey, pageBackgroundModeKey,
             ).forEach { put(it, kindString) }
             listOf(
                 fullScreenOverlayActionsKey, shortcutBarActionsKey, scanLocationsKey,
@@ -365,6 +369,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             textModeThemeKey to ReaderTheme.entries.map { it.name }.toSet(),
             textModeFontFamilyKey to ReaderFontFamily.entries.map { it.name }.toSet(),
             sharedCopyModeKey to SharedCopyMode.entries.map { it.name }.toSet(),
+            pageBackgroundModeKey to PageBackgroundMode.entries.map { it.name }.toSet(),
         )
     }
 
@@ -397,6 +402,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         return safeGetString(pdfPagesThemeKey, null)
             ?: if (getPdfFollowSystemTheme()) themeSystem else if (getPdfDarkTheme()) themeDark else themeLight
     }
+    fun getPageBackgroundMode() = safeGetEnum<PageBackgroundMode>(pageBackgroundModeKey, pageBackgroundModeDefault)
+    fun getPageBackgroundColor() = safeGetInt(pageBackgroundColorKey, pageBackgroundColorDefault)
     fun getScreenOn() = safeGetBoolean(screenOnKey, screenOnDefault)
     fun getSpaceBetweenPages() = safeGetBoolean(spaceBetweenPagesKey, spaceBetweenPagesDefault)
     fun getHideDelay() = safeGetInt(hideDelayKey, hideDelayDefault)
@@ -569,6 +576,10 @@ class Preferences(private val prefMan: SharedPreferences) {
         .putString(pdfPagesThemeKey, value)
         .putBoolean(pdfFollowSystemThemeKey, value == themeSystem)
         .putBoolean(pdfDarkThemeKey, value == themeDark)
+        .apply()
+    fun setPageBackground(mode: PageBackgroundMode, color: Int) = prefMan.edit()
+        .putString(pageBackgroundModeKey, mode.name)
+        .putInt(pageBackgroundColorKey, color)
         .apply()
     fun setScreenOn(value: Boolean) = prefMan.edit().putBoolean(screenOnKey, value).apply()
     fun setSpaceBetweenPages(value: Boolean) = prefMan.edit().putBoolean(spaceBetweenPagesKey, value).apply()
