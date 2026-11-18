@@ -156,13 +156,19 @@ class DocumentLoader(
 
     fun loadCurrentDocument(savePassword: Boolean = false) {
         val uri = doc.uri ?: return
-        val file = OnlineDocumentStore.fileFor(context, uri.toString())
-        val configurator = if (file != null) {
-            binding.pdfView.fromFile(file)
-        } else {
-            binding.pdfView.fromUri(uri)
+        val loadToken = vm.currentLoadToken
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { OnlineDocumentStore.fileFor(context, uri.toString()) }
+            if (!vm.isCurrent(loadToken, uri)) {
+                return@launch
+            }
+            val configurator = if (file != null) {
+                binding.pdfView.fromFile(file)
+            } else {
+                binding.pdfView.fromUri(uri)
+            }
+            initPdfViewAndLoad(configurator, savePassword = savePassword)
         }
-        initPdfViewAndLoad(configurator, savePassword = savePassword)
     }
 
     fun initPdfViewAndLoad(viewConfigurator: Configurator, savePassword: Boolean = false) {
@@ -484,6 +490,10 @@ class DocumentLoader(
             return
         }
         vm.setPage(pageNumber)
+        val positionOrder = PdfRepository.nextPositionOrder()
+        val savePosition = historyPolicy.canRecord() && vm.canPersistPosition(pageNumber)
+        val knownHash = doc.fileHash ?: expectedFileHash
+        val pageDocumentUri = doc.uri
         doc.pageRangeStart = binding.pdfView.getRowFirstPage(pageNumber)
         doc.pageRangeEnd = binding.pdfView.getRowLastPage(pageNumber)
         doc.initPdfLength(pageCount)
@@ -498,10 +508,15 @@ class DocumentLoader(
         binding.pdfView.announceForAccessibility(announcement)
 
         scope.launch {
-            if (!vm.isCurrent(loadToken, documentUri)) {
+            if (!savePosition && !vm.isCurrent(loadToken, documentUri)) {
                 return@launch
             }
-            val hash = doc.fileHash ?: expectedFileHash ?: resolveDocumentIdentity(doc.uri)
+            val hash = knownHash ?: resolveDocumentIdentity(pageDocumentUri)
+            if (hash != null && savePosition) {
+                launch {
+                    pdfRepository.setPageNumber(hash, pageNumber, positionOrder)
+                }
+            }
             if (!vm.isCurrent(loadToken, documentUri)) {
                 return@launch
             }
@@ -509,9 +524,6 @@ class DocumentLoader(
                 doc.fileHash = hash
                 emit { it.onFileHashComputed() }
                 attachPreviewDiskIfCurrent(hash, loadToken, documentUri)
-                if (historyPolicy.canRecord() && vm.canPersistPosition(pageNumber)) {
-                    pdfRepository.setPageNumber(hash, pageNumber)
-                }
             }
             else {
                 showFailedToComputeHashError()
@@ -521,12 +533,13 @@ class DocumentLoader(
 
     private suspend fun attachPreviewDiskIfCurrent(fileHash: String, loadToken: Long, documentUri: Uri?) {
         val sizeBytes = source.sizeBytes(doc.uri)
+        val cacheDir = withContext(Dispatchers.IO) { context.cacheDir }
         if (!vm.isCurrent(loadToken, documentUri)) {
             return
         }
         PreviewDiskCoordinator.attach(
             pdfView = binding.pdfView,
-            cacheDir = context.cacheDir,
+            cacheDir = cacheDir,
             fileHash = fileHash,
             pageCount = binding.pdfView.getPageCount(),
             sizeBytes = sizeBytes,

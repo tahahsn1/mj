@@ -9,18 +9,21 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.gitlab.mudlej.MjPdfReader.core.crash.ConsentPluginLoader
 import com.gitlab.mudlej.MjPdfReader.core.process.AppProcess
+import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.AutoBackupScheduler
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
 import com.google.android.material.color.DynamicColors
+import com.shockwave.pdfium.PdfiumCore
 import org.acra.ACRA
 import org.acra.ReportField
 import org.acra.config.dialog
 import org.acra.config.httpSender
 import org.acra.data.StringFormat
 import org.acra.ktx.initAcra
+import kotlin.concurrent.thread
 
 class App : Application() {
     override fun onCreate() {
@@ -38,6 +41,14 @@ class App : Application() {
             }
             OnlineDocumentStore.sweepIncognito(this)
             PrintController.sweepStaging(this)
+            warmUpInBackground()
+        }
+    }
+
+    private fun warmUpInBackground() {
+        thread(name = "AppWarmUp") {
+            Class.forName(PdfiumCore::class.java.name, true, PdfiumCore::class.java.classLoader)
+            AppDatabase.getInstance(this)
         }
     }
 

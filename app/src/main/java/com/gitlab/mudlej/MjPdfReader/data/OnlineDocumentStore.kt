@@ -12,6 +12,9 @@ import java.security.MessageDigest
 
 object OnlineDocumentStore {
 
+    @Volatile
+    private var incognitoMayHoldFiles = true
+
     sealed class WriteResult {
         class Stored(val file: File) : WriteResult()
         data object TooLarge : WriteResult()
@@ -42,6 +45,23 @@ object OnlineDocumentStore {
         input: InputStream,
         maxBytes: Long,
         onBytesWritten: ((Long) -> Unit)? = null,
+    ): WriteResult {
+        try {
+            return store(context, uri, incognito, input, maxBytes, onBytesWritten)
+        } finally {
+            if (incognito) {
+                incognitoMayHoldFiles = true
+            }
+        }
+    }
+
+    private fun store(
+        context: Context,
+        uri: String,
+        incognito: Boolean,
+        input: InputStream,
+        maxBytes: Long,
+        onBytesWritten: ((Long) -> Unit)?,
     ): WriteResult {
         val directory = if (incognito) incognitoDirectory(context) else normalDirectory(context)
         directory.mkdirs()
@@ -119,7 +139,24 @@ object OnlineDocumentStore {
     }
 
     fun sweepIncognito(context: Context, keep: File? = null) {
-        incognitoDirectory(context).listFiles()?.filter { it != keep }?.forEach { it.delete() }
+        if (!incognitoMayHoldFiles) {
+            return
+        }
+        incognitoMayHoldFiles = false
+        val directory = incognitoDirectory(context)
+        val files = directory.listFiles()
+        if (files == null) {
+            val siblings = directory.parentFile?.list()
+            if (siblings == null || directory.name in siblings) {
+                incognitoMayHoldFiles = true
+            }
+            return
+        }
+        files.forEach { file ->
+            if (file == keep || !file.delete()) {
+                incognitoMayHoldFiles = true
+            }
+        }
     }
 
     private fun pruneOldFiles(directory: File) {

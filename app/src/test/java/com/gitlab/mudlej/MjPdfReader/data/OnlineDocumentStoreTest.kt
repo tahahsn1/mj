@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.data
 
+import android.content.ContextWrapper
 import com.gitlab.mudlej.MjPdfReader.support.FakeFilesContext
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -155,6 +156,147 @@ class OnlineDocumentStoreTest {
         assertEquals("online-pdf-incognito", result.file.parentFile!!.name)
         assertEquals(result.file, OnlineDocumentStore.fileFor(context, "private"))
         assertArrayEquals(bytes, OnlineDocumentStore.fileFor(context, "private")!!.readBytes())
+    }
+
+    @Test
+    fun aSweepDeletesTheIncognitoCopyWrittenSinceTheLastSweep() {
+        OnlineDocumentStore.sweepIncognito(context)
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(stored.file.exists())
+        assertNull(OnlineDocumentStore.fileFor(context, "private"))
+    }
+
+    @Test
+    fun aSweepWithNoIncognitoWriteSinceTheLastSweepDoesNotTouchStorage() {
+        OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+        OnlineDocumentStore.sweepIncognito(context)
+        val probe = StorageProbeContext()
+
+        OnlineDocumentStore.sweepIncognito(probe)
+
+        assertEquals(0, probe.cacheDirReads)
+    }
+
+    @Test
+    fun aKeptIncognitoCopySurvivesItsSweepAndGoesInTheNextOne() {
+        val kept = OnlineDocumentStore.write(context, "kept", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        val other = OnlineDocumentStore.write(context, "other", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+
+        OnlineDocumentStore.sweepIncognito(context, kept.file)
+
+        assertTrue(kept.file.exists())
+        assertFalse(other.file.exists())
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(kept.file.exists())
+    }
+
+    @Test
+    fun anIncognitoCopyStoredAfterASweepRanMidWriteGoesInTheNextSweep() {
+        val stored = OnlineDocumentStore.write(SweepOnFirstStorageReadContext(), "racing", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(stored.file.exists())
+    }
+
+    @Test
+    fun aSweepThatCannotListTheIncognitoDirectoryRetriesOnTheNextSweep() {
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        val directory = stored.file.parentFile!!
+        assertTrue(directory.deleteRecursively())
+        assertTrue(directory.createNewFile())
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertTrue(directory.delete())
+        assertTrue(directory.mkdirs())
+        val leftover = File(directory, "leftover.pdf").apply { writeBytes(pdfBytes(32)) }
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(leftover.exists())
+    }
+
+    @Test
+    fun aPartFileLeftByAFailedIncognitoWriteGoesInTheNextSweep() {
+        OnlineDocumentStore.write(context, "earlier", true, pdfBytes(32).inputStream(), 32)
+        val failing = SweepOnFirstStorageReadContext()
+
+        assertThrows(IllegalStateException::class.java) {
+            OnlineDocumentStore.write(failing, "failing", true, pdfBytes(4096).inputStream(), 4096) {
+                throw IllegalStateException("progress failed")
+            }
+        }
+        val directory = File(context.cacheDir, "online-pdf-incognito")
+        assertEquals(1, directory.listFiles()!!.count { it.extension == "part" })
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertEquals(emptyList<File>(), directory.listFiles()!!.toList())
+    }
+
+    @Test
+    fun aSweepThatFindsNoIncognitoDirectoryStopsTouchingStorage() {
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        assertTrue(stored.file.parentFile!!.deleteRecursively())
+        OnlineDocumentStore.sweepIncognito(context)
+        val probe = StorageProbeContext()
+
+        OnlineDocumentStore.sweepIncognito(probe)
+
+        assertEquals(0, probe.cacheDirReads)
+    }
+
+    @Test
+    fun aSweepThatCannotTellWhetherTheIncognitoDirectoryExistsRetriesOnTheNextSweep() {
+        val stored = OnlineDocumentStore.write(context, "private", true, pdfBytes(32).inputStream(), 32)
+            as OnlineDocumentStore.WriteResult.Stored
+        val directory = stored.file.parentFile!!
+        assertTrue(directory.deleteRecursively())
+        assertTrue(context.cacheDir.setReadable(false))
+        try {
+            OnlineDocumentStore.sweepIncognito(context)
+        } finally {
+            assertTrue(context.cacheDir.setReadable(true))
+        }
+        assertTrue(directory.mkdirs())
+        val leftover = File(directory, "leftover.pdf").apply { writeBytes(pdfBytes(32)) }
+
+        OnlineDocumentStore.sweepIncognito(context)
+
+        assertFalse(leftover.exists())
+    }
+
+    private inner class SweepOnFirstStorageReadContext : ContextWrapper(null) {
+        private var swept = false
+
+        override fun getCacheDir(): File {
+            if (!swept) {
+                swept = true
+                OnlineDocumentStore.sweepIncognito(context)
+            }
+            return context.cacheDir
+        }
+    }
+
+    private inner class StorageProbeContext : ContextWrapper(null) {
+        var cacheDirReads = 0
+
+        override fun getCacheDir(): File {
+            cacheDirReads++
+            return context.cacheDir
+        }
     }
 
     private fun pdfBytes(size: Int, headerOffset: Int = 0): ByteArray =
