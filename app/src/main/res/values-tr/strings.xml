@@ -959,6 +959,8 @@
     <string name="annotation_save_failed_rescue_message">Değişiklikleriniz hala uygulamada olduğundan hiçbir şey kaybolmadı. Orijinal dosya değiştirilmedi ve tamamlanmış bir kopya uygulamada %1$s olarak saklandı. Bunları başka bir konuma yazmak için Kopya kaydet seçeneğini seçin.</string>
     <string name="annotation_save_failed_title">Değişiklikler kaydedilemedi</string>
     <string name="annotation_save_copy_action">Kopya kaydet</string>
+    <string name="copy_saved_as">Kopya %1$s olarak kaydedildi</string>
+    <string name="copy_save_failed">Kopya kaydedilemedi</string>
     <string name="home_title_annotated">%1$s (açıklamalı)</string>
     <string name="share_text_no_link">Paylaşılan metinde açılacak bir bağlantı yok</string>
     <string name="annotation_edit_blocked_while_saving">Daha fazla değişiklik yapmadan önce kaydetmenin bitmesini bekleyin.</string>

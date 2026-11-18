@@ -959,6 +959,8 @@
     <string name="annotation_save_failed_rescue_message">Ihre Änderungen sind weiterhin in der App, es ist also nichts verloren gegangen. Die Originaldatei wurde nicht geändert, und eine fertige Kopie wurde in der App als %1$s behalten. Wählen Sie Kopie speichern, um sie an einen anderen Ort zu schreiben.</string>
     <string name="annotation_save_failed_title">Änderungen konnten nicht gespeichert werden</string>
     <string name="annotation_save_copy_action">Kopie speichern</string>
+    <string name="copy_saved_as">Kopie gespeichert als %1$s</string>
+    <string name="copy_save_failed">Die Kopie konnte nicht gespeichert werden</string>
     <string name="home_title_annotated">%1$s (annotiert)</string>
     <string name="share_text_no_link">Der geteilte Text enthält keinen Link zum Öffnen</string>
     <string name="annotation_edit_blocked_while_saving">Warten Sie, bis das Speichern abgeschlossen ist, bevor Sie weitere Änderungen vornehmen.</string>

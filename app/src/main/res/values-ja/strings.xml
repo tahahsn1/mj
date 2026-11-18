@@ -584,6 +584,8 @@
     <string name="annotation_save_unconfirmed_title">保存結果を確認できませんでした</string>
     <string name="annotation_save_unconfirmed_message">MJ PDFは変更を保存しましたが、ファイルが正しく書き込まれたか確認できませんでした。変更内容はアプリ内に残っており、失われていません。「コピーを保存」を選び、別の場所に確実に保存してください。</string>
     <string name="annotation_save_copy_action">コピーを保存</string>
+    <string name="copy_saved_as">%1$s としてコピーを保存しました</string>
+    <string name="copy_save_failed">コピーを保存できませんでした</string>
     <string name="annotation_edit_blocked_while_saving">保存が完了してから、次の編集を行ってください。</string>
     <string name="annotation_save_incomplete_title">このファイルは不完全な可能性があります</string>
     <string name="annotation_save_incomplete_message">変更内容をこのファイルに書き込んでいる途中で保存に失敗したため、ファイルが不完全な可能性があります。変更内容はアプリ内に残っています。「コピーを保存」を選んで、完全なファイルを別の場所に保存してください。</string>

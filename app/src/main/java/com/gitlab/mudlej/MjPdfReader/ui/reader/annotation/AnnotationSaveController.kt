@@ -195,24 +195,8 @@ class AnnotationSaveController(
         }
     }
 
-    private fun resolvesToSameDocument(first: Uri, second: Uri): Boolean {
-        if (first == second) {
-            return true
-        }
-        val firstFile = runCatching { UriCanonicalizer.canonicalize(activity, first)?.canonicalFile }.getOrNull()
-        val secondFile = runCatching { UriCanonicalizer.canonicalize(activity, second)?.canonicalFile }.getOrNull()
-        if (firstFile != null && secondFile != null) {
-            return firstFile == secondFile
-        }
-        if (first.authority != null && first.authority == second.authority) {
-            val firstId = runCatching { DocumentsContract.getDocumentId(first) }.getOrNull()
-            val secondId = runCatching { DocumentsContract.getDocumentId(second) }.getOrNull()
-            if (firstId != null && secondId != null) {
-                return firstId == secondId
-            }
-        }
-        return false
-    }
+    private fun resolvesToSameDocument(first: Uri, second: Uri): Boolean =
+        resolvesToSameDocument(activity, first, second)
 
     private fun showSaveDestinationSheet() {
         val sourceUri = pdf.uri ?: return
@@ -647,6 +631,25 @@ class AnnotationSaveController(
     private companion object {
         const val TAG = "AnnotationSaveController"
     }
+}
+
+internal fun resolvesToSameDocument(context: Context, first: Uri, second: Uri): Boolean {
+    if (first == second) {
+        return true
+    }
+    val firstFile = runCatching { UriCanonicalizer.canonicalize(context, first)?.canonicalFile }.getOrNull()
+    val secondFile = runCatching { UriCanonicalizer.canonicalize(context, second)?.canonicalFile }.getOrNull()
+    if (firstFile != null && secondFile != null) {
+        return firstFile == secondFile
+    }
+    if (first.authority != null && first.authority == second.authority) {
+        val firstId = runCatching { DocumentsContract.getDocumentId(first) }.getOrNull()
+        val secondId = runCatching { DocumentsContract.getDocumentId(second) }.getOrNull()
+        if (firstId != null && secondId != null) {
+            return firstId == secondId
+        }
+    }
+    return false
 }
 
 internal interface ContentSink {

@@ -967,6 +967,8 @@
     <string name="annotation_save_failed_rescue_message">Suas alterações continuam no aplicativo, então nada foi perdido. O arquivo original não foi alterado, e uma cópia finalizada foi mantida no aplicativo como %1$s. Escolha Salvar uma cópia para gravá-las em outro local.</string>
     <string name="annotation_save_failed_title">Não foi possível salvar as alterações</string>
     <string name="annotation_save_copy_action">Salvar uma cópia</string>
+    <string name="copy_saved_as">Cópia salva como %1$s</string>
+    <string name="copy_save_failed">Não foi possível salvar a cópia</string>
     <string name="home_title_annotated">%1$s (anotado)</string>
     <string name="share_text_no_link">O texto compartilhado não tem link para abrir</string>
     <string name="annotation_edit_blocked_while_saving">Aguarde o salvamento terminar antes de fazer mais alterações.</string>

@@ -36,6 +36,17 @@ class ConfigurableActionResolverTest {
     }
 
     @Test
+    fun saveCopyNeedsAnOpenFile() {
+        val state = ResolverState().apply { hasFile = false }
+        assertFalse(state.resolver.perform("save_copy"))
+
+        state.hasFile = true
+
+        assertTrue(state.resolver.perform("save_copy"))
+        assertEquals(listOf("save_copy"), state.calls)
+    }
+
+    @Test
     fun searchRunsOnceAfterAFileBecomesAvailable() {
         val state = ResolverState().apply { hasFile = false }
         assertFalse(state.resolver.perform("search"))
@@ -264,6 +275,7 @@ class ConfigurableActionResolverTest {
                 extractText = { calls.add("extract_text") },
                 textMode = { calls.add("text_mode") },
                 share = { calls.add("share") },
+                saveCopy = { calls.add("save_copy") },
                 settings = { calls.add("settings") },
                 fileMetadata = { calls.add("file_metadata") },
                 about = { calls.add("about") },

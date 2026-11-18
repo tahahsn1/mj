@@ -44,6 +44,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.FullScreenButtonControlle
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PageTextCopier
 import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ReaderMenu
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ScreenshotController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ShortcutBarController
@@ -192,6 +193,12 @@ class ReaderComposition(
         }
     }
 
+    private val saveCopyLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            saveCopyController.handleDestination(result.data?.data)
+        }
+    }
+
     private val tableOfContentsLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
         ui.hideProgress()
         readerNavigationController.handleTableOfContentsResult(result.resultCode, result.data)
@@ -262,6 +269,9 @@ class ReaderComposition(
     )
 
     val annotationController: AnnotationController = AnnotationController(activity, binding, vm, historyPolicy)
+    val saveCopyController = SaveCopyController(activity, binding, doc, scope, saveCopyLauncher) {
+        annotationController.hasUnsavedAnnotations
+    }
     val formFieldController = FormFieldController(activity, binding, ::onAnnotationEdit, ::canEditDocument)
     val signatureController: SignatureController = SignatureController(
         activity,
@@ -766,6 +776,7 @@ class ReaderComposition(
             extractText = { pageTextCopier.copyPageText() },
             textMode = ::navToTextMode,
             share = { activity.shareFile(doc.uri) },
+            saveCopy = ::saveCopy,
             settings = ::openSettings,
             fileMetadata = activity::showFileMetadata,
             about = { activity.startActivity(navIntent(activity, AboutActivity::class.java)) },
@@ -1028,6 +1039,13 @@ class ReaderComposition(
         }
         val uri = doc.uri ?: return
         homeScreenPinner.pin(uri, doc.fileHash, doc.getTitle())
+    }
+
+    private fun saveCopy() {
+        if (!ui.checkHasFile()) {
+            return
+        }
+        saveCopyController.pickDestination()
     }
 
     private fun printFile() {

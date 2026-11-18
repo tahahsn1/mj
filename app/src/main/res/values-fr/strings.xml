@@ -967,6 +967,8 @@
     <string name="annotation_save_failed_rescue_message">Vos modifications sont toujours dans l\'application, donc rien n\'a été perdu. Le fichier original n\'a pas été modifié, et une copie terminée a été conservée dans l\'application sous %1$s. Choisissez Enregistrer une copie pour les écrire à un autre emplacement.</string>
     <string name="annotation_save_failed_title">Impossible d\'enregistrer les modifications</string>
     <string name="annotation_save_copy_action">Enregistrer une copie</string>
+    <string name="copy_saved_as">Copie enregistrée sous %1$s</string>
+    <string name="copy_save_failed">Impossible d\'enregistrer la copie</string>
     <string name="home_title_annotated">%1$s (annoté)</string>
     <string name="share_text_no_link">Le texte partagé ne contient aucun lien à ouvrir</string>
     <string name="annotation_edit_blocked_while_saving">Attendez la fin de l\'enregistrement avant de faire d\'autres modifications.</string>

@@ -1,0 +1,131 @@
+// Written by Mudlej. License is GPLv3.
+
+package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract
+import android.view.View
+import androidx.activity.result.ActivityResultLauncher
+import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.io.ensurePdfFileName
+import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
+import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
+import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.pdf.PDF
+import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.openForRewrite
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.resolvesToSameDocument
+import com.google.android.material.snackbar.Snackbar
+import java.io.File
+import java.io.FileOutputStream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class SaveCopyController(
+    private val activity: Activity,
+    private val binding: ActivityMainBinding,
+    private val pdf: DocumentState,
+    private val scope: CoroutineScope,
+    private val createDocumentLauncher: ActivityResultLauncher<Intent>,
+    private val hasUnsavedChanges: () -> Boolean,
+) {
+
+    private var saving = false
+
+    fun pickDestination() {
+        if (saving || pdf.uri == null) {
+            return
+        }
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(PDF.FILE_TYPE)
+            .putExtra(Intent.EXTRA_TITLE, ensurePdfFileName(pdf.name))
+        createDocumentLauncher.launch(intent)
+    }
+
+    fun handleDestination(destinationUri: Uri?) {
+        val sourceUri = pdf.uri
+        if (destinationUri == null || sourceUri == null || saving) {
+            return
+        }
+        if (resolvesToSameDocument(activity, destinationUri, sourceUri)) {
+            AppSnackbar.make(binding.root, R.string.annotation_save_same_file_message, Snackbar.LENGTH_LONG).show()
+            return
+        }
+        val includeChanges = hasUnsavedChanges()
+        saving = true
+        binding.progressBar.isIndeterminate = true
+        binding.progressBar.visibility = View.VISIBLE
+        scope.launch {
+            val savedName = withContext(Dispatchers.IO) {
+                val saved = runCatching { writeCopy(sourceUri, destinationUri, includeChanges) }.getOrDefault(false)
+                if (saved) {
+                    runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
+                } else {
+                    runCatching { DocumentsContract.deleteDocument(activity.contentResolver, destinationUri) }
+                    null
+                }
+            }
+            saving = false
+            binding.progressBar.visibility = View.GONE
+            if (savedName == null) {
+                AppSnackbar.make(binding.root, R.string.copy_save_failed, Snackbar.LENGTH_LONG).show()
+            } else {
+                AppSnackbar.make(
+                    binding.root,
+                    activity.getString(R.string.copy_saved_as, savedName),
+                    Snackbar.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
+    private fun writeCopy(sourceUri: Uri, destinationUri: Uri, includeChanges: Boolean): Boolean {
+        val staged = File(activity.cacheDir, "save-copy-${System.currentTimeMillis()}.pdf")
+        try {
+            val stagedOk = if (includeChanges) {
+                stageCurrentDocument(staged)
+            } else {
+                stageOriginalFile(sourceUri, staged) || stageCurrentDocument(staged)
+            }
+            if (!stagedOk) {
+                return false
+            }
+            val expectedSize = staged.length()
+            openForRewrite { mode ->
+                activity.contentResolver.openFileDescriptor(destinationUri, mode)
+                    ?.let { ParcelFileDescriptor.AutoCloseOutputStream(it) }
+            }?.use { output ->
+                staged.inputStream().use { input -> input.copyTo(output) }
+                output.fd.sync()
+            } ?: return false
+            val writtenSize = activity.contentResolver.openFileDescriptor(destinationUri, "r")?.use { it.statSize } ?: -1L
+            return writtenSize < 0 || writtenSize == expectedSize
+        } finally {
+            staged.delete()
+        }
+    }
+
+    private fun stageOriginalFile(sourceUri: Uri, target: File): Boolean {
+        return runCatching {
+            val heldFile = OnlineDocumentStore.fileFor(activity, sourceUri.toString())
+            val input = heldFile?.inputStream()
+                ?: activity.contentResolver.openInputStream(sourceUri)
+                ?: return@runCatching false
+            input.use { source ->
+                FileOutputStream(target).use { output -> source.copyTo(output) }
+            }
+            target.length() > 0
+        }.getOrDefault(false)
+    }
+
+    private fun stageCurrentDocument(target: File): Boolean {
+        return runCatching { binding.pdfView.saveAsCopy(target) }.getOrDefault(false) && target.length() > 0
+    }
+}

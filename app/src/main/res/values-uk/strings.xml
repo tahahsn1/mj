@@ -977,6 +977,8 @@
     <string name="annotation_save_failed_rescue_message">Ваші зміни досі в застосунку, тож нічого не втрачено. Оригінальний файл не змінено, а готову копію збережено в застосунку як %1$s. Виберіть «Зберегти копію», щоб записати їх в інше місце.</string>
     <string name="annotation_save_failed_title">Не вдалося зберегти зміни</string>
     <string name="annotation_save_copy_action">Зберегти копію</string>
+    <string name="copy_saved_as">Копію збережено як %1$s</string>
+    <string name="copy_save_failed">Не вдалося зберегти копію</string>
     <string name="home_title_annotated">%1$s (з анотаціями)</string>
     <string name="share_text_no_link">У поширеному тексті немає посилання для відкриття</string>
     <string name="annotation_edit_blocked_while_saving">Зачекайте, поки збереження завершиться, перш ніж вносити нові зміни.</string>

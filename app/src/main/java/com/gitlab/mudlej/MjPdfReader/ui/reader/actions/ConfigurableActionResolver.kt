@@ -51,6 +51,7 @@ class ConfigurableActionResolver(
         val extractText: () -> Unit,
         val textMode: () -> Unit,
         val share: () -> Unit,
+        val saveCopy: () -> Unit,
         val settings: () -> Unit,
         val fileMetadata: () -> Unit,
         val about: () -> Unit,
@@ -201,6 +202,12 @@ class ConfigurableActionResolver(
                 R.drawable.ic_share,
                 visible = fileAvailable,
                 run = handlers.share,
+            )
+            ConfigurableAction.SAVE_COPY -> ConfiguredAction(
+                R.string.annotation_save_copy_action,
+                R.drawable.ic_save,
+                visible = fileAvailable,
+                run = handlers.saveCopy,
             )
             ConfigurableAction.SETTINGS -> ConfiguredAction(
                 R.string.settings,
