@@ -515,6 +515,9 @@
     <string name="search_dialog_message">Ta aplikacja próbuje wyodrębnić tekst z PDF, więc może nie być dokładny lub poprawny</string>
     <string name="back_to_table_of_contents">Wróć do spisu treści</string>
     <string name="back_to_page">Wróć do strony %1$d</string>
+    <string name="jump_back_hide_for_session">Ukryj w tej sesji</string>
+    <string name="show_jump_back_popup_title">Okienko powrotu</string>
+    <string name="show_jump_back_popup_summary">Po przejściu ze spisu treści lub linku pokaż okienko umożliwiające powrót.</string>
     <string name="page_x_of_y">Strona %1$d z %2$d</string>
     <string name="pages_x_to_y_of_z">Strony %1$d do %2$d z %3$d</string>
     <string name="selectable_text">Zaznaczalny tekst strony</string>

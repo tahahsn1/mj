@@ -515,6 +515,9 @@
     <string name="search_dialog_message">Quest\'app cerca di estrarre il testo dal PDF, quindi potrebbe non essere accurata o corretta</string>
     <string name="back_to_table_of_contents">Torna all\'indice</string>
     <string name="back_to_page">Torna alla pagina %1$d</string>
+    <string name="jump_back_hide_for_session">Nascondi per questa sessione</string>
+    <string name="show_jump_back_popup_title">Popup per tornare indietro</string>
+    <string name="show_jump_back_popup_summary">Dopo un salto dall\'indice o da un link, mostra un popup per tornare indietro.</string>
     <string name="page_x_of_y">Pagina %1$d di %2$d</string>
     <string name="pages_x_to_y_of_z">Pagine da %1$d a %2$d di %3$d</string>
     <string name="selectable_text">Testo selezionabile della pagina</string>

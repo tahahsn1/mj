@@ -608,6 +608,9 @@
     <string name="search_dialog_message">PDFからテキストを抽出するため、結果が正確でない場合があります</string>
     <string name="back_to_table_of_contents">目次に戻る</string>
     <string name="back_to_page">%1$dページに戻る</string>
+    <string name="jump_back_hide_for_session">このセッションでは非表示</string>
+    <string name="show_jump_back_popup_title">戻るポップアップ</string>
+    <string name="show_jump_back_popup_summary">目次やリンクから移動した後、戻るためのポップアップを表示します。</string>
     <string name="page_x_of_y">%1$dページ / 全%2$dページ</string>
     <string name="pages_x_to_y_of_z">%1$d～%2$dページ / 全%3$dページ</string>
     <string name="selectable_text">ページ内の選択可能なテキスト</string>

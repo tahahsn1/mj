@@ -515,6 +515,9 @@
     <string name="search_dialog_message">此应用尝试从 PDF 文档中提取文字，因此可能不完全精准或正确</string>
     <string name="back_to_table_of_contents">返回目录</string>
     <string name="back_to_page">返回第 %1$d 页</string>
+    <string name="jump_back_hide_for_session">本次会话中隐藏</string>
+    <string name="show_jump_back_popup_title">返回弹窗</string>
+    <string name="show_jump_back_popup_summary">从目录或链接跳转后，显示一个返回弹窗。</string>
     <string name="page_x_of_y">第 %1$d 页，共 %2$d 页</string>
     <string name="pages_x_to_y_of_z">第 %1$d 至 %2$d 页，共 %3$d 页</string>
     <string name="selectable_text">可选择的页面文字</string>

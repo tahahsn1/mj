@@ -515,6 +515,9 @@
     <string name="search_dialog_message">此 App 嘗試從 PDF 提取文字，因此可能不完全準確或正確</string>
     <string name="back_to_table_of_contents">返回目錄</string>
     <string name="back_to_page">返回第 %1$d 頁</string>
+    <string name="jump_back_hide_for_session">本次工作階段中隱藏</string>
+    <string name="show_jump_back_popup_title">返回彈出視窗</string>
+    <string name="show_jump_back_popup_summary">從目錄或連結跳轉後，顯示一個返回彈出視窗。</string>
     <string name="page_x_of_y">第 %1$d 頁，共 %2$d 頁</string>
     <string name="pages_x_to_y_of_z">第 %1$d 至 %2$d 頁，共 %3$d 頁</string>
     <string name="selectable_text">可選擇的頁面文字</string>

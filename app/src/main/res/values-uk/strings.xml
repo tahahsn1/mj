@@ -515,6 +515,9 @@
     <string name="search_dialog_message">Застосунок намагається витягти текст із PDF, через що дані можуть бути некоректними.</string>
     <string name="back_to_table_of_contents">Назад до змісту</string>
     <string name="back_to_page">Повернутися до сторінки %1$d</string>
+    <string name="jump_back_hide_for_session">Сховати до кінця сеансу</string>
+    <string name="show_jump_back_popup_title">Вікно повернення</string>
+    <string name="show_jump_back_popup_summary">Після переходу зі змісту або за посиланням показувати вікно для повернення.</string>
     <string name="page_x_of_y">Сторінка %1$d з %2$d</string>
     <string name="pages_x_to_y_of_z">Сторінки %1$d–%2$d з %3$d</string>
     <string name="selectable_text">Текст на сторінці, що виділяється</string>

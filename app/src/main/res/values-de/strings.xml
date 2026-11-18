@@ -515,6 +515,9 @@
     <string name="search_dialog_message">Diese App versucht, Text aus dem PDF zu extrahieren, daher kann die Genauigkeit nicht garantiert werden</string>
     <string name="back_to_table_of_contents">Zurück zum Inhaltsverzeichnis</string>
     <string name="back_to_page">Zurück zu Seite %1$d</string>
+    <string name="jump_back_hide_for_session">Für diese Sitzung ausblenden</string>
+    <string name="show_jump_back_popup_title">Zurück-Hinweis</string>
+    <string name="show_jump_back_popup_summary">Nach einem Sprung aus dem Inhaltsverzeichnis oder über einen Link einen Hinweis zum Zurückspringen zeigen.</string>
     <string name="page_x_of_y">Seite %1$d von %2$d</string>
     <string name="pages_x_to_y_of_z">Seiten %1$d bis %2$d von %3$d</string>
     <string name="selectable_text">Auswählbarer Text der Seite</string>

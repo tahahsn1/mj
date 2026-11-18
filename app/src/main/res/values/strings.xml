@@ -632,6 +632,9 @@
     <string name="search_dialog_message">This app tries to extract text from PDF, so it may not be accurate or correct</string>
     <string name="back_to_table_of_contents">Back to Table of Contents</string>
     <string name="back_to_page">Back to page %1$d</string>
+    <string name="jump_back_hide_for_session">Hide for this session</string>
+    <string name="show_jump_back_popup_title">Back To Popup</string>
+    <string name="show_jump_back_popup_summary">After a jump from the table of contents or a link, show a popup to go back.</string>
     <string name="page_x_of_y">Page %1$d of %2$d</string>
     <string name="pages_x_to_y_of_z">Pages %1$d to %2$d of %3$d</string>
     <string name="selectable_text">Selectable Text of Page</string>
