@@ -548,6 +548,15 @@
     <string name="bookmarks">My Bookmarks</string>
     <string name="search">Search</string>
     <string name="search_web">Search web</string>
+    <string name="web_search_engine_title">Web Search Engine</string>
+    <string name="web_search_engine_summary">Used by Search web on selected text</string>
+    <string name="web_search_engine_system">Phone default</string>
+    <string name="web_search_engine_google" translatable="false">Google</string>
+    <string name="web_search_engine_duckduckgo" translatable="false">DuckDuckGo</string>
+    <string name="web_search_engine_bing" translatable="false">Bing</string>
+    <string name="web_search_engine_startpage" translatable="false">Startpage</string>
+    <string name="web_search_engine_brave" translatable="false">Brave Search</string>
+    <string name="web_search_custom_url_hint" translatable="false">https://example.com/search?q={text}</string>
     <string name="open_link">Open link</string>
     <string name="hide_delay_title">Controls Hide Delay</string>
     <string name="hide_delay_summary">How long the full screen overlay and the text mode controls stay visible before hiding.</string>

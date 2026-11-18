@@ -450,6 +450,9 @@
     <string name="bookmarks">Bladwijzers</string>
     <string name="search">Zoeken</string>
     <string name="search_web">Zoeken op internet</string>
+    <string name="web_search_engine_title">Webzoekmachine</string>
+    <string name="web_search_engine_summary">Gebruikt om geselecteerde tekst op het web te zoeken</string>
+    <string name="web_search_engine_system">Standaard van de telefoon</string>
     <string name="copy_consent_title">MJ PDF kan dit bestand niet terugvinden</string>
     <string name="copy_consent_message">Een andere app heeft dit bestand met MJ PDF gedeeld. MJ PDF kan het nu lezen, maar kan het zonder bestandstoegang later niet zelf terugvinden. Het bestand is %1$s.</string>
     <string name="copy_consent_message_unknown_size">Een andere app heeft dit bestand met MJ PDF gedeeld. MJ PDF kan het nu lezen, maar kan het zonder bestandstoegang later niet zelf terugvinden.</string>

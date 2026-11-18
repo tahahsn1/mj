@@ -3,12 +3,10 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 
 import android.app.Activity
-import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.RectF
-import android.net.Uri
 import android.util.Patterns
 import android.text.InputType
 import android.util.TypedValue
@@ -31,6 +29,7 @@ import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationSettings
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationUrlBuilder
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.WebSearch
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
@@ -441,16 +440,9 @@ class InlineAnnotationActionController(
         if (text.isBlank()) {
             return false
         }
-        val searchIntent = Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, text)
-        try {
-            activity.startActivity(searchIntent)
-        } catch (e: ActivityNotFoundException) {
-            try {
-                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(text)}")))
-            } catch (browserError: ActivityNotFoundException) {
-                AppSnackbar.make(binding.root, activity.getString(R.string.no_app_to_open_link), Snackbar.LENGTH_LONG).show()
-                return false
-            }
+        if (!WebSearch.open(activity, text)) {
+            AppSnackbar.make(binding.root, activity.getString(R.string.no_app_to_open_link), Snackbar.LENGTH_LONG).show()
+            return false
         }
         return true
     }

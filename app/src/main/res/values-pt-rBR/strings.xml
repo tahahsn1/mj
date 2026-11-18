@@ -450,6 +450,9 @@
     <string name="bookmarks">Favoritos</string>
     <string name="search">Buscar</string>
     <string name="search_web">Pesquisar na web</string>
+    <string name="web_search_engine_title">Mecanismo de pesquisa na web</string>
+    <string name="web_search_engine_summary">Usado para pesquisar na web o texto selecionado</string>
+    <string name="web_search_engine_system">Padrão do telefone</string>
     <string name="copy_consent_title">O MJ PDF não consegue encontrar este arquivo novamente</string>
     <string name="copy_consent_message">Outro aplicativo compartilhou este arquivo com o MJ PDF. O MJ PDF pode lê-lo agora, mas sem acesso a arquivos não conseguirá encontrá-lo sozinho mais tarde. O arquivo tem %1$s.</string>
     <string name="copy_consent_message_unknown_size">Outro aplicativo compartilhou este arquivo com o MJ PDF. O MJ PDF pode lê-lo agora, mas sem acesso a arquivos não conseguirá encontrá-lo sozinho mais tarde.</string>

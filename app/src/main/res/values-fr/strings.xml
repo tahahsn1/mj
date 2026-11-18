@@ -450,6 +450,9 @@
     <string name="bookmarks">Marque-pages</string>
     <string name="search">Rechercher</string>
     <string name="search_web">Rechercher sur le web</string>
+    <string name="web_search_engine_title">Moteur de recherche web</string>
+    <string name="web_search_engine_summary">Utilisé pour rechercher sur le web le texte sélectionné</string>
+    <string name="web_search_engine_system">Par défaut du téléphone</string>
     <string name="copy_consent_title">MJ PDF ne peut pas retrouver ce fichier</string>
     <string name="copy_consent_message">Une autre application a partagé ce fichier avec MJ PDF. MJ PDF peut le lire maintenant, mais sans accès aux fichiers, il ne pourra pas le retrouver par lui-même plus tard. Le fichier fait %1$s.</string>
     <string name="copy_consent_message_unknown_size">Une autre application a partagé ce fichier avec MJ PDF. MJ PDF peut le lire maintenant, mais sans accès aux fichiers, il ne pourra pas le retrouver par lui-même plus tard.</string>

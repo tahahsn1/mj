@@ -191,6 +191,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineKey = "translationEngine"
         const val translationTargetLanguageKey = "translationTargetLanguage"
         const val translationCustomUrlKey = "translationCustomUrl"
+        const val webSearchEngineKey = "webSearchEngine"
+        const val webSearchCustomUrlKey = "webSearchCustomUrl"
         const val dictionaryDefineWordsKey = "dictionaryDefineWords"
         const val textModeFontSizeKey = "textModeFontSize"
         const val textModeLineSpacingKey = "textModeLineSpacing"
@@ -283,6 +285,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineDefault = "google"
         const val translationTargetLanguageDefault = ""
         const val translationCustomUrlDefault = ""
+        const val webSearchEngineDefault = "system"
+        const val webSearchCustomUrlDefault = ""
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
         val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
@@ -343,6 +347,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey,
+                webSearchEngineKey, webSearchCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
                 sharedCopyModeKey,
             ).forEach { put(it, kindString) }
@@ -365,6 +370,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             textModeThemeKey to ReaderTheme.entries.map { it.name }.toSet(),
             textModeFontFamilyKey to ReaderFontFamily.entries.map { it.name }.toSet(),
             sharedCopyModeKey to SharedCopyMode.entries.map { it.name }.toSet(),
+            webSearchEngineKey to WebSearchEngine.entries.map { it.id }.toSet(),
         )
     }
 
@@ -441,6 +447,9 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun getTranslationCustomUrl() = safeGetString(translationCustomUrlKey, translationCustomUrlDefault)
         ?: translationCustomUrlDefault
+    fun getWebSearchEngine() = safeGetString(webSearchEngineKey, webSearchEngineDefault) ?: webSearchEngineDefault
+    fun getWebSearchCustomUrl() = safeGetString(webSearchCustomUrlKey, webSearchCustomUrlDefault)
+        ?: webSearchCustomUrlDefault
 
     fun getDictionaryDefineWords() = safeGetBoolean(dictionaryDefineWordsKey, dictionaryDefineWordsDefault)
     fun getMaxZoom() = safeGetFloat(maxZoomKey, maxZoomDefault)
@@ -611,6 +620,11 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setTranslationTargetLanguage(value: String) = prefMan.edit().putString(translationTargetLanguageKey, value).apply()
 
     fun setTranslationCustomUrl(value: String) = prefMan.edit().putString(translationCustomUrlKey, value).apply()
+    fun setWebSearchEngine(value: String) = prefMan.edit().putString(webSearchEngineKey, value).apply()
+    fun setWebSearchCustomEngine(url: String) = prefMan.edit()
+        .putString(webSearchCustomUrlKey, url)
+        .putString(webSearchEngineKey, WebSearchEngine.CUSTOM.id)
+        .apply()
 
     fun setMaxZoom(value: Float) = prefMan.edit().putFloat(maxZoomKey, value).apply()
     fun setInlineTextSelection(value: Boolean) = prefMan.edit().putBoolean(inlineTextSelectionKey, value).apply()

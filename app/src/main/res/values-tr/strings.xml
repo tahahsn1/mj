@@ -450,6 +450,9 @@
     <string name="bookmarks">Yer İşaretleri</string>
     <string name="search">Ara</string>
     <string name="search_web">Web\'de ara</string>
+    <string name="web_search_engine_title">Web arama motoru</string>
+    <string name="web_search_engine_summary">Seçili metni web\'de aramak için kullanılır</string>
+    <string name="web_search_engine_system">Telefon varsayılanı</string>
     <string name="copy_consent_title">MJ PDF bu dosyayı yeniden bulamıyor</string>
     <string name="copy_consent_message">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak dosya erişimi olmadan daha sonra kendi başına bulamaz. Dosyanın boyutu %1$s.</string>
     <string name="copy_consent_message_unknown_size">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak dosya erişimi olmadan daha sonra kendi başına bulamaz.</string>

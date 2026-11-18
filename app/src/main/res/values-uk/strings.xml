@@ -450,6 +450,9 @@
     <string name="bookmarks">Закладки</string>
     <string name="search">Знайти</string>
     <string name="search_web">Знайти в мережі</string>
+    <string name="web_search_engine_title">Пошукова система</string>
+    <string name="web_search_engine_summary">Використовується для пошуку виділеного тексту в інтернеті</string>
+    <string name="web_search_engine_system">Типова на телефоні</string>
     <string name="copy_consent_title">MJ PDF не може знову знайти цей файл</string>
     <string name="copy_consent_message">Інший застосунок поділився цим файлом із MJ PDF. MJ PDF може прочитати його зараз, але без доступу до файлів не зможе згодом знайти його самостійно. Розмір файлу: %1$s.</string>
     <string name="copy_consent_message_unknown_size">Інший застосунок поділився цим файлом із MJ PDF. MJ PDF може прочитати його зараз, але без доступу до файлів не зможе згодом знайти його самостійно.</string>

@@ -450,6 +450,9 @@
     <string name="bookmarks">نشانه‌ها</string>
     <string name="search">جستجو</string>
     <string name="search_web">جستجوی وب</string>
+    <string name="web_search_engine_title">موتور جستجوی وب</string>
+    <string name="web_search_engine_summary">برای جستجوی وب متن انتخاب‌شده استفاده می‌شود</string>
+    <string name="web_search_engine_system">پیش‌فرض گوشی</string>
     <string name="copy_consent_title">MJ PDF نمی‌تواند این پرونده را دوباره پیدا کند</string>
     <string name="copy_consent_message">برنامه دیگری این پرونده را با MJ PDF هم‌رسانی کرده است. MJ PDF اکنون می‌تواند آن را بخواند، اما بدون دسترسی به پرونده‌ها نمی‌تواند بعداً آن را به‌تنهایی پیدا کند. اندازه پرونده %1$s است.</string>
     <string name="copy_consent_message_unknown_size">برنامه دیگری این پرونده را با MJ PDF هم‌رسانی کرده است. MJ PDF اکنون می‌تواند آن را بخواند، اما بدون دسترسی به پرونده‌ها نمی‌تواند بعداً آن را به‌تنهایی پیدا کند.</string>
