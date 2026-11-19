@@ -62,9 +62,7 @@ class DwellTest {
 
             hist.assertBackStackStaysEmpty()
 
-            val controls = hist.openNavigationSnackbar()
-            assertFalse("flipping through pages must not build a trail", controls.isBackEnabled())
-            controls.close()
+            assertFalse("flipping through pages must not build a trail", hist.isNavigationHistoryTileEnabled())
         }
     }
 

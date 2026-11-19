@@ -227,6 +227,25 @@ class ConfigurableActionResolverTest {
         }
     }
 
+    @Test
+    fun everyActionWithAFixedAppearanceShowsTheTitleAndIconItDeclares() {
+        val state = ResolverState()
+        val stateDependent = setOf(
+            ConfigurableAction.HORIZONTAL_LOCK,
+            ConfigurableAction.CROP_MARGINS,
+            ConfigurableAction.DUAL_PAGE,
+            ConfigurableAction.SWITCH_THEME,
+            ConfigurableAction.BOOKMARK_PAGE,
+            ConfigurableAction.INCOGNITO,
+        )
+
+        for (action in ConfigurableAction.entries.filterNot { it in stateDependent }) {
+            val configured = state.resolver.action(action) ?: continue
+            assertEquals("${action.id} label", action.titleRes, configured.titleRes)
+            assertEquals("${action.id} icon", action.iconRes, configured.iconRes)
+        }
+    }
+
     private class ResolverState {
         var hasFile = true
         var horizontal = false

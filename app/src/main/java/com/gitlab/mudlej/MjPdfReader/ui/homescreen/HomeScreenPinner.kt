@@ -8,16 +8,23 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.os.BundleCompat
+import androidx.core.os.bundleOf
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
+import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.ui.home.CoverCache
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
+import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
@@ -25,27 +32,42 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+data class HomeScreenPin(val uri: Uri, val coverHash: String?, val title: String)
+
 class HomeScreenPinner(
     private val activity: AppCompatActivity,
     private val permissionManager: PermissionManager,
     private val scope: CoroutineScope,
-    private val showMessage: (Int) -> Unit,
+    private val messageAnchor: View,
 ) {
 
-    fun pin(uri: Uri, coverKey: String?, title: String) {
+    private var waitingForAccess: HomeScreenPin? =
+        activity.savedStateRegistry.consumeRestoredStateForKey(SAVED_STATE_KEY)?.let(::restorePin)
+
+    init {
+        activity.savedStateRegistry.registerSavedStateProvider(SAVED_STATE_KEY) {
+            waitingForAccess?.let(::savePin) ?: Bundle()
+        }
+        permissionManager.registerFollowUp(ACCESS_FOLLOW_UP_KEY) {
+            val waiting = waitingForAccess
+            waitingForAccess = null
+            waiting?.let { pin(it) }
+        }
+    }
+
+    fun pin(pin: HomeScreenPin) {
         if (!ShortcutManagerCompat.isRequestPinShortcutSupported(activity)) {
             showMessage(R.string.add_to_home_screen_not_supported)
             return
         }
         if (!permissionManager.hasFullAccess()) {
-            permissionManager.requestFullAccess(R.string.add_to_home_screen_needs_access) {
-                pin(uri, coverKey, title)
-            }
+            waitingForAccess = pin
+            permissionManager.requestFullAccess(R.string.add_to_home_screen_needs_access, ACCESS_FOLLOW_UP_KEY)
             return
         }
         scope.launch {
             val file = withContext(Dispatchers.IO) {
-                runCatching { UriCanonicalizer.canonicalize(activity, uri)?.canonicalFile }
+                runCatching { UriCanonicalizer.canonicalize(activity, pin.uri)?.canonicalFile }
                     .getOrNull()
                     ?.takeIf { it.isFile }
             }
@@ -53,8 +75,8 @@ class HomeScreenPinner(
                 showMessage(R.string.add_to_home_screen_not_a_device_file)
                 return@launch
             }
-            val icon = withContext(Dispatchers.IO) { shortcutIcon(file, coverKey) }
-            val label = title.ifBlank { file.nameWithoutExtension }
+            val icon = withContext(Dispatchers.IO) { shortcutIcon(file, pin.coverHash) }
+            val label = pin.title.ifBlank { file.nameWithoutExtension }
             val shortcut = ShortcutInfoCompat.Builder(activity, shortcutId(file))
                 .setShortLabel(label)
                 .setLongLabel(label)
@@ -72,10 +94,14 @@ class HomeScreenPinner(
         }
     }
 
-    private suspend fun shortcutIcon(file: File, coverKey: String?): IconCompat {
+    private fun showMessage(@StringRes messageRes: Int) {
+        AppSnackbar.make(messageAnchor, messageRes, Snackbar.LENGTH_LONG).show()
+    }
+
+    private suspend fun shortcutIcon(file: File, coverHash: String?): IconCompat {
         val cover = runCatching {
             CoverCache.getInstance(activity).load(
-                coverKey ?: shortcutId(file),
+                coverHash ?: uncachedCoverKey(file),
                 Uri.fromFile(file),
                 COVER_WIDTH_PX,
                 persist = false,
@@ -101,7 +127,11 @@ class HomeScreenPinner(
 
     private fun shortcutId(file: File): String = "pdf:${file.path}"
 
+    private fun uncachedCoverKey(file: File): String = "home-screen:${file.path}"
+
     private companion object {
+        const val SAVED_STATE_KEY = "HomeScreenPinner"
+        const val ACCESS_FOLLOW_UP_KEY = "addToHomeScreen"
         const val ICON_SIZE_PX = 432
         const val COVER_WIDTH_PX = 256
         const val PAGE_COLOR = 0xFFFFFFFF.toInt()
@@ -109,6 +139,21 @@ class HomeScreenPinner(
         const val SHADOW_RADIUS_RATIO = 0.03f
         const val SHADOW_OFFSET_RATIO = 0.01f
     }
+}
+
+private const val PIN_URI_KEY = "uri"
+private const val PIN_COVER_HASH_KEY = "coverHash"
+private const val PIN_TITLE_KEY = "title"
+
+private fun savePin(pin: HomeScreenPin): Bundle = bundleOf(
+    PIN_URI_KEY to pin.uri,
+    PIN_COVER_HASH_KEY to pin.coverHash,
+    PIN_TITLE_KEY to pin.title,
+)
+
+private fun restorePin(state: Bundle): HomeScreenPin? {
+    val uri = BundleCompat.getParcelable(state, PIN_URI_KEY, Uri::class.java) ?: return null
+    return HomeScreenPin(uri, state.getString(PIN_COVER_HASH_KEY), state.getString(PIN_TITLE_KEY).orEmpty())
 }
 
 private const val ADAPTIVE_ICON_SIZE_DP = 108f

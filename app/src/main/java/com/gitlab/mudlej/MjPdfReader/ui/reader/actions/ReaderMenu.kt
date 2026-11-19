@@ -5,11 +5,11 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.doOnPreDraw
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.NavigationHistorySnackbar
 
@@ -17,27 +17,14 @@ private const val PREWARM_ICON_BATCH = 6
 
 class ReaderMenu(
     private val activity: MainActivity,
-    private val root: View,
     private val actionResolver: ConfigurableActionResolver,
     private val hasFile: () -> Boolean,
-    private val openFullMenu: () -> Boolean,
-    private val setOpenFullMenu: (Boolean) -> Unit,
+    private val pref: Preferences,
+    private val navigationHistorySnackbar: NavigationHistorySnackbar,
     private val toggleSecondBar: () -> Unit,
 ) {
 
     private var iconsPrewarmed = false
-
-    private val navigationHistorySnackbar by lazy {
-        NavigationHistorySnackbar(
-            root,
-            canGoBack = { isAvailable(ConfigurableAction.NAV_BACK) },
-            canGoForward = { isAvailable(ConfigurableAction.NAV_FORWARD) },
-            canShowList = { isAvailable(ConfigurableAction.NAV_HISTORY) },
-            goBack = { actionResolver.perform(ConfigurableAction.NAV_BACK.id) },
-            goForward = { actionResolver.perform(ConfigurableAction.NAV_FORWARD.id) },
-            showList = { actionResolver.perform(ConfigurableAction.NAV_HISTORY.id) },
-        )
-    }
 
     fun show() {
         val startMs = if (BuildConfig.DEBUG) SystemClock.uptimeMillis() else 0L
@@ -78,8 +65,9 @@ class ReaderMenu(
                 ReaderMenuSection(R.string.menu_section_file, fileSection()),
                 ReaderMenuSection(R.string.menu_section_app, appSection()),
             ),
-            quickActions = if (openFullMenu() || !hasFile()) emptyList() else quickSection(),
-            onAlwaysOpenFull = { setOpenFullMenu(true) },
+            quickActions = if (pref.getOpenFullMenu() || !hasFile()) emptyList() else quickSection(),
+            alwaysOpenFull = pref.getOpenFullMenu(),
+            setAlwaysOpenFull = pref::setOpenFullMenu,
         )
     }
 
@@ -157,12 +145,15 @@ class ReaderMenu(
     }
 
     private fun historyAction(): ReaderAction {
-        return ReaderAction(R.string.navigation_history, R.drawable.ic_history, visible = hasFile()) {
+        return ReaderAction(
+            R.string.navigation_history,
+            R.drawable.ic_history,
+            visible = hasFile(),
+            enabled = actionResolver.action(ConfigurableAction.NAVIGATION_HISTORY)?.visible == true,
+        ) {
             navigationHistorySnackbar.show()
         }
     }
-
-    private fun isAvailable(action: ConfigurableAction): Boolean = actionResolver.action(action)?.visible == true
 
     private fun action(action: ConfigurableAction): ReaderAction? {
         val configuredAction = actionResolver.action(action) ?: return null

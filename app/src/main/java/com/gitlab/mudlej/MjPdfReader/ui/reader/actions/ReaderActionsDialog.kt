@@ -29,6 +29,7 @@ private const val GRID_COLUMNS = 4
 private const val TILE_ICON_SIZE_DP = 26
 private const val TILE_VERTICAL_PADDING_DP = 10
 private const val QUICK_TILE_VERTICAL_PADDING_DP = 14
+private const val DISABLED_TILE_ALPHA = 0.38f
 private const val TILE_LABEL_TOP_PADDING_DP = 6
 private const val TILE_LABEL_HORIZONTAL_PADDING_DP = 2
 private const val TILE_LABEL_TEXT_SP = 12f
@@ -51,6 +52,7 @@ data class ReaderAction(
     @StringRes val titleRes: Int,
     val iconRes: Int,
     val visible: Boolean = true,
+    val enabled: Boolean = true,
     val onClick: () -> Unit,
 )
 
@@ -61,8 +63,9 @@ data class ReaderMenuSection(
 
 data class ReaderMenuContent(
     val sections: List<ReaderMenuSection>,
-    val quickActions: List<ReaderAction> = emptyList(),
-    val onAlwaysOpenFull: () -> Unit = {},
+    val quickActions: List<ReaderAction>,
+    val alwaysOpenFull: Boolean,
+    val setAlwaysOpenFull: (Boolean) -> Unit,
 )
 
 private class TileStyle(
@@ -106,9 +109,11 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
                 iconGravity = MaterialButton.ICON_GRAVITY_TEXT_END
                 setOnClickListener { showAllSections() }
                 setOnLongClickListener { button ->
-                    showAlwaysOpenFullPopup(button) {
-                        content.onAlwaysOpenFull()
-                        showAllSections()
+                    showAlwaysOpenFullPopup(button, content.alwaysOpenFull) { turnedOn ->
+                        content.setAlwaysOpenFull(turnedOn)
+                        if (turnedOn) {
+                            showAllSections()
+                        }
                     }
                     true
                 }
@@ -133,14 +138,14 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     return dialog
 }
 
-private fun showAlwaysOpenFullPopup(anchor: View, onTurnedOn: () -> Unit) {
+private fun showAlwaysOpenFullPopup(anchor: View, alwaysOpenFull: Boolean, onChanged: (Boolean) -> Unit) {
     PopupMenu(anchor.context, anchor).apply {
         menu.add(R.string.open_full_menu).apply {
             isCheckable = true
-            isChecked = false
+            isChecked = alwaysOpenFull
         }
         setOnMenuItemClickListener {
-            onTurnedOn()
+            onChanged(!alwaysOpenFull)
             true
         }
         show()
@@ -251,12 +256,18 @@ private fun buildActionTile(
         contentDescription = label
         addView(iconView)
         addView(labelView)
-        setBackgroundResource(style.rippleRes)
-        isClickable = true
-        isFocusable = true
-        setOnClickListener {
-            dismiss()
-            action.onClick()
+        if (action.enabled) {
+            setBackgroundResource(style.rippleRes)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                dismiss()
+                action.onClick()
+            }
+        } else {
+            alpha = DISABLED_TILE_ALPHA
+            isClickable = false
+            isFocusable = false
         }
     }
 }

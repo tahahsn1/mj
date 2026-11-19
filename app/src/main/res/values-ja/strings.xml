@@ -398,8 +398,8 @@
     <string name="turn_page_by_mouse_buttons_summary">マウスの戻る・進むボタンでページを移動します。オフの場合、マウスの戻るボタンでビューアーを閉じます。</string>
     <string name="browser_scroll_mode_title">ブラウザーのようにスクロール</string>
     <string name="browser_scroll_mode_summary">縦スクロール中の横ずれを防ぎます。明確に横方向へスワイプしたときだけ、表示が横に移動します。</string>
-    <string name="nav_back">前の移動位置に戻る</string>
-    <string name="nav_forward">次の移動位置に進む</string>
+    <string name="jump_back">前の移動位置に戻る</string>
+    <string name="jump_forward">次の移動位置に進む</string>
     <string name="navigation_history">移動履歴</string>
     <string name="menu_section_read">読む</string>
     <string name="menu_section_view">表示</string>
@@ -591,7 +591,7 @@
     <string name="annotation_save_failed_rescue_message">変更内容はアプリ内に残っており、失われていません。元のファイルは変更されておらず、変更を反映したコピーを %1$s としてアプリ内に保持しています。「コピーを保存」を選んで、別の場所に保存してください。</string>
     <string name="annotation_save_unconfirmed_title">保存結果を確認できませんでした</string>
     <string name="annotation_save_unconfirmed_message">MJ PDFは変更を保存しましたが、ファイルが正しく書き込まれたか確認できませんでした。変更内容はアプリ内に残っており、失われていません。「コピーを保存」を選び、別の場所に確実に保存してください。</string>
-    <string name="annotation_save_copy_action">コピーを保存</string>
+    <string name="save_copy">コピーを保存</string>
     <string name="copy_saved_as">%1$s としてコピーを保存しました</string>
     <string name="copy_save_failed">コピーを保存できませんでした</string>
     <string name="annotation_edit_blocked_while_saving">保存が完了してから、次の編集を行ってください。</string>

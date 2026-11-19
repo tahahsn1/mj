@@ -22,6 +22,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.resolvesToSameDocument
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,11 +65,14 @@ class SaveCopyController(
         binding.progressBar.visibility = View.VISIBLE
         scope.launch {
             val savedName = withContext(Dispatchers.IO) {
+                val sizeBefore = destinationSize(destinationUri)
                 val saved = runCatching { writeCopy(sourceUri, destinationUri, includeChanges) }.getOrDefault(false)
                 if (saved) {
                     runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
                 } else {
-                    runCatching { DocumentsContract.deleteDocument(activity.contentResolver, destinationUri) }
+                    if (shouldRemoveFailedCopy(sizeBefore)) {
+                        runCatching { DocumentsContract.deleteDocument(activity.contentResolver, destinationUri) }
+                    }
                     null
                 }
             }
@@ -105,11 +109,22 @@ class SaveCopyController(
                 staged.inputStream().use { input -> input.copyTo(output) }
                 output.fd.sync()
             } ?: return false
-            val writtenSize = activity.contentResolver.openFileDescriptor(destinationUri, "r")?.use { it.statSize } ?: -1L
-            return writtenSize < 0 || writtenSize == expectedSize
+            return isCompleteCopy(expectedSize, destinationSize(destinationUri))
         } finally {
             staged.delete()
         }
+    }
+
+    private fun destinationSize(destinationUri: Uri): Long? {
+        val reportedSize = runCatching {
+            activity.contentResolver.openFileDescriptor(destinationUri, "r")?.use { it.statSize }
+        }.getOrNull()
+        if (reportedSize != null && reportedSize >= 0) {
+            return reportedSize
+        }
+        return runCatching {
+            activity.contentResolver.openInputStream(destinationUri)?.use(::countBytes)
+        }.getOrNull()
     }
 
     private fun stageOriginalFile(sourceUri: Uri, target: File): Boolean {
@@ -127,5 +142,21 @@ class SaveCopyController(
 
     private fun stageCurrentDocument(target: File): Boolean {
         return runCatching { binding.pdfView.saveAsCopy(target) }.getOrDefault(false) && target.length() > 0
+    }
+}
+
+internal fun shouldRemoveFailedCopy(sizeBefore: Long?): Boolean = sizeBefore == 0L
+
+internal fun isCompleteCopy(expectedSize: Long, writtenSize: Long?): Boolean = writtenSize == expectedSize
+
+internal fun countBytes(input: InputStream): Long {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var total = 0L
+    while (true) {
+        val read = input.read(buffer)
+        if (read < 0) {
+            return total
+        }
+        total += read
     }
 }

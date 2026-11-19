@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">Farenin geri ve ileri düğmeleri sayfaları değiştirir. Kapalıyken, farenin geri düğmesi okuyucuyu kapatır.</string>
     <string name="browser_scroll_mode_title">Tarayıcı Benzeri Kaydırma</string>
     <string name="browser_scroll_mode_summary">Yana kaymadan dikey olarak kaydırın; görünüm yalnızca belirgin şekilde yatay bir kaydırmada yana hareket eder.</string>
-    <string name="nav_back">Geri Atla</string>
-    <string name="nav_forward">İleri Atla</string>
+    <string name="jump_back">Geri Atla</string>
+    <string name="jump_forward">İleri Atla</string>
     <string name="navigation_history">Gezinme Geçmişi</string>
     <string name="menu_section_read">Okuma</string>
     <string name="menu_section_view">Görünüm</string>
@@ -966,7 +966,7 @@
     <string name="annotation_save_failed_message">Değişiklikleriniz hala uygulamada olduğundan hiçbir şey kaybolmadı. Orijinal dosya değiştirilmedi. Bunları başka bir konuma yazmak için Kopya kaydet seçeneğini seçin.</string>
     <string name="annotation_save_failed_rescue_message">Değişiklikleriniz hala uygulamada olduğundan hiçbir şey kaybolmadı. Orijinal dosya değiştirilmedi ve tamamlanmış bir kopya uygulamada %1$s olarak saklandı. Bunları başka bir konuma yazmak için Kopya kaydet seçeneğini seçin.</string>
     <string name="annotation_save_failed_title">Değişiklikler kaydedilemedi</string>
-    <string name="annotation_save_copy_action">Kopya kaydet</string>
+    <string name="save_copy">Kopya kaydet</string>
     <string name="copy_saved_as">Kopya %1$s olarak kaydedildi</string>
     <string name="copy_save_failed">Kopya kaydedilemedi</string>
     <string name="home_title_annotated">%1$s (açıklamalı)</string>

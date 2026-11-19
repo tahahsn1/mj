@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">De terug- en vooruitknop van de muis wisselen van pagina. Indien uitgeschakeld sluit de terugknop van de muis de lezer.</string>
     <string name="browser_scroll_mode_title">Bladeren zoals in een browser</string>
     <string name="browser_scroll_mode_summary">Blader verticaal zonder zijwaartse afwijking; de weergave beweegt alleen zijwaarts bij een duidelijk horizontale veeg.</string>
-    <string name="nav_back">Terugspringen</string>
-    <string name="nav_forward">Vooruitspringen</string>
+    <string name="jump_back">Terugspringen</string>
+    <string name="jump_forward">Vooruitspringen</string>
     <string name="navigation_history">Navigatiegeschiedenis</string>
     <string name="menu_section_read">Lezen</string>
     <string name="menu_section_view">Weergave</string>
@@ -966,7 +966,7 @@
     <string name="annotation_save_failed_message">Je wijzigingen staan nog in de app, er is dus niets verloren gegaan. Het originele bestand is niet gewijzigd. Kies Kopie opslaan om ze naar een andere locatie weg te schrijven.</string>
     <string name="annotation_save_failed_rescue_message">Je wijzigingen staan nog in de app, er is dus niets verloren gegaan. Het originele bestand is niet gewijzigd, en een voltooide kopie is als %1$s in de app bewaard. Kies Kopie opslaan om ze naar een andere locatie weg te schrijven.</string>
     <string name="annotation_save_failed_title">Kon wijzigingen niet opslaan</string>
-    <string name="annotation_save_copy_action">Kopie opslaan</string>
+    <string name="save_copy">Kopie opslaan</string>
     <string name="copy_saved_as">Kopie opgeslagen als %1$s</string>
     <string name="copy_save_failed">De kopie kon niet worden opgeslagen</string>
     <string name="home_title_annotated">%1$s (geannoteerd)</string>

@@ -124,6 +124,13 @@ class HistoryReader(val reader: ReaderRobot = ReaderRobot()) {
 
     fun isGoToPageDialogShown(): Boolean = Dialogs.hasDialogTitled(R.string.go_to_page)
 
+    fun isNavigationHistoryTileEnabled(): Boolean {
+        openActionsDialog()
+        val enabled = tileIsEnabled(string(R.string.navigation_history))
+        dismissActionsDialog()
+        return enabled
+    }
+
     fun openNavigationSnackbar(): NavigationSnackbar {
         openActionsDialog()
         tapTile(string(R.string.navigation_history))

@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">Przyciski wstecz i dalej myszy zmieniają strony. Gdy wyłączone, przycisk wstecz myszy zamyka czytnik.</string>
     <string name="browser_scroll_mode_title">Przewijanie jak w przeglądarce</string>
     <string name="browser_scroll_mode_summary">Przewijaj pionowo bez bocznego dryfowania; widok przesuwa się w bok tylko przy wyraźnie poziomym przesunięciu.</string>
-    <string name="nav_back">Wróć</string>
-    <string name="nav_forward">Idź dalej</string>
+    <string name="jump_back">Wróć</string>
+    <string name="jump_forward">Idź dalej</string>
     <string name="navigation_history">Historia nawigacji</string>
     <string name="menu_section_read">Czytanie</string>
     <string name="menu_section_view">Widok</string>
@@ -984,7 +984,7 @@
     <string name="annotation_save_failed_message">Twoje zmiany są nadal w aplikacji, więc nic nie zostało utracone. Oryginalny plik nie został zmieniony. Wybierz Zapisz kopię, aby zapisać je w innej lokalizacji.</string>
     <string name="annotation_save_failed_rescue_message">Twoje zmiany są nadal w aplikacji, więc nic nie zostało utracone. Oryginalny plik nie został zmieniony, a gotowa kopia została zachowana w aplikacji jako %1$s. Wybierz Zapisz kopię, aby zapisać je w innej lokalizacji.</string>
     <string name="annotation_save_failed_title">Nie udało się zapisać zmian</string>
-    <string name="annotation_save_copy_action">Zapisz kopię</string>
+    <string name="save_copy">Zapisz kopię</string>
     <string name="copy_saved_as">Kopię zapisano jako %1$s</string>
     <string name="copy_save_failed">Nie udało się zapisać kopii</string>
     <string name="home_title_annotated">%1$s (z adnotacjami)</string>

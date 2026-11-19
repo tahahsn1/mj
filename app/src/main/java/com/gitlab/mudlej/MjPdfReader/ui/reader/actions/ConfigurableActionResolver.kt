@@ -75,222 +75,96 @@ class ConfigurableActionResolver(
         val fileAvailable = hasFile()
         return when (action) {
             ConfigurableAction.NONE -> null
-            ConfigurableAction.FULLSCREEN -> ConfiguredAction(
-                R.string.full_screen,
-                R.drawable.ic_fullscreen_grey,
-                visible = fileAvailable,
-                run = handlers.toggleFullscreen,
-            )
-            ConfigurableAction.EXIT_FULLSCREEN -> ConfiguredAction(
-                R.string.exit,
-                R.drawable.close_icon,
-                visible = fileAvailable,
-                run = handlers.exitFullscreen,
-            )
-            ConfigurableAction.ROTATE -> ConfiguredAction(
-                R.string.rotate,
-                R.drawable.ic_screen_rotate,
-                visible = fileAvailable,
-                run = handlers.rotate,
-            )
-            ConfigurableAction.HORIZONTAL_LOCK -> ConfiguredAction(
-                R.string.horizontal_lock_action,
-                if (horizontalSwipeLocked()) R.drawable.ic_horizontal_lock else R.drawable.ic_horizontal_unlock,
-                visible = fileAvailable,
+            ConfigurableAction.FULLSCREEN -> action.configured(fileAvailable, handlers.toggleFullscreen)
+            ConfigurableAction.EXIT_FULLSCREEN -> action.configured(fileAvailable, handlers.exitFullscreen)
+            ConfigurableAction.ROTATE -> action.configured(fileAvailable, handlers.rotate)
+            ConfigurableAction.HORIZONTAL_LOCK -> action.configured(
+                fileAvailable,
+                handlers.toggleHorizontalLock,
                 checked = horizontalSwipeLocked(),
-                run = handlers.toggleHorizontalLock,
+                iconRes = if (horizontalSwipeLocked()) R.drawable.ic_horizontal_lock else R.drawable.ic_horizontal_unlock,
             )
-            ConfigurableAction.READING_DIRECTION -> ConfiguredAction(
-                R.string.reading_direction,
-                R.drawable.ic_reading_direction,
-                visible = fileAvailable && horizontalScrollEnabled(),
-                run = handlers.readingDirection,
+            ConfigurableAction.READING_DIRECTION -> action.configured(
+                fileAvailable && horizontalScrollEnabled(),
+                handlers.readingDirection,
             )
-            ConfigurableAction.ZOOM_LOCK -> ConfiguredAction(
-                R.string.zoom_lock,
-                R.drawable.ic_zoom_out,
-                visible = fileAvailable,
-                run = handlers.toggleZoomLock,
-            )
-            ConfigurableAction.CROP_MARGINS -> ConfiguredAction(
-                if (cropMarginsEnabled()) R.string.show_margins else R.string.crop_margins,
-                if (cropMarginsEnabled()) R.drawable.ic_show_margins else R.drawable.ic_crop_margins,
-                visible = fileAvailable,
+            ConfigurableAction.ZOOM_LOCK -> action.configured(fileAvailable, handlers.toggleZoomLock)
+            ConfigurableAction.CROP_MARGINS -> action.configured(
+                fileAvailable,
+                handlers.toggleCropMargins,
                 checked = cropMarginsEnabled(),
-                run = handlers.toggleCropMargins,
+                titleRes = if (cropMarginsEnabled()) R.string.show_margins else R.string.crop_margins,
+                iconRes = if (cropMarginsEnabled()) R.drawable.ic_show_margins else R.drawable.ic_crop_margins,
             )
-            ConfigurableAction.DUAL_PAGE -> ConfiguredAction(
-                if (dualPageEnabled()) R.string.dual_page_off_action else R.string.dual_page_mode_title,
-                R.drawable.ic_dual_page,
-                visible = fileAvailable && !horizontalScrollEnabled(),
+            ConfigurableAction.DUAL_PAGE -> action.configured(
+                fileAvailable && !horizontalScrollEnabled(),
+                handlers.toggleDualPage,
                 checked = dualPageEnabled(),
-                run = handlers.toggleDualPage,
+                titleRes = if (dualPageEnabled()) R.string.dual_page_off_action else R.string.dual_page_mode_title,
             )
-            ConfigurableAction.SCREENSHOT -> ConfiguredAction(
-                R.string.screenshot,
-                R.drawable.ic_screenshot,
-                visible = fileAvailable,
-                run = handlers.screenshot,
-            )
-            ConfigurableAction.SWITCH_THEME -> ConfiguredAction(
-                if (isPdfDarkTheme()) R.string.switch_to_light_mode else R.string.switch_to_dark_mode,
-                if (isPdfDarkTheme()) R.drawable.ic_light_mode else R.drawable.ic_dark_mode,
-                visible = fileAvailable,
+            ConfigurableAction.SCREENSHOT -> action.configured(fileAvailable, handlers.screenshot)
+            ConfigurableAction.SWITCH_THEME -> action.configured(
+                fileAvailable,
+                handlers.switchTheme,
                 checked = isPdfDarkTheme(),
-                run = handlers.switchTheme,
+                titleRes = if (isPdfDarkTheme()) R.string.switch_to_light_mode else R.string.switch_to_dark_mode,
+                iconRes = if (isPdfDarkTheme()) R.drawable.ic_light_mode else R.drawable.ic_dark_mode,
             )
-            ConfigurableAction.NAV_BACK -> ConfiguredAction(
-                R.string.nav_back,
-                R.drawable.ic_nav_back,
-                visible = fileAvailable && canNavigateBack(),
-                run = handlers.navigateBack,
+            ConfigurableAction.JUMP_BACK -> action.configured(fileAvailable && canNavigateBack(), handlers.navigateBack)
+            ConfigurableAction.JUMP_FORWARD -> action.configured(
+                fileAvailable && canNavigateForward(),
+                handlers.navigateForward,
             )
-            ConfigurableAction.NAV_FORWARD -> ConfiguredAction(
-                R.string.nav_forward,
-                R.drawable.ic_nav_forward,
-                visible = fileAvailable && canNavigateForward(),
-                run = handlers.navigateForward,
+            ConfigurableAction.NAVIGATION_HISTORY -> action.configured(
+                fileAvailable && canShowNavigationHistory(),
+                handlers.showNavigationHistory,
             )
-            ConfigurableAction.NAV_HISTORY -> ConfiguredAction(
-                R.string.navigation_history,
-                R.drawable.ic_history,
-                visible = fileAvailable && canShowNavigationHistory(),
-                run = handlers.showNavigationHistory,
-            )
-            ConfigurableAction.RELOAD -> ConfiguredAction(
-                R.string.reload_pdf,
-                R.drawable.ic_refresh,
-                visible = fileAvailable,
-                run = handlers.reload,
-            )
-            ConfigurableAction.OPEN_LOCAL -> ConfiguredAction(
-                R.string.open_another_pdf,
-                R.drawable.ic_folder,
-                run = handlers.openLocal,
-            )
-            ConfigurableAction.OPEN_ONLINE -> ConfiguredAction(
-                R.string.open_online_pdf,
-                R.drawable.ic_link,
-                run = handlers.openOnline,
-            )
-            ConfigurableAction.SEARCH -> ConfiguredAction(
-                R.string.search,
-                R.drawable.search_icon,
-                visible = fileAvailable,
-                run = handlers.search,
-            )
-            ConfigurableAction.GO_TO_PAGE -> ConfiguredAction(
-                R.string.go_to_page,
-                R.drawable.ic_shortcut,
-                visible = fileAvailable,
-                run = handlers.goToPage,
-            )
-            ConfigurableAction.EXTRACT_TEXT -> ConfiguredAction(
-                R.string.copy_page_text,
-                R.drawable.ic_copy,
-                visible = fileAvailable,
-                run = handlers.extractText,
-            )
-            ConfigurableAction.TEXT_MODE -> ConfiguredAction(
-                R.string.text_mode,
-                R.drawable.ic_text,
-                visible = fileAvailable,
-                run = handlers.textMode,
-            )
-            ConfigurableAction.SHARE -> ConfiguredAction(
-                R.string.share_file,
-                R.drawable.ic_share,
-                visible = fileAvailable,
-                run = handlers.share,
-            )
-            ConfigurableAction.SAVE_COPY -> ConfiguredAction(
-                R.string.annotation_save_copy_action,
-                R.drawable.ic_save,
-                visible = fileAvailable,
-                run = handlers.saveCopy,
-            )
-            ConfigurableAction.SETTINGS -> ConfiguredAction(
-                R.string.settings,
-                R.drawable.ic_settings,
-                run = handlers.settings,
-            )
-            ConfigurableAction.FILE_METADATA -> ConfiguredAction(
-                R.string.file_metadata,
-                R.drawable.meta_info,
-                visible = fileAvailable,
-                run = handlers.fileMetadata,
-            )
-            ConfigurableAction.ABOUT -> ConfiguredAction(
-                R.string.action_about,
-                R.drawable.info_icon,
-                run = handlers.about,
-            )
-            ConfigurableAction.TABLE_OF_CONTENTS -> ConfiguredAction(
-                R.string.table_of_contents,
-                R.drawable.ic_book_bookmark,
-                visible = fileAvailable,
-                run = handlers.tableOfContents,
-            )
-            ConfigurableAction.BOOKMARK_PAGE -> ConfiguredAction(
-                if (isCurrentPageBookmarked()) R.string.remove_bookmark else R.string.add_bookmark,
-                if (isCurrentPageBookmarked()) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline,
-                visible = fileAvailable,
+            ConfigurableAction.RELOAD -> action.configured(fileAvailable, handlers.reload)
+            ConfigurableAction.OPEN_LOCAL -> action.configured(true, handlers.openLocal)
+            ConfigurableAction.OPEN_ONLINE -> action.configured(true, handlers.openOnline)
+            ConfigurableAction.SEARCH -> action.configured(fileAvailable, handlers.search)
+            ConfigurableAction.GO_TO_PAGE -> action.configured(fileAvailable, handlers.goToPage)
+            ConfigurableAction.EXTRACT_TEXT -> action.configured(fileAvailable, handlers.extractText)
+            ConfigurableAction.TEXT_MODE -> action.configured(fileAvailable, handlers.textMode)
+            ConfigurableAction.SHARE -> action.configured(fileAvailable, handlers.share)
+            ConfigurableAction.SAVE_COPY -> action.configured(fileAvailable, handlers.saveCopy)
+            ConfigurableAction.SETTINGS -> action.configured(true, handlers.settings)
+            ConfigurableAction.FILE_METADATA -> action.configured(fileAvailable, handlers.fileMetadata)
+            ConfigurableAction.ABOUT -> action.configured(true, handlers.about)
+            ConfigurableAction.TABLE_OF_CONTENTS -> action.configured(fileAvailable, handlers.tableOfContents)
+            ConfigurableAction.BOOKMARK_PAGE -> action.configured(
+                fileAvailable,
+                handlers.toggleBookmark,
                 checked = isCurrentPageBookmarked(),
-                run = handlers.toggleBookmark,
+                titleRes = if (isCurrentPageBookmarked()) R.string.remove_bookmark else R.string.add_bookmark,
+                iconRes = if (isCurrentPageBookmarked()) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark_outline,
             )
-            ConfigurableAction.USER_BOOKMARKS -> ConfiguredAction(
-                R.string.bookmarks,
-                R.drawable.ic_bookmarks,
-                visible = fileAvailable,
-                run = handlers.userBookmarks,
-            )
-            ConfigurableAction.USER_NOTES -> ConfiguredAction(
-                R.string.user_notes_title,
-                R.drawable.ic_comment,
-                visible = fileAvailable,
-                run = handlers.userNotes,
-            )
-            ConfigurableAction.USER_HIGHLIGHTS -> ConfiguredAction(
-                R.string.user_highlights_title,
-                R.drawable.ic_highlight,
-                visible = fileAvailable,
-                run = handlers.userHighlights,
-            )
-            ConfigurableAction.LINKS_IN_FILE -> ConfiguredAction(
-                R.string.links_in_file,
-                R.drawable.ic_links_in_file,
-                visible = fileAvailable,
-                run = handlers.linksInFile,
-            )
-            ConfigurableAction.PRINT -> ConfiguredAction(
-                R.string.print_file,
-                R.drawable.ic_print,
-                visible = fileAvailable,
-                run = handlers.print,
-            )
-            ConfigurableAction.ADD_TO_HOME_SCREEN -> ConfiguredAction(
-                R.string.add_to_home_screen,
-                R.drawable.ic_add_to_home_screen,
-                visible = fileAvailable,
-                run = handlers.addToHomeScreen,
-            )
-            ConfigurableAction.ADD_SIGNATURE -> ConfiguredAction(
-                R.string.add_signature,
-                R.drawable.ic_signature,
-                visible = fileAvailable,
-                run = handlers.addSignature,
-            )
-            ConfigurableAction.INCOGNITO -> ConfiguredAction(
-                if (isIncognito()) R.string.incognito_exit else R.string.incognito,
-                R.drawable.ic_incognito,
+            ConfigurableAction.USER_BOOKMARKS -> action.configured(fileAvailable, handlers.userBookmarks)
+            ConfigurableAction.USER_NOTES -> action.configured(fileAvailable, handlers.userNotes)
+            ConfigurableAction.USER_HIGHLIGHTS -> action.configured(fileAvailable, handlers.userHighlights)
+            ConfigurableAction.LINKS_IN_FILE -> action.configured(fileAvailable, handlers.linksInFile)
+            ConfigurableAction.PRINT -> action.configured(fileAvailable, handlers.print)
+            ConfigurableAction.ADD_TO_HOME_SCREEN -> action.configured(fileAvailable, handlers.addToHomeScreen)
+            ConfigurableAction.ADD_SIGNATURE -> action.configured(fileAvailable, handlers.addSignature)
+            ConfigurableAction.INCOGNITO -> action.configured(
+                true,
+                handlers.toggleIncognito,
                 checked = isIncognito(),
-                run = handlers.toggleIncognito,
+                titleRes = if (isIncognito()) R.string.incognito_exit else R.string.incognito,
             )
             ConfigurableAction.BRIGHTNESS,
             ConfigurableAction.AUTO_SCROLL,
             ConfigurableAction.TOGGLE_LABELS -> null
         }
     }
+
+    private fun ConfigurableAction.configured(
+        visible: Boolean,
+        run: () -> Unit,
+        checked: Boolean? = null,
+        @StringRes titleRes: Int = this.titleRes,
+        @DrawableRes iconRes: Int = this.iconRes,
+    ): ConfiguredAction = ConfiguredAction(titleRes, iconRes, visible, checked, run)
 
     fun perform(actionId: String): Boolean {
         val action = action(actionId) ?: return false

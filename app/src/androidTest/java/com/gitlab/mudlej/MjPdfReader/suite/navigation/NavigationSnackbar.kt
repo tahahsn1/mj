@@ -56,9 +56,9 @@ object NavigationSnackbar {
         TestEnvironment.uiDevice.findObject(selector)
             ?: throw ConditionTimeoutException("The Navigation History snackbar shows no \"$name\" button")
 
-    private fun backSelector(): BySelector = byDescription(R.string.nav_back)
+    private fun backSelector(): BySelector = byDescription(R.string.jump_back)
 
-    private fun forwardSelector(): BySelector = byDescription(R.string.nav_forward)
+    private fun forwardSelector(): BySelector = byDescription(R.string.jump_forward)
 
     private fun closeSelector(): BySelector = byDescription(R.string.close)
 

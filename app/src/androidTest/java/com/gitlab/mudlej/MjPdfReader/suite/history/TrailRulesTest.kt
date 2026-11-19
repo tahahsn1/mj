@@ -10,6 +10,7 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.actions.ToolbarItems
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -18,6 +19,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,9 +43,7 @@ class TrailRulesTest {
             hist.assertBackStackStaysEmpty()
             assertEquals("a no-op jump must not move the reader", 0 as Int?, hist.reader.readState().page)
 
-            val controls = hist.openNavigationSnackbar()
-            assertFalse("a no-op jump must leave Jump Back disabled", controls.isBackEnabled())
-            controls.close()
+            assertFalse("a no-op jump must leave Navigation History greyed out", hist.isNavigationHistoryTileEnabled())
         }
     }
 
@@ -102,6 +102,27 @@ class TrailRulesTest {
                 backStack.first(),
             )
             assertFalse("the page the reading started on is gone", backStack.contains(0))
+        }
+    }
+
+    @Test
+    @TestId("HIST-46")
+    fun theNavigationHistorySnackbarFollowsAJumpMadeWhileItIsOpen() {
+        openAlpha {
+            hist.jumpToPage(5)
+
+            val controls = hist.openNavigationSnackbar()
+            controls.tapBack()
+            hist.reader.awaitPageIndex(0)
+            Await.until("Jump Forward is enabled after jumping back") { controls.isForwardEnabled() }
+            assertFalse("Jump Back is disabled at the start of the trail", controls.isBackEnabled())
+
+            hist.jumpToPage(10)
+
+            assertTrue("the snackbar stays open across a jump made from the menu", controls.isShown())
+            Await.until("Jump Back is enabled after the new jump") { controls.isBackEnabled() }
+            assertFalse("the new jump clears the forward trail", controls.isForwardEnabled())
+            controls.close()
         }
     }
 

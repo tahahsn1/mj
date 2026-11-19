@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">Die Zurück- und Vorwärtstasten der Maus wechseln die Seite. Wenn deaktiviert, schließt die Zurück-Taste der Maus den Reader.</string>
     <string name="browser_scroll_mode_title">Browserartiges Scrollen</string>
     <string name="browser_scroll_mode_summary">Vertikales Scrollen ohne seitliches Abdriften; die Ansicht bewegt sich seitlich nur bei einem eindeutig horizontalen Wischen.</string>
-    <string name="nav_back">Zurückspringen</string>
-    <string name="nav_forward">Vorwärtsspringen</string>
+    <string name="jump_back">Zurückspringen</string>
+    <string name="jump_forward">Vorwärtsspringen</string>
     <string name="navigation_history">Navigationsverlauf</string>
     <string name="menu_section_read">Lesen</string>
     <string name="menu_section_view">Ansicht</string>
@@ -966,7 +966,7 @@
     <string name="annotation_save_failed_message">Ihre Änderungen sind weiterhin in der App, es ist also nichts verloren gegangen. Die Originaldatei wurde nicht geändert. Wählen Sie Kopie speichern, um sie an einen anderen Ort zu schreiben.</string>
     <string name="annotation_save_failed_rescue_message">Ihre Änderungen sind weiterhin in der App, es ist also nichts verloren gegangen. Die Originaldatei wurde nicht geändert, und eine fertige Kopie wurde in der App als %1$s behalten. Wählen Sie Kopie speichern, um sie an einen anderen Ort zu schreiben.</string>
     <string name="annotation_save_failed_title">Änderungen konnten nicht gespeichert werden</string>
-    <string name="annotation_save_copy_action">Kopie speichern</string>
+    <string name="save_copy">Kopie speichern</string>
     <string name="copy_saved_as">Kopie gespeichert als %1$s</string>
     <string name="copy_save_failed">Die Kopie konnte nicht gespeichert werden</string>
     <string name="home_title_annotated">%1$s (annotiert)</string>

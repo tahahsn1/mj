@@ -417,8 +417,8 @@
     <string name="turn_page_by_mouse_buttons_summary">The mouse back and forward buttons change pages. When off, the mouse back button closes the reader.</string>
     <string name="browser_scroll_mode_title">Browser-Like Scrolling</string>
     <string name="browser_scroll_mode_summary">Scroll vertically without sideways drift; the view moves sideways only on a clearly horizontal swipe.</string>
-    <string name="nav_back">Jump Back</string>
-    <string name="nav_forward">Jump Forward</string>
+    <string name="jump_back">Jump Back</string>
+    <string name="jump_forward">Jump Forward</string>
     <string name="navigation_history">Navigation History</string>
     <string name="menu_section_read">Read</string>
     <string name="menu_section_view">View</string>
@@ -615,7 +615,7 @@
     <string name="annotation_save_failed_rescue_message">Your changes are still in the app, so nothing was lost. The original file was not changed, and a finished copy was kept in the app as %1$s. Choose Save a copy to write them to another location.</string>
     <string name="annotation_save_unconfirmed_title">Couldn\'t confirm the save</string>
     <string name="annotation_save_unconfirmed_message">MJ PDF saved your changes but couldn\'t confirm the file was written correctly. Your changes are still in the app, so nothing was lost. Choose Save a copy to write them to another location and be sure.</string>
-    <string name="annotation_save_copy_action">Save a copy</string>
+    <string name="save_copy">Save a copy</string>
     <string name="copy_saved_as">Copy saved as %1$s</string>
     <string name="copy_save_failed">Could not save the copy</string>
     <string name="annotation_edit_blocked_while_saving">Wait for the save to finish before making more changes.</string>

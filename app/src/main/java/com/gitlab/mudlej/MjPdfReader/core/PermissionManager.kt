@@ -15,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.StorageAccessOverride
@@ -27,7 +28,19 @@ class PermissionManager(
 
     private var lastKnownAccess = hasFullAccess()
     private var legacyDeniedPermanently = false
-    private var onGranted: (() -> Unit)? = null
+    private val followUps = mutableMapOf<String, () -> Unit>()
+    private var pendingFollowUp: String? =
+        activity.savedStateRegistry.consumeRestoredStateForKey(SAVED_STATE_KEY)?.getString(PENDING_FOLLOW_UP_KEY)
+
+    init {
+        activity.savedStateRegistry.registerSavedStateProvider(SAVED_STATE_KEY) {
+            bundleOf(PENDING_FOLLOW_UP_KEY to pendingFollowUp)
+        }
+    }
+
+    fun registerFollowUp(key: String, action: () -> Unit) {
+        followUps[key] = action
+    }
 
     fun hasFullAccess(): Boolean = hasFullAccess(activity)
 
@@ -43,18 +56,18 @@ class PermissionManager(
 
     fun requestFullAccess(
         @StringRes messageRes: Int = R.string.storage_permission_rationale_message,
-        onGranted: (() -> Unit)? = null,
+        followUpKey: String? = null,
     ) {
         if (hasFullAccess()) {
             recheck()
-            onGranted?.invoke()
+            followUpKey?.let { followUps[it] }?.invoke()
             return
         }
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.storage_permission_rationale_title)
             .setMessage(messageRes)
             .setPositiveButton(R.string.storage_permission_continue) { _, _ ->
-                this.onGranted = onGranted
+                pendingFollowUp = followUpKey
                 launchAccessRequest()
             }
             .setNegativeButton(R.string.storage_permission_not_now, null)
@@ -63,8 +76,8 @@ class PermissionManager(
 
     private fun finishAccessRequest() {
         recheck()
-        val pending = onGranted
-        onGranted = null
+        val pending = pendingFollowUp?.let { followUps[it] }
+        pendingFollowUp = null
         if (pending != null && hasFullAccess()) {
             pending()
         }
@@ -109,7 +122,7 @@ class PermissionManager(
                 return
             }
         }
-        onGranted = null
+        pendingFollowUp = null
     }
 
     private val settingsLauncher =
@@ -130,6 +143,9 @@ class PermissionManager(
         }
 
     companion object {
+
+        private const val SAVED_STATE_KEY = "PermissionManager"
+        private const val PENDING_FOLLOW_UP_KEY = "pendingFollowUp"
 
         fun hasFullAccess(context: Context): Boolean {
             val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

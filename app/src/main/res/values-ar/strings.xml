@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">يغيّر زرا الرجوع والتقدم في الماوس الصفحات. عند الإيقاف، يغلق زر الرجوع في الماوس القارئ.</string>
     <string name="browser_scroll_mode_title">التمرير على طريقة المتصفح</string>
     <string name="browser_scroll_mode_summary">مرر عموديًا دون انحراف جانبي؛ لا يتحرك العرض جانبيًا إلا مع تمرير أفقي واضح.</string>
-    <string name="nav_back">القفز للخلف</string>
-    <string name="nav_forward">القفز للأمام</string>
+    <string name="jump_back">القفز للخلف</string>
+    <string name="jump_forward">القفز للأمام</string>
     <string name="navigation_history">سجل التنقل</string>
     <string name="menu_section_read">القراءة</string>
     <string name="menu_section_view">العرض</string>
@@ -1002,7 +1002,7 @@
     <string name="annotation_save_failed_message">تغييراتك لا تزال في التطبيق، فلم يُفقد شيء. لم يتغير الملف الأصلي. اختر حفظ كنسخة لكتابتها في موقع آخر.</string>
     <string name="annotation_save_failed_rescue_message">تغييراتك لا تزال في التطبيق، فلم يُفقد شيء. لم يتغير الملف الأصلي، وحُفظت نسخة مكتملة في التطبيق باسم %1$s. اختر حفظ كنسخة لكتابتها في موقع آخر.</string>
     <string name="annotation_save_failed_title">تعذر حفظ التغييرات</string>
-    <string name="annotation_save_copy_action">حفظ كنسخة</string>
+    <string name="save_copy">حفظ كنسخة</string>
     <string name="copy_saved_as">تم حفظ النسخة باسم %1$s</string>
     <string name="copy_save_failed">تعذّر حفظ النسخة</string>
     <string name="home_title_annotated">%1$s (معلَّق)</string>

@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">I pulsanti avanti e indietro del mouse cambiano pagina. Se disattivata, il pulsante indietro del mouse chiude il lettore.</string>
     <string name="browser_scroll_mode_title">Scorrimento in stile browser</string>
     <string name="browser_scroll_mode_summary">Scorri verticalmente senza deriva laterale; la vista si sposta lateralmente solo con uno scorrimento chiaramente orizzontale.</string>
-    <string name="nav_back">Vai indietro</string>
-    <string name="nav_forward">Vai avanti</string>
+    <string name="jump_back">Vai indietro</string>
+    <string name="jump_forward">Vai avanti</string>
     <string name="navigation_history">Cronologia di navigazione</string>
     <string name="menu_section_read">Lettura</string>
     <string name="menu_section_view">Visualizzazione</string>
@@ -968,7 +968,7 @@
     <string name="annotation_save_failed_message">Le tue modifiche sono ancora nell\'app, quindi nulla è andato perso. Il file originale non è stato modificato. Scegli Salva una copia per scriverle in un\'altra posizione.</string>
     <string name="annotation_save_failed_rescue_message">Le tue modifiche sono ancora nell\'app, quindi nulla è andato perso. Il file originale non è stato modificato, e una copia completata è stata conservata nell\'app come %1$s. Scegli Salva una copia per scriverle in un\'altra posizione.</string>
     <string name="annotation_save_failed_title">Impossibile salvare le modifiche</string>
-    <string name="annotation_save_copy_action">Salva una copia</string>
+    <string name="save_copy">Salva una copia</string>
     <string name="copy_saved_as">Copia salvata come %1$s</string>
     <string name="copy_save_failed">Impossibile salvare la copia</string>
     <string name="home_title_annotated">%1$s (annotato)</string>

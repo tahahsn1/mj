@@ -15,51 +15,39 @@ import com.google.android.material.snackbar.Snackbar
 
 class NavigationHistorySnackbar(
     private val root: View,
-    private val canGoBack: () -> Boolean,
-    private val canGoForward: () -> Boolean,
-    private val canShowList: () -> Boolean,
-    private val goBack: () -> Unit,
-    private val goForward: () -> Unit,
+    private val history: ReaderHistoryManager,
     private val showList: () -> Unit,
 ) {
 
-    private var active: Snackbar? = null
+    private class Shown(
+        val snackbar: Snackbar,
+        val back: MaterialButton,
+        val forward: MaterialButton,
+    )
+
+    private var shown: Shown? = null
 
     fun show() {
-        active?.dismiss()
+        shown?.snackbar?.dismiss()
         val snackbar = AppSnackbar.make(root, "", Snackbar.LENGTH_INDEFINITE)
-        active = snackbar
         val layout = snackbar.view as ViewGroup
         for (index in 0 until layout.childCount) {
             layout.getChildAt(index).visibility = View.GONE
         }
-        val context = root.context
-        val back = iconButton(R.drawable.ic_nav_back, R.string.nav_back)
-        val forward = iconButton(R.drawable.ic_nav_forward, R.string.nav_forward)
+        val back = iconButton(R.drawable.ic_jump_back, R.string.jump_back)
+        val forward = iconButton(R.drawable.ic_jump_forward, R.string.jump_forward)
         val close = iconButton(R.drawable.close_icon, R.string.close)
-        val list = MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+        val list = MaterialButton(root.context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             setText(R.string.navigation_history)
         }
-        fun refresh() {
-            back.isEnabled = canGoBack()
-            forward.isEnabled = canGoForward()
-            list.isEnabled = canShowList()
-        }
-        back.setOnClickListener {
-            goBack()
-            root.post { refresh() }
-        }
-        forward.setOnClickListener {
-            goForward()
-            root.post { refresh() }
-        }
+        back.setOnClickListener { history.goBack() }
+        forward.setOnClickListener { history.goForward() }
         list.setOnClickListener {
             snackbar.dismiss()
             showList()
         }
         close.setOnClickListener { snackbar.dismiss() }
-        refresh()
-        val row = LinearLayout(context).apply {
+        val row = LinearLayout(root.context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(back)
@@ -70,12 +58,24 @@ class NavigationHistorySnackbar(
         layout.addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                if (active === transientBottomBar) {
-                    active = null
+                if (shown?.snackbar === transientBottomBar) {
+                    shown = null
                 }
             }
         })
+        shown = Shown(snackbar, back, forward)
+        refresh()
         snackbar.show()
+    }
+
+    fun refresh() {
+        val current = shown ?: return
+        if (!history.hasTrail()) {
+            current.snackbar.dismiss()
+            return
+        }
+        current.back.isEnabled = history.canGoBack()
+        current.forward.isEnabled = history.canGoForward()
     }
 
     private fun iconButton(@DrawableRes iconRes: Int, @StringRes descriptionRes: Int): MaterialButton {

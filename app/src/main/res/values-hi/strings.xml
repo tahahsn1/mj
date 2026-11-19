@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">माउस के आगे-पीछे के बटन पेज बदलते हैं। बंद होने पर, माउस का बैक बटन रीडर को बंद कर देता है।</string>
     <string name="browser_scroll_mode_title">ब्राउज़र जैसी स्क्रॉलिंग</string>
     <string name="browser_scroll_mode_summary">बिना बग़ल में खिसके लंबवत स्क्रॉल करें; दृश्य केवल स्पष्ट रूप से क्षैतिज स्वाइप पर बग़ल में हिलता है।</string>
-    <string name="nav_back">पीछे जाएं</string>
-    <string name="nav_forward">आगे जाएं</string>
+    <string name="jump_back">पीछे जाएं</string>
+    <string name="jump_forward">आगे जाएं</string>
     <string name="navigation_history">नेविगेशन इतिहास</string>
     <string name="menu_section_read">पढ़ें</string>
     <string name="menu_section_view">दृश्य</string>
@@ -966,7 +966,7 @@
     <string name="annotation_save_failed_message">आपके बदलाव अभी भी ऐप में हैं, इसलिए कुछ भी नहीं खोया। मूल फ़ाइल नहीं बदली गई। उन्हें किसी अन्य स्थान पर लिखने के लिए एक कॉपी सहेजें चुनें।</string>
     <string name="annotation_save_failed_rescue_message">आपके बदलाव अभी भी ऐप में हैं, इसलिए कुछ भी नहीं खोया। मूल फ़ाइल नहीं बदली गई, और एक तैयार कॉपी ऐप में %1$s के रूप में रखी गई। उन्हें किसी अन्य स्थान पर लिखने के लिए एक कॉपी सहेजें चुनें।</string>
     <string name="annotation_save_failed_title">बदलाव सहेजे नहीं जा सके</string>
-    <string name="annotation_save_copy_action">एक कॉपी सहेजें</string>
+    <string name="save_copy">एक कॉपी सहेजें</string>
     <string name="copy_saved_as">कॉपी %1$s के रूप में सहेजी गई</string>
     <string name="copy_save_failed">कॉपी सहेजी नहीं जा सकी</string>
     <string name="home_title_annotated">%1$s (एनोटेटेड)</string>

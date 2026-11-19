@@ -145,7 +145,7 @@ class AnnotationSaveController(
             vm.pendingPostSaveActionUri = null
             return
         }
-        val sameDocument = resolvesToSameDocument(destinationUri, sourceUri)
+        val sameDocument = resolvesToSameDocument(activity, destinationUri, sourceUri)
         val routing = saveRouting(isCopyRequest, sameDocument)
         if (routing == SaveRouting.SameFileDialog) {
             vm.pendingPostSaveAction = null
@@ -153,7 +153,7 @@ class AnnotationSaveController(
             MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.annotation_save_same_file_title)
                 .setMessage(R.string.annotation_save_same_file_message)
-                .setPositiveButton(R.string.annotation_save_copy_action) { _, _ -> launchCreateDestinationPicker() }
+                .setPositiveButton(R.string.save_copy) { _, _ -> launchCreateDestinationPicker() }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
             return
@@ -194,9 +194,6 @@ class AnnotationSaveController(
                 .show()
         }
     }
-
-    private fun resolvesToSameDocument(first: Uri, second: Uri): Boolean =
-        resolvesToSameDocument(activity, first, second)
 
     private fun showSaveDestinationSheet() {
         val sourceUri = pdf.uri ?: return
@@ -349,7 +346,7 @@ class AnnotationSaveController(
         updateDirtyUi()
         val loadToken = vm.currentLoadToken
         val oldHash = pdf.fileHash
-        val overwritesSource = resolvesToSameDocument(destinationUri, sourceUri)
+        val overwritesSource = resolvesToSameDocument(activity, destinationUri, sourceUri)
 
         backgroundSaveScope.launch {
             var outcome: SaveOutcome =
@@ -623,7 +620,7 @@ class AnnotationSaveController(
         MaterialAlertDialogBuilder(activity)
             .setTitle(titleRes)
             .setMessage(message)
-            .setPositiveButton(R.string.annotation_save_copy_action) { _, _ -> launchCreateDestinationPicker() }
+            .setPositiveButton(R.string.save_copy) { _, _ -> launchCreateDestinationPicker() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }

@@ -42,6 +42,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableActionResolver
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.FullScreenButtonController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PageTextCopier
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPin
 import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyController
@@ -72,6 +73,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentListener
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentLoadedEvent
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentLoader
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.OnlinePdfController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.NavigationHistorySnackbar
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderHistoryManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderNavigationController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.UserBookmarkController
@@ -357,6 +359,7 @@ class ReaderComposition(
     )
 
     val readerHistory: ReaderHistoryManager = ReaderHistoryManager({ binding.pdfView }, ::onHistoryChanged)
+    private val navigationHistorySnackbar = NavigationHistorySnackbar(binding.root, readerHistory, ::showNavigationHistory)
     val userBookmarkController: UserBookmarkController = UserBookmarkController(
         binding,
         vm,
@@ -423,7 +426,8 @@ class ReaderComposition(
         pref,
         actionResolver,
     ) { vm.isFullScreenToggled }
-    val readerMenu: ReaderMenu = ReaderMenu(activity, binding.root, actionResolver, doc::hasFile, pref::getOpenFullMenu, pref::setOpenFullMenu, ::toggleSecondBar)
+    val readerMenu: ReaderMenu =
+        ReaderMenu(activity, actionResolver, doc::hasFile, pref, navigationHistorySnackbar, ::toggleSecondBar)
     val fullscreenController: FullscreenController = FullscreenController(
         activity,
         binding,
@@ -494,9 +498,7 @@ class ReaderComposition(
 
     private val readerPermissionManager = PermissionManager(activity)
 
-    private val homeScreenPinner = HomeScreenPinner(activity, readerPermissionManager, scope) { message ->
-        AppSnackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
-    }
+    private val homeScreenPinner = HomeScreenPinner(activity, readerPermissionManager, scope, binding.root)
 
     private fun showCopyConsent(request: CopyConsentRequest) {
         binding.root.post {
@@ -966,6 +968,7 @@ class ReaderComposition(
 
     private fun onHistoryChanged() {
         publishDebugHistory()
+        navigationHistorySnackbar.refresh()
         val navState = readerHistory.canGoBack() to readerHistory.canGoForward()
         if (navState != historyNavState) {
             historyNavState = navState
@@ -1038,7 +1041,7 @@ class ReaderComposition(
             return
         }
         val uri = doc.uri ?: return
-        homeScreenPinner.pin(uri, doc.fileHash, doc.getTitle())
+        homeScreenPinner.pin(HomeScreenPin(uri, doc.fileHash, doc.getTitle()))
     }
 
     private fun saveCopy() {

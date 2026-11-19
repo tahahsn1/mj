@@ -353,8 +353,8 @@
     <string name="turn_page_by_mouse_buttons_summary">دکمه‌های پیش و پس ماوس صفحات را تغییر می‌دهند. وقتی خاموش است، دکمه پس ماوس خواننده را می‌بندد.</string>
     <string name="browser_scroll_mode_title">پیمایش شبیه مرورگر</string>
     <string name="browser_scroll_mode_summary">بدون انحراف جانبی به‌صورت عمودی پیمایش کنید؛ نما تنها با یک کشیدن کاملاً افقی به پهلو حرکت می‌کند.</string>
-    <string name="nav_back">پرش به عقب</string>
-    <string name="nav_forward">پرش به جلو</string>
+    <string name="jump_back">پرش به عقب</string>
+    <string name="jump_forward">پرش به جلو</string>
     <string name="navigation_history">تاریخچه پیمایش</string>
     <string name="menu_section_read">خواندن</string>
     <string name="menu_section_view">نمایش</string>
@@ -966,7 +966,7 @@
     <string name="annotation_save_failed_message">تغییرات شما همچنان در برنامه هستند، پس چیزی از دست نرفت. پرونده اصلی تغییر نکرد. برای نوشتن آن‌ها در محلی دیگر، ذخیره یک نسخه را انتخاب کنید.</string>
     <string name="annotation_save_failed_rescue_message">تغییرات شما همچنان در برنامه هستند، پس چیزی از دست نرفت. پرونده اصلی تغییر نکرد و یک نسخه کامل با نام %1$s در برنامه نگه داشته شد. برای نوشتن آن‌ها در محلی دیگر، ذخیره یک نسخه را انتخاب کنید.</string>
     <string name="annotation_save_failed_title">نتوانستیم تغییرات را ذخیره کنیم</string>
-    <string name="annotation_save_copy_action">ذخیره یک نسخه</string>
+    <string name="save_copy">ذخیره یک نسخه</string>
     <string name="copy_saved_as">نسخه با نام %1$s ذخیره شد</string>
     <string name="copy_save_failed">ذخیره نسخه ممکن نشد</string>
     <string name="home_title_annotated">%1$s (حاشیه‌نویسی‌شده)</string>
