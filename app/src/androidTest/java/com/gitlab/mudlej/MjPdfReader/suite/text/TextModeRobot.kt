@@ -45,7 +45,6 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeDebug
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModePageSnapshot
-import org.hamcrest.CoreMatchers.allOf
 import java.util.regex.Pattern
 
 class TextModeRobot {
@@ -712,7 +711,7 @@ class TextModeRobot {
     }
 
     private fun tile(label: String) =
-        onView(allOf(withContentDescription(label), isDisplayed())).inRoot(isDialog())
+        onView(withContentDescription(label)).inRoot(isDialog())
 
     private fun caseInsensitive(value: String): Pattern =
         Pattern.compile(Pattern.quote(value), Pattern.CASE_INSENSITIVE)

@@ -35,6 +35,8 @@ class SaveCopyController(
     private val scope: CoroutineScope,
     private val createDocumentLauncher: ActivityResultLauncher<Intent>,
     private val hasUnsavedChanges: () -> Boolean,
+    private val commitPendingSignature: () -> Boolean,
+    private val clearSearchHighlight: () -> Unit,
 ) {
 
     private var saving = false
@@ -59,6 +61,10 @@ class SaveCopyController(
             AppSnackbar.make(binding.root, R.string.annotation_save_same_file_message, Snackbar.LENGTH_LONG).show()
             return
         }
+        if (!commitPendingSignature()) {
+            return
+        }
+        clearSearchHighlight()
         val includeChanges = hasUnsavedChanges()
         saving = true
         binding.progressBar.isIndeterminate = true
@@ -66,7 +72,8 @@ class SaveCopyController(
         scope.launch {
             val savedName = withContext(Dispatchers.IO) {
                 val sizeBefore = destinationSize(destinationUri)
-                val saved = runCatching { writeCopy(sourceUri, destinationUri, includeChanges) }.getOrDefault(false)
+                val saved = runCatching { writeCopy(sourceUri, destinationUri, includeChanges, sizeBefore) }
+                    .getOrDefault(false)
                 if (saved) {
                     runCatching { getFileName(activity, destinationUri) }.getOrNull().orEmpty()
                 } else {
@@ -90,8 +97,10 @@ class SaveCopyController(
         }
     }
 
-    private fun writeCopy(sourceUri: Uri, destinationUri: Uri, includeChanges: Boolean): Boolean {
-        val staged = File(activity.cacheDir, "save-copy-${System.currentTimeMillis()}.pdf")
+    private fun writeCopy(sourceUri: Uri, destinationUri: Uri, includeChanges: Boolean, sizeBefore: Long?): Boolean {
+        val stamp = System.currentTimeMillis()
+        val staged = File(activity.cacheDir, "save-copy-$stamp.pdf")
+        val previous = File(activity.cacheDir, "save-copy-$stamp-previous.pdf")
         try {
             val stagedOk = if (includeChanges) {
                 stageCurrentDocument(staged)
@@ -102,17 +111,35 @@ class SaveCopyController(
                 return false
             }
             val expectedSize = staged.length()
-            openForRewrite { mode ->
-                activity.contentResolver.openFileDescriptor(destinationUri, mode)
-                    ?.let { ParcelFileDescriptor.AutoCloseOutputStream(it) }
-            }?.use { output ->
-                staged.inputStream().use { input -> input.copyTo(output) }
-                output.fd.sync()
-            } ?: return false
-            return isCompleteCopy(expectedSize, destinationSize(destinationUri))
+            val keepsPreviousContents = sizeBefore != 0L
+            if (keepsPreviousContents && !copyDestinationTo(destinationUri, previous)) {
+                return false
+            }
+            return rewriteRestoringOnFailure(
+                content = staged,
+                previous = previous.takeIf { keepsPreviousContents },
+                openOutput = {
+                    openForRewrite { mode ->
+                        activity.contentResolver.openFileDescriptor(destinationUri, mode)
+                            ?.let { ParcelFileDescriptor.AutoCloseOutputStream(it) }
+                    }
+                },
+                isComplete = { isCompleteCopy(expectedSize, destinationSize(destinationUri)) },
+            )
         } finally {
             staged.delete()
+            previous.delete()
         }
+    }
+
+    private fun copyDestinationTo(destinationUri: Uri, target: File): Boolean {
+        return runCatching {
+            val input = activity.contentResolver.openInputStream(destinationUri) ?: return@runCatching false
+            input.use { source ->
+                FileOutputStream(target).use { output -> source.copyTo(output) }
+            }
+            true
+        }.getOrDefault(false)
     }
 
     private fun destinationSize(destinationUri: Uri): Long? {
@@ -143,6 +170,30 @@ class SaveCopyController(
     private fun stageCurrentDocument(target: File): Boolean {
         return runCatching { binding.pdfView.saveAsCopy(target) }.getOrDefault(false) && target.length() > 0
     }
+}
+
+internal fun rewriteRestoringOnFailure(
+    content: File,
+    previous: File?,
+    openOutput: () -> FileOutputStream?,
+    isComplete: () -> Boolean,
+): Boolean {
+    if (runCatching { rewrite(content, openOutput) }.getOrDefault(false) && isComplete()) {
+        return true
+    }
+    if (previous != null) {
+        runCatching { rewrite(previous, openOutput) }
+    }
+    return false
+}
+
+private fun rewrite(source: File, openOutput: () -> FileOutputStream?): Boolean {
+    val output = openOutput() ?: return false
+    output.use { stream ->
+        source.inputStream().use { input -> input.copyTo(stream) }
+        stream.fd.sync()
+    }
+    return true
 }
 
 internal fun shouldRemoveFailedCopy(sizeBefore: Long?): Boolean = sizeBefore == 0L

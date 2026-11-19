@@ -33,7 +33,6 @@ import com.gitlab.mudlej.MjPdfReader.suite.robot.SelectionRobot
 import com.gitlab.mudlej.MjPdfReader.suite.robot.Taps
 import com.gitlab.mudlej.MjPdfReader.suite.state.ReaderState
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
-import org.hamcrest.CoreMatchers.allOf
 
 class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
 
@@ -97,7 +96,7 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
         tile(label).check(matches(isDisplayed()))
     }
 
-    fun isTilePresent(label: String): Boolean = Dialogs.hasActionTile(label)
+    fun isTilePresent(label: String): Boolean = Dialogs.menuHoldsActionTile(label)
 
     fun tapTile(label: String) {
         tile(label).perform(scrollTo(), click())
@@ -438,7 +437,7 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
     }
 
     private fun tile(label: String) =
-        onView(allOf(withContentDescription(label), isDisplayed())).inRoot(isDialog())
+        onView(withContentDescription(label)).inRoot(isDialog())
 
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 

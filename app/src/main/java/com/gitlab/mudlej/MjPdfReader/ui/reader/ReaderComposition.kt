@@ -271,9 +271,16 @@ class ReaderComposition(
     )
 
     val annotationController: AnnotationController = AnnotationController(activity, binding, vm, historyPolicy)
-    val saveCopyController = SaveCopyController(activity, binding, doc, scope, saveCopyLauncher) {
-        annotationController.hasUnsavedAnnotations
-    }
+    val saveCopyController = SaveCopyController(
+        activity,
+        binding,
+        doc,
+        scope,
+        saveCopyLauncher,
+        hasUnsavedChanges = { annotationController.hasUnsavedAnnotations },
+        commitPendingSignature = { signatureController.commitPendingSignature() },
+        clearSearchHighlight = { readerNavigationController.clearActiveSearchResultHighlight() },
+    )
     val formFieldController = FormFieldController(activity, binding, ::onAnnotationEdit, ::canEditDocument)
     val signatureController: SignatureController = SignatureController(
         activity,

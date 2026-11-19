@@ -5,7 +5,11 @@ package com.gitlab.mudlej.MjPdfReader.suite.history
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
@@ -125,6 +129,39 @@ class TrailRulesTest {
             controls.close()
         }
     }
+
+    @Test
+    @TestId("HIST-48")
+    fun theNavigationHistorySnackbarComesBackAfterAnotherMessageUntilItIsClosed() {
+        openAlpha {
+            hist.jumpToPage(5)
+            val controls = hist.openNavigationSnackbar()
+
+            tapDocumentTitle()
+            Await.until("the title message takes the place of the Navigation History snackbar") {
+                isMessageShown() && !controls.isShown()
+            }
+            Await.until("the Navigation History snackbar comes back once the title message ends", Await.LONG_TIMEOUT_MS) {
+                !isMessageShown() && controls.isShown()
+            }
+            assertTrue("Jump Back stays enabled after the snackbar comes back", controls.isBackEnabled())
+
+            controls.close()
+            controls.awaitGone()
+            tapDocumentTitle()
+            Await.until("the title message shows after the snackbar is closed") { isMessageShown() }
+            Await.until("the title message ends", Await.LONG_TIMEOUT_MS) { !isMessageShown() }
+            assertFalse("a closed Navigation History snackbar stays closed after a message", controls.isShown())
+        }
+    }
+
+    private fun tapDocumentTitle() {
+        onView(withId(R.id.actionbarTitle)).perform(click())
+        TestEnvironment.waitForIdleSync()
+    }
+
+    private fun isMessageShown(): Boolean =
+        TestEnvironment.uiDevice.hasObject(By.res(TestEnvironment.targetPackage, "snackbar_text"))
 
     private fun openAlpha(block: () -> Unit) {
         ActivityScenario.launch<MainActivity>(HistoryReader.viewIntent(HistoryFixtures.ALPHA)).use {

@@ -90,7 +90,7 @@ class HistoryReader(val reader: ReaderRobot = ReaderRobot()) {
         return TestEnvironment.onMainThread { tile.alpha }
     }
 
-    fun isTilePresent(label: String): Boolean = Dialogs.hasActionTile(label)
+    fun isTilePresent(label: String): Boolean = Dialogs.menuHoldsActionTile(label)
 
     fun isActionsDialogShown(): Boolean = Dialogs.hasAnyActionTile()
 

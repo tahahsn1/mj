@@ -26,8 +26,10 @@ class NavigationHistorySnackbar(
     )
 
     private var shown: Shown? = null
+    private var displaced = false
 
     fun show() {
+        displaced = false
         shown?.snackbar?.dismiss()
         val snackbar = AppSnackbar.make(root, "", Snackbar.LENGTH_INDEFINITE)
         val layout = snackbar.view as ViewGroup
@@ -58,17 +60,28 @@ class NavigationHistorySnackbar(
         layout.addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                if (shown?.snackbar === transientBottomBar) {
-                    shown = null
+                if (shown?.snackbar !== transientBottomBar) {
+                    return
+                }
+                shown = null
+                if (event == DISMISS_EVENT_CONSECUTIVE) {
+                    displaced = true
+                } else {
+                    AppSnackbar.setReturningBar(root, null)
                 }
             }
         })
         shown = Shown(snackbar, back, forward)
+        AppSnackbar.setReturningBar(root, ::bringBack)
         refresh()
         snackbar.show()
     }
 
     fun refresh() {
+        if (!history.hasTrail() && displaced) {
+            displaced = false
+            AppSnackbar.setReturningBar(root, null)
+        }
         val current = shown ?: return
         if (!history.hasTrail()) {
             current.snackbar.dismiss()
@@ -76,6 +89,12 @@ class NavigationHistorySnackbar(
         }
         current.back.isEnabled = history.canGoBack()
         current.forward.isEnabled = history.canGoForward()
+    }
+
+    private fun bringBack() {
+        if (displaced && root.isAttachedToWindow && history.hasTrail()) {
+            show()
+        }
     }
 
     private fun iconButton(@DrawableRes iconRes: Int, @StringRes descriptionRes: Int): MaterialButton {
