@@ -87,12 +87,14 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     var dismiss: () -> Unit = {}
 
     val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    val scroll = ScrollView(activity).apply { addView(column) }
     val headerColor = MaterialColors.getColor(activity, R.attr.colorPrimary, COLOR_FALLBACK)
 
     fun showAllSections() {
         column.removeAllViews()
         column.setPadding(0, dpToPx(CONTENT_TOP_PADDING_DP, density), 0, dpToPx(CONTENT_BOTTOM_PADDING_DP, density))
         addSections(activity, column, content.sections, style, headerColor) { dismiss() }
+        scroll.scrollTo(0, 0)
     }
 
     val quickActions = content.quickActions.filter { it.visible }
@@ -127,7 +129,6 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
         )
     }
 
-    val scroll = ScrollView(activity).apply { addView(column) }
     val dialog = MaterialAlertDialogBuilder(activity)
         .setView(scroll)
         .setBackgroundInsetTop(dpToPx(DIALOG_VERTICAL_INSET_DP, density))

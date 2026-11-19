@@ -29,8 +29,10 @@ class NavigationHistorySnackbar(
     private var displaced = false
 
     fun show() {
-        displaced = false
-        shown?.snackbar?.dismiss()
+        dismissAndStopReturning()
+        if (!history.hasTrail()) {
+            return
+        }
         val snackbar = AppSnackbar.make(root, "", Snackbar.LENGTH_INDEFINITE)
         val layout = snackbar.view as ViewGroup
         for (index in 0 until layout.childCount) {
@@ -38,24 +40,24 @@ class NavigationHistorySnackbar(
         }
         val back = iconButton(R.drawable.ic_jump_back, R.string.jump_back)
         val forward = iconButton(R.drawable.ic_jump_forward, R.string.jump_forward)
-        val close = iconButton(R.drawable.close_icon, R.string.close)
+        val closeButton = iconButton(R.drawable.close_icon, R.string.close)
         val list = MaterialButton(root.context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             setText(R.string.navigation_history)
         }
         back.setOnClickListener { history.goBack() }
         forward.setOnClickListener { history.goForward() }
         list.setOnClickListener {
-            snackbar.dismiss()
+            dismissAndStopReturning()
             showList()
         }
-        close.setOnClickListener { snackbar.dismiss() }
+        closeButton.setOnClickListener { dismissAndStopReturning() }
         val row = LinearLayout(root.context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(back)
             addView(list, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(forward)
-            addView(close)
+            addView(closeButton)
         }
         layout.addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         snackbar.addCallback(object : Snackbar.Callback() {
@@ -78,17 +80,21 @@ class NavigationHistorySnackbar(
     }
 
     fun refresh() {
-        if (!history.hasTrail() && displaced) {
-            displaced = false
-            AppSnackbar.setReturningBar(root, null)
-        }
-        val current = shown ?: return
         if (!history.hasTrail()) {
-            current.snackbar.dismiss()
+            dismissAndStopReturning()
             return
         }
+        val current = shown ?: return
         current.back.isEnabled = history.canGoBack()
         current.forward.isEnabled = history.canGoForward()
+    }
+
+    private fun dismissAndStopReturning() {
+        val current = shown
+        shown = null
+        displaced = false
+        AppSnackbar.setReturningBar(root, null)
+        current?.snackbar?.dismiss()
     }
 
     private fun bringBack() {

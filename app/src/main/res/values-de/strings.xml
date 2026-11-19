@@ -969,6 +969,9 @@
     <string name="save_copy">Kopie speichern</string>
     <string name="copy_saved_as">Kopie gespeichert als %1$s</string>
     <string name="copy_save_failed">Die Kopie konnte nicht gespeichert werden</string>
+    <string name="copy_save_failed_previous_kept_public">Die Datei, die Sie ersetzen wollten, konnte nicht wiederhergestellt werden. Ihr vorheriger Inhalt wurde als %1$s in Documents/MJ PDF gespeichert.</string>
+    <string name="copy_save_failed_previous_kept_private">Die Datei, die Sie ersetzen wollten, konnte nicht wiederhergestellt werden. Ihr vorheriger Inhalt wurde als %1$s im App-Speicher behalten.</string>
+    <string name="copy_save_failed_previous_not_kept">Die Datei, die Sie ersetzen wollten, konnte nicht wiederhergestellt werden und ist möglicherweise unvollständig.</string>
     <string name="home_title_annotated">%1$s (annotiert)</string>
     <string name="share_text_no_link">Der geteilte Text enthält keinen Link zum Öffnen</string>
     <string name="annotation_edit_blocked_while_saving">Warten Sie, bis das Speichern abgeschlossen ist, bevor Sie weitere Änderungen vornehmen.</string>

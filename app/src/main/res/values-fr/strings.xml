@@ -977,6 +977,9 @@
     <string name="save_copy">Enregistrer une copie</string>
     <string name="copy_saved_as">Copie enregistrée sous %1$s</string>
     <string name="copy_save_failed">Impossible d\'enregistrer la copie</string>
+    <string name="copy_save_failed_previous_kept_public">Le fichier que vous avez choisi de remplacer n\'a pas pu être restauré. Son contenu précédent a été enregistré dans Documents/MJ PDF sous le nom %1$s.</string>
+    <string name="copy_save_failed_previous_kept_private">Le fichier que vous avez choisi de remplacer n\'a pas pu être restauré. Son contenu précédent a été conservé dans le stockage de l\'application sous le nom %1$s.</string>
+    <string name="copy_save_failed_previous_not_kept">Le fichier que vous avez choisi de remplacer n\'a pas pu être restauré et est peut-être incomplet.</string>
     <string name="home_title_annotated">%1$s (annoté)</string>
     <string name="share_text_no_link">Le texte partagé ne contient aucun lien à ouvrir</string>
     <string name="annotation_edit_blocked_while_saving">Attendez la fin de l\'enregistrement avant de faire d\'autres modifications.</string>

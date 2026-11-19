@@ -969,6 +969,9 @@
     <string name="save_copy">ذخیره یک نسخه</string>
     <string name="copy_saved_as">نسخه با نام %1$s ذخیره شد</string>
     <string name="copy_save_failed">ذخیره نسخه ممکن نشد</string>
+    <string name="copy_save_failed_previous_kept_public">پرونده‌ای که برای جایگزینی انتخاب کردید بازگردانده نشد. محتوای قبلی آن با نام %1$s در Documents/MJ PDF ذخیره شد.</string>
+    <string name="copy_save_failed_previous_kept_private">پرونده‌ای که برای جایگزینی انتخاب کردید بازگردانده نشد. محتوای قبلی آن با نام %1$s در حافظه برنامه نگه داشته شد.</string>
+    <string name="copy_save_failed_previous_not_kept">پرونده‌ای که برای جایگزینی انتخاب کردید بازگردانده نشد و ممکن است ناقص باشد.</string>
     <string name="home_title_annotated">%1$s (حاشیه‌نویسی‌شده)</string>
     <string name="share_text_no_link">متن هم‌رسانی‌شده هیچ پیوندی برای باز کردن ندارد</string>
     <string name="annotation_edit_blocked_while_saving">پیش از ایجاد تغییرات بیشتر، صبر کنید تا ذخیره پایان یابد.</string>

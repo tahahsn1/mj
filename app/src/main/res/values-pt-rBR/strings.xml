@@ -977,6 +977,9 @@
     <string name="save_copy">Salvar uma cópia</string>
     <string name="copy_saved_as">Cópia salva como %1$s</string>
     <string name="copy_save_failed">Não foi possível salvar a cópia</string>
+    <string name="copy_save_failed_previous_kept_public">Não foi possível restaurar o arquivo que você escolheu substituir. O conteúdo anterior foi salvo em Documents/MJ PDF como %1$s.</string>
+    <string name="copy_save_failed_previous_kept_private">Não foi possível restaurar o arquivo que você escolheu substituir. O conteúdo anterior foi mantido no armazenamento do aplicativo como %1$s.</string>
+    <string name="copy_save_failed_previous_not_kept">Não foi possível restaurar o arquivo que você escolheu substituir, e ele pode estar incompleto.</string>
     <string name="home_title_annotated">%1$s (anotado)</string>
     <string name="share_text_no_link">O texto compartilhado não tem link para abrir</string>
     <string name="annotation_edit_blocked_while_saving">Aguarde o salvamento terminar antes de fazer mais alterações.</string>

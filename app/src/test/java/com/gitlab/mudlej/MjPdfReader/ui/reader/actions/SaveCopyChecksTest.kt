@@ -31,67 +31,105 @@ class SaveCopyChecksTest {
 
     @Test
     fun aWriteThatFailsPartwayPutsBackTheFileItReplaced() {
-        val folder = Files.createTempDirectory("save-copy").toFile()
-        try {
+        withFolder { folder ->
             val destination = File(folder, "destination.pdf").apply { writeBytes(ByteArray(3_000) { 7 }) }
             val previous = File(folder, "previous.pdf").apply { writeBytes(destination.readBytes()) }
             val content = File(folder, "content.pdf").apply { writeBytes(ByteArray(DEFAULT_BUFFER_SIZE * 2) { 1 }) }
             var opens = 0
 
-            val saved = rewriteRestoringOnFailure(
+            val outcome = rewriteRestoringOnFailure(
                 content = content,
                 previous = previous,
                 openOutput = {
                     opens++
                     if (opens == 1) FailingAfter(destination, DEFAULT_BUFFER_SIZE) else FileOutputStream(destination)
                 },
-                isComplete = { true },
+                writtenSize = { destination.length() },
             )
 
-            assertFalse(saved)
+            assertEquals(RewriteOutcome.PREVIOUS_RESTORED, outcome)
             assertArrayEquals(previous.readBytes(), destination.readBytes())
-        } finally {
-            folder.deleteRecursively()
         }
     }
 
     @Test
-    fun anIncompleteWriteWithNothingToPutBackReportsFailure() {
-        val folder = Files.createTempDirectory("save-copy").toFile()
-        try {
+    fun aRestoreThatAlsoFailsIsReportedAndLeavesTheBackupInPlace() {
+        withFolder { folder ->
+            val earlier = ByteArray(DEFAULT_BUFFER_SIZE * 2) { 7 }
+            val destination = File(folder, "destination.pdf").apply { writeBytes(earlier) }
+            val previous = File(folder, "previous.pdf").apply { writeBytes(earlier) }
+            val content = File(folder, "content.pdf").apply { writeBytes(ByteArray(DEFAULT_BUFFER_SIZE * 2) { 1 }) }
+
+            val outcome = rewriteRestoringOnFailure(
+                content = content,
+                previous = previous,
+                openOutput = { FailingAfter(destination, DEFAULT_BUFFER_SIZE) },
+                writtenSize = { destination.length() },
+            )
+
+            assertEquals(RewriteOutcome.PREVIOUS_NOT_RESTORED, outcome)
+            assertArrayEquals(earlier, previous.readBytes())
+        }
+    }
+
+    @Test
+    fun aRestoreWhoseSizeCannotBeReadBackCountsAsNotRestored() {
+        withFolder { folder ->
+            val destination = File(folder, "destination.pdf").apply { writeBytes(ByteArray(10) { 7 }) }
+            val previous = File(folder, "previous.pdf").apply { writeBytes(destination.readBytes()) }
+            val content = File(folder, "content.pdf").apply { writeBytes(ByteArray(64) { 1 }) }
+
+            val outcome = rewriteRestoringOnFailure(
+                content = content,
+                previous = previous,
+                openOutput = { FileOutputStream(destination) },
+                writtenSize = { null },
+            )
+
+            assertEquals(RewriteOutcome.PREVIOUS_NOT_RESTORED, outcome)
+        }
+    }
+
+    @Test
+    fun anIncompleteWriteWithNothingToPutBackFails() {
+        withFolder { folder ->
             val destination = File(folder, "destination.pdf")
             val content = File(folder, "content.pdf").apply { writeBytes(ByteArray(64) { 1 }) }
 
-            val saved = rewriteRestoringOnFailure(
+            val outcome = rewriteRestoringOnFailure(
                 content = content,
                 previous = null,
                 openOutput = { FileOutputStream(destination) },
-                isComplete = { false },
+                writtenSize = { null },
             )
 
-            assertFalse(saved)
-        } finally {
-            folder.deleteRecursively()
+            assertEquals(RewriteOutcome.FAILED, outcome)
         }
     }
 
     @Test
     fun aCompleteWriteKeepsTheNewContents() {
-        val folder = Files.createTempDirectory("save-copy").toFile()
-        try {
+        withFolder { folder ->
             val destination = File(folder, "destination.pdf").apply { writeBytes(ByteArray(10) { 7 }) }
             val previous = File(folder, "previous.pdf").apply { writeBytes(destination.readBytes()) }
             val content = File(folder, "content.pdf").apply { writeBytes(ByteArray(64) { 1 }) }
 
-            val saved = rewriteRestoringOnFailure(
+            val outcome = rewriteRestoringOnFailure(
                 content = content,
                 previous = previous,
                 openOutput = { FileOutputStream(destination) },
-                isComplete = { destination.length() == content.length() },
+                writtenSize = { destination.length() },
             )
 
-            assertTrue(saved)
+            assertEquals(RewriteOutcome.WRITTEN, outcome)
             assertArrayEquals(content.readBytes(), destination.readBytes())
+        }
+    }
+
+    private fun withFolder(block: (File) -> Unit) {
+        val folder = Files.createTempDirectory("save-copy").toFile()
+        try {
+            block(folder)
         } finally {
             folder.deleteRecursively()
         }

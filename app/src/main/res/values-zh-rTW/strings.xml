@@ -960,6 +960,9 @@
     <string name="save_copy">另存副本</string>
     <string name="copy_saved_as">副本已另存為 %1$s</string>
     <string name="copy_save_failed">無法儲存副本</string>
+    <string name="copy_save_failed_previous_kept_public">無法還原您選擇取代的檔案。其原有內容已儲存至 Documents/MJ PDF，檔名為 %1$s。</string>
+    <string name="copy_save_failed_previous_kept_private">無法還原您選擇取代的檔案。其原有內容已保留在應用程式儲存空間中，檔名為 %1$s。</string>
+    <string name="copy_save_failed_previous_not_kept">無法還原您選擇取代的檔案，該檔案可能不完整。</string>
     <string name="home_title_annotated">%1$s（已註解）</string>
     <string name="share_text_no_link">分享的文字沒有可開啟的連結</string>
     <string name="annotation_edit_blocked_while_saving">請等待儲存完成後再進行其他變更。</string>

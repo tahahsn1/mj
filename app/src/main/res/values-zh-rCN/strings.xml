@@ -960,6 +960,9 @@
     <string name="save_copy">另存副本</string>
     <string name="copy_saved_as">副本已另存为 %1$s</string>
     <string name="copy_save_failed">无法保存副本</string>
+    <string name="copy_save_failed_previous_kept_public">无法恢复您选择替换的文件。其原有内容已保存至 Documents/MJ PDF，文件名为 %1$s。</string>
+    <string name="copy_save_failed_previous_kept_private">无法恢复您选择替换的文件。其原有内容已保留在应用存储中，文件名为 %1$s。</string>
+    <string name="copy_save_failed_previous_not_kept">无法恢复您选择替换的文件，该文件可能不完整。</string>
     <string name="home_title_annotated">%1$s（已批注）</string>
     <string name="share_text_no_link">分享的文本中没有可打开的链接</string>
     <string name="annotation_edit_blocked_while_saving">请等待保存完成后再进行更多更改。</string>

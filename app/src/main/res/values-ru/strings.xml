@@ -987,6 +987,9 @@
     <string name="save_copy">Сохранить копию</string>
     <string name="copy_saved_as">Копия сохранена как %1$s</string>
     <string name="copy_save_failed">Не удалось сохранить копию</string>
+    <string name="copy_save_failed_previous_kept_public">Не удалось восстановить файл, который вы выбрали для замены. Его прежнее содержимое сохранено в Documents/MJ PDF как %1$s.</string>
+    <string name="copy_save_failed_previous_kept_private">Не удалось восстановить файл, который вы выбрали для замены. Его прежнее содержимое сохранено в хранилище приложения как %1$s.</string>
+    <string name="copy_save_failed_previous_not_kept">Не удалось восстановить файл, который вы выбрали для замены, и он может быть неполным.</string>
     <string name="home_title_annotated">%1$s (с аннотациями)</string>
     <string name="share_text_no_link">В отправленном тексте нет ссылки для открытия</string>
     <string name="annotation_edit_blocked_while_saving">Дождитесь завершения сохранения, прежде чем вносить новые изменения.</string>

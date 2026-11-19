@@ -1005,6 +1005,9 @@
     <string name="save_copy">حفظ كنسخة</string>
     <string name="copy_saved_as">تم حفظ النسخة باسم %1$s</string>
     <string name="copy_save_failed">تعذّر حفظ النسخة</string>
+    <string name="copy_save_failed_previous_kept_public">لم يمكن استعادة الملف الذي اخترت استبداله. تم حفظ محتواه السابق في Documents/MJ PDF باسم %1$s.</string>
+    <string name="copy_save_failed_previous_kept_private">لم يمكن استعادة الملف الذي اخترت استبداله. تم الاحتفاظ بمحتواه السابق في مساحة تخزين التطبيق باسم %1$s.</string>
+    <string name="copy_save_failed_previous_not_kept">لم يمكن استعادة الملف الذي اخترت استبداله، وقد يكون غير مكتمل.</string>
     <string name="home_title_annotated">%1$s (معلَّق)</string>
     <string name="share_text_no_link">النص المشارَك لا يحتوي على رابط لفتحه</string>
     <string name="annotation_edit_blocked_while_saving">انتظر انتهاء الحفظ قبل إجراء المزيد من التغييرات.</string>

@@ -18,6 +18,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
 
     val doc = DocumentState()
 
+    @Volatile
     var currentLoadToken = 0L
         private set
     var pendingViewState: PDFView.ViewState? = null
@@ -65,6 +66,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
     var pendingDownloadUrl: String? = null
     var pendingAnnotationSourceUri: Uri? = null
     var pendingAnnotationDestinationIsCopy = false
+    var saveCopyLoadToken: Long? = null
     var alwaysHideMarginsAtSettingsOpen: Boolean? = null
 
     init {

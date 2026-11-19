@@ -275,6 +275,7 @@ class ReaderComposition(
         activity,
         binding,
         doc,
+        vm,
         scope,
         saveCopyLauncher,
         hasUnsavedChanges = { annotationController.hasUnsavedAnnotations },
