@@ -356,6 +356,14 @@
     <string name="nav_back">跳回上一步</string>
     <string name="nav_forward">跳至下一步</string>
     <string name="navigation_history">瀏覽記錄</string>
+    <string name="menu_section_read">閱讀</string>
+    <string name="menu_section_view">檢視</string>
+    <string name="menu_section_file">檔案</string>
+    <string name="menu_section_tools">工具</string>
+    <string name="menu_section_app">應用程式</string>
+    <string name="menu_more">更多</string>
+    <string name="open_full_menu">一律開啟完整選單</string>
+    <string name="open_full_menu_summary">開啟選單時顯示所有動作，而不是最常用的動作和「更多」按鈕。</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">連結</string>
     <string name="history_origin_bookmark">書籤</string>

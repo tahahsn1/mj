@@ -356,6 +356,14 @@
     <string name="nav_back">Повернутися</string>
     <string name="nav_forward">Перейти далі</string>
     <string name="navigation_history">Історія навігації</string>
+    <string name="menu_section_read">Читання</string>
+    <string name="menu_section_view">Вигляд</string>
+    <string name="menu_section_file">Файл</string>
+    <string name="menu_section_tools">Інструменти</string>
+    <string name="menu_section_app">Застосунок</string>
+    <string name="menu_more">Більше</string>
+    <string name="open_full_menu">Завжди відкривати повне меню</string>
+    <string name="open_full_menu_summary">Показувати всі дії під час відкриття меню замість найуживаніших і кнопки «Більше».</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Посилання</string>
     <string name="history_origin_bookmark">Закладка</string>

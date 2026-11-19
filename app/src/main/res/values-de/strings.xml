@@ -356,6 +356,14 @@
     <string name="nav_back">Zurückspringen</string>
     <string name="nav_forward">Vorwärtsspringen</string>
     <string name="navigation_history">Navigationsverlauf</string>
+    <string name="menu_section_read">Lesen</string>
+    <string name="menu_section_view">Ansicht</string>
+    <string name="menu_section_file">Datei</string>
+    <string name="menu_section_tools">Werkzeuge</string>
+    <string name="menu_section_app">App</string>
+    <string name="menu_more">Mehr</string>
+    <string name="open_full_menu">Immer das ganze Menü öffnen</string>
+    <string name="open_full_menu_summary">Beim Öffnen des Menüs alle Aktionen zeigen statt der meistgenutzten mit einer Mehr-Schaltfläche.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Lesezeichen</string>

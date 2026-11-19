@@ -20,6 +20,7 @@ object ViewActionsDialog {
     fun open() {
         onView(withId(R.id.readerActionsOption)).perform(ViewActions.click())
         Await.until("the reader actions dialog is showing") { isShowing() }
+        Dialogs.expandReaderMenu()
     }
 
     fun close() {

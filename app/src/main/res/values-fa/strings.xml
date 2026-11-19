@@ -356,6 +356,14 @@
     <string name="nav_back">پرش به عقب</string>
     <string name="nav_forward">پرش به جلو</string>
     <string name="navigation_history">تاریخچه پیمایش</string>
+    <string name="menu_section_read">خواندن</string>
+    <string name="menu_section_view">نمایش</string>
+    <string name="menu_section_file">فایل</string>
+    <string name="menu_section_tools">ابزارها</string>
+    <string name="menu_section_app">برنامه</string>
+    <string name="menu_more">بیشتر</string>
+    <string name="open_full_menu">همیشه منوی کامل را باز کن</string>
+    <string name="open_full_menu_summary">هنگام باز شدن منو همه کارها را نشان بده، به جای پرکاربردترین‌ها و یک دکمه بیشتر.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">پیوند</string>
     <string name="history_origin_bookmark">نشانه</string>

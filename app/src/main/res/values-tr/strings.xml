@@ -356,6 +356,14 @@
     <string name="nav_back">Geri Atla</string>
     <string name="nav_forward">İleri Atla</string>
     <string name="navigation_history">Gezinme Geçmişi</string>
+    <string name="menu_section_read">Okuma</string>
+    <string name="menu_section_view">Görünüm</string>
+    <string name="menu_section_file">Dosya</string>
+    <string name="menu_section_tools">Araçlar</string>
+    <string name="menu_section_app">Uygulama</string>
+    <string name="menu_more">Daha fazla</string>
+    <string name="open_full_menu">Her zaman tam menüyü aç</string>
+    <string name="open_full_menu_summary">Menü açıldığında en çok kullanılanlar ve Daha fazla düğmesi yerine tüm işlemleri göster.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Bağlantı</string>
     <string name="history_origin_bookmark">Yer işareti</string>

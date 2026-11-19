@@ -356,6 +356,14 @@
     <string name="nav_back">Vai indietro</string>
     <string name="nav_forward">Vai avanti</string>
     <string name="navigation_history">Cronologia di navigazione</string>
+    <string name="menu_section_read">Lettura</string>
+    <string name="menu_section_view">Visualizzazione</string>
+    <string name="menu_section_file">File</string>
+    <string name="menu_section_tools">Strumenti</string>
+    <string name="menu_section_app">App</string>
+    <string name="menu_more">Altro</string>
+    <string name="open_full_menu">Apri sempre il menu completo</string>
+    <string name="open_full_menu_summary">Mostra tutte le azioni all\'apertura del menu, invece delle più usate e di un pulsante Altro.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Segnalibro</string>

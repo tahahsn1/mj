@@ -62,9 +62,9 @@ class DwellTest {
 
             hist.assertBackStackStaysEmpty()
 
-            hist.openActionsDialog()
-            assertFalse("flipping through pages must not build a trail", hist.tileIsEnabled(navBack()))
-            hist.dismissActionsDialog()
+            val controls = hist.openNavigationSnackbar()
+            assertFalse("flipping through pages must not build a trail", controls.isBackEnabled())
+            controls.close()
         }
     }
 
@@ -117,8 +117,6 @@ class DwellTest {
     private fun readingStopPrefix() = NavigationHistoryScreen.originPrefix(R.string.history_origin_dwell)
 
     private fun goToPagePrefix() = NavigationHistoryScreen.originPrefix(R.string.go_to_page)
-
-    private fun navBack(): String = TestEnvironment.targetContext.getString(R.string.nav_back)
 
     private companion object {
         const val SHORT_THRESHOLD_MS = 2_000L

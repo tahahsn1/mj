@@ -356,6 +356,14 @@
     <string name="nav_back">Voltar</string>
     <string name="nav_forward">Avançar</string>
     <string name="navigation_history">Histórico de Navegação</string>
+    <string name="menu_section_read">Leitura</string>
+    <string name="menu_section_view">Visualização</string>
+    <string name="menu_section_file">Arquivo</string>
+    <string name="menu_section_tools">Ferramentas</string>
+    <string name="menu_section_app">App</string>
+    <string name="menu_more">Mais</string>
+    <string name="open_full_menu">Sempre abrir o menu completo</string>
+    <string name="open_full_menu_summary">Mostrar todas as ações ao abrir o menu, em vez das mais usadas e de um botão Mais.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Marcador</string>

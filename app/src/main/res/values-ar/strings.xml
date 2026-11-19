@@ -356,6 +356,14 @@
     <string name="nav_back">القفز للخلف</string>
     <string name="nav_forward">القفز للأمام</string>
     <string name="navigation_history">سجل التنقل</string>
+    <string name="menu_section_read">القراءة</string>
+    <string name="menu_section_view">العرض</string>
+    <string name="menu_section_file">الملف</string>
+    <string name="menu_section_tools">الأدوات</string>
+    <string name="menu_section_app">التطبيق</string>
+    <string name="menu_more">المزيد</string>
+    <string name="open_full_menu">فتح القائمة الكاملة دائمًا</string>
+    <string name="open_full_menu_summary">عرض كل الإجراءات عند فتح القائمة، بدلًا من الأكثر استخدامًا مع زر المزيد.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">رابط</string>
     <string name="history_origin_bookmark">علامة</string>

@@ -88,6 +88,7 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
         Await.untilNoThrow("the reader actions toolbar item accepts a tap") {
             onView(withId(R.id.readerActionsOption)).perform(click())
         }
+        Dialogs.expandReaderMenu()
         awaitTile(string(R.string.go_to_page))
     }
 

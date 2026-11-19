@@ -78,7 +78,7 @@ class TextModeRobot {
         Await.untilNoThrow("the reader actions toolbar item is tappable") {
             onView(withId(R.id.readerActionsOption)).perform(click())
         }
-        Dialogs.awaitActionsDialog()
+        Dialogs.expandReaderMenu()
         tile(string(R.string.go_to_page)).check(matches(isDisplayed()))
     }
 

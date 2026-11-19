@@ -420,6 +420,14 @@
     <string name="nav_back">Jump Back</string>
     <string name="nav_forward">Jump Forward</string>
     <string name="navigation_history">Navigation History</string>
+    <string name="menu_section_read">Read</string>
+    <string name="menu_section_view">View</string>
+    <string name="menu_section_file">File</string>
+    <string name="menu_section_tools">Tools</string>
+    <string name="menu_section_app">App</string>
+    <string name="menu_more">More</string>
+    <string name="open_full_menu">Always Open the Full Menu</string>
+    <string name="open_full_menu_summary">Show every action when the menu opens, instead of the most used ones and a More button.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Bookmark</string>

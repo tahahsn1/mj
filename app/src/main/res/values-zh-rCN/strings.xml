@@ -356,6 +356,14 @@
     <string name="nav_back">跳转返回</string>
     <string name="nav_forward">跳转前进</string>
     <string name="navigation_history">导航历史</string>
+    <string name="menu_section_read">阅读</string>
+    <string name="menu_section_view">视图</string>
+    <string name="menu_section_file">文件</string>
+    <string name="menu_section_tools">工具</string>
+    <string name="menu_section_app">应用</string>
+    <string name="menu_more">更多</string>
+    <string name="open_full_menu">始终打开完整菜单</string>
+    <string name="open_full_menu_summary">打开菜单时显示所有操作，而不是最常用的操作和“更多”按钮。</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">链接</string>
     <string name="history_origin_bookmark">书签</string>

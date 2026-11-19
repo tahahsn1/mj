@@ -356,6 +356,14 @@
     <string name="nav_back">Terugspringen</string>
     <string name="nav_forward">Vooruitspringen</string>
     <string name="navigation_history">Navigatiegeschiedenis</string>
+    <string name="menu_section_read">Lezen</string>
+    <string name="menu_section_view">Weergave</string>
+    <string name="menu_section_file">Bestand</string>
+    <string name="menu_section_tools">Hulpmiddelen</string>
+    <string name="menu_section_app">App</string>
+    <string name="menu_more">Meer</string>
+    <string name="open_full_menu">Altijd het volledige menu openen</string>
+    <string name="open_full_menu_summary">Alle acties tonen wanneer het menu opent, in plaats van de meestgebruikte met een knop Meer.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Koppeling</string>
     <string name="history_origin_bookmark">Bladwijzer</string>

@@ -7,6 +7,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -43,7 +44,7 @@ class ActionsDialogTest {
 
     @Test
     @TestId("ACT-12")
-    fun theBurgerIconOpensOneDialogCarryingTheWholeActionSurface() {
+    fun moreShowsTheWholeActionSurfaceInFiveGroups() {
         act.openReader {
             dialog.open()
 
@@ -60,8 +61,8 @@ class ActionsDialogTest {
             dialog.awaitTile(ActionLabels.toggleShortcuts())
 
             assertEquals(
-                "the grid is built as two sections, the actions section and the pages section",
-                2,
+                "the full menu is built as five groups: Read, View, Tools, File and App",
+                5,
                 dialog.sections().size,
             )
         }
@@ -94,7 +95,8 @@ class ActionsDialogTest {
             picker.cancel()
             act.awaitReaderWithoutDocument()
 
-            dialog.open()
+            dialog.open(expand = false)
+            assertFalse("with nothing open the menu opens with every group and no More button", dialog.hasMoreButton())
 
             listOf(
                 ConfigurableAction.OPEN_LOCAL,
@@ -118,32 +120,31 @@ class ActionsDialogTest {
 
     @Test
     @TestId("ACT-15")
-    fun navigationTilesAreShownDisabledRatherThanRemovedWhileHistoryIsEmpty() {
+    fun theMenuOpensShortAndMoreRevealsEverythingElse() {
         act.openReader {
-            dialog.open()
+            dialog.open(expand = false)
 
-            val navigationActions = listOf(
-                ConfigurableAction.NAV_BACK,
-                ConfigurableAction.NAV_FORWARD,
-                ConfigurableAction.NAV_HISTORY,
-            )
-            navigationActions.forEach { action ->
-                val label = ActionLabels.of(action)
-                dialog.awaitTile(label)
-                assertFalse("the $label tile must not be clickable with empty history", dialog.tileIsClickable(label))
-                assertEquals(
-                    "the $label tile must read as unavailable through its alpha",
-                    ActionsDialogRobot.DISABLED_ALPHA,
-                    dialog.tileAlpha(label),
-                    ALPHA_TOLERANCE,
-                )
-            }
+            val quick = listOf(
+                R.string.search,
+                R.string.go_to_page,
+                R.string.table_of_contents,
+                R.string.switch_to_dark_mode,
+                R.string.add_bookmark,
+                R.string.bookmarks,
+                R.string.user_highlights_title,
+                R.string.user_notes_title,
+                R.string.add_signature,
+                R.string.text_mode,
+                R.string.share_file,
+                R.string.settings,
+            ).map { ActionLabels.string(it) }
+            assertEquals("the short menu holds the twelve most used actions in order", quick, dialog.tileLabels())
+            assertTrue("the short menu offers a More button", dialog.hasMoreButton())
 
-            val pageBefore = reader.readState().page
-            dialog.tap(ActionLabels.of(ConfigurableAction.NAV_BACK))
+            dialog.expand()
 
-            assertTrue("tapping a disabled tile must leave the dialog open", dialog.isShown())
-            assertEquals("tapping a disabled tile must not move the reader", pageBefore, reader.readState().page)
+            assertFalse("More is gone once the menu is expanded", dialog.hasMoreButton())
+            dialog.awaitTile(ActionLabels.of(ConfigurableAction.ABOUT))
         }
     }
 
@@ -276,7 +277,35 @@ class ActionsDialogTest {
         }
     }
 
-    private companion object {
-        const val ALPHA_TOLERANCE = 0.001f
+    @Test
+    @TestId("ACT-58")
+    fun longPressingMoreTurnsOnTheFullMenuAndExpandsIt() {
+        act.openReader {
+            dialog.open(expand = false)
+
+            dialog.turnOnAlwaysOpenFullFromMore()
+
+            ActionsPreferences.awaitBoolean(Preferences.openFullMenuKey, true)
+            dialog.awaitTile(ActionLabels.of(ConfigurableAction.ABOUT))
+            assertFalse("the menu that was open expands at once", dialog.hasMoreButton())
+
+            dialog.dismiss()
+            dialog.open(expand = false)
+            assertFalse("the next open goes straight to the full menu", dialog.hasMoreButton())
+            dialog.awaitTile(ActionLabels.of(ConfigurableAction.ABOUT))
+        }
+    }
+
+    @Test
+    @TestId("ACT-57")
+    fun alwaysOpenTheFullMenuSkipsTheShortMenu() {
+        SettingsSeeder.seed(Preferences.openFullMenuKey, true)
+        act.openReader {
+            dialog.open(expand = false)
+
+            assertFalse("the full menu opens without a More button", dialog.hasMoreButton())
+            dialog.awaitTile(ActionLabels.of(ConfigurableAction.ABOUT))
+            assertEquals("the full menu shows all five groups at once", 5, dialog.sections().size)
+        }
     }
 }

@@ -26,9 +26,32 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 
 class ActionsDialogRobot {
 
-    fun open() {
+    fun open(expand: Boolean = true) {
         ToolbarItems.tapActions()
         awaitShown()
+        if (expand) {
+            Dialogs.expandReaderMenu()
+        }
+    }
+
+    fun expand() {
+        Dialogs.expandReaderMenu()
+    }
+
+    fun hasMoreButton(): Boolean = TestEnvironment.uiDevice.hasObject(
+        By.text(string(R.string.menu_more)).pkg(TestEnvironment.targetPackage)
+    )
+
+    fun turnOnAlwaysOpenFullFromMore() {
+        val more = TestEnvironment.uiDevice.findObject(By.text(string(R.string.menu_more)).pkg(TestEnvironment.targetPackage))
+            ?: throw ConditionTimeoutException("The short menu shows no More button to long press")
+        more.longClick()
+        val label = string(R.string.open_full_menu)
+        Await.until("the More button offers \"$label\" on a long press") {
+            TestEnvironment.uiDevice.hasObject(By.text(label))
+        }
+        TestEnvironment.uiDevice.findObject(By.text(label)).click()
+        TestEnvironment.waitForIdleSync()
     }
 
     fun isShown(): Boolean = hasTile(sentinelLabel())

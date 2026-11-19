@@ -401,6 +401,14 @@
     <string name="nav_back">前の移動位置に戻る</string>
     <string name="nav_forward">次の移動位置に進む</string>
     <string name="navigation_history">移動履歴</string>
+    <string name="menu_section_read">読む</string>
+    <string name="menu_section_view">表示</string>
+    <string name="menu_section_file">ファイル</string>
+    <string name="menu_section_tools">ツール</string>
+    <string name="menu_section_app">アプリ</string>
+    <string name="menu_more">その他</string>
+    <string name="open_full_menu">常にすべてのメニューを開く</string>
+    <string name="open_full_menu_summary">メニューを開いたとき、よく使う項目と「その他」ボタンではなく、すべての操作を表示します。</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">リンク</string>
     <string name="history_origin_bookmark">しおり</string>

@@ -33,44 +33,37 @@ class JumpHistoryTest {
 
     @Test
     @TestId("NAV-43")
-    fun theNavigationTilesReadAsDisabledWithNoHistory() {
+    fun theNavigationControlsReadAsDisabledWithNoHistory() {
         launchNormal().use {
             navigation.awaitReady()
             reader.awaitPageIndex(0)
 
             navigation.openActionsDialog()
+            assertTrue(
+                "the Navigation History tile must be shown",
+                navigation.isTilePresent(navigationHistoryLabel()),
+            )
+            assertTrue(
+                "the Navigation History tile must stay tappable with no history",
+                navigation.tileIsClickable(navigationHistoryLabel()),
+            )
+            navigation.tapTile(navigationHistoryLabel())
+            NavigationSnackbar.awaitShown()
 
-            for (label in listOf(jumpBackLabel(), jumpForwardLabel(), navigationHistoryLabel())) {
-                assertTrue("the tile \"$label\" must be shown rather than removed", navigation.isTilePresent(label))
-                assertFalse("the tile \"$label\" must not be clickable with no history", navigation.tileIsClickable(label))
-                assertEquals(
-                    "the tile \"$label\" must render at the disabled alpha",
-                    NavigationRobot.DISABLED_ALPHA,
-                    navigation.tileAlpha(label),
-                    ALPHA_TOLERANCE,
-                )
-            }
+            assertFalse("Jump Back must be disabled with no history", NavigationSnackbar.isBackEnabled())
+            assertFalse("Jump Forward must be disabled with no history", NavigationSnackbar.isForwardEnabled())
+            assertFalse("the history list must be disabled with no history", NavigationSnackbar.isListEnabled())
 
-            navigation.tapTile(jumpBackLabel())
+            NavigationSnackbar.tapBack()
 
-            assertTrue("tapping a disabled tile must leave the dialog open", navigation.isActionsDialogShown())
-            assertEquals("tapping a disabled tile must not move the reader", 0 as Int?, reader.readState().page)
-            navigation.dismissActionsDialog()
+            assertTrue("tapping a disabled button must leave the controls open", NavigationSnackbar.isShown())
+            assertEquals("tapping a disabled button must not move the reader", 0 as Int?, reader.readState().page)
+            NavigationSnackbar.close()
         }
     }
 
-    private fun jumpBackLabel(): String = string(R.string.nav_back)
-
-    private fun jumpForwardLabel(): String = string(R.string.nav_forward)
-
-    private fun navigationHistoryLabel(): String = string(R.string.navigation_history)
-
-    private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
+    private fun navigationHistoryLabel(): String = TestEnvironment.targetContext.getString(R.string.navigation_history)
 
     private fun launchNormal(): ActivityScenario<MainActivity> =
         ActivityScenario.launch(ReaderRobot.viewIntent(NavigationFixtures.uri(NavigationFixtures.NORMAL)))
-
-    private companion object {
-        const val ALPHA_TOLERANCE = 0.001f
-    }
 }

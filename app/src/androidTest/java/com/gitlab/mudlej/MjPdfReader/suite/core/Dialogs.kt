@@ -256,6 +256,17 @@ object Dialogs {
         return false
     }
 
+    fun expandReaderMenu(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
+        awaitActionsDialog(timeoutMs)
+        val more = TestEnvironment.appString(com.gitlab.mudlej.MjPdfReader.R.string.menu_more)
+        val button = TestEnvironment.uiDevice.findObject(By.text(more).pkg(TestEnvironment.targetPackage)) ?: return
+        button.click()
+        Await.until("the reader menu shows every action after More is tapped", timeoutMs) {
+            !TestEnvironment.uiDevice.hasObject(By.text(more).pkg(TestEnvironment.targetPackage))
+        }
+        TestEnvironment.waitForIdleSync()
+    }
+
     fun awaitActionsDialog(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
         Await.until(
             "the reader actions dialog is on screen, probed by any rendered tile rather than a named one " +

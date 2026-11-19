@@ -41,9 +41,9 @@ class TrailRulesTest {
             hist.assertBackStackStaysEmpty()
             assertEquals("a no-op jump must not move the reader", 0 as Int?, hist.reader.readState().page)
 
-            hist.openActionsDialog()
-            assertFalse("a no-op jump must leave Jump Back disabled", hist.tileIsEnabled(navBack()))
-            hist.dismissActionsDialog()
+            val controls = hist.openNavigationSnackbar()
+            assertFalse("a no-op jump must leave Jump Back disabled", controls.isBackEnabled())
+            controls.close()
         }
     }
 
@@ -114,8 +114,6 @@ class TrailRulesTest {
     }
 
     private fun page(oneBasedPage: Int) = NavigationHistoryScreen.pageLabel(oneBasedPage)
-
-    private fun navBack(): String = TestEnvironment.targetContext.getString(R.string.nav_back)
 
     private companion object {
         const val JUMPS = 55

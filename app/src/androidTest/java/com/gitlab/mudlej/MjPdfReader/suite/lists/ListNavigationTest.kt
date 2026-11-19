@@ -7,6 +7,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.suite.navigation.NavigationSnackbar
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationCard
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
@@ -102,7 +103,10 @@ class ListNavigationTest : ListsTestCase() {
                 ReaderRoot.backStack().contains(3)
             }
 
-            chooseReaderAction(R.string.nav_back)
+            chooseReaderAction(R.string.navigation_history)
+            NavigationSnackbar.awaitShown()
+            NavigationSnackbar.tapBack()
+            NavigationSnackbar.close()
             reader.awaitPageIndex(3, Await.LONG_TIMEOUT_MS)
             reader.awaitMotionSettled(Await.LONG_TIMEOUT_MS)
 

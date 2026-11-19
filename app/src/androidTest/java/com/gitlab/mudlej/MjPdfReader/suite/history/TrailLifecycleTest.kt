@@ -58,19 +58,13 @@ class TrailLifecycleTest {
                 hist.forwardStackPages().isEmpty(),
             )
 
-            hist.openActionsDialog()
-            assertFalse("Jump Back must be disabled after the document change", hist.tileIsEnabled(navBack()))
+            val controls = hist.openNavigationSnackbar()
+            assertFalse("Jump Back must be disabled after the document change", controls.isBackEnabled())
             assertFalse(
                 "Navigation History must be disabled after the document change",
-                hist.tileIsEnabled(navHistory()),
+                controls.isListEnabled(),
             )
-            assertEquals(
-                "a disabled tile renders at the disabled alpha",
-                HistoryReader.DISABLED_ALPHA,
-                hist.tileAlpha(navBack()),
-                HistoryReader.ALPHA_TOLERANCE,
-            )
-            hist.dismissActionsDialog()
+            controls.close()
         } finally {
             runCatching {
                 TestEnvironment.onMainThread { hist.activity().finishAndRemoveTask() }
@@ -124,18 +118,14 @@ class TrailLifecycleTest {
             hist.reader.awaitPageIndex(9)
             hist.assertBackStackStaysEmpty()
 
-            hist.openActionsDialog()
-            assertFalse("a fresh session offers no Jump Back", hist.tileIsEnabled(navBack()))
-            assertFalse("a fresh session offers no Navigation History", hist.tileIsEnabled(navHistory()))
-            hist.dismissActionsDialog()
+            val controls = hist.openNavigationSnackbar()
+            assertFalse("a fresh session offers no Jump Back", controls.isBackEnabled())
+            assertFalse("a fresh session offers no Navigation History", controls.isListEnabled())
+            controls.close()
         }
     }
 
     private fun page(oneBasedPage: Int) = NavigationHistoryScreen.pageLabel(oneBasedPage)
-
-    private fun navBack(): String = string(R.string.nav_back)
-
-    private fun navHistory(): String = string(R.string.navigation_history)
 
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 }

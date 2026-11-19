@@ -356,6 +356,14 @@
     <string name="nav_back">पीछे जाएं</string>
     <string name="nav_forward">आगे जाएं</string>
     <string name="navigation_history">नेविगेशन इतिहास</string>
+    <string name="menu_section_read">पढ़ें</string>
+    <string name="menu_section_view">दृश्य</string>
+    <string name="menu_section_file">फ़ाइल</string>
+    <string name="menu_section_tools">टूल</string>
+    <string name="menu_section_app">ऐप</string>
+    <string name="menu_more">और</string>
+    <string name="open_full_menu">हमेशा पूरा मेन्यू खोलें</string>
+    <string name="open_full_menu_summary">मेन्यू खुलने पर सबसे ज़्यादा इस्तेमाल होने वाले विकल्पों और और बटन के बजाय सभी विकल्प दिखाएँ।</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">लिंक</string>
     <string name="history_origin_bookmark">बुकमार्क</string>
