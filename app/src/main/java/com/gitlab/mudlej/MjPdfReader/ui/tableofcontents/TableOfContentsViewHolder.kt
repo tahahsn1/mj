@@ -5,6 +5,11 @@ package com.gitlab.mudlej.MjPdfReader.ui.tableofcontents
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.ImageViewCompat
@@ -23,6 +28,8 @@ class TableOfContentsViewHolder(
     private val chainColor = color(androidx.appcompat.R.attr.colorPrimary)
     private val currentFillColor = color(com.google.android.material.R.attr.colorSecondaryContainer)
     private val currentContentColor = color(com.google.android.material.R.attr.colorOnSecondaryContainer)
+    private val matchFillColor = color(com.google.android.material.R.attr.colorTertiaryContainer)
+    private val matchContentColor = color(com.google.android.material.R.attr.colorOnTertiaryContainer)
 
     fun bind(row: TableOfContentsRow) {
         val entry = row.entry
@@ -30,10 +37,16 @@ class TableOfContentsViewHolder(
         indent(entry.level)
 
         val resolvable = entry.pageIdx >= 0
-        binding.bookmarkText.text = entry.title
-        binding.bookmarkText.typeface = if (entry.level == 0) TOP_LEVEL_TYPEFACE else Typeface.DEFAULT
+        val untitled = entry.title.isNullOrBlank() && resolvable
+        val weight = if (entry.level == 0) TOP_LEVEL_TYPEFACE else Typeface.DEFAULT
+        binding.bookmarkText.text = if (untitled) {
+            itemView.context.getString(R.string.page) + " " + (entry.pageIdx + 1)
+        } else {
+            marked(entry.title, row.query)
+        }
+        binding.bookmarkText.setTypeface(weight, if (untitled) Typeface.ITALIC else Typeface.NORMAL)
         binding.bookmarkText.alpha = if (resolvable) 1f else UNRESOLVED_ENTRY_ALPHA
-        binding.bookmarkPageNumber.text = if (resolvable) (entry.pageIdx + 1).toString() else ""
+        binding.bookmarkPageNumber.text = if (resolvable) marked((entry.pageIdx + 1).toString(), row.query) else ""
 
         applyPlace(tableOfContentsAdapter.placeOf(row))
 
@@ -65,6 +78,15 @@ class TableOfContentsViewHolder(
         binding.bookmarkText.setTextColor(title)
         binding.bookmarkPageNumber.setTextColor(detail)
         ImageViewCompat.setImageTintList(binding.toggleButton, ColorStateList.valueOf(detail))
+    }
+
+    private fun marked(text: String?, query: String?): CharSequence? {
+        val range = matchRange(text, query) ?: return text
+        return SpannableString(text).apply {
+            setSpan(BackgroundColorSpan(matchFillColor), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(matchContentColor), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(StyleSpan(Typeface.BOLD), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
     }
 
     private fun bindEntryClickTarget(target: View, listener: View.OnClickListener?) {

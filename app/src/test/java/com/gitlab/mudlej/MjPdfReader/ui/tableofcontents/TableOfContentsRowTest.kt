@@ -59,6 +59,21 @@ class TableOfContentsRowTest {
         assertEquals(listOf(true, true, false, false, true, false), (0..5).map(mixed::starts))
     }
 
+    @Test fun aMatchIsFoundWhateverTheCaseAndIgnoringSpacesAroundTheQuery() {
+        assertEquals(8..10, matchRange("Section 1.2", " 1.2 "))
+        assertEquals(0..3, matchRange("Note 4", "nOTe"))
+        assertEquals(null, matchRange("Section 1.2", "9"))
+        assertEquals(null, matchRange("Section 1.2", "  "))
+        assertEquals(null, matchRange(null, "1"))
+    }
+
+    @Test fun rowsCarryTheQueryOnlyWhileFiltering() {
+        val tree = TableOfContentsTree().apply { roots = entries(*nested) }
+        assertEquals(setOf<String?>(null), tree.buildRows().map { it.query }.toSet())
+        tree.query = " note "
+        assertEquals(setOf<String?>("note"), tree.buildRows().map { it.query }.toSet())
+    }
+
     @Test fun anEmptyListHasNoSectionBreaksToMisread() {
         val sections = TableOfContentsSections(emptyList())
         assertEquals(true, sections.starts(0))

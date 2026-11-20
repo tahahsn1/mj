@@ -21,7 +21,14 @@ class TableOfContentsSectionDecoration(
     private val radius = resources.getDimension(R.dimen.table_of_contents_section_corner_radius)
     private val inset = resources.getDimensionPixelSize(R.dimen.table_of_contents_section_inset)
     private val gap = resources.getDimensionPixelSize(R.dimen.table_of_contents_section_gap)
+    private val indentStep = resources.getDimensionPixelSize(R.dimen.bookmark_indent_step)
+    private val rowMargin = resources.getDimensionPixelSize(R.dimen.bookmark_card_horizontal_margin)
+    private val guideOffset = resources.getDimensionPixelSize(R.dimen.table_of_contents_guide_offset)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = MaterialColors.getColor(recyclerView, com.google.android.material.R.attr.colorSurfaceContainer)
+    }
+    private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = resources.getDimension(R.dimen.table_of_contents_section_stroke)
         color = MaterialColors.getColor(recyclerView, com.google.android.material.R.attr.colorOutlineVariant)
@@ -49,12 +56,9 @@ class TableOfContentsSectionDecoration(
     }
 
     override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-        if (!showBorders) return
-
         val sections = currentSections()
-        val half = paint.strokeWidth / 2
-        val left = parent.paddingLeft + half
-        val right = parent.width - parent.paddingRight - half
+        val left = parent.paddingLeft.toFloat()
+        val right = (parent.width - parent.paddingRight).toFloat()
         val beyond = radius * 2
 
         val shown = (0 until parent.childCount)
@@ -63,21 +67,35 @@ class TableOfContentsSectionDecoration(
             .filter { it.first != RecyclerView.NO_POSITION }
             .sortedBy { it.first }
 
-        var top = 0f
-        shown.forEachIndexed { index, (position, child) ->
-            val opensRun = index == 0 || sections.starts(position)
-            if (opensRun) {
-                top = if (sections.starts(position)) child.top + child.translationY - inset else -beyond
-            }
-            val closesRun = index == shown.lastIndex || sections.ends(position)
-            if (closesRun) {
-                val bottom = if (sections.ends(position)) {
-                    child.bottom + child.translationY + inset
-                } else {
-                    parent.height + beyond
+        if (showBorders) {
+            var top = 0f
+            shown.forEachIndexed { index, (position, child) ->
+                val opensRun = index == 0 || sections.starts(position)
+                if (opensRun) {
+                    top = if (sections.starts(position)) child.top + child.translationY - inset else -beyond
                 }
-                bounds.set(left, top + half, right, bottom - half)
-                canvas.drawRoundRect(bounds, radius, radius, paint)
+                val closesRun = index == shown.lastIndex || sections.ends(position)
+                if (closesRun) {
+                    val bottom = if (sections.ends(position)) {
+                        child.bottom + child.translationY + inset
+                    } else {
+                        parent.height + beyond
+                    }
+                    bounds.set(left, top, right, bottom)
+                    canvas.drawRoundRect(bounds, radius, radius, paint)
+                }
+            }
+        }
+
+        val rtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        shown.forEach { (position, child) ->
+            val level = sectionRows.getOrNull(position)?.entry?.level ?: return@forEach
+            val top = child.top + child.translationY
+            val bottom = child.bottom + child.translationY
+            for (depth in 0 until level) {
+                val fromStart = rowMargin + depth * indentStep + guideOffset
+                val x = if (rtl) right - fromStart else left + fromStart
+                canvas.drawLine(x, top, x, bottom, guidePaint)
             }
         }
     }

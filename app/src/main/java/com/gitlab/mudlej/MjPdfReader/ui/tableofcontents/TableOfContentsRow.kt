@@ -8,7 +8,15 @@ data class TableOfContentsRow(
     val entry: TableOfContentsEntry,
     val expandable: Boolean,
     val expanded: Boolean,
+    val query: String? = null,
 )
+
+internal fun matchRange(text: String?, query: String?): IntRange? {
+    val wanted = query?.trim().orEmpty()
+    if (text.isNullOrEmpty() || wanted.isEmpty()) return null
+    val start = text.indexOf(wanted, ignoreCase = true)
+    return if (start < 0) null else start until start + wanted.length
+}
 
 enum class TableOfContentsPlace { CURRENT, ANCESTOR, ELSEWHERE }
 
