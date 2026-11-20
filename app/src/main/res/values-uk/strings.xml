@@ -783,6 +783,8 @@
     <string name="home_delete_from_device">Видалити з пристрою</string>
     <string name="home_rename_exists">Файл із такою назвою вже існує.</string>
     <string name="home_rename_failed">Не вдалося перейменувати файл.</string>
+    <string name="home_rename_needs_access">Щоб перейменувати цей PDF, MJ PDF потрібен доступ до всіх файлів, щоб змінити назву там, де зберігається файл. Android відкриє екран налаштувань, де це можна дозволити.</string>
+    <string name="home_rename_unavailable">Цей PDF відкрито з іншого застосунку, який не дозволяє MJ PDF змінити його назву. Перейменуйте його в тому застосунку або відкрийте файл зі сховища пристрою й перейменуйте тут.</string>
     <string name="home_delete_failed">Не вдалося видалити файл.</string>
     <string name="home_delete_confirm_message">«%1$s» буде назавжди видалено з цього пристрою.</string>
     <plurals name="home_delete_batch_confirm_message">

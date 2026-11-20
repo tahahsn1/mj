@@ -783,6 +783,8 @@
     <string name="home_delete_from_device">Supprimer le PDF</string>
     <string name="home_rename_exists">Un fichier portant ce nom existe déjà.</string>
     <string name="home_rename_failed">Impossible de renommer le fichier.</string>
+    <string name="home_rename_needs_access">Pour renommer ce PDF, MJ PDF a besoin d\'accéder à tous les fichiers, afin de pouvoir changer le nom là où le fichier est enregistré. Android ouvrira un écran de paramètres où vous pourrez l\'autoriser.</string>
+    <string name="home_rename_unavailable">Ce PDF a été ouvert depuis une autre application, qui ne permet pas à MJ PDF de changer son nom. Renommez-le dans cette application, ou ouvrez le fichier depuis le stockage de l\'appareil et renommez-le ici.</string>
     <string name="home_delete_failed">Impossible de supprimer le fichier.</string>
     <string name="home_delete_confirm_message">« %1$s » sera définitivement supprimé de cet appareil.</string>
     <plurals name="home_delete_batch_confirm_message">

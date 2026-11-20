@@ -302,6 +302,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             libraryScanner = libraryScanner,
             historyPolicy = historyPolicy,
             historyCleaner = historyCleaner,
+            permissionManager = permissionManager,
             scope = lifecycleScope,
             onOpenIncognito = { item ->
                 openInReader(
