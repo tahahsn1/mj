@@ -290,12 +290,16 @@ class ActionsDialogTest {
             ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
             ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, false)
-            reader.awaitState("the reader reloads with two pages per row") { it.pagesPerRow == 2 }
+            reader.awaitState("the reader reloads with pages one and two side by side") {
+                it.pagesPerRow == 2 && it.firstPageAlone == false && it.rowFirstPage == 0 && it.rowLastPage == 1
+            }
 
             ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.DUAL))
             ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, true)
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
-            reader.awaitState("the reader stays in two pages per row") { it.pagesPerRow == 2 }
+            reader.awaitState("the reader reloads with the first page alone") {
+                it.pagesPerRow == 2 && it.firstPageAlone == true && it.rowFirstPage == 0 && it.rowLastPage == 0
+            }
 
             ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.FIRST_PAGE_ALONE))
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, false)
