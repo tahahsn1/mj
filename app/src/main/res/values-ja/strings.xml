@@ -693,6 +693,7 @@
     <string name="collapse_all">すべて折りたたむ</string>
     <string name="locate_me">現在の読書位置を表示</string>
     <string name="table_of_contents">目次</string>
+    <string name="table_of_contents_show_borders">枠線を表示</string>
     <string name="screenshot_saved">スクリーンショットを保存しました</string>
     <string name="failed_save_screenshot">スクリーンショットを保存できませんでした</string>
     <string name="links_in_file">ファイル内のリンク</string>

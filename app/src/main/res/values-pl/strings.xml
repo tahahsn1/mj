@@ -595,6 +595,7 @@
     <string name="collapse_all">Zwiń wszystko</string>
     <string name="locate_me">Zlokalizuj mnie</string>
     <string name="table_of_contents">Spis treści</string>
+    <string name="table_of_contents_show_borders">Pokaż obramowanie</string>
     <string name="screenshot_saved">Zrzut ekranu zapisany pomyślnie</string>
     <string name="failed_save_screenshot">Nie można zapisać zrzutu ekranu!</string>
     <string name="links_in_file">Linki w pliku</string>

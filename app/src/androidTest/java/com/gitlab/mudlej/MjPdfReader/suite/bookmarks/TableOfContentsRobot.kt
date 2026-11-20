@@ -125,6 +125,12 @@ class TableOfContentsRobot {
         (card.layoutParams as ViewGroup.MarginLayoutParams).marginStart
     }
 
+    fun rowCardStrokeWidth(position: Int): Int = TestEnvironment.onMainThread {
+        val card = rowChild<MaterialCardView>(position, R.id.bookmarkCard)
+            ?: throw ConditionTimeoutException("Row $position has no card on screen")
+        card.strokeWidth
+    }
+
     fun rowCardColor(position: Int): Int = TestEnvironment.onMainThread {
         val card = rowChild<MaterialCardView>(position, R.id.bookmarkCard)
             ?: throw ConditionTimeoutException("Row $position has no card on screen")
@@ -204,6 +210,12 @@ class TableOfContentsRobot {
     fun expandAll() = tapOverflowItem(R.string.expand_all)
 
     fun collapseAll() = tapOverflowItem(R.string.collapse_all)
+
+    fun toggleBorders() = tapOverflowItem(R.string.table_of_contents_show_borders)
+
+    fun bordersItemChecked(): Boolean? = TestEnvironment.onMainThread {
+        actionBarToolbar().menu.findItem(R.id.show_entry_borders)?.isChecked
+    }
 
     fun locateMe() {
         onView(withId(R.id.locate_current_entry)).perform(click())

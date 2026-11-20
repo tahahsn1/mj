@@ -11,6 +11,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.DebugRootDescription
@@ -25,6 +26,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.ExtractorScreen
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
 import com.gitlab.mudlej.MjPdfReader.core.ui.tintIconsForChrome
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,7 +35,10 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     private lateinit var binding: ActivityTableOfContentsBinding
     private lateinit var pdfExtractor: PdfExtractor
     private val extractorScreen = ExtractorScreen(this)
-    private val tableOfContentsAdapter = TableOfContentsAdapter(this, this)
+    private val pref by lazy { Preferences(PreferenceManager.getDefaultSharedPreferences(this)) }
+    private val tableOfContentsAdapter by lazy {
+        TableOfContentsAdapter(this, this, pref.getTableOfContentsBorders())
+    }
     private var entries: List<TableOfContentsEntry> = listOf()
     private lateinit var layoutManager: LinearLayoutManager
     private lateinit var actionBarMenu: Menu
@@ -104,6 +109,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         if (::actionBarMenu.isInitialized) {
             configureSearchIcon(actionBarMenu, entries.isNotEmpty())
             configureExpandCollapseItems(actionBarMenu)
+            configureBordersItem(actionBarMenu)
             configureLocateMeItem(actionBarMenu)
             restoreSearchViewState(actionBarMenu)
         }
@@ -113,6 +119,21 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         val show = entries.any { it.hasSubEntries() }
         menu.findItem(R.id.expand_all_entries)?.isVisible = show
         menu.findItem(R.id.collapse_all_entries)?.isVisible = show
+    }
+
+    private fun configureBordersItem(menu: Menu) {
+        menu.findItem(R.id.show_entry_borders)?.apply {
+            isVisible = entries.isNotEmpty()
+            isChecked = tableOfContentsAdapter.showBorders
+        }
+    }
+
+    private fun toggleBorders(item: MenuItem) {
+        val show = !tableOfContentsAdapter.showBorders
+        pref.setTableOfContentsBorders(show)
+        tableOfContentsAdapter.showBorders = show
+        tableOfContentsAdapter.notifyItemRangeChanged(0, tableOfContentsAdapter.itemCount)
+        item.isChecked = show
     }
 
     private fun configureLocateMeItem(menu: Menu) {
@@ -164,6 +185,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         actionBarMenu = menu
         configureSearchIcon(menu, entries.isNotEmpty())
         configureExpandCollapseItems(menu)
+        configureBordersItem(menu)
         configureLocateMeItem(menu)
         initSearchView(menu)
         restoreSearchViewState(menu)
@@ -240,6 +262,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
             R.id.locate_current_entry -> locateCurrentEntry()
             R.id.expand_all_entries -> tableOfContentsAdapter.expandAll()
             R.id.collapse_all_entries -> tableOfContentsAdapter.collapseAll()
+            R.id.show_entry_borders -> toggleBorders(item)
             else -> super.onOptionsItemSelected(item)
         }
         return true

@@ -595,6 +595,7 @@
     <string name="collapse_all">Comprimi tutto</string>
     <string name="locate_me">Localizzami</string>
     <string name="table_of_contents">Indice dei contenuti</string>
+    <string name="table_of_contents_show_borders">Mostra bordi</string>
     <string name="screenshot_saved">Screenshot salvato correttamente</string>
     <string name="failed_save_screenshot">Impossibile salvare lo screenshot!</string>
     <string name="links_in_file">Link nel file</string>

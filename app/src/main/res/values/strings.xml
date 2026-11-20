@@ -717,6 +717,7 @@
     <string name="collapse_all">Collapse All</string>
     <string name="locate_me">Locate me</string>
     <string name="table_of_contents">Table of Contents</string>
+    <string name="table_of_contents_show_borders">Show Borders</string>
     <string name="screenshot_saved">Screenshot saved successfully</string>
     <string name="failed_save_screenshot">Couldn\'t save the screenshot!</string>
     <string name="links_in_file">Links in the File</string>

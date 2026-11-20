@@ -16,11 +16,13 @@ class TableOfContentsViewHolder(
 ) : RecyclerView.ViewHolder(binding.root) {
 
     private val defaultCardColor = binding.root.cardBackgroundColor
+    private val defaultStrokeWidth = binding.root.strokeWidth
 
     fun bind(row: TableOfContentsRow) {
         val entry = row.entry
         val textSize = PDF.TABLE_OF_CONTENTS_TEXT_SIZE - entry.level * PDF.TABLE_OF_CONTENTS_TEXT_SIZE_DEC
 
+        binding.root.strokeWidth = if (tableOfContentsAdapter.showBorders) defaultStrokeWidth else 0
         indent(entry.level)
         highlightCurrentEntry(entry.path)
 

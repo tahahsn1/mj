@@ -595,6 +595,7 @@
     <string name="collapse_all">Згорнути все</string>
     <string name="locate_me">Знайти мене</string>
     <string name="table_of_contents">Зміст</string>
+    <string name="table_of_contents_show_borders">Показувати рамки</string>
     <string name="screenshot_saved">Знімок екрана успішно збережено</string>
     <string name="failed_save_screenshot">Не вдалося зберегти знімок екрана!</string>
     <string name="links_in_file">Посилання у файлі</string>

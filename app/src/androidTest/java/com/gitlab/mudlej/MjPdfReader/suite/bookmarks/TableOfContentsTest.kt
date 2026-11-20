@@ -10,6 +10,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Rotation
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
@@ -473,6 +474,36 @@ class TableOfContentsTest {
                 firstVisibleBefore,
                 contents.firstVisiblePosition(),
             )
+        }
+    }
+
+    @Test
+    @TestId("BMK-58")
+    fun showBordersInTheMenuTurnsTheRowBordersOffAndOnAndIsRemembered() {
+        openContents(BookmarksFixtures.TOC) {
+            contents.awaitRowCount(BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES)
+            assertTrue("rows carry a border by default", contents.rowCardStrokeWidth(0) > 0)
+            assertEquals("Show Borders starts checked", true, contents.bordersItemChecked())
+
+            contents.toggleBorders()
+            Await.until("the rows lose their border without reopening the screen") {
+                contents.rowCardStrokeWidth(0) == 0
+            }
+            assertEquals("Show Borders is unchecked", false, contents.bordersItemChecked())
+            Await.untilPreference(Preferences.tableOfContentsBordersKey) { it == false }
+        }
+
+        openContents(BookmarksFixtures.TOC) {
+            contents.awaitRowCount(BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES)
+            assertEquals("a reopened screen keeps the rows without borders", 0, contents.rowCardStrokeWidth(0))
+            contents.tapToggle(0)
+            contents.awaitRowCount(
+                BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES + BookmarksFixtures.TOC_FIRST_ENTRY_CHILDREN
+            )
+            assertEquals("a child row has no border", 0, contents.rowCardStrokeWidth(1))
+
+            contents.toggleBorders()
+            Await.until("the rows get their border back") { contents.rowCardStrokeWidth(0) > 0 }
         }
     }
 

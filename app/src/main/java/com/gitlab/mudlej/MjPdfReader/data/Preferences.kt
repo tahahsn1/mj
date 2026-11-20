@@ -168,6 +168,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeListTitleLinesKey = "homeListTitleLines"
         const val homeGridTitleLinesKey = "homeGridTitleLines"
         const val homeTitleEllipsizeKey = "homeTitleEllipsize"
+        const val tableOfContentsBordersKey = "tableOfContentsBorders"
         const val homeBadgePagesKey = "homeBadgePages"
         const val homeBadgeProgressKey = "homeBadgeProgress"
         const val homeBadgeLastOpenedKey = "homeBadgeLastOpened"
@@ -271,6 +272,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeListTitleLinesDefault = 2
         const val homeGridTitleLinesDefault = 2
         const val homeTitleEllipsizeDefault = "END"
+        const val tableOfContentsBordersDefault = true
         const val homeBadgeDefault = true
         const val homeSortDefault = "NAME"
         const val historyEnabledDefault = true
@@ -329,7 +331,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeFolderFlatKey, homeBadgePagesKey, homeBadgeProgressKey, homeBadgeLastOpenedKey,
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
-                textModeReadableLineLengthKey,
+                textModeReadableLineLengthKey, tableOfContentsBordersKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -530,6 +532,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getHomeListTitleLines() = safeGetInt(homeListTitleLinesKey, homeListTitleLinesDefault)
     fun getHomeGridTitleLines() = safeGetInt(homeGridTitleLinesKey, homeGridTitleLinesDefault)
     fun getHomeTitleEllipsize() = safeGetEnum<HomeTitleEllipsize>(homeTitleEllipsizeKey, homeTitleEllipsizeDefault)
+    fun getTableOfContentsBorders() = safeGetBoolean(tableOfContentsBordersKey, tableOfContentsBordersDefault)
     fun getHomeBadgePages() = safeGetBoolean(homeBadgePagesKey, homeBadgeDefault)
     fun getHomeBadgeProgress() = safeGetBoolean(homeBadgeProgressKey, homeBadgeDefault)
     fun getHomeBadgeLastOpened() = safeGetBoolean(homeBadgeLastOpenedKey, homeBadgeDefault)
@@ -673,6 +676,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setHomeListTitleLines(value: Int) = prefMan.edit().putInt(homeListTitleLinesKey, value).apply()
     fun setHomeGridTitleLines(value: Int) = prefMan.edit().putInt(homeGridTitleLinesKey, value).apply()
     fun setHomeTitleEllipsize(value: HomeTitleEllipsize) = prefMan.edit().putString(homeTitleEllipsizeKey, value.name).apply()
+    fun setTableOfContentsBorders(value: Boolean) = prefMan.edit().putBoolean(tableOfContentsBordersKey, value).apply()
     fun setHomeBadgePages(value: Boolean) = prefMan.edit().putBoolean(homeBadgePagesKey, value).apply()
     fun setHomeBadgeProgress(value: Boolean) = prefMan.edit().putBoolean(homeBadgeProgressKey, value).apply()
     fun setHomeBadgeLastOpened(value: Boolean) = prefMan.edit().putBoolean(homeBadgeLastOpenedKey, value).apply()

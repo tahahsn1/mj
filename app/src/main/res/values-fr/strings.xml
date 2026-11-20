@@ -595,6 +595,7 @@
     <string name="collapse_all">Tout replier</string>
     <string name="locate_me">Me localiser</string>
     <string name="table_of_contents">Table des matières</string>
+    <string name="table_of_contents_show_borders">Afficher les bordures</string>
     <string name="screenshot_saved">Copie d\'écran sauvegardée avec succès</string>
     <string name="failed_save_screenshot">Impossible de sauvegarder la copie d\'écran</string>
     <string name="links_in_file">Liens dans le fichier</string>

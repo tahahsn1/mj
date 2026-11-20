@@ -11,7 +11,8 @@ import com.gitlab.mudlej.MjPdfReader.databinding.TableOfContentsRowItemBinding
 
 class TableOfContentsAdapter(
     val bookmarkFunctions: TableOfContentsFunctions,
-    val activity: TableOfContentsActivity
+    val activity: TableOfContentsActivity,
+    var showBorders: Boolean,
 ) : ListAdapter<TableOfContentsRow, TableOfContentsViewHolder>(TableOfContentsComparator()) {
 
     private val tree = TableOfContentsTree()
