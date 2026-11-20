@@ -271,6 +271,7 @@ class ReaderNavigationController(
                     annotation.pdfBounds,
                     annotation.quote,
                     annotation.note,
+                    annotation.underline,
                 ),
             )
         }

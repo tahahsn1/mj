@@ -514,6 +514,12 @@
     <string name="copy">نسخ</string>
     <string name="copy_all">نسخ الكل</string>
     <string name="highlight_update_failed">تعذر تحديث التظليل</string>
+    <string name="underline_failed">تعذر إضافة التسطير</string>
+    <string name="annotation_style_highlight">نمط التظليل</string>
+    <string name="annotation_style_underline">نمط التسطير</string>
+    <string name="underline_color">تسطير %1$s</string>
+    <string name="read_aloud">القراءة بصوت عالٍ</string>
+    <string name="read_aloud_coming">القراءة بصوت عالٍ قادمة في حدود MJ PDF v3.7.0</string>
     <string name="form_field">حقل نموذج</string>
     <string name="form_field_update_failed">تعذر تحديث حقل النموذج</string>
     <string name="add_signature">إضافة توقيع</string>

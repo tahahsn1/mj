@@ -34,6 +34,11 @@ class AnnotationPreviewTagTest {
     }
 
     @Test
+    fun switchingTheStyleOfAMarkDrawnByTheAppKeepsThePagePreviewTag() {
+        assertNull(AnnotationController.renderAffectingHash(AnnotationEdit.SetStyle(3, "group-a", true)))
+    }
+
+    @Test
     fun settingANoteKeepsThePagePreviewTag() {
         assertNull(AnnotationController.renderAffectingHash(AnnotationEdit.SetNote(3, "", "note", null, 2)))
     }

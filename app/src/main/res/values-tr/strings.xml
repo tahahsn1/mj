@@ -514,6 +514,12 @@
     <string name="copy">Kopyala</string>
     <string name="copy_all">Hepsini Kopyala</string>
     <string name="highlight_update_failed">Vurgu güncellenemedi</string>
+    <string name="underline_failed">Altı çizgi eklenemedi</string>
+    <string name="annotation_style_highlight">Vurgu stili</string>
+    <string name="annotation_style_underline">Altı çizili stil</string>
+    <string name="underline_color">%1$s altını çiz</string>
+    <string name="read_aloud">Sesli oku</string>
+    <string name="read_aloud_coming">Sesli okuma MJ PDF v3.7.0 civarında geliyor</string>
     <string name="form_field">Form alanı</string>
     <string name="form_field_update_failed">Form alanı güncellenemedi</string>
     <string name="add_signature">İmza ekle</string>

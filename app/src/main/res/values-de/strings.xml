@@ -514,6 +514,12 @@
     <string name="copy">Kopieren</string>
     <string name="copy_all">Alles kopieren</string>
     <string name="highlight_update_failed">Hervorhebung konnte nicht aktualisiert werden</string>
+    <string name="underline_failed">Unterstreichung konnte nicht hinzugefügt werden</string>
+    <string name="annotation_style_highlight">Stil: Hervorheben</string>
+    <string name="annotation_style_underline">Stil: Unterstreichen</string>
+    <string name="underline_color">%1$s unterstreichen</string>
+    <string name="read_aloud">Vorlesen</string>
+    <string name="read_aloud_coming">Vorlesen kommt etwa mit MJ PDF v3.7.0</string>
     <string name="form_field">Formularfeld</string>
     <string name="form_field_update_failed">Formularfeld konnte nicht aktualisiert werden</string>
     <string name="add_signature">Signatur hinzufügen</string>

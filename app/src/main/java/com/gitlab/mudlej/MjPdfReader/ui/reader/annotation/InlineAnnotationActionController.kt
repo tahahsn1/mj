@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
@@ -34,6 +35,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
+import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.ui.reader.share.showShareQuoteDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -50,6 +52,8 @@ class InlineAnnotationActionController(
     private val updateSaveUiPosition: () -> Unit,
     private val isDetectExistingHighlightsEnabled: () -> Boolean,
     private val getHighlightColors: () -> List<Int>,
+    private val getUnderlineStyle: () -> Boolean,
+    private val setUnderlineStyle: (Boolean) -> Unit,
     private val getDocumentName: () -> String,
     private val getTranslationSettings: () -> TranslationSettings,
     private val onDefineWord: (String, () -> Unit) -> Boolean,
@@ -79,19 +83,25 @@ class InlineAnnotationActionController(
                 dismissCard()
             }
         }
+        binding.textSelectionReadAloudButton.setOnClickListener {
+            toast(activity, R.string.read_aloud_coming, Toast.LENGTH_SHORT)
+        }
         binding.textSelectionDiscardButton.setOnClickListener { dismissCard() }
         rebuildHighlightSwatches()
+        binding.textSelectionStyleButton.setOnClickListener { toggleStyle() }
         binding.textSelectionDeleteHighlightButton.setOnClickListener { deleteActiveHighlightAnnotation() }
         binding.saveAnnotationsFab.setOnClickListener { onSaveClicked() }
     }
 
     private val swatchIds = mutableListOf<Int>()
+    private val swatchColors = mutableMapOf<Int, Int>()
 
     fun rebuildHighlightSwatches() {
         val container = binding.textSelectionActionContent
         val density = container.resources.displayMetrics.density
         swatchIds.forEach { id -> container.findViewById<View>(id)?.let(container::removeView) }
         swatchIds.clear()
+        swatchColors.clear()
         getHighlightColors().forEach { color ->
             val swatchButton = FrameLayout(container.context).apply {
                 id = View.generateViewId()
@@ -101,7 +111,6 @@ class InlineAnnotationActionController(
                 setBackgroundResource(backgroundValue.resourceId)
                 isClickable = true
                 isFocusable = true
-                HighlightPalette.fromColor(color)?.let { contentDescription = context.getString(it.labelRes) }
                 setOnClickListener { applyHighlightColor(color) }
             }
             val swatchCard = MaterialCardView(container.context).apply {
@@ -115,8 +124,66 @@ class InlineAnnotationActionController(
             swatchButton.addView(swatchCard)
             container.addView(swatchButton)
             swatchIds.add(swatchButton.id)
+            swatchColors[swatchButton.id] = color
         }
-        binding.textSelectionSwatchFlow.referencedIds = swatchIds.toIntArray()
+        binding.textSelectionSwatchFlow.referencedIds =
+            (listOf(binding.textSelectionStyleButton.id) + swatchIds).toIntArray()
+        applyStyleState(getUnderlineStyle())
+    }
+
+    private fun applyStyleState(underline: Boolean) {
+        val button = binding.textSelectionStyleButton
+        button.setIconResource(if (underline) R.drawable.ic_style_underline else R.drawable.ic_style_highlight)
+        button.contentDescription = activity.getString(
+            if (underline) R.string.annotation_style_underline else R.string.annotation_style_highlight
+        )
+        val container = binding.textSelectionActionContent
+        swatchIds.forEach { id ->
+            val swatch = container.findViewById<View>(id) ?: return@forEach
+            val palette = swatchColors[id]?.let(HighlightPalette::fromColor) ?: return@forEach
+            swatch.contentDescription = if (underline) {
+                activity.getString(R.string.underline_color, activity.getString(palette.nameRes))
+            } else {
+                activity.getString(palette.labelRes)
+            }
+        }
+    }
+
+    private fun toggleStyle() {
+        val annotation = activeHighlightAnnotation
+        if (annotation != null) {
+            convertActiveAnnotationStyle(annotation, !annotation.underline)
+            return
+        }
+        val underline = !getUnderlineStyle()
+        setUnderlineStyle(underline)
+        applyStyleState(underline)
+    }
+
+    private fun convertActiveAnnotationStyle(annotation: PDFView.HighlightAnnotation, underline: Boolean) {
+        if (!canEditDocument()) {
+            return
+        }
+        if (!binding.pdfView.setHighlightAnnotationStyle(annotation, underline)) {
+            AppSnackbar.make(binding.root, R.string.highlight_update_failed, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        setUnderlineStyle(underline)
+        onAnnotationEdit(AnnotationEdit.SetStyle(annotation.pageIndex, annotation.groupKey, underline))
+        val converted = PDFView.HighlightAnnotation(
+            annotation.pageIndex,
+            annotation.annotationIndex,
+            annotation.groupKey,
+            annotation.viewBounds,
+            annotation.pdfBounds,
+            annotation.quote,
+            annotation.note,
+            underline,
+        )
+        activeHighlightAnnotation = converted
+        binding.pdfView.setSelectedHighlightAnnotation(converted)
+        applyStyleState(underline)
+        refreshCardRendering()
     }
 
     fun handleImmediatePdfTap(event: MotionEvent): Boolean {
@@ -147,8 +214,11 @@ class InlineAnnotationActionController(
         binding.textSelectionSearchWebButton.visibility = View.VISIBLE
         binding.textSelectionNoteButton.visibility = View.VISIBLE
         binding.textSelectionTranslateButton.visibility = View.VISIBLE
+        binding.textSelectionReadAloudButton.visibility = View.VISIBLE
         binding.textSelectionDeleteHighlightButton.visibility = View.GONE
         binding.textSelectionDiscardButton.visibility = View.VISIBLE
+        binding.textSelectionStyleButton.visibility = View.VISIBLE
+        applyStyleState(getUnderlineStyle())
         applyNoteButtonState(hasNote = false)
         showCard(viewBounds)
     }
@@ -191,9 +261,13 @@ class InlineAnnotationActionController(
         binding.textSelectionShareButton.visibility = textActionVisibility
         binding.textSelectionSearchWebButton.visibility = textActionVisibility
         binding.textSelectionTranslateButton.visibility = textActionVisibility
+        binding.textSelectionReadAloudButton.visibility = textActionVisibility
         binding.textSelectionNoteButton.visibility = View.VISIBLE
         binding.textSelectionDeleteHighlightButton.visibility = View.VISIBLE
         binding.textSelectionDiscardButton.visibility = View.GONE
+        binding.textSelectionStyleButton.visibility =
+            if (annotation.groupKey.isEmpty()) View.GONE else View.VISIBLE
+        applyStyleState(annotation.underline)
         applyNoteButtonState(hasNote = annotation.note.isNotBlank())
         showCard(annotation.viewBounds)
     }
@@ -259,20 +333,27 @@ class InlineAnnotationActionController(
         val request = binding.pdfView.getHighlightRequest()
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
+        val underline = getUnderlineStyle()
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, underline)
         ) {
-            AppSnackbar.make(binding.root, R.string.highlight_failed, Snackbar.LENGTH_SHORT).show()
+            AppSnackbar.make(
+                binding.root,
+                if (underline) R.string.underline_failed else R.string.highlight_failed,
+                Snackbar.LENGTH_SHORT,
+            ).show()
             return
         }
 
         binding.pdfView.clearTextSelection()
         refreshCardRendering()
         onAnnotationEdit(
-            AnnotationEdit.Add(request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate)
+            AnnotationEdit.Add(
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, underline,
+            )
         )
     }
 
@@ -371,17 +452,24 @@ class InlineAnnotationActionController(
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
         val color = HighlightPalette.noteHighlight.colorValue
+        val underline = getUnderlineStyle()
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, underline)
         ) {
-            AppSnackbar.make(binding.root, R.string.highlight_failed, Snackbar.LENGTH_SHORT).show()
+            AppSnackbar.make(
+                binding.root,
+                if (underline) R.string.underline_failed else R.string.highlight_failed,
+                Snackbar.LENGTH_SHORT,
+            ).show()
             return
         }
         onAnnotationEdit(
-            AnnotationEdit.Add(request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate)
+            AnnotationEdit.Add(
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, underline,
+            )
         )
 
         val reference = PDFView.HighlightAnnotation(request.pageIndex, -1, groupKey, null, "")

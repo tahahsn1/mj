@@ -103,6 +103,12 @@ static bool setAnnotAsciiString(FPDF_ANNOTATION annot, const char* key, const ch
     return FPDFAnnot_SetStringValue(annot, key, wide.data());
 }
 
+static bool setAnnotWideValue(FPDF_ANNOTATION annot, const char* key, const std::vector<FPDF_WCHAR>& value) {
+    std::vector<FPDF_WCHAR> terminated(value);
+    terminated.push_back(0);
+    return FPDFAnnot_SetStringValue(annot, key, terminated.data());
+}
+
 static std::string colorToHex(unsigned int red, unsigned int green, unsigned int blue) {
     char buffer[7];
     snprintf(buffer, sizeof(buffer), "%02X%02X%02X", red & 0xFF, green & 0xFF, blue & 0xFF);
@@ -458,8 +464,12 @@ static std::vector<FPDF_WCHAR> getFormFieldWideString(FormFieldStringGetter gett
     return value;
 }
 
+static bool isTextMarkSubtype(FPDF_ANNOTATION_SUBTYPE subtype) {
+    return subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_UNDERLINE;
+}
+
 static bool isAppHighlightAnnotation(FPDF_ANNOTATION annot) {
-    if (annot == NULL || FPDFAnnot_GetSubtype(annot) != FPDF_ANNOT_HIGHLIGHT) {
+    if (annot == NULL || !isTextMarkSubtype(FPDFAnnot_GetSubtype(annot))) {
         return false;
     }
     std::vector<FPDF_WCHAR> group = getAnnotWideString(annot, "MJGroup");
@@ -472,7 +482,7 @@ static bool isAppHighlightAnnotation(FPDF_ANNOTATION annot) {
 static bool isEditableHighlightAnnotation(FPDF_ANNOTATION annot, const std::vector<FPDF_WCHAR>& group) {
     if (group.empty()) {
         return annot != NULL
-                && FPDFAnnot_GetSubtype(annot) == FPDF_ANNOT_HIGHLIGHT
+                && isTextMarkSubtype(FPDFAnnot_GetSubtype(annot))
                 && getAnnotWideString(annot, "MJSearch").empty();
     }
     return isAppHighlightAnnotation(annot) && wideEquals(getAnnotWideString(annot, "MJGroup"), group);
@@ -1627,6 +1637,10 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
     jint green,
     jint blue,
     jint alpha,
+    jboolean underline,
+    jint inkRed,
+    jint inkGreen,
+    jint inkBlue,
     jstring contents,
     jstring groupKey,
     jstring creationDate
@@ -1637,9 +1651,13 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
     if (doc == NULL || page == NULL || rects == NULL) {
         return false;
     }
-    if (!FPDFAnnot_IsSupportedSubtype(FPDF_ANNOT_HIGHLIGHT)) {
+    FPDF_ANNOTATION_SUBTYPE subtype = underline ? FPDF_ANNOT_UNDERLINE : FPDF_ANNOT_HIGHLIGHT;
+    if (!FPDFAnnot_IsSupportedSubtype(subtype)) {
         return false;
     }
+    unsigned int strokeRed = underline ? inkRed : red;
+    unsigned int strokeGreen = underline ? inkGreen : green;
+    unsigned int strokeBlue = underline ? inkBlue : blue;
 
     jsize rectCount = env->GetArrayLength(rects);
     if (rectCount <= 0) {
@@ -1683,7 +1701,7 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
             continue;
         }
 
-        FPDF_ANNOTATION annot = FPDFPage_CreateAnnot(page, FPDF_ANNOT_HIGHLIGHT);
+        FPDF_ANNOTATION annot = FPDFPage_CreateAnnot(page, subtype);
         if (annot == NULL) {
             success = false;
             break;
@@ -1701,7 +1719,7 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
         std::string name = makeAnnotName();
         std::string colorValue = colorToHex(red, green, blue);
         bool annotSuccess = FPDFAnnot_SetRect(annot, &rect)
-                && FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, 255)
+                && FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, strokeRed, strokeGreen, strokeBlue, 255)
                 && FPDFAnnot_AppendAttachmentPoints(annot, &quadpoints)
                 && FPDFAnnot_SetFlags(annot, FPDF_ANNOT_FLAG_PRINT | FPDF_ANNOT_FLAG_HIDDEN)
                 && setAnnotWideString(env, annot, "MJQuote", contents)
@@ -1844,7 +1862,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
     }
     jmethodID rectConstructor = env->GetMethodID(rectClass, "<init>", "(FFFF)V");
     jmethodID hitConstructor = env->GetMethodID(hitClass, "<init>",
-            "(ILjava/lang/String;Landroid/graphics/RectF;Ljava/lang/String;IZZLjava/lang/String;Ljava/lang/String;)V");
+            "(ILjava/lang/String;Landroid/graphics/RectF;Ljava/lang/String;IZZLjava/lang/String;Ljava/lang/String;Z)V");
     if (rectConstructor == NULL || hitConstructor == NULL) {
         env->DeleteLocalRef(rectClass);
         env->DeleteLocalRef(hitClass);
@@ -1858,7 +1876,8 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
         if (annot == NULL) {
             continue;
         }
-        if (FPDFAnnot_GetSubtype(annot) != FPDF_ANNOT_HIGHLIGHT) {
+        FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
+        if (!isTextMarkSubtype(subtype)) {
             FPDFPage_CloseAnnot(annot);
             continue;
         }
@@ -1894,9 +1913,10 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
         jstring createdString = wideToJString(env, getAnnotWideString(annot, "CreationDate"));
         jboolean appOwned = isAppHighlightAnnotation(annot);
         jboolean searchResult = !getAnnotWideString(annot, "MJSearch").empty();
+        jboolean underline = subtype == FPDF_ANNOT_UNDERLINE;
         jobject hitObject = env->NewObject(hitClass, hitConstructor,
                 static_cast<jint>(i), groupString, rectObject, contentsString, static_cast<jint>(color), appOwned,
-                searchResult, noteString, createdString);
+                searchResult, noteString, createdString, underline);
         if (hitObject != NULL) {
             annotations.push_back(env->NewGlobalRef(hitObject));
             env->DeleteLocalRef(hitObject);
@@ -1933,7 +1953,10 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationColor)(JNI_ARGS,
     jstring groupKey,
     jint red,
     jint green,
-    jint blue
+    jint blue,
+    jint inkRed,
+    jint inkGreen,
+    jint inkBlue
 ) {
     FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
     if (page == NULL) {
@@ -1959,7 +1982,11 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationColor)(JNI_ARGS,
         if (matches) {
             updatedAny = true;
             FPDFAnnot_SetAP(annot, FPDF_ANNOT_APPEARANCEMODE_NORMAL, NULL);
-            if (!FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, 255)
+            bool underline = FPDFAnnot_GetSubtype(annot) == FPDF_ANNOT_UNDERLINE;
+            if (!FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color,
+                                    underline ? inkRed : red,
+                                    underline ? inkGreen : green,
+                                    underline ? inkBlue : blue, 255)
                     || !setAnnotAsciiString(annot, "MJColor", colorValue.c_str())) {
                 success = false;
             }
@@ -2064,6 +2091,128 @@ JNI_FUNC(jboolean, PdfiumCore, nativeRemoveHighlightAnnotation)(JNI_ARGS,
     }
 
     return removedAny && success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationStyle)(JNI_ARGS,
+    jlong docPtr,
+    jlong pagePtr,
+    jstring groupKey,
+    jboolean underline,
+    jint inkRed,
+    jint inkGreen,
+    jint inkBlue
+) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    std::vector<FPDF_WCHAR> group = jstringToWide(env, groupKey);
+    if (doc == NULL || page == NULL || group.empty()) {
+        return false;
+    }
+    FPDF_ANNOTATION_SUBTYPE target = underline ? FPDF_ANNOT_UNDERLINE : FPDF_ANNOT_HIGHLIGHT;
+    if (!FPDFAnnot_IsSupportedSubtype(target)) {
+        return false;
+    }
+
+    static const char* const copiedKeys[] = {
+            "MJQuote", "T", "NM", "MJGroup", "MJColor", "CreationDate", "Contents", "M"
+    };
+    const size_t copiedKeyCount = sizeof(copiedKeys) / sizeof(copiedKeys[0]);
+
+    bool matchedAny = false;
+    bool success = true;
+    std::vector<int> sourceIndexes;
+    std::vector<int> createdIndexes;
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    for (int i = 0; i < annotCount && success; i++) {
+        FPDF_ANNOTATION source = FPDFPage_GetAnnot(page, i);
+        if (source == NULL) {
+            continue;
+        }
+        if (!isAppHighlightAnnotation(source) || !wideEquals(getAnnotWideString(source, "MJGroup"), group)) {
+            FPDFPage_CloseAnnot(source);
+            continue;
+        }
+        matchedAny = true;
+        if (FPDFAnnot_GetSubtype(source) == target) {
+            FPDFPage_CloseAnnot(source);
+            continue;
+        }
+
+        FS_RECTF rect;
+        unsigned int red = 255;
+        unsigned int green = 255;
+        unsigned int blue = 0;
+        unsigned int alpha = 255;
+        bool read = FPDFAnnot_GetRect(source, &rect)
+                && getHighlightAnnotationColor(source, &red, &green, &blue, &alpha);
+        std::vector<FS_QUADPOINTSF> quads;
+        size_t quadCount = read ? FPDFAnnot_CountAttachmentPoints(source) : 0;
+        for (size_t q = 0; q < quadCount && read; q++) {
+            FS_QUADPOINTSF quad;
+            if (!FPDFAnnot_GetAttachmentPoints(source, q, &quad)) {
+                read = false;
+            }
+            quads.push_back(quad);
+        }
+        std::vector<std::vector<FPDF_WCHAR> > values;
+        std::vector<bool> present;
+        for (size_t k = 0; k < copiedKeyCount; k++) {
+            present.push_back(FPDFAnnot_HasKey(source, copiedKeys[k]));
+            values.push_back(getAnnotWideString(source, copiedKeys[k]));
+        }
+        int flags = FPDFAnnot_GetFlags(source);
+        FPDFPage_CloseAnnot(source);
+        if (!read || quads.empty()) {
+            success = false;
+            break;
+        }
+
+        FPDF_ANNOTATION created = FPDFPage_CreateAnnot(page, target);
+        if (created == NULL) {
+            success = false;
+            break;
+        }
+        bool written = FPDFAnnot_SetRect(created, &rect)
+                && FPDFAnnot_SetColor(created, FPDFANNOT_COLORTYPE_Color,
+                                      underline ? inkRed : red,
+                                      underline ? inkGreen : green,
+                                      underline ? inkBlue : blue, 255)
+                && FPDFAnnot_SetFlags(created, flags | FPDF_ANNOT_FLAG_PRINT | FPDF_ANNOT_FLAG_HIDDEN);
+        for (size_t q = 0; q < quads.size() && written; q++) {
+            written = FPDFAnnot_AppendAttachmentPoints(created, &quads[q]);
+        }
+        for (size_t k = 0; k < copiedKeyCount && written; k++) {
+            if (present[k]) {
+                written = setAnnotWideValue(created, copiedKeys[k], values[k]);
+            }
+        }
+        int createdIndex = FPDFPage_GetAnnotIndex(page, created);
+        FPDFPage_CloseAnnot(created);
+        if (createdIndex >= 0) {
+            createdIndexes.push_back(createdIndex);
+        }
+        if (!written || createdIndex < 0) {
+            success = false;
+            break;
+        }
+        sourceIndexes.push_back(i);
+    }
+
+    if (!success) {
+        for (std::vector<int>::reverse_iterator it = createdIndexes.rbegin(); it != createdIndexes.rend(); ++it) {
+            FPDFPage_RemoveAnnot(page, *it);
+        }
+        return false;
+    }
+    for (std::vector<int>::reverse_iterator it = sourceIndexes.rbegin(); it != sourceIndexes.rend(); ++it) {
+        if (!FPDFPage_RemoveAnnot(page, *it)) {
+            success = false;
+        }
+    }
+    if (!createdIndexes.empty()) {
+        doc->pagesWithAppHighlights.insert(page);
+    }
+    return matchedAny && success;
 }
 
 static jobject buildFormFieldObject(JNIEnv* env, FPDF_FORMHANDLE formHandle,

@@ -26,6 +26,48 @@ class AnnotationEditJournalLineTest {
     }
 
     @Test
+    fun addingAnUnderlineKeepsItsStyleThroughTheJournal() {
+        val edit = AnnotationEdit.Add(2, "group-u", listOf(rect(1f, 2f, 30f, 40f)), 42, "text", underline = true)
+        val decoded = roundTrip(edit, "add") as AnnotationEdit.Add
+
+        assertTrue(decoded.underline)
+        assertEquals("group-u", decoded.group)
+        assertEquals(42, decoded.color)
+        assertRect(edit.rects.single(), decoded.rects.single())
+    }
+
+    @Test
+    fun aHighlightLineCarriesNoUnderlineKey() {
+        val line = AnnotationEdit.Add(2, "group-h", listOf(rect(1f, 2f, 30f, 40f)), 42, "text").toJsonLine()
+
+        assertFalse(JsonParser.parseString(line).asJsonObject.has("underline"))
+        assertFalse((AnnotationEdit.fromJsonLine(line) as AnnotationEdit.Add).underline)
+    }
+
+    @Test
+    fun addLinesWrittenBeforeUnderlinesDecodeAsHighlights() {
+        val line = """{"op":"add","page":1,"group":"g","color":42,"contents":"c","rects":[[1,2,3,4]]}"""
+
+        assertFalse((AnnotationEdit.fromJsonLine(line) as AnnotationEdit.Add).underline)
+    }
+
+    @Test
+    fun settingTheStylePreservesTheGroupAndBothDirections() {
+        val toUnderline = roundTrip(AnnotationEdit.SetStyle(4, "group-s", true), "setStyle") as AnnotationEdit.SetStyle
+        val toHighlight = roundTrip(AnnotationEdit.SetStyle(4, "group-s", false), "setStyle") as AnnotationEdit.SetStyle
+
+        assertEquals(4, toUnderline.page)
+        assertEquals("group-s", toUnderline.group)
+        assertTrue(toUnderline.underline)
+        assertFalse(toHighlight.underline)
+    }
+
+    @Test
+    fun aStyleLineWithoutItsStyleIsDiscarded() {
+        assertNull(AnnotationEdit.fromJsonLine("""{"op":"setStyle","page":4,"group":"g"}"""))
+    }
+
+    @Test
     fun recoloringPreservesTheTargetAndColor() {
         val decoded = roundTrip(AnnotationEdit.Recolor(8, "group-b", -65536), "recolor") as AnnotationEdit.Recolor
 

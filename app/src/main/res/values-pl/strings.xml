@@ -514,6 +514,12 @@
     <string name="copy">Kopiuj</string>
     <string name="copy_all">Kopiuj wszystko</string>
     <string name="highlight_update_failed">Nie udało się zaktualizować zaznaczenia</string>
+    <string name="underline_failed">Nie udało się dodać podkreślenia</string>
+    <string name="annotation_style_highlight">Styl zaznaczenia</string>
+    <string name="annotation_style_underline">Styl podkreślenia</string>
+    <string name="underline_color">Podkreślenie: %1$s</string>
+    <string name="read_aloud">Czytaj na głos</string>
+    <string name="read_aloud_coming">Czytanie na głos pojawi się około MJ PDF v3.7.0</string>
     <string name="form_field">Pole formularza</string>
     <string name="form_field_update_failed">Nie udało się zaktualizować pola formularza</string>
     <string name="add_signature">Dodaj podpis</string>

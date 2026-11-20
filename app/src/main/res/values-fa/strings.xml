@@ -514,6 +514,12 @@
     <string name="copy">رونویسی</string>
     <string name="copy_all">رونویسی همه</string>
     <string name="highlight_update_failed">به‌روزرسانی هایلایت ناموفق بود</string>
+    <string name="underline_failed">افزودن خط زیر ناموفق بود</string>
+    <string name="annotation_style_highlight">سبک هایلایت</string>
+    <string name="annotation_style_underline">سبک خط زیر</string>
+    <string name="underline_color">خط زیر %1$s</string>
+    <string name="read_aloud">خواندن با صدای بلند</string>
+    <string name="read_aloud_coming">خواندن با صدای بلند حدود MJ PDF v3.7.0 می‌آید</string>
     <string name="form_field">فیلد فرم</string>
     <string name="form_field_update_failed">به‌روزرسانی فیلد فرم ناموفق بود</string>
     <string name="add_signature">افزودن امضا</string>

@@ -224,6 +224,7 @@ public class PDFView extends RelativeLayout {
         public final RectF pdfBounds;
         public final String quote;
         public final String note;
+        public final boolean underline;
 
         public HighlightAnnotation(int pageIndex, int annotationIndex, String groupKey,
                                    RectF viewBounds, String quote) {
@@ -237,6 +238,12 @@ public class PDFView extends RelativeLayout {
 
         public HighlightAnnotation(int pageIndex, int annotationIndex, String groupKey,
                                    RectF viewBounds, RectF pdfBounds, String quote, String note) {
+            this(pageIndex, annotationIndex, groupKey, viewBounds, pdfBounds, quote, note, false);
+        }
+
+        public HighlightAnnotation(int pageIndex, int annotationIndex, String groupKey,
+                                   RectF viewBounds, RectF pdfBounds, String quote, String note,
+                                   boolean underline) {
             this.pageIndex = pageIndex;
             this.annotationIndex = annotationIndex;
             this.groupKey = groupKey == null ? "" : groupKey;
@@ -244,6 +251,7 @@ public class PDFView extends RelativeLayout {
             this.pdfBounds = pdfBounds == null ? null : new RectF(pdfBounds);
             this.quote = quote == null ? "" : quote;
             this.note = note == null ? "" : note;
+            this.underline = underline;
         }
     }
 
@@ -728,6 +736,12 @@ public class PDFView extends RelativeLayout {
 
     private Paint noteUnderlinePaint;
 
+    private Paint underlinePaint;
+
+    private Paint underlineWavePaint;
+
+    private final Path underlineWavePath = new Path();
+
     private final List<RectF> noteUnderlineRects = new ArrayList<>();
 
     private Paint formFieldFillPaint;
@@ -891,6 +905,12 @@ public class PDFView extends RelativeLayout {
         noteUnderlinePaint.setStrokeCap(Paint.Cap.ROUND);
         noteUnderlinePaint.setPathEffect(new DashPathEffect(
                 new float[]{0.01f, NOTE_UNDERLINE_SPACING_DP * density}, 0f));
+        underlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        underlinePaint.setStyle(Style.FILL);
+        underlineWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        underlineWavePaint.setStyle(Style.STROKE);
+        underlineWavePaint.setStrokeCap(Paint.Cap.ROUND);
+        underlineWavePaint.setStrokeJoin(Paint.Join.ROUND);
         formFieldFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         formFieldFillPaint.setStyle(Style.FILL);
         formFieldFillPaint.setColor(FORM_FIELD_FILL_COLOR);
@@ -1533,6 +1553,10 @@ public class PDFView extends RelativeLayout {
             Map<String, List<PdfDocument.HighlightAnnotation>> groups =
                     pdfFile.peekHighlightAnnotationGroups(page, annotations);
             for (List<PdfDocument.HighlightAnnotation> members : groups.values()) {
+                if (members.get(0).isUnderline()) {
+                    drawUnderlineGroup(canvas, page, members);
+                    continue;
+                }
                 Paint overlayPaint = highlightOverlayPaint(members.get(0));
                 boolean hasNote = HighlightNoteMarker.groupHasNote(members);
                 if (overlayPaint == null && !hasNote) {
@@ -1565,6 +1589,45 @@ public class PDFView extends RelativeLayout {
                     drawNoteUnderlines(canvas, members.get(0).getColor());
                 }
             }
+        }
+    }
+
+    private void drawUnderlineGroup(Canvas canvas, int page, List<PdfDocument.HighlightAnnotation> members) {
+        PdfDocument.HighlightAnnotation first = members.get(0);
+        boolean hasNote = HighlightNoteMarker.groupHasNote(members);
+        if (!UnderlineMarker.shouldDraw(first.isAppOwned(), nightMode, hasNote)) {
+            return;
+        }
+        underlinePaint.setColor(UnderlineMarker.color(first.getColor(), first.isAppOwned(), nightMode));
+        float density = getResources().getDisplayMetrics().density;
+        for (PdfDocument.HighlightAnnotation annotation : members) {
+            RectF bounds = annotation.getBounds();
+            RectF docRect = pdfFile.pdfRectToDocument(
+                    page,
+                    zoom,
+                    bounds.left,
+                    bounds.bottom,
+                    bounds.right,
+                    bounds.top
+            );
+            if (docRect == null) {
+                continue;
+            }
+            float width = UnderlineMarker.width(docRect.height(), density);
+            if (!hasNote) {
+                canvas.drawRect(docRect.left, docRect.bottom - width, docRect.right, docRect.bottom, underlinePaint);
+                continue;
+            }
+            float centerY = docRect.bottom + width / 2f;
+            float[] segments = UnderlineMarker.waveSegments(docRect.left, docRect.right, centerY, width);
+            underlineWavePath.rewind();
+            underlineWavePath.moveTo(docRect.left, centerY);
+            for (int i = 0; i + 3 < segments.length; i += 4) {
+                underlineWavePath.quadTo(segments[i], segments[i + 1], segments[i + 2], segments[i + 3]);
+            }
+            underlineWavePaint.setColor(underlinePaint.getColor());
+            underlineWavePaint.setStrokeWidth(width);
+            canvas.drawPath(underlineWavePath, underlineWavePaint);
         }
     }
 
@@ -2336,11 +2399,16 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate) {
+        return addHighlight(request, color, groupKey, creationDate, false);
+    }
+
+    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate,
+                                boolean underline) {
         if (request == null) {
             return false;
         }
         return addHighlightAnnotation(request.pageIndex, request.pdfRects, color, request.selectedText,
-                groupKey, creationDate);
+                groupKey, creationDate, underline);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
@@ -2350,11 +2418,17 @@ public class PDFView extends RelativeLayout {
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
                                           String contents, String groupKey, String creationDate) {
+        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, creationDate, false);
+    }
+
+    public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
+                                          String contents, String groupKey, String creationDate,
+                                          boolean underline) {
         if (pdfFile == null || pdfRects == null || pdfRects.isEmpty()) {
             return false;
         }
         try {
-            boolean created = pdfFile.createHighlightAnnotation(pageIndex, pdfRects, color, contents,
+            boolean created = pdfFile.createHighlightAnnotation(pageIndex, pdfRects, color, underline, contents,
                     groupKey, creationDate);
             if (created) {
                 overlayContentChanged(pageIndex);
@@ -2553,7 +2627,7 @@ public class PDFView extends RelativeLayout {
         float[] union = HighlightHitTesting.unionGroupBounds(annotations, hit.getGroupKey(), hit.getBounds());
         RectF pdfBounds = union == null ? null : new RectF(union[0], union[1], union[2], union[3]);
         return new HighlightAnnotation(pageIndex, hit.getAnnotationIndex(), hit.getGroupKey(), null, pdfBounds,
-                hit.getQuote(), hit.getNote());
+                hit.getQuote(), hit.getNote(), hit.isUnderline());
     }
 
     private HighlightAnnotation toHighlightAnnotation(int page, List<PdfDocument.HighlightAnnotation> annotations,
@@ -2582,7 +2656,8 @@ public class PDFView extends RelativeLayout {
                 viewBounds,
                 pdfBounds,
                 hit.getQuote(),
-                hit.getNote()
+                hit.getNote(),
+                hit.isUnderline()
         );
     }
 
@@ -2699,6 +2774,22 @@ public class PDFView extends RelativeLayout {
             return updated;
         } catch (Throwable throwable) {
             Log.e(TAG, "setHighlightAnnotationNote: failed to update highlight", throwable);
+            return false;
+        }
+    }
+
+    public boolean setHighlightAnnotationStyle(HighlightAnnotation annotation, boolean underline) {
+        if (pdfFile == null || annotation == null || annotation.groupKey.isEmpty()) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setHighlightAnnotationStyle(annotation.pageIndex, annotation.groupKey, underline);
+            if (updated) {
+                overlayContentChanged(annotation.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setHighlightAnnotationStyle: failed to update highlight", throwable);
             return false;
         }
     }
