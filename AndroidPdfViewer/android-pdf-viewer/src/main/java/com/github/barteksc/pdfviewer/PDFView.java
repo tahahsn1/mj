@@ -46,6 +46,7 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.InputDevice;
@@ -1409,6 +1410,7 @@ public class PDFView extends RelativeLayout {
     private long wheelScrollFrameTime;
     private float wheelScrollLastX;
     private float wheelScrollLastY;
+    private int moveCount;
 
     private void startWheelScroll(float dx, float dy) {
         if (animationManager.isAnimating()) {
@@ -1432,7 +1434,7 @@ public class PDFView extends RelativeLayout {
         }
     }
 
-    private void stopWheelScroll() {
+    void stopWheelScroll() {
         removeCallbacks(wheelScrollFrame);
         wheelScroll.cancel();
     }
@@ -1442,7 +1444,10 @@ public class PDFView extends RelativeLayout {
     }
 
     private boolean animatorsEnabled() {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return ValueAnimator.areAnimatorsEnabled();
+        }
+        return Settings.Global.getFloat(getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
     }
 
     private final Runnable wheelScrollFrame = new Runnable() {
@@ -1458,9 +1463,17 @@ public class PDFView extends RelativeLayout {
             wheelScrollFrameTime = now;
             float startX = currentXOffset;
             float startY = currentYOffset;
+            int movesBefore = moveCount;
             moveRelativeTo(wheelScroll.stepX(), wheelScroll.stepY());
+            float landedX = currentXOffset;
+            float landedY = currentYOffset;
             loadPageByOffset();
-            wheelScroll.applied(currentXOffset - startX, currentYOffset - startY);
+            if (moveCount != movesBefore + 1) {
+                wheelScroll.cancel();
+                publishDebugState();
+                return;
+            }
+            wheelScroll.applied(startX, landedX, startY, landedY);
             wheelScrollLastX = currentXOffset;
             wheelScrollLastY = currentYOffset;
             if (wheelScroll.isActive()) {
@@ -2399,6 +2412,7 @@ public class PDFView extends RelativeLayout {
 
         currentXOffset = offsetX;
         currentYOffset = offsetY;
+        moveCount++;
         float positionOffset = getPositionOffset();
 
         if (moveHandle && scrollHandle != null && !documentFitsView()) {

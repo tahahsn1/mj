@@ -5,7 +5,6 @@ final class WheelScrollMotion {
 
     static final float TIME_CONSTANT_MS = 40f;
     static final float SETTLE_DISTANCE_PX = 0.5f;
-    private static final float CLAMP_TOLERANCE_PX = 0.01f;
 
     private float remainingX;
     private float remainingY;
@@ -37,11 +36,11 @@ final class WheelScrollMotion {
         return stepY;
     }
 
-    void applied(float movedX, float movedY) {
-        if (Math.abs(movedX) + CLAMP_TOLERANCE_PX < Math.abs(stepX)) {
+    void applied(float fromX, float toX, float fromY, float toY) {
+        if (toX != fromX + stepX) {
             remainingX = 0f;
         }
-        if (Math.abs(movedY) + CLAMP_TOLERANCE_PX < Math.abs(stepY)) {
+        if (toY != fromY + stepY) {
             remainingY = 0f;
         }
     }

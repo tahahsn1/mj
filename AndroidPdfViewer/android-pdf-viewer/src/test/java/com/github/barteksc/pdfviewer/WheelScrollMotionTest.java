@@ -98,7 +98,7 @@ public class WheelScrollMotionTest {
         WheelScrollMotion motion = new WheelScrollMotion();
         motion.add(60f, 100f);
         motion.step(16);
-        motion.applied(motion.stepX(), 0f);
+        motion.applied(0f, motion.stepX(), 0f, 0f);
         motion.step(2_000);
         assertEquals(0f, motion.stepY(), DELTA);
         assertTrue(motion.stepX() > 0f);
@@ -106,11 +106,24 @@ public class WheelScrollMotionTest {
     }
 
     @Test
+    public void roundedMoveFarIntoTheDocumentKeepsScrolling() {
+        WheelScrollMotion motion = new WheelScrollMotion();
+        float from = -1_000_000f;
+        motion.add(0f, -120f);
+        motion.step(16);
+        motion.step(16);
+        float landed = from + motion.stepY();
+        assertTrue(landed - from != motion.stepY());
+        motion.applied(0f, 0f, from, landed);
+        assertTrue(motion.isActive());
+    }
+
+    @Test
     public void fullyAppliedStepKeepsScrolling() {
         WheelScrollMotion motion = new WheelScrollMotion();
         motion.add(0f, -100f);
         motion.step(16);
-        motion.applied(0f, motion.stepY());
+        motion.applied(0f, 0f, 0f, motion.stepY());
         assertTrue(motion.isActive());
     }
 
