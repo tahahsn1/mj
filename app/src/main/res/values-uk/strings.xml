@@ -531,6 +531,12 @@
     <string name="copy">Скопіювати</string>
     <string name="copy_all">Скопіювати все</string>
     <string name="highlight_update_failed">Не вдалося оновити виділення</string>
+    <string name="underline_failed">Не вдалося додати підкреслення</string>
+    <string name="annotation_style_highlight">Стиль: виділення</string>
+    <string name="annotation_style_underline">Стиль: підкреслення</string>
+    <string name="underline_color">Підкреслення: %1$s</string>
+    <string name="read_aloud">Читати вголос</string>
+    <string name="read_aloud_coming">Читання вголос з’явиться приблизно в MJ PDF v3.7.0</string>
     <string name="form_field">Поле форми</string>
     <string name="form_field_update_failed">Не вдалося оновити поле форми</string>
     <string name="add_signature">Додати підпис</string>

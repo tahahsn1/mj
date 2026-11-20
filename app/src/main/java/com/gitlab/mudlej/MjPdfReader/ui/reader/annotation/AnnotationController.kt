@@ -177,6 +177,7 @@ class AnnotationController(
             is AnnotationEdit.Add ->
                 pdfView.addHighlightAnnotation(
                     edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate, edit.author,
+                    edit.underline,
                 )
             is AnnotationEdit.Recolor ->
                 pdfView.setHighlightAnnotationColor(
@@ -188,6 +189,11 @@ class AnnotationController(
                     highlightReference(edit.page, edit.group, edit.annotationIndex),
                     edit.note,
                     edit.modifiedDate,
+                )
+            is AnnotationEdit.SetStyle ->
+                pdfView.setHighlightAnnotationStyle(
+                    highlightReference(edit.page, edit.group, AnnotationEdit.NO_INDEX),
+                    edit.underline,
                 )
             is AnnotationEdit.Delete ->
                 pdfView.removeHighlightAnnotation(highlightReference(edit.page, edit.group, edit.annotationIndex))

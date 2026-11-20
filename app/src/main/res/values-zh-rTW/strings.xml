@@ -531,6 +531,12 @@
     <string name="copy">複製</string>
     <string name="copy_all">全部複製</string>
     <string name="highlight_update_failed">無法更新醒目標示</string>
+    <string name="underline_failed">無法新增底線</string>
+    <string name="annotation_style_highlight">醒目標示樣式</string>
+    <string name="annotation_style_underline">底線樣式</string>
+    <string name="underline_color">%1$s底線</string>
+    <string name="read_aloud">朗讀</string>
+    <string name="read_aloud_coming">朗讀功能將在 MJ PDF v3.7.0 前後推出</string>
     <string name="form_field">表單欄位</string>
     <string name="form_field_update_failed">無法更新表單欄位</string>
     <string name="add_signature">新增簽名</string>

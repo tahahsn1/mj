@@ -119,6 +119,7 @@ public class PdfDocument {
         private boolean searchResult;
         private String note;
         private String creationDate;
+        private boolean underline;
 
         public HighlightAnnotation(int annotationIndex, String groupKey, RectF bounds, String quote) {
             this(annotationIndex, groupKey, bounds, quote, 0xFFFFFF00, false);
@@ -141,6 +142,12 @@ public class PdfDocument {
         public HighlightAnnotation(int annotationIndex, String groupKey, RectF bounds, String quote,
                                    int color, boolean appOwned, boolean searchResult,
                                    String note, String creationDate) {
+            this(annotationIndex, groupKey, bounds, quote, color, appOwned, searchResult, note, creationDate, false);
+        }
+
+        public HighlightAnnotation(int annotationIndex, String groupKey, RectF bounds, String quote,
+                                   int color, boolean appOwned, boolean searchResult,
+                                   String note, String creationDate, boolean underline) {
             this.annotationIndex = annotationIndex;
             this.groupKey = groupKey == null ? "" : groupKey;
             this.bounds = bounds;
@@ -150,6 +157,7 @@ public class PdfDocument {
             this.searchResult = searchResult;
             this.note = note == null ? "" : note;
             this.creationDate = creationDate == null ? "" : creationDate;
+            this.underline = underline;
         }
 
         public int getAnnotationIndex() {
@@ -186,6 +194,10 @@ public class PdfDocument {
 
         public String getCreationDate() {
             return creationDate;
+        }
+
+        public boolean isUnderline() {
+            return underline;
         }
     }
 

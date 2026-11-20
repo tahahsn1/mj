@@ -654,6 +654,12 @@
     <string name="copy">Copy</string>
     <string name="copy_all">Copy All</string>
     <string name="highlight_update_failed">Couldn\'t update highlight</string>
+    <string name="underline_failed">Couldn\'t add underline</string>
+    <string name="annotation_style_highlight">Highlight style</string>
+    <string name="annotation_style_underline">Underline style</string>
+    <string name="underline_color">Underline %1$s</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="read_aloud_coming">Read aloud is coming around MJ PDF v3.7.0</string>
     <string name="form_field">Form field</string>
     <string name="form_field_update_failed">Couldn\'t update form field</string>
     <string name="add_signature">Add signature</string>

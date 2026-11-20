@@ -155,7 +155,7 @@ object ReaderProbe {
     }
 
     fun swatchIdsOnSelectionCard(): List<Int> = onReaderView(R.id.textSelectionSwatchFlow) { view ->
-        (view as Flow).referencedIds.toList()
+        (view as Flow).referencedIds.toList().filter { id -> id != R.id.textSelectionStyleButton }
     }
 
     fun tapFirstHighlightSwatch() {

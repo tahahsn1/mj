@@ -213,7 +213,8 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
                 val activity = TestEnvironment.resumedActivityOfType(MainActivity::class.java)
                     ?: return@onMainThread null
                 val flow = activity.findViewById<Flow>(R.id.textSelectionSwatchFlow) ?: return@onMainThread null
-                flow.referencedIds.firstOrNull()?.let { activity.findViewById<View>(it) }
+                flow.referencedIds.firstOrNull { it != R.id.textSelectionStyleButton }
+                    ?.let { activity.findViewById<View>(it) }
                     ?.takeIf { it.isShown && it.width > 0 && it.height > 0 }
             }
         }

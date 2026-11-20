@@ -531,6 +531,12 @@
     <string name="copy">कॉपी करें</string>
     <string name="copy_all">सभी कॉपी करें</string>
     <string name="highlight_update_failed">हाइलाइट अपडेट नहीं कर सका</string>
+    <string name="underline_failed">अंडरलाइन जोड़ नहीं सका</string>
+    <string name="annotation_style_highlight">हाइलाइट शैली</string>
+    <string name="annotation_style_underline">अंडरलाइन शैली</string>
+    <string name="underline_color">%1$s अंडरलाइन</string>
+    <string name="read_aloud">ज़ोर से पढ़ें</string>
+    <string name="read_aloud_coming">ज़ोर से पढ़ना लगभग MJ PDF v3.7.0 में आ रहा है</string>
     <string name="form_field">फॉर्म फ़ील्ड</string>
     <string name="form_field_update_failed">फॉर्म फ़ील्ड अपडेट नहीं किया जा सका</string>
     <string name="add_signature">हस्ताक्षर जोड़ें</string>

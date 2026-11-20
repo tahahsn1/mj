@@ -313,6 +313,8 @@ class ReaderComposition(
         ui::updateDirtyUiPosition,
         { pref.getDetectExistingHighlights() },
         { pref.getHighlightColors() },
+        { pref.getUnderlineStyle() },
+        { pref.setUnderlineStyle(it) },
         { pref.getHighlightAuthor() },
         { doc.getTitle() },
         {

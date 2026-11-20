@@ -531,6 +531,12 @@
     <string name="copy">Copia</string>
     <string name="copy_all">Copia tutto</string>
     <string name="highlight_update_failed">Impossibile aggiornare l\'evidenziazione</string>
+    <string name="underline_failed">Impossibile aggiungere la sottolineatura</string>
+    <string name="annotation_style_highlight">Stile evidenziazione</string>
+    <string name="annotation_style_underline">Stile sottolineatura</string>
+    <string name="underline_color">Sottolinea %1$s</string>
+    <string name="read_aloud">Leggi ad alta voce</string>
+    <string name="read_aloud_coming">La lettura ad alta voce arriverà intorno a MJ PDF v3.7.0</string>
     <string name="form_field">Campo modulo</string>
     <string name="form_field_update_failed">Impossibile aggiornare il campo modulo</string>
     <string name="add_signature">Aggiungi firma</string>

@@ -34,6 +34,11 @@ class AnnotationPreviewTagTest {
     }
 
     @Test
+    fun switchingTheStyleOfAMarkDrawnByTheAppKeepsThePagePreviewTag() {
+        assertNull(AnnotationController.renderAffectingHash(AnnotationEdit.SetStyle(3, "group-a", true)))
+    }
+
+    @Test
     fun addingMovingRecoloringOrDeletingAPageNoteChangesThePagePreviewTag() {
         val rect = android.graphics.RectF()
         assertNotNull(AnnotationController.renderAffectingHash(AnnotationEdit.AddNote(3, "n", rect, -1, "text")))

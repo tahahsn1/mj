@@ -140,6 +140,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val inlineTextSelectionKey = "inlineTextSelection"
         const val detectExistingHighlightsKey = "detectExistingHighlights"
         const val highlightColorsKey = "highlightColors"
+        const val underlineStyleKey = "underlineStyle"
         const val customHighlightColorsKey = "customHighlightColors"
         const val highlightAuthorKey = "highlightAuthor"
         const val searchIgnoreAccentsKey = "searchIgnoreAccents"
@@ -249,6 +250,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val autoBackupMinuteDefault = 0
         const val inlineTextSelectionDefault = true
         const val detectExistingHighlightsDefault = true
+        const val underlineStyleDefault = false
         const val highlightAuthorDefault = PdfiumCore.DEFAULT_HIGHLIGHT_AUTHOR
         const val highlightAuthorMaxLength = 100
         const val searchIgnoreAccentsDefault = false
@@ -334,7 +336,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 pageFlingKey, browserScrollModeKey, singlePageModeKey, turnPageByMouseButtonsKey, pdfDarkThemeKey,
                 keepImageColorsInDarkThemeKey,
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
-                spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey,
+                spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
                 turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
                 alwaysHideMarginsKey, secondBarEnabledKey, hideButtonsLabelsKey,
@@ -474,6 +476,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getMaxZoom() = safeGetFloat(maxZoomKey, maxZoomDefault)
     fun getInlineTextSelection() = safeGetBoolean(inlineTextSelectionKey, inlineTextSelectionDefault)
     fun getDetectExistingHighlights() = safeGetBoolean(detectExistingHighlightsKey, detectExistingHighlightsDefault)
+    fun getUnderlineStyle() = safeGetBoolean(underlineStyleKey, underlineStyleDefault)
     fun getCustomHighlightColors(): List<Int> {
         val presetColors = HighlightPalette.selectable.map { it.colorValue }.toSet()
         return safeGetString(customHighlightColorsKey, null).orEmpty()
@@ -664,6 +667,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setMaxZoom(value: Float) = prefMan.edit().putFloat(maxZoomKey, value).apply()
     fun setInlineTextSelection(value: Boolean) = prefMan.edit().putBoolean(inlineTextSelectionKey, value).apply()
     fun setDetectExistingHighlights(value: Boolean) = prefMan.edit().putBoolean(detectExistingHighlightsKey, value).apply()
+    fun setUnderlineStyle(value: Boolean) = prefMan.edit().putBoolean(underlineStyleKey, value).apply()
     fun setHighlightColors(selected: List<Int>, custom: List<Int>) = prefMan.edit()
         .putString(highlightColorsKey, selected.joinToString(",") { color ->
             HighlightPalette.selectable.firstOrNull { it.colorValue == color }?.name ?: formatHexColor(color)

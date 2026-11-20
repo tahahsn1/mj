@@ -228,6 +228,47 @@
                 app:iconTint="?attr/colorOnSurface" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/textSelectionReadAloudButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:alpha="0.38"
+                android:backgroundTint="?attr/colorSurfaceContainerHigh"
+                android:contentDescription="@string/read_aloud"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="40dp"
+                android:minHeight="40dp"
+                android:padding="8dp"
+                android:text=""
+                app:icon="@drawable/ic_volume_up"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="22dp"
+                app:iconTint="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/textSelectionStyleButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:backgroundTint="?attr/colorSurfaceContainerHigh"
+                android:contentDescription="@string/annotation_style_highlight"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="40dp"
+                android:minHeight="40dp"
+                android:padding="8dp"
+                android:text=""
+                app:icon="@drawable/ic_style_highlight"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="22dp"
+                app:iconTint="?attr/colorOnSurface" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/textSelectionDeleteHighlightButton"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
@@ -287,7 +328,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:constraint_referenced_ids="textSelectionCopyButton,textSelectionShareButton,textSelectionSearchWebButton,textSelectionNoteButton,textSelectionTranslateButton,textSelectionDeleteHighlightButton,textSelectionDiscardButton"
+                app:constraint_referenced_ids="textSelectionCopyButton,textSelectionShareButton,textSelectionSearchWebButton,textSelectionNoteButton,textSelectionTranslateButton,textSelectionReadAloudButton,textSelectionDeleteHighlightButton,textSelectionDiscardButton"
                 app:flow_horizontalAlign="center"
                 app:flow_horizontalGap="12dp"
                 app:flow_horizontalStyle="packed"

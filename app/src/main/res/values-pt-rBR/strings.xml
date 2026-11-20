@@ -531,6 +531,12 @@
     <string name="copy">Copiar</string>
     <string name="copy_all">Copiar Tudo</string>
     <string name="highlight_update_failed">Não foi possível atualizar o destaque</string>
+    <string name="underline_failed">Não foi possível adicionar o sublinhado</string>
+    <string name="annotation_style_highlight">Estilo destaque</string>
+    <string name="annotation_style_underline">Estilo sublinhado</string>
+    <string name="underline_color">Sublinhado %1$s</string>
+    <string name="read_aloud">Ler em voz alta</string>
+    <string name="read_aloud_coming">Ler em voz alta chega por volta do MJ PDF v3.7.0</string>
     <string name="form_field">Campo de formulário</string>
     <string name="form_field_update_failed">Não foi possível atualizar o campo de formulário</string>
     <string name="add_signature">Adicionar assinatura</string>

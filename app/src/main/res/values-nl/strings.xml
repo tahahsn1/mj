@@ -531,6 +531,12 @@
     <string name="copy">Kopiëren</string>
     <string name="copy_all">Alles kopiëren</string>
     <string name="highlight_update_failed">Kon markering niet bijwerken</string>
+    <string name="underline_failed">Kon onderstreping niet toevoegen</string>
+    <string name="annotation_style_highlight">Stijl markeren</string>
+    <string name="annotation_style_underline">Stijl onderstrepen</string>
+    <string name="underline_color">Onderstreping %1$s</string>
+    <string name="read_aloud">Voorlezen</string>
+    <string name="read_aloud_coming">Voorlezen komt rond MJ PDF v3.7.0</string>
     <string name="form_field">Formulierveld</string>
     <string name="form_field_update_failed">Kon formulierveld niet bijwerken</string>
     <string name="add_signature">Handtekening toevoegen</string>

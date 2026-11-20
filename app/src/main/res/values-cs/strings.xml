@@ -645,6 +645,12 @@
     <string name="copy">Kopírovat</string>
     <string name="copy_all">Kopírovat vše</string>
     <string name="highlight_update_failed">Zvýraznění se nepodařilo upravit</string>
+    <string name="underline_failed">Podtržení se nepodařilo přidat</string>
+    <string name="annotation_style_highlight">Styl zvýraznění</string>
+    <string name="annotation_style_underline">Styl podtržení</string>
+    <string name="underline_color">Podtržení: %1$s</string>
+    <string name="read_aloud">Předčítat nahlas</string>
+    <string name="read_aloud_coming">Předčítání nahlas přijde zhruba v MJ PDF v3.7.0</string>
     <string name="form_field">Pole formuláře</string>
     <string name="form_field_update_failed">Pole formuláře se nepodařilo upravit</string>
     <string name="add_signature">Přidat podpis</string>

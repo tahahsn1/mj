@@ -1043,6 +1043,18 @@ class PdfFile implements ViewportMath.Layout {
                 pageOriginX, pageOriginY, renderedSize.getWidth(), renderedSize.getHeight());
     }
 
+    public boolean pdfPointToDocument(int pageIndex, float zoom, float x, float y, float[] out) {
+        float[] frame = new float[2];
+        userToFrameTopDown(getPageGeometry(pageIndex), x, y, frame);
+        float[] rect = frameRectToDocumentValues(pageIndex, zoom, frame[0], frame[1], frame[0], frame[1], false);
+        if (rect == null) {
+            return false;
+        }
+        out[0] = rect[0];
+        out[1] = rect[1];
+        return true;
+    }
+
     public SizeF getPageFrameSize(int pageIndex) {
         PageGeometry geometry = getPageGeometry(pageIndex);
         return new SizeF(geometry.frameWidth(), geometry.frameHeight());
@@ -1349,6 +1361,13 @@ class PdfFile implements ViewportMath.Layout {
     public boolean createHighlightAnnotation(int pageIndex, List<RectF> pdfRects,
                                               int color, String contents, String groupKey,
                                               String creationDate, String author) {
+        return createHighlightAnnotation(pageIndex, pdfRects, color, false, contents, groupKey, creationDate,
+                author);
+    }
+
+    public boolean createHighlightAnnotation(int pageIndex, List<RectF> pdfRects,
+                                              int color, boolean underline, String contents, String groupKey,
+                                              String creationDate, String author) {
         if (disposed || pdfDocument == null) {
             return false;
         }
@@ -1363,7 +1382,7 @@ class PdfFile implements ViewportMath.Layout {
             } catch (PageRenderingException e) {
                 return false;
             }
-            return pdfiumCore.createHighlightAnnotation(pdfDocument, docPage, pdfRects, color,
+            return pdfiumCore.createHighlightAnnotation(pdfDocument, docPage, pdfRects, color, underline,
                     contents, groupKey, creationDate, author);
         } finally {
             renderGate.unlock();
@@ -1586,7 +1605,8 @@ class PdfFile implements ViewportMath.Layout {
             String groupKey = annotation.getGroupKey();
             String key = groupKey == null || groupKey.isEmpty()
                     ? "i" + annotation.getAnnotationIndex()
-                    : "g" + groupKey + "#" + annotation.getColor() + "#" + annotation.isAppOwned();
+                    : "g" + groupKey + "#" + annotation.getColor() + "#" + annotation.isAppOwned()
+                    + "#" + annotation.isUnderline();
             List<PdfDocument.HighlightAnnotation> members = groups.get(key);
             if (members == null) {
                 members = new ArrayList<>();
@@ -1745,6 +1765,31 @@ class PdfFile implements ViewportMath.Layout {
             }
             return pdfiumCore.setHighlightAnnotationNote(pdfDocument, docPage, annotationIndex,
                     groupKey, note, modifiedDate);
+        } finally {
+            renderGate.unlock();
+        }
+    }
+
+    public boolean setHighlightAnnotationStyle(int pageIndex, String groupKey, boolean underline) {
+        if (disposed || pdfDocument == null) {
+            return false;
+        }
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return false;
+        }
+        fenceRenders();
+        try {
+            try {
+                openPage(pageIndex);
+            } catch (PageRenderingException e) {
+                return false;
+            }
+            boolean updated = pdfiumCore.setHighlightAnnotationStyle(pdfDocument, docPage, groupKey, underline);
+            if (updated) {
+                invalidateHighlightAnnotationCache(pageIndex);
+            }
+            return updated;
         } finally {
             renderGate.unlock();
         }

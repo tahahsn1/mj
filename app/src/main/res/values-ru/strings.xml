@@ -531,6 +531,12 @@
     <string name="copy">Копировать</string>
     <string name="copy_all">Копировать все</string>
     <string name="highlight_update_failed">Не удалось обновить подсветку</string>
+    <string name="underline_failed">Не удалось добавить подчёркивание</string>
+    <string name="annotation_style_highlight">Стиль: подсветка</string>
+    <string name="annotation_style_underline">Стиль: подчёркивание</string>
+    <string name="underline_color">Подчёркивание: %1$s</string>
+    <string name="read_aloud">Читать вслух</string>
+    <string name="read_aloud_coming">Чтение вслух появится примерно в MJ PDF v3.7.0</string>
     <string name="form_field">Поле формы</string>
     <string name="form_field_update_failed">Не удалось обновить поле формы</string>
     <string name="add_signature">Добавить подпись</string>

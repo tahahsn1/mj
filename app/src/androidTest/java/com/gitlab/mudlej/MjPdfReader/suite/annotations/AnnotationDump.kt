@@ -17,6 +17,7 @@ data class HighlightGroup(
     val note: String,
     val index: Int,
     val rects: Int,
+    val underline: Boolean = false,
 )
 
 data class FormFieldSnapshot(
@@ -67,6 +68,7 @@ object AnnotationDump {
                 note = entry.optString("note"),
                 index = entry.getInt("index"),
                 rects = entry.getInt("rects"),
+                underline = entry.optBoolean("underline"),
             )
         }
     }

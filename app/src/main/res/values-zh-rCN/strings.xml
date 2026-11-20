@@ -531,6 +531,12 @@
     <string name="copy">复制</string>
     <string name="copy_all">全部复制</string>
     <string name="highlight_update_failed">无法更新高亮</string>
+    <string name="underline_failed">无法添加下划线</string>
+    <string name="annotation_style_highlight">高亮样式</string>
+    <string name="annotation_style_underline">下划线样式</string>
+    <string name="underline_color">%1$s下划线</string>
+    <string name="read_aloud">朗读</string>
+    <string name="read_aloud_coming">朗读功能将在 MJ PDF v3.7.0 前后推出</string>
     <string name="form_field">表单字段</string>
     <string name="form_field_update_failed">无法更新表单字段</string>
     <string name="add_signature">添加签名</string>

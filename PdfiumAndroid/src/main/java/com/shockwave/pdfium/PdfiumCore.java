@@ -154,6 +154,8 @@ public class PdfiumCore {
     private native boolean nativeCreateHighlightAnnotation(long docPtr, long pagePtr, int pageIndex,
                                                            float[][] rects,
                                                            int r, int g, int b, int a,
+                                                           boolean underline,
+                                                           int inkR, int inkG, int inkB,
                                                            String contents, String groupKey,
                                                            String creationDate, String author);
 
@@ -183,7 +185,12 @@ public class PdfiumCore {
                                                      boolean checked);
 
     private native boolean nativeSetHighlightAnnotationColor(long pagePtr, int annotationIndex,
-                                                             String groupKey, int r, int g, int b);
+                                                             String groupKey, int r, int g, int b,
+                                                             int inkR, int inkG, int inkB);
+
+    private native boolean nativeSetHighlightAnnotationStyle(long docPtr, long pagePtr, String groupKey,
+                                                             boolean underline,
+                                                             int inkR, int inkG, int inkB);
 
     private native boolean nativeSetHighlightAnnotationNote(long pagePtr, int annotationIndex,
                                                             String groupKey, String note,
@@ -965,6 +972,13 @@ public class PdfiumCore {
     public boolean createHighlightAnnotation(PdfDocument doc, int pageIndex, List<RectF> rects,
                                               int color, String contents, String groupKey,
                                               String creationDate, String author) {
+        return createHighlightAnnotation(doc, pageIndex, rects, color, false, contents, groupKey, creationDate,
+                author);
+    }
+
+    public boolean createHighlightAnnotation(PdfDocument doc, int pageIndex, List<RectF> rects,
+                                              int color, boolean underline, String contents, String groupKey,
+                                              String creationDate, String author) {
         synchronized (lock) {
             Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
             if (nativePagePtr == null || rects == null || rects.isEmpty()) {
@@ -979,8 +993,10 @@ public class PdfiumCore {
                 nativeRects[i][2] = rect.right;
                 nativeRects[i][3] = rect.bottom;
             }
+            int ink = UnderlineInk.of(color);
             return nativeCreateHighlightAnnotation(doc.mNativeDocPtr, nativePagePtr, pageIndex, nativeRects,
                     Color.red(color), Color.green(color), Color.blue(color), Color.alpha(color),
+                    underline, Color.red(ink), Color.green(ink), Color.blue(ink),
                     contents == null ? "" : contents, groupKey == null ? "" : groupKey, creationDate,
                     author == null || author.isEmpty() ? DEFAULT_HIGHLIGHT_AUTHOR : author);
         }
@@ -1064,8 +1080,35 @@ public class PdfiumCore {
             if (nativePagePtr == null) {
                 return false;
             }
+            int ink = UnderlineInk.of(color);
             return nativeSetHighlightAnnotationColor(nativePagePtr, annotationIndex, groupKey,
-                    Color.red(color), Color.green(color), Color.blue(color));
+                    Color.red(color), Color.green(color), Color.blue(color),
+                    Color.red(ink), Color.green(ink), Color.blue(ink));
+        }
+    }
+
+    public boolean setHighlightAnnotationStyle(PdfDocument doc, int pageIndex, String groupKey, boolean underline) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || groupKey == null || groupKey.isEmpty()) {
+                return false;
+            }
+            Integer color = null;
+            PdfDocument.HighlightAnnotation[] annotations = nativeGetHighlightAnnotations(nativePagePtr);
+            if (annotations != null) {
+                for (PdfDocument.HighlightAnnotation annotation : annotations) {
+                    if (annotation != null && annotation.isAppOwned() && groupKey.equals(annotation.getGroupKey())) {
+                        color = annotation.getColor();
+                        break;
+                    }
+                }
+            }
+            if (color == null) {
+                return false;
+            }
+            int ink = UnderlineInk.of(color);
+            return nativeSetHighlightAnnotationStyle(doc.mNativeDocPtr, nativePagePtr, groupKey, underline,
+                    Color.red(ink), Color.green(ink), Color.blue(ink));
         }
     }
 

@@ -38,6 +38,7 @@ class ReaderAnnotationDebug(
                     .put("note", first.note)
                     .put("index", first.annotationIndex)
                     .put("rects", members.size)
+                    .put("underline", first.isUnderline)
             )
         }
         return out.toString()

@@ -158,7 +158,7 @@ class ReaderAnnotationDebugTest {
         val groups = JSONArray(debug.dumpPageHighlights(0))
         assertEquals(2, groups.length())
         val first = groups.getJSONObject(0)
-        assertEquals(setOf("group", "color", "quote", "note", "index", "rects"), first.keys().asSequence().toSet())
+        assertEquals(setOf("group", "color", "quote", "note", "index", "rects", "underline"), first.keys().asSequence().toSet())
         assertEquals("$label-first", first.getString("group"))
         assertEquals(Color.RED, first.getInt("color"))
         assertEquals("quote \"$label\"", first.getString("quote"))
