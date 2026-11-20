@@ -1827,6 +1827,9 @@ public class PDFView extends RelativeLayout {
             Log.e(TAG, "loadComplete: pdfFile is nul!!");
             return;
         }
+        if (pdfFile.needsLayoutFor(getWidth(), getHeight())) {
+            pdfFile.recalculatePageSizes(new Size(getWidth(), getHeight()));
+        }
 
         pageGenerations = new AtomicIntegerArray(pdfFile.getPagesCount());
 
