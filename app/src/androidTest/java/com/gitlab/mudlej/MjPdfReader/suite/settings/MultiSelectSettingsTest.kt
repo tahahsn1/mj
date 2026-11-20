@@ -258,6 +258,10 @@ class MultiSelectSettingsTest : SettingsTestCase() {
             SettingsDialog.awaitInputError(SettingsStrings.of(R.string.highlight_custom_color_invalid))
             assertFalse("a malformed code cannot be added", SettingsDialog.isButtonEnabled(SettingsDialog.POSITIVE))
 
+            SettingsDialog.setInputText("#FF00FF00")
+            SettingsDialog.awaitInputError(SettingsStrings.of(R.string.highlight_custom_color_invalid))
+            assertFalse("a longer code is refused, not cut down to a valid one", SettingsDialog.isButtonEnabled(SettingsDialog.POSITIVE))
+
             SettingsDialog.cancel()
             awaitDialogTitle(SettingsStrings.of(R.string.highlight_colors))
             SettingsDialog.cancel()

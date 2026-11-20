@@ -45,7 +45,6 @@
                 android:layout_height="wrap_content"
                 android:imeOptions="actionDone"
                 android:inputType="textNoSuggestions|textCapCharacters"
-                android:maxLength="7"
                 android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
