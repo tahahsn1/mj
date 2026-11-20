@@ -64,6 +64,7 @@ class ConfigurableActionResolver(
         val print: () -> Unit,
         val addToHomeScreen: () -> Unit,
         val addSignature: () -> Unit,
+        val addNote: () -> Unit,
         val toggleIncognito: () -> Unit,
     )
 
@@ -146,6 +147,7 @@ class ConfigurableActionResolver(
             ConfigurableAction.PRINT -> action.configured(fileAvailable, handlers.print)
             ConfigurableAction.ADD_TO_HOME_SCREEN -> action.configured(fileAvailable, handlers.addToHomeScreen)
             ConfigurableAction.ADD_SIGNATURE -> action.configured(fileAvailable, handlers.addSignature)
+            ConfigurableAction.ADD_NOTE -> action.configured(fileAvailable, handlers.addNote)
             ConfigurableAction.INCOGNITO -> action.configured(
                 true,
                 handlers.toggleIncognito,

@@ -253,6 +253,8 @@
     <string name="delete_note_title">حذف الملاحظة؟</string>
     <string name="delete_note_message">ستُحذف هذه الملاحظة من التظليل.</string>
     <string name="note_failed">تعذر حفظ الملاحظة</string>
+    <string name="delete_page_note_message">ستُحذف هذه الملاحظة من الصفحة.</string>
+    <string name="note_placed_hint">اسحب الملاحظة لنقلها، أو اسحب زاوية لتغيير حجمها</string>
     <string name="translate">ترجمة</string>
     <string name="settings_translation">الترجمة والقاموس</string>
     <string name="settings_translation_summary">ترجم النص المحدد وعرّف الكلمات دون إنترنت</string>

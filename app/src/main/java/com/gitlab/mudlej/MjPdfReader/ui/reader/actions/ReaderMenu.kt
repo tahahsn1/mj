@@ -117,6 +117,7 @@ class ReaderMenu(
             action(ConfigurableAction.EXTRACT_TEXT),
             action(ConfigurableAction.LINKS_IN_FILE),
             action(ConfigurableAction.ADD_SIGNATURE),
+            action(ConfigurableAction.ADD_NOTE),
         )
     }
 

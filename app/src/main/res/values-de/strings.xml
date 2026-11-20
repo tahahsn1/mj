@@ -253,6 +253,8 @@
     <string name="delete_note_title">Notiz löschen?</string>
     <string name="delete_note_message">Diese Notiz wird von der Hervorhebung entfernt.</string>
     <string name="note_failed">Notiz konnte nicht gespeichert werden</string>
+    <string name="delete_page_note_message">Diese Notiz wird von der Seite entfernt.</string>
+    <string name="note_placed_hint">Ziehen Sie die Notiz, um sie zu verschieben, oder eine Ecke, um die Größe zu ändern</string>
     <string name="translate">Übersetzen</string>
     <string name="settings_translation">Übersetzung &amp; Wörterbuch</string>
     <string name="settings_translation_summary">Ausgewählten Text übersetzen und Wörter offline definieren</string>

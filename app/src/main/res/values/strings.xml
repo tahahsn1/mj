@@ -295,6 +295,8 @@
     <string name="delete_note_title">Delete note?</string>
     <string name="delete_note_message">This note will be removed from the highlight.</string>
     <string name="note_failed">Couldn\'t save the note</string>
+    <string name="delete_page_note_message">This note will be removed from the page.</string>
+    <string name="note_placed_hint">Drag the note to move it, or a corner to resize it</string>
     <string name="translate">Translate</string>
     <string name="settings_translation">Translation &amp; Dictionary</string>
     <string name="settings_translation_summary">Translate selected text and define words offline</string>

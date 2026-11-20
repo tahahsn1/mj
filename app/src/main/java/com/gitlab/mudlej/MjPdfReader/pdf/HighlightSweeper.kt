@@ -13,7 +13,24 @@ data class SweptHighlight(
     val note: String,
     val creationDate: String?,
     val bounds: RectF? = null,
+    val pageNote: Boolean = false,
 )
+
+fun sweepPageNotes(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight> {
+    return extractor.getPageNotes(pageIndex).map { note ->
+        SweptHighlight(
+            pageIndex = pageIndex,
+            annotationIndex = note.annotationIndex,
+            groupKey = note.groupKey,
+            color = note.color,
+            quotedText = "",
+            note = note.text,
+            creationDate = note.date.takeIf { it.isNotBlank() },
+            bounds = note.bounds?.let { RectF(it) },
+            pageNote = true,
+        )
+    }
+}
 
 fun sweepPageHighlights(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight> {
     val seenGroups = mutableSetOf<String>()

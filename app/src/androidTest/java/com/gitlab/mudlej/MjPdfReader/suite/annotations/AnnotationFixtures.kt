@@ -21,6 +21,14 @@ object AnnotationFixtures {
     const val MJ_AUTHORED = "highlights_mj_authored.pdf"
     const val FOREIGN = "highlights_foreign.pdf"
     const val FORMS = "forms_all_field_types.pdf"
+    const val NOTES_FOREIGN = "notes-foreign.pdf"
+
+    const val FIGURE_NOTE_TEXT = "Check this figure against the source scan."
+    const val FIGURE_NOTE_AUTHOR = "Reviewer A"
+    const val FIGURE_NOTE_INDEX = 0
+    const val BOX_COMMENT_TEXT = "Box drawn around the stamp."
+    val figureNoteRect = PdfRect(left = 96f, bottom = 600f, right = 116f, top = 620f)
+    val boxCommentRect = PdfRect(left = 90f, bottom = 120f, right = 260f, top = 220f)
 
     const val NORMAL_PAGES = 20
     const val ARABIC_PAGES = 12

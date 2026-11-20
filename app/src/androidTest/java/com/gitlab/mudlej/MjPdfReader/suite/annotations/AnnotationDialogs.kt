@@ -66,6 +66,8 @@ object AnnotationDialogs {
         onView(withText(text)).inRoot(isDialog()).check(matches(isDisplayed()))
     }
 
+    fun hasButton(viewId: Int): Boolean = capture(withId(viewId)) { it.visibility == View.VISIBLE }
+
     fun isPositiveEnabled(): Boolean = capture(withId(android.R.id.button1)) { (it as Button).isEnabled }
 
     fun awaitPositiveEnabled(enabled: Boolean, timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {

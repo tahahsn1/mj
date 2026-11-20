@@ -53,7 +53,9 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ToolbarActionController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.AnnotationController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.AnnotationSaveController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.FormFieldController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.InlineAnnotationActionController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.NoteController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.SignatureController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.AutoScrollManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.AutoScrollSpeedStore
@@ -296,6 +298,12 @@ class ReaderComposition(
         activity,
         scope,
     ) { pref.getDictionaryDefineWords() }
+    private val noteController = NoteController(
+        activity,
+        binding,
+        ::onAnnotationEdit,
+        ::canEditDocument,
+    ) { HighlightPalette.YELLOW.colorValue }
     val inlineAnnotationActionController: InlineAnnotationActionController = InlineAnnotationActionController(
         activity,
         binding,
@@ -316,6 +324,7 @@ class ReaderComposition(
         },
         dictionaryDefinitionController::defineWord,
         ::openSettings,
+        noteController,
     ) { fullScreenOptionsManager.showAllTemporarilyOrHide() }
     val annotationSaveController: AnnotationSaveController = AnnotationSaveController(
         activity,
@@ -397,6 +406,7 @@ class ReaderComposition(
         { intent -> goToPageGridLauncher.launch(intent) },
         { bottomInWindow -> fullscreenController.onSearchBarTopBottomChanged(bottomInWindow) },
         inlineAnnotationActionController::showHighlightCard,
+        inlineAnnotationActionController::showNoteCard,
     )
 
     val actionResolver: ConfigurableActionResolver = ConfigurableActionResolver(
@@ -448,8 +458,10 @@ class ReaderComposition(
 
     val tapDispatcher = TapDispatcher(listOf(
         { event -> inlineAnnotationActionController.handleImmediatePdfTap(event) },
+        { event -> inlineAnnotationActionController.handleNoteTap(event, editableOnly = true) },
         { event -> formFieldController.handlePdfTap(event) },
         { event -> binding.pdfView.performLinkTap(event.x, event.y) },
+        { event -> inlineAnnotationActionController.handleNoteTap(event, editableOnly = false) },
         { event -> edgeTapPager.handleTap(event) },
         { _ ->
             inlineAnnotationActionController.handleEmptyTap()
@@ -674,6 +686,9 @@ class ReaderComposition(
     fun wireViews() {
         binding.pdfView.setPreviewTagSource(annotationController.previewTagSource)
         binding.pdfView.setOnStampPlacementDiscardListener { signatureController.cancelPlacement() }
+        binding.pdfView.setOnNoteFrameChangeListener { note, rect ->
+            inlineAnnotationActionController.onNoteFrameChanged(note, rect)
+        }
         binding.exitFullScreenButton.setOnClickListener { fullscreenController.exitFullscreen() }
         autoScrollManager.setup()
         brightnessController.attachSeekbarListener()
@@ -798,6 +813,7 @@ class ReaderComposition(
             print = ::printFile,
             addToHomeScreen = ::addToHomeScreen,
             addSignature = { signatureController.showSignatureDialog() },
+            addNote = { inlineAnnotationActionController.startAddNote() },
             toggleIncognito = ::toggleIncognito,
         )
     }

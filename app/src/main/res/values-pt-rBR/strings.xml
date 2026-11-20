@@ -253,6 +253,8 @@
     <string name="delete_note_title">Excluir nota?</string>
     <string name="delete_note_message">Esta nota será removida do destaque.</string>
     <string name="note_failed">Não foi possível salvar a nota</string>
+    <string name="delete_page_note_message">Esta nota será removida da página.</string>
+    <string name="note_placed_hint">Arraste a nota para movê-la, ou um canto para redimensioná-la</string>
     <string name="translate">Traduzir</string>
     <string name="settings_translation">Tradução e Dicionário</string>
     <string name="settings_translation_summary">Traduza o texto selecionado e defina palavras offline</string>

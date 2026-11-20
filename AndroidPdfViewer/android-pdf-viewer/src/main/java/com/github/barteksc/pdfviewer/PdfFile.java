@@ -84,6 +84,7 @@ class PdfFile implements ViewportMath.Layout {
     private static final int MAX_OPEN_RENDER_PAGES = 12;
     private volatile int pinnedRenderPage = -1;
     private final Map<Integer, List<PdfDocument.HighlightAnnotation>> highlightAnnotationCache = new ConcurrentHashMap<>();
+    private final Map<Integer, List<PdfDocument.PageNote>> pageNoteCache = new ConcurrentHashMap<>();
     private final Map<Integer, float[]> formFieldRectCache = new ConcurrentHashMap<>();
     private final Map<Integer, Map<String, List<PdfDocument.HighlightAnnotation>>> highlightGroupCache =
             new ConcurrentHashMap<>();
@@ -1419,10 +1420,44 @@ class PdfFile implements ViewportMath.Layout {
         return snapshot;
     }
 
+    public List<PdfDocument.PageNote> getPageNotes(int pageIndex) {
+        List<PdfDocument.PageNote> cached = pageNoteCache.get(pageIndex);
+        if (cached != null) {
+            return cached;
+        }
+        warnIfMainThreadFill("getPageNotes");
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return new ArrayList<>();
+        }
+        try {
+            openPage(pageIndex);
+        } catch (PageRenderingException e) {
+            return new ArrayList<>();
+        }
+        List<PdfDocument.PageNote> notes;
+        synchronized (lock) {
+            if (disposed || pdfDocument == null) {
+                return new ArrayList<>();
+            }
+            notes = pdfiumCore.getPageNotes(pdfDocument, docPage);
+        }
+        List<PdfDocument.PageNote> snapshot = notes == null
+                ? Collections.<PdfDocument.PageNote>emptyList()
+                : Collections.unmodifiableList(notes);
+        pageNoteCache.put(pageIndex, snapshot);
+        return snapshot;
+    }
+
+    public List<PdfDocument.PageNote> peekPageNotes(int pageIndex) {
+        return pageNoteCache.get(pageIndex);
+    }
+
     void prewarmPageCaches(int pageIndex) {
         try {
             getFormFieldRects(pageIndex);
             getHighlightAnnotations(pageIndex);
+            getPageNotes(pageIndex);
         } catch (Throwable ignored) {
         }
     }
@@ -1441,14 +1476,19 @@ class PdfFile implements ViewportMath.Layout {
             return false;
         }
         List<PdfDocument.HighlightAnnotation> annotations;
+        List<PdfDocument.PageNote> notes;
         float[] rects;
         synchronized (lock) {
             if (disposed || pdfDocument == null) {
                 return false;
             }
             annotations = pdfiumCore.getHighlightAnnotations(pdfDocument, docPage);
+            notes = pdfiumCore.getPageNotes(pdfDocument, docPage);
             rects = pdfiumCore.getFormFieldRects(pdfDocument, docPage);
         }
+        pageNoteCache.put(pageIndex, notes == null
+                ? Collections.<PdfDocument.PageNote>emptyList()
+                : Collections.unmodifiableList(notes));
         List<PdfDocument.HighlightAnnotation> snapshot = annotations == null
                 ? Collections.<PdfDocument.HighlightAnnotation>emptyList()
                 : Collections.unmodifiableList(annotations);
@@ -1547,11 +1587,13 @@ class PdfFile implements ViewportMath.Layout {
     public void invalidateHighlightAnnotationCache(int pageIndex) {
         highlightGroupCache.remove(pageIndex);
         highlightAnnotationCache.remove(pageIndex);
+        pageNoteCache.remove(pageIndex);
     }
 
     public void invalidateHighlightAnnotationCache() {
         highlightGroupCache.clear();
         highlightAnnotationCache.clear();
+        pageNoteCache.clear();
     }
 
     public void invalidateFormFieldRectCache(int pageIndex) {
@@ -1601,6 +1643,64 @@ class PdfFile implements ViewportMath.Layout {
         } finally {
             renderGate.unlock();
         }
+    }
+
+    private interface NoteWrite {
+        boolean apply(int docPage);
+    }
+
+    private boolean writeNote(int pageIndex, NoteWrite write) {
+        if (disposed || pdfDocument == null) {
+            return false;
+        }
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return false;
+        }
+        fenceRenders();
+        try {
+            try {
+                openPage(pageIndex);
+            } catch (PageRenderingException e) {
+                return false;
+            }
+            return write.apply(docPage);
+        } finally {
+            renderGate.unlock();
+        }
+    }
+
+    public boolean createNoteAnnotation(int pageIndex, RectF pdfRect, int color, String text,
+                                        String groupKey, String creationDate) {
+        if (pdfRect == null || pdfRect.width() <= 0) {
+            return false;
+        }
+        return writeNote(pageIndex, docPage -> pdfiumCore.createNoteAnnotation(pdfDocument, docPage, pdfRect,
+                color, text, groupKey, creationDate));
+    }
+
+    public boolean setNoteAnnotationRect(int pageIndex, int annotationIndex, String groupKey, RectF pdfRect) {
+        if (pdfRect == null || pdfRect.width() <= 0) {
+            return false;
+        }
+        return writeNote(pageIndex, docPage -> pdfiumCore.setNoteAnnotationRect(pdfDocument, docPage,
+                annotationIndex, groupKey, pdfRect));
+    }
+
+    public boolean setNoteAnnotationColor(int pageIndex, int annotationIndex, String groupKey, int color) {
+        return writeNote(pageIndex, docPage -> pdfiumCore.setNoteAnnotationColor(pdfDocument, docPage,
+                annotationIndex, groupKey, color));
+    }
+
+    public boolean setNoteAnnotationText(int pageIndex, int annotationIndex, String groupKey, String text,
+                                         String modifiedDate) {
+        return writeNote(pageIndex, docPage -> pdfiumCore.setNoteAnnotationText(pdfDocument, docPage,
+                annotationIndex, groupKey, text, modifiedDate));
+    }
+
+    public boolean removeNoteAnnotation(int pageIndex, int annotationIndex, String groupKey) {
+        return writeNote(pageIndex, docPage -> pdfiumCore.removeNoteAnnotation(pdfDocument, docPage,
+                annotationIndex, groupKey));
     }
 
     public boolean removeHighlightAnnotation(int pageIndex, int annotationIndex, String groupKey) {

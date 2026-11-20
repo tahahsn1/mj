@@ -253,6 +253,8 @@
     <string name="delete_note_title">刪除筆記？</string>
     <string name="delete_note_message">此筆記將從醒目標示中移除。</string>
     <string name="note_failed">無法儲存筆記</string>
+    <string name="delete_page_note_message">此筆記將從頁面中移除。</string>
+    <string name="note_placed_hint">拖曳筆記可移動，拖曳角落可調整大小</string>
     <string name="translate">翻譯</string>
     <string name="settings_translation">翻譯與字典</string>
     <string name="settings_translation_summary">翻譯選取的文字，並離線查詢單字字義</string>
