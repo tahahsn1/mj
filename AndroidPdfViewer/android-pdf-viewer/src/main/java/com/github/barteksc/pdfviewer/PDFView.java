@@ -147,6 +147,12 @@ public class PDFView extends RelativeLayout {
     private static final float NOTE_UNDERLINE_DOT_DP = 1.5f;
     private static final float NOTE_UNDERLINE_SPACING_DP = 3.5f;
 
+    private static final int SEARCH_MATCH_COLOR = 0xFFFFE57F;
+    private static final int CURRENT_SEARCH_MATCH_COLOR = 0xFFFF9632;
+    private static final int NIGHT_SEARCH_MATCH_ALPHA = 0x55;
+    private static final int NIGHT_CURRENT_SEARCH_MATCH_ALPHA = 0x99;
+    private static final float SEARCH_MATCH_PADDING = 2f;
+    private static final float SEARCH_MATCH_BOTTOM_PADDING = 3f;
     private static final int FORM_FIELD_FILL_COLOR = 0x282196F3; // 16% Material blue tint
 
     private static final int FORM_FIELD_STROKE_COLOR = 0x662196F3; // 40% Material blue hairline
@@ -746,6 +752,24 @@ public class PDFView extends RelativeLayout {
 
     private final Set<Integer> searchMarkerPages = new LinkedHashSet<>();
 
+    public interface SearchMatchSource {
+        Rect[] peekSearchMatches(int pageIndex);
+    }
+
+    private SearchMatchSource searchMatchSource;
+
+    private int currentSearchMatchPage = -1;
+
+    private Rect[] currentSearchMatchRects;
+
+    private Paint searchMatchPaint;
+
+    private Paint currentSearchMatchPaint;
+
+    private final PorterDuffXfermode multiplyMode = new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY);
+
+    private final Path searchMatchPath = new Path();
+
     private static volatile Boolean previewLowTierCache;
 
     private volatile PreviewStore<Bitmap> previewStore;
@@ -966,6 +990,10 @@ public class PDFView extends RelativeLayout {
         highlightAnnotationMultiplyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         highlightAnnotationMultiplyPaint.setStyle(Style.FILL);
         highlightAnnotationMultiplyPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
+        searchMatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        searchMatchPaint.setStyle(Style.FILL);
+        currentSearchMatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        currentSearchMatchPaint.setStyle(Style.FILL);
         float density = getResources().getDisplayMetrics().density;
         noteUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         noteUnderlinePaint.setStyle(Style.STROKE);
@@ -1236,6 +1264,9 @@ public class PDFView extends RelativeLayout {
         synchronized (searchMarkerPages) {
             searchMarkerPages.clear();
         }
+        searchMatchSource = null;
+        currentSearchMatchPage = -1;
+        currentSearchMatchRects = null;
 
         PreviewStore<Bitmap> store = previewStore;
         previewStore = null;
@@ -1546,6 +1577,8 @@ public class PDFView extends RelativeLayout {
 
         drawFormFieldIndicators(canvas, visiblePages);
         drawHighlightAnnotationOverlays(canvas, visiblePages);
+        collectVisiblePages(visiblePages);
+        drawSearchMatches(canvas, visiblePages);
         drawSelectedHighlightAnnotation(canvas);
 
         if (textSelectionManager != null) {
@@ -1591,6 +1624,67 @@ public class PDFView extends RelativeLayout {
                 canvas.drawRect(docRect, formFieldFillPaint);
                 canvas.drawRect(docRect, formFieldStrokePaint);
             }
+        }
+    }
+
+    private void drawSearchMatches(Canvas canvas, Set<Integer> pages) {
+        if (pdfFile == null) {
+            return;
+        }
+        SearchMatchSource source = searchMatchSource;
+        if (source != null && pages != null) {
+            prepareSearchMatchPaint(searchMatchPaint, SEARCH_MATCH_COLOR, NIGHT_SEARCH_MATCH_ALPHA);
+            for (Integer page : pages) {
+                if (page == null || page < 0 || page >= pdfFile.getPagesCount()) {
+                    continue;
+                }
+                drawSearchMatchRects(canvas, page, source.peekSearchMatches(page), searchMatchPaint);
+            }
+        }
+        int currentPage = currentSearchMatchPage;
+        if (currentPage >= 0 && currentPage < pdfFile.getPagesCount()) {
+            prepareSearchMatchPaint(currentSearchMatchPaint, CURRENT_SEARCH_MATCH_COLOR,
+                    NIGHT_CURRENT_SEARCH_MATCH_ALPHA);
+            drawSearchMatchRects(canvas, currentPage, currentSearchMatchRects, currentSearchMatchPaint);
+        }
+    }
+
+    private void prepareSearchMatchPaint(Paint paint, int color, int nightAlpha) {
+        if (nightMode) {
+            paint.setXfermode(null);
+            paint.setColor((nightAlpha << 24) | (color & 0x00FFFFFF));
+        } else {
+            paint.setXfermode(multiplyMode);
+            paint.setColor(color);
+        }
+    }
+
+    private void drawSearchMatchRects(Canvas canvas, int page, Rect[] rects, Paint paint) {
+        if (rects == null || rects.length == 0) {
+            return;
+        }
+        searchMatchPath.rewind();
+        boolean hasRect = false;
+        for (Rect rect : rects) {
+            if (rect == null) {
+                continue;
+            }
+            RectF docRect = pdfFile.pdfRectToDocument(
+                    page,
+                    zoom,
+                    rect.left - SEARCH_MATCH_PADDING,
+                    rect.bottom - SEARCH_MATCH_BOTTOM_PADDING,
+                    rect.right + SEARCH_MATCH_PADDING,
+                    rect.top + SEARCH_MATCH_PADDING
+            );
+            if (docRect == null) {
+                continue;
+            }
+            searchMatchPath.addRect(docRect, Path.Direction.CW);
+            hasRect = true;
+        }
+        if (hasRect) {
+            canvas.drawPath(searchMatchPath, paint);
         }
     }
 
@@ -3597,51 +3691,48 @@ public class PDFView extends RelativeLayout {
         return pdfFile.getPageRawText(pageNumber - 1);
     }
 
-    public Rect[] createHighlightText(int pageNumber, int start, int end, Boolean padding) {
-        Rect[] emptyArray = new Rect[0];
-        if (pdfFile == null) {
-            return emptyArray;
+    public Rect[][] getPageTextBounds(int pageNumber, int[] starts, int[] counts) {
+        PdfFile file = pdfFile;
+        if (file == null) {
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
         try {
-            int pageIndex = pageNumber - 1;
-            Rect[] result = pdfFile.createHighlightText(pageIndex, start, end, padding);
-            if (result != null && result.length > 0) {
-                synchronized (searchMarkerPages) {
-                    searchMarkerPages.add(pageIndex);
-                }
-                pageContentChanged(pageIndex);
-            }
-            recordDebugSearchHighlight(pageIndex, result);
-            return result == null ? emptyArray : result;
+            return file.getPageTextBounds(pageNumber - 1, starts, counts);
         } catch (Throwable throwable) {
-            Log.e(TAG, "createHighlightText: An error occurred while highlight search result", throwable);
-            recordDebugSearchHighlight(pageNumber - 1, emptyArray);
-            return emptyArray;
+            Log.e(TAG, "getPageTextBounds: An error occurred while reading the text bounds", throwable);
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
     }
 
-    public void clearSearchResultsHighlight(int pageNumber) {
-        if (pdfFile == null) {
-            return;
-        }
-        List<Integer> pages;
+    public void setSearchMatchSource(SearchMatchSource source) {
+        searchMatchSource = source;
+        invalidate();
+    }
+
+    public void showCurrentSearchMatch(int pageNumber, Rect[] rects) {
+        int pageIndex = pageNumber - 1;
+        Rect[] matchRects = rects == null ? new Rect[0] : rects;
+        boolean shown = matchRects.length > 0 && pageIndex >= 0;
+        currentSearchMatchPage = shown ? pageIndex : -1;
+        currentSearchMatchRects = shown ? matchRects : null;
         synchronized (searchMarkerPages) {
-            if (pageNumber - 1 >= 0) {
-                searchMarkerPages.add(pageNumber - 1);
+            searchMarkerPages.clear();
+            if (shown) {
+                searchMarkerPages.add(pageIndex);
             }
-            if (searchMarkerPages.isEmpty()) {
-                return;
-            }
-            pages = new ArrayList<>(searchMarkerPages);
         }
-        for (Integer page : pages) {
-            pdfFile.clearSearchResultsAnnot(page);
-            invalidatePageContent(page);
-        }
+        recordDebugSearchHighlight(pageIndex, matchRects);
+        invalidate();
+    }
+
+    public void clearSearchMatches() {
+        searchMatchSource = null;
+        currentSearchMatchPage = -1;
+        currentSearchMatchRects = null;
         synchronized (searchMarkerPages) {
-            searchMarkerPages.removeAll(pages);
+            searchMarkerPages.clear();
         }
-        loadPages();
+        invalidate();
     }
 
     /**

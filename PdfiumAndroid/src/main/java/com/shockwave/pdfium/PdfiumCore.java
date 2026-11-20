@@ -125,6 +125,8 @@ public class PdfiumCore {
 
     private native Rect[] nativeGetPageTextBounds(long pagePtr, int start, int count);
 
+    private native Rect[][] nativeGetPageTextBoundsList(long pagePtr, int[] starts, int[] counts);
+
     private native long nativeLoadTextPage(long pagePtr);
 
     private native void nativeCloseTextPage(long textPagePtr);
@@ -939,6 +941,25 @@ public class PdfiumCore {
             }
             return rects;
         }
+    }
+
+    public Rect[][] getPageTextBounds(PdfDocument doc, int pageIndex, int[] starts, int[] counts) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || nativePagePtr == 0L || starts.length == 0 || starts.length != counts.length) {
+                return emptyTextBounds(starts.length);
+            }
+            Rect[][] bounds = nativeGetPageTextBoundsList(nativePagePtr, starts, counts);
+            return bounds == null ? emptyTextBounds(starts.length) : bounds;
+        }
+    }
+
+    public static Rect[][] emptyTextBounds(int size) {
+        Rect[][] bounds = new Rect[size][];
+        for (int i = 0; i < size; i++) {
+            bounds[i] = new Rect[0];
+        }
+        return bounds;
     }
 
     public boolean createHighlightAnnotation(PdfDocument doc, int pageIndex, List<RectF> rects,
