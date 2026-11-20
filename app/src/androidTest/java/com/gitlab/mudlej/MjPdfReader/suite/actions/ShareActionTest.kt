@@ -87,6 +87,15 @@ class ShareActionTest {
             )
             assertNotNull("the shared payload must carry a readable document stream", sharedUri)
             assertEquals(
+                "a document from another app must be shared as the app's own copy, the stream read $sharedUri",
+                "${TestEnvironment.targetPackage}$FILE_PROVIDER_SUFFIX",
+                sharedUri?.authority,
+            )
+            assertTrue(
+                "the shared copy must sit under the share path, the stream read $sharedUri",
+                sharedUri?.path?.startsWith(SHARE_PATH_PREFIX) == true,
+            )
+            assertEquals(
                 "the clip data and EXTRA_STREAM must grant the same document",
                 sharedUri,
                 payload.clipData?.getItemAt(0)?.uri,
@@ -229,6 +238,8 @@ class ShareActionTest {
         const val TEXT_MIME_TYPE = "text/plain"
         const val IMAGE_MIME_TYPE = "image/*"
         const val PDF_SUFFIX = ".pdf"
+        const val FILE_PROVIDER_SUFFIX = ".fileprovider"
+        const val SHARE_PATH_PREFIX = "/share/"
         const val ONLINE_PATH = "/act-36.pdf"
     }
 }

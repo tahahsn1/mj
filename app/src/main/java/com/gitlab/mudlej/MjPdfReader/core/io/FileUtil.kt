@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.content.ContentResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.os.Build
@@ -130,12 +129,6 @@ internal fun String.takeUtf8Bytes(maxBytes: Int): String = buildString {
 
 @Throws(IOException::class)
 fun pdfShareUri(context: Context, sourceUri: Uri, displayName: String): Uri {
-    val sourceHasPdfName = sourceUri.scheme == ContentResolver.SCHEME_CONTENT &&
-        getFileName(context, sourceUri).endsWith(PDF_SUFFIX, ignoreCase = true)
-    if (sourceHasPdfName) {
-        return sourceUri
-    }
-
     val shareDir = File(context.cacheDir, SHARE_CACHE_DIR).apply { mkdirs() }
     val expiredBefore = System.currentTimeMillis() - SHARE_CACHE_MAX_AGE_MILLIS
     shareDir.listFiles()?.forEach { file ->
@@ -145,9 +138,14 @@ fun pdfShareUri(context: Context, sourceUri: Uri, displayName: String): Uri {
     }
 
     val target = File(shareDir, ensurePdfFileName(displayName))
-    context.contentResolver.openInputStream(sourceUri).use { input ->
-        input ?: throw IOException("Unable to open source for sharing")
-        FileOutputStream(target).use { output -> input.copyTo(output) }
+    try {
+        context.contentResolver.openInputStream(sourceUri).use { input ->
+            input ?: throw IOException("Unable to open source for sharing")
+            FileOutputStream(target).use { output -> input.copyTo(output) }
+        }
+    } catch (e: Exception) {
+        target.delete()
+        throw e
     }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
 }
