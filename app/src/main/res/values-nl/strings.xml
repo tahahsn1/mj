@@ -608,6 +608,7 @@
     <string name="collapse_all">Alles inklappen</string>
     <string name="locate_me">Lokaliseren</string>
     <string name="table_of_contents">Inhoudsopgave</string>
+    <string name="table_of_contents_show_borders">Randen tonen</string>
     <string name="screenshot_saved">Schermopname opgeslagen</string>
     <string name="failed_save_screenshot">Kon schermopname niet opslaan!</string>
     <string name="links_in_file">Koppelingen in het bestand</string>

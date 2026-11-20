@@ -608,6 +608,7 @@
     <string name="collapse_all">सभी संकुचित करें</string>
     <string name="locate_me">मुझे ढूंढें</string>
     <string name="table_of_contents">विषय-सूची</string>
+    <string name="table_of_contents_show_borders">सीमाएँ दिखाएँ</string>
     <string name="screenshot_saved">स्क्रीनशॉट सफलतापूर्वक सहेजा गया</string>
     <string name="failed_save_screenshot">स्क्रीनशॉट सहेजने में विफल!</string>
     <string name="links_in_file">फाइल में लिंक</string>

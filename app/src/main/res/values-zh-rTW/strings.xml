@@ -608,6 +608,7 @@
     <string name="collapse_all">全部收合</string>
     <string name="locate_me">定位</string>
     <string name="table_of_contents">目錄</string>
+    <string name="table_of_contents_show_borders">顯示邊框</string>
     <string name="screenshot_saved">截圖儲存成功</string>
     <string name="failed_save_screenshot">無法儲存截圖！</string>
     <string name="links_in_file">檔案中的連結</string>

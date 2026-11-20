@@ -608,6 +608,7 @@
     <string name="collapse_all">Colapsar todo</string>
     <string name="locate_me">Localizarme</string>
     <string name="table_of_contents">Tabla de Contenidos</string>
+    <string name="table_of_contents_show_borders">Mostrar bordes</string>
     <string name="screenshot_saved">Captura de pantalla guardada con éxito</string>
     <string name="failed_save_screenshot">¡No se pudo guardar la captura de pantalla!</string>
     <string name="links_in_file">Enlaces en el Archivo</string>

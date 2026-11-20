@@ -608,6 +608,7 @@
     <string name="collapse_all">Alle einklappen</string>
     <string name="locate_me">Lokalisieren</string>
     <string name="table_of_contents">Inhaltsverzeichnis</string>
+    <string name="table_of_contents_show_borders">Rahmen anzeigen</string>
     <string name="screenshot_saved">Screenshot erfolgreich gespeichert</string>
     <string name="failed_save_screenshot">Screenshot konnte nicht gespeichert werden!</string>
     <string name="links_in_file">Links in der Datei</string>

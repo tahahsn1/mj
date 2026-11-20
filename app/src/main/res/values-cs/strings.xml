@@ -722,6 +722,7 @@
     <string name="collapse_all">Sbalit vše</string>
     <string name="locate_me">Najít aktuální místo</string>
     <string name="table_of_contents">Obsah</string>
+    <string name="table_of_contents_show_borders">Zobrazit ohraničení</string>
     <string name="screenshot_saved">Snímek obrazovky byl uložen</string>
     <string name="failed_save_screenshot">Snímek obrazovky se nepodařilo uložit!</string>
     <string name="links_in_file">Odkazy v souboru</string>

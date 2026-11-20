@@ -125,6 +125,19 @@ class TableOfContentsRobot {
         (card.layoutParams as ViewGroup.MarginLayoutParams).marginStart
     }
 
+    fun sectionBordersShown(): Boolean = TestEnvironment.onMainThread {
+        val recycler = BookmarksRows.recycler(activity(), R.id.bookmarksRecyclerView)
+        (0 until recycler.itemDecorationCount)
+            .map { recycler.getItemDecorationAt(it) }
+            .filterIsInstance<com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsSectionDecoration>()
+            .any { it.showBorders }
+    }
+
+    fun rowTitleColor(position: Int): Int = TestEnvironment.onMainThread {
+        rowChild<TextView>(position, R.id.bookmarkText)?.currentTextColor
+            ?: throw ConditionTimeoutException("Row $position has no title view on screen")
+    }
+
     fun rowCardColor(position: Int): Int = TestEnvironment.onMainThread {
         val card = rowChild<MaterialCardView>(position, R.id.bookmarkCard)
             ?: throw ConditionTimeoutException("Row $position has no card on screen")
@@ -204,6 +217,12 @@ class TableOfContentsRobot {
     fun expandAll() = tapOverflowItem(R.string.expand_all)
 
     fun collapseAll() = tapOverflowItem(R.string.collapse_all)
+
+    fun toggleBorders() = tapOverflowItem(R.string.table_of_contents_show_borders)
+
+    fun bordersItemChecked(): Boolean? = TestEnvironment.onMainThread {
+        actionBarToolbar().menu.findItem(R.id.show_entry_borders)?.isChecked
+    }
 
     fun locateMe() {
         onView(withId(R.id.locate_current_entry)).perform(click())

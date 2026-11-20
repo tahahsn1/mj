@@ -608,6 +608,7 @@
     <string name="collapse_all">Recolher tudo</string>
     <string name="locate_me">Localizar</string>
     <string name="table_of_contents">Índice</string>
+    <string name="table_of_contents_show_borders">Mostrar bordas</string>
     <string name="screenshot_saved">Captura de tela salva com sucesso</string>
     <string name="failed_save_screenshot">Não foi possível salvar a captura de tela!</string>
     <string name="links_in_file">Links no Arquivo</string>

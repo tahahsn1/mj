@@ -608,6 +608,7 @@
     <string name="collapse_all">طي الكل</string>
     <string name="locate_me">حدد موضعي</string>
     <string name="table_of_contents">الفهرس</string>
+    <string name="table_of_contents_show_borders">إظهار الحدود</string>
     <string name="screenshot_saved">تم تصوير الشاشة بنجاح</string>
     <string name="failed_save_screenshot">فشل تصوير الشاشة!</string>
     <string name="links_in_file">الروابط في الملف</string>

@@ -608,6 +608,7 @@
     <string name="collapse_all">Tümünü daralt</string>
     <string name="locate_me">Beni bul</string>
     <string name="table_of_contents">İçindekiler Tablosu</string>
+    <string name="table_of_contents_show_borders">Kenarlıkları Göster</string>
     <string name="screenshot_saved">Ekran görüntüsü başarıyla kaydedildi</string>
     <string name="failed_save_screenshot">Ekran görüntüsü kaydedilemedi!</string>
     <string name="links_in_file">Dosyadaki Bağlantılar</string>

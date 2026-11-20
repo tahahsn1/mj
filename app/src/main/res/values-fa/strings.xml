@@ -608,6 +608,7 @@
     <string name="collapse_all">جمع کردن همه</string>
     <string name="locate_me">پیدا کردن موقعیت من</string>
     <string name="table_of_contents">فهرست مطالب</string>
+    <string name="table_of_contents_show_borders">نمایش کادرها</string>
     <string name="screenshot_saved">تصویر صفحه به درستی نگه‌داری شد</string>
     <string name="failed_save_screenshot">نگه‌داری تصویر صفحه ناموفق بود!</string>
     <string name="links_in_file">پیوند‌ها در پرونده</string>
