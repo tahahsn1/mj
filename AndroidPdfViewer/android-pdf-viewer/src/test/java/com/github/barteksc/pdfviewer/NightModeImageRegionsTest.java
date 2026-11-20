@@ -98,6 +98,23 @@ public class NightModeImageRegionsTest {
     }
 
     @Test
+    public void overlappingImagesAreCountedOnceForScanCoverage() {
+        float[] regions = NightModeImageRegions.fromNative(PAGE, concat(
+                nativeRegion(0, 0, 600, 360),
+                nativeRegion(0, 0, 600, 360)));
+        assertEquals(24, regions.length);
+        assertEquals(0.45f, NightModeImageRegions.coverage(regions), 0.02f);
+    }
+
+    @Test
+    public void rotatedImageCoverageLeavesOutItsEmptyCorners() {
+        float[] diamond = {300, 0, 600, 400, 300, 800, 0, 400, 0, 0, 600, 800};
+        float[] regions = NightModeImageRegions.fromNative(PAGE, diamond);
+        assertEquals(12, regions.length);
+        assertEquals(0.5f, NightModeImageRegions.coverage(regions), 0.03f);
+    }
+
+    @Test
     public void invalidInputGivesNoRegions() {
         assertEquals(0, NightModeImageRegions.fromNative(PAGE, null).length);
         assertEquals(0, NightModeImageRegions.fromNative(new PdfFile.PageGeometry(0, 0, 0, 800, 0),

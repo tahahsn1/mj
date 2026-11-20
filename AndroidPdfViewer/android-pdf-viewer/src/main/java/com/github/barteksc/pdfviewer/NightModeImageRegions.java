@@ -10,6 +10,7 @@ final class NightModeImageRegions {
     static final int VALUES_PER_REGION = 12;
     static final float SCANNED_PAGE_COVERAGE = 0.8f;
     private static final float AXIS_TOLERANCE = 0.0005f;
+    static final int COVERAGE_GRID = 64;
 
     private NightModeImageRegions() {
     }
@@ -26,7 +27,6 @@ final class NightModeImageRegions {
         float[] clipA = new float[2];
         float[] clipB = new float[2];
         int written = 0;
-        float coverage = 0f;
         for (int i = 0; i < count; i++) {
             int in = i * NATIVE_VALUES_PER_REGION;
             PdfFile.userToFrameTopDown(geometry, nativeValues[in + 8], nativeValues[in + 9], clipA);
@@ -48,13 +48,66 @@ final class NightModeImageRegions {
             regions[out + 9] = top;
             regions[out + 10] = right;
             regions[out + 11] = bottom;
-            coverage += (right - left) * (bottom - top);
             written++;
         }
-        if (coverage >= SCANNED_PAGE_COVERAGE) {
+        float[] kept = written == count ? regions : Arrays.copyOf(regions, written * VALUES_PER_REGION);
+        if (coverage(kept) >= SCANNED_PAGE_COVERAGE) {
             return new float[0];
         }
-        return written == count ? regions : Arrays.copyOf(regions, written * VALUES_PER_REGION);
+        return kept;
+    }
+
+    static float coverage(float[] regions) {
+        int count = regions.length / VALUES_PER_REGION;
+        if (count == 0) {
+            return 0f;
+        }
+        boolean[] covered = new boolean[COVERAGE_GRID * COVERAGE_GRID];
+        int coveredCells = 0;
+        for (int i = 0; i < count; i++) {
+            int at = i * VALUES_PER_REGION;
+            int firstColumn = Math.max(0, (int) Math.floor(regions[at + 8] * COVERAGE_GRID));
+            int firstRow = Math.max(0, (int) Math.floor(regions[at + 9] * COVERAGE_GRID));
+            int lastColumn = Math.min(COVERAGE_GRID - 1, (int) Math.ceil(regions[at + 10] * COVERAGE_GRID));
+            int lastRow = Math.min(COVERAGE_GRID - 1, (int) Math.ceil(regions[at + 11] * COVERAGE_GRID));
+            for (int row = firstRow; row <= lastRow; row++) {
+                float y = (row + 0.5f) / COVERAGE_GRID;
+                for (int column = firstColumn; column <= lastColumn; column++) {
+                    int cell = row * COVERAGE_GRID + column;
+                    if (covered[cell]) {
+                        continue;
+                    }
+                    float x = (column + 0.5f) / COVERAGE_GRID;
+                    if (contains(regions, at, x, y)) {
+                        covered[cell] = true;
+                        coveredCells++;
+                    }
+                }
+            }
+        }
+        return coveredCells / (float) (COVERAGE_GRID * COVERAGE_GRID);
+    }
+
+    static boolean contains(float[] regions, int at, float x, float y) {
+        if (x < regions[at + 8] || x > regions[at + 10] || y < regions[at + 9] || y > regions[at + 11]) {
+            return false;
+        }
+        float sign = 0f;
+        for (int c = 0; c < 4; c++) {
+            int next = (c + 1) % 4;
+            float ax = regions[at + c * 2];
+            float ay = regions[at + c * 2 + 1];
+            float cross = (regions[at + next * 2] - ax) * (y - ay) - (regions[at + next * 2 + 1] - ay) * (x - ax);
+            if (cross == 0f) {
+                continue;
+            }
+            if (sign == 0f) {
+                sign = Math.signum(cross);
+            } else if (Math.signum(cross) != sign) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static Path toPath(float[] regions) {

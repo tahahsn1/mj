@@ -170,7 +170,7 @@ public class PdfiumCore {
 
     private native float[] nativeGetFormFieldRects(long docPtr, long pagePtr);
 
-    private native float[] nativeGetPageImageRegions(long pagePtr);
+    private native float[] nativeGetPageImageRegions(long docPtr, long pagePtr);
 
     private native boolean nativeSetFormFieldText(long docPtr, long pagePtr, int annotIndex,
                                                   String text);
@@ -1101,7 +1101,7 @@ public class PdfiumCore {
             if (nativePagePtr == null) {
                 return new float[0];
             }
-            float[] regions = nativeGetPageImageRegions(nativePagePtr);
+            float[] regions = nativeGetPageImageRegions(doc.mNativeDocPtr, nativePagePtr);
             return regions == null ? new float[0] : regions;
         }
     }
