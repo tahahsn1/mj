@@ -26,7 +26,11 @@ class TableOfContentsSectionDecoration(
     private val guideOffset = resources.getDimensionPixelSize(R.dimen.table_of_contents_guide_offset)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = MaterialColors.getColor(recyclerView, com.google.android.material.R.attr.colorSurfaceContainer)
+        color = MaterialColors.layer(
+            MaterialColors.getColor(recyclerView, android.R.attr.colorBackground),
+            MaterialColors.getColor(recyclerView, com.google.android.material.R.attr.colorOnSurface),
+            PANEL_TINT,
+        )
     }
     private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -98,5 +102,9 @@ class TableOfContentsSectionDecoration(
                 canvas.drawLine(x, top, x, bottom, guidePaint)
             }
         }
+    }
+
+    private companion object {
+        const val PANEL_TINT = 0.05f
     }
 }
