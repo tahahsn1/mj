@@ -362,7 +362,7 @@ class SavedPdfIntegrityTest : ArtifactTestCase() {
     @TestId("ART-59")
     fun aSavedHighlightCarriesTheAuthorNameFromSettings() {
         SettingsSeeder.seed(Preferences.highlightAuthorKey, AUTHOR_NAME)
-        val source = fixture(ArtifactFixtures.SMALL)
+        val source = copyFixtureToDownloads(ArtifactFixtures.SMALL, AUTHOR_COPY_NAME)
 
         openReader(source).use {
             reader.highlightWordOnCurrentPage()
@@ -495,6 +495,7 @@ class SavedPdfIntegrityTest : ArtifactTestCase() {
         const val WORD_ROW_STEP = 0.015f
         const val SESSION_ROUNDS = 3
         const val AUTHOR_NAME = "Ada Lovelace"
+        const val AUTHOR_COPY_NAME = "highlight-author.pdf"
         val PDF_DATE = Regex("D:\\d{14}.*")
     }
 }
