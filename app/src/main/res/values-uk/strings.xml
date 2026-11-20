@@ -364,6 +364,8 @@
     <string name="snap_summary">Центрувати сторінку після кожного гортання.</string>
     <string name="fling">Швидке гортання сторінки</string>
     <string name="fling_summary">Швидко змахніть, щоб одразу перейти до наступної сторінки.</string>
+    <string name="scroll_handle_page_steps_title">Повзунок гортання по сторінках</string>
+    <string name="scroll_handle_page_steps_summary">Перетягування повзунка гортання переміщує на цілу сторінку за раз і зберігає те саме місце на кожній сторінці.</string>
     <string name="turn_page_by_mouse_buttons_title">Гортати сторінки кнопками миші</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки миші «назад» і «вперед» гортають сторінки. Якщо цю функцію вимкнено, кнопка «назад» закриває переглядач.</string>
     <string name="browser_scroll_mode_title">Гортання як у у браузері</string>

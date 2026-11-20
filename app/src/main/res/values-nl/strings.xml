@@ -364,6 +364,8 @@
     <string name="snap_summary">Bij het vegen de weergave centreren op de huidige pagina</string>
     <string name="fling">Pagina omslaan</string>
     <string name="fling_summary">Met een snelle veeg direct naar de volgende pagina gaan</string>
+    <string name="scroll_handle_page_steps_title">Bladergreep per pagina</string>
+    <string name="scroll_handle_page_steps_summary">Sleep de bladergreep om telkens een hele pagina te verspringen, op dezelfde plek op elke pagina.</string>
     <string name="turn_page_by_mouse_buttons_title">Pagina\'s omslaan met muisknoppen</string>
     <string name="turn_page_by_mouse_buttons_summary">De terug- en vooruitknop van de muis wisselen van pagina. Indien uitgeschakeld sluit de terugknop van de muis de lezer.</string>
     <string name="browser_scroll_mode_title">Bladeren zoals in een browser</string>

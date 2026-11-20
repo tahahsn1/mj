@@ -364,6 +364,8 @@
     <string name="snap_summary">Zentriere die Ansicht auf der aktuellen Seite nach jedem Wischen</string>
     <string name="fling">Seitenwurf</string>
     <string name="fling_summary">Führe eine schnelle Wischbewegung aus, um direkt zur nächsten Seite zu springen</string>
+    <string name="scroll_handle_page_steps_title">Scroll-Handle springt seitenweise</string>
+    <string name="scroll_handle_page_steps_summary">Beim Ziehen des Scroll-Handles jeweils um eine ganze Seite springen und dieselbe Stelle auf jeder Seite beibehalten.</string>
     <string name="turn_page_by_mouse_buttons_title">Seiten mit Maustasten umblättern</string>
     <string name="turn_page_by_mouse_buttons_summary">Die Zurück- und Vorwärtstasten der Maus wechseln die Seite. Wenn deaktiviert, schließt die Zurück-Taste der Maus den Reader.</string>
     <string name="browser_scroll_mode_title">Browserartiges Scrollen</string>

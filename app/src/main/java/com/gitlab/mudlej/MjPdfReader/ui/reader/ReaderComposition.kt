@@ -584,7 +584,9 @@ class ReaderComposition(
 
     @SuppressLint("ClickableViewAccessibility")
     private fun createScrollHandle(): ScrollHandle {
-        val handle = DefaultScrollHandle(activity, false, pref.getShowScrollHandlePageCount())
+        val handle = DefaultScrollHandle(
+            activity, false, pref.getShowScrollHandlePageCount(), pref.getScrollHandlePageSteps(),
+        )
         val fullScreenTouchListener = fullScreenOptionsManager.getOnTouchListener()
         handle.setOnTouchListener { view, motionEvent ->
             autoScrollManager.handleUserInteraction(motionEvent)

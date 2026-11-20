@@ -364,6 +364,8 @@
     <string name="snap_summary">Wyśrodkuj widok na bieżącej stronie po każdym przesunięciu</string>
     <string name="fling">Szybkie przewijanie strony</string>
     <string name="fling_summary">Wykonaj szybkie przesunięcie, aby przejść bezpośrednio do następnej strony</string>
+    <string name="scroll_handle_page_steps_title">Uchwyt przewijania skacze o stronę</string>
+    <string name="scroll_handle_page_steps_summary">Przeciąganie uchwytu przewijania przesuwa o całą stronę naraz i zachowuje to samo miejsce na każdej stronie.</string>
     <string name="turn_page_by_mouse_buttons_title">Przewracaj strony przyciskami myszy</string>
     <string name="turn_page_by_mouse_buttons_summary">Przyciski wstecz i dalej myszy zmieniają strony. Gdy wyłączone, przycisk wstecz myszy zamyka czytnik.</string>
     <string name="browser_scroll_mode_title">Przewijanie jak w przeglądarce</string>

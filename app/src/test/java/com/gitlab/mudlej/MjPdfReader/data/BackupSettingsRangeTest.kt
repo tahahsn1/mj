@@ -146,6 +146,7 @@ class BackupSettingsRangeTest {
             Preferences.defaultTextModeKey,
             Preferences.turnPageByVolumeButtonsKey,
             Preferences.showScrollHandlePageCountKey,
+            Preferences.scrollHandlePageStepsKey,
             Preferences.showAppBarPageCountKey,
             Preferences.alwaysHideMarginsKey,
             Preferences.secondBarEnabledKey,

@@ -364,6 +364,8 @@
     <string name="snap_summary">وضع الصفحة في منتصف الشاشة بشكل تلقائي بعد كل حركة تصفح</string>
     <string name="fling">قلب الصفحة بشكل سهل</string>
     <string name="fling_summary">الانتقال للصفحة التالية أو السابقة بحركة بسيطة</string>
+    <string name="scroll_handle_page_steps_title">تحريك مقبض التمرير صفحةً صفحة</string>
+    <string name="scroll_handle_page_steps_summary">اسحب مقبض التمرير للانتقال صفحة كاملة في كل مرة مع الحفاظ على الموضع نفسه في كل صفحة.</string>
     <string name="turn_page_by_mouse_buttons_title">تقليب الصفحات بأزرار الماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">يغيّر زرا الرجوع والتقدم في الماوس الصفحات. عند الإيقاف، يغلق زر الرجوع في الماوس القارئ.</string>
     <string name="browser_scroll_mode_title">التمرير على طريقة المتصفح</string>

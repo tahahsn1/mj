@@ -69,6 +69,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var preferenceFactory: SettingsPreferenceFactory
     private lateinit var appPreferences: Preferences
     private var searchQuery = ""
+    private val rowBases = mutableMapOf<String, RowBase>()
+    private var appliedOverrides: Map<String, Int> = emptyMap()
     private var pendingExportToFolder = false
     private var pendingAutoBackupEnable = false
     private var exportOptions = BackupExportOptions(
@@ -175,9 +177,24 @@ class SettingsFragment : PreferenceFragmentCompat() {
     fun refreshPreferencesAfterChange() {
         listView.post {
             if (isAdded) {
-                rebuildPreferences()
+                refreshReadingLayoutOverrides()
             }
         }
+    }
+
+    private fun refreshReadingLayoutOverrides() {
+        val overridden = resolveReadingLayout(appPreferences).overridden
+        (appliedOverrides.keys + overridden.keys).forEach { key ->
+            if (appliedOverrides[key] == overridden[key]) {
+                return@forEach
+            }
+            val preference = findPreference<Preference>(key) ?: return@forEach
+            val base = rowBases[key] ?: return@forEach
+            preference.isEnabled = base.enabled
+            preference.summary = base.summary
+            overridden[key]?.let { reasonRes -> markOverridden(preference, reasonRes) }
+        }
+        appliedOverrides = overridden
     }
 
     private fun rebuildPreferences(keepScrollPosition: Boolean = true) {
@@ -186,6 +203,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val screen = preferenceManager.createPreferenceScreen(requireContext())
         val currentPage = page
         val layout = resolveReadingLayout(appPreferences)
+        rowBases.clear()
+        appliedOverrides = layout.overridden
         if (currentPage == null) {
             buildRootScreen(screen, layout)
         } else {
@@ -249,13 +268,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun applyReadingLayoutOverride(preference: Preference, layout: ReadingLayout) {
-        layout.overridden[preference.key]?.let { reasonRes ->
-            preference.isEnabled = false
-            val reason = getString(R.string.overridden_by, getString(reasonRes))
-            val summary = preference.summary
-            preference.summary = mergeOverrideSummary(summary, reason)
-        }
+        preference.key?.let { key -> rowBases.getOrPut(key) { RowBase(preference.isEnabled, preference.summary) } }
+        layout.overridden[preference.key]?.let { reasonRes -> markOverridden(preference, reasonRes) }
     }
+
+    private fun markOverridden(preference: Preference, reasonRes: Int) {
+        preference.isEnabled = false
+        val reason = getString(R.string.overridden_by, getString(reasonRes))
+        preference.summary = mergeOverrideSummary(preference.summary, reason)
+    }
+
+    private class RowBase(val enabled: Boolean, val summary: CharSequence?)
 
     private fun selectPage(page: SettingsPage) {
         navigation?.onSettingsPageSelected(page)

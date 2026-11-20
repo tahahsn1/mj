@@ -364,6 +364,8 @@
     <string name="snap_summary">Centra la vista sulla pagina corrente dopo ogni scorrimento</string>
     <string name="fling">Lancio della pagina</string>
     <string name="fling_summary">Esegui un rapido scorrimento per passare direttamente alla pagina successiva</string>
+    <string name="scroll_handle_page_steps_title">Cursore di scorrimento a pagine intere</string>
+    <string name="scroll_handle_page_steps_summary">Trascina il cursore di scorrimento per spostarti di una pagina intera alla volta, mantenendo lo stesso punto su ogni pagina.</string>
     <string name="turn_page_by_mouse_buttons_title">Cambia pagina con i pulsanti del mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">I pulsanti avanti e indietro del mouse cambiano pagina. Se disattivata, il pulsante indietro del mouse chiude il lettore.</string>
     <string name="browser_scroll_mode_title">Scorrimento in stile browser</string>

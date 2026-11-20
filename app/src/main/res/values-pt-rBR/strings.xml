@@ -364,6 +364,8 @@
     <string name="snap_summary">Centralizar a visualização na página atual após cada deslize</string>
     <string name="fling">Lançamento de Página</string>
     <string name="fling_summary">Execute um deslize rápido para pular diretamente para a próxima página</string>
+    <string name="scroll_handle_page_steps_title">Identificador de rolagem por página</string>
+    <string name="scroll_handle_page_steps_summary">Arraste o identificador de rolagem para avançar uma página inteira por vez, mantendo o mesmo ponto em cada página.</string>
     <string name="turn_page_by_mouse_buttons_title">Virar Página com Botões do Mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">Os botões voltar e avançar do mouse trocam de página. Quando desativado, o botão voltar do mouse fecha o leitor.</string>
     <string name="browser_scroll_mode_title">Rolagem Estilo Navegador</string>

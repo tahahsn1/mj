@@ -1134,6 +1134,23 @@ public class PDFView extends RelativeLayout {
         setPositionOffset(progress, true);
     }
 
+    public float getPageStepFraction() {
+        if (pdfFile == null) return 0;
+        return ViewportMath.pageStepFraction(pdfFile, getWidth(), getHeight(), zoom, swipeVertical, currentXOffset, currentYOffset);
+    }
+
+    public void setPageStepPositionOffset(float progress, float fraction, boolean moveHandle) {
+        if (pdfFile == null) return;
+
+        float offset = ViewportMath.pageStepOffset(pdfFile, getWidth(), getHeight(), zoom, swipeVertical, progress, fraction);
+        if (swipeVertical) {
+            moveTo(currentXOffset, offset, moveHandle);
+        } else {
+            moveTo(offset, currentYOffset, moveHandle);
+        }
+        loadPageByOffset();
+    }
+
     public ViewState captureViewState() {
         if (state != State.SHOWN || pdfFile == null || pdfFile.getPagesCount() == 0 || getWidth() <= 0 || getHeight() <= 0) {
             return null;

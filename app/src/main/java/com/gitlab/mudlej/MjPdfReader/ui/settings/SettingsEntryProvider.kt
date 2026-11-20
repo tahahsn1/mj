@@ -241,6 +241,15 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 keywords = listOf("page", "scroll", "swipe"),
                 sectionRes = R.string.reading_section_scrolling,
             ),
+            switchEntry(
+                page = SettingsPage.READING,
+                titleRes = R.string.scroll_handle_page_steps_title,
+                key = Preferences.scrollHandlePageStepsKey,
+                defaultValue = Preferences.scrollHandlePageStepsDefault,
+                summaryRes = R.string.scroll_handle_page_steps_summary,
+                keywords = listOf("scroll", "handle", "page", "step", "drag"),
+                sectionRes = R.string.reading_section_scrolling,
+            ),
 
             switchEntry(
                 page = SettingsPage.READING,

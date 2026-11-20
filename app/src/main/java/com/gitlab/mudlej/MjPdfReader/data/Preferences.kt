@@ -147,6 +147,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val defaultTextModeKey = "defaultTextMode"
         const val turnPageByVolumeButtonsKey = "turnPageByVolumeButtons"
         const val showScrollHandlePageCountKey = "showScrollHandlePageCount"
+        const val scrollHandlePageStepsKey = "scrollHandlePageSteps"
         const val showAppBarPageCountKey = "showAppBarPageCount"
         const val alwaysHideMarginsKey = "alwaysHideMargins"
         const val secondBarEnabledKey = "secondBarEnabled"
@@ -255,6 +256,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val defaultTextModeDefault = false
         const val turnPageByVolumeButtonsDefault = false
         const val showScrollHandlePageCountDefault = false
+        const val scrollHandlePageStepsDefault = false
         const val showAppBarPageCountDefault = false
         const val alwaysHideMarginsDefault = false
         const val secondBarEnabledDefault = false
@@ -334,7 +336,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
                 spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
-                turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, showAppBarPageCountKey,
+                turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
                 alwaysHideMarginsKey, secondBarEnabledKey, hideButtonsLabelsKey,
                 fullScreenInfoShowTimeKey, fullScreenInfoShowPdfNameKey,
                 fullScreenInfoShowPageNumberKey, fullScreenInfoShowReadingPercentageKey,
@@ -500,6 +502,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getDefaultTextMode() = safeGetBoolean(defaultTextModeKey, defaultTextModeDefault)
     fun getTurnPageByVolumeButtons() = safeGetBoolean(turnPageByVolumeButtonsKey, turnPageByVolumeButtonsDefault)
     fun getShowScrollHandlePageCount() = safeGetBoolean(showScrollHandlePageCountKey, showScrollHandlePageCountDefault)
+    fun getScrollHandlePageSteps() = safeGetBoolean(scrollHandlePageStepsKey, scrollHandlePageStepsDefault)
     fun getShowAppBarPageCount() = safeGetBoolean(showAppBarPageCountKey, showAppBarPageCountDefault)
     fun getAlwaysHideMargins() = safeGetBoolean(alwaysHideMarginsKey, alwaysHideMarginsDefault)
     fun getSecondBarEnabled() = safeGetBoolean(secondBarEnabledKey, secondBarEnabledDefault)
@@ -679,6 +682,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setDefaultTextMode(value: Boolean) = prefMan.edit().putBoolean(defaultTextModeKey, value).apply()
     fun setTurnPageByVolumeButtons(value: Boolean) = prefMan.edit().putBoolean(turnPageByVolumeButtonsKey, value).apply()
     fun setShowScrollHandlePageCount(value: Boolean) = prefMan.edit().putBoolean(showScrollHandlePageCountKey, value).apply()
+    fun setScrollHandlePageSteps(value: Boolean) = prefMan.edit().putBoolean(scrollHandlePageStepsKey, value).apply()
     fun setShowAppBarPageCount(value: Boolean) = prefMan.edit().putBoolean(showAppBarPageCountKey, value).apply()
     fun setAlwaysHideMargins(value: Boolean) = prefMan.edit().putBoolean(alwaysHideMarginsKey, value).apply()
     fun setSecondBarEnabled(value: Boolean) = prefMan.edit().putBoolean(secondBarEnabledKey, value).apply()

@@ -364,6 +364,8 @@
     <string name="snap_summary">每次滑動後，將視角集中至當前頁面。</string>
     <string name="fling">頁面快速滑動</string>
     <string name="fling_summary">快速滑動以直接跳到下一頁</string>
+    <string name="scroll_handle_page_steps_title">捲動控制按頁移動</string>
+    <string name="scroll_handle_page_steps_summary">拖曳捲動控制時每次移動一整頁，並在每頁保持相同位置。</string>
     <string name="turn_page_by_mouse_buttons_title">用滑鼠按鈕翻頁</string>
     <string name="turn_page_by_mouse_buttons_summary">滑鼠的上一頁／下一頁按鈕可用來翻頁。關閉時，滑鼠的返回按鈕會關閉閱讀器。</string>
     <string name="browser_scroll_mode_title">類瀏覽器捲動</string>

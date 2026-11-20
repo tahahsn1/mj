@@ -364,6 +364,8 @@
     <string name="snap_summary">Centrar la vista en la página actual después de cada deslizamiento</string>
     <string name="fling">Lanzamiento de Página</string>
     <string name="fling_summary">Realizar un deslizamiento rápido para saltar directamente a la siguiente página</string>
+    <string name="scroll_handle_page_steps_title">Controlador de desplazamiento por páginas</string>
+    <string name="scroll_handle_page_steps_summary">Arrastra el controlador de desplazamiento para avanzar una página completa cada vez, manteniendo el mismo punto en cada página.</string>
     <string name="turn_page_by_mouse_buttons_title">Cambiar Página con Botones del Ratón</string>
     <string name="turn_page_by_mouse_buttons_summary">Los botones de retroceso y avance del ratón cambian de página. Cuando está desactivado, el botón de retroceso del ratón cierra el lector.</string>
     <string name="browser_scroll_mode_title">Desplazamiento al Estilo Navegador</string>
