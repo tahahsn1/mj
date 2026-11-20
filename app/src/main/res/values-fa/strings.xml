@@ -254,6 +254,9 @@
     <string name="translate_with_summary">انتخاب کنید متن انتخاب‌شده چگونه ترجمه شود</string>
     <string name="translation_mode_installed_apps">برنامه‌های نصب‌شده</string>
     <string name="translation_mode_web_translator">مترجم وب</string>
+    <string name="translation_app_title">برنامه ترجمه</string>
+    <string name="translation_app_ask">هر بار بپرس</string>
+    <string name="translation_app_always">همیشه از این برنامه استفاده شود</string>
     <string name="translation_engine_title">موتور</string>
     <string name="translation_engine_custom">نشانی دلخواه</string>
     <string name="translation_engine_unstable">%1$s (ناپایدار)</string>

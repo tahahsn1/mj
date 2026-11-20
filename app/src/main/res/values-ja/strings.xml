@@ -282,6 +282,9 @@
     <string name="translate_with_summary">選択したテキストの翻訳方法を選びます</string>
     <string name="translation_mode_installed_apps">インストール済みのアプリ</string>
     <string name="translation_mode_web_translator">ウェブ翻訳</string>
+    <string name="translation_app_title">翻訳アプリ</string>
+    <string name="translation_app_ask">毎回確認する</string>
+    <string name="translation_app_always">常にこのアプリを使用</string>
     <string name="translation_engine_title">翻訳エンジン</string>
     <string name="translation_engine_custom">カスタムURL</string>
     <string name="translation_engine_unstable">%1$s（動作が不安定）</string>

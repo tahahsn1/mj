@@ -254,6 +254,9 @@
     <string name="translate_with_summary">Scegli come viene tradotto il testo selezionato</string>
     <string name="translation_mode_installed_apps">App installate</string>
     <string name="translation_mode_web_translator">Traduttore web</string>
+    <string name="translation_app_title">App di traduzione</string>
+    <string name="translation_app_ask">Chiedi ogni volta</string>
+    <string name="translation_app_always">Usa sempre questa app</string>
     <string name="translation_engine_title">Motore</string>
     <string name="translation_engine_custom">URL personalizzato</string>
     <string name="translation_engine_unstable">%1$s (instabile)</string>

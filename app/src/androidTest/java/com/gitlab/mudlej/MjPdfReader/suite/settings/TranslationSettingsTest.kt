@@ -11,11 +11,13 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationEngine
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationLanguages
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.rules.StubTranslatorsRule
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -23,6 +25,9 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 @TestDuration(DurationCategory.NORMAL)
 class TranslationSettingsTest : SettingsTestCase() {
+
+    @get:Rule
+    val translators = StubTranslatorsRule()
 
     @Test
     @TestId("SET-33")
@@ -140,6 +145,38 @@ class TranslationSettingsTest : SettingsTestCase() {
         }
     }
 
+    @Test
+    @TestId("SET-92")
+    @TestDuration(DurationCategory.SHORT)
+    fun theTranslationAppIsStoredResetAsksAgainAndWebModeDisablesTheRow() {
+        translators.enableBoth()
+        val label = translators.labelOf(translators.two)
+        val ask = SettingsStrings.of(R.string.translation_app_ask)
+
+        launchSettingsOn(SettingsPage.TRANSLATION).use {
+            SettingsScreen.awaitRowSummaryIs(appTitle, ask)
+            openChoiceDialog(appTitle)
+            assertEquals("with nothing stored Ask every time is checked", ask, SettingsDialog.checkedChoiceLabelOrNull())
+            SettingsDialog.pickChoice(label)
+            SettingsDialog.awaitDismissed()
+
+            SettingsPrefs.awaitString(Preferences.translationAppKey, translators.two.flattenToString())
+            SettingsScreen.awaitRowSummaryIs(appTitle, label)
+
+            openChoiceDialog(appTitle)
+            SettingsDialog.reset()
+            SettingsDialog.awaitDismissed()
+            SettingsPrefs.awaitString(Preferences.translationAppKey, Preferences.translationAppDefault)
+            SettingsScreen.awaitRowSummaryIs(appTitle, ask)
+
+            openChoiceDialog(modeTitle)
+            SettingsDialog.pickChoice(SettingsStrings.of(R.string.translation_mode_web_translator))
+            SettingsDialog.awaitDismissed()
+            SettingsScreen.awaitEnabled(appTitle, false)
+        }
+    }
+
+    private val appTitle: String get() = SettingsStrings.of(R.string.translation_app_title)
     private val modeTitle: String get() = SettingsStrings.of(R.string.translate_with_title)
     private val engineTitle: String get() = SettingsStrings.of(R.string.translation_engine_title)
     private val languageTitle: String get() = SettingsStrings.of(R.string.translation_target_language_title)

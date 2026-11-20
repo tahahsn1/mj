@@ -385,6 +385,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             },
             SettingEntry(
                 page = SettingsPage.TRANSLATION,
+                titleRes = R.string.translation_app_title,
+                keywords = listOf("translate", "translation", "app", "apps", "default", "always", "ask"),
+                sectionRes = R.string.translation_section_translation,
+            ) { breadcrumb ->
+                translationAppPreference(breadcrumb)
+            },
+            SettingEntry(
+                page = SettingsPage.TRANSLATION,
                 titleRes = R.string.translation_engine_title,
                 keywords = listOf(
                     "translate", "translation", "engine", "google", "deepl", "bing",

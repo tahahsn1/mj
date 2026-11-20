@@ -202,6 +202,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.sharedCopyModeKey,
             Preferences.translationModeKey,
             Preferences.translationTargetLanguageKey,
+            Preferences.translationAppKey,
         )
     }
 }

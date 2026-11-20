@@ -29,6 +29,7 @@ import com.gitlab.mudlej.MjPdfReader.data.readingModePreferenceKey
 import com.gitlab.mudlej.MjPdfReader.data.setReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryInstaller
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationEngine
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationLanguages
 import com.gitlab.mudlej.MjPdfReader.ui.history.ReadingHistoryActivity
@@ -708,6 +709,43 @@ internal class SettingsPreferenceFactory(
                     },
                 ) { index ->
                     appPreferences.setTranslationMode(modes[index].first)
+                    host?.refreshPreferences()
+                }
+                true
+            }
+        }
+    }
+
+    fun translationAppPreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        val apps = TranslationApps.installed(context)
+        val askLabel = getString(R.string.translation_app_ask)
+        val chosen = TranslationApps.chosen(appPreferences.getTranslationApp(), apps)
+        val detail = when {
+            apps.isEmpty() -> getString(R.string.no_translate_app_found)
+            chosen != null -> chosen.label
+            else -> askLabel
+        }
+        return Preference(context).apply {
+            title = getString(R.string.translation_app_title)
+            key = Preferences.translationAppKey
+            summary = formatSummary(breadcrumb, detail)
+            isEnabled = appPreferences.getTranslationMode() == Preferences.translationModeApps && apps.isNotEmpty()
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                val current = TranslationApps.chosen(appPreferences.getTranslationApp(), apps)
+                showSingleChoiceDialog(
+                    title = getString(R.string.translation_app_title),
+                    items = listOf(askLabel) + apps.map { it.label },
+                    checkedIndex = if (current == null) 0 else apps.indexOf(current) + 1,
+                    onReset = {
+                        appPreferences.setTranslationApp(Preferences.translationAppDefault)
+                        host?.refreshPreferences()
+                    },
+                ) { index ->
+                    appPreferences.setTranslationApp(
+                        if (index == 0) Preferences.translationAppDefault else apps[index - 1].component,
+                    )
                     host?.refreshPreferences()
                 }
                 true

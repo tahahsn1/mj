@@ -61,4 +61,5 @@ data class TranslationSettings(
     val engine: TranslationEngine,
     val customTemplate: String,
     val targetLanguage: String,
+    val app: String = "",
 )

@@ -254,6 +254,9 @@
     <string name="translate_with_summary">选择如何翻译选中的文字</string>
     <string name="translation_mode_installed_apps">已安装的应用</string>
     <string name="translation_mode_web_translator">网页翻译</string>
+    <string name="translation_app_title">翻译应用</string>
+    <string name="translation_app_ask">每次询问</string>
+    <string name="translation_app_always">始终使用此应用</string>
     <string name="translation_engine_title">引擎</string>
     <string name="translation_engine_custom">自定义 URL</string>
     <string name="translation_engine_unstable">%1$s（不稳定）</string>

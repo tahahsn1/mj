@@ -254,6 +254,9 @@
     <string name="translate_with_summary">Оберіть, як перекладається виділений текст</string>
     <string name="translation_mode_installed_apps">Встановлені застосунки</string>
     <string name="translation_mode_web_translator">Вебперекладач</string>
+    <string name="translation_app_title">Застосунок для перекладу</string>
+    <string name="translation_app_ask">Питати щоразу</string>
+    <string name="translation_app_always">Завжди використовувати цей застосунок</string>
     <string name="translation_engine_title">Рушій</string>
     <string name="translation_engine_custom">Власна URL-адреса</string>
     <string name="translation_engine_unstable">%1$s (нестабільний)</string>

@@ -196,6 +196,7 @@ class BackupSettingsRangeTest {
             Preferences.translationEngineKey,
             Preferences.translationTargetLanguageKey,
             Preferences.translationCustomUrlKey,
+            Preferences.translationAppKey,
             Preferences.dictionaryDefineWordsKey,
             Preferences.textModeFontSizeKey,
             Preferences.textModeLineSpacingKey,
