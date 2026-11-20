@@ -978,6 +978,7 @@
     <string name="reading_mode_summary">Sayfaların nasıl düzenleneceği ve aralarında nasıl geçiş yapacağınız.</string>
     <string name="reading_mode_title">Okuma Modu</string>
     <string name="rotation_not_available">Bu pencerenin yönünü sistem kontrol ettiğinden Döndür\'ün burada bir etkisi yok.</string>
+    <string name="rotation_refused_by_screen">Sistem bu ekranın dönmesine izin vermediğinden Döndür\'ün burada bir etkisi yok. Bunun yerine otomatik döndürmeyi açın ve cihazı çevirin.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d saniye</item>

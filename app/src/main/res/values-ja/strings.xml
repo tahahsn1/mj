@@ -538,6 +538,7 @@
     <string name="hide_delay_title">操作ボタンを隠すまでの時間</string>
     <string name="hide_delay_summary">全画面表示のオーバーレイとテキストモードの操作ボタンが自動で隠れるまでの時間を設定します。</string>
     <string name="rotation_not_available">このウィンドウの向きはシステムが管理しているため、回転操作は反映されません。</string>
+    <string name="rotation_refused_by_screen">この画面はシステムによって回転が制限されているため、回転操作は反映されません。代わりに自動回転をオンにして端末を回してください。</string>
     <string name="highlight_yellow">黄色でハイライト</string>
     <string name="highlight_green">緑色でハイライト</string>
     <string name="highlight_blue">青色でハイライト</string>

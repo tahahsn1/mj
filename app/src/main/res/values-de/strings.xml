@@ -978,6 +978,7 @@
     <string name="reading_mode_summary">Wie Seiten angeordnet sind und wie Sie zwischen ihnen wechseln.</string>
     <string name="reading_mode_title">Lesemodus</string>
     <string name="rotation_not_available">Drehen hat hier keine Wirkung, weil das System die Ausrichtung dieses Fensters steuert.</string>
+    <string name="rotation_refused_by_screen">Drehen hat auf diesem Bildschirm keine Wirkung, weil das System ihn nicht drehen lässt. Aktiviere stattdessen das automatische Drehen und drehe das Gerät.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d Sekunde</item>

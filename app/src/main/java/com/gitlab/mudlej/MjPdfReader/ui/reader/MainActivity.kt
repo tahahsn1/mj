@@ -19,6 +19,7 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
@@ -89,6 +90,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     private var doubleBackToExitPressedOnce = false
     private var savingProgressVisible = false
     private var taskDescriptionName: String? = null
+    private var pendingRotateCheck: PendingRotateCheck? = null
     private val stallWatchdog by lazy { MainThreadStallWatchdog() }
 
     private val annotationController get() = reader.annotationController
@@ -541,9 +543,38 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         } else {
             ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
+        pendingRotateCheck = PendingRotateCheck(lock, displayRotation())
         requestedOrientation = lock
         vm.userOrientationLock = lock
     }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val pending = pendingRotateCheck ?: return
+        val wantedOrientation = if (pending.lock == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) {
+            Configuration.ORIENTATION_PORTRAIT
+        } else {
+            Configuration.ORIENTATION_LANDSCAPE
+        }
+        if (newConfig.orientation != wantedOrientation) {
+            return
+        }
+        pendingRotateCheck = null
+        if (displayRotation() != pending.displayRotation) {
+            return
+        }
+        vm.userOrientationLock = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        applyOrientationPolicy()
+        AppSnackbar.make(binding.root, R.string.rotation_refused_by_screen, Snackbar.LENGTH_LONG).show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun displayRotation(): Int {
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay
+        return display?.rotation ?: Surface.ROTATION_0
+    }
+
+    private class PendingRotateCheck(val lock: Int, val displayRotation: Int)
 
     private fun canControlOrientation(): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInMultiWindowMode

@@ -969,6 +969,7 @@
     <string name="reading_mode_summary">頁面的排列方式，以及您在頁面之間的移動方式。</string>
     <string name="reading_mode_title">閱讀模式</string>
     <string name="rotation_not_available">旋轉在此沒有作用，因為此視窗的方向由系統控制。</string>
+    <string name="rotation_refused_by_screen">此螢幕的旋轉受系統限制，因此旋轉在此沒有作用。請開啟自動旋轉並轉動裝置。</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d 秒</item>
