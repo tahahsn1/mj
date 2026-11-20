@@ -1,0 +1,113 @@
+diff --git a/core/fpdfapi/font/cpdf_facebasedsimplefont.cpp b/core/fpdfapi/font/cpdf_facebasedsimplefont.cpp
+index f67eb8c20ebafdd0e371651cd42b188ff69db9ed..489b9e6a1bf66aed8d58c0e8f97c4fe7fe8721b6 100644
+--- a/core/fpdfapi/font/cpdf_facebasedsimplefont.cpp
++++ b/core/fpdfapi/font/cpdf_facebasedsimplefont.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <optional>
+ #include <utility>
+ 
+ #include "core/fpdfapi/parser/cpdf_array.h"
+@@ -61,6 +62,10 @@ void CPDF_FaceBasedSimpleFont::LoadCharMetrics(int charcode) {
+     }
+     return;
+   }
++  if (glyph_index == 0 && !IsEmbedded() && IsType1Font() &&
++      LoadFallbackCharMetrics(charcode)) {
++    return;
++  }
+   RetainPtr<CFX_Face> face = font_.GetFace();
+   if (!face) {
+     return;
+@@ -85,6 +90,23 @@ void CPDF_FaceBasedSimpleFont::LoadCharMetrics(int charcode) {
+   }
+ }
+ 
++bool CPDF_FaceBasedSimpleFont::LoadFallbackCharMetrics(int charcode) {
++  uint32_t position = FallbackFontFromCharcode(charcode);
++  int fallback_glyph = FallbackGlyphFromCharcode(position, charcode);
++  CFX_Font* fallback = GetFontFallback(position);
++  if (!fallback || fallback_glyph <= 0) {
++    return false;
++  }
++  std::optional<FX_RECT> bbox = fallback->GetGlyphBBox(fallback_glyph);
++  if (bbox.has_value()) {
++    char_bbox_[charcode] = bbox.value();
++  }
++  if (use_font_width_ && char_width_[charcode] == 0xffff) {
++    char_width_[charcode] = fallback->GetGlyphWidth(fallback_glyph);
++  }
++  return true;
++}
++
+ void CPDF_FaceBasedSimpleFont::LoadCharWidths(
+     const CPDF_Dictionary* font_desc) {
+   RetainPtr<const CPDF_Array> width_array = font_dict_->GetArrayFor("Widths");
+diff --git a/core/fpdfapi/font/cpdf_facebasedsimplefont.h b/core/fpdfapi/font/cpdf_facebasedsimplefont.h
+index 4c160a25ec26a2583c2a1f13f1133e674ce1d1d6..c3252f102251b93ded481a947ee85ffe2f92a2a5 100644
+--- a/core/fpdfapi/font/cpdf_facebasedsimplefont.h
++++ b/core/fpdfapi/font/cpdf_facebasedsimplefont.h
+@@ -38,6 +38,7 @@ class CPDF_FaceBasedSimpleFont : public CPDF_SimpleFont {
+   bool LoadCommon();
+   void LoadSubstFont();
+   void LoadCharMetrics(int charcode);
++  bool LoadFallbackCharMetrics(int charcode);
+   void LoadCharWidths(const CPDF_Dictionary* font_desc);
+ 
+   bool use_font_width_ = false;
+diff --git a/core/fpdfapi/font/cpdf_font.cpp b/core/fpdfapi/font/cpdf_font.cpp
+index 153b55ed29604bebe0f710f6f635e96a2f6d6e0e..33bb3bcf2c873aca7800e0a620a9fcd87771a56e 100644
+--- a/core/fpdfapi/font/cpdf_font.cpp
++++ b/core/fpdfapi/font/cpdf_font.cpp
+@@ -373,6 +373,9 @@ bool CPDF_Font::ShouldUseFont(uint32_t glyph_id, bool has_to_unicode) const {
+   if (IsEmbedded()) {
+     return true;
+   }
++  if (IsType1Font()) {
++    return glyph_id != 0;
++  }
+   if (!IsTrueTypeFont()) {
+     return true;
+   }
+@@ -533,13 +536,38 @@ const char* CPDF_Font::GetAdobeCharName(
+   return name;
+ }
+ 
++namespace {
++
++ByteString FallbackFaceName(const ByteString& base_font_name, uint32_t flags) {
++#if BUILDFLAG(IS_ANDROID)
++  std::optional<CFX_StandardFont::Index> standard =
++      CFX_StandardFont::GetStandardFontIndex(base_font_name);
++  if (FontStyleIsFixedPitch(flags) ||
++      (standard.has_value() &&
++       standard.value() <= CFX_StandardFont::kCourierOblique)) {
++    return "Droid Sans Mono";
++  }
++  if (FontStyleIsSerif(flags) ||
++      (standard.has_value() &&
++       standard.value() >= CFX_StandardFont::kTimes &&
++       standard.value() <= CFX_StandardFont::kTimesOblique)) {
++    return "Noto Serif";
++  }
++  return "Roboto";
++#else
++  return "Arial";
++#endif
++}
++
++}  // namespace
++
+ uint32_t CPDF_Font::FallbackFontFromCharcode(uint32_t charcode) {
+   if (font_fallbacks_.empty()) {
+     font_fallbacks_.push_back(std::make_unique<CFX_Font>());
+     FX_SAFE_INT32 safe_weight = stem_v_;
+     safe_weight *= 5;
+     font_fallbacks_.front()->LoadSubstFace(
+-        "Arial", IsTrueTypeFont(), flags_,
++        FallbackFaceName(base_font_name_, flags_), IsTrueTypeFont(), flags_,
+         safe_weight.ValueOrDefault(pdfium::kFontWeightNormal), italic_angle_,
+         FX_CodePage::kDefANSI, IsVertWriting());
+   }
