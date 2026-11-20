@@ -30,4 +30,18 @@ class PinnedPageRectTest {
             assertTrue("$width x $height reaches $cornerDistance", cornerDistance <= safeRadius)
         }
     }
+
+    @Test
+    fun theShortcutIconFollowsTheScreenDensityUpTo256Pixels() {
+        assertEquals(108, shortcutIconSizePx(1f))
+        assertEquals(216, shortcutIconSizePx(2f))
+        assertEquals(256, shortcutIconSizePx(2.625f))
+        assertEquals(256, shortcutIconSizePx(4f))
+    }
+
+    @Test
+    fun theShortcutIconStaysWellUnderTheSizeThatCrashedALauncher() {
+        val largestIconBytes = shortcutIconSizePx(4f) * shortcutIconSizePx(4f) * 4
+        assertTrue("$largestIconBytes bytes", largestIconBytes <= 262_144)
+    }
 }
