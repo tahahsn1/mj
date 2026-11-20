@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogRecordOptionsBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogRenameRecordBinding
@@ -20,6 +21,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.appDateFormatter
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentRemover
+import com.gitlab.mudlej.MjPdfReader.core.io.isUnderCopyDirectory
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfShareIntent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.shockwave.pdfium.PdfDocument
@@ -39,6 +41,7 @@ class RecordOptionsDialog(
     private val libraryScanner: LibraryScanner,
     private val historyPolicy: HistoryPolicy,
     private val historyCleaner: HistoryCleaner,
+    private val permissionManager: PermissionManager,
     private val scope: CoroutineScope,
     private val onOpenIncognito: (HomeItem) -> Unit,
     private val onAddToHomeScreen: (HomeItem) -> Unit,
@@ -146,13 +149,9 @@ class RecordOptionsDialog(
 
         binding.optionsInfoButton.setOnClickListener { showFullProperties(item, record) }
 
-        if (item.uri.scheme == "file") {
-            binding.renameRow.setOnClickListener {
-                dialog.dismiss()
-                showRenameDialog(item, record)
-            }
-        } else {
-            binding.renameRow.visibility = View.GONE
+        binding.renameRow.setOnClickListener {
+            dialog.dismiss()
+            startRename(item, record)
         }
 
         binding.deleteRow.setOnClickListener {
@@ -302,7 +301,35 @@ class RecordOptionsDialog(
         }
     }
 
-    private fun showRenameDialog(item: HomeItem, record: PdfRecord?) {
+    private fun startRename(item: HomeItem, record: PdfRecord?) {
+        val path = item.uri.takeIf { it.scheme == "file" }?.path
+        if (path != null && isUnderCopyDirectory(path, listOf(activity.filesDir.path))) {
+            showRenameDialog(item, record, File(path))
+            return
+        }
+        if (!permissionManager.hasFullAccess()) {
+            permissionManager.requestFullAccess(R.string.home_rename_needs_access)
+            return
+        }
+        if (path != null) {
+            showRenameDialog(item, record, File(path))
+            return
+        }
+        scope.launch {
+            val file = withContext(Dispatchers.IO) {
+                runCatching { UriCanonicalizer.canonicalize(activity, item.uri) }
+                    .getOrNull()
+                    ?.takeIf { it.isFile }
+            }
+            if (file == null) {
+                toast(activity, R.string.home_rename_failed, Toast.LENGTH_SHORT)
+                return@launch
+            }
+            showRenameDialog(item, record, file)
+        }
+    }
+
+    private fun showRenameDialog(item: HomeItem, record: PdfRecord?, file: File) {
         val binding = DialogRenameRecordBinding.inflate(activity.layoutInflater)
         binding.renameInput.setText(fileNameOf(item, record))
 
@@ -312,18 +339,16 @@ class RecordOptionsDialog(
             .setPositiveButton(R.string.ok) { _, _ ->
                 val newName = binding.renameInput.text?.toString()?.trim().orEmpty()
                 if (newName.isNotEmpty() && !newName.contains(File.separatorChar)) {
-                    performRename(item, record, newName)
+                    performRename(record, file, newName)
                 }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun performRename(item: HomeItem, record: PdfRecord?, newName: String) {
+    private fun performRename(record: PdfRecord?, oldFile: File, newName: String) {
         scope.launch {
-            val path = item.uri.path ?: return@launch
-            val oldFile = File(path)
-            val target = when (val decision = renameTarget(path, newName, File::exists)) {
+            val target = when (val decision = renameTarget(oldFile.path, newName, File::exists)) {
                 RenameDecision.Invalid -> return@launch
                 RenameDecision.Exists -> {
                     toast(activity, R.string.home_rename_exists, Toast.LENGTH_SHORT)

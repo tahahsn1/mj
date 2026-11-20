@@ -783,6 +783,7 @@
     <string name="home_delete_from_device">删除 PDF</string>
     <string name="home_rename_exists">已存在同名文件。</string>
     <string name="home_rename_failed">无法重命名此文件。</string>
+    <string name="home_rename_needs_access">要重命名此 PDF，MJ PDF 需要访问所有文件的权限，这样才能在文件的存储位置更改名称。Android 会打开一个设置页面，你可以在那里允许。</string>
     <string name="home_delete_failed">无法删除此文件。</string>
     <string name="home_delete_confirm_message">“%1$s”将从此设备中永久删除。</string>
     <plurals name="home_delete_batch_confirm_message">

@@ -900,6 +900,7 @@
     <string name="home_delete_from_device">Smazat PDF</string>
     <string name="home_rename_exists">Soubor s tímto názvem již existuje.</string>
     <string name="home_rename_failed">Soubor se nepodařilo přejmenovat.</string>
+    <string name="home_rename_needs_access">Aby bylo možné toto PDF přejmenovat, potřebuje MJ PDF přístup ke všem souborům, díky kterému může změnit název tam, kde je soubor uložen. Android otevře obrazovku nastavení, kde jej můžete povolit.</string>
     <string name="home_share_failed">Soubor se nepodařilo sdílet.</string>
     <string name="home_delete_failed">Soubor se nepodařilo smazat.</string>
     <string name="home_delete_confirm_message">Soubor „%1$s“ bude z tohoto zařízení trvale smazán.</string>
