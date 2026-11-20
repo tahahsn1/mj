@@ -200,6 +200,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineKey = "translationEngine"
         const val translationTargetLanguageKey = "translationTargetLanguage"
         const val translationCustomUrlKey = "translationCustomUrl"
+        const val translationAppKey = "translationApp"
         const val dictionaryDefineWordsKey = "dictionaryDefineWords"
         const val textModeFontSizeKey = "textModeFontSize"
         const val textModeLineSpacingKey = "textModeLineSpacing"
@@ -298,6 +299,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineDefault = "google"
         const val translationTargetLanguageDefault = ""
         const val translationCustomUrlDefault = ""
+        const val translationAppDefault = ""
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
         val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
@@ -358,7 +360,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
-                translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey,
+                translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey, translationAppKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
                 sharedCopyModeKey, pageBackgroundModeKey, highlightAuthorKey,
             ).forEach { put(it, kindString) }
@@ -461,6 +463,8 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun getTranslationCustomUrl() = safeGetString(translationCustomUrlKey, translationCustomUrlDefault)
         ?: translationCustomUrlDefault
+
+    fun getTranslationApp() = safeGetString(translationAppKey, translationAppDefault) ?: translationAppDefault
 
     fun getDictionaryDefineWords() = safeGetBoolean(dictionaryDefineWordsKey, dictionaryDefineWordsDefault)
     fun getMaxZoom() = safeGetFloat(maxZoomKey, maxZoomDefault)
@@ -648,6 +652,8 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setTranslationTargetLanguage(value: String) = prefMan.edit().putString(translationTargetLanguageKey, value).apply()
 
     fun setTranslationCustomUrl(value: String) = prefMan.edit().putString(translationCustomUrlKey, value).apply()
+
+    fun setTranslationApp(value: String) = prefMan.edit().putString(translationAppKey, value).apply()
 
     fun setMaxZoom(value: Float) = prefMan.edit().putFloat(maxZoomKey, value).apply()
     fun setInlineTextSelection(value: Boolean) = prefMan.edit().putBoolean(inlineTextSelectionKey, value).apply()

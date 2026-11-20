@@ -269,6 +269,9 @@
     <string name="translate_with_summary">Seçilen metnin nasıl çevrileceğini seçin</string>
     <string name="translation_mode_installed_apps">Yüklü uygulamalar</string>
     <string name="translation_mode_web_translator">Web çevirici</string>
+    <string name="translation_app_title">Çeviri uygulaması</string>
+    <string name="translation_app_ask">Her seferinde sor</string>
+    <string name="translation_app_always">Her zaman bu uygulamayı kullan</string>
     <string name="translation_engine_title">Motor</string>
     <string name="translation_engine_custom">Özel URL</string>
     <string name="translation_engine_unstable">%1$s (kararsız)</string>

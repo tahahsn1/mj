@@ -269,6 +269,9 @@
     <string name="translate_with_summary">चुनें कि चयनित टेक्स्ट का अनुवाद कैसे किया जाता है</string>
     <string name="translation_mode_installed_apps">इंस्टॉल किए गए ऐप्स</string>
     <string name="translation_mode_web_translator">वेब अनुवादक</string>
+    <string name="translation_app_title">अनुवाद ऐप</string>
+    <string name="translation_app_ask">हर बार पूछें</string>
+    <string name="translation_app_always">हमेशा इस ऐप का उपयोग करें</string>
     <string name="translation_engine_title">इंजन</string>
     <string name="translation_engine_custom">कस्टम URL</string>
     <string name="translation_engine_unstable">%1$s (अस्थिर)</string>

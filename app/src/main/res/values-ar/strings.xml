@@ -269,6 +269,9 @@
     <string name="translate_with_summary">اختر كيفية ترجمة النص المحدد</string>
     <string name="translation_mode_installed_apps">التطبيقات المثبتة</string>
     <string name="translation_mode_web_translator">مترجم الويب</string>
+    <string name="translation_app_title">تطبيق الترجمة</string>
+    <string name="translation_app_ask">السؤال في كل مرة</string>
+    <string name="translation_app_always">استخدام هذا التطبيق دائمًا</string>
     <string name="translation_engine_title">المحرك</string>
     <string name="translation_engine_custom">رابط مخصص</string>
     <string name="translation_engine_unstable">%1$s (غير مستقر)</string>

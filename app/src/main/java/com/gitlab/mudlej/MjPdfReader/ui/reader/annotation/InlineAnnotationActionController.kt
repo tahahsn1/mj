@@ -5,8 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.RectF
 import android.net.Uri
 import android.util.Patterns
@@ -27,6 +27,8 @@ import com.gitlab.mudlej.MjPdfReader.core.io.linkIntent
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfDateNow
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationEdit
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationAppChoice
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationSettings
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationUrlBuilder
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
@@ -54,6 +56,7 @@ class InlineAnnotationActionController(
     private val getHighlightAuthor: () -> String,
     private val getDocumentName: () -> String,
     private val getTranslationSettings: () -> TranslationSettings,
+    private val onAlwaysUseTranslationApp: (String) -> Unit,
     private val onDefineWord: (String, () -> Unit) -> Boolean,
     private val onOpenSettings: () -> Unit,
     private val toggleReaderChrome: () -> Unit,
@@ -493,7 +496,7 @@ class InlineAnnotationActionController(
 
     private fun launchTranslator(text: String, settings: TranslationSettings): Boolean {
         if (settings.mode == Preferences.translationModeApps) {
-            return launchProcessTextTranslator(text)
+            return launchProcessTextTranslator(text, settings.app)
         }
         val url = TranslationUrlBuilder.build(settings, text)
         if (url == null) {
@@ -516,33 +519,38 @@ class InlineAnnotationActionController(
         }
     }
 
-    private fun launchProcessTextTranslator(text: String): Boolean {
-        val intent = Intent(Intent.ACTION_PROCESS_TEXT)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
-            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-        val handlers = activity.packageManager
-            .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            .filter { it.activityInfo.packageName != activity.packageName }
-        return when {
-            handlers.isEmpty() -> {
+    private fun launchProcessTextTranslator(text: String, storedApp: String): Boolean {
+        val apps = TranslationApps.installed(activity)
+        return when (val choice = TranslationApps.choose(storedApp, apps.map { it.component })) {
+            TranslationAppChoice.NoApp -> {
                 showNoTranslationAppDialog()
                 false
             }
-            handlers.size == 1 -> {
-                val info = handlers.first().activityInfo
-                try {
-                    activity.startActivity(intent.setClassName(info.packageName, info.name))
-                    true
-                } catch (e: ActivityNotFoundException) {
-                    AppSnackbar.make(binding.root, R.string.no_translate_app_found, Snackbar.LENGTH_LONG).show()
-                    false
+            is TranslationAppChoice.Launch -> startTranslationApp(text, choice.component)
+            TranslationAppChoice.Ask -> {
+                showTranslationAppPicker(activity, apps) { app, always ->
+                    if (always) {
+                        onAlwaysUseTranslationApp(app.component)
+                    }
+                    startTranslationApp(text, app.component)
                 }
-            }
-            else -> {
-                activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.translate)))
                 true
             }
+        }
+    }
+
+    private fun startTranslationApp(text: String, component: String): Boolean {
+        val name = ComponentName.unflattenFromString(component)
+        val intent = TranslationApps.processTextIntent()
+            .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
+            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+            .setComponent(name)
+        return try {
+            activity.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            AppSnackbar.make(binding.root, R.string.no_translate_app_found, Snackbar.LENGTH_LONG).show()
+            false
         }
     }
 

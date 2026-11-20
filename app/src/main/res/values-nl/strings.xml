@@ -269,6 +269,9 @@
     <string name="translate_with_summary">Kies hoe geselecteerde tekst wordt vertaald</string>
     <string name="translation_mode_installed_apps">Geïnstalleerde apps</string>
     <string name="translation_mode_web_translator">Webvertaler</string>
+    <string name="translation_app_title">Vertaal-app</string>
+    <string name="translation_app_ask">Elke keer vragen</string>
+    <string name="translation_app_always">Altijd deze app gebruiken</string>
     <string name="translation_engine_title">Engine</string>
     <string name="translation_engine_custom">Aangepaste URL</string>
     <string name="translation_engine_unstable">%1$s (onstabiel)</string>

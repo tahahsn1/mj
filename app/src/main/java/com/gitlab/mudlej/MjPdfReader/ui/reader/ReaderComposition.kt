@@ -313,8 +313,10 @@ class ReaderComposition(
                 TranslationEngine.fromId(pref.getTranslationEngine()),
                 pref.getTranslationCustomUrl(),
                 pref.getTranslationTargetLanguage(),
+                pref.getTranslationApp(),
             )
         },
+        pref::setTranslationApp,
         dictionaryDefinitionController::defineWord,
         ::openSettings,
     ) { fullScreenOptionsManager.showAllTemporarilyOrHide() }

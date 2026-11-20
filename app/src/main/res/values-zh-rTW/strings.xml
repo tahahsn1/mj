@@ -269,6 +269,9 @@
     <string name="translate_with_summary">選擇選取文字的翻譯方式</string>
     <string name="translation_mode_installed_apps">已安裝的應用程式</string>
     <string name="translation_mode_web_translator">網頁翻譯</string>
+    <string name="translation_app_title">翻譯應用程式</string>
+    <string name="translation_app_ask">每次詢問</string>
+    <string name="translation_app_always">一律使用這個應用程式</string>
     <string name="translation_engine_title">翻譯引擎</string>
     <string name="translation_engine_custom">自訂網址</string>
     <string name="translation_engine_unstable">%1$s（不穩定）</string>

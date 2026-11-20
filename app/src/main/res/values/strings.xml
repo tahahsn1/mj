@@ -311,6 +311,9 @@
     <string name="translate_with_summary">Choose how selected text is translated</string>
     <string name="translation_mode_installed_apps">Installed apps</string>
     <string name="translation_mode_web_translator">Web translator</string>
+    <string name="translation_app_title">Translation app</string>
+    <string name="translation_app_ask">Ask every time</string>
+    <string name="translation_app_always">Always use this app</string>
     <string name="translation_engine_title">Engine</string>
     <string name="translation_engine_google" translatable="false">Google Translate</string>
     <string name="translation_engine_deepl" translatable="false">DeepL</string>
