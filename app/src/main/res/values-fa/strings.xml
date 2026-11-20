@@ -246,6 +246,13 @@
     <string name="highlight_author_title">نام نویسنده</string>
     <string name="highlight_author_summary">همراه هایلایت‌ها و یادداشت‌های جدید ذخیره می‌شود. برنامه‌های PDF دیگر آن را به‌عنوان نویسنده نشان می‌دهند.</string>
     <string name="highlight_colors_max_toast">می‌توانید %1$d رنگ انتخاب کنید. ابتدا یکی را از انتخاب خارج کنید.</string>
+    <string name="highlight_colors_add_custom">افزودن رنگ دلخواه</string>
+    <string name="highlight_colors_remove_custom">حذف %1$s</string>
+    <string name="highlight_custom_color_title">رنگ هایلایت دلخواه</string>
+    <string name="highlight_custom_color_add">افزودن</string>
+    <string name="highlight_custom_color_invalid">رنگی مانند #FFFF00 وارد کنید</string>
+    <string name="highlight_custom_color_duplicate">این رنگ از قبل در فهرست هست</string>
+    <string name="highlight_custom_color_added_unselected">رنگ اضافه شد. برای استفاده از آن، رنگ دیگری را از انتخاب خارج کنید.</string>
     <string name="add_note">افزودن یادداشت</string>
     <string name="view_note">دیدن یادداشت</string>
     <string name="note">یادداشت</string>
@@ -487,6 +494,7 @@
     <string name="highlight_brown">هایلایت قهوه‌ای</string>
     <string name="highlight_cyan">هایلایت فیروزه‌ای</string>
     <string name="highlight_red">هایلایت قرمز</string>
+    <string name="highlight_custom">هایلایت %1$s</string>
     <string name="color_yellow">زرد</string>
     <string name="color_orange">نارنجی</string>
     <string name="color_pink_red">صورتی-قرمز</string>

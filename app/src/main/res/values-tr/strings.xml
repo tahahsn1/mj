@@ -246,6 +246,13 @@
     <string name="highlight_author_title">Yazar adı</string>
     <string name="highlight_author_summary">Yeni vurgular ve notlarla birlikte kaydedilir. Diğer PDF uygulamaları bunu yazar olarak gösterir.</string>
     <string name="highlight_colors_max_toast">%1$d renk seçebilirsiniz. Önce birinin seçimini kaldırın.</string>
+    <string name="highlight_colors_add_custom">Özel renk ekle</string>
+    <string name="highlight_colors_remove_custom">%1$s rengini kaldır</string>
+    <string name="highlight_custom_color_title">Özel Vurgu Rengi</string>
+    <string name="highlight_custom_color_add">Ekle</string>
+    <string name="highlight_custom_color_invalid">#FFFF00 gibi bir renk girin</string>
+    <string name="highlight_custom_color_duplicate">Bu renk zaten listede</string>
+    <string name="highlight_custom_color_added_unselected">Renk eklendi. Kullanmak için başka bir rengin seçimini kaldırın.</string>
     <string name="add_note">Not ekle</string>
     <string name="view_note">Notu görüntüle</string>
     <string name="note">Not</string>
@@ -487,6 +494,7 @@
     <string name="highlight_brown">Kahverengi vurgula</string>
     <string name="highlight_cyan">Camgöbeği vurgula</string>
     <string name="highlight_red">Kırmızı vurgula</string>
+    <string name="highlight_custom">%1$s vurgula</string>
     <string name="color_yellow">Sarı</string>
     <string name="color_orange">Turuncu</string>
     <string name="color_pink_red">Pembe-Kırmızı</string>

@@ -246,6 +246,13 @@
     <string name="highlight_author_title">作者名稱</string>
     <string name="highlight_author_summary">隨新的醒目標示和筆記一起儲存。其他 PDF 應用程式會將其顯示為作者。</string>
     <string name="highlight_colors_max_toast">您最多可選擇 %1$d 種顏色，請先取消選取一種。</string>
+    <string name="highlight_colors_add_custom">新增自訂顏色</string>
+    <string name="highlight_colors_remove_custom">移除 %1$s</string>
+    <string name="highlight_custom_color_title">自訂醒目標示顏色</string>
+    <string name="highlight_custom_color_add">新增</string>
+    <string name="highlight_custom_color_invalid">請輸入類似 #FFFF00 的顏色</string>
+    <string name="highlight_custom_color_duplicate">此顏色已在清單中</string>
+    <string name="highlight_custom_color_added_unselected">已新增顏色。請先取消選取另一種顏色再使用。</string>
     <string name="add_note">新增筆記</string>
     <string name="view_note">檢視筆記</string>
     <string name="note">筆記</string>
@@ -487,6 +494,7 @@
     <string name="highlight_brown">棕色醒目標示</string>
     <string name="highlight_cyan">青色醒目標示</string>
     <string name="highlight_red">紅色醒目標示</string>
+    <string name="highlight_custom">%1$s 醒目標示</string>
     <string name="color_yellow">黃色</string>
     <string name="color_orange">橘色</string>
     <string name="color_pink_red">粉紅-紅色</string>

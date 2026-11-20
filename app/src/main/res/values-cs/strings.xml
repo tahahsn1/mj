@@ -288,6 +288,13 @@
     <string name="highlight_author_title">Jméno autora</string>
     <string name="highlight_author_summary">Ukládá se s novými zvýrazněními a poznámkami. Jiné aplikace pro PDF ho zobrazují jako autora.</string>
     <string name="highlight_colors_max_toast">Maximální počet barev: %1$d. Nejprve zrušte výběr jedné z nich.</string>
+    <string name="highlight_colors_add_custom">Přidat vlastní barvu</string>
+    <string name="highlight_colors_remove_custom">Odebrat %1$s</string>
+    <string name="highlight_custom_color_title">Vlastní barva zvýraznění</string>
+    <string name="highlight_custom_color_add">Přidat</string>
+    <string name="highlight_custom_color_invalid">Zadejte barvu například jako #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Tato barva už v seznamu je</string>
+    <string name="highlight_custom_color_added_unselected">Barva byla přidána. Chcete-li ji použít, zrušte výběr jiné barvy.</string>
     <string name="add_note">Přidat poznámku</string>
     <string name="view_note">Zobrazit poznámku</string>
     <string name="note">Poznámka</string>
@@ -584,6 +591,7 @@
     <string name="highlight_brown">Zvýraznit hnědě</string>
     <string name="highlight_cyan">Zvýraznit azurově</string>
     <string name="highlight_red">Zvýraznit červeně</string>
+    <string name="highlight_custom">Zvýraznit barvou %1$s</string>
     <string name="color_yellow">Žlutá</string>
     <string name="color_orange">Oranžová</string>
     <string name="color_pink_red">Růžovočervená</string>

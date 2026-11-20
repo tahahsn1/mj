@@ -288,6 +288,13 @@
     <string name="highlight_author_title">Author Name</string>
     <string name="highlight_author_summary">Saved with new highlights and notes. Other PDF apps show it as the author.</string>
     <string name="highlight_colors_max_toast">You can pick %1$d colors. Unselect one first.</string>
+    <string name="highlight_colors_add_custom">Add custom color</string>
+    <string name="highlight_colors_remove_custom">Remove %1$s</string>
+    <string name="highlight_custom_color_title">Custom Highlight Color</string>
+    <string name="highlight_custom_color_add">Add</string>
+    <string name="highlight_custom_color_invalid">Enter a color like #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">This color is already in the list</string>
+    <string name="highlight_custom_color_added_unselected">Color added. Unselect another color to use it.</string>
     <string name="add_note">Add note</string>
     <string name="view_note">View note</string>
     <string name="note">Note</string>
@@ -589,6 +596,7 @@
     <string name="highlight_brown">Highlight brown</string>
     <string name="highlight_cyan">Highlight cyan</string>
     <string name="highlight_red">Highlight red</string>
+    <string name="highlight_custom">Highlight %1$s</string>
     <string name="color_yellow">Yellow</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink_red">Pink-Red</string>

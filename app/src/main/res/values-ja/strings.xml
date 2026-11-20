@@ -274,6 +274,13 @@
     <string name="highlight_author_title">作成者名</string>
     <string name="highlight_author_summary">新しいハイライトとメモと一緒に保存されます。ほかのPDFアプリでは作成者として表示されます。</string>
     <string name="highlight_colors_max_toast">選べる色は%1$d色までです。先にどれか1色の選択を解除してください。</string>
+    <string name="highlight_colors_add_custom">カスタムカラーを追加</string>
+    <string name="highlight_colors_remove_custom">%1$s を削除</string>
+    <string name="highlight_custom_color_title">カスタムハイライト色</string>
+    <string name="highlight_custom_color_add">追加</string>
+    <string name="highlight_custom_color_invalid">#FFFF00 のように色を入力してください</string>
+    <string name="highlight_custom_color_duplicate">この色はすでにリストにあります</string>
+    <string name="highlight_custom_color_added_unselected">色を追加しました。使うには、ほかの色の選択を解除してください。</string>
     <string name="add_note">メモを追加</string>
     <string name="view_note">メモを表示</string>
     <string name="note">メモ</string>
@@ -565,6 +572,7 @@
     <string name="highlight_brown">茶色でハイライト</string>
     <string name="highlight_cyan">シアンでハイライト</string>
     <string name="highlight_red">赤色でハイライト</string>
+    <string name="highlight_custom">%1$s でハイライト</string>
     <string name="color_yellow">黄色</string>
     <string name="color_orange">オレンジ</string>
     <string name="color_pink_red">ピンクレッド</string>

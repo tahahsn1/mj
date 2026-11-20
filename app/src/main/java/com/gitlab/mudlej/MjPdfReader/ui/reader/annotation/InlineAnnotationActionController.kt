@@ -35,6 +35,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
 import com.gitlab.mudlej.MjPdfReader.ui.reader.share.showShareQuoteDialog
+import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -102,7 +103,8 @@ class InlineAnnotationActionController(
                 setBackgroundResource(backgroundValue.resourceId)
                 isClickable = true
                 isFocusable = true
-                HighlightPalette.fromColor(color)?.let { contentDescription = context.getString(it.labelRes) }
+                contentDescription = HighlightPalette.fromColor(color)?.let { context.getString(it.labelRes) }
+                    ?: context.getString(R.string.highlight_custom, formatHexColor(color))
                 setOnClickListener { applyHighlightColor(color) }
             }
             val swatchCard = MaterialCardView(container.context).apply {

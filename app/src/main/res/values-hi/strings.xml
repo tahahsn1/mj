@@ -246,6 +246,13 @@
     <string name="highlight_author_title">लेखक का नाम</string>
     <string name="highlight_author_summary">नए हाइलाइट और नोट के साथ सहेजा जाता है। अन्य PDF ऐप इसे लेखक के रूप में दिखाते हैं।</string>
     <string name="highlight_colors_max_toast">आप %1$d रंग चुन सकते हैं। पहले एक को अचयनित करें।</string>
+    <string name="highlight_colors_add_custom">कस्टम रंग जोड़ें</string>
+    <string name="highlight_colors_remove_custom">%1$s हटाएं</string>
+    <string name="highlight_custom_color_title">कस्टम हाइलाइट रंग</string>
+    <string name="highlight_custom_color_add">जोड़ें</string>
+    <string name="highlight_custom_color_invalid">#FFFF00 जैसा रंग दर्ज करें</string>
+    <string name="highlight_custom_color_duplicate">यह रंग पहले से सूची में है</string>
+    <string name="highlight_custom_color_added_unselected">रंग जोड़ा गया। इसे उपयोग करने के लिए कोई दूसरा रंग अचयनित करें।</string>
     <string name="add_note">नोट जोड़ें</string>
     <string name="view_note">नोट देखें</string>
     <string name="note">नोट</string>
@@ -487,6 +494,7 @@
     <string name="highlight_brown">भूरा हाइलाइट</string>
     <string name="highlight_cyan">सियान हाइलाइट</string>
     <string name="highlight_red">लाल हाइलाइट</string>
+    <string name="highlight_custom">%1$s हाइलाइट</string>
     <string name="color_yellow">पीला</string>
     <string name="color_orange">नारंगी</string>
     <string name="color_pink_red">गुलाबी-लाल</string>

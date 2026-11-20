@@ -139,6 +139,7 @@ class BackupSettingsRangeTest {
             Preferences.inlineTextSelectionKey,
             Preferences.detectExistingHighlightsKey,
             Preferences.highlightColorsKey,
+            Preferences.customHighlightColorsKey,
             Preferences.highlightAuthorKey,
             Preferences.searchIgnoreAccentsKey,
             Preferences.searchZoomToResultKey,

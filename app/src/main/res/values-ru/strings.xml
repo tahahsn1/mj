@@ -246,6 +246,13 @@
     <string name="highlight_author_title">Имя автора</string>
     <string name="highlight_author_summary">Сохраняется с новой подсветкой и заметками. Другие PDF-приложения показывают его как автора.</string>
     <string name="highlight_colors_max_toast">Можно выбрать %1$d цветов. Сначала отмените выбор одного из них.</string>
+    <string name="highlight_colors_add_custom">Добавить свой цвет</string>
+    <string name="highlight_colors_remove_custom">Удалить %1$s</string>
+    <string name="highlight_custom_color_title">Свой цвет подсветки</string>
+    <string name="highlight_custom_color_add">Добавить</string>
+    <string name="highlight_custom_color_invalid">Введите цвет, например #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Этот цвет уже есть в списке</string>
+    <string name="highlight_custom_color_added_unselected">Цвет добавлен. Чтобы использовать его, отмените выбор другого цвета.</string>
     <string name="add_note">Добавить заметку</string>
     <string name="view_note">Просмотреть заметку</string>
     <string name="note">Заметка</string>
@@ -487,6 +494,7 @@
     <string name="highlight_brown">Коричневая подсветка</string>
     <string name="highlight_cyan">Голубая подсветка</string>
     <string name="highlight_red">Красная подсветка</string>
+    <string name="highlight_custom">Подсветка %1$s</string>
     <string name="color_yellow">Жёлтый</string>
     <string name="color_orange">Оранжевый</string>
     <string name="color_pink_red">Розово-красный</string>
