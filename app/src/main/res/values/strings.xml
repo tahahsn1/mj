@@ -775,6 +775,8 @@
     <string name="always_horizontal_summary">Rotate the screen to landscape layout by default when opening PDFs.</string>
     <string name="dark_theme_for_app">Interface Theme</string>
     <string name="dark_theme_for_pdf">PDF Pages Theme</string>
+    <string name="keep_image_colors_title">Keep Image Colors in Dark Pages</string>
+    <string name="keep_image_colors_summary">Show pictures in their real colors when PDF pages are dark. Full page scans are still darkened.</string>
     <string name="page_background_title">Background Around Pages</string>
     <string name="page_background_follow_app">Match the interface theme</string>
     <string name="page_background_follow_pdf">Match the PDF pages theme</string>

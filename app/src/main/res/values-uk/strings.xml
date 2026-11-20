@@ -653,6 +653,8 @@
     <string name="always_horizontal_summary">При відкритті PDF-файлів типово повертає екран у горизонтальну орієнтацію.</string>
     <string name="dark_theme_for_app">Тема інтерфейсу</string>
     <string name="dark_theme_for_pdf">Тема сторінок PDF</string>
+    <string name="keep_image_colors_title">Зберігати кольори зображень на темних сторінках</string>
+    <string name="keep_image_colors_summary">Показувати зображення в їхніх справжніх кольорах, коли сторінки PDF темні. Скани цілих сторінок усе одно затемнюються.</string>
     <string name="page_background_title">Фон навколо сторінок</string>
     <string name="page_background_follow_app">Як тема інтерфейсу</string>
     <string name="page_background_follow_pdf">Як тема сторінок PDF</string>

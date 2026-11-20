@@ -653,6 +653,8 @@
     <string name="always_horizontal_summary">Altijd de landschaps- / horizontale modus gebruiken in plaats van de portretmodus.</string>
     <string name="dark_theme_for_app">UI volgt Systeemthema</string>
     <string name="dark_theme_for_pdf">PDF volgt Systeemthema</string>
+    <string name="keep_image_colors_title">Afbeeldingskleuren behouden op donkere pagina\'s</string>
+    <string name="keep_image_colors_summary">Toon afbeeldingen in hun echte kleuren wanneer PDF-pagina\'s donker zijn. Scans van een hele pagina worden nog steeds donker gemaakt.</string>
     <string name="page_background_title">Achtergrond rond pagina\'s</string>
     <string name="page_background_follow_app">Volg het interfacethema</string>
     <string name="page_background_follow_pdf">Volg het thema van de PDF-pagina\'s</string>

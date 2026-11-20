@@ -120,6 +120,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val pdfFollowSystemThemeKey = "pdfFollowSystemTheme"
         const val interfaceThemeKey = "interfaceTheme"
         const val pdfPagesThemeKey = "pdfPagesTheme"
+        const val keepImageColorsInDarkThemeKey = "keepImageColorsInDarkTheme"
         const val pageBackgroundModeKey = "pageBackgroundMode"
         const val pageBackgroundColorKey = "pageBackgroundColor"
         const val enableReloadButtonKey = "enableReloadButton"
@@ -221,6 +222,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val tapToTurnDefault = "LEFT_RIGHT"
         const val turnPageByMouseButtonsDefault = true
         const val pdfDarkThemeDefault = false
+        const val keepImageColorsInDarkThemeDefault = true
         const val appFollowSystemThemeDefault = true    // NEW: for version v2.1 M3 Theme
         const val pdfFollowSystemThemeDefault = false
         const val enableReloadButtonDefault = false
@@ -321,6 +323,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 firstInstallKey, showFeaturesDialogKey, showExitFullscreenTipKey, highQualityKey, antiAliasingKey,
                 horizontalScrollKey, dualPageModeKey, dualPageFirstPageAloneKey, pageSnapKey,
                 pageFlingKey, browserScrollModeKey, singlePageModeKey, turnPageByMouseButtonsKey, pdfDarkThemeKey,
+                keepImageColorsInDarkThemeKey,
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
                 spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
@@ -398,6 +401,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getTapToTurnZones() = safeGetEnum<TapToTurnZones>(tapToTurnKey, tapToTurnDefault)
     fun getTurnPageByMouseButtons() = safeGetBoolean(turnPageByMouseButtonsKey, turnPageByMouseButtonsDefault)
     fun getPdfDarkTheme() = safeGetBoolean(pdfDarkThemeKey, pdfDarkThemeDefault)
+    fun getKeepImageColorsInDarkTheme() = safeGetBoolean(keepImageColorsInDarkThemeKey, keepImageColorsInDarkThemeDefault)
     fun getAppFollowSystemTheme() = safeGetBoolean(appFollowSystemThemeKey, appFollowSystemThemeDefault)
     fun getPdfFollowSystemTheme() = safeGetBoolean(pdfFollowSystemThemeKey, pdfFollowSystemThemeDefault)
     fun getInterfaceTheme(): String {

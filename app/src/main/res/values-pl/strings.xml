@@ -653,6 +653,8 @@
     <string name="always_horizontal_summary">Zawsze używaj trybu krajobrazowego / poziomego zamiast trybu portretowego.</string>
     <string name="dark_theme_for_app">Interfejs użytkownika zgodny z motywem systemu</string>
     <string name="dark_theme_for_pdf">PDF zgodny z motywem systemu</string>
+    <string name="keep_image_colors_title">Zachowaj kolory obrazów na ciemnych stronach</string>
+    <string name="keep_image_colors_summary">Pokazuj obrazy w ich prawdziwych kolorach, gdy strony PDF są ciemne. Skany całych stron nadal są przyciemniane.</string>
     <string name="page_background_title">Tło wokół stron</string>
     <string name="page_background_follow_app">Zgodnie z motywem interfejsu</string>
     <string name="page_background_follow_pdf">Zgodnie z motywem stron PDF</string>

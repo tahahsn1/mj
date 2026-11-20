@@ -653,6 +653,8 @@
     <string name="always_horizontal_summary">Immer das Quer-/Landschaftsformat anstelle des Hochformats verwenden.</string>
     <string name="dark_theme_for_app">UI folgt Systemthema</string>
     <string name="dark_theme_for_pdf">PDF folgt Systemthema</string>
+    <string name="keep_image_colors_title">Bildfarben auf dunklen Seiten beibehalten</string>
+    <string name="keep_image_colors_summary">Bilder in ihren echten Farben zeigen, wenn PDF-Seiten dunkel sind. Ganzseitige Scans werden weiterhin abgedunkelt.</string>
     <string name="page_background_title">Hintergrund um die Seiten</string>
     <string name="page_background_follow_app">Wie das Oberflächendesign</string>
     <string name="page_background_follow_pdf">Wie das Design der PDF-Seiten</string>

@@ -653,6 +653,8 @@
     <string name="always_horizontal_summary">總是使用橫向模式而不是縱向模式。</string>
     <string name="dark_theme_for_app">UI 跟隨系統主題</string>
     <string name="dark_theme_for_pdf">PDF 跟隨系統主題</string>
+    <string name="keep_image_colors_title">在深色頁面中保留圖片顏色</string>
+    <string name="keep_image_colors_summary">當 PDF 頁面為深色時，以圖片的真實顏色顯示。整頁掃描仍會變暗。</string>
     <string name="page_background_title">頁面周圍的背景</string>
     <string name="page_background_follow_app">跟隨介面主題</string>
     <string name="page_background_follow_pdf">跟隨 PDF 頁面主題</string>

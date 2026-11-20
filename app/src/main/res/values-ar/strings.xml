@@ -653,6 +653,8 @@
     <string name="always_horizontal_summary">استخدام الوضع الأفقي دائمًا بدلاً من الوضع العمودي.</string>
     <string name="dark_theme_for_app">واجهة المستخدم تتبع ثيم النظام</string>
     <string name="dark_theme_for_pdf">صفحات الملف تتبع ثيم النظام</string>
+    <string name="keep_image_colors_title">الإبقاء على ألوان الصور في الصفحات الداكنة</string>
+    <string name="keep_image_colors_summary">عرض الصور بألوانها الحقيقية عندما تكون صفحات الملف داكنة. تبقى الصفحات الممسوحة ضوئيًا بالكامل داكنة.</string>
     <string name="page_background_title">الخلفية حول الصفحات</string>
     <string name="page_background_follow_app">مطابقة سمة الواجهة</string>
     <string name="page_background_follow_pdf">مطابقة سمة صفحات PDF</string>

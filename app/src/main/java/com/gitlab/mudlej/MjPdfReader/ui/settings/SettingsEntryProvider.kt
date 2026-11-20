@@ -95,6 +95,15 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ) { breadcrumb ->
                 pdfPagesThemePreference(breadcrumb = breadcrumb)
             },
+            switchEntry(
+                page = SettingsPage.APPEARANCE,
+                titleRes = R.string.keep_image_colors_title,
+                key = Preferences.keepImageColorsInDarkThemeKey,
+                defaultValue = Preferences.keepImageColorsInDarkThemeDefault,
+                summaryRes = R.string.keep_image_colors_summary,
+                keywords = listOf("image", "images", "picture", "photo", "color", "dark", "night", "invert"),
+                sectionRes = R.string.appearance_section_theme,
+            ),
             SettingEntry(
                 page = SettingsPage.APPEARANCE,
                 titleRes = R.string.page_background_title,
