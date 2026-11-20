@@ -3,9 +3,11 @@
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.net.Uri
+import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
@@ -48,9 +50,13 @@ class RecordOptionsDialog(
     private val onChanged: () -> Unit,
 ) {
 
-    private var renameWaitingForAccess: HomeItem? = null
+    private var renameWaitingForAccess: RenameSubject? =
+        activity.savedStateRegistry.consumeRestoredStateForKey(SAVED_STATE_KEY)?.let(RenameSubject::restore)
 
     init {
+        activity.savedStateRegistry.registerSavedStateProvider(SAVED_STATE_KEY) {
+            renameWaitingForAccess?.save() ?: Bundle()
+        }
         permissionManager.registerFollowUp(RENAME_FOLLOW_UP_KEY) {
             val waiting = renameWaitingForAccess
             renameWaitingForAccess = null
@@ -168,7 +174,7 @@ class RecordOptionsDialog(
         binding.renameRow.setOnClickListener {
             dialog.dismiss()
             if (renamable) {
-                startRename(item, record)
+                startRename(RenameSubject(item.hash, item.uri, item.title), record)
             } else {
                 explainRenameUnavailable()
             }
@@ -321,7 +327,7 @@ class RecordOptionsDialog(
         }
     }
 
-    private fun startRename(item: HomeItem, record: PdfRecord?) {
+    private fun startRename(item: RenameSubject, record: PdfRecord?) {
         val path = item.uri.takeIf { it.scheme == "file" }?.path
         if (path != null && isUnderCopyDirectory(path, listOf(activity.filesDir.path))) {
             showRenameDialog(item, record, File(path))
@@ -358,9 +364,11 @@ class RecordOptionsDialog(
             .show()
     }
 
-    private fun showRenameDialog(item: HomeItem, record: PdfRecord?, file: File) {
+    private fun showRenameDialog(item: RenameSubject, record: PdfRecord?, file: File) {
         val binding = DialogRenameRecordBinding.inflate(activity.layoutInflater)
-        binding.renameInput.setText(fileNameOf(item, record))
+        binding.renameInput.setText(
+            record?.fileName ?: item.uri.path?.let { File(it).nameWithoutExtension } ?: item.title
+        )
 
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.home_rename)
@@ -434,6 +442,24 @@ class RecordOptionsDialog(
         private const val COVER_WIDTH_PX = 256
         private const val UNAVAILABLE_ROW_ALPHA = 0.38f
         private const val RENAME_FOLLOW_UP_KEY = "rename"
+        private const val SAVED_STATE_KEY = "RecordOptionsDialog"
+    }
+}
+
+private data class RenameSubject(val hash: String, val uri: Uri, val title: String) {
+
+    fun save(): Bundle = bundleOf(HASH_KEY to hash, URI_KEY to uri.toString(), TITLE_KEY to title)
+
+    companion object {
+        private const val HASH_KEY = "renameHash"
+        private const val URI_KEY = "renameUri"
+        private const val TITLE_KEY = "renameTitle"
+
+        fun restore(bundle: Bundle): RenameSubject? {
+            val hash = bundle.getString(HASH_KEY) ?: return null
+            val uri = bundle.getString(URI_KEY)?.let(Uri::parse) ?: return null
+            return RenameSubject(hash, uri, bundle.getString(TITLE_KEY).orEmpty())
+        }
     }
 }
 
