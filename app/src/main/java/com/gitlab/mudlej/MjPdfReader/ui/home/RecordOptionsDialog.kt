@@ -48,6 +48,18 @@ class RecordOptionsDialog(
     private val onChanged: () -> Unit,
 ) {
 
+    private var renameWaitingForAccess: HomeItem? = null
+
+    init {
+        permissionManager.registerFollowUp(RENAME_FOLLOW_UP_KEY) {
+            val waiting = renameWaitingForAccess
+            renameWaitingForAccess = null
+            if (waiting != null) {
+                scope.launch { startRename(waiting, pdfRepository.findRecord(waiting.hash)) }
+            }
+        }
+    }
+
     fun show(item: HomeItem) {
         scope.launch {
             val record = pdfRepository.findRecord(item.hash)
@@ -316,7 +328,8 @@ class RecordOptionsDialog(
             return
         }
         if (!permissionManager.hasFullAccess()) {
-            permissionManager.requestFullAccess(R.string.home_rename_needs_access)
+            renameWaitingForAccess = item
+            permissionManager.requestFullAccess(R.string.home_rename_needs_access, RENAME_FOLLOW_UP_KEY)
             return
         }
         if (path != null) {
@@ -330,7 +343,7 @@ class RecordOptionsDialog(
                     ?.takeIf { it.isFile }
             }
             if (file == null) {
-                toast(activity, R.string.home_rename_failed, Toast.LENGTH_SHORT)
+                explainRenameUnavailable()
                 return@launch
             }
             showRenameDialog(item, record, file)
@@ -420,6 +433,7 @@ class RecordOptionsDialog(
     companion object {
         private const val COVER_WIDTH_PX = 256
         private const val UNAVAILABLE_ROW_ALPHA = 0.38f
+        private const val RENAME_FOLLOW_UP_KEY = "rename"
     }
 }
 

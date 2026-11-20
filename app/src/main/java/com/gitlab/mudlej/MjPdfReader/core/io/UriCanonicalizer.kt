@@ -78,10 +78,11 @@ object UriCanonicalizer {
         }
     }
 
-    internal fun downloadsDocumentId(docId: String): Long? = docId
-        .removePrefix(MEDIA_STORE_FILE_PREFIX)
-        .removePrefix(MEDIA_STORE_DOCUMENT_PREFIX)
-        .toLongOrNull()
+    internal fun downloadsDocumentId(docId: String): Long? {
+        val prefix = listOf(MEDIA_STORE_FILE_PREFIX, MEDIA_STORE_DOCUMENT_PREFIX)
+            .firstOrNull { docId.startsWith(it) } ?: return null
+        return docId.removePrefix(prefix).toLongOrNull()
+    }
 
     private fun fromMediaStoreData(context: Context, uri: Uri): File? {
         return runCatching {
