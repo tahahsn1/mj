@@ -350,6 +350,8 @@
     <string name="snap_summary">پس از هر کشیدن، نمایش روی صفحه فعلی مرکز شود.</string>
     <string name="fling">پرش صفحه</string>
     <string name="fling_summary">با کشیدن سریع به صفحه بعد بروید.</string>
+    <string name="scroll_handle_page_steps_title">حرکت صفحه‌به‌صفحه دستگیره پیمایش</string>
+    <string name="scroll_handle_page_steps_summary">با کشیدن دستگیره پیمایش هر بار یک صفحه کامل جابه‌جا شوید و همان جای هر صفحه حفظ شود.</string>
     <string name="turn_page_by_mouse_buttons_title">ورق زدن صفحه با دکمه‌های ماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">دکمه‌های پیش و پس ماوس صفحات را تغییر می‌دهند. وقتی خاموش است، دکمه پس ماوس خواننده را می‌بندد.</string>
     <string name="browser_scroll_mode_title">پیمایش شبیه مرورگر</string>

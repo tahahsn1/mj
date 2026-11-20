@@ -350,6 +350,8 @@
     <string name="snap_summary">हर स्वाइप के बाद वर्तमान पेज पर दृश्य को केंद्रित करें</string>
     <string name="fling">पेज फ्लिंग</string>
     <string name="fling_summary">अगले पृष्ठ पर सीधे जाने के लिए एक तेज़ स्वाइप करें</string>
+    <string name="scroll_handle_page_steps_title">स्क्रॉल हैंडल पृष्ठ दर पृष्ठ चले</string>
+    <string name="scroll_handle_page_steps_summary">स्क्रॉल हैंडल खींचने पर एक बार में पूरा एक पृष्ठ आगे बढ़ें, हर पृष्ठ पर वही स्थान बना रहे।</string>
     <string name="turn_page_by_mouse_buttons_title">माउस बटन से पेज पलटें</string>
     <string name="turn_page_by_mouse_buttons_summary">माउस के आगे-पीछे के बटन पेज बदलते हैं। बंद होने पर, माउस का बैक बटन रीडर को बंद कर देता है।</string>
     <string name="browser_scroll_mode_title">ब्राउज़र जैसी स्क्रॉलिंग</string>

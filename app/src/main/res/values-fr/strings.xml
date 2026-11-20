@@ -350,6 +350,8 @@
     <string name="snap_summary">Centrer la vue sur la page courante après chaque glissement</string>
     <string name="fling">Glisser pour changer de page</string>
     <string name="fling_summary">Effectuez un glissement rapide pour passer directement à la page suivante</string>
+    <string name="scroll_handle_page_steps_title">Poignée de défilement page par page</string>
+    <string name="scroll_handle_page_steps_summary">Faire glisser la poignée de défilement avance d\'une page entière à la fois, en gardant le même endroit sur chaque page.</string>
     <string name="turn_page_by_mouse_buttons_title">Tourner les pages avec les boutons de la souris</string>
     <string name="turn_page_by_mouse_buttons_summary">Les boutons précédent et suivant de la souris changent de page. Lorsque désactivé, le bouton précédent de la souris ferme le lecteur.</string>
     <string name="browser_scroll_mode_title">Défilement façon navigateur</string>

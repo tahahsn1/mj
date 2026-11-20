@@ -350,6 +350,8 @@
     <string name="snap_summary">Центрирование вида на текущей странице после каждого свайпа</string>
     <string name="fling">Быстрый перелист</string>
     <string name="fling_summary">Выполните быстрый свайп для перехода непосредственно на следующую страницу</string>
+    <string name="scroll_handle_page_steps_title">Ползунок прокрутки по страницам</string>
+    <string name="scroll_handle_page_steps_summary">Перетаскивание ползунка прокрутки перемещает на целую страницу за раз, сохраняя то же место на каждой странице.</string>
     <string name="turn_page_by_mouse_buttons_title">Листать страницы кнопками мыши</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки мыши «назад» и «вперёд» переключают страницы. Когда отключено, кнопка «назад» мыши закрывает читалку.</string>
     <string name="browser_scroll_mode_title">Прокрутка как в браузере</string>

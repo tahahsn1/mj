@@ -414,6 +414,8 @@
     <string name="snap_summary">After scrolling, snap the view to the nearest page.</string>
     <string name="fling">Page Fling</string>
     <string name="fling_summary">Use a quick swipe to jump to the next or previous page.</string>
+    <string name="scroll_handle_page_steps_title">Scroll Handle Moves by Page</string>
+    <string name="scroll_handle_page_steps_summary">Drag the scroll handle to move one whole page at a time, keeping the same spot on each page.</string>
     <string name="turn_page_by_mouse_buttons_title">Turn Pages with Mouse Buttons</string>
     <string name="turn_page_by_mouse_buttons_summary">The mouse back and forward buttons change pages. When off, the mouse back button closes the reader.</string>
     <string name="browser_scroll_mode_title">Browser-Like Scrolling</string>

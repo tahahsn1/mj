@@ -350,6 +350,8 @@
     <string name="snap_summary">每次滚动后，将视角聚焦于当前页面</string>
     <string name="fling">页面快速滚动</string>
     <string name="fling_summary">快速滚动以直接跳转至下一页</string>
+    <string name="scroll_handle_page_steps_title">滚动手柄按页移动</string>
+    <string name="scroll_handle_page_steps_summary">拖动滚动手柄时每次移动一整页，并在每页保持相同位置。</string>
     <string name="turn_page_by_mouse_buttons_title">使用鼠标按钮翻页</string>
     <string name="turn_page_by_mouse_buttons_summary">鼠标的前进和后退按钮用于翻页。关闭时，鼠标后退按钮将关闭阅读器。</string>
     <string name="browser_scroll_mode_title">类浏览器滚动</string>

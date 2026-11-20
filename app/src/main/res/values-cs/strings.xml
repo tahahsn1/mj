@@ -410,6 +410,8 @@
     <string name="snap_summary">Po posunutí přichytit zobrazení k nejbližší stránce.</string>
     <string name="fling">Obracení stránek švihnutím</string>
     <string name="fling_summary">Rychlým přejetím přejít na následující nebo předchozí stránku.</string>
+    <string name="scroll_handle_page_steps_title">Posuvník přeskakuje po stranách</string>
+    <string name="scroll_handle_page_steps_summary">Tažením posuvníku se přesouvá vždy o celou stranu a na každé straně zůstává stejné místo.</string>
     <string name="turn_page_by_mouse_buttons_title">Obracet stránky tlačítky myši</string>
     <string name="turn_page_by_mouse_buttons_summary">Tlačítka myši Zpět a Vpřed mění stránky. Při vypnutí zavírá tlačítko Zpět čtečku.</string>
     <string name="browser_scroll_mode_title">Posouvání jako v prohlížeči</string>

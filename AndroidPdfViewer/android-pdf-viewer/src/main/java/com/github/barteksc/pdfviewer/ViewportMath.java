@@ -162,6 +162,28 @@ final class ViewportMath {
         return layout.getPageAtOffset(layout.getDocLen(zoom) * positionOffset, zoom);
     }
 
+    static float pageStepFraction(Layout layout, int width, int height, float zoom, boolean swipeVertical, float currentXOffset, float currentYOffset) {
+        int row = layout.getRowOfPage(findFocusPage(layout, width, height, zoom, swipeVertical, currentXOffset, currentYOffset));
+        float rowLength = layout.getRowLength(row, zoom);
+        if (rowLength <= 0) {
+            return 0;
+        }
+        float offset = swipeVertical ? currentYOffset : currentXOffset;
+        return (-offset - layout.getRowOffset(row, zoom)) / rowLength;
+    }
+
+    static float pageStepOffset(Layout layout, int width, int height, float zoom, boolean swipeVertical, float progress, float fraction) {
+        float target = positionOffset(layout.getDocLen(zoom), swipeVertical ? height : width, progress);
+        if (progress <= 0 || progress >= 1) {
+            return target;
+        }
+        int page = swipeVertical
+                ? findFocusPage(layout, width, height, zoom, true, 0, target)
+                : findFocusPage(layout, width, height, zoom, false, target, 0);
+        int row = layout.getRowOfPage(page);
+        return -(layout.getRowOffset(row, zoom) + fraction * layout.getRowLength(row, zoom));
+    }
+
     static float[] moveTo(Layout layout, int width, int height, float zoom, boolean swipeVertical, float offsetX, float offsetY) {
         if (swipeVertical) {
             float scaledPageWidth = layout.getMaxPageWidth() * zoom;

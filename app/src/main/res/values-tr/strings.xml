@@ -350,6 +350,8 @@
     <string name="snap_summary">Her kaydırdıktan sonra görünümü geçerli sayfada ortalar</string>
     <string name="fling">Sayfa Fırlatma</string>
     <string name="fling_summary">Bir sonraki sayfaya doğrudan geçmek için hızlı bir kaydırma yapın</string>
+    <string name="scroll_handle_page_steps_title">Kaydırma tutamacı sayfa sayfa</string>
+    <string name="scroll_handle_page_steps_summary">Kaydırma tutamacını sürükleyince her seferinde tam bir sayfa ilerler ve her sayfada aynı yer korunur.</string>
     <string name="turn_page_by_mouse_buttons_title">Fare Düğmeleriyle Sayfa Çevir</string>
     <string name="turn_page_by_mouse_buttons_summary">Farenin geri ve ileri düğmeleri sayfaları değiştirir. Kapalıyken, farenin geri düğmesi okuyucuyu kapatır.</string>
     <string name="browser_scroll_mode_title">Tarayıcı Benzeri Kaydırma</string>

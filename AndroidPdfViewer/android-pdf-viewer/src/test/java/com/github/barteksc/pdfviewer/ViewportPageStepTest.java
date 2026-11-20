@@ -1,0 +1,57 @@
+// Written by Mudlej. License is GPLv3.
+package com.github.barteksc.pdfviewer;
+
+import com.github.barteksc.pdfviewer.support.PdfiumTestSupport;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class ViewportPageStepTest extends PdfiumTestSupport.InitializedTest {
+    @Test
+    public void handleDragsMoveInWholePagesAndKeepTheSpotInThePage() {
+        PdfFile file = PdfFileTestSupport.uniform(5, 100, 400)
+                .view(100, 400).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+        float fraction = ViewportMath.pageStepFraction(file, 100, 400, 1, true, 0, -450);
+        assertEquals(0.125f, fraction, 0f);
+        assertEquals(-850f, ViewportMath.pageStepOffset(file, 100, 400, 1, true, 0.5f, fraction), 0f);
+        assertEquals(-850f, ViewportMath.pageStepOffset(file, 100, 400, 1, true, 0.6f, fraction), 0f);
+        assertEquals(-1250f, ViewportMath.pageStepOffset(file, 100, 400, 1, true, 0.7f, fraction), 0f);
+    }
+
+    @Test
+    public void touchingTheHandleAtTheCurrentPositionDoesNotMoveTheDocument() {
+        PdfFile file = PdfFileTestSupport.uniform(5, 100, 400)
+                .view(100, 400).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+        float fraction = ViewportMath.pageStepFraction(file, 100, 400, 1, true, 0, -450);
+        float progress = ViewportMath.getPositionOffset(file, 100, 400, 1, true, 0, -450);
+        assertEquals(-450f, ViewportMath.pageStepOffset(file, 100, 400, 1, true, progress, fraction), 0.01f);
+    }
+
+    @Test
+    public void handleEndsReachTheDocumentEdges() {
+        PdfFile file = PdfFileTestSupport.uniform(5, 100, 400)
+                .view(100, 400).vertical(true).rtl(false).pagesPerRow(1).spacing(0).build();
+        assertEquals(0f, ViewportMath.pageStepOffset(file, 100, 400, 1, true, 0, 0.125f), 0f);
+        assertEquals(-1600f, ViewportMath.pageStepOffset(file, 100, 400, 1, true, 1, 0.125f), 0f);
+    }
+
+    @Test
+    public void twoUpLayoutsStepByRow() {
+        PdfFile file = PdfFileTestSupport.uniform(6, 100, 200)
+                .view(200, 200).vertical(true).rtl(false).pagesPerRow(2).spacing(0).build();
+        float fraction = ViewportMath.pageStepFraction(file, 200, 100, 1, true, 0, -250);
+        assertEquals(0.25f, fraction, 0f);
+        assertEquals(-250f, ViewportMath.pageStepOffset(file, 200, 100, 1, true, 0.55f, fraction), 0f);
+        assertEquals(-450f, ViewportMath.pageStepOffset(file, 200, 100, 1, true, 0.8f, fraction), 0f);
+    }
+
+    @Test
+    public void reversedHorizontalLayoutsStepInLayoutOrder() {
+        PdfFile file = PdfFileTestSupport.uniform(3, 100, 200)
+                .view(100, 200).vertical(false).rtl(true).pagesPerRow(1).spacing(0).build();
+        float fraction = ViewportMath.pageStepFraction(file, 100, 200, 1, false, -140, 0);
+        assertEquals(0.4f, fraction, 0.0001f);
+        assertEquals(-40f, ViewportMath.pageStepOffset(file, 100, 200, 1, false, 0.1f, fraction), 0.01f);
+        assertEquals(-140f, ViewportMath.pageStepOffset(file, 100, 200, 1, false, 0.3f, fraction), 0.01f);
+        assertEquals(-140f, ViewportMath.pageStepOffset(file, 100, 200, 1, false, 0.45f, fraction), 0.01f);
+    }
+}

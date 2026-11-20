@@ -395,6 +395,8 @@
     <string name="snap_summary">スクロール後、最も近いページに表示位置を合わせます。</string>
     <string name="fling">フリックでページをめくる</string>
     <string name="fling_summary">すばやくスワイプすると、次または前のページに移動します。</string>
+    <string name="scroll_handle_page_steps_title">スクロールハンドルをページ単位で移動</string>
+    <string name="scroll_handle_page_steps_summary">スクロールハンドルをドラッグすると1ページずつ移動し、各ページで同じ位置を保ちます。</string>
     <string name="turn_page_by_mouse_buttons_title">マウスのボタンでページをめくる</string>
     <string name="turn_page_by_mouse_buttons_summary">マウスの戻る・進むボタンでページを移動します。オフの場合、マウスの戻るボタンでビューアーを閉じます。</string>
     <string name="browser_scroll_mode_title">ブラウザーのようにスクロール</string>
