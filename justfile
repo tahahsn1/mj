@@ -36,13 +36,14 @@ preview-native-build:
 build-debug: _require-native
     @{{ gradlew }} :app:assembleDebug
 
-# For a release: builds unsigned APKs, one per ABI plus universal, into app/build/outputs/apk/release/.
+# For a release: builds unsigned APKs, one per ABI plus universal, into app/build/outputs/apk/release/, and the native debug symbols zip for Play.
 build-release: _require-native-all
     @{{ gradlew }} :app:assembleRelease
+    @python3 {{ quote(root / "tools/check-native-symbols.py") }}
 
 # ----------------------------------------------------------------- release --
 
-# After build-release: signs each release APK into signed/ with your keystore, asks for its password.
+# After build-release: signs each release APK into signed/ with your keystore and copies the native debug symbols zip there, asks for its password.
 [no-cd]
 sign-release keystore:
     @python3 {{ quote(root / "tools/sign-release.py") }} --keystore {{ quote(keystore) }}
@@ -57,10 +58,11 @@ release-guard: _require-native-all
 unit-tests module="" filter="":
     @python3 {{ quote(root / "tools/unit-tests.py") }} {{ quote(module) }} {{ quote(filter) }}
 
-# Before a commit: unit tests, end to end test compile, build script and runner tests, no emulator.
+# Before a commit: unit tests, end to end test compile, build script, tool and runner tests, no emulator.
 check: unit-tests
     @{{ gradlew }} :app:compileDebugAndroidTestKotlin
     @cd {{ quote(root) }} && python3 -m unittest discover -s build_dependencies/tests
+    @cd {{ quote(root) }} && python3 -m unittest discover -s tools/tests
     @cd {{ quote(root / "testing/runner") }} && python3 -m unittest discover -s tests
 
 # ---------------------------------------------------------- end to end tests --
