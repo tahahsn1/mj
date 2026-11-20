@@ -163,25 +163,24 @@ final class ViewportMath {
     }
 
     static float pageStepFraction(Layout layout, int width, int height, float zoom, boolean swipeVertical, float currentXOffset, float currentYOffset) {
-        int row = layout.getRowOfPage(findFocusPage(layout, width, height, zoom, swipeVertical, currentXOffset, currentYOffset));
+        float center = -(swipeVertical ? currentYOffset : currentXOffset) + (swipeVertical ? height : width) / 2f;
+        int row = layout.getRowOfPage(layout.getPageAtOffset(center, zoom));
         float rowLength = layout.getRowLength(row, zoom);
         if (rowLength <= 0) {
             return 0;
         }
-        float offset = swipeVertical ? currentYOffset : currentXOffset;
-        return (-offset - layout.getRowOffset(row, zoom)) / rowLength;
+        return (center - layout.getRowOffset(row, zoom)) / rowLength;
     }
 
     static float pageStepOffset(Layout layout, int width, int height, float zoom, boolean swipeVertical, float progress, float fraction) {
-        float target = positionOffset(layout.getDocLen(zoom), swipeVertical ? height : width, progress);
+        int viewSize = swipeVertical ? height : width;
+        float target = positionOffset(layout.getDocLen(zoom), viewSize, progress);
         if (progress <= 0 || progress >= 1) {
             return target;
         }
-        int page = swipeVertical
-                ? findFocusPage(layout, width, height, zoom, true, 0, target)
-                : findFocusPage(layout, width, height, zoom, false, target, 0);
-        int row = layout.getRowOfPage(page);
-        return -(layout.getRowOffset(row, zoom) + fraction * layout.getRowLength(row, zoom));
+        int row = layout.getRowOfPage(layout.getPageAtOffset(-target + viewSize / 2f, zoom));
+        float center = layout.getRowOffset(row, zoom) + fraction * layout.getRowLength(row, zoom);
+        return -(center - viewSize / 2f);
     }
 
     static float[] moveTo(Layout layout, int width, int height, float zoom, boolean swipeVertical, float offsetX, float offsetY) {
