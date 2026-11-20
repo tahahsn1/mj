@@ -9,6 +9,7 @@ import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
+import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.DurableCopyStore
 import com.gitlab.mudlej.MjPdfReader.core.io.ensurePdfFileName
@@ -28,6 +29,7 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -36,35 +38,56 @@ class SaveCopyController(
     private val binding: ActivityMainBinding,
     private val pdf: DocumentState,
     private val vm: ReaderViewModel,
-    private val scope: CoroutineScope,
+    private val workScope: CoroutineScope,
     private val createDocumentLauncher: ActivityResultLauncher<Intent>,
     private val hasUnsavedChanges: () -> Boolean,
     private val commitPendingSignature: () -> Boolean,
     private val clearSearchHighlight: () -> Unit,
 ) {
 
-    private var saving = false
+    private val appContext = activity.applicationContext
+    private val handoff = vm.saveCopyHandoff
+    private val receiver: (SaveCopyResult) -> Unit = { result ->
+        binding.progressBar.visibility = View.GONE
+        showResult(result)
+    }
+
+    init {
+        if (handoff.running) {
+            showProgress()
+        }
+        handoff.attach(receiver)
+    }
+
+    fun onActivityDestroyed() {
+        handoff.detach(receiver)
+    }
 
     fun pickDestination() {
-        if (saving || pdf.uri == null) {
+        val sourceUri = pdf.uri
+        if (handoff.running || sourceUri == null) {
             return
         }
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType(PDF.FILE_TYPE)
             .putExtra(Intent.EXTRA_TITLE, ensurePdfFileName(pdf.name))
+        vm.saveCopySourceUri = sourceUri
         vm.saveCopyLoadToken = vm.currentLoadToken
         createDocumentLauncher.launch(intent)
     }
 
     fun handleDestination(destinationUri: Uri?) {
         val sourceUri = pdf.uri
-        val loadToken = vm.saveCopyLoadToken ?: vm.currentLoadToken
+        val requestedSource = vm.saveCopySourceUri
+        val requestedLoadToken = vm.saveCopyLoadToken
+        vm.saveCopySourceUri = null
         vm.saveCopyLoadToken = null
-        if (destinationUri == null || sourceUri == null || saving) {
+        if (destinationUri == null || sourceUri == null || handoff.running) {
             return
         }
-        if (loadToken != vm.currentLoadToken) {
+        val loadToken = vm.currentLoadToken
+        if (!saveCopyStillApplies(requestedSource?.toString(), requestedLoadToken, sourceUri.toString(), loadToken)) {
             discardUnusedDestination(destinationUri)
             return
         }
@@ -77,40 +100,52 @@ class SaveCopyController(
         }
         clearSearchHighlight()
         val includeChanges = hasUnsavedChanges()
-        saving = true
-        binding.progressBar.isIndeterminate = true
-        binding.progressBar.visibility = View.VISIBLE
-        scope.launch {
-            val result = try {
-                withContext(Dispatchers.IO) { copyTo(destinationUri, sourceUri, includeChanges, loadToken) }
-            } finally {
-                saving = false
-                binding.progressBar.visibility = View.GONE
-            }
-            showResult(result)
-        }
+        val pdfView = binding.pdfView
+        runInBackground { copyTo(destinationUri, sourceUri, includeChanges, loadToken, pdfView) }
     }
 
     private fun discardUnusedDestination(destinationUri: Uri) {
-        scope.launch {
-            withContext(Dispatchers.IO) {
-                if (shouldRemoveFailedCopy(destinationSize(destinationUri))) {
-                    runCatching { DocumentsContract.deleteDocument(activity.contentResolver, destinationUri) }
-                }
+        runInBackground {
+            if (shouldRemoveFailedCopy(destinationSize(destinationUri))) {
+                runCatching { DocumentsContract.deleteDocument(appContext.contentResolver, destinationUri) }
             }
-            showResult(CopyResult.Failed)
+            SaveCopyResult.Failed
         }
     }
 
-    private fun copyTo(destinationUri: Uri, sourceUri: Uri, includeChanges: Boolean, loadToken: Long): CopyResult {
+    private fun runInBackground(work: () -> SaveCopyResult) {
+        handoff.start()
+        showProgress()
+        workScope.launch(Dispatchers.IO) {
+            var result: SaveCopyResult = SaveCopyResult.Failed
+            try {
+                result = work()
+            } finally {
+                withContext(NonCancellable + Dispatchers.Main) { handoff.finish(result) }
+            }
+        }
+    }
+
+    private fun showProgress() {
+        binding.progressBar.isIndeterminate = true
+        binding.progressBar.visibility = View.VISIBLE
+    }
+
+    private fun copyTo(
+        destinationUri: Uri,
+        sourceUri: Uri,
+        includeChanges: Boolean,
+        loadToken: Long,
+        pdfView: PDFView,
+    ): SaveCopyResult {
         val sizeBefore = destinationSize(destinationUri)
-        val destinationName = runCatching { getFileName(activity, destinationUri) }.getOrNull()
+        val destinationName = runCatching { getFileName(appContext, destinationUri) }.getOrNull()
             ?.takeIf { it.isNotBlank() } ?: FALLBACK_FILE_NAME
         val result = runCatching {
-            writeCopy(sourceUri, destinationUri, destinationName, includeChanges, sizeBefore, loadToken)
-        }.getOrDefault(CopyResult.Failed)
-        if (result == CopyResult.Failed && shouldRemoveFailedCopy(sizeBefore)) {
-            runCatching { DocumentsContract.deleteDocument(activity.contentResolver, destinationUri) }
+            writeCopy(sourceUri, destinationUri, destinationName, includeChanges, sizeBefore, loadToken, pdfView)
+        }.getOrDefault(SaveCopyResult.Failed)
+        if (result == SaveCopyResult.Failed && shouldRemoveFailedCopy(sizeBefore)) {
+            runCatching { DocumentsContract.deleteDocument(appContext.contentResolver, destinationUri) }
         }
         return result
     }
@@ -122,41 +157,42 @@ class SaveCopyController(
         includeChanges: Boolean,
         sizeBefore: Long?,
         loadToken: Long,
-    ): CopyResult {
+        pdfView: PDFView,
+    ): SaveCopyResult {
         val stamp = System.currentTimeMillis()
-        val staged = File(activity.cacheDir, "save-copy-$stamp.pdf")
-        val previous = File(activity.cacheDir, "save-copy-$stamp-previous.pdf")
+        val staged = File(appContext.cacheDir, "save-copy-$stamp.pdf")
+        val previous = File(appContext.cacheDir, "save-copy-$stamp-previous.pdf")
         var keepPrevious = false
         try {
             val stagedFromFile = !includeChanges && stageOriginalFile(sourceUri, staged)
-            if (!stagedFromFile && !stagesDocumentStillOpen(staged, loadToken)) {
-                return CopyResult.Failed
+            if (!stagedFromFile && !stagesDocumentStillOpen(pdfView, staged, loadToken)) {
+                return SaveCopyResult.Failed
             }
             val keepsPreviousContents = sizeBefore != 0L
             if (keepsPreviousContents && !backsUpCompletely(destinationUri, previous, sizeBefore)) {
-                return CopyResult.Failed
+                return SaveCopyResult.Failed
             }
             val outcome = rewriteRestoringOnFailure(
                 content = staged,
                 previous = previous.takeIf { keepsPreviousContents },
                 openOutput = {
                     openForRewrite { mode ->
-                        activity.contentResolver.openFileDescriptor(destinationUri, mode)
+                        appContext.contentResolver.openFileDescriptor(destinationUri, mode)
                             ?.let { ParcelFileDescriptor.AutoCloseOutputStream(it) }
                     }
                 },
                 writtenSize = { destinationSize(destinationUri) },
             )
             return when (outcome) {
-                RewriteOutcome.WRITTEN -> CopyResult.Saved(destinationName)
-                RewriteOutcome.FAILED, RewriteOutcome.PREVIOUS_RESTORED -> CopyResult.Failed
+                RewriteOutcome.WRITTEN -> SaveCopyResult.Saved(destinationName)
+                RewriteOutcome.FAILED, RewriteOutcome.PREVIOUS_RESTORED -> SaveCopyResult.Failed
                 RewriteOutcome.PREVIOUS_NOT_RESTORED -> {
                     val kept = runCatching {
-                        DurableCopyStore.saveCopy(activity, Uri.fromFile(previous), destinationName, null)
+                        DurableCopyStore.saveCopy(appContext, Uri.fromFile(previous), destinationName, null)
                     }.getOrNull()
                     keepPrevious = kept == null
-                    CopyResult.PreviousNotRestored(
-                        kept?.let { runCatching { getFileName(activity, it.uri) }.getOrNull() ?: destinationName },
+                    SaveCopyResult.PreviousNotRestored(
+                        kept?.let { runCatching { getFileName(appContext, it.uri) }.getOrNull() ?: destinationName },
                         kept?.isPublic == true,
                     )
                 }
@@ -169,15 +205,15 @@ class SaveCopyController(
         }
     }
 
-    private fun showResult(result: CopyResult) {
+    private fun showResult(result: SaveCopyResult) {
         when (result) {
-            is CopyResult.Saved -> AppSnackbar.make(
+            is SaveCopyResult.Saved -> AppSnackbar.make(
                 binding.root,
                 activity.getString(R.string.copy_saved_as, result.name),
                 Snackbar.LENGTH_LONG,
             ).show()
-            CopyResult.Failed -> AppSnackbar.make(binding.root, R.string.copy_save_failed, Snackbar.LENGTH_LONG).show()
-            is CopyResult.PreviousNotRestored -> {
+            SaveCopyResult.Failed -> AppSnackbar.make(binding.root, R.string.copy_save_failed, Snackbar.LENGTH_LONG).show()
+            is SaveCopyResult.PreviousNotRestored -> {
                 val message = when {
                     result.keptName == null -> activity.getString(R.string.copy_save_failed_previous_not_kept)
                     result.keptPublicly -> activity.getString(R.string.copy_save_failed_previous_kept_public, result.keptName)
@@ -194,7 +230,7 @@ class SaveCopyController(
 
     private fun backsUpCompletely(destinationUri: Uri, target: File, sizeBefore: Long?): Boolean {
         return runCatching {
-            val input = activity.contentResolver.openInputStream(destinationUri) ?: return@runCatching false
+            val input = appContext.contentResolver.openInputStream(destinationUri) ?: return@runCatching false
             input.use { source ->
                 FileOutputStream(target).use { output -> source.copyTo(output) }
             }
@@ -204,21 +240,21 @@ class SaveCopyController(
 
     private fun destinationSize(destinationUri: Uri): Long? {
         val reportedSize = runCatching {
-            activity.contentResolver.openFileDescriptor(destinationUri, "r")?.use { it.statSize }
+            appContext.contentResolver.openFileDescriptor(destinationUri, "r")?.use { it.statSize }
         }.getOrNull()
         if (reportedSize != null && reportedSize >= 0) {
             return reportedSize
         }
         return runCatching {
-            activity.contentResolver.openInputStream(destinationUri)?.use(::countBytes)
+            appContext.contentResolver.openInputStream(destinationUri)?.use(::countBytes)
         }.getOrNull()
     }
 
     private fun stageOriginalFile(sourceUri: Uri, target: File): Boolean {
         return runCatching {
-            val heldFile = OnlineDocumentStore.fileFor(activity, sourceUri.toString())
+            val heldFile = OnlineDocumentStore.fileFor(appContext, sourceUri.toString())
             val input = heldFile?.inputStream()
-                ?: activity.contentResolver.openInputStream(sourceUri)
+                ?: appContext.contentResolver.openInputStream(sourceUri)
                 ?: return@runCatching false
             input.use { source ->
                 FileOutputStream(target).use { output -> source.copyTo(output) }
@@ -227,15 +263,9 @@ class SaveCopyController(
         }.getOrDefault(false)
     }
 
-    private fun stagesDocumentStillOpen(target: File, loadToken: Long): Boolean {
-        val staged = runCatching { binding.pdfView.saveAsCopy(target) }.getOrDefault(false) && target.length() > 0
+    private fun stagesDocumentStillOpen(pdfView: PDFView, target: File, loadToken: Long): Boolean {
+        val staged = runCatching { pdfView.saveAsCopy(target) }.getOrDefault(false) && target.length() > 0
         return staged && vm.currentLoadToken == loadToken
-    }
-
-    private sealed interface CopyResult {
-        class Saved(val name: String) : CopyResult
-        object Failed : CopyResult
-        class PreviousNotRestored(val keptName: String?, val keptPublicly: Boolean) : CopyResult
     }
 
     private companion object {

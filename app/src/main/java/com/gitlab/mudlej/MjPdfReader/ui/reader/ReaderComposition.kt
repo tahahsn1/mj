@@ -196,9 +196,7 @@ class ReaderComposition(
     }
 
     private val saveCopyLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            saveCopyController.handleDestination(result.data?.data)
-        }
+        saveCopyController.handleDestination(result.data?.data?.takeIf { result.resultCode == Activity.RESULT_OK })
     }
 
     private val tableOfContentsLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
@@ -276,7 +274,7 @@ class ReaderComposition(
         binding,
         doc,
         vm,
-        scope,
+        backgroundSaveScope,
         saveCopyLauncher,
         hasUnsavedChanges = { annotationController.hasUnsavedAnnotations },
         commitPendingSignature = { signatureController.commitPendingSignature() },
@@ -544,6 +542,7 @@ class ReaderComposition(
 
     fun onActivityDestroyed() {
         readerNavigationController.onActivityDestroyed()
+        saveCopyController.onActivityDestroyed()
         if (activity.isFinishing) {
             vm.onSaveComplete = null
         }
