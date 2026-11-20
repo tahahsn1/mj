@@ -56,6 +56,10 @@
     {
       "file": "content-stream-budget.patch",
       "sha256": "c3e8818a16db9dd793b45a93ea57843fd79066e09295d7f844c908ce8867d1f3"
+    },
+    {
+      "file": "missing-glyph-fallback.patch",
+      "sha256": "01b99db6f074c5affe4160442cc970c2279defc67d8f5e70810dcb667960b2d3"
     }
   ]
 }
