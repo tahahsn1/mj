@@ -85,6 +85,8 @@ class PdfFile implements ViewportMath.Layout {
     private volatile int pinnedRenderPage = -1;
     private final Map<Integer, List<PdfDocument.HighlightAnnotation>> highlightAnnotationCache = new ConcurrentHashMap<>();
     private final Map<Integer, List<PdfDocument.PageNote>> pageNoteCache = new ConcurrentHashMap<>();
+    private final Object pageNoteCacheLock = new Object();
+    private long pageNoteGeneration;
     private final Map<Integer, float[]> formFieldRectCache = new ConcurrentHashMap<>();
     private final Map<Integer, Map<String, List<PdfDocument.HighlightAnnotation>>> highlightGroupCache =
             new ConcurrentHashMap<>();
@@ -1426,6 +1428,7 @@ class PdfFile implements ViewportMath.Layout {
             return cached;
         }
         warnIfMainThreadFill("getPageNotes");
+        long generation = currentPageNoteGeneration();
         int docPage = documentPage(pageIndex);
         if (docPage < 0) {
             return new ArrayList<>();
@@ -1445,8 +1448,36 @@ class PdfFile implements ViewportMath.Layout {
         List<PdfDocument.PageNote> snapshot = notes == null
                 ? Collections.<PdfDocument.PageNote>emptyList()
                 : Collections.unmodifiableList(notes);
-        pageNoteCache.put(pageIndex, snapshot);
+        publishPageNotes(pageIndex, generation, snapshot);
         return snapshot;
+    }
+
+    private long currentPageNoteGeneration() {
+        synchronized (pageNoteCacheLock) {
+            return pageNoteGeneration;
+        }
+    }
+
+    private void publishPageNotes(int pageIndex, long generation, List<PdfDocument.PageNote> snapshot) {
+        synchronized (pageNoteCacheLock) {
+            if (generation == pageNoteGeneration) {
+                pageNoteCache.put(pageIndex, snapshot);
+            }
+        }
+    }
+
+    private void clearPageNotes(int pageIndex) {
+        synchronized (pageNoteCacheLock) {
+            pageNoteGeneration++;
+            pageNoteCache.remove(pageIndex);
+        }
+    }
+
+    private void clearPageNotes() {
+        synchronized (pageNoteCacheLock) {
+            pageNoteGeneration++;
+            pageNoteCache.clear();
+        }
     }
 
     public List<PdfDocument.PageNote> peekPageNotes(int pageIndex) {
@@ -1466,6 +1497,7 @@ class PdfFile implements ViewportMath.Layout {
         if (disposed || pdfDocument == null) {
             return false;
         }
+        long generation = currentPageNoteGeneration();
         int docPage = documentPage(pageIndex);
         if (docPage < 0) {
             return false;
@@ -1486,7 +1518,7 @@ class PdfFile implements ViewportMath.Layout {
             notes = pdfiumCore.getPageNotes(pdfDocument, docPage);
             rects = pdfiumCore.getFormFieldRects(pdfDocument, docPage);
         }
-        pageNoteCache.put(pageIndex, notes == null
+        publishPageNotes(pageIndex, generation, notes == null
                 ? Collections.<PdfDocument.PageNote>emptyList()
                 : Collections.unmodifiableList(notes));
         List<PdfDocument.HighlightAnnotation> snapshot = annotations == null
@@ -1587,13 +1619,13 @@ class PdfFile implements ViewportMath.Layout {
     public void invalidateHighlightAnnotationCache(int pageIndex) {
         highlightGroupCache.remove(pageIndex);
         highlightAnnotationCache.remove(pageIndex);
-        pageNoteCache.remove(pageIndex);
+        clearPageNotes(pageIndex);
     }
 
     public void invalidateHighlightAnnotationCache() {
         highlightGroupCache.clear();
         highlightAnnotationCache.clear();
-        pageNoteCache.clear();
+        clearPageNotes();
     }
 
     public void invalidateFormFieldRectCache(int pageIndex) {
@@ -1666,6 +1698,7 @@ class PdfFile implements ViewportMath.Layout {
             }
             return write.apply(docPage);
         } finally {
+            clearPageNotes(pageIndex);
             renderGate.unlock();
         }
     }
@@ -1953,6 +1986,7 @@ class PdfFile implements ViewportMath.Layout {
                 pinnedRenderPage = -1;
                 highlightGroupCache.clear();
                 highlightAnnotationCache.clear();
+                clearPageNotes();
                 formFieldRectCache.clear();
                 pageRowIndexes = new int[0];
                 rowFirstPages.clear();

@@ -844,6 +844,7 @@ NOTE_UNDERLINE_TEXT = "Underline from another reader."
 NOTE_FIGURE_RECT = [96.0, 600.0, 116.0, 620.0]
 NOTE_MARGIN_RECT = [300.0, 300.0, 320.0, 320.0]
 NOTE_BOX_RECT = [90.0, 120.0, 260.0, 220.0]
+NOTE_UNDER_HIGHLIGHT_RECT = [260.0, 280.0, 460.0, 340.0]
 
 
 def _foreign_text_note(page, rect, contents, author, date, rgb):
@@ -877,6 +878,7 @@ def _notes_foreign(root):
         "C": [0.9, 0.2, 0.2],
         "F": 4,
     })
+    _foreign_highlight(scan, [NOTE_UNDER_HIGHLIGHT_RECT], FOREIGN_ORANGE)
     _, rects = _text_page(d, "Underlined page", {5: "This sentence carries an underline with a comment."})
     line = rects[5]
     d.pages[1].raw_annot({
@@ -894,14 +896,16 @@ def _notes_foreign(root):
     manifest.register(
         "notes-foreign.pdf", path,
         "2 pages. Page index 0 is image only with two sticky notes written by "
-        "another tool, no appearance streams, and a commented square. Page "
-        "index 1 has a commented underline",
+        "another tool, no appearance streams, a commented square and an "
+        "uncommented highlight under the second note. Page index 1 has a "
+        "commented underline",
         pages=2, text_notes=2, read_only_comments=2,
         figure_note=NOTE_FIGURE_TEXT, figure_note_rect=NOTE_FIGURE_RECT,
         figure_note_author="Reviewer A", figure_note_date="D:20240901101500",
         margin_note=NOTE_MARGIN_TEXT, margin_note_rect=NOTE_MARGIN_RECT,
         margin_note_author="Reviewer B",
         box_comment=NOTE_BOX_TEXT, box_rect=NOTE_BOX_RECT,
+        margin_highlight_rect=NOTE_UNDER_HIGHLIGHT_RECT,
         underline_comment=NOTE_UNDERLINE_TEXT, underline_page_index=1,
     ).tag("annotations")
 

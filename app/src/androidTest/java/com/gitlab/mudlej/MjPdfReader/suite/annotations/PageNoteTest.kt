@@ -3,7 +3,10 @@
 package com.gitlab.mudlej.MjPdfReader.suite.annotations
 
 import android.graphics.PointF
+import android.os.SystemClock
 import android.view.View
+import android.view.ViewConfiguration
+import androidx.lifecycle.Lifecycle
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -241,7 +244,7 @@ class PageNoteTest : AnnotationTestCase() {
     @Test
     @TestId("ANN-83")
     fun aCommentOnAnotherKindOfAnnotationIsShownReadOnly() {
-        openReader(AnnotationFixtures.NOTES_FOREIGN) { _, _ ->
+        openReader(AnnotationFixtures.NOTES_FOREIGN) { scenario, _ ->
             tapPdfRect(AnnotationFixtures.boxCommentRect)
 
             AnnotationCard.awaitShown()
@@ -251,12 +254,42 @@ class PageNoteTest : AnnotationTestCase() {
             assertFalse("delete is not offered", AnnotationCard.isButtonShown(R.id.textSelectionDeleteHighlightButton))
             assertFalse("colors are not offered", swatchesVisible())
 
+            scenario.moveToState(Lifecycle.State.STARTED)
+            scenario.moveToState(Lifecycle.State.RESUMED)
+            TestEnvironment.waitForIdleSync()
+            assertTrue("the card stays open after the reader resumes", AnnotationCard.isShown())
+            assertFalse("colors stay hidden after the reader resumes", swatchesVisible())
+
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
             AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.note))
             assertTrue("the dialog shows the comment", AnnotationDialogs.messageText().startsWith(AnnotationFixtures.BOX_COMMENT_TEXT))
             assertFalse("a read only comment offers no edit", AnnotationDialogs.hasButton(android.R.id.button1))
             assertFalse("a read only comment offers no delete", AnnotationDialogs.hasButton(android.R.id.button3))
             AnnotationDialogs.pressNegative()
+            AnnotationJournalFile.assertStaysAbsent(journal())
+        }
+    }
+
+    @Test
+    @TestId("ANN-84")
+    fun aStickyNoteOnAHighlightIsSelectedByATapOnTheNote() {
+        openReader(AnnotationFixtures.NOTES_FOREIGN) { _, _ ->
+            tapPdfRect(AnnotationFixtures.marginHighlightRect, horizontalFraction = HIGHLIGHT_BESIDE_NOTE_FRACTION)
+            AnnotationCard.awaitShown()
+            assertEquals("a tap beside the note opens the highlight", null, AnnotationDump.selectedNote())
+            assertTrue("the highlight card offers colors", swatchesVisible())
+            SystemClock.sleep(ViewConfiguration.getDoubleTapTimeout() * 2L)
+
+            tapPdfRect(AnnotationFixtures.marginNoteRect)
+
+            val selected = AnnotationDump.awaitSelectedNote()
+            assertEquals("the tap on the note selects it", AnnotationFixtures.MARGIN_NOTE_INDEX, selected.index)
+            assertTrue("the note on the highlight is editable", selected.editable)
+            assertEquals(
+                "the card offers to view the note",
+                AnnotationDialogs.string(R.string.view_note),
+                AnnotationCard.buttonDescription(R.id.textSelectionNoteButton),
+            )
             AnnotationJournalFile.assertStaysAbsent(journal())
         }
     }
@@ -300,6 +333,7 @@ class PageNoteTest : AnnotationTestCase() {
 
     private companion object {
         const val ONE_PDF_UNIT = 1f
+        const val HIGHLIGHT_BESIDE_NOTE_FRACTION = 0.9f
         const val MOVE_FRACTION = 0.15f
         const val RESIZE_FRACTION = 0.08f
         const val FRAME_MARGIN_FRACTION = 0.2f

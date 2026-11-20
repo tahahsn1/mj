@@ -138,10 +138,16 @@ class InlineAnnotationActionController(
             swatchIds.add(swatchButton.id)
         }
         binding.textSelectionSwatchFlow.referencedIds = swatchIds.toIntArray()
+        activeNote?.let { setSwatchesVisible(it.editable) }
     }
 
     fun handleImmediatePdfTap(event: MotionEvent): Boolean {
-        val annotation = binding.pdfView.findHighlightAnnotationAt(event.x, event.y) ?: return false
+        val annotation = binding.pdfView.findHighlightAnnotationAt(event.x, event.y)
+        val note = binding.pdfView.findNoteAt(event.x, event.y)?.takeIf { it.editable }
+        if (note != null && (annotation == null || note.viewBounds?.contains(event.x, event.y) == true)) {
+            return selectNote(note)
+        }
+        annotation ?: return false
         showHighlightCard(annotation)
         return true
     }
@@ -151,6 +157,10 @@ class InlineAnnotationActionController(
         if (editableOnly && !note.editable) {
             return false
         }
+        return selectNote(note)
+    }
+
+    private fun selectNote(note: PDFView.PageNote): Boolean {
         if (activeNote?.sameAnnotation(note) == true) {
             return true
         }

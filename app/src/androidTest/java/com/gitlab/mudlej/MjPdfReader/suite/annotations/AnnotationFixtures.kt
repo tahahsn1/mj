@@ -29,6 +29,9 @@ object AnnotationFixtures {
     const val BOX_COMMENT_TEXT = "Box drawn around the stamp."
     val figureNoteRect = PdfRect(left = 96f, bottom = 600f, right = 116f, top = 620f)
     val boxCommentRect = PdfRect(left = 90f, bottom = 120f, right = 260f, top = 220f)
+    const val MARGIN_NOTE_INDEX = 1
+    val marginNoteRect = PdfRect(left = 300f, bottom = 300f, right = 320f, top = 320f)
+    val marginHighlightRect = PdfRect(left = 260f, bottom = 280f, right = 460f, top = 340f)
 
     const val NORMAL_PAGES = 20
     const val ARABIC_PAGES = 12

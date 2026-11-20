@@ -458,7 +458,6 @@ class ReaderComposition(
 
     val tapDispatcher = TapDispatcher(listOf(
         { event -> inlineAnnotationActionController.handleImmediatePdfTap(event) },
-        { event -> inlineAnnotationActionController.handleNoteTap(event, editableOnly = true) },
         { event -> formFieldController.handlePdfTap(event) },
         { event -> binding.pdfView.performLinkTap(event.x, event.y) },
         { event -> inlineAnnotationActionController.handleNoteTap(event, editableOnly = false) },
