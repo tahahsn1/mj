@@ -271,6 +271,8 @@
     <string name="settings_highlighting_summary">ハイライトの色と検出動作</string>
     <string name="highlight_colors">ハイライトの色</string>
     <string name="highlight_colors_summary">ハイライトのカラーバーに表示する6色を選びます。</string>
+    <string name="highlight_author_title">作成者名</string>
+    <string name="highlight_author_summary">新しいハイライトとメモと一緒に保存されます。ほかのPDFアプリでは作成者として表示されます。</string>
     <string name="highlight_colors_max_toast">選べる色は%1$d色までです。先にどれか1色の選択を解除してください。</string>
     <string name="add_note">メモを追加</string>
     <string name="view_note">メモを表示</string>

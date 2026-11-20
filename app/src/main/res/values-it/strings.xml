@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Colori delle evidenziazioni e comportamento di rilevamento</string>
     <string name="highlight_colors">Colori delle evidenziazioni</string>
     <string name="highlight_colors_summary">Scegli i 6 colori mostrati nella barra delle evidenziazioni.</string>
+    <string name="highlight_author_title">Nome dell\'autore</string>
+    <string name="highlight_author_summary">Salvato con le nuove evidenziazioni e note. Le altre app PDF lo mostrano come autore.</string>
     <string name="highlight_colors_max_toast">Puoi scegliere %1$d colori. Deselezionane prima uno.</string>
     <string name="add_note">Aggiungi nota</string>
     <string name="view_note">Visualizza nota</string>

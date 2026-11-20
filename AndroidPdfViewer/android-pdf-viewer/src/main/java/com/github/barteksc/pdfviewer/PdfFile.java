@@ -1317,7 +1317,7 @@ class PdfFile implements ViewportMath.Layout {
 
     public boolean createHighlightAnnotation(int pageIndex, List<RectF> pdfRects,
                                               int color, String contents, String groupKey,
-                                              String creationDate) {
+                                              String creationDate, String author) {
         if (disposed || pdfDocument == null) {
             return false;
         }
@@ -1333,7 +1333,7 @@ class PdfFile implements ViewportMath.Layout {
                 return false;
             }
             return pdfiumCore.createHighlightAnnotation(pdfDocument, docPage, pdfRects, color,
-                    contents, groupKey, creationDate);
+                    contents, groupKey, creationDate, author);
         } finally {
             renderGate.unlock();
         }

@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Colores de resaltado y comportamiento de detección</string>
     <string name="highlight_colors">Colores de Resaltado</string>
     <string name="highlight_colors_summary">Elija los 6 colores que se muestran en la franja de resaltado.</string>
+    <string name="highlight_author_title">Nombre del autor</string>
+    <string name="highlight_author_summary">Se guarda con los nuevos resaltados y notas. Otras apps de PDF lo muestran como autor.</string>
     <string name="highlight_colors_max_toast">Puede elegir %1$d colores. Deseleccione uno primero.</string>
     <string name="add_note">Agregar nota</string>
     <string name="view_note">Ver nota</string>

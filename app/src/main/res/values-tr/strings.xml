@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Vurgu renkleri ve algılama davranışı</string>
     <string name="highlight_colors">Vurgu Renkleri</string>
     <string name="highlight_colors_summary">Vurgu şeridinde gösterilen 6 rengi seçin.</string>
+    <string name="highlight_author_title">Yazar adı</string>
+    <string name="highlight_author_summary">Yeni vurgular ve notlarla birlikte kaydedilir. Diğer PDF uygulamaları bunu yazar olarak gösterir.</string>
     <string name="highlight_colors_max_toast">%1$d renk seçebilirsiniz. Önce birinin seçimini kaldırın.</string>
     <string name="add_note">Not ekle</string>
     <string name="view_note">Notu görüntüle</string>

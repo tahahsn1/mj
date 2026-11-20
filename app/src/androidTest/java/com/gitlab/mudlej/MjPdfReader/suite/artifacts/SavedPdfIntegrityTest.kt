@@ -6,10 +6,12 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.annotationsave.SaveSearch
 import com.gitlab.mudlej.MjPdfReader.suite.localization.SearchHighlight
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -357,6 +359,32 @@ class SavedPdfIntegrityTest : ArtifactTestCase() {
     }
 
     @Test
+    @TestId("ART-59")
+    fun aSavedHighlightCarriesTheAuthorNameFromSettings() {
+        SettingsSeeder.seed(Preferences.highlightAuthorKey, AUTHOR_NAME)
+        val source = fixture(ArtifactFixtures.SMALL)
+
+        openReader(source).use {
+            reader.highlightWordOnCurrentPage()
+            saveInPlace()
+
+            assertEquals(
+                "the saved highlight is still recognised as the app's own",
+                1,
+                ProducedPdf.appOwnedHighlights(source).size,
+            )
+            assertTrue(
+                "the saved file carries the author name from settings",
+                ArtifactBytes.containsText(source, "($AUTHOR_NAME)"),
+            )
+            assertFalse(
+                "the saved file no longer signs the highlight as MJ PDF",
+                ArtifactBytes.containsText(source, "(${Preferences.highlightAuthorDefault})"),
+            )
+        }
+    }
+
+    @Test
     @TestId("ART-14")
     fun aSavedCopyOfAnEncryptedDocumentIsStillEncrypted() {
         val source = fixture(ArtifactFixtures.PROTECTED)
@@ -466,6 +494,7 @@ class SavedPdfIntegrityTest : ArtifactTestCase() {
         const val SECOND_WORD_X = 0.6f
         const val WORD_ROW_STEP = 0.015f
         const val SESSION_ROUNDS = 3
+        const val AUTHOR_NAME = "Ada Lovelace"
         val PDF_DATE = Regex("D:\\d{14}.*")
     }
 }

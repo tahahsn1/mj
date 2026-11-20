@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">醒目標示顏色與偵測行為</string>
     <string name="highlight_colors">醒目標示顏色</string>
     <string name="highlight_colors_summary">選擇醒目標示色條中顯示的 6 種顏色。</string>
+    <string name="highlight_author_title">作者名稱</string>
+    <string name="highlight_author_summary">隨新的醒目標示和筆記一起儲存。其他 PDF 應用程式會將其顯示為作者。</string>
     <string name="highlight_colors_max_toast">您最多可選擇 %1$d 種顏色，請先取消選取一種。</string>
     <string name="add_note">新增筆記</string>
     <string name="view_note">檢視筆記</string>

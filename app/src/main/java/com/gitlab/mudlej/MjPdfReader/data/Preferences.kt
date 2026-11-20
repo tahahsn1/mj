@@ -15,6 +15,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.ListFilter
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.ReaderFontFamily
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.ReaderTheme
+import com.shockwave.pdfium.PdfiumCore
 
 class Preferences(private val prefMan: SharedPreferences) {
 
@@ -136,6 +137,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val inlineTextSelectionKey = "inlineTextSelection"
         const val detectExistingHighlightsKey = "detectExistingHighlights"
         const val highlightColorsKey = "highlightColors"
+        const val highlightAuthorKey = "highlightAuthor"
         const val searchIgnoreAccentsKey = "searchIgnoreAccents"
         const val searchZoomToResultKey = "searchZoomToResult"
         const val defaultTextModeKey = "defaultTextMode"
@@ -239,6 +241,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val autoBackupMinuteDefault = 0
         const val inlineTextSelectionDefault = true
         const val detectExistingHighlightsDefault = true
+        const val highlightAuthorDefault = PdfiumCore.DEFAULT_HIGHLIGHT_AUTHOR
+        const val highlightAuthorMaxLength = 100
         const val searchIgnoreAccentsDefault = false
         const val searchZoomToResultDefault = false
         const val defaultTextModeDefault = false
@@ -350,7 +354,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
-                sharedCopyModeKey, pageBackgroundModeKey,
+                sharedCopyModeKey, pageBackgroundModeKey, highlightAuthorKey,
             ).forEach { put(it, kindString) }
             listOf(
                 fullScreenOverlayActionsKey, shortcutBarActionsKey, scanLocationsKey,
@@ -466,6 +470,9 @@ class Preferences(private val prefMan: SharedPreferences) {
             .take(highlightColorsCount)
             .map { it.colorValue }
     }
+    fun getHighlightAuthor(): String = safeGetString(highlightAuthorKey, null)?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?: highlightAuthorDefault
     fun getSearchIgnoreAccents() = safeGetBoolean(searchIgnoreAccentsKey, searchIgnoreAccentsDefault)
     fun getSearchZoomToResult() = safeGetBoolean(searchZoomToResultKey, searchZoomToResultDefault)
     fun getDefaultTextMode() = safeGetBoolean(defaultTextModeKey, defaultTextModeDefault)
@@ -632,6 +639,14 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setHighlightColors(value: List<HighlightPalette>) = prefMan.edit()
         .putString(highlightColorsKey, value.joinToString(",") { it.name })
         .apply()
+    fun setHighlightAuthor(value: String) {
+        val author = value.trim()
+        if (author.isEmpty() || author == highlightAuthorDefault) {
+            prefMan.edit().remove(highlightAuthorKey).apply()
+        } else {
+            prefMan.edit().putString(highlightAuthorKey, author).apply()
+        }
+    }
     fun setSearchIgnoreAccents(value: Boolean) = prefMan.edit().putBoolean(searchIgnoreAccentsKey, value).apply()
     fun setDefaultTextMode(value: Boolean) = prefMan.edit().putBoolean(defaultTextModeKey, value).apply()
     fun setTurnPageByVolumeButtons(value: Boolean) = prefMan.edit().putBoolean(turnPageByVolumeButtonsKey, value).apply()

@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Couleurs de surlignage et comportement de détection</string>
     <string name="highlight_colors">Couleurs de surlignage</string>
     <string name="highlight_colors_summary">Choisissez les 6 couleurs affichées dans la barre de surlignage.</string>
+    <string name="highlight_author_title">Nom de l\'auteur</string>
+    <string name="highlight_author_summary">Enregistré avec les nouveaux surlignages et les nouvelles notes. Les autres applications PDF l\'affichent comme auteur.</string>
     <string name="highlight_colors_max_toast">Vous pouvez choisir %1$d couleurs. Désélectionnez-en une d\'abord.</string>
     <string name="add_note">Ajouter une note</string>
     <string name="view_note">Voir la note</string>

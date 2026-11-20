@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">高亮颜色和检测行为</string>
     <string name="highlight_colors">高亮颜色</string>
     <string name="highlight_colors_summary">选择高亮色条中显示的 6 种颜色。</string>
+    <string name="highlight_author_title">作者名称</string>
+    <string name="highlight_author_summary">随新的高亮和笔记一起保存。其他 PDF 应用会将其显示为作者。</string>
     <string name="highlight_colors_max_toast">最多可选择 %1$d 种颜色，请先取消选择一种。</string>
     <string name="add_note">添加笔记</string>
     <string name="view_note">查看笔记</string>

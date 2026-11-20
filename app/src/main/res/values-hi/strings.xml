@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">हाइलाइट रंग और पहचान व्यवहार</string>
     <string name="highlight_colors">हाइलाइट रंग</string>
     <string name="highlight_colors_summary">हाइलाइट स्ट्रिप में दिखाए गए 6 रंग चुनें।</string>
+    <string name="highlight_author_title">लेखक का नाम</string>
+    <string name="highlight_author_summary">नए हाइलाइट और नोट के साथ सहेजा जाता है। अन्य PDF ऐप इसे लेखक के रूप में दिखाते हैं।</string>
     <string name="highlight_colors_max_toast">आप %1$d रंग चुन सकते हैं। पहले एक को अचयनित करें।</string>
     <string name="add_note">नोट जोड़ें</string>
     <string name="view_note">नोट देखें</string>

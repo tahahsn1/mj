@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">رنگ‌های هایلایت و رفتار شناسایی</string>
     <string name="highlight_colors">رنگ‌های هایلایت</string>
     <string name="highlight_colors_summary">شش رنگ نمایش‌داده‌شده در نوار هایلایت را انتخاب کنید.</string>
+    <string name="highlight_author_title">نام نویسنده</string>
+    <string name="highlight_author_summary">همراه هایلایت‌ها و یادداشت‌های جدید ذخیره می‌شود. برنامه‌های PDF دیگر آن را به‌عنوان نویسنده نشان می‌دهند.</string>
     <string name="highlight_colors_max_toast">می‌توانید %1$d رنگ انتخاب کنید. ابتدا یکی را از انتخاب خارج کنید.</string>
     <string name="add_note">افزودن یادداشت</string>
     <string name="view_note">دیدن یادداشت</string>
