@@ -191,6 +191,7 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
     @Override
     public boolean onDown(MotionEvent e) {
         animationManager.stopFling();
+        pdfView.stopWheelScroll();
         axisLock.reset();
         clearConsumedTapUp();
         return true;
