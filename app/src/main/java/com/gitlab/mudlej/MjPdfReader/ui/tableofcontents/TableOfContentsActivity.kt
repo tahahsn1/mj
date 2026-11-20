@@ -36,9 +36,8 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     private lateinit var pdfExtractor: PdfExtractor
     private val extractorScreen = ExtractorScreen(this)
     private val pref by lazy { Preferences(PreferenceManager.getDefaultSharedPreferences(this)) }
-    private val tableOfContentsAdapter by lazy {
-        TableOfContentsAdapter(this, this, pref.getTableOfContentsBorders())
-    }
+    private val tableOfContentsAdapter by lazy { TableOfContentsAdapter(this, this) }
+    private lateinit var sectionDecoration: TableOfContentsSectionDecoration
     private var entries: List<TableOfContentsEntry> = listOf()
     private lateinit var layoutManager: LinearLayoutManager
     private lateinit var actionBarMenu: Menu
@@ -124,15 +123,15 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     private fun configureBordersItem(menu: Menu) {
         menu.findItem(R.id.show_entry_borders)?.apply {
             isVisible = entries.isNotEmpty()
-            isChecked = tableOfContentsAdapter.showBorders
+            isChecked = pref.getTableOfContentsBorders()
         }
     }
 
     private fun toggleBorders(item: MenuItem) {
-        val show = !tableOfContentsAdapter.showBorders
+        val show = !pref.getTableOfContentsBorders()
         pref.setTableOfContentsBorders(show)
-        tableOfContentsAdapter.showBorders = show
-        tableOfContentsAdapter.notifyItemRangeChanged(0, tableOfContentsAdapter.itemCount)
+        sectionDecoration.showBorders = show
+        binding.bookmarksRecyclerView.invalidate()
         item.isChecked = show
     }
 
@@ -176,6 +175,11 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         binding.bookmarksRecyclerView.apply {
             adapter = tableOfContentsAdapter
             layoutManager = this@TableOfContentsActivity.layoutManager
+            sectionDecoration = TableOfContentsSectionDecoration(this, pref.getTableOfContentsBorders()) {
+                tableOfContentsAdapter.currentList
+            }
+            addItemDecoration(sectionDecoration)
+            tableOfContentsAdapter.onRowsChanged = ::invalidateItemDecorations
         }
     }
 

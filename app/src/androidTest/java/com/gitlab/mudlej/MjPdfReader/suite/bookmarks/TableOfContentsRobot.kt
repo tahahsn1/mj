@@ -125,10 +125,17 @@ class TableOfContentsRobot {
         (card.layoutParams as ViewGroup.MarginLayoutParams).marginStart
     }
 
-    fun rowCardStrokeWidth(position: Int): Int = TestEnvironment.onMainThread {
-        val card = rowChild<MaterialCardView>(position, R.id.bookmarkCard)
-            ?: throw ConditionTimeoutException("Row $position has no card on screen")
-        card.strokeWidth
+    fun sectionBordersShown(): Boolean = TestEnvironment.onMainThread {
+        val recycler = BookmarksRows.recycler(activity(), R.id.bookmarksRecyclerView)
+        (0 until recycler.itemDecorationCount)
+            .map { recycler.getItemDecorationAt(it) }
+            .filterIsInstance<com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsSectionDecoration>()
+            .any { it.showBorders }
+    }
+
+    fun rowTitleColor(position: Int): Int = TestEnvironment.onMainThread {
+        rowChild<TextView>(position, R.id.bookmarkText)?.currentTextColor
+            ?: throw ConditionTimeoutException("Row $position has no title view on screen")
     }
 
     fun rowCardColor(position: Int): Int = TestEnvironment.onMainThread {

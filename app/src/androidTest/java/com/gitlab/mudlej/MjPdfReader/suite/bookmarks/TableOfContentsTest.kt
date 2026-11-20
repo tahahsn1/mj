@@ -417,12 +417,21 @@ class TableOfContentsTest {
             assertTrue("the located row is on screen", contents.isVisible(targetPosition))
 
             val highlight = secondaryContainerColor()
-            chain.forEach { title ->
+            assertEquals(
+                "the located row is drawn with the secondary container colour",
+                highlight,
+                contents.rowCardColor(contents.positionOfTitle(targetTitle)),
+            )
+            chain.dropLast(1).forEach { title ->
                 val position = contents.positionOfTitle(title)
+                assertTrue(
+                    "the expanded ancestor \"$title\" leaves the highlight to the located row",
+                    contents.rowCardColor(position) != highlight,
+                )
                 assertEquals(
-                    "the row \"$title\" on the current chain is drawn with the secondary container colour",
-                    highlight,
-                    contents.rowCardColor(position),
+                    "the expanded ancestor \"$title\" is titled in the primary colour",
+                    themeColor(androidx.appcompat.R.attr.colorPrimary),
+                    contents.rowTitleColor(position),
                 )
             }
 
@@ -482,12 +491,12 @@ class TableOfContentsTest {
     fun showBordersInTheMenuTurnsTheRowBordersOffAndOnAndIsRemembered() {
         openContents(BookmarksFixtures.TOC) {
             contents.awaitRowCount(BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES)
-            assertTrue("rows carry a border by default", contents.rowCardStrokeWidth(0) > 0)
+            assertTrue("sections carry a border by default", contents.sectionBordersShown())
             assertEquals("Show Borders starts checked", true, contents.bordersItemChecked())
 
             contents.toggleBorders()
-            Await.until("the rows lose their border without reopening the screen") {
-                contents.rowCardStrokeWidth(0) == 0
+            Await.until("the sections lose their border without reopening the screen") {
+                !contents.sectionBordersShown()
             }
             assertEquals("Show Borders is unchecked", false, contents.bordersItemChecked())
             Await.untilPreference(Preferences.tableOfContentsBordersKey) { it == false }
@@ -495,25 +504,19 @@ class TableOfContentsTest {
 
         openContents(BookmarksFixtures.TOC) {
             contents.awaitRowCount(BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES)
-            assertEquals("a reopened screen keeps the rows without borders", 0, contents.rowCardStrokeWidth(0))
-            contents.tapToggle(0)
-            contents.awaitRowCount(
-                BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES + BookmarksFixtures.TOC_FIRST_ENTRY_CHILDREN
-            )
-            assertEquals("a child row has no border", 0, contents.rowCardStrokeWidth(1))
+            assertTrue("a reopened screen keeps the sections without borders", !contents.sectionBordersShown())
 
             contents.toggleBorders()
-            Await.until("the rows get their border back") { contents.rowCardStrokeWidth(0) > 0 }
+            Await.until("the sections get their border back") { contents.sectionBordersShown() }
         }
     }
 
-    private fun secondaryContainerColor(): Int = TestEnvironment.onMainThread {
+    private fun secondaryContainerColor(): Int =
+        themeColor(com.google.android.material.R.attr.colorSecondaryContainer)
+
+    private fun themeColor(attr: Int): Int = TestEnvironment.onMainThread {
         val resolved = TypedValue()
-        contents.activity().theme.resolveAttribute(
-            com.google.android.material.R.attr.colorSecondaryContainer,
-            resolved,
-            true,
-        )
+        contents.activity().theme.resolveAttribute(attr, resolved, true)
         if (resolved.resourceId != 0) {
             ContextCompat.getColor(contents.activity(), resolved.resourceId)
         } else {
