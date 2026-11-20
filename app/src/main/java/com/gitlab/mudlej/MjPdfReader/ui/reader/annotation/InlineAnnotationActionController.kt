@@ -154,7 +154,7 @@ class InlineAnnotationActionController(
         }
         binding.textSelectionSwatchFlow.referencedIds =
             (listOf(binding.textSelectionStyleButton.id) + swatchIds).toIntArray()
-        applyStyleState(getUnderlineStyle())
+        applyStyleState(activeHighlightAnnotation?.underline ?: getUnderlineStyle())
         activeNote?.let { setSwatchesVisible(it.editable) }
     }
 

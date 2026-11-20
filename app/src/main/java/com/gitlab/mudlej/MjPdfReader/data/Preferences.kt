@@ -665,8 +665,6 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setInlineTextSelection(value: Boolean) = prefMan.edit().putBoolean(inlineTextSelectionKey, value).apply()
     fun setDetectExistingHighlights(value: Boolean) = prefMan.edit().putBoolean(detectExistingHighlightsKey, value).apply()
     fun setUnderlineStyle(value: Boolean) = prefMan.edit().putBoolean(underlineStyleKey, value).apply()
-    fun setHighlightColors(value: List<HighlightPalette>) = prefMan.edit()
-        .putString(highlightColorsKey, value.joinToString(",") { it.name })
     fun setHighlightColors(selected: List<Int>, custom: List<Int>) = prefMan.edit()
         .putString(highlightColorsKey, selected.joinToString(",") { color ->
             HighlightPalette.selectable.firstOrNull { it.colorValue == color }?.name ?: formatHexColor(color)

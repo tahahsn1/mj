@@ -15,6 +15,29 @@ public class UnderlineMarkerTest {
     }
 
     @Test
+    public void anUnderlineOnAnUprightPageRunsAlongTheTextBottom() {
+        float[] frame = UnderlineMarker.frame(10f, 50f, 110f, 50f, 10f, 30f);
+
+        assertEquals(100f, frame[0], 0.001f);
+        assertEquals(0f, frame[1], 0.001f);
+        assertEquals(20f, frame[2], 0.001f);
+    }
+
+    @Test
+    public void anUnderlineOnAQuarterTurnedPageRunsDownTheScreenAndKeepsTheLineHeight() {
+        float[] frame = UnderlineMarker.frame(50f, 10f, 50f, 110f, 70f, 10f);
+
+        assertEquals(100f, frame[0], 0.001f);
+        assertEquals(90f, frame[1], 0.001f);
+        assertEquals(20f, frame[2], 0.001f);
+    }
+
+    @Test
+    public void anUnderlineWithNoLengthHasNoFrame() {
+        assertNull(UnderlineMarker.frame(5f, 5f, 5f, 5f, 5f, 0f));
+    }
+
+    @Test
     public void theLineFollowsTheTextHeightAboveAFloor() {
         assertEquals(5f, UnderlineMarker.width(100f, 1f), 0.001f);
         assertEquals(3f, UnderlineMarker.width(10f, 3f), 0.001f);

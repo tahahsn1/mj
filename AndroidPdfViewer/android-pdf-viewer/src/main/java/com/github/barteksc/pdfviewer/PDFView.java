@@ -829,6 +829,9 @@ public class PDFView extends RelativeLayout {
     private Paint underlineWavePaint;
 
     private final Path underlineWavePath = new Path();
+    private final float[] underlineStart = new float[2];
+    private final float[] underlineEnd = new float[2];
+    private final float[] underlineAbove = new float[2];
 
     private final List<RectF> noteUnderlineRects = new ArrayList<>();
 
@@ -1790,32 +1793,37 @@ public class PDFView extends RelativeLayout {
         float density = getResources().getDisplayMetrics().density;
         for (PdfDocument.HighlightAnnotation annotation : members) {
             RectF bounds = annotation.getBounds();
-            RectF docRect = pdfFile.pdfRectToDocument(
-                    page,
-                    zoom,
-                    bounds.left,
-                    bounds.bottom,
-                    bounds.right,
-                    bounds.top
-            );
-            if (docRect == null) {
+            if (bounds == null
+                    || !pdfFile.pdfPointToDocument(page, zoom, bounds.left, bounds.bottom, underlineStart)
+                    || !pdfFile.pdfPointToDocument(page, zoom, bounds.right, bounds.bottom, underlineEnd)
+                    || !pdfFile.pdfPointToDocument(page, zoom, bounds.left, bounds.top, underlineAbove)) {
                 continue;
             }
-            float width = UnderlineMarker.width(docRect.height(), density);
+            float[] frame = UnderlineMarker.frame(underlineStart[0], underlineStart[1],
+                    underlineEnd[0], underlineEnd[1], underlineAbove[0], underlineAbove[1]);
+            if (frame == null) {
+                continue;
+            }
+            float length = frame[0];
+            float width = UnderlineMarker.width(frame[2], density);
+            canvas.save();
+            canvas.translate(underlineStart[0], underlineStart[1]);
+            canvas.rotate(frame[1]);
             if (!hasNote) {
-                canvas.drawRect(docRect.left, docRect.bottom - width, docRect.right, docRect.bottom, underlinePaint);
-                continue;
+                canvas.drawRect(0f, -width, length, 0f, underlinePaint);
+            } else {
+                float centerY = width / 2f;
+                float[] segments = UnderlineMarker.waveSegments(0f, length, centerY, width);
+                underlineWavePath.rewind();
+                underlineWavePath.moveTo(0f, centerY);
+                for (int i = 0; i + 3 < segments.length; i += 4) {
+                    underlineWavePath.quadTo(segments[i], segments[i + 1], segments[i + 2], segments[i + 3]);
+                }
+                underlineWavePaint.setColor(underlinePaint.getColor());
+                underlineWavePaint.setStrokeWidth(width);
+                canvas.drawPath(underlineWavePath, underlineWavePaint);
             }
-            float centerY = docRect.bottom + width / 2f;
-            float[] segments = UnderlineMarker.waveSegments(docRect.left, docRect.right, centerY, width);
-            underlineWavePath.rewind();
-            underlineWavePath.moveTo(docRect.left, centerY);
-            for (int i = 0; i + 3 < segments.length; i += 4) {
-                underlineWavePath.quadTo(segments[i], segments[i + 1], segments[i + 2], segments[i + 3]);
-            }
-            underlineWavePaint.setColor(underlinePaint.getColor());
-            underlineWavePaint.setStrokeWidth(width);
-            canvas.drawPath(underlineWavePath, underlineWavePaint);
+            canvas.restore();
         }
     }
 

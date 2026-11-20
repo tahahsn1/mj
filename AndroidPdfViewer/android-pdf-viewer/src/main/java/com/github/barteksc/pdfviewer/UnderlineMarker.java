@@ -15,6 +15,18 @@ final class UnderlineMarker {
         return nightMode ? 0xFF000000 | (markColor & 0x00FFFFFF) : UnderlineInk.of(markColor);
     }
 
+    static float[] frame(float startX, float startY, float endX, float endY, float aboveX, float aboveY) {
+        float dx = endX - startX;
+        float dy = endY - startY;
+        float length = (float) Math.hypot(dx, dy);
+        if (length <= 0f) {
+            return null;
+        }
+        float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
+        float lineHeight = Math.abs(dx * (aboveY - startY) - dy * (aboveX - startX)) / length;
+        return new float[]{length, angle, lineHeight};
+    }
+
     static float width(float lineHeight, float density) {
         return Math.max(lineHeight * LINE_HEIGHT_RATIO, MIN_WIDTH_DP * density);
     }
