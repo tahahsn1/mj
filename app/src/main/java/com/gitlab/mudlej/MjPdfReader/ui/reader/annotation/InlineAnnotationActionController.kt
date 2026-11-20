@@ -5,8 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.RectF
 import android.net.Uri
 import android.util.Patterns
@@ -27,6 +27,8 @@ import com.gitlab.mudlej.MjPdfReader.core.io.linkIntent
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfDateNow
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationEdit
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationAppChoice
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationSettings
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationUrlBuilder
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
@@ -35,6 +37,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
 import com.gitlab.mudlej.MjPdfReader.ui.reader.share.showShareQuoteDialog
+import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -50,8 +53,10 @@ class InlineAnnotationActionController(
     private val updateSaveUiPosition: () -> Unit,
     private val isDetectExistingHighlightsEnabled: () -> Boolean,
     private val getHighlightColors: () -> List<Int>,
+    private val getHighlightAuthor: () -> String,
     private val getDocumentName: () -> String,
     private val getTranslationSettings: () -> TranslationSettings,
+    private val onAlwaysUseTranslationApp: (String) -> Unit,
     private val onDefineWord: (String, () -> Unit) -> Boolean,
     private val onOpenSettings: () -> Unit,
     private val toggleReaderChrome: () -> Unit,
@@ -101,7 +106,8 @@ class InlineAnnotationActionController(
                 setBackgroundResource(backgroundValue.resourceId)
                 isClickable = true
                 isFocusable = true
-                HighlightPalette.fromColor(color)?.let { contentDescription = context.getString(it.labelRes) }
+                contentDescription = HighlightPalette.fromColor(color)?.let { context.getString(it.labelRes) }
+                    ?: context.getString(R.string.highlight_custom, formatHexColor(color))
                 setOnClickListener { applyHighlightColor(color) }
             }
             val swatchCard = MaterialCardView(container.context).apply {
@@ -259,11 +265,12 @@ class InlineAnnotationActionController(
         val request = binding.pdfView.getHighlightRequest()
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
+        val author = getHighlightAuthor()
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, author)
         ) {
             AppSnackbar.make(binding.root, R.string.highlight_failed, Snackbar.LENGTH_SHORT).show()
             return
@@ -272,7 +279,9 @@ class InlineAnnotationActionController(
         binding.pdfView.clearTextSelection()
         refreshCardRendering()
         onAnnotationEdit(
-            AnnotationEdit.Add(request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate)
+            AnnotationEdit.Add(
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author,
+            )
         )
     }
 
@@ -370,18 +379,21 @@ class InlineAnnotationActionController(
         val request = binding.pdfView.getHighlightRequest()
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
+        val author = getHighlightAuthor()
         val color = HighlightPalette.noteHighlight.colorValue
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, author)
         ) {
             AppSnackbar.make(binding.root, R.string.highlight_failed, Snackbar.LENGTH_SHORT).show()
             return
         }
         onAnnotationEdit(
-            AnnotationEdit.Add(request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate)
+            AnnotationEdit.Add(
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author,
+            )
         )
 
         val reference = PDFView.HighlightAnnotation(request.pageIndex, -1, groupKey, null, "")
@@ -484,7 +496,7 @@ class InlineAnnotationActionController(
 
     private fun launchTranslator(text: String, settings: TranslationSettings): Boolean {
         if (settings.mode == Preferences.translationModeApps) {
-            return launchProcessTextTranslator(text)
+            return launchProcessTextTranslator(text, settings.app)
         }
         val url = TranslationUrlBuilder.build(settings, text)
         if (url == null) {
@@ -507,33 +519,38 @@ class InlineAnnotationActionController(
         }
     }
 
-    private fun launchProcessTextTranslator(text: String): Boolean {
-        val intent = Intent(Intent.ACTION_PROCESS_TEXT)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
-            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-        val handlers = activity.packageManager
-            .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            .filter { it.activityInfo.packageName != activity.packageName }
-        return when {
-            handlers.isEmpty() -> {
+    private fun launchProcessTextTranslator(text: String, storedApp: String): Boolean {
+        val apps = TranslationApps.installed(activity)
+        return when (val choice = TranslationApps.choose(storedApp, apps.map { it.component })) {
+            TranslationAppChoice.NoApp -> {
                 showNoTranslationAppDialog()
                 false
             }
-            handlers.size == 1 -> {
-                val info = handlers.first().activityInfo
-                try {
-                    activity.startActivity(intent.setClassName(info.packageName, info.name))
-                    true
-                } catch (e: ActivityNotFoundException) {
-                    AppSnackbar.make(binding.root, R.string.no_translate_app_found, Snackbar.LENGTH_LONG).show()
-                    false
+            is TranslationAppChoice.Launch -> startTranslationApp(text, choice.component)
+            TranslationAppChoice.Ask -> {
+                showTranslationAppPicker(activity, apps) { app, always ->
+                    if (always) {
+                        onAlwaysUseTranslationApp(app.component)
+                    }
+                    startTranslationApp(text, app.component)
                 }
-            }
-            else -> {
-                activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.translate)))
                 true
             }
+        }
+    }
+
+    private fun startTranslationApp(text: String, component: String): Boolean {
+        val name = ComponentName.unflattenFromString(component)
+        val intent = TranslationApps.processTextIntent()
+            .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
+            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+            .setComponent(name)
+        return try {
+            activity.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            AppSnackbar.make(binding.root, R.string.no_translate_app_found, Snackbar.LENGTH_LONG).show()
+            false
         }
     }
 

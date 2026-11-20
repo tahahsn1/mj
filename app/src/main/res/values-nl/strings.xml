@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Pagina centreren en Pagina omslaan</string>
     <string name="features_reading_snap_body">Pagina centreren lijnt de weergave na het bladeren uit op de dichtstbijzijnde pagina.\nPagina omslaan gaat met een snelle veeg precies één pagina verder.</string>
     <string name="features_reading_browser_title">Bladeren zoals in een browser</string>
-    <string name="features_reading_browser_body">Blader verticaal zonder zijwaartse afwijking; de weergave beweegt alleen zijwaarts bij een duidelijk horizontale veeg.</string>
+    <string name="features_reading_browser_body">Blader in één richting tegelijk: een verticale veeg wijkt niet zijwaarts af en een horizontale veeg niet omhoog of omlaag.</string>
     <string name="features_reading_auto_scroll_title">Automatisch bladeren</string>
     <string name="features_reading_auto_scroll_body">Lezen zonder handen, met instelbare snelheid die op elk apparaat gelijk aanvoelt.\nPauzeert zodra je de pagina aanraakt.\nElk document onthoudt zijn eigen snelheid.</string>
     <string name="features_reading_dark_title">Thema van PDF-pagina\'s</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Markeringskleuren en herkenningsgedrag</string>
     <string name="highlight_colors">Markeringskleuren</string>
     <string name="highlight_colors_summary">Kies de 6 kleuren die in de markeringsbalk worden getoond.</string>
+    <string name="highlight_author_title">Naam van de auteur</string>
+    <string name="highlight_author_summary">Wordt opgeslagen bij nieuwe markeringen en notities. Andere pdf-apps tonen dit als de auteur.</string>
     <string name="highlight_colors_max_toast">Je kunt %1$d kleuren kiezen. Deselecteer er eerst een.</string>
+    <string name="highlight_colors_add_custom">Aangepaste kleur toevoegen</string>
+    <string name="highlight_colors_remove_custom">%1$s verwijderen</string>
+    <string name="highlight_custom_color_title">Aangepaste markeringskleur</string>
+    <string name="highlight_custom_color_add">Toevoegen</string>
+    <string name="highlight_custom_color_invalid">Voer een kleur in zoals #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Deze kleur staat al in de lijst</string>
+    <string name="highlight_custom_color_added_unselected">Kleur toegevoegd. Deselecteer een andere kleur om deze te gebruiken.</string>
     <string name="add_note">Notitie toevoegen</string>
     <string name="view_note">Notitie bekijken</string>
     <string name="note">Notitie</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">Kies hoe geselecteerde tekst wordt vertaald</string>
     <string name="translation_mode_installed_apps">Geïnstalleerde apps</string>
     <string name="translation_mode_web_translator">Webvertaler</string>
+    <string name="translation_app_title">Vertaal-app</string>
+    <string name="translation_app_ask">Elke keer vragen</string>
+    <string name="translation_app_always">Altijd deze app gebruiken</string>
     <string name="translation_engine_title">Engine</string>
     <string name="translation_engine_custom">Aangepaste URL</string>
     <string name="translation_engine_unstable">%1$s (onstabiel)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Pagina\'s omslaan met muisknoppen</string>
     <string name="turn_page_by_mouse_buttons_summary">De terug- en vooruitknop van de muis wisselen van pagina. Indien uitgeschakeld sluit de terugknop van de muis de lezer.</string>
     <string name="browser_scroll_mode_title">Bladeren zoals in een browser</string>
-    <string name="browser_scroll_mode_summary">Blader verticaal zonder zijwaartse afwijking; de weergave beweegt alleen zijwaarts bij een duidelijk horizontale veeg.</string>
+    <string name="browser_scroll_mode_summary">Blader in één richting tegelijk: een verticale veeg wijkt niet zijwaarts af en een horizontale veeg niet omhoog of omlaag.</string>
     <string name="jump_back">Terugspringen</string>
     <string name="jump_forward">Vooruitspringen</string>
     <string name="navigation_history">Navigatiegeschiedenis</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">Markering bruin</string>
     <string name="highlight_cyan">Markering cyaan</string>
     <string name="highlight_red">Markering rood</string>
+    <string name="highlight_custom">Markering %1$s</string>
     <string name="color_yellow">Geel</string>
     <string name="color_orange">Oranje</string>
     <string name="color_pink_red">Roze-rood</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">Alles inklappen</string>
     <string name="locate_me">Lokaliseren</string>
     <string name="table_of_contents">Inhoudsopgave</string>
+    <string name="table_of_contents_show_borders">Randen tonen</string>
     <string name="screenshot_saved">Schermopname opgeslagen</string>
     <string name="failed_save_screenshot">Kon schermopname niet opslaan!</string>
     <string name="links_in_file">Koppelingen in het bestand</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">Altijd de landschaps- / horizontale modus gebruiken in plaats van de portretmodus.</string>
     <string name="dark_theme_for_app">UI volgt Systeemthema</string>
     <string name="dark_theme_for_pdf">PDF volgt Systeemthema</string>
+    <string name="keep_image_colors_title">Afbeeldingskleuren behouden op donkere pagina\'s</string>
+    <string name="keep_image_colors_summary">Toon afbeeldingen in hun echte kleuren wanneer PDF-pagina\'s donker zijn. Scans van een hele pagina worden nog steeds donker gemaakt.</string>
     <string name="page_background_title">Achtergrond rond pagina\'s</string>
     <string name="page_background_follow_app">Volg het interfacethema</string>
     <string name="page_background_follow_pdf">Volg het thema van de PDF-pagina\'s</string>

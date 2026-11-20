@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">页面对齐与页面快速滚动</string>
     <string name="features_reading_snap_body">页面对齐会在滚动结束后将视图对齐到最近的页面。\n页面快速滚动可让一次快速滑动准确翻过一页。</string>
     <string name="features_reading_browser_title">类浏览器滚动</string>
-    <string name="features_reading_browser_body">垂直滚动时不会横向漂移；只有在明显的横向滑动时视图才会横向移动。</string>
+    <string name="features_reading_browser_body">每次只沿一个方向滚动：垂直滑动不会横向漂移，水平滑动也不会上下漂移。</string>
     <string name="features_reading_auto_scroll_title">自动滚动</string>
     <string name="features_reading_auto_scroll_body">免手动的阅读体验，速度可调节，且在所有设备上保持相同的实际速度。\n触碰页面时会自动暂停。\n每份文档会记住自己的速度。</string>
     <string name="features_reading_dark_title">PDF 页面主题</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">高亮颜色和检测行为</string>
     <string name="highlight_colors">高亮颜色</string>
     <string name="highlight_colors_summary">选择高亮色条中显示的 6 种颜色。</string>
+    <string name="highlight_author_title">作者名称</string>
+    <string name="highlight_author_summary">随新的高亮和笔记一起保存。其他 PDF 应用会将其显示为作者。</string>
     <string name="highlight_colors_max_toast">最多可选择 %1$d 种颜色，请先取消选择一种。</string>
+    <string name="highlight_colors_add_custom">添加自定义颜色</string>
+    <string name="highlight_colors_remove_custom">移除 %1$s</string>
+    <string name="highlight_custom_color_title">自定义高亮颜色</string>
+    <string name="highlight_custom_color_add">添加</string>
+    <string name="highlight_custom_color_invalid">请输入类似 #FFFF00 的颜色</string>
+    <string name="highlight_custom_color_duplicate">此颜色已在列表中</string>
+    <string name="highlight_custom_color_added_unselected">已添加颜色。请先取消选择另一种颜色再使用它。</string>
     <string name="add_note">添加笔记</string>
     <string name="view_note">查看笔记</string>
     <string name="note">笔记</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">选择如何翻译选中的文字</string>
     <string name="translation_mode_installed_apps">已安装的应用</string>
     <string name="translation_mode_web_translator">网页翻译</string>
+    <string name="translation_app_title">翻译应用</string>
+    <string name="translation_app_ask">每次询问</string>
+    <string name="translation_app_always">始终使用此应用</string>
     <string name="translation_engine_title">引擎</string>
     <string name="translation_engine_custom">自定义 URL</string>
     <string name="translation_engine_unstable">%1$s（不稳定）</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">使用鼠标按钮翻页</string>
     <string name="turn_page_by_mouse_buttons_summary">鼠标的前进和后退按钮用于翻页。关闭时，鼠标后退按钮将关闭阅读器。</string>
     <string name="browser_scroll_mode_title">类浏览器滚动</string>
-    <string name="browser_scroll_mode_summary">垂直滚动时不会横向漂移；只有在明显的横向滑动时视图才会横向移动。</string>
+    <string name="browser_scroll_mode_summary">每次只沿一个方向滚动：垂直滑动不会横向漂移，水平滑动也不会上下漂移。</string>
     <string name="jump_back">跳转返回</string>
     <string name="jump_forward">跳转前进</string>
     <string name="navigation_history">导航历史</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">棕色高亮</string>
     <string name="highlight_cyan">青色高亮</string>
     <string name="highlight_red">红色高亮</string>
+    <string name="highlight_custom">%1$s 高亮</string>
     <string name="color_yellow">黄色</string>
     <string name="color_orange">橙色</string>
     <string name="color_pink_red">粉红色</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">全部收起</string>
     <string name="locate_me">定位当前位置</string>
     <string name="table_of_contents">目录</string>
+    <string name="table_of_contents_show_borders">显示边框</string>
     <string name="screenshot_saved">截图保存成功</string>
     <string name="failed_save_screenshot">无法保存截图！</string>
     <string name="links_in_file">文档中的链接</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">总是使用横屏模式而不是竖屏模式。</string>
     <string name="dark_theme_for_app">UI 跟随系统主题</string>
     <string name="dark_theme_for_pdf">PDF 跟随系统主题</string>
+    <string name="keep_image_colors_title">在深色页面中保留图片颜色</string>
+    <string name="keep_image_colors_summary">当 PDF 页面为深色时，以图片的真实颜色显示。整页扫描仍会变暗。</string>
     <string name="page_background_title">页面周围的背景</string>
     <string name="page_background_follow_app">跟随界面主题</string>
     <string name="page_background_follow_pdf">跟随 PDF 页面主题</string>

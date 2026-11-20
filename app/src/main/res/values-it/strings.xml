@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Scatto della pagina e Lancio della pagina</string>
     <string name="features_reading_snap_body">Scatto della pagina allinea la vista alla pagina più vicina dopo lo scorrimento.\nLancio della pagina fa passare esattamente una pagina per ogni scorrimento rapido.</string>
     <string name="features_reading_browser_title">Scorrimento in stile browser</string>
-    <string name="features_reading_browser_body">Scorri verticalmente senza deriva laterale; la vista si sposta lateralmente solo con uno scorrimento chiaramente orizzontale.</string>
+    <string name="features_reading_browser_body">Scorri in una sola direzione alla volta: uno scorrimento verticale non devia lateralmente e uno orizzontale non devia verso l\'alto o il basso.</string>
     <string name="features_reading_auto_scroll_title">Scorrimento automatico</string>
     <string name="features_reading_auto_scroll_body">Lettura a mani libere con velocità regolabile, la stessa velocità reale su ogni dispositivo.\nSi mette in pausa quando tocchi la pagina.\nOgni documento ricorda la propria velocità.</string>
     <string name="features_reading_dark_title">Tema delle pagine PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Colori delle evidenziazioni e comportamento di rilevamento</string>
     <string name="highlight_colors">Colori delle evidenziazioni</string>
     <string name="highlight_colors_summary">Scegli i 6 colori mostrati nella barra delle evidenziazioni.</string>
+    <string name="highlight_author_title">Nome dell\'autore</string>
+    <string name="highlight_author_summary">Salvato con le nuove evidenziazioni e note. Le altre app PDF lo mostrano come autore.</string>
     <string name="highlight_colors_max_toast">Puoi scegliere %1$d colori. Deselezionane prima uno.</string>
+    <string name="highlight_colors_add_custom">Aggiungi colore personalizzato</string>
+    <string name="highlight_colors_remove_custom">Rimuovi %1$s</string>
+    <string name="highlight_custom_color_title">Colore di evidenziazione personalizzato</string>
+    <string name="highlight_custom_color_add">Aggiungi</string>
+    <string name="highlight_custom_color_invalid">Inserisci un colore come #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Questo colore è già nell\'elenco</string>
+    <string name="highlight_custom_color_added_unselected">Colore aggiunto. Deseleziona un altro colore per usarlo.</string>
     <string name="add_note">Aggiungi nota</string>
     <string name="view_note">Visualizza nota</string>
     <string name="note">Nota</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">Scegli come viene tradotto il testo selezionato</string>
     <string name="translation_mode_installed_apps">App installate</string>
     <string name="translation_mode_web_translator">Traduttore web</string>
+    <string name="translation_app_title">App di traduzione</string>
+    <string name="translation_app_ask">Chiedi ogni volta</string>
+    <string name="translation_app_always">Usa sempre questa app</string>
     <string name="translation_engine_title">Motore</string>
     <string name="translation_engine_custom">URL personalizzato</string>
     <string name="translation_engine_unstable">%1$s (instabile)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Cambia pagina con i pulsanti del mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">I pulsanti avanti e indietro del mouse cambiano pagina. Se disattivata, il pulsante indietro del mouse chiude il lettore.</string>
     <string name="browser_scroll_mode_title">Scorrimento in stile browser</string>
-    <string name="browser_scroll_mode_summary">Scorri verticalmente senza deriva laterale; la vista si sposta lateralmente solo con uno scorrimento chiaramente orizzontale.</string>
+    <string name="browser_scroll_mode_summary">Scorri in una sola direzione alla volta: uno scorrimento verticale non devia lateralmente e uno orizzontale non devia verso l\'alto o il basso.</string>
     <string name="jump_back">Vai indietro</string>
     <string name="jump_forward">Vai avanti</string>
     <string name="navigation_history">Cronologia di navigazione</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">Evidenzia marrone</string>
     <string name="highlight_cyan">Evidenzia ciano</string>
     <string name="highlight_red">Evidenzia rosso</string>
+    <string name="highlight_custom">Evidenzia %1$s</string>
     <string name="color_yellow">Giallo</string>
     <string name="color_orange">Arancione</string>
     <string name="color_pink_red">Rosa-rosso</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">Comprimi tutto</string>
     <string name="locate_me">Localizzami</string>
     <string name="table_of_contents">Indice dei contenuti</string>
+    <string name="table_of_contents_show_borders">Mostra bordi</string>
     <string name="screenshot_saved">Screenshot salvato correttamente</string>
     <string name="failed_save_screenshot">Impossibile salvare lo screenshot!</string>
     <string name="links_in_file">Link nel file</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">Usa sempre la modalità orizzontale anziché quella verticale.</string>
     <string name="dark_theme_for_app">L\'interfaccia utente segue il tema del sistema</string>
     <string name="dark_theme_for_pdf">Il PDF segue il tema del sistema</string>
+    <string name="keep_image_colors_title">Mantieni i colori delle immagini nelle pagine scure</string>
+    <string name="keep_image_colors_summary">Mostra le immagini con i loro colori reali quando le pagine del PDF sono scure. Le scansioni a pagina intera vengono comunque scurite.</string>
     <string name="page_background_title">Sfondo attorno alle pagine</string>
     <string name="page_background_follow_app">Segui il tema dell\'interfaccia</string>
     <string name="page_background_follow_pdf">Segui il tema delle pagine PDF</string>

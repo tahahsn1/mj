@@ -121,7 +121,7 @@
     <string name="features_reading_snap_title">Page Snap and Page Fling</string>
     <string name="features_reading_snap_body">Page Snap aligns the view to the nearest page after scrolling.\nPage Fling turns exactly one page per quick swipe.</string>
     <string name="features_reading_browser_title">Browser-Like Scrolling</string>
-    <string name="features_reading_browser_body">Scroll vertically without sideways drift; the view only moves sideways on a clearly horizontal swipe.</string>
+    <string name="features_reading_browser_body">Scroll along one direction at a time: a vertical swipe does not drift sideways and a horizontal swipe does not drift up or down.</string>
     <string name="features_reading_auto_scroll_title">Auto scroll</string>
     <string name="features_reading_auto_scroll_body">Hands free reading with adjustable speed, the same real speed on every device.\nPauses while you touch the page.\nEach document remembers its own speed.</string>
     <string name="features_reading_dark_title">PDF Pages Theme</string>
@@ -285,7 +285,16 @@
     <string name="settings_highlighting_summary">Highlight colors and detection behavior</string>
     <string name="highlight_colors">Highlight Colors</string>
     <string name="highlight_colors_summary">Pick the 6 colors shown in the highlight strip.</string>
+    <string name="highlight_author_title">Author Name</string>
+    <string name="highlight_author_summary">Saved with new highlights and notes. Other PDF apps show it as the author.</string>
     <string name="highlight_colors_max_toast">You can pick %1$d colors. Unselect one first.</string>
+    <string name="highlight_colors_add_custom">Add custom color</string>
+    <string name="highlight_colors_remove_custom">Remove %1$s</string>
+    <string name="highlight_custom_color_title">Custom Highlight Color</string>
+    <string name="highlight_custom_color_add">Add</string>
+    <string name="highlight_custom_color_invalid">Enter a color like #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">This color is already in the list</string>
+    <string name="highlight_custom_color_added_unselected">Color added. Unselect another color to use it.</string>
     <string name="add_note">Add note</string>
     <string name="view_note">View note</string>
     <string name="note">Note</string>
@@ -302,6 +311,9 @@
     <string name="translate_with_summary">Choose how selected text is translated</string>
     <string name="translation_mode_installed_apps">Installed apps</string>
     <string name="translation_mode_web_translator">Web translator</string>
+    <string name="translation_app_title">Translation app</string>
+    <string name="translation_app_ask">Ask every time</string>
+    <string name="translation_app_always">Always use this app</string>
     <string name="translation_engine_title">Engine</string>
     <string name="translation_engine_google" translatable="false">Google Translate</string>
     <string name="translation_engine_deepl" translatable="false">DeepL</string>
@@ -419,7 +431,7 @@
     <string name="turn_page_by_mouse_buttons_title">Turn Pages with Mouse Buttons</string>
     <string name="turn_page_by_mouse_buttons_summary">The mouse back and forward buttons change pages. When off, the mouse back button closes the reader.</string>
     <string name="browser_scroll_mode_title">Browser-Like Scrolling</string>
-    <string name="browser_scroll_mode_summary">Scroll vertically without sideways drift; the view moves sideways only on a clearly horizontal swipe.</string>
+    <string name="browser_scroll_mode_summary">Scroll along one direction at a time: a vertical swipe does not drift sideways and a horizontal swipe does not drift up or down.</string>
     <string name="jump_back">Jump Back</string>
     <string name="jump_forward">Jump Forward</string>
     <string name="navigation_history">Navigation History</string>
@@ -589,6 +601,7 @@
     <string name="highlight_brown">Highlight brown</string>
     <string name="highlight_cyan">Highlight cyan</string>
     <string name="highlight_red">Highlight red</string>
+    <string name="highlight_custom">Highlight %1$s</string>
     <string name="color_yellow">Yellow</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink_red">Pink-Red</string>
@@ -719,6 +732,7 @@
     <string name="collapse_all">Collapse All</string>
     <string name="locate_me">Locate me</string>
     <string name="table_of_contents">Table of Contents</string>
+    <string name="table_of_contents_show_borders">Show Borders</string>
     <string name="screenshot_saved">Screenshot saved successfully</string>
     <string name="failed_save_screenshot">Couldn\'t save the screenshot!</string>
     <string name="links_in_file">Links in the File</string>
@@ -775,6 +789,8 @@
     <string name="always_horizontal_summary">Rotate the screen to landscape layout by default when opening PDFs.</string>
     <string name="dark_theme_for_app">Interface Theme</string>
     <string name="dark_theme_for_pdf">PDF Pages Theme</string>
+    <string name="keep_image_colors_title">Keep Image Colors in Dark Pages</string>
+    <string name="keep_image_colors_summary">Show pictures in their real colors when PDF pages are dark. Full page scans are still darkened.</string>
     <string name="page_background_title">Background Around Pages</string>
     <string name="page_background_follow_app">Match the interface theme</string>
     <string name="page_background_follow_pdf">Match the PDF pages theme</string>

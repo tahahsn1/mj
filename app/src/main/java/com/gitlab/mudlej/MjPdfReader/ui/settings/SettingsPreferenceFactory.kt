@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.settings
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
+import android.text.InputFilter
 import android.text.InputType
 import android.text.format.Formatter
 import android.view.ViewGroup
@@ -30,6 +31,7 @@ import com.gitlab.mudlej.MjPdfReader.data.readingModePreferenceKey
 import com.gitlab.mudlej.MjPdfReader.data.setReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryInstaller
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationEngine
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationLanguages
 import com.gitlab.mudlej.MjPdfReader.ui.history.ReadingHistoryActivity
@@ -56,7 +58,18 @@ internal class SettingsPreferenceFactory(
         SettingsEntryProvider(appPreferences).entries()
     }
 
+    private var shownTranslationApps: List<String>? = null
+
     fun entries(): List<SettingEntry> = allEntries
+
+    fun translationAppsChanged(): Boolean {
+        val shown = shownTranslationApps ?: return false
+        if (shown == TranslationApps.installed(context).map { it.component }) {
+            return false
+        }
+        shownTranslationApps = null
+        return true
+    }
 
     fun entriesFor(page: SettingsPage): List<SettingEntry> {
         return allEntries.filter { it.page == page }
@@ -709,6 +722,20 @@ internal class SettingsPreferenceFactory(
         }
     }
 
+    fun highlightAuthorPreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        return Preference(context).apply {
+            title = getString(R.string.highlight_author_title)
+            key = Preferences.highlightAuthorKey
+            summary = formatSummary(breadcrumb, appPreferences.getHighlightAuthor())
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                showHighlightAuthorDialog(host)
+                true
+            }
+        }
+    }
+
     fun translationModePreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val modes = listOf(
@@ -734,6 +761,45 @@ internal class SettingsPreferenceFactory(
                     },
                 ) { index ->
                     appPreferences.setTranslationMode(modes[index].first)
+                    host?.refreshPreferences()
+                }
+                true
+            }
+        }
+    }
+
+    fun translationAppPreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        val apps = TranslationApps.installed(context)
+        shownTranslationApps = apps.map { it.component }
+        val askLabel = getString(R.string.translation_app_ask)
+        val chosen = TranslationApps.chosen(appPreferences.getTranslationApp(), apps)
+        val detail = when {
+            apps.isEmpty() -> getString(R.string.no_translate_app_found)
+            chosen != null -> chosen.label
+            else -> askLabel
+        }
+        return Preference(context).apply {
+            title = getString(R.string.translation_app_title)
+            key = Preferences.translationAppKey
+            summary = formatSummary(breadcrumb, detail)
+            isEnabled = appPreferences.getTranslationMode() == Preferences.translationModeApps && apps.isNotEmpty()
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                val choices = TranslationApps.installed(context)
+                val current = TranslationApps.chosen(appPreferences.getTranslationApp(), choices)
+                showSingleChoiceDialog(
+                    title = getString(R.string.translation_app_title),
+                    items = listOf(askLabel) + choices.map { it.label },
+                    checkedIndex = if (current == null) 0 else choices.indexOf(current) + 1,
+                    onReset = {
+                        appPreferences.setTranslationApp(Preferences.translationAppDefault)
+                        host?.refreshPreferences()
+                    },
+                ) { index ->
+                    appPreferences.setTranslationApp(
+                        if (index == 0) Preferences.translationAppDefault else choices[index - 1].component,
+                    )
                     host?.refreshPreferences()
                 }
                 true
@@ -889,6 +955,35 @@ internal class SettingsPreferenceFactory(
                 dialog.dismiss()
             }
         }
+        dialog.show()
+    }
+
+    private fun showHighlightAuthorDialog(host: SettingsFragment?) {
+        val inputLayout = fragment.layoutInflater.inflate(R.layout.input_layout, null) as TextInputLayout
+        inputLayout.hint = getString(R.string.highlight_author_title)
+        inputLayout.helperText = getString(R.string.highlight_author_summary)
+        inputLayout.setStartIconDrawable(R.drawable.ic_edit)
+        inputLayout.editText?.apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            filters = arrayOf(InputFilter.LengthFilter(Preferences.highlightAuthorMaxLength))
+            setSingleLine(true)
+            setText(appPreferences.getHighlightAuthor())
+            setSelection(text?.length ?: 0)
+        }
+
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.highlight_author_title)
+            .setView(inputLayout)
+            .setPositiveButton(R.string.save) { _, _ ->
+                appPreferences.setHighlightAuthor(inputLayout.editText?.text?.toString().orEmpty())
+                host?.refreshPreferences()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.reset) { _, _ ->
+                appPreferences.setHighlightAuthor("")
+                host?.refreshPreferences()
+            }
+            .create()
         dialog.show()
     }
 

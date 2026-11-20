@@ -18,6 +18,7 @@ sealed class AnnotationEdit {
         val color: Int,
         val contents: String,
         val createdDate: String? = null,
+        val author: String? = null,
     ) : AnnotationEdit()
 
     data class Recolor(
@@ -74,6 +75,7 @@ sealed class AnnotationEdit {
                 json.addProperty(KEY_CONTENTS, contents)
                 json.add(KEY_RECTS, rectsToJson(rects))
                 createdDate?.let { json.addProperty(KEY_CREATED, it) }
+                author?.let { json.addProperty(KEY_AUTHOR, it) }
             }
             is Recolor -> {
                 json.addProperty(KEY_GROUP, group)
@@ -129,6 +131,7 @@ sealed class AnnotationEdit {
         private const val KEY_CONTENTS = "contents"
         private const val KEY_RECTS = "rects"
         private const val KEY_CREATED = "created"
+        private const val KEY_AUTHOR = "author"
         private const val KEY_NOTE = "note"
         private const val KEY_MODIFIED = "modified"
         private const val KEY_FIELD_INDEX = "fieldIndex"
@@ -158,6 +161,7 @@ sealed class AnnotationEdit {
                     color = json.get(KEY_COLOR).asInt,
                     contents = json.get(KEY_CONTENTS).asString,
                     createdDate = optionalString(json, KEY_CREATED),
+                    author = optionalString(json, KEY_AUTHOR),
                 )
                 OP_RECOLOR -> Recolor(
                     page = page,

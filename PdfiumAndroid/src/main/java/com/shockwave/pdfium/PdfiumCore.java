@@ -36,6 +36,8 @@ public class PdfiumCore {
 
     public static final int MAX_PAGE_TEXT_CHARS = 1_000_000;
 
+    public static final String DEFAULT_HIGHLIGHT_AUTHOR = "MJ PDF";
+
     private static final int FPDF_SAVE_NO_INCREMENTAL = 2;
     private static final int FPDF_SAVE_REMOVE_SECURITY = 3;
 
@@ -151,7 +153,7 @@ public class PdfiumCore {
                                                            float[][] rects,
                                                            int r, int g, int b, int a,
                                                            String contents, String groupKey,
-                                                           String creationDate);
+                                                           String creationDate, String author);
 
     private native PdfDocument.HighlightAnnotation[] nativeGetHighlightAnnotations(long pagePtr);
 
@@ -169,6 +171,8 @@ public class PdfiumCore {
                                                                     int annotIndex);
 
     private native float[] nativeGetFormFieldRects(long docPtr, long pagePtr);
+
+    private native float[] nativeGetPageImageRegions(long docPtr, long pagePtr);
 
     private native boolean nativeSetFormFieldText(long docPtr, long pagePtr, int annotIndex,
                                                   String text);
@@ -923,7 +927,7 @@ public class PdfiumCore {
 
     public boolean createHighlightAnnotation(PdfDocument doc, int pageIndex, List<RectF> rects,
                                               int color, String contents, String groupKey,
-                                              String creationDate) {
+                                              String creationDate, String author) {
         synchronized (lock) {
             Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
             if (nativePagePtr == null || rects == null || rects.isEmpty()) {
@@ -940,7 +944,8 @@ public class PdfiumCore {
             }
             return nativeCreateHighlightAnnotation(doc.mNativeDocPtr, nativePagePtr, pageIndex, nativeRects,
                     Color.red(color), Color.green(color), Color.blue(color), Color.alpha(color),
-                    contents == null ? "" : contents, groupKey == null ? "" : groupKey, creationDate);
+                    contents == null ? "" : contents, groupKey == null ? "" : groupKey, creationDate,
+                    author == null || author.isEmpty() ? DEFAULT_HIGHLIGHT_AUTHOR : author);
         }
     }
 
@@ -1090,6 +1095,17 @@ public class PdfiumCore {
             }
             float[] rects = nativeGetFormFieldRects(doc.mNativeDocPtr, nativePagePtr);
             return rects == null ? new float[0] : rects;
+        }
+    }
+
+    public float[] getPageImageRegions(PdfDocument doc, int pageIndex) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null) {
+                return new float[0];
+            }
+            float[] regions = nativeGetPageImageRegions(doc.mNativeDocPtr, nativePagePtr);
+            return regions == null ? new float[0] : regions;
         }
     }
 

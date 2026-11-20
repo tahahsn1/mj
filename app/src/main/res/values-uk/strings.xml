@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Прив\'язка й гортання сторінок</string>
     <string name="features_reading_snap_body">«Прив\'язка сторінки» вирівнює вигляд до найближчої сторінки після прокручування.\n«Гортання сторінки» перегортає рівно одну сторінку за кожен швидкий помах.</string>
     <string name="features_reading_browser_title">Прокручування як у браузері</string>
-    <string name="features_reading_browser_body">Прокручуйте вертикально без бокового зсуву; вигляд рухається вбік лише за явно горизонтального помаху.</string>
+    <string name="features_reading_browser_body">Прокручування лише в одному напрямку: вертикальний помах не зсуває вигляд убік, а горизонтальний не зсуває його вгору чи вниз.</string>
     <string name="features_reading_auto_scroll_title">Автопрокручування</string>
     <string name="features_reading_auto_scroll_body">Читання без рук з регульованою швидкістю, однакова реальна швидкість на кожному пристрої.\nПризупиняється, поки ви торкаєтеся сторінки.\nКожен документ пам\'ятає власну швидкість.</string>
     <string name="features_reading_dark_title">Тема сторінок PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Кольори виділення та поведінка виявлення.</string>
     <string name="highlight_colors">Кольори виділення</string>
     <string name="highlight_colors_summary">Виберіть від 2 до 4 кольорів для акцентної смуги.</string>
+    <string name="highlight_author_title">Ім\'я автора</string>
+    <string name="highlight_author_summary">Зберігається з новими виділеннями та нотатками. Інші PDF-застосунки показують його як автора.</string>
     <string name="highlight_colors_max_toast">Ви можете обрати %1$d кольорів. Спершу зніміть позначку з одного.</string>
+    <string name="highlight_colors_add_custom">Додати власний колір</string>
+    <string name="highlight_colors_remove_custom">Видалити %1$s</string>
+    <string name="highlight_custom_color_title">Власний колір виділення</string>
+    <string name="highlight_custom_color_add">Додати</string>
+    <string name="highlight_custom_color_invalid">Введіть колір, наприклад #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Цей колір уже є в списку</string>
+    <string name="highlight_custom_color_added_unselected">Колір додано. Щоб використати його, зніміть позначку з іншого кольору.</string>
     <string name="add_note">Додати нотатку</string>
     <string name="view_note">Переглянути нотатку</string>
     <string name="note">Нотатка</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">Оберіть, як перекладається виділений текст</string>
     <string name="translation_mode_installed_apps">Встановлені застосунки</string>
     <string name="translation_mode_web_translator">Вебперекладач</string>
+    <string name="translation_app_title">Застосунок для перекладу</string>
+    <string name="translation_app_ask">Питати щоразу</string>
+    <string name="translation_app_always">Завжди використовувати цей застосунок</string>
     <string name="translation_engine_title">Рушій</string>
     <string name="translation_engine_custom">Власна URL-адреса</string>
     <string name="translation_engine_unstable">%1$s (нестабільний)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Гортати сторінки кнопками миші</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки миші «назад» і «вперед» гортають сторінки. Якщо цю функцію вимкнено, кнопка «назад» закриває переглядач.</string>
     <string name="browser_scroll_mode_title">Гортання як у у браузері</string>
-    <string name="browser_scroll_mode_summary">Гортає вертикально без зсуву вбік; перегляд зміщується вбік лише за умови чіткого горизонтального проведення.</string>
+    <string name="browser_scroll_mode_summary">Прокручування лише в одному напрямку: вертикальний помах не зсуває вигляд убік, а горизонтальний не зсуває його вгору чи вниз.</string>
     <string name="jump_back">Повернутися</string>
     <string name="jump_forward">Перейти далі</string>
     <string name="navigation_history">Історія навігації</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">Виділити коричневим</string>
     <string name="highlight_cyan">Виділити блакитним</string>
     <string name="highlight_red">Виділити червоним</string>
+    <string name="highlight_custom">Виділити %1$s</string>
     <string name="color_yellow">Жовтий</string>
     <string name="color_orange">Помаранчевий</string>
     <string name="color_pink_red">Рожево-червоний</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">Згорнути все</string>
     <string name="locate_me">Знайти мене</string>
     <string name="table_of_contents">Зміст</string>
+    <string name="table_of_contents_show_borders">Показувати рамки</string>
     <string name="screenshot_saved">Знімок екрана успішно збережено</string>
     <string name="failed_save_screenshot">Не вдалося зберегти знімок екрана!</string>
     <string name="links_in_file">Посилання у файлі</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">При відкритті PDF-файлів типово повертає екран у горизонтальну орієнтацію.</string>
     <string name="dark_theme_for_app">Тема інтерфейсу</string>
     <string name="dark_theme_for_pdf">Тема сторінок PDF</string>
+    <string name="keep_image_colors_title">Зберігати кольори зображень на темних сторінках</string>
+    <string name="keep_image_colors_summary">Показувати зображення в їхніх справжніх кольорах, коли сторінки PDF темні. Скани цілих сторінок усе одно затемнюються.</string>
     <string name="page_background_title">Фон навколо сторінок</string>
     <string name="page_background_follow_app">Як тема інтерфейсу</string>
     <string name="page_background_follow_pdf">Як тема сторінок PDF</string>

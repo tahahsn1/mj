@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Фиксация страницы и быстрый перелист</string>
     <string name="features_reading_snap_body">«Фиксация страницы» выравнивает вид по ближайшей странице после прокрутки.\n«Быстрый перелист» переворачивает ровно одну страницу за быстрый свайп.</string>
     <string name="features_reading_browser_title">Прокрутка как в браузере</string>
-    <string name="features_reading_browser_body">Прокручивайте вертикально без смещения в сторону; вид сдвигается вбок только при явно горизонтальном свайпе.</string>
+    <string name="features_reading_browser_body">Прокрутка только в одном направлении: вертикальный свайп не смещает вид в сторону, а горизонтальный не смещает его вверх или вниз.</string>
     <string name="features_reading_auto_scroll_title">Автопрокрутка</string>
     <string name="features_reading_auto_scroll_body">Чтение без помощи рук с регулируемой скоростью, одинаковой на любом устройстве.\nПриостанавливается при касании страницы.\nКаждый документ запоминает свою скорость.</string>
     <string name="features_reading_dark_title">Тема страниц PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Цвета подсветки и поведение обнаружения</string>
     <string name="highlight_colors">Цвета подсветки</string>
     <string name="highlight_colors_summary">Выберите 6 цветов, отображаемых на панели подсветки.</string>
+    <string name="highlight_author_title">Имя автора</string>
+    <string name="highlight_author_summary">Сохраняется с новой подсветкой и заметками. Другие PDF-приложения показывают его как автора.</string>
     <string name="highlight_colors_max_toast">Можно выбрать %1$d цветов. Сначала отмените выбор одного из них.</string>
+    <string name="highlight_colors_add_custom">Добавить свой цвет</string>
+    <string name="highlight_colors_remove_custom">Удалить %1$s</string>
+    <string name="highlight_custom_color_title">Свой цвет подсветки</string>
+    <string name="highlight_custom_color_add">Добавить</string>
+    <string name="highlight_custom_color_invalid">Введите цвет, например #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Этот цвет уже есть в списке</string>
+    <string name="highlight_custom_color_added_unselected">Цвет добавлен. Чтобы использовать его, отмените выбор другого цвета.</string>
     <string name="add_note">Добавить заметку</string>
     <string name="view_note">Просмотреть заметку</string>
     <string name="note">Заметка</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">Выберите, как переводится выделенный текст</string>
     <string name="translation_mode_installed_apps">Установленные приложения</string>
     <string name="translation_mode_web_translator">Веб-переводчик</string>
+    <string name="translation_app_title">Приложение для перевода</string>
+    <string name="translation_app_ask">Спрашивать каждый раз</string>
+    <string name="translation_app_always">Всегда использовать это приложение</string>
     <string name="translation_engine_title">Сервис</string>
     <string name="translation_engine_custom">Свой URL</string>
     <string name="translation_engine_unstable">%1$s (нестабильно)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Листать страницы кнопками мыши</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки мыши «назад» и «вперёд» переключают страницы. Когда отключено, кнопка «назад» мыши закрывает читалку.</string>
     <string name="browser_scroll_mode_title">Прокрутка как в браузере</string>
-    <string name="browser_scroll_mode_summary">Прокрутка вертикально без смещения в сторону; вид сдвигается вбок только при явно горизонтальном свайпе.</string>
+    <string name="browser_scroll_mode_summary">Прокрутка только в одном направлении: вертикальный свайп не смещает вид в сторону, а горизонтальный не смещает его вверх или вниз.</string>
     <string name="jump_back">Перейти назад</string>
     <string name="jump_forward">Перейти вперёд</string>
     <string name="navigation_history">История навигации</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">Коричневая подсветка</string>
     <string name="highlight_cyan">Голубая подсветка</string>
     <string name="highlight_red">Красная подсветка</string>
+    <string name="highlight_custom">Подсветка %1$s</string>
     <string name="color_yellow">Жёлтый</string>
     <string name="color_orange">Оранжевый</string>
     <string name="color_pink_red">Розово-красный</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">Свернуть всё</string>
     <string name="locate_me">Найти меня</string>
     <string name="table_of_contents">Оглавление</string>
+    <string name="table_of_contents_show_borders">Показывать рамки</string>
     <string name="screenshot_saved">Снимок экрана успешно сохранен</string>
     <string name="failed_save_screenshot">Не удалось сохранить снимок экрана!</string>
     <string name="links_in_file">Ссылки в файле</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">Всегда использовать горизонтальный режим вместо портретного.</string>
     <string name="dark_theme_for_app">Темная тема интерфейса соответствует системной теме</string>
     <string name="dark_theme_for_pdf">PDF соответствует системной теме</string>
+    <string name="keep_image_colors_title">Сохранять цвета изображений на тёмных страницах</string>
+    <string name="keep_image_colors_summary">Показывать изображения в их настоящих цветах, когда страницы PDF тёмные. Сканы целых страниц всё равно затемняются.</string>
     <string name="page_background_title">Фон вокруг страниц</string>
     <string name="page_background_follow_app">Как тема интерфейса</string>
     <string name="page_background_follow_pdf">Как тема страниц PDF</string>

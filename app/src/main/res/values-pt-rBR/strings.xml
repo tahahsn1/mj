@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Fixação de Página e Lançamento de Página</string>
     <string name="features_reading_snap_body">Fixação de Página alinha a visualização à página mais próxima após a rolagem.\nLançamento de Página vira exatamente uma página por deslize rápido.</string>
     <string name="features_reading_browser_title">Rolagem Estilo Navegador</string>
-    <string name="features_reading_browser_body">Role verticalmente sem deslocamento lateral; a visualização só se move para os lados em um deslize claramente horizontal.</string>
+    <string name="features_reading_browser_body">Role em uma direção por vez: um deslize vertical não se desloca para os lados e um deslize horizontal não se desloca para cima ou para baixo.</string>
     <string name="features_reading_auto_scroll_title">Rolagem automática</string>
     <string name="features_reading_auto_scroll_body">Leitura sem as mãos com velocidade ajustável, a mesma velocidade real em todos os dispositivos.\nPausa enquanto você toca na página.\nCada documento lembra sua própria velocidade.</string>
     <string name="features_reading_dark_title">Tema das Páginas PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Cores de destaque e comportamento de detecção</string>
     <string name="highlight_colors">Cores de Destaque</string>
     <string name="highlight_colors_summary">Escolha as 6 cores mostradas na barra de destaque.</string>
+    <string name="highlight_author_title">Nome do autor</string>
+    <string name="highlight_author_summary">Salvo com novos destaques e notas. Outros apps de PDF o mostram como autor.</string>
     <string name="highlight_colors_max_toast">Você pode escolher %1$d cores. Desmarque uma primeiro.</string>
+    <string name="highlight_colors_add_custom">Adicionar cor personalizada</string>
+    <string name="highlight_colors_remove_custom">Remover %1$s</string>
+    <string name="highlight_custom_color_title">Cor de Destaque Personalizada</string>
+    <string name="highlight_custom_color_add">Adicionar</string>
+    <string name="highlight_custom_color_invalid">Digite uma cor como #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Esta cor já está na lista</string>
+    <string name="highlight_custom_color_added_unselected">Cor adicionada. Desmarque outra cor para usá-la.</string>
     <string name="add_note">Adicionar nota</string>
     <string name="view_note">Ver nota</string>
     <string name="note">Nota</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">Escolha como o texto selecionado é traduzido</string>
     <string name="translation_mode_installed_apps">Aplicativos instalados</string>
     <string name="translation_mode_web_translator">Tradutor da web</string>
+    <string name="translation_app_title">Aplicativo de tradução</string>
+    <string name="translation_app_ask">Perguntar sempre</string>
+    <string name="translation_app_always">Sempre usar este aplicativo</string>
     <string name="translation_engine_title">Serviço</string>
     <string name="translation_engine_custom">URL personalizada</string>
     <string name="translation_engine_unstable">%1$s (instável)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Virar Página com Botões do Mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">Os botões voltar e avançar do mouse trocam de página. Quando desativado, o botão voltar do mouse fecha o leitor.</string>
     <string name="browser_scroll_mode_title">Rolagem Estilo Navegador</string>
-    <string name="browser_scroll_mode_summary">Role verticalmente sem deslocamento lateral; a visualização só se move para os lados em um deslize claramente horizontal.</string>
+    <string name="browser_scroll_mode_summary">Role em uma direção por vez: um deslize vertical não se desloca para os lados e um deslize horizontal não se desloca para cima ou para baixo.</string>
     <string name="jump_back">Voltar</string>
     <string name="jump_forward">Avançar</string>
     <string name="navigation_history">Histórico de Navegação</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">Destaque marrom</string>
     <string name="highlight_cyan">Destaque ciano</string>
     <string name="highlight_red">Destaque vermelho</string>
+    <string name="highlight_custom">Destaque %1$s</string>
     <string name="color_yellow">Amarelo</string>
     <string name="color_orange">Laranja</string>
     <string name="color_pink_red">Rosa-Vermelho</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">Recolher tudo</string>
     <string name="locate_me">Localizar</string>
     <string name="table_of_contents">Índice</string>
+    <string name="table_of_contents_show_borders">Mostrar bordas</string>
     <string name="screenshot_saved">Captura de tela salva com sucesso</string>
     <string name="failed_save_screenshot">Não foi possível salvar a captura de tela!</string>
     <string name="links_in_file">Links no Arquivo</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">Sempre usar o modo paisagem/horizontal em vez do modo retrato.</string>
     <string name="dark_theme_for_app">A UI segue o Tema do Sistema</string>
     <string name="dark_theme_for_pdf">PDF segue o Tema do Sistema</string>
+    <string name="keep_image_colors_title">Manter as cores das imagens em páginas escuras</string>
+    <string name="keep_image_colors_summary">Mostra as imagens com suas cores reais quando as páginas do PDF estão escuras. Digitalizações de página inteira continuam escurecidas.</string>
     <string name="page_background_title">Fundo ao redor das páginas</string>
     <string name="page_background_follow_app">Seguir o tema da interface</string>
     <string name="page_background_follow_pdf">Seguir o tema das páginas do PDF</string>

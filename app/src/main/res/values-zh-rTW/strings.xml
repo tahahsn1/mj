@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">頁面對齊與頁面快速滑動</string>
     <string name="features_reading_snap_body">「頁面對齊」會在捲動後將視角對齊最近的頁面。\n「頁面快速滑動」讓每次快速滑動剛好翻一頁。</string>
     <string name="features_reading_browser_title">類瀏覽器捲動</string>
-    <string name="features_reading_browser_body">垂直捲動時不會產生橫向偏移；只有在明顯的水平滑動時，視角才會橫向移動。</string>
+    <string name="features_reading_browser_body">每次只沿一個方向捲動：垂直滑動不會橫向偏移，水平滑動也不會上下偏移。</string>
     <string name="features_reading_auto_scroll_title">自動捲動</string>
     <string name="features_reading_auto_scroll_body">免持閱讀，速度可調整，且在每部裝置上都是相同的實際速度。\n觸碰頁面時會暫停。\n每份文件會記住自己的速度。</string>
     <string name="features_reading_dark_title">PDF 頁面主題</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">醒目標示顏色與偵測行為</string>
     <string name="highlight_colors">醒目標示顏色</string>
     <string name="highlight_colors_summary">選擇醒目標示色條中顯示的 6 種顏色。</string>
+    <string name="highlight_author_title">作者名稱</string>
+    <string name="highlight_author_summary">隨新的醒目標示和筆記一起儲存。其他 PDF 應用程式會將其顯示為作者。</string>
     <string name="highlight_colors_max_toast">您最多可選擇 %1$d 種顏色，請先取消選取一種。</string>
+    <string name="highlight_colors_add_custom">新增自訂顏色</string>
+    <string name="highlight_colors_remove_custom">移除 %1$s</string>
+    <string name="highlight_custom_color_title">自訂醒目標示顏色</string>
+    <string name="highlight_custom_color_add">新增</string>
+    <string name="highlight_custom_color_invalid">請輸入類似 #FFFF00 的顏色</string>
+    <string name="highlight_custom_color_duplicate">此顏色已在清單中</string>
+    <string name="highlight_custom_color_added_unselected">已新增顏色。請先取消選取另一種顏色再使用。</string>
     <string name="add_note">新增筆記</string>
     <string name="view_note">檢視筆記</string>
     <string name="note">筆記</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">選擇選取文字的翻譯方式</string>
     <string name="translation_mode_installed_apps">已安裝的應用程式</string>
     <string name="translation_mode_web_translator">網頁翻譯</string>
+    <string name="translation_app_title">翻譯應用程式</string>
+    <string name="translation_app_ask">每次詢問</string>
+    <string name="translation_app_always">一律使用這個應用程式</string>
     <string name="translation_engine_title">翻譯引擎</string>
     <string name="translation_engine_custom">自訂網址</string>
     <string name="translation_engine_unstable">%1$s（不穩定）</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">用滑鼠按鈕翻頁</string>
     <string name="turn_page_by_mouse_buttons_summary">滑鼠的上一頁／下一頁按鈕可用來翻頁。關閉時，滑鼠的返回按鈕會關閉閱讀器。</string>
     <string name="browser_scroll_mode_title">類瀏覽器捲動</string>
-    <string name="browser_scroll_mode_summary">垂直捲動時不會產生橫向偏移；只有在明顯的水平滑動時，視角才會橫向移動。</string>
+    <string name="browser_scroll_mode_summary">每次只沿一個方向捲動：垂直滑動不會橫向偏移，水平滑動也不會上下偏移。</string>
     <string name="jump_back">跳回上一步</string>
     <string name="jump_forward">跳至下一步</string>
     <string name="navigation_history">瀏覽記錄</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">棕色醒目標示</string>
     <string name="highlight_cyan">青色醒目標示</string>
     <string name="highlight_red">紅色醒目標示</string>
+    <string name="highlight_custom">%1$s 醒目標示</string>
     <string name="color_yellow">黃色</string>
     <string name="color_orange">橘色</string>
     <string name="color_pink_red">粉紅-紅色</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">全部收合</string>
     <string name="locate_me">定位</string>
     <string name="table_of_contents">目錄</string>
+    <string name="table_of_contents_show_borders">顯示邊框</string>
     <string name="screenshot_saved">截圖儲存成功</string>
     <string name="failed_save_screenshot">無法儲存截圖！</string>
     <string name="links_in_file">檔案中的連結</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">總是使用橫向模式而不是縱向模式。</string>
     <string name="dark_theme_for_app">UI 跟隨系統主題</string>
     <string name="dark_theme_for_pdf">PDF 跟隨系統主題</string>
+    <string name="keep_image_colors_title">在深色頁面中保留圖片顏色</string>
+    <string name="keep_image_colors_summary">當 PDF 頁面為深色時，以圖片的真實顏色顯示。整頁掃描仍會變暗。</string>
     <string name="page_background_title">頁面周圍的背景</string>
     <string name="page_background_follow_app">跟隨介面主題</string>
     <string name="page_background_follow_pdf">跟隨 PDF 頁面主題</string>

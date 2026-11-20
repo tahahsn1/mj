@@ -71,6 +71,7 @@ class PdfThemeController(
     }
 
     private fun applyPdfThemeToView(darkTheme: Boolean, reloadPages: Boolean) {
+        binding.pdfView.setKeepImageColorsInNightMode(pref.getKeepImageColorsInDarkTheme())
         binding.pdfView.setNightMode(darkTheme)
         binding.pdfView.setBackgroundColor(pageBackgroundColor(activity, pref))
         if (reloadPages) {

@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">تثبيت الصفحة وقلب الصفحة</string>
     <string name="features_reading_snap_body">يُحاذي تثبيت الصفحة العرض مع أقرب صفحة بعد التمرير.\nيقلب قلب الصفحة صفحة واحدة بالضبط مع كل تمرير سريع.</string>
     <string name="features_reading_browser_title">التمرير على طريقة المتصفح</string>
-    <string name="features_reading_browser_body">مرر عموديًا دون انحراف جانبي؛ لا يتحرك العرض جانبيًا إلا مع تمرير أفقي واضح.</string>
+    <string name="features_reading_browser_body">مرر في اتجاه واحد في كل مرة: التمرير العمودي لا ينحرف جانبيًا والتمرير الأفقي لا ينحرف إلى الأعلى أو الأسفل.</string>
     <string name="features_reading_auto_scroll_title">التصفح التلقائي</string>
     <string name="features_reading_auto_scroll_body">قراءة بلا استخدام يديك بسرعة قابلة للتعديل، ونفس السرعة الحقيقية على كل جهاز.\nيتوقف عند لمسك للصفحة.\nيتذكر كل مستند سرعته الخاصة.</string>
     <string name="features_reading_dark_title">ثيم صفحات PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">ألوان التظليل وسلوك الاكتشاف</string>
     <string name="highlight_colors">ألوان التظليل</string>
     <string name="highlight_colors_summary">اختر الألوان الستة المعروضة في شريط التظليل.</string>
+    <string name="highlight_author_title">اسم المؤلف</string>
+    <string name="highlight_author_summary">يُحفظ مع التظليلات والملاحظات الجديدة. تعرضه تطبيقات PDF الأخرى على أنه المؤلف.</string>
     <string name="highlight_colors_max_toast">يمكنك اختيار %1$d ألوان. ألغِ تحديد أحدها أولاً.</string>
+    <string name="highlight_colors_add_custom">إضافة لون مخصص</string>
+    <string name="highlight_colors_remove_custom">إزالة %1$s</string>
+    <string name="highlight_custom_color_title">لون تظليل مخصص</string>
+    <string name="highlight_custom_color_add">إضافة</string>
+    <string name="highlight_custom_color_invalid">أدخل لونًا مثل #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">هذا اللون موجود في القائمة بالفعل</string>
+    <string name="highlight_custom_color_added_unselected">تمت إضافة اللون. ألغِ تحديد لون آخر لاستخدامه.</string>
     <string name="add_note">إضافة ملاحظة</string>
     <string name="view_note">عرض الملاحظة</string>
     <string name="note">ملاحظة</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">اختر كيفية ترجمة النص المحدد</string>
     <string name="translation_mode_installed_apps">التطبيقات المثبتة</string>
     <string name="translation_mode_web_translator">مترجم الويب</string>
+    <string name="translation_app_title">تطبيق الترجمة</string>
+    <string name="translation_app_ask">السؤال في كل مرة</string>
+    <string name="translation_app_always">استخدام هذا التطبيق دائمًا</string>
     <string name="translation_engine_title">المحرك</string>
     <string name="translation_engine_custom">رابط مخصص</string>
     <string name="translation_engine_unstable">%1$s (غير مستقر)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">تقليب الصفحات بأزرار الماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">يغيّر زرا الرجوع والتقدم في الماوس الصفحات. عند الإيقاف، يغلق زر الرجوع في الماوس القارئ.</string>
     <string name="browser_scroll_mode_title">التمرير على طريقة المتصفح</string>
-    <string name="browser_scroll_mode_summary">مرر عموديًا دون انحراف جانبي؛ لا يتحرك العرض جانبيًا إلا مع تمرير أفقي واضح.</string>
+    <string name="browser_scroll_mode_summary">مرر في اتجاه واحد في كل مرة: التمرير العمودي لا ينحرف جانبيًا والتمرير الأفقي لا ينحرف إلى الأعلى أو الأسفل.</string>
     <string name="jump_back">القفز للخلف</string>
     <string name="jump_forward">القفز للأمام</string>
     <string name="navigation_history">سجل التنقل</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">تظليل بني</string>
     <string name="highlight_cyan">تظليل سماوي</string>
     <string name="highlight_red">تظليل أحمر</string>
+    <string name="highlight_custom">تظليل %1$s</string>
     <string name="color_yellow">أصفر</string>
     <string name="color_orange">برتقالي</string>
     <string name="color_pink_red">وردي-أحمر</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">طي الكل</string>
     <string name="locate_me">حدد موضعي</string>
     <string name="table_of_contents">الفهرس</string>
+    <string name="table_of_contents_show_borders">إظهار الحدود</string>
     <string name="screenshot_saved">تم تصوير الشاشة بنجاح</string>
     <string name="failed_save_screenshot">فشل تصوير الشاشة!</string>
     <string name="links_in_file">الروابط في الملف</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">استخدام الوضع الأفقي دائمًا بدلاً من الوضع العمودي.</string>
     <string name="dark_theme_for_app">واجهة المستخدم تتبع ثيم النظام</string>
     <string name="dark_theme_for_pdf">صفحات الملف تتبع ثيم النظام</string>
+    <string name="keep_image_colors_title">الإبقاء على ألوان الصور في الصفحات الداكنة</string>
+    <string name="keep_image_colors_summary">عرض الصور بألوانها الحقيقية عندما تكون صفحات الملف داكنة. تبقى الصفحات الممسوحة ضوئيًا بالكامل داكنة.</string>
     <string name="page_background_title">الخلفية حول الصفحات</string>
     <string name="page_background_follow_app">مطابقة سمة الواجهة</string>
     <string name="page_background_follow_pdf">مطابقة سمة صفحات PDF</string>

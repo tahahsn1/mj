@@ -305,6 +305,7 @@ class ReaderComposition(
         ui::updateDirtyUiPosition,
         { pref.getDetectExistingHighlights() },
         { pref.getHighlightColors() },
+        { pref.getHighlightAuthor() },
         { doc.getTitle() },
         {
             TranslationSettings(
@@ -312,8 +313,10 @@ class ReaderComposition(
                 TranslationEngine.fromId(pref.getTranslationEngine()),
                 pref.getTranslationCustomUrl(),
                 pref.getTranslationTargetLanguage(),
+                pref.getTranslationApp(),
             )
         },
+        pref::setTranslationApp,
         dictionaryDefinitionController::defineWord,
         ::openSettings,
     ) { fullScreenOptionsManager.showAllTemporarilyOrHide() }
@@ -556,6 +559,7 @@ class ReaderComposition(
             .linkHandler(readerNavigationController.createLinkHandler())
             .scrollHandle(createScrollHandle())
             .nightMode(pdfThemeController.effectivePdfDarkTheme())
+            .keepImageColorsInNightMode(pref.getKeepImageColorsInDarkTheme())
             .onTextSelectionChange(object : OnTextSelectionChangeListener {
                 override fun onTextSelectionChanged(viewBounds: RectF?, pageIndex: Int) {
                     inlineAnnotationActionController.showSelectionActions(viewBounds)

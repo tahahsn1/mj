@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Seitenrastung und Seitenwurf</string>
     <string name="features_reading_snap_body">Seitenrastung richtet die Ansicht nach dem Scrollen an der nächsten Seite aus.\nSeitenwurf blättert bei einem schnellen Wischen genau eine Seite weiter.</string>
     <string name="features_reading_browser_title">Browserartiges Scrollen</string>
-    <string name="features_reading_browser_body">Scrollen Sie vertikal ohne seitliches Abdriften; die Ansicht bewegt sich seitlich nur bei einem eindeutig horizontalen Wischen.</string>
+    <string name="features_reading_browser_body">Scrollen Sie in jeweils eine Richtung: Ein vertikales Wischen driftet nicht seitlich ab und ein horizontales Wischen nicht nach oben oder unten.</string>
     <string name="features_reading_auto_scroll_title">Automatisches Scrollen</string>
     <string name="features_reading_auto_scroll_body">Freihändiges Lesen mit anpassbarer Geschwindigkeit, auf jedem Gerät die gleiche tatsächliche Geschwindigkeit.\nPausiert, während Sie die Seite berühren.\nJedes Dokument merkt sich seine eigene Geschwindigkeit.</string>
     <string name="features_reading_dark_title">PDF-Seiten-Theme</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Hervorhebungsfarben und Erkennungsverhalten</string>
     <string name="highlight_colors">Hervorhebungsfarben</string>
     <string name="highlight_colors_summary">Wählen Sie die 6 Farben, die im Hervorhebungsstreifen angezeigt werden.</string>
+    <string name="highlight_author_title">Name des Autors</string>
+    <string name="highlight_author_summary">Wird mit neuen Hervorhebungen und Notizen gespeichert. Andere PDF-Apps zeigen ihn als Autor an.</string>
     <string name="highlight_colors_max_toast">Sie können %1$d Farben wählen. Wählen Sie zuerst eine ab.</string>
+    <string name="highlight_colors_add_custom">Eigene Farbe hinzufügen</string>
+    <string name="highlight_colors_remove_custom">%1$s entfernen</string>
+    <string name="highlight_custom_color_title">Eigene Hervorhebungsfarbe</string>
+    <string name="highlight_custom_color_add">Hinzufügen</string>
+    <string name="highlight_custom_color_invalid">Gib eine Farbe wie #FFFF00 ein</string>
+    <string name="highlight_custom_color_duplicate">Diese Farbe ist bereits in der Liste</string>
+    <string name="highlight_custom_color_added_unselected">Farbe hinzugefügt. Wählen Sie eine andere Farbe ab, um sie zu verwenden.</string>
     <string name="add_note">Notiz hinzufügen</string>
     <string name="view_note">Notiz ansehen</string>
     <string name="note">Notiz</string>
@@ -260,6 +269,9 @@
     <string name="translate_with_summary">Wählen Sie, wie ausgewählter Text übersetzt wird</string>
     <string name="translation_mode_installed_apps">Installierte Apps</string>
     <string name="translation_mode_web_translator">Web-Übersetzer</string>
+    <string name="translation_app_title">Übersetzungs-App</string>
+    <string name="translation_app_ask">Jedes Mal fragen</string>
+    <string name="translation_app_always">Immer diese App verwenden</string>
     <string name="translation_engine_title">Engine</string>
     <string name="translation_engine_custom">Benutzerdefinierte URL</string>
     <string name="translation_engine_unstable">%1$s (instabil)</string>
@@ -355,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Seiten mit Maustasten umblättern</string>
     <string name="turn_page_by_mouse_buttons_summary">Die Zurück- und Vorwärtstasten der Maus wechseln die Seite. Wenn deaktiviert, schließt die Zurück-Taste der Maus den Reader.</string>
     <string name="browser_scroll_mode_title">Browserartiges Scrollen</string>
-    <string name="browser_scroll_mode_summary">Vertikales Scrollen ohne seitliches Abdriften; die Ansicht bewegt sich seitlich nur bei einem eindeutig horizontalen Wischen.</string>
+    <string name="browser_scroll_mode_summary">Scrollen Sie in jeweils eine Richtung: Ein vertikales Wischen driftet nicht seitlich ab und ein horizontales Wischen nicht nach oben oder unten.</string>
     <string name="jump_back">Zurückspringen</string>
     <string name="jump_forward">Vorwärtsspringen</string>
     <string name="navigation_history">Navigationsverlauf</string>
@@ -487,6 +499,7 @@
     <string name="highlight_brown">Braun hervorheben</string>
     <string name="highlight_cyan">Cyan hervorheben</string>
     <string name="highlight_red">Rot hervorheben</string>
+    <string name="highlight_custom">%1$s hervorheben</string>
     <string name="color_yellow">Gelb</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink_red">Rosa-Rot</string>
@@ -597,6 +610,7 @@
     <string name="collapse_all">Alle einklappen</string>
     <string name="locate_me">Lokalisieren</string>
     <string name="table_of_contents">Inhaltsverzeichnis</string>
+    <string name="table_of_contents_show_borders">Rahmen anzeigen</string>
     <string name="screenshot_saved">Screenshot erfolgreich gespeichert</string>
     <string name="failed_save_screenshot">Screenshot konnte nicht gespeichert werden!</string>
     <string name="links_in_file">Links in der Datei</string>
@@ -653,6 +667,8 @@
     <string name="always_horizontal_summary">Immer das Quer-/Landschaftsformat anstelle des Hochformats verwenden.</string>
     <string name="dark_theme_for_app">UI folgt Systemthema</string>
     <string name="dark_theme_for_pdf">PDF folgt Systemthema</string>
+    <string name="keep_image_colors_title">Bildfarben auf dunklen Seiten beibehalten</string>
+    <string name="keep_image_colors_summary">Bilder in ihren echten Farben zeigen, wenn PDF-Seiten dunkel sind. Ganzseitige Scans werden weiterhin abgedunkelt.</string>
     <string name="page_background_title">Hintergrund um die Seiten</string>
     <string name="page_background_follow_app">Wie das Oberflächendesign</string>
     <string name="page_background_follow_pdf">Wie das Design der PDF-Seiten</string>

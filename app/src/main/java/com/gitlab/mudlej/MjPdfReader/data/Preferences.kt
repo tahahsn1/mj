@@ -10,11 +10,14 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.HomeProgressStyle
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTitleEllipsize
+import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
+import com.gitlab.mudlej.MjPdfReader.ui.settings.parseHexColor
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeViewMode
 import com.gitlab.mudlej.MjPdfReader.ui.home.ListFilter
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.ReaderFontFamily
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.ReaderTheme
+import com.shockwave.pdfium.PdfiumCore
 
 class Preferences(private val prefMan: SharedPreferences) {
 
@@ -119,6 +122,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val pdfFollowSystemThemeKey = "pdfFollowSystemTheme"
         const val interfaceThemeKey = "interfaceTheme"
         const val pdfPagesThemeKey = "pdfPagesTheme"
+        const val keepImageColorsInDarkThemeKey = "keepImageColorsInDarkTheme"
         const val pageBackgroundModeKey = "pageBackgroundMode"
         const val pageBackgroundColorKey = "pageBackgroundColor"
         const val enableReloadButtonKey = "enableReloadButton"
@@ -136,6 +140,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val inlineTextSelectionKey = "inlineTextSelection"
         const val detectExistingHighlightsKey = "detectExistingHighlights"
         const val highlightColorsKey = "highlightColors"
+        const val customHighlightColorsKey = "customHighlightColors"
+        const val highlightAuthorKey = "highlightAuthor"
         const val searchIgnoreAccentsKey = "searchIgnoreAccents"
         const val searchZoomToResultKey = "searchZoomToResult"
         const val defaultTextModeKey = "defaultTextMode"
@@ -169,6 +175,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeListTitleLinesKey = "homeListTitleLines"
         const val homeGridTitleLinesKey = "homeGridTitleLines"
         const val homeTitleEllipsizeKey = "homeTitleEllipsize"
+        const val tableOfContentsBordersKey = "tableOfContentsBorders"
         const val homeBadgePagesKey = "homeBadgePages"
         const val homeBadgeProgressKey = "homeBadgeProgress"
         const val homeBadgeLastOpenedKey = "homeBadgeLastOpened"
@@ -195,6 +202,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineKey = "translationEngine"
         const val translationTargetLanguageKey = "translationTargetLanguage"
         const val translationCustomUrlKey = "translationCustomUrl"
+        const val translationAppKey = "translationApp"
         const val dictionaryDefineWordsKey = "dictionaryDefineWords"
         const val textModeFontSizeKey = "textModeFontSize"
         const val textModeLineSpacingKey = "textModeLineSpacing"
@@ -220,6 +228,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val tapToTurnDefault = "LEFT_RIGHT"
         const val turnPageByMouseButtonsDefault = true
         const val pdfDarkThemeDefault = false
+        const val keepImageColorsInDarkThemeDefault = true
         const val appFollowSystemThemeDefault = true    // NEW: for version v2.1 M3 Theme
         const val pdfFollowSystemThemeDefault = false
         const val enableReloadButtonDefault = false
@@ -240,6 +249,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val autoBackupMinuteDefault = 0
         const val inlineTextSelectionDefault = true
         const val detectExistingHighlightsDefault = true
+        const val highlightAuthorDefault = PdfiumCore.DEFAULT_HIGHLIGHT_AUTHOR
+        const val highlightAuthorMaxLength = 100
         const val searchIgnoreAccentsDefault = false
         const val searchZoomToResultDefault = false
         const val defaultTextModeDefault = false
@@ -273,6 +284,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeListTitleLinesDefault = 2
         const val homeGridTitleLinesDefault = 2
         const val homeTitleEllipsizeDefault = "END"
+        const val tableOfContentsBordersDefault = true
         const val homeBadgeDefault = true
         const val homeSortDefault = "NAME"
         const val historyEnabledDefault = true
@@ -291,6 +303,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineDefault = "google"
         const val translationTargetLanguageDefault = ""
         const val translationCustomUrlDefault = ""
+        const val translationAppDefault = ""
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
         val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
@@ -319,6 +332,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 firstInstallKey, showFeaturesDialogKey, showExitFullscreenTipKey, highQualityKey, antiAliasingKey,
                 horizontalScrollKey, dualPageModeKey, dualPageFirstPageAloneKey, pageSnapKey,
                 pageFlingKey, browserScrollModeKey, singlePageModeKey, turnPageByMouseButtonsKey, pdfDarkThemeKey,
+                keepImageColorsInDarkThemeKey,
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
                 spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
@@ -331,7 +345,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeFolderFlatKey, homeBadgePagesKey, homeBadgeProgressKey, homeBadgeLastOpenedKey,
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
-                textModeReadableLineLengthKey,
+                textModeReadableLineLengthKey, tableOfContentsBordersKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -347,12 +361,12 @@ class Preferences(private val prefMan: SharedPreferences) {
             listOf(
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
                 secondaryButtonActionKey, fullScreenOverlayActionOrderKey, shortcutBarActionOrderKey,
-                highlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
+                highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
-                translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey,
+                translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey, translationAppKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
-                sharedCopyModeKey, pageBackgroundModeKey,
+                sharedCopyModeKey, pageBackgroundModeKey, highlightAuthorKey,
             ).forEach { put(it, kindString) }
             listOf(
                 fullScreenOverlayActionsKey, shortcutBarActionsKey, scanLocationsKey,
@@ -396,6 +410,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getTapToTurnZones() = safeGetEnum<TapToTurnZones>(tapToTurnKey, tapToTurnDefault)
     fun getTurnPageByMouseButtons() = safeGetBoolean(turnPageByMouseButtonsKey, turnPageByMouseButtonsDefault)
     fun getPdfDarkTheme() = safeGetBoolean(pdfDarkThemeKey, pdfDarkThemeDefault)
+    fun getKeepImageColorsInDarkTheme() = safeGetBoolean(keepImageColorsInDarkThemeKey, keepImageColorsInDarkThemeDefault)
     fun getAppFollowSystemTheme() = safeGetBoolean(appFollowSystemThemeKey, appFollowSystemThemeDefault)
     fun getPdfFollowSystemTheme() = safeGetBoolean(pdfFollowSystemThemeKey, pdfFollowSystemThemeDefault)
     fun getInterfaceTheme(): String {
@@ -453,21 +468,35 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getTranslationCustomUrl() = safeGetString(translationCustomUrlKey, translationCustomUrlDefault)
         ?: translationCustomUrlDefault
 
+    fun getTranslationApp() = safeGetString(translationAppKey, translationAppDefault) ?: translationAppDefault
+
     fun getDictionaryDefineWords() = safeGetBoolean(dictionaryDefineWordsKey, dictionaryDefineWordsDefault)
     fun getMaxZoom() = safeGetFloat(maxZoomKey, maxZoomDefault)
     fun getInlineTextSelection() = safeGetBoolean(inlineTextSelectionKey, inlineTextSelectionDefault)
     fun getDetectExistingHighlights() = safeGetBoolean(detectExistingHighlightsKey, detectExistingHighlightsDefault)
+    fun getCustomHighlightColors(): List<Int> {
+        val presetColors = HighlightPalette.selectable.map { it.colorValue }.toSet()
+        return safeGetString(customHighlightColorsKey, null).orEmpty()
+            .split(",")
+            .mapNotNull(::parseHexColor)
+            .filter { it !in presetColors }
+            .distinct()
+    }
     fun getHighlightColors(): List<Int> {
-        val stored = safeGetString(highlightColorsKey, null)
-            ?.split(",")
-            ?.mapNotNull(HighlightPalette::fromName)
-            ?: HighlightPalette.defaultSelection
-        return (stored + HighlightPalette.defaultSelection)
-            .filter { it in HighlightPalette.selectable }
+        val custom = getCustomHighlightColors().toSet()
+        val stored = safeGetString(highlightColorsKey, null).orEmpty()
+            .split(",")
+            .mapNotNull { token ->
+                HighlightPalette.fromName(token)?.takeIf { it in HighlightPalette.selectable }?.colorValue
+                    ?: parseHexColor(token)?.takeIf { it in custom }
+            }
+        return (stored + HighlightPalette.defaultSelection.map { it.colorValue })
             .distinct()
             .take(highlightColorsCount)
-            .map { it.colorValue }
     }
+    fun getHighlightAuthor(): String = safeGetString(highlightAuthorKey, null)?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?: highlightAuthorDefault
     fun getSearchIgnoreAccents() = safeGetBoolean(searchIgnoreAccentsKey, searchIgnoreAccentsDefault)
     fun getSearchZoomToResult() = safeGetBoolean(searchZoomToResultKey, searchZoomToResultDefault)
     fun getDefaultTextMode() = safeGetBoolean(defaultTextModeKey, defaultTextModeDefault)
@@ -533,6 +562,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getHomeListTitleLines() = safeGetInt(homeListTitleLinesKey, homeListTitleLinesDefault)
     fun getHomeGridTitleLines() = safeGetInt(homeGridTitleLinesKey, homeGridTitleLinesDefault)
     fun getHomeTitleEllipsize() = safeGetEnum<HomeTitleEllipsize>(homeTitleEllipsizeKey, homeTitleEllipsizeDefault)
+    fun getTableOfContentsBorders() = safeGetBoolean(tableOfContentsBordersKey, tableOfContentsBordersDefault)
     fun getHomeBadgePages() = safeGetBoolean(homeBadgePagesKey, homeBadgeDefault)
     fun getHomeBadgeProgress() = safeGetBoolean(homeBadgeProgressKey, homeBadgeDefault)
     fun getHomeBadgeLastOpened() = safeGetBoolean(homeBadgeLastOpenedKey, homeBadgeDefault)
@@ -629,12 +659,25 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun setTranslationCustomUrl(value: String) = prefMan.edit().putString(translationCustomUrlKey, value).apply()
 
+    fun setTranslationApp(value: String) = prefMan.edit().putString(translationAppKey, value).apply()
+
     fun setMaxZoom(value: Float) = prefMan.edit().putFloat(maxZoomKey, value).apply()
     fun setInlineTextSelection(value: Boolean) = prefMan.edit().putBoolean(inlineTextSelectionKey, value).apply()
     fun setDetectExistingHighlights(value: Boolean) = prefMan.edit().putBoolean(detectExistingHighlightsKey, value).apply()
-    fun setHighlightColors(value: List<HighlightPalette>) = prefMan.edit()
-        .putString(highlightColorsKey, value.joinToString(",") { it.name })
+    fun setHighlightColors(selected: List<Int>, custom: List<Int>) = prefMan.edit()
+        .putString(highlightColorsKey, selected.joinToString(",") { color ->
+            HighlightPalette.selectable.firstOrNull { it.colorValue == color }?.name ?: formatHexColor(color)
+        })
+        .putString(customHighlightColorsKey, custom.joinToString(",", transform = ::formatHexColor))
         .apply()
+    fun setHighlightAuthor(value: String) {
+        val author = value.trim()
+        if (author.isEmpty() || author == highlightAuthorDefault) {
+            prefMan.edit().remove(highlightAuthorKey).apply()
+        } else {
+            prefMan.edit().putString(highlightAuthorKey, author).apply()
+        }
+    }
     fun setSearchIgnoreAccents(value: Boolean) = prefMan.edit().putBoolean(searchIgnoreAccentsKey, value).apply()
     fun setDefaultTextMode(value: Boolean) = prefMan.edit().putBoolean(defaultTextModeKey, value).apply()
     fun setTurnPageByVolumeButtons(value: Boolean) = prefMan.edit().putBoolean(turnPageByVolumeButtonsKey, value).apply()
@@ -677,6 +720,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setHomeListTitleLines(value: Int) = prefMan.edit().putInt(homeListTitleLinesKey, value).apply()
     fun setHomeGridTitleLines(value: Int) = prefMan.edit().putInt(homeGridTitleLinesKey, value).apply()
     fun setHomeTitleEllipsize(value: HomeTitleEllipsize) = prefMan.edit().putString(homeTitleEllipsizeKey, value.name).apply()
+    fun setTableOfContentsBorders(value: Boolean) = prefMan.edit().putBoolean(tableOfContentsBordersKey, value).apply()
     fun setHomeBadgePages(value: Boolean) = prefMan.edit().putBoolean(homeBadgePagesKey, value).apply()
     fun setHomeBadgeProgress(value: Boolean) = prefMan.edit().putBoolean(homeBadgeProgressKey, value).apply()
     fun setHomeBadgeLastOpened(value: Boolean) = prefMan.edit().putBoolean(homeBadgeLastOpenedKey, value).apply()

@@ -74,6 +74,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             }
 
             openPageAndAssert(SettingsPage.HIGHLIGHTING) {
+                assertSummary(R.string.highlight_author_title, "MJ PDF")
                 assertSwitch(R.string.detect_existing_highlights_title, true)
             }
 
@@ -185,6 +186,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.searchIgnoreAccentsKey,
             Preferences.searchZoomToResultKey,
             Preferences.detectExistingHighlightsKey,
+            Preferences.highlightAuthorKey,
             Preferences.homeDisabledKey,
             Preferences.homeShowPdfTitleKey,
             Preferences.historyEnabledKey,
@@ -206,6 +208,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.sharedCopyModeKey,
             Preferences.translationModeKey,
             Preferences.translationTargetLanguageKey,
+            Preferences.translationAppKey,
         )
     }
 }

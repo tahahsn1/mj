@@ -30,6 +30,7 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.DashPathEffect;
 import android.graphics.DrawFilter;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Paint.Style;
 import android.graphics.PaintFlagsDrawFilter;
@@ -280,6 +281,8 @@ public class PDFView extends RelativeLayout {
         cacheManager.invalidatePageParts(page);
         pdfFile.invalidateHighlightAnnotationCache(page);
         pdfFile.invalidateFormFieldRectCache(page);
+        pdfFile.invalidateImageRegionCache(page);
+        imageColorShapes.remove(page);
         PreviewStore<Bitmap> store = previewStore;
         if (store != null) {
             store.invalidatePage(page);
@@ -768,6 +771,23 @@ public class PDFView extends RelativeLayout {
 
     private boolean nightMode = false;
 
+    private boolean keepImageColorsInNightMode = true;
+
+    private final Paint imageColorPaint = new Paint();
+
+    private final Path imageColorClip = new Path();
+
+    private final Matrix imageColorMatrix = new Matrix();
+
+    private final Map<Integer, ImageColorShape> imageColorShapes = new LinkedHashMap<Integer, ImageColorShape>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, ImageColorShape> eldest) {
+            return size() > MAX_IMAGE_COLOR_SHAPES;
+        }
+    };
+
+    private static final int MAX_IMAGE_COLOR_SHAPES = 32;
+
     private boolean pageSnap = true;
 
     private boolean freeScrollMode = false;
@@ -1100,6 +1120,14 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    public void setKeepImageColorsInNightMode(boolean keepImageColors) {
+        this.keepImageColorsInNightMode = keepImageColors;
+    }
+
+    boolean isKeepingImageColors() {
+        return nightMode && keepImageColorsInNightMode;
+    }
+
     void enableDoubleTap(boolean enableDoubleTap) {
         this.doubleTapEnabled = enableDoubleTap;
     }
@@ -1130,6 +1158,7 @@ public class PDFView extends RelativeLayout {
 
         // Clear caches
         cacheManager.recycle();
+        imageColorShapes.clear();
 
         if (scrollHandle != null && isScrollHandleInit) {
             scrollHandle.destroyLayout();
@@ -1720,6 +1749,7 @@ public class PDFView extends RelativeLayout {
             Rect srcRect = new Rect(srcLeft, srcTop, srcRight, srcBottom);
             dstRect.offset(PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY));
             drawPageBitmap(canvas, bitmap, srcRect, dstRect);
+            drawImageColors(canvas, page, bitmap, srcRect, dstRect, dstRect.left, dstRect.top, width, height);
 
             canvas.translate(-localTranslationX, -localTranslationY);
         }
@@ -1772,6 +1802,9 @@ public class PDFView extends RelativeLayout {
             }
 
             drawPageBitmap(canvas, renderedBitmap, srcRect, dstRect);
+            drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect,
+                    PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY),
+                    size.getWidth() * zoom, size.getHeight() * zoom);
 
             if (Constants.DEBUG_MODE) {
                 debugPaint.setColor(part.getPage() % 2 == 0 ? Color.RED : Color.BLUE);
@@ -1780,6 +1813,58 @@ public class PDFView extends RelativeLayout {
 
             // Restore the canvas position
             canvas.translate(-localTranslationX, -localTranslationY);
+        }
+    }
+
+    private void drawImageColors(Canvas canvas, int page, Bitmap bitmap, Rect source, RectF destination,
+                                 float pageLeft, float pageTop, float pageWidth, float pageHeight) {
+        if (!isKeepingImageColors()) {
+            return;
+        }
+        float[] regions = pdfFile.peekImageRegions(page);
+        if (regions == null) {
+            requestPrewarm(page);
+            return;
+        }
+        if (regions.length == 0) {
+            return;
+        }
+        CropBounds crop = pdfFile.getPageCropBounds(page);
+        if (crop.getWidth() <= 0 || crop.getHeight() <= 0) {
+            return;
+        }
+        ImageColorShape shape = imageColorShapes.get(page);
+        if (shape == null || shape.regions != regions) {
+            shape = new ImageColorShape(regions, NightModeImageRegions.toPath(regions));
+            imageColorShapes.put(page, shape);
+        }
+        float scaleX = pageWidth / crop.getWidth();
+        float scaleY = pageHeight / crop.getHeight();
+        imageColorMatrix.setScale(scaleX, scaleY);
+        imageColorMatrix.postTranslate(pageLeft - crop.getLeft() * scaleX, pageTop - crop.getTop() * scaleY);
+        shape.path.transform(imageColorMatrix, imageColorClip);
+        int saved = canvas.save();
+        DrawFilter previousFilter = canvas.getDrawFilter();
+        if (enableAntialiasing) {
+            canvas.setDrawFilter(pageBitmapDrawFilter);
+        }
+        try {
+            canvas.clipRect(destination);
+            canvas.clipPath(imageColorClip);
+            canvas.drawBitmap(bitmap, source, destination, imageColorPaint);
+        } finally {
+            canvas.setDrawFilter(previousFilter);
+            canvas.restoreToCount(saved);
+        }
+    }
+
+    private static final class ImageColorShape {
+        final float[] regions;
+        final Path path;
+
+        ImageColorShape(float[] regions, Path path) {
+            this.regions = regions;
+            this.path = path;
         }
     }
 
@@ -1843,6 +1928,9 @@ public class PDFView extends RelativeLayout {
         if (pdfFile == null) {
             Log.e(TAG, "loadComplete: pdfFile is nul!!");
             return;
+        }
+        if (pdfFile.needsLayoutFor(getWidth(), getHeight())) {
+            pdfFile.recalculatePageSizes(new Size(getWidth(), getHeight()));
         }
 
         pageGenerations = new AtomicIntegerArray(pdfFile.getPagesCount());
@@ -2349,30 +2437,32 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean addHighlight(HighlightRequest request, int color, String groupKey) {
-        return addHighlight(request, color, groupKey, null);
+        return addHighlight(request, color, groupKey, null, null);
     }
 
-    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate) {
+    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate,
+                                String author) {
         if (request == null) {
             return false;
         }
         return addHighlightAnnotation(request.pageIndex, request.pdfRects, color, request.selectedText,
-                groupKey, creationDate);
+                groupKey, creationDate, author);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
                                           String contents, String groupKey) {
-        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, null);
+        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, null, null);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
-                                          String contents, String groupKey, String creationDate) {
+                                          String contents, String groupKey, String creationDate,
+                                          String author) {
         if (pdfFile == null || pdfRects == null || pdfRects.isEmpty()) {
             return false;
         }
         try {
             boolean created = pdfFile.createHighlightAnnotation(pageIndex, pdfRects, color, contents,
-                    groupKey, creationDate);
+                    groupKey, creationDate, author);
             if (created) {
                 overlayContentChanged(pageIndex);
             }
@@ -3902,6 +3992,8 @@ public class PDFView extends RelativeLayout {
 
         private boolean nightMode = false;
 
+        private boolean keepImageColorsInNightMode = true;
+
         private boolean textSelectionEnabled = false;
 
         private int textSelectionColor = 0xFF3F51B5;
@@ -4133,6 +4225,11 @@ public class PDFView extends RelativeLayout {
             return this;
         }
 
+        public Configurator keepImageColorsInNightMode(boolean keepImageColors) {
+            this.keepImageColorsInNightMode = keepImageColors;
+            return this;
+        }
+
         public Configurator debugChecks(boolean debugChecks) {
             this.debugChecks = debugChecks;
             return this;
@@ -4175,6 +4272,7 @@ public class PDFView extends RelativeLayout {
             PDFView.this.setHorizontalSwipeDisabled(horizontalSwipeDisabled);
             PDFView.this.setZoomDisabled(zoomDisabled);
             PDFView.this.setNightMode(nightMode);
+            PDFView.this.setKeepImageColorsInNightMode(keepImageColorsInNightMode);
             PDFView.this.enableDoubleTap(enableDoubleTap);
             PDFView.this.setDefaultPage(defaultPage);
             PDFView.this.setDefaultViewState(defaultViewState);

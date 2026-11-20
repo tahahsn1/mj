@@ -13,7 +13,7 @@ class AnnotationEditJournalLineTest {
     @Test
     fun addingAnAnnotationPreservesEveryJournalField() {
         val edit = AnnotationEdit.Add(7, "group-a", listOf(rect(1f, 2f, 30f, 40f), rect(-2f, 5f, 8f, 9f)),
-            -16711936, "selected text", "D:20261103091500Z")
+            -16711936, "selected text", "D:20261103091500Z", "Ada Lovelace")
         val decoded = roundTrip(edit, "add") as AnnotationEdit.Add
 
         assertEquals(7, decoded.page)
@@ -21,8 +21,19 @@ class AnnotationEditJournalLineTest {
         assertEquals(-16711936, decoded.color)
         assertEquals("selected text", decoded.contents)
         assertEquals("D:20261103091500Z", decoded.createdDate)
+        assertEquals("Ada Lovelace", decoded.author)
         assertEquals(2, decoded.rects.size)
         edit.rects.zip(decoded.rects).forEach { (expected, actual) -> assertRect(expected, actual) }
+    }
+
+    @Test
+    fun addLinesWrittenBeforeHighlightAuthorsDecodeWithNoAuthor() {
+        val line = """{"op":"add","page":2,"group":"g","color":42,"contents":"text","rects":[[1,2,3,4]]}"""
+
+        val edit = AnnotationEdit.fromJsonLine(line) as AnnotationEdit.Add
+
+        assertNull(edit.author)
+        assertFalse(AnnotationEdit.Add(2, "g", edit.rects, 42, "text").toJsonLine().contains("author"))
     }
 
     @Test
