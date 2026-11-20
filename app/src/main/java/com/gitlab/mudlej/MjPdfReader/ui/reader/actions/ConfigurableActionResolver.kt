@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.DualPageStep
 
 data class ConfiguredAction(
     @StringRes val titleRes: Int,
@@ -18,7 +19,7 @@ class ConfigurableActionResolver(
     private val hasFile: () -> Boolean,
     private val horizontalScrollEnabled: () -> Boolean,
     private val cropMarginsEnabled: () -> Boolean,
-    private val dualPageEnabled: () -> Boolean,
+    private val dualPageStep: () -> DualPageStep,
     private val isPdfDarkTheme: () -> Boolean,
     private val canNavigateBack: () -> Boolean,
     private val canNavigateForward: () -> Boolean,
@@ -99,8 +100,12 @@ class ConfigurableActionResolver(
             ConfigurableAction.DUAL_PAGE -> action.configured(
                 fileAvailable && !horizontalScrollEnabled(),
                 handlers.toggleDualPage,
-                checked = dualPageEnabled(),
-                titleRes = if (dualPageEnabled()) R.string.dual_page_off_action else R.string.dual_page_mode_title,
+                checked = dualPageStep() != DualPageStep.OFF,
+                titleRes = when (dualPageStep().next()) {
+                    DualPageStep.OFF -> R.string.dual_page_off_action
+                    DualPageStep.DUAL -> R.string.dual_page_mode_title
+                    DualPageStep.FIRST_PAGE_ALONE -> R.string.dual_page_first_page_alone_title
+                },
             )
             ConfigurableAction.SCREENSHOT -> action.configured(fileAvailable, handlers.screenshot)
             ConfigurableAction.SWITCH_THEME -> action.configured(

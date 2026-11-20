@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.actions
 
+import com.gitlab.mudlej.MjPdfReader.data.DualPageStep
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.core.app.ActivityScenario
@@ -163,7 +164,7 @@ class ActionsDialogTest {
             dialog.assertNoTile(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
             dialog.dismiss()
 
-            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(enabled = false)))
+            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
             ShortcutBar.assertNoLabel(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
         }
 
@@ -175,8 +176,7 @@ class ActionsDialogTest {
             dialog.dismiss()
 
             ShortcutBar.awaitLabels(listOf(ActionLabels.of(ConfigurableAction.READING_DIRECTION)))
-            ShortcutBar.assertNoLabel(ActionLabels.dualPage(enabled = false))
-            ShortcutBar.assertNoLabel(ActionLabels.dualPage(enabled = true))
+            DualPageStep.values().forEach { ShortcutBar.assertNoLabel(ActionLabels.dualPage(it)) }
         }
     }
 
@@ -258,8 +258,8 @@ class ActionsDialogTest {
             act.awaitReady()
             assertEquals("the first document starts with one page per row", 1 as Int?, reader.readState().pagesPerRow)
 
-            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(enabled = false)))
-            ShortcutBar.tap(ActionLabels.dualPage(enabled = false))
+            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
+            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
 
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
             reader.awaitState("the first document reloads into dual-page mode") { state ->
@@ -274,6 +274,34 @@ class ActionsDialogTest {
                 2 as Int?,
                 ready.pagesPerRow,
             )
+        }
+    }
+
+    @Test
+    @TestId("ACT-59")
+    fun theDualPageActionCyclesThroughDualPageFirstPageAloneAndSinglePage() {
+        ActionsPreferences.seedShortcutBar(
+            selected = listOf(ConfigurableAction.DUAL_PAGE),
+        )
+        SettingsSeeder.seedReadingMode(singlePage = false, horizontalScroll = false, dualPage = false)
+        SettingsSeeder.seed(Preferences.dualPageFirstPageAloneKey, false)
+
+        act.openReader {
+            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
+            ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
+            ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, false)
+            reader.awaitState("the reader reloads with two pages per row") { it.pagesPerRow == 2 }
+
+            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.DUAL))
+            ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, true)
+            ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
+            reader.awaitState("the reader stays in two pages per row") { it.pagesPerRow == 2 }
+
+            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.FIRST_PAGE_ALONE))
+            ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, false)
+            ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, false)
+            reader.awaitState("the reader reloads with one page per row") { it.pagesPerRow == 1 }
+            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
         }
     }
 
