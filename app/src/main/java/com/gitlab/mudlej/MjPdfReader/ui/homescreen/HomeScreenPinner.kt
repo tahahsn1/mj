@@ -26,6 +26,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.CoverCache
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -111,13 +112,14 @@ class HomeScreenPinner(
     }
 
     private fun composeIcon(cover: Bitmap): Bitmap {
-        val icon = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
+        val size = shortcutIconSizePx(activity.resources.displayMetrics.density)
+        val icon = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(icon)
         canvas.drawColor(ContextCompat.getColor(activity, R.color.ic_launcher_background))
-        val page = pinnedPageRect(ICON_SIZE_PX.toFloat(), cover.width.toFloat(), cover.height.toFloat())
+        val page = pinnedPageRect(size.toFloat(), cover.width.toFloat(), cover.height.toFloat())
         val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = PAGE_COLOR
-            setShadowLayer(ICON_SIZE_PX * SHADOW_RADIUS_RATIO, 0f, ICON_SIZE_PX * SHADOW_OFFSET_RATIO, SHADOW_COLOR)
+            setShadowLayer(size * SHADOW_RADIUS_RATIO, 0f, size * SHADOW_OFFSET_RATIO, SHADOW_COLOR)
         }
         val pageRect = RectF(page.left, page.top, page.right, page.bottom)
         canvas.drawRect(pageRect, shadow)
@@ -132,7 +134,6 @@ class HomeScreenPinner(
     private companion object {
         const val SAVED_STATE_KEY = "HomeScreenPinner"
         const val ACCESS_FOLLOW_UP_KEY = "addToHomeScreen"
-        const val ICON_SIZE_PX = 432
         const val COVER_WIDTH_PX = 256
         const val PAGE_COLOR = 0xFFFFFFFF.toInt()
         const val SHADOW_COLOR = 0x66000000
@@ -158,6 +159,10 @@ private fun restorePin(state: Bundle): HomeScreenPin? {
 
 private const val ADAPTIVE_ICON_SIZE_DP = 108f
 private const val PAGE_DIAGONAL_DP = 62f
+private const val MAX_SHORTCUT_ICON_PX = 256
+
+internal fun shortcutIconSizePx(density: Float): Int =
+    (ADAPTIVE_ICON_SIZE_DP * density).roundToInt().coerceIn(1, MAX_SHORTCUT_ICON_PX)
 
 internal data class PinnedPage(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
