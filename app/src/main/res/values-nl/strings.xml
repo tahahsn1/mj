@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Pagina centreren en Pagina omslaan</string>
     <string name="features_reading_snap_body">Pagina centreren lijnt de weergave na het bladeren uit op de dichtstbijzijnde pagina.\nPagina omslaan gaat met een snelle veeg precies één pagina verder.</string>
     <string name="features_reading_browser_title">Bladeren zoals in een browser</string>
-    <string name="features_reading_browser_body">Blader verticaal zonder zijwaartse afwijking; de weergave beweegt alleen zijwaarts bij een duidelijk horizontale veeg.</string>
+    <string name="features_reading_browser_body">Blader in één richting tegelijk: een verticale veeg wijkt niet zijwaarts af en een horizontale veeg niet omhoog of omlaag.</string>
     <string name="features_reading_auto_scroll_title">Automatisch bladeren</string>
     <string name="features_reading_auto_scroll_body">Lezen zonder handen, met instelbare snelheid die op elk apparaat gelijk aanvoelt.\nPauzeert zodra je de pagina aanraakt.\nElk document onthoudt zijn eigen snelheid.</string>
     <string name="features_reading_dark_title">Thema van PDF-pagina\'s</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">Pagina\'s omslaan met muisknoppen</string>
     <string name="turn_page_by_mouse_buttons_summary">De terug- en vooruitknop van de muis wisselen van pagina. Indien uitgeschakeld sluit de terugknop van de muis de lezer.</string>
     <string name="browser_scroll_mode_title">Bladeren zoals in een browser</string>
-    <string name="browser_scroll_mode_summary">Blader verticaal zonder zijwaartse afwijking; de weergave beweegt alleen zijwaarts bij een duidelijk horizontale veeg.</string>
+    <string name="browser_scroll_mode_summary">Blader in één richting tegelijk: een verticale veeg wijkt niet zijwaarts af en een horizontale veeg niet omhoog of omlaag.</string>
     <string name="jump_back">Terugspringen</string>
     <string name="jump_forward">Vooruitspringen</string>
     <string name="navigation_history">Navigatiegeschiedenis</string>

@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Sayfa Yerine Oturma ve Sayfa Fırlatma</string>
     <string name="features_reading_snap_body">Sayfa Yerine Oturma, kaydırdıktan sonra görünümü en yakın sayfaya hizalar.\nSayfa Fırlatma, her hızlı kaydırmada tam olarak bir sayfa çevirir.</string>
     <string name="features_reading_browser_title">Tarayıcı Benzeri Kaydırma</string>
-    <string name="features_reading_browser_body">Yana kaymadan dikey olarak kaydırın; görünüm yalnızca belirgin şekilde yatay bir kaydırmada yana hareket eder.</string>
+    <string name="features_reading_browser_body">Her seferinde tek yönde kaydırın: dikey kaydırma yana kaymaz, yatay kaydırma da yukarı veya aşağı kaymaz.</string>
     <string name="features_reading_auto_scroll_title">Otomatik kaydırma</string>
     <string name="features_reading_auto_scroll_body">Ayarlanabilir hızla eller serbest okuma, her cihazda aynı gerçek hız.\nSayfaya dokunduğunuzda duraklar.\nHer belge kendi hızını hatırlar.</string>
     <string name="features_reading_dark_title">PDF Sayfaları Teması</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">Fare Düğmeleriyle Sayfa Çevir</string>
     <string name="turn_page_by_mouse_buttons_summary">Farenin geri ve ileri düğmeleri sayfaları değiştirir. Kapalıyken, farenin geri düğmesi okuyucuyu kapatır.</string>
     <string name="browser_scroll_mode_title">Tarayıcı Benzeri Kaydırma</string>
-    <string name="browser_scroll_mode_summary">Yana kaymadan dikey olarak kaydırın; görünüm yalnızca belirgin şekilde yatay bir kaydırmada yana hareket eder.</string>
+    <string name="browser_scroll_mode_summary">Her seferinde tek yönde kaydırın: dikey kaydırma yana kaymaz, yatay kaydırma da yukarı veya aşağı kaymaz.</string>
     <string name="jump_back">Geri Atla</string>
     <string name="jump_forward">İleri Atla</string>
     <string name="navigation_history">Gezinme Geçmişi</string>

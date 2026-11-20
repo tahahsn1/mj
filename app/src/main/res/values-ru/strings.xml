@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Фиксация страницы и быстрый перелист</string>
     <string name="features_reading_snap_body">«Фиксация страницы» выравнивает вид по ближайшей странице после прокрутки.\n«Быстрый перелист» переворачивает ровно одну страницу за быстрый свайп.</string>
     <string name="features_reading_browser_title">Прокрутка как в браузере</string>
-    <string name="features_reading_browser_body">Прокручивайте вертикально без смещения в сторону; вид сдвигается вбок только при явно горизонтальном свайпе.</string>
+    <string name="features_reading_browser_body">Прокрутка только в одном направлении: вертикальный свайп не смещает вид в сторону, а горизонтальный не смещает его вверх или вниз.</string>
     <string name="features_reading_auto_scroll_title">Автопрокрутка</string>
     <string name="features_reading_auto_scroll_body">Чтение без помощи рук с регулируемой скоростью, одинаковой на любом устройстве.\nПриостанавливается при касании страницы.\nКаждый документ запоминает свою скорость.</string>
     <string name="features_reading_dark_title">Тема страниц PDF</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">Листать страницы кнопками мыши</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки мыши «назад» и «вперёд» переключают страницы. Когда отключено, кнопка «назад» мыши закрывает читалку.</string>
     <string name="browser_scroll_mode_title">Прокрутка как в браузере</string>
-    <string name="browser_scroll_mode_summary">Прокрутка вертикально без смещения в сторону; вид сдвигается вбок только при явно горизонтальном свайпе.</string>
+    <string name="browser_scroll_mode_summary">Прокрутка только в одном направлении: вертикальный свайп не смещает вид в сторону, а горизонтальный не смещает его вверх или вниз.</string>
     <string name="jump_back">Перейти назад</string>
     <string name="jump_forward">Перейти вперёд</string>
     <string name="navigation_history">История навигации</string>

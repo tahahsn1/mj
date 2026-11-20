@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Fixação de Página e Lançamento de Página</string>
     <string name="features_reading_snap_body">Fixação de Página alinha a visualização à página mais próxima após a rolagem.\nLançamento de Página vira exatamente uma página por deslize rápido.</string>
     <string name="features_reading_browser_title">Rolagem Estilo Navegador</string>
-    <string name="features_reading_browser_body">Role verticalmente sem deslocamento lateral; a visualização só se move para os lados em um deslize claramente horizontal.</string>
+    <string name="features_reading_browser_body">Role em uma direção por vez: um deslize vertical não se desloca para os lados e um deslize horizontal não se desloca para cima ou para baixo.</string>
     <string name="features_reading_auto_scroll_title">Rolagem automática</string>
     <string name="features_reading_auto_scroll_body">Leitura sem as mãos com velocidade ajustável, a mesma velocidade real em todos os dispositivos.\nPausa enquanto você toca na página.\nCada documento lembra sua própria velocidade.</string>
     <string name="features_reading_dark_title">Tema das Páginas PDF</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">Virar Página com Botões do Mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">Os botões voltar e avançar do mouse trocam de página. Quando desativado, o botão voltar do mouse fecha o leitor.</string>
     <string name="browser_scroll_mode_title">Rolagem Estilo Navegador</string>
-    <string name="browser_scroll_mode_summary">Role verticalmente sem deslocamento lateral; a visualização só se move para os lados em um deslize claramente horizontal.</string>
+    <string name="browser_scroll_mode_summary">Role em uma direção por vez: um deslize vertical não se desloca para os lados e um deslize horizontal não se desloca para cima ou para baixo.</string>
     <string name="jump_back">Voltar</string>
     <string name="jump_forward">Avançar</string>
     <string name="navigation_history">Histórico de Navegação</string>

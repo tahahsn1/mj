@@ -167,6 +167,29 @@ class ReadingModeSettingsTest : SettingsTestCase() {
     }
 
     @Test
+    @TestId("SET-91")
+    fun togglingBrowserLikeScrollingKeepsTheReadingPageScrolledWhereItWas() {
+        val browserLike = SettingsStrings.of(R.string.browser_scroll_mode_title)
+        launchSettingsOn(SettingsPage.READING).use {
+            SettingsScreen.scrollRowToTop(browserLike)
+            val top = SettingsScreen.rowTopOnScreen(browserLike)
+
+            for (turnedOn in listOf(true, false)) {
+                toggleSwitch(browserLike, turnedOn)
+                SettingsPrefs.awaitBoolean(Preferences.browserScrollModeKey, turnedOn)
+                SettingsScreen.awaitEnabled(SettingsStrings.of(R.string.snap), !turnedOn)
+                waitForIdle()
+
+                assertEquals(
+                    "the rebuild after turning Browser-Like Scrolling ${if (turnedOn) "on" else "off"} must keep the row where it was",
+                    top,
+                    SettingsScreen.rowTopOnScreen(browserLike),
+                )
+            }
+        }
+    }
+
+    @Test
     @TestId("SET-27")
     @TestDuration(DurationCategory.NORMAL)
     fun thePageFitChoicesPersistAsTheEnumNameTheReaderReads() {

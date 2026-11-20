@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Прив\'язка й гортання сторінок</string>
     <string name="features_reading_snap_body">«Прив\'язка сторінки» вирівнює вигляд до найближчої сторінки після прокручування.\n«Гортання сторінки» перегортає рівно одну сторінку за кожен швидкий помах.</string>
     <string name="features_reading_browser_title">Прокручування як у браузері</string>
-    <string name="features_reading_browser_body">Прокручуйте вертикально без бокового зсуву; вигляд рухається вбік лише за явно горизонтального помаху.</string>
+    <string name="features_reading_browser_body">Прокручування лише в одному напрямку: вертикальний помах не зсуває вигляд убік, а горизонтальний не зсуває його вгору чи вниз.</string>
     <string name="features_reading_auto_scroll_title">Автопрокручування</string>
     <string name="features_reading_auto_scroll_body">Читання без рук з регульованою швидкістю, однакова реальна швидкість на кожному пристрої.\nПризупиняється, поки ви торкаєтеся сторінки.\nКожен документ пам\'ятає власну швидкість.</string>
     <string name="features_reading_dark_title">Тема сторінок PDF</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">Гортати сторінки кнопками миші</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки миші «назад» і «вперед» гортають сторінки. Якщо цю функцію вимкнено, кнопка «назад» закриває переглядач.</string>
     <string name="browser_scroll_mode_title">Гортання як у у браузері</string>
-    <string name="browser_scroll_mode_summary">Гортає вертикально без зсуву вбік; перегляд зміщується вбік лише за умови чіткого горизонтального проведення.</string>
+    <string name="browser_scroll_mode_summary">Прокручування лише в одному напрямку: вертикальний помах не зсуває вигляд убік, а горизонтальний не зсуває його вгору чи вниз.</string>
     <string name="jump_back">Повернутися</string>
     <string name="jump_forward">Перейти далі</string>
     <string name="navigation_history">Історія навігації</string>

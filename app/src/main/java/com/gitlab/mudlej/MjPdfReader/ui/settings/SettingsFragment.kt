@@ -163,7 +163,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     fun setSearchQuery(query: String) {
         searchQuery = query
         if (isAdded && ::preferenceFactory.isInitialized && page == null) {
-            rebuildPreferences()
+            rebuildPreferences(keepScrollPosition = false)
         }
     }
 
@@ -177,7 +177,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun rebuildPreferences() {
+    private fun rebuildPreferences(keepScrollPosition: Boolean = true) {
+        val list = view?.let { listView }
+        val scrollState = if (keepScrollPosition) list?.layoutManager?.onSaveInstanceState() else null
         val screen = preferenceManager.createPreferenceScreen(requireContext())
         val currentPage = page
         val layout = resolveReadingLayout(appPreferences)
@@ -187,6 +189,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
             buildPageScreen(screen, currentPage, layout)
         }
         preferenceScreen = screen
+        if (list != null && scrollState != null) {
+            list.post { list.layoutManager?.onRestoreInstanceState(scrollState) }
+        }
     }
 
     private fun buildRootScreen(screen: PreferenceScreen, layout: ReadingLayout) {

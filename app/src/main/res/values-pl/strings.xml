@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Przyciąganie strony i szybkie przewijanie strony</string>
     <string name="features_reading_snap_body">Przyciąganie strony wyrównuje widok do najbliższej strony po przewinięciu.\nSzybkie przewijanie strony przechodzi dokładnie o jedną stronę przy szybkim przesunięciu.</string>
     <string name="features_reading_browser_title">Przewijanie jak w przeglądarce</string>
-    <string name="features_reading_browser_body">Przewijaj pionowo bez bocznego dryfowania; widok przesuwa się w bok tylko przy wyraźnie poziomym przesunięciu.</string>
+    <string name="features_reading_browser_body">Przewijaj w jednym kierunku naraz: pionowe przesunięcie nie dryfuje w bok, a poziome nie dryfuje w górę ani w dół.</string>
     <string name="features_reading_auto_scroll_title">Automatyczne przewijanie</string>
     <string name="features_reading_auto_scroll_body">Czytanie bez rąk z regulowaną prędkością, taką samą rzeczywistą prędkością na każdym urządzeniu.\nPauzuje, gdy dotykasz strony.\nKażdy dokument zapamiętuje własną prędkość.</string>
     <string name="features_reading_dark_title">Motyw stron PDF</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">Przewracaj strony przyciskami myszy</string>
     <string name="turn_page_by_mouse_buttons_summary">Przyciski wstecz i dalej myszy zmieniają strony. Gdy wyłączone, przycisk wstecz myszy zamyka czytnik.</string>
     <string name="browser_scroll_mode_title">Przewijanie jak w przeglądarce</string>
-    <string name="browser_scroll_mode_summary">Przewijaj pionowo bez bocznego dryfowania; widok przesuwa się w bok tylko przy wyraźnie poziomym przesunięciu.</string>
+    <string name="browser_scroll_mode_summary">Przewijaj w jednym kierunku naraz: pionowe przesunięcie nie dryfuje w bok, a poziome nie dryfuje w górę ani w dół.</string>
     <string name="jump_back">Wróć</string>
     <string name="jump_forward">Idź dalej</string>
     <string name="navigation_history">Historia nawigacji</string>

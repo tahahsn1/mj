@@ -261,6 +261,13 @@ object SettingsScreen {
         TestEnvironment.waitForIdleSync()
     }
 
+    fun scrollRowToTop(title: String) {
+        awaitRow(title)
+        scrollToRow(title)
+    }
+
+    fun rowTopOnScreen(title: String): Int = TestEnvironment.onMainThread { boundsOf(rowView(title)).top }
+
     private fun rowView(title: String): View {
         val list = listView()
         val position = adapterPositionOf(title)
