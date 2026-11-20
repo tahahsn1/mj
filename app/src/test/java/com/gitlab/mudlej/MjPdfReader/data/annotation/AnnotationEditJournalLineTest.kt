@@ -13,7 +13,7 @@ class AnnotationEditJournalLineTest {
     @Test
     fun addingAnAnnotationPreservesEveryJournalField() {
         val edit = AnnotationEdit.Add(7, "group-a", listOf(rect(1f, 2f, 30f, 40f), rect(-2f, 5f, 8f, 9f)),
-            -16711936, "selected text", "D:20261103091500Z")
+            -16711936, "selected text", "D:20261103091500Z", "Ada Lovelace")
         val decoded = roundTrip(edit, "add") as AnnotationEdit.Add
 
         assertEquals(7, decoded.page)
@@ -21,6 +21,7 @@ class AnnotationEditJournalLineTest {
         assertEquals(-16711936, decoded.color)
         assertEquals("selected text", decoded.contents)
         assertEquals("D:20261103091500Z", decoded.createdDate)
+        assertEquals("Ada Lovelace", decoded.author)
         assertEquals(2, decoded.rects.size)
         edit.rects.zip(decoded.rects).forEach { (expected, actual) -> assertRect(expected, actual) }
     }
@@ -65,6 +66,16 @@ class AnnotationEditJournalLineTest {
     @Test
     fun aStyleLineWithoutItsStyleIsDiscarded() {
         assertNull(AnnotationEdit.fromJsonLine("""{"op":"setStyle","page":4,"group":"g"}"""))
+    }
+
+    @Test
+    fun addLinesWrittenBeforeHighlightAuthorsDecodeWithNoAuthor() {
+        val line = """{"op":"add","page":2,"group":"g","color":42,"contents":"text","rects":[[1,2,3,4]]}"""
+
+        val edit = AnnotationEdit.fromJsonLine(line) as AnnotationEdit.Add
+
+        assertNull(edit.author)
+        assertFalse(AnnotationEdit.Add(2, "g", edit.rects, 42, "text").toJsonLine().contains("author"))
     }
 
     @Test
@@ -214,6 +225,65 @@ class AnnotationEditJournalLineTest {
         assertRect(signature.rect, decodedSignature.rect)
         assertTrue(decodedSignature.strokes.single()[0].isNaN())
         assertEquals(0.5f, decodedSignature.strokes.single()[1], 0f)
+    }
+
+    @Test
+    fun addingAPageNotePreservesItsRectColorTextAndDate() {
+        val edit = AnnotationEdit.AddNote(2, "note-a", rect(100f, 250f, 136f, 214f), -3722, "check this",
+            "D:20261120075426")
+        val decoded = roundTrip(edit, "addPageNote") as AnnotationEdit.AddNote
+
+        assertEquals(2, decoded.page)
+        assertEquals("note-a", decoded.group)
+        assertRect(edit.rect, decoded.rect)
+        assertEquals(-3722, decoded.color)
+        assertEquals("check this", decoded.text)
+        assertEquals("D:20261120075426", decoded.createdDate)
+    }
+
+    @Test
+    fun pageNoteEditsKeepTheirTargetAndValues() {
+        val edits = listOf(
+            AnnotationEdit.MoveNote(4, "note-b", rect(10f, 60f, 50f, 20f)),
+            AnnotationEdit.RecolorNote(4, "note-b", -10177034),
+            AnnotationEdit.SetNoteText(4, "note-b", "new text", "D:20261120080000"),
+            AnnotationEdit.DeleteNote(4, "note-b"),
+        )
+        val operations = listOf("movePageNote", "recolorPageNote", "setPageNoteText", "deletePageNote")
+
+        edits.zip(operations).forEach { (edit, operation) ->
+            val decoded = roundTrip(edit, operation)
+            if (edit is AnnotationEdit.MoveNote) {
+                val moved = decoded as AnnotationEdit.MoveNote
+                assertEquals(edit.group, moved.group)
+                assertRect(edit.rect, moved.rect)
+            } else {
+                assertEquals(edit, decoded)
+            }
+        }
+    }
+
+    @Test
+    fun editsToAStickyNoteFromAnotherAppKeepItsAnnotationIndex() {
+        val foreign = PDFView.PageNote(5, 3, "", rect(0f, 20f, 20f, 0f), null, -1, "text", "Reviewer", "", true)
+        val edits = listOf(
+            AnnotationEdit.RecolorNote(5, foreign.groupKey, 42, foreign.journalIndex()),
+            AnnotationEdit.SetNoteText(5, foreign.groupKey, "edited", null, foreign.journalIndex()),
+            AnnotationEdit.DeleteNote(5, foreign.groupKey, foreign.journalIndex()),
+        )
+
+        for (edit in edits) {
+            assertEquals(edit, AnnotationEdit.fromJsonLine(edit.toJsonLine()))
+        }
+        val move = AnnotationEdit.MoveNote(5, foreign.groupKey, rect(1f, 2f, 3f, 4f), foreign.journalIndex())
+        assertEquals(3, (AnnotationEdit.fromJsonLine(move.toJsonLine()) as AnnotationEdit.MoveNote).annotationIndex)
+        assertEquals(3, (edits.first() as AnnotationEdit.RecolorNote).annotationIndex)
+    }
+
+    @Test
+    fun editsToAStickyNoteAddedByTheAppTargetItsGroupNotAnIndex() {
+        val own = PDFView.PageNote(5, 7, "note-c", null, null, -1, "", "", "", true)
+        assertEquals(AnnotationEdit.NO_INDEX, own.journalIndex())
     }
 
     private fun roundTrip(edit: AnnotationEdit, operation: String): AnnotationEdit {

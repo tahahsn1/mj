@@ -39,6 +39,20 @@ class AnnotationPreviewTagTest {
     }
 
     @Test
+    fun addingMovingRecoloringOrDeletingAPageNoteChangesThePagePreviewTag() {
+        val rect = android.graphics.RectF()
+        assertNotNull(AnnotationController.renderAffectingHash(AnnotationEdit.AddNote(3, "n", rect, -1, "text")))
+        assertNotNull(AnnotationController.renderAffectingHash(AnnotationEdit.MoveNote(3, "n", rect)))
+        assertNotNull(AnnotationController.renderAffectingHash(AnnotationEdit.RecolorNote(3, "n", -1)))
+        assertNotNull(AnnotationController.renderAffectingHash(AnnotationEdit.DeleteNote(3, "n")))
+    }
+
+    @Test
+    fun editingAPageNoteTextKeepsThePagePreviewTag() {
+        assertNull(AnnotationController.renderAffectingHash(AnnotationEdit.SetNoteText(3, "n", "text")))
+    }
+
+    @Test
     fun settingANoteKeepsThePagePreviewTag() {
         assertNull(AnnotationController.renderAffectingHash(AnnotationEdit.SetNote(3, "", "note", null, 2)))
     }

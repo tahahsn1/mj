@@ -5,18 +5,16 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.RectF
 import android.net.Uri
 import android.util.Patterns
-import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -24,10 +22,14 @@ import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks
 import com.gitlab.mudlej.MjPdfReader.core.io.browserLinkIntent
+import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
 import com.gitlab.mudlej.MjPdfReader.core.io.linkIntent
+import com.gitlab.mudlej.MjPdfReader.core.io.localizeDate
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfDateNow
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationEdit
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationAppChoice
+import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationSettings
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationUrlBuilder
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
@@ -37,6 +39,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.ui.reader.share.showShareQuoteDialog
+import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -54,18 +57,25 @@ class InlineAnnotationActionController(
     private val getHighlightColors: () -> List<Int>,
     private val getUnderlineStyle: () -> Boolean,
     private val setUnderlineStyle: (Boolean) -> Unit,
+    private val getHighlightAuthor: () -> String,
     private val getDocumentName: () -> String,
     private val getTranslationSettings: () -> TranslationSettings,
+    private val onAlwaysUseTranslationApp: (String) -> Unit,
     private val onDefineWord: (String, () -> Unit) -> Boolean,
     private val onOpenSettings: () -> Unit,
+    private val noteController: NoteController,
     private val toggleReaderChrome: () -> Unit,
 ) {
     private var activeHighlightAnnotation: PDFView.HighlightAnnotation? = null
+    private var activeNote: PDFView.PageNote? = null
     private val whitespaceRegex = Regex("\\s+")
 
     fun configure(onSaveClicked: () -> Unit) {
         binding.textSelectionCopyButton.setOnClickListener {
-            if (copySelectedText()) {
+            val note = activeNote
+            if (note != null) {
+                copyToClipboard(activity, activity.getString(R.string.note), note.text)
+            } else if (copySelectedText()) {
                 dismissCard()
             }
         }
@@ -77,7 +87,16 @@ class InlineAnnotationActionController(
             }
         }
         binding.textSelectionShareButton.setOnClickListener { shareSelectedQuote() }
-        binding.textSelectionNoteButton.setOnClickListener { handleNoteClicked() }
+        binding.textSelectionNoteButton.setOnClickListener {
+            val note = activeNote
+            if (note == null) {
+                handleNoteClicked()
+            } else if (note.text.isBlank()) {
+                editActiveNote(note)
+            } else {
+                showNoteTextDialog(note)
+            }
+        }
         binding.textSelectionTranslateButton.setOnClickListener {
             if (translateSelectedText()) {
                 dismissCard()
@@ -89,7 +108,14 @@ class InlineAnnotationActionController(
         binding.textSelectionDiscardButton.setOnClickListener { dismissCard() }
         rebuildHighlightSwatches()
         binding.textSelectionStyleButton.setOnClickListener { toggleStyle() }
-        binding.textSelectionDeleteHighlightButton.setOnClickListener { deleteActiveHighlightAnnotation() }
+        binding.textSelectionDeleteHighlightButton.setOnClickListener {
+            val note = activeNote
+            if (note != null) {
+                confirmDeleteNote(note)
+            } else {
+                deleteActiveHighlightAnnotation()
+            }
+        }
         binding.saveAnnotationsFab.setOnClickListener { onSaveClicked() }
     }
 
@@ -129,6 +155,7 @@ class InlineAnnotationActionController(
         binding.textSelectionSwatchFlow.referencedIds =
             (listOf(binding.textSelectionStyleButton.id) + swatchIds).toIntArray()
         applyStyleState(getUnderlineStyle())
+        activeNote?.let { setSwatchesVisible(it.editable) }
     }
 
     private fun applyStyleState(underline: Boolean) {
@@ -140,11 +167,15 @@ class InlineAnnotationActionController(
         val container = binding.textSelectionActionContent
         swatchIds.forEach { id ->
             val swatch = container.findViewById<View>(id) ?: return@forEach
-            val palette = swatchColors[id]?.let(HighlightPalette::fromColor) ?: return@forEach
-            swatch.contentDescription = if (underline) {
-                activity.getString(R.string.underline_color, activity.getString(palette.nameRes))
-            } else {
-                activity.getString(palette.labelRes)
+            val color = swatchColors[id] ?: return@forEach
+            val palette = HighlightPalette.fromColor(color)
+            swatch.contentDescription = when {
+                underline -> activity.getString(
+                    R.string.underline_color,
+                    palette?.let { activity.getString(it.nameRes) } ?: formatHexColor(color),
+                )
+                palette != null -> activity.getString(palette.labelRes)
+                else -> activity.getString(R.string.highlight_custom, formatHexColor(color))
             }
         }
     }
@@ -187,16 +218,131 @@ class InlineAnnotationActionController(
     }
 
     fun handleImmediatePdfTap(event: MotionEvent): Boolean {
-        val annotation = binding.pdfView.findHighlightAnnotationAt(event.x, event.y) ?: return false
+        val annotation = binding.pdfView.findHighlightAnnotationAt(event.x, event.y)
+        val note = binding.pdfView.findNoteAt(event.x, event.y)?.takeIf { it.editable }
+        if (note != null && (annotation == null || note.viewBounds?.contains(event.x, event.y) == true)) {
+            return selectNote(note)
+        }
+        annotation ?: return false
         showHighlightCard(annotation)
         return true
     }
 
+    fun handleNoteTap(event: MotionEvent, editableOnly: Boolean): Boolean {
+        val note = binding.pdfView.findNoteAt(event.x, event.y) ?: return false
+        if (editableOnly && !note.editable) {
+            return false
+        }
+        return selectNote(note)
+    }
+
+    private fun selectNote(note: PDFView.PageNote): Boolean {
+        if (activeNote?.sameAnnotation(note) == true) {
+            return true
+        }
+        showNoteCard(note)
+        return true
+    }
+
     fun handleEmptyTap() {
-        if (activeHighlightAnnotation != null) {
+        if (activeHighlightAnnotation != null || activeNote != null) {
             hideActions()
         }
         toggleReaderChrome()
+    }
+
+    fun startAddNote() {
+        noteController.startAddNote(::showNoteCard)
+    }
+
+    fun onNoteFrameChanged(note: PDFView.PageNote, rect: RectF): Boolean {
+        if (!noteController.move(note, rect)) {
+            return false
+        }
+        if (activeNote?.sameAnnotation(note) == true) {
+            activeNote = note.withBounds(rect)
+        }
+        return true
+    }
+
+    fun showNoteCard(note: PDFView.PageNote) {
+        clearActiveSearchResultHighlight()
+        binding.pdfView.clearTextSelection()
+        activeHighlightAnnotation = null
+        binding.pdfView.clearSelectedHighlightAnnotation()
+        activeNote = note
+        binding.pdfView.selectNote(note)
+        binding.textSelectionShareButton.visibility = View.GONE
+        binding.textSelectionSearchWebButton.visibility = View.GONE
+        binding.textSelectionTranslateButton.visibility = View.GONE
+        binding.textSelectionReadAloudButton.visibility = View.GONE
+        binding.textSelectionDiscardButton.visibility = View.GONE
+        binding.textSelectionStyleButton.visibility = View.GONE
+        binding.textSelectionDeleteHighlightButton.visibility = if (note.editable) View.VISIBLE else View.GONE
+        setSwatchesVisible(note.editable)
+        bindNoteButtons(note)
+        showCard(note.viewBounds)
+    }
+
+    private fun bindNoteButtons(note: PDFView.PageNote) {
+        val hasText = note.text.isNotBlank()
+        binding.textSelectionCopyButton.visibility = if (hasText) View.VISIBLE else View.GONE
+        binding.textSelectionNoteButton.visibility = if (hasText || note.editable) View.VISIBLE else View.GONE
+        applyNoteButtonState(hasNote = hasText)
+    }
+
+    private fun noteMeta(note: PDFView.PageNote): String {
+        val date = convertDateString(note.date)?.let { localizeDate(it, activity.resources.configuration) }
+        return listOfNotNull(note.author.trim().ifBlank { null }, date).joinToString(" · ")
+    }
+
+    private fun hideNoteViews() {
+        setSwatchesVisible(true)
+    }
+
+    private fun setSwatchesVisible(visible: Boolean) {
+        val visibility = if (visible) View.VISIBLE else View.GONE
+        swatchIds.forEach { id -> binding.textSelectionActionContent.findViewById<View>(id)?.visibility = visibility }
+    }
+
+    private fun editActiveNote(note: PDFView.PageNote) {
+        noteController.edit(note) { updated ->
+            if (activeNote?.sameAnnotation(note) == true) {
+                activeNote = updated
+                bindNoteButtons(updated)
+                refreshCardRendering()
+            }
+        }
+    }
+
+    private fun confirmDeleteNote(note: PDFView.PageNote) {
+        if (!canEditDocument()) {
+            return
+        }
+        confirmDialog(
+            activity,
+            R.string.delete_note_title,
+            activity.getString(R.string.delete_page_note_message),
+            R.string.delete,
+        ) {
+            if (noteController.delete(note)) {
+                hideActions()
+            }
+        }
+    }
+
+    private fun showNoteTextDialog(note: PDFView.PageNote) {
+        val meta = noteMeta(note)
+        val message = if (meta.isBlank()) note.text else "${note.text}\n\n$meta"
+        val builder = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.note)
+            .setMessage(message)
+            .setNegativeButton(R.string.close, null)
+        if (note.editable) {
+            builder.setPositiveButton(R.string.edit) { _, _ -> editActiveNote(note) }
+            builder.setNeutralButton(R.string.delete) { _, _ -> confirmDeleteNote(note) }
+        }
+        builder.show()
     }
 
     fun showSelectionActions(viewBounds: RectF?) {
@@ -209,6 +355,7 @@ class InlineAnnotationActionController(
 
         activeHighlightAnnotation = null
         binding.pdfView.clearSelectedHighlightAnnotation()
+        clearActiveNote()
         binding.textSelectionCopyButton.visibility = View.VISIBLE
         binding.textSelectionShareButton.visibility = View.VISIBLE
         binding.textSelectionSearchWebButton.visibility = View.VISIBLE
@@ -231,9 +378,18 @@ class InlineAnnotationActionController(
         return binding.pdfView.findHighlightAnnotationMatching(request)
     }
 
+    private fun clearActiveNote() {
+        if (activeNote != null) {
+            activeNote = null
+            binding.pdfView.clearSelectedNote()
+        }
+        hideNoteViews()
+    }
+
     fun hideActions() {
         activeHighlightAnnotation = null
         binding.pdfView.clearSelectedHighlightAnnotation()
+        clearActiveNote()
         binding.textSelectionActionCard.visibility = View.GONE
         updateSaveUiPosition()
     }
@@ -254,6 +410,7 @@ class InlineAnnotationActionController(
     }
 
     private fun showHighlightAnnotationActions(annotation: PDFView.HighlightAnnotation) {
+        clearActiveNote()
         activeHighlightAnnotation = annotation
         binding.pdfView.setSelectedHighlightAnnotation(annotation)
         val textActionVisibility = if (annotation.quote.isBlank()) View.GONE else View.VISIBLE
@@ -313,7 +470,7 @@ class InlineAnnotationActionController(
     }
 
     private fun dismissCard() {
-        if (activeHighlightAnnotation != null) {
+        if (activeHighlightAnnotation != null || activeNote != null) {
             hideActions()
         } else {
             binding.pdfView.clearTextSelection()
@@ -321,6 +478,11 @@ class InlineAnnotationActionController(
     }
 
     private fun applyHighlightColor(color: Int) {
+        val note = activeNote
+        if (note != null) {
+            noteController.recolor(note, color)?.let { activeNote = it }
+            return
+        }
         val annotation = activeHighlightAnnotation
         if (annotation != null) {
             updateActiveHighlightAnnotationColor(annotation, color)
@@ -334,11 +496,12 @@ class InlineAnnotationActionController(
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
         val underline = getUnderlineStyle()
+        val author = getHighlightAuthor()
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, underline)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, author, underline)
         ) {
             AppSnackbar.make(
                 binding.root,
@@ -352,7 +515,7 @@ class InlineAnnotationActionController(
         refreshCardRendering()
         onAnnotationEdit(
             AnnotationEdit.Add(
-                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, underline,
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author, underline,
             )
         )
     }
@@ -376,34 +539,13 @@ class InlineAnnotationActionController(
         if (!canEditDocument()) {
             return
         }
-        val density = activity.resources.displayMetrics.density
-        val editText = EditText(activity).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or
-                InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            minLines = 3
-            gravity = Gravity.TOP or Gravity.START
-            hint = activity.getString(R.string.note_hint)
-            setText(annotation?.note.orEmpty())
-            setSelection(text.length)
-        }
-        val container = FrameLayout(activity).apply {
-            setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), 0)
-            addView(editText)
-        }
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.note)
-            .setView(container)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val note = editText.text.toString().trim()
-                if (annotation != null) {
-                    applyNoteToAnnotation(annotation, note)
-                } else if (note.isNotBlank()) {
-                    addNoteToSelection(note)
-                }
+        showNoteEditor(activity, R.string.note, annotation?.note.orEmpty()) { note ->
+            if (annotation != null) {
+                applyNoteToAnnotation(annotation, note)
+            } else if (note.isNotBlank()) {
+                addNoteToSelection(note)
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        }
     }
 
     private fun showNoteViewDialog(annotation: PDFView.HighlightAnnotation) {
@@ -451,13 +593,14 @@ class InlineAnnotationActionController(
         val request = binding.pdfView.getHighlightRequest()
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
+        val author = getHighlightAuthor()
         val color = HighlightPalette.noteHighlight.colorValue
         val underline = getUnderlineStyle()
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, underline)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, author, underline)
         ) {
             AppSnackbar.make(
                 binding.root,
@@ -468,7 +611,7 @@ class InlineAnnotationActionController(
         }
         onAnnotationEdit(
             AnnotationEdit.Add(
-                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, underline,
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author, underline,
             )
         )
 
@@ -572,7 +715,7 @@ class InlineAnnotationActionController(
 
     private fun launchTranslator(text: String, settings: TranslationSettings): Boolean {
         if (settings.mode == Preferences.translationModeApps) {
-            return launchProcessTextTranslator(text)
+            return launchProcessTextTranslator(text, settings.app)
         }
         val url = TranslationUrlBuilder.build(settings, text)
         if (url == null) {
@@ -595,33 +738,38 @@ class InlineAnnotationActionController(
         }
     }
 
-    private fun launchProcessTextTranslator(text: String): Boolean {
-        val intent = Intent(Intent.ACTION_PROCESS_TEXT)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
-            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-        val handlers = activity.packageManager
-            .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            .filter { it.activityInfo.packageName != activity.packageName }
-        return when {
-            handlers.isEmpty() -> {
+    private fun launchProcessTextTranslator(text: String, storedApp: String): Boolean {
+        val apps = TranslationApps.installed(activity)
+        return when (val choice = TranslationApps.choose(storedApp, apps.map { it.component })) {
+            TranslationAppChoice.NoApp -> {
                 showNoTranslationAppDialog()
                 false
             }
-            handlers.size == 1 -> {
-                val info = handlers.first().activityInfo
-                try {
-                    activity.startActivity(intent.setClassName(info.packageName, info.name))
-                    true
-                } catch (e: ActivityNotFoundException) {
-                    AppSnackbar.make(binding.root, R.string.no_translate_app_found, Snackbar.LENGTH_LONG).show()
-                    false
+            is TranslationAppChoice.Launch -> startTranslationApp(text, choice.component)
+            TranslationAppChoice.Ask -> {
+                showTranslationAppPicker(activity, apps) { app, always ->
+                    if (always) {
+                        onAlwaysUseTranslationApp(app.component)
+                    }
+                    startTranslationApp(text, app.component)
                 }
-            }
-            else -> {
-                activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.translate)))
                 true
             }
+        }
+    }
+
+    private fun startTranslationApp(text: String, component: String): Boolean {
+        val name = ComponentName.unflattenFromString(component)
+        val intent = TranslationApps.processTextIntent()
+            .putExtra(Intent.EXTRA_PROCESS_TEXT, text)
+            .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+            .setComponent(name)
+        return try {
+            activity.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            AppSnackbar.make(binding.root, R.string.no_translate_app_found, Snackbar.LENGTH_LONG).show()
+            false
         }
     }
 

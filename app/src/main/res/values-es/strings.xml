@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Ajuste de Página y Lanzamiento de Página</string>
     <string name="features_reading_snap_body">Ajuste de Página alinea la vista a la página más cercana después de desplazarse.\nLanzamiento de Página avanza exactamente una página por cada deslizamiento rápido.</string>
     <string name="features_reading_browser_title">Desplazamiento al Estilo Navegador</string>
-    <string name="features_reading_browser_body">Desplácese verticalmente sin desvío lateral; la vista solo se mueve hacia los lados con un deslizamiento claramente horizontal.</string>
+    <string name="features_reading_browser_body">Desplácese en una sola dirección a la vez: un deslizamiento vertical no se desvía hacia los lados y uno horizontal no se desvía hacia arriba ni hacia abajo.</string>
     <string name="features_reading_auto_scroll_title">Desplazamiento automático</string>
     <string name="features_reading_auto_scroll_body">Lectura sin usar las manos con velocidad ajustable, la misma velocidad real en todos los dispositivos.\nSe pausa mientras toca la página.\nCada documento recuerda su propia velocidad.</string>
     <string name="features_reading_dark_title">Tema de las Páginas PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Colores de resaltado y comportamiento de detección</string>
     <string name="highlight_colors">Colores de Resaltado</string>
     <string name="highlight_colors_summary">Elija los 6 colores que se muestran en la franja de resaltado.</string>
+    <string name="highlight_author_title">Nombre del autor</string>
+    <string name="highlight_author_summary">Se guarda con los nuevos resaltados y notas. Otras apps de PDF lo muestran como autor.</string>
     <string name="highlight_colors_max_toast">Puede elegir %1$d colores. Deseleccione uno primero.</string>
+    <string name="highlight_colors_add_custom">Añadir color personalizado</string>
+    <string name="highlight_colors_remove_custom">Quitar %1$s</string>
+    <string name="highlight_custom_color_title">Color de Resaltado Personalizado</string>
+    <string name="highlight_custom_color_add">Añadir</string>
+    <string name="highlight_custom_color_invalid">Introduce un color como #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Este color ya está en la lista</string>
+    <string name="highlight_custom_color_added_unselected">Color añadido. Deseleccione otro color para usarlo.</string>
     <string name="add_note">Agregar nota</string>
     <string name="view_note">Ver nota</string>
     <string name="note">Nota</string>
@@ -253,6 +262,8 @@
     <string name="delete_note_title">¿Eliminar nota?</string>
     <string name="delete_note_message">Esta nota se eliminará del resaltado.</string>
     <string name="note_failed">No se pudo guardar la nota</string>
+    <string name="delete_page_note_message">Esta nota se eliminará de la página.</string>
+    <string name="note_placed_hint">Arrastre la nota para moverla, o una esquina para cambiar su tamaño</string>
     <string name="translate">Traducir</string>
     <string name="settings_translation">Traducción y Diccionario</string>
     <string name="settings_translation_summary">Traduzca el texto seleccionado y defina palabras sin conexión</string>
@@ -260,6 +271,9 @@
     <string name="translate_with_summary">Elija cómo se traduce el texto seleccionado</string>
     <string name="translation_mode_installed_apps">Aplicaciones instaladas</string>
     <string name="translation_mode_web_translator">Traductor web</string>
+    <string name="translation_app_title">Aplicación de traducción</string>
+    <string name="translation_app_ask">Preguntar siempre</string>
+    <string name="translation_app_always">Usar siempre esta aplicación</string>
     <string name="translation_engine_title">Motor</string>
     <string name="translation_engine_custom">URL personalizada</string>
     <string name="translation_engine_unstable">%1$s (inestable)</string>
@@ -353,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Cambiar Página con Botones del Ratón</string>
     <string name="turn_page_by_mouse_buttons_summary">Los botones de retroceso y avance del ratón cambian de página. Cuando está desactivado, el botón de retroceso del ratón cierra el lector.</string>
     <string name="browser_scroll_mode_title">Desplazamiento al Estilo Navegador</string>
-    <string name="browser_scroll_mode_summary">Desplácese verticalmente sin desvío lateral; la vista se mueve hacia los lados solo con un deslizamiento claramente horizontal.</string>
+    <string name="browser_scroll_mode_summary">Desplácese en una sola dirección a la vez: un deslizamiento vertical no se desvía hacia los lados y uno horizontal no se desvía hacia arriba ni hacia abajo.</string>
     <string name="jump_back">Saltar Atrás</string>
     <string name="jump_forward">Saltar Adelante</string>
     <string name="navigation_history">Historial de Navegación</string>
@@ -485,6 +499,7 @@
     <string name="highlight_brown">Resaltar marrón</string>
     <string name="highlight_cyan">Resaltar cian</string>
     <string name="highlight_red">Resaltar rojo</string>
+    <string name="highlight_custom">Resaltar %1$s</string>
     <string name="color_yellow">Amarillo</string>
     <string name="color_orange">Naranja</string>
     <string name="color_pink_red">Rosa-Rojo</string>
@@ -601,6 +616,7 @@
     <string name="collapse_all">Colapsar todo</string>
     <string name="locate_me">Localizarme</string>
     <string name="table_of_contents">Tabla de Contenidos</string>
+    <string name="table_of_contents_show_borders">Mostrar bordes</string>
     <string name="screenshot_saved">Captura de pantalla guardada con éxito</string>
     <string name="failed_save_screenshot">¡No se pudo guardar la captura de pantalla!</string>
     <string name="links_in_file">Enlaces en el Archivo</string>
@@ -657,6 +673,8 @@
     <string name="always_horizontal_summary">Utilizar siempre el modo paisaje / horizontal en lugar del modo retrato.</string>
     <string name="dark_theme_for_app">La Interfaz de Usuario sigue el Tema del Sistema</string>
     <string name="dark_theme_for_pdf">El PDF sigue el Tema del Sistema</string>
+    <string name="keep_image_colors_title">Mantener los colores de las imágenes en páginas oscuras</string>
+    <string name="keep_image_colors_summary">Muestra las imágenes con sus colores reales cuando las páginas del PDF son oscuras. Los escaneos de página completa se siguen oscureciendo.</string>
     <string name="page_background_title">Fondo alrededor de las páginas</string>
     <string name="page_background_follow_app">Igual que el tema de la interfaz</string>
     <string name="page_background_follow_pdf">Igual que el tema de las páginas PDF</string>
@@ -1016,6 +1034,7 @@
     <string name="reading_mode_summary">Cómo se organizan las páginas y cómo se mueve entre ellas.</string>
     <string name="reading_mode_title">Modo de Lectura</string>
     <string name="rotation_not_available">Girar no tiene efecto aquí porque el sistema controla la orientación de esta ventana.</string>
+    <string name="rotation_refused_by_screen">Girar no tiene efecto en esta pantalla porque el sistema impide que gire. Activa el giro automático y gira el dispositivo.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d segundo</item>

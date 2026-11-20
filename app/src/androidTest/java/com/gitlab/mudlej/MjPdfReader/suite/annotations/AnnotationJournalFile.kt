@@ -61,6 +61,11 @@ object AnnotationJournalFile {
     const val OP_SET_FIELD_TEXT = "setFieldText"
     const val OP_SET_FIELD_CHECKED = "setFieldChecked"
     const val OP_ADD_SIGNATURE = "addSignature"
+    const val OP_ADD_PAGE_NOTE = "addPageNote"
+    const val OP_MOVE_PAGE_NOTE = "movePageNote"
+    const val OP_RECOLOR_PAGE_NOTE = "recolorPageNote"
+    const val OP_SET_PAGE_NOTE_TEXT = "setPageNoteText"
+    const val OP_DELETE_PAGE_NOTE = "deletePageNote"
 
     const val STABLE_WINDOW_MS = 1_500L
 

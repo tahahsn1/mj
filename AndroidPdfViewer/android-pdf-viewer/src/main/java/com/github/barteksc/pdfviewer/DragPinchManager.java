@@ -36,11 +36,6 @@ import com.github.barteksc.pdfviewer.util.SnapEdge;
  */
 class DragPinchManager implements GestureDetector.OnGestureListener, GestureDetector.OnDoubleTapListener, ScaleGestureDetector.OnScaleGestureListener, View.OnTouchListener {
 
-    private static final float HORIZONTAL_INTENT_RATIO = 1.75f;
-    private static final float HORIZONTAL_BREAKOUT_DRAIN = 0.75f;
-    private static final float HORIZONTAL_BREAKOUT_SLOP_MULTIPLIER = 3f;
-
-    private enum AxisLock { UNDECIDED, VERTICAL, FREE }
     private enum ConsumedTapState { NONE, AWAITING_CONFIRMATION, DISCARDED }
 
     private PDFView pdfView;
@@ -53,18 +48,16 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
     private boolean scaling = false;
     private float scaleRenderZoom;
     private boolean enabled = false;
-    private AxisLock axisLock = AxisLock.UNDECIDED;
-    private float lockedHorizontalResistance = 0f;
+    private final ScrollAxisLock axisLock;
     private ConsumedTapState consumedTapState = ConsumedTapState.NONE;
     private long consumedTapDownTime;
-    private final int touchSlop;
 
     DragPinchManager(PDFView pdfView, AnimationManager animationManager) {
         this.pdfView = pdfView;
         this.animationManager = animationManager;
         gestureDetector = new GestureDetector(pdfView.getContext(), this);
         scaleGestureDetector = new ScaleGestureDetector(pdfView.getContext(), this);
-        touchSlop = ViewConfiguration.get(pdfView.getContext()).getScaledTouchSlop();
+        axisLock = new ScrollAxisLock(ViewConfiguration.get(pdfView.getContext()).getScaledTouchSlop());
         pdfView.setOnTouchListener(this);
     }
 
@@ -198,8 +191,7 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
     @Override
     public boolean onDown(MotionEvent e) {
         animationManager.stopFling();
-        axisLock = AxisLock.UNDECIDED;
-        lockedHorizontalResistance = 0f;
+        axisLock.reset();
         clearConsumedTapUp();
         return true;
     }
@@ -233,6 +225,11 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return true;
         }
 
+        NoteFrameManager noteFrameManager = pdfView.getNoteFrameManager();
+        if (noteFrameManager != null && noteFrameManager.isDragging()) {
+            return true;
+        }
+
         if (!scrolling) {
             animationManager.stopScrollAnimation();
         }
@@ -240,9 +237,11 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
         pdfView.setRenderInteractionActive(true);
         if (pdfView.isZooming() || pdfView.isSwipeEnabled()) {
             if (pdfView.isHorizontalSwipeDisabled()) distanceX = 0;
-            if (pdfView.isFreeScrollMode()) distanceX = applyAxisLock(e1, e2, distanceX, distanceY);
-
-            pdfView.moveRelativeTo(-distanceX, -distanceY);
+            if (pdfView.isFreeScrollMode()) {
+                moveAlongLockedAxis(e1, e2, distanceX, distanceY);
+            } else {
+                pdfView.moveRelativeTo(-distanceX, -distanceY);
+            }
         }
         if (!scaling) {
             pdfView.loadPageByOffset();
@@ -250,25 +249,15 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
         return true;
     }
 
-    float applyAxisLock(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
-        if (axisLock == AxisLock.UNDECIDED && e1 != null) {
-            float totalDx = e2.getX() - e1.getX();
-            float totalDy = e2.getY() - e1.getY();
-            if (Math.hypot(totalDx, totalDy) >= touchSlop) {
-                axisLock = Math.abs(totalDx) > HORIZONTAL_INTENT_RATIO * Math.abs(totalDy)
-                        ? AxisLock.FREE
-                        : AxisLock.VERTICAL;
-            }
+    private void moveAlongLockedAxis(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
+        float offsetX = pdfView.getCurrentXOffset();
+        float offsetY = pdfView.getCurrentYOffset();
+        if (e1 != null) {
+            axisLock.track(e2.getX() - e1.getX(), e2.getY() - e1.getY(), distanceX, distanceY, offsetX, offsetY);
         }
-        if (axisLock == AxisLock.VERTICAL) {
-            lockedHorizontalResistance = Math.max(0f,
-                    lockedHorizontalResistance + Math.abs(distanceX) - HORIZONTAL_BREAKOUT_DRAIN * Math.abs(distanceY));
-            if (lockedHorizontalResistance >= touchSlop * HORIZONTAL_BREAKOUT_SLOP_MULTIPLIER) {
-                axisLock = AxisLock.FREE;
-                lockedHorizontalResistance = 0f;
-            }
-        }
-        return axisLock == AxisLock.FREE ? distanceX : 0;
+        pdfView.moveTo(
+                axisLock.heldOffsetX(offsetX) - axisLock.lockedX(distanceX),
+                axisLock.heldOffsetY(offsetY) - axisLock.lockedY(distanceY));
     }
 
     private void onScrollEnd(MotionEvent event) {
@@ -297,7 +286,10 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return false;
         }
         if (pdfView.isHorizontalSwipeDisabled()) velocityX = 0;
-        if (pdfView.isFreeScrollMode() && axisLock != AxisLock.FREE) velocityX = 0;
+        if (pdfView.isFreeScrollMode()) {
+            velocityX = axisLock.lockedX(velocityX);
+            velocityY = axisLock.lockedY(velocityY);
+        }
         //if (pdfView.isVerticalSwipeDisabled()) velocityX = 0;
 
         if (pdfView.isPageFlingEnabled()) {
@@ -392,6 +384,7 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return false;
         }
         scaling = true;
+        axisLock.forgetAnchor();
         animationManager.stopScrollAnimation();
         scaleRenderZoom = pdfView.getZoom();
         pdfView.cacheManager.setScaling(true);
@@ -423,8 +416,7 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             animationManager.stopFling();
         }
         if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-            axisLock = AxisLock.UNDECIDED;
-            lockedHorizontalResistance = 0f;
+            axisLock.reset();
             clearConsumedTapUp(event.getDownTime());
         }
         if (textSelectionManager != null && textSelectionManager.handleTouch(event)) {
@@ -433,6 +425,11 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
 
         StampPlacementManager stampPlacementManager = pdfView.getStampPlacementManager();
         if (stampPlacementManager != null && stampPlacementManager.handleTouch(event)) {
+            return true;
+        }
+
+        NoteFrameManager noteFrameManager = pdfView.getNoteFrameManager();
+        if (noteFrameManager != null && noteFrameManager.handleTouch(event)) {
             return true;
         }
 

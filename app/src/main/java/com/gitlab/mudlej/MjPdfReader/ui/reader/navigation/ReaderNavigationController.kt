@@ -53,6 +53,7 @@ class ReaderNavigationController(
     private val launchGoToPageGrid: (Intent) -> Unit,
     private val onSearchBarTopBottomChanged: (Int) -> Unit = {},
     private val showHighlightCard: (PDFView.HighlightAnnotation) -> Unit = {},
+    private val showNoteCard: (PDFView.PageNote) -> Unit = {},
 ) {
 
     private val searchNavigationController =
@@ -220,6 +221,16 @@ class ReaderNavigationController(
         if (resultCode == PDF.TABLE_OF_CONTENTS_RESULT_OK) {
             val pageIndex = intent?.getIntExtra(PDF.chosenTableOfContentsEntryKey, pdf.pageNumber) ?: return
             historyManager.recordJump(ReaderHistoryManager.Origin.BOOKMARK, pageIndex)
+            if (intent.getBooleanExtra(PDF.chosenPageNoteKey, false)) {
+                @Suppress("DEPRECATION")
+                focusOnNote(
+                    pageIndex,
+                    intent.getStringExtra(PDF.chosenHighlightGroupKey).orEmpty(),
+                    intent.getIntExtra(PDF.chosenHighlightAnnotationIndexKey, -1),
+                    intent.getParcelableExtra(PDF.chosenHighlightBoundsKey),
+                )
+                return
+            }
             @Suppress("DEPRECATION")
             focusOnHighlight(
                 pageIndex,
@@ -250,6 +261,45 @@ class ReaderNavigationController(
             return
         }
         openHighlightCard(pageIndex, groupKey, annotationIndex, focusedBounds)
+    }
+
+    private fun focusOnNote(pageIndex: Int, groupKey: String, annotationIndex: Int, bounds: RectF?) {
+        val pdfView = binding.pdfView
+        if (bounds == null) {
+            pdfView.jumpTo(pageIndex)
+            return
+        }
+        val targetZoom = max(pdfView.zoom, pdfView.midZoom).coerceAtMost(pdfView.maxZoom)
+        val focusedBounds = pdfView.focusOnPdfRect(pageIndex, bounds, targetZoom)
+        if (focusedBounds == null) {
+            pdfView.jumpTo(pageIndex)
+            return
+        }
+        val documentUri = pdf.uri
+        scope.launch {
+            val note = withContext(Dispatchers.IO) {
+                pdfView.getPageNotes(pageIndex).firstOrNull { note ->
+                    if (groupKey.isNotEmpty()) note.groupKey == groupKey else note.annotationIndex == annotationIndex
+                }
+            } ?: return@launch
+            if (pdf.uri != documentUri) {
+                return@launch
+            }
+            showNoteCard(
+                PDFView.PageNote(
+                    note.pageIndex,
+                    note.annotationIndex,
+                    note.groupKey,
+                    note.pdfBounds,
+                    focusedBounds,
+                    note.color,
+                    note.text,
+                    note.author,
+                    note.date,
+                    note.editable,
+                ),
+            )
+        }
     }
 
     private fun openHighlightCard(pageIndex: Int, groupKey: String?, annotationIndex: Int, viewBounds: RectF) {

@@ -11,7 +11,7 @@ import com.gitlab.mudlej.MjPdfReader.databinding.TableOfContentsRowItemBinding
 
 class TableOfContentsAdapter(
     val bookmarkFunctions: TableOfContentsFunctions,
-    val activity: TableOfContentsActivity
+    val activity: TableOfContentsActivity,
 ) : ListAdapter<TableOfContentsRow, TableOfContentsViewHolder>(TableOfContentsComparator()) {
 
     private val tree = TableOfContentsTree()
@@ -20,9 +20,22 @@ class TableOfContentsAdapter(
         get() = tree.query
         set(value) { tree.query = value }
     var currentEntryPath: String? = null
+    var hasNestedEntries = false
+        private set
+    var onRowsChanged: (() -> Unit)? = null
+
+    override fun onCurrentListChanged(
+        previousList: MutableList<TableOfContentsRow>,
+        currentList: MutableList<TableOfContentsRow>,
+    ) {
+        onRowsChanged?.invoke()
+    }
+
+    fun placeOf(row: TableOfContentsRow): TableOfContentsPlace = tableOfContentsPlace(row, currentEntryPath)
 
     fun submitEntries(newRoots: List<TableOfContentsEntry>, commitCallback: (() -> Unit)? = null) {
         tree.roots = newRoots
+        hasNestedEntries = newRoots.any { it.hasSubEntries() }
         refresh(commitCallback)
     }
 

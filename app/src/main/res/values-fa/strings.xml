@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">چفت صفحه و پرش صفحه</string>
     <string name="features_reading_snap_body">چفت صفحه نما را پس از پیمایش با نزدیک‌ترین صفحه هم‌تراز می‌کند.\nپرش صفحه با هر کشیدن سریع دقیقاً یک صفحه ورق می‌زند.</string>
     <string name="features_reading_browser_title">پیمایش شبیه مرورگر</string>
-    <string name="features_reading_browser_body">بدون انحراف جانبی به‌صورت عمودی پیمایش کنید؛ نما تنها با یک کشیدن کاملاً افقی به پهلو حرکت می‌کند.</string>
+    <string name="features_reading_browser_body">در هر لحظه فقط در یک جهت پیمایش کنید: کشیدن عمودی به پهلو منحرف نمی‌شود و کشیدن افقی به بالا یا پایین منحرف نمی‌شود.</string>
     <string name="features_reading_auto_scroll_title">پیمایش خودکار</string>
     <string name="features_reading_auto_scroll_body">خواندن دست‌آزاد با سرعت قابل تنظیم، همان سرعت واقعی روی هر دستگاه.\nهنگام لمس صفحه متوقف می‌شود.\nهر سند سرعت خودش را به خاطر می‌سپارد.</string>
     <string name="features_reading_dark_title">پوسته صفحات PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">رنگ‌های هایلایت و رفتار شناسایی</string>
     <string name="highlight_colors">رنگ‌های هایلایت</string>
     <string name="highlight_colors_summary">شش رنگ نمایش‌داده‌شده در نوار هایلایت را انتخاب کنید.</string>
+    <string name="highlight_author_title">نام نویسنده</string>
+    <string name="highlight_author_summary">همراه هایلایت‌ها و یادداشت‌های جدید ذخیره می‌شود. برنامه‌های PDF دیگر آن را به‌عنوان نویسنده نشان می‌دهند.</string>
     <string name="highlight_colors_max_toast">می‌توانید %1$d رنگ انتخاب کنید. ابتدا یکی را از انتخاب خارج کنید.</string>
+    <string name="highlight_colors_add_custom">افزودن رنگ دلخواه</string>
+    <string name="highlight_colors_remove_custom">حذف %1$s</string>
+    <string name="highlight_custom_color_title">رنگ هایلایت دلخواه</string>
+    <string name="highlight_custom_color_add">افزودن</string>
+    <string name="highlight_custom_color_invalid">رنگی مانند #FFFF00 وارد کنید</string>
+    <string name="highlight_custom_color_duplicate">این رنگ از قبل در فهرست هست</string>
+    <string name="highlight_custom_color_added_unselected">رنگ اضافه شد. برای استفاده از آن، رنگ دیگری را از انتخاب خارج کنید.</string>
     <string name="add_note">افزودن یادداشت</string>
     <string name="view_note">دیدن یادداشت</string>
     <string name="note">یادداشت</string>
@@ -253,6 +262,8 @@
     <string name="delete_note_title">یادداشت حذف شود؟</string>
     <string name="delete_note_message">این یادداشت از هایلایت حذف خواهد شد.</string>
     <string name="note_failed">ذخیره یادداشت ناموفق بود</string>
+    <string name="delete_page_note_message">این یادداشت از صفحه حذف خواهد شد.</string>
+    <string name="note_placed_hint">یادداشت را برای جابه‌جایی بکشید، یا یک گوشه را برای تغییر اندازه</string>
     <string name="translate">ترجمه</string>
     <string name="settings_translation">ترجمه و فرهنگ لغت</string>
     <string name="settings_translation_summary">متن انتخاب‌شده را ترجمه کنید و واژه‌ها را به‌صورت آفلاین تعریف کنید</string>
@@ -260,6 +271,9 @@
     <string name="translate_with_summary">انتخاب کنید متن انتخاب‌شده چگونه ترجمه شود</string>
     <string name="translation_mode_installed_apps">برنامه‌های نصب‌شده</string>
     <string name="translation_mode_web_translator">مترجم وب</string>
+    <string name="translation_app_title">برنامه ترجمه</string>
+    <string name="translation_app_ask">هر بار بپرس</string>
+    <string name="translation_app_always">همیشه از این برنامه استفاده شود</string>
     <string name="translation_engine_title">موتور</string>
     <string name="translation_engine_custom">نشانی دلخواه</string>
     <string name="translation_engine_unstable">%1$s (ناپایدار)</string>
@@ -353,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">ورق زدن صفحه با دکمه‌های ماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">دکمه‌های پیش و پس ماوس صفحات را تغییر می‌دهند. وقتی خاموش است، دکمه پس ماوس خواننده را می‌بندد.</string>
     <string name="browser_scroll_mode_title">پیمایش شبیه مرورگر</string>
-    <string name="browser_scroll_mode_summary">بدون انحراف جانبی به‌صورت عمودی پیمایش کنید؛ نما تنها با یک کشیدن کاملاً افقی به پهلو حرکت می‌کند.</string>
+    <string name="browser_scroll_mode_summary">در هر لحظه فقط در یک جهت پیمایش کنید: کشیدن عمودی به پهلو منحرف نمی‌شود و کشیدن افقی به بالا یا پایین منحرف نمی‌شود.</string>
     <string name="jump_back">پرش به عقب</string>
     <string name="jump_forward">پرش به جلو</string>
     <string name="navigation_history">تاریخچه پیمایش</string>
@@ -485,6 +499,7 @@
     <string name="highlight_brown">هایلایت قهوه‌ای</string>
     <string name="highlight_cyan">هایلایت فیروزه‌ای</string>
     <string name="highlight_red">هایلایت قرمز</string>
+    <string name="highlight_custom">هایلایت %1$s</string>
     <string name="color_yellow">زرد</string>
     <string name="color_orange">نارنجی</string>
     <string name="color_pink_red">صورتی-قرمز</string>
@@ -601,6 +616,7 @@
     <string name="collapse_all">جمع کردن همه</string>
     <string name="locate_me">پیدا کردن موقعیت من</string>
     <string name="table_of_contents">فهرست مطالب</string>
+    <string name="table_of_contents_show_borders">نمایش کادرها</string>
     <string name="screenshot_saved">تصویر صفحه به درستی نگه‌داری شد</string>
     <string name="failed_save_screenshot">نگه‌داری تصویر صفحه ناموفق بود!</string>
     <string name="links_in_file">پیوند‌ها در پرونده</string>
@@ -657,6 +673,8 @@
     <string name="always_horizontal_summary">همیشه حالت افقی را به جای حالت عمودی به کار بگیرید.</string>
     <string name="dark_theme_for_app">رابط کاربری از پوسته سامانه پیروی کند</string>
     <string name="dark_theme_for_pdf">PDF از پوسته سامانه پیروی کند</string>
+    <string name="keep_image_colors_title">حفظ رنگ تصاویر در صفحه‌های تیره</string>
+    <string name="keep_image_colors_summary">تصاویر با رنگ‌های واقعی‌شان نمایش داده شوند وقتی صفحه‌های PDF تیره هستند. صفحه‌های اسکن‌شده کامل همچنان تیره می‌شوند.</string>
     <string name="page_background_title">پس‌زمینه اطراف صفحه‌ها</string>
     <string name="page_background_follow_app">هماهنگ با پوسته رابط کاربری</string>
     <string name="page_background_follow_pdf">هماهنگ با پوسته صفحه‌های PDF</string>
@@ -1014,6 +1032,7 @@
     <string name="reading_mode_summary">نحوه چیدمان صفحات و نحوه جابه‌جایی شما بین آن‌ها.</string>
     <string name="reading_mode_title">حالت خواندن</string>
     <string name="rotation_not_available">چرخش اینجا اثری ندارد، زیرا سامانه جهت این پنجره را کنترل می‌کند.</string>
+    <string name="rotation_refused_by_screen">چرخش روی این صفحه اثری ندارد، زیرا سامانه اجازه چرخیدن آن را نمی‌دهد. به جای آن چرخش خودکار را روشن کنید و دستگاه را بچرخانید.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d ثانیه</item>

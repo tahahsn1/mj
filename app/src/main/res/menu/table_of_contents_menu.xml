@@ -35,4 +35,13 @@
         android:visible="false"
         app:showAsAction="never"/>
 
+    <item
+        android:id="@+id/show_entry_borders"
+        android:orderInCategory="5"
+        android:title="@string/table_of_contents_show_borders"
+        android:checkable="true"
+        android:checked="true"
+        android:visible="false"
+        app:showAsAction="never"/>
+
 </menu>

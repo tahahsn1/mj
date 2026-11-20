@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Sayfa Yerine Oturma ve Sayfa Fırlatma</string>
     <string name="features_reading_snap_body">Sayfa Yerine Oturma, kaydırdıktan sonra görünümü en yakın sayfaya hizalar.\nSayfa Fırlatma, her hızlı kaydırmada tam olarak bir sayfa çevirir.</string>
     <string name="features_reading_browser_title">Tarayıcı Benzeri Kaydırma</string>
-    <string name="features_reading_browser_body">Yana kaymadan dikey olarak kaydırın; görünüm yalnızca belirgin şekilde yatay bir kaydırmada yana hareket eder.</string>
+    <string name="features_reading_browser_body">Her seferinde tek yönde kaydırın: dikey kaydırma yana kaymaz, yatay kaydırma da yukarı veya aşağı kaymaz.</string>
     <string name="features_reading_auto_scroll_title">Otomatik kaydırma</string>
     <string name="features_reading_auto_scroll_body">Ayarlanabilir hızla eller serbest okuma, her cihazda aynı gerçek hız.\nSayfaya dokunduğunuzda duraklar.\nHer belge kendi hızını hatırlar.</string>
     <string name="features_reading_dark_title">PDF Sayfaları Teması</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Vurgu renkleri ve algılama davranışı</string>
     <string name="highlight_colors">Vurgu Renkleri</string>
     <string name="highlight_colors_summary">Vurgu şeridinde gösterilen 6 rengi seçin.</string>
+    <string name="highlight_author_title">Yazar adı</string>
+    <string name="highlight_author_summary">Yeni vurgular ve notlarla birlikte kaydedilir. Diğer PDF uygulamaları bunu yazar olarak gösterir.</string>
     <string name="highlight_colors_max_toast">%1$d renk seçebilirsiniz. Önce birinin seçimini kaldırın.</string>
+    <string name="highlight_colors_add_custom">Özel renk ekle</string>
+    <string name="highlight_colors_remove_custom">%1$s rengini kaldır</string>
+    <string name="highlight_custom_color_title">Özel Vurgu Rengi</string>
+    <string name="highlight_custom_color_add">Ekle</string>
+    <string name="highlight_custom_color_invalid">#FFFF00 gibi bir renk girin</string>
+    <string name="highlight_custom_color_duplicate">Bu renk zaten listede</string>
+    <string name="highlight_custom_color_added_unselected">Renk eklendi. Kullanmak için başka bir rengin seçimini kaldırın.</string>
     <string name="add_note">Not ekle</string>
     <string name="view_note">Notu görüntüle</string>
     <string name="note">Not</string>
@@ -253,6 +262,8 @@
     <string name="delete_note_title">Not silinsin mi?</string>
     <string name="delete_note_message">Bu not vurgudan kaldırılacak.</string>
     <string name="note_failed">Not kaydedilemedi</string>
+    <string name="delete_page_note_message">Bu not sayfadan kaldırılacak.</string>
+    <string name="note_placed_hint">Taşımak için notu, yeniden boyutlandırmak için bir köşesini sürükleyin</string>
     <string name="translate">Çevir</string>
     <string name="settings_translation">Çeviri ve Sözlük</string>
     <string name="settings_translation_summary">Seçilen metni çevirin ve kelimeleri çevrimdışı tanımlayın</string>
@@ -260,6 +271,9 @@
     <string name="translate_with_summary">Seçilen metnin nasıl çevrileceğini seçin</string>
     <string name="translation_mode_installed_apps">Yüklü uygulamalar</string>
     <string name="translation_mode_web_translator">Web çevirici</string>
+    <string name="translation_app_title">Çeviri uygulaması</string>
+    <string name="translation_app_ask">Her seferinde sor</string>
+    <string name="translation_app_always">Her zaman bu uygulamayı kullan</string>
     <string name="translation_engine_title">Motor</string>
     <string name="translation_engine_custom">Özel URL</string>
     <string name="translation_engine_unstable">%1$s (kararsız)</string>
@@ -353,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Fare Düğmeleriyle Sayfa Çevir</string>
     <string name="turn_page_by_mouse_buttons_summary">Farenin geri ve ileri düğmeleri sayfaları değiştirir. Kapalıyken, farenin geri düğmesi okuyucuyu kapatır.</string>
     <string name="browser_scroll_mode_title">Tarayıcı Benzeri Kaydırma</string>
-    <string name="browser_scroll_mode_summary">Yana kaymadan dikey olarak kaydırın; görünüm yalnızca belirgin şekilde yatay bir kaydırmada yana hareket eder.</string>
+    <string name="browser_scroll_mode_summary">Her seferinde tek yönde kaydırın: dikey kaydırma yana kaymaz, yatay kaydırma da yukarı veya aşağı kaymaz.</string>
     <string name="jump_back">Geri Atla</string>
     <string name="jump_forward">İleri Atla</string>
     <string name="navigation_history">Gezinme Geçmişi</string>
@@ -485,6 +499,7 @@
     <string name="highlight_brown">Kahverengi vurgula</string>
     <string name="highlight_cyan">Camgöbeği vurgula</string>
     <string name="highlight_red">Kırmızı vurgula</string>
+    <string name="highlight_custom">%1$s vurgula</string>
     <string name="color_yellow">Sarı</string>
     <string name="color_orange">Turuncu</string>
     <string name="color_pink_red">Pembe-Kırmızı</string>
@@ -601,6 +616,7 @@
     <string name="collapse_all">Tümünü daralt</string>
     <string name="locate_me">Beni bul</string>
     <string name="table_of_contents">İçindekiler Tablosu</string>
+    <string name="table_of_contents_show_borders">Kenarlıkları Göster</string>
     <string name="screenshot_saved">Ekran görüntüsü başarıyla kaydedildi</string>
     <string name="failed_save_screenshot">Ekran görüntüsü kaydedilemedi!</string>
     <string name="links_in_file">Dosyadaki Bağlantılar</string>
@@ -657,6 +673,8 @@
     <string name="always_horizontal_summary">Portre modu yerine her zaman manzara / yatay modu kullanın.</string>
     <string name="dark_theme_for_app">UI Sistem Temasını Takip Ediyor</string>
     <string name="dark_theme_for_pdf">PDF Sistem Temasını Takip Ediyor</string>
+    <string name="keep_image_colors_title">Koyu sayfalarda görsel renklerini koru</string>
+    <string name="keep_image_colors_summary">PDF sayfaları koyu olduğunda görselleri gerçek renkleriyle göster. Tam sayfa taramalar yine de koyulaştırılır.</string>
     <string name="page_background_title">Sayfaların Etrafındaki Arka Plan</string>
     <string name="page_background_follow_app">Arayüz temasına uy</string>
     <string name="page_background_follow_pdf">PDF sayfa temasına uy</string>
@@ -1014,6 +1032,7 @@
     <string name="reading_mode_summary">Sayfaların nasıl düzenleneceği ve aralarında nasıl geçiş yapacağınız.</string>
     <string name="reading_mode_title">Okuma Modu</string>
     <string name="rotation_not_available">Bu pencerenin yönünü sistem kontrol ettiğinden Döndür\'ün burada bir etkisi yok.</string>
+    <string name="rotation_refused_by_screen">Sistem bu ekranın dönmesine izin vermediğinden Döndür\'ün burada bir etkisi yok. Bunun yerine otomatik döndürmeyi açın ve cihazı çevirin.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d saniye</item>

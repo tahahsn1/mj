@@ -201,6 +201,67 @@ public class PdfDocument {
         }
     }
 
+    public static class PageNote {
+        public static final int SUBTYPE_TEXT = 1;
+
+        private final int annotationIndex;
+        private final int subtype;
+        private final String groupKey;
+        private final RectF bounds;
+        private final int color;
+        private final String text;
+        private final String author;
+        private final String date;
+
+        public PageNote(int annotationIndex, int subtype, String groupKey, RectF bounds, int color,
+                        String text, String author, String date) {
+            this.annotationIndex = annotationIndex;
+            this.subtype = subtype;
+            this.groupKey = groupKey == null ? "" : groupKey;
+            this.bounds = bounds;
+            this.color = color;
+            this.text = text == null ? "" : text;
+            this.author = author == null ? "" : author;
+            this.date = date == null ? "" : date;
+        }
+
+        public int getAnnotationIndex() {
+            return annotationIndex;
+        }
+
+        public int getSubtype() {
+            return subtype;
+        }
+
+        public boolean isEditable() {
+            return subtype == SUBTYPE_TEXT;
+        }
+
+        public String getGroupKey() {
+            return groupKey;
+        }
+
+        public RectF getBounds() {
+            return bounds;
+        }
+
+        public int getColor() {
+            return color;
+        }
+
+        public String getText() {
+            return text;
+        }
+
+        public String getAuthor() {
+            return author;
+        }
+
+        public String getDate() {
+            return date;
+        }
+    }
+
     public static class FontInfo {
         private final String name;
         private final boolean embedded;

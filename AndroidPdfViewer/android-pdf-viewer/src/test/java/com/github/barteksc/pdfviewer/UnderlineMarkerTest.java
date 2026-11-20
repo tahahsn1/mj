@@ -9,22 +9,9 @@ public class UnderlineMarkerTest {
     private static final int YELLOW = 0xFFFFF176;
 
     @Test
-    public void anAppUnderlineIsAlwaysDrawnAndAnotherAppsOnlyAtNightOrWithANote() {
-        assertTrue(UnderlineMarker.shouldDraw(true, false, false));
-        assertFalse(UnderlineMarker.shouldDraw(false, false, false));
-        assertTrue(UnderlineMarker.shouldDraw(false, true, false));
-        assertTrue(UnderlineMarker.shouldDraw(false, false, true));
-    }
-
-    @Test
-    public void anAppUnderlineUsesTheDarkInkByDayAndThePaletteColorAtNight() {
-        assertEquals(UnderlineInk.of(YELLOW), UnderlineMarker.color(YELLOW, true, false));
-        assertEquals(YELLOW, UnderlineMarker.color(YELLOW, true, true));
-    }
-
-    @Test
-    public void anotherAppsUnderlineKeepsItsOwnOpaqueColor() {
-        assertEquals(0xFF336699, UnderlineMarker.color(0x80336699, false, false));
+    public void anUnderlineUsesTheDarkInkByDayAndThePaletteColorAtNight() {
+        assertEquals(UnderlineInk.of(YELLOW), UnderlineMarker.color(YELLOW, false));
+        assertEquals(YELLOW, UnderlineMarker.color(YELLOW, true));
     }
 
     @Test

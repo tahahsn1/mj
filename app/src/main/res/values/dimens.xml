@@ -20,8 +20,15 @@
 
     <dimen name="properties_padding">5dp</dimen>
 
-    <dimen name="bookmark_indent_step">24dp</dimen>
-    <dimen name="bookmark_card_horizontal_margin">8dp</dimen>
+    <dimen name="bookmark_indent_step">20dp</dimen>
+    <dimen name="bookmark_card_horizontal_margin">4dp</dimen>
+    <dimen name="table_of_contents_row_corner_radius">24dp</dimen>
+    <dimen name="table_of_contents_row_min_height">48dp</dimen>
+    <dimen name="table_of_contents_section_corner_radius">28dp</dimen>
+    <dimen name="table_of_contents_section_inset">4dp</dimen>
+    <dimen name="table_of_contents_section_gap">8dp</dimen>
+    <dimen name="table_of_contents_section_stroke">1dp</dimen>
+    <dimen name="table_of_contents_guide_offset">24dp</dimen>
 
     <dimen name="intro_dot_margin">4dp</dimen>
 </resources>

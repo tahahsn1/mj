@@ -285,7 +285,16 @@
     <string name="settings_highlighting_summary">Barvy zvýraznění a chování rozpoznávání</string>
     <string name="highlight_colors">Barvy zvýraznění</string>
     <string name="highlight_colors_summary">Vyberte 6 barev zobrazených na liště zvýraznění.</string>
+    <string name="highlight_author_title">Jméno autora</string>
+    <string name="highlight_author_summary">Ukládá se s novými zvýrazněními a poznámkami. Jiné aplikace pro PDF ho zobrazují jako autora.</string>
     <string name="highlight_colors_max_toast">Maximální počet barev: %1$d. Nejprve zrušte výběr jedné z nich.</string>
+    <string name="highlight_colors_add_custom">Přidat vlastní barvu</string>
+    <string name="highlight_colors_remove_custom">Odebrat %1$s</string>
+    <string name="highlight_custom_color_title">Vlastní barva zvýraznění</string>
+    <string name="highlight_custom_color_add">Přidat</string>
+    <string name="highlight_custom_color_invalid">Zadejte barvu například jako #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Tato barva už v seznamu je</string>
+    <string name="highlight_custom_color_added_unselected">Barva byla přidána. Chcete-li ji použít, zrušte výběr jiné barvy.</string>
     <string name="add_note">Přidat poznámku</string>
     <string name="view_note">Zobrazit poznámku</string>
     <string name="note">Poznámka</string>
@@ -295,6 +304,8 @@
     <string name="delete_note_title">Smazat poznámku?</string>
     <string name="delete_note_message">Tato poznámka bude ze zvýraznění odebrána.</string>
     <string name="note_failed">Poznámku se nepodařilo uložit</string>
+    <string name="delete_page_note_message">Tato poznámka bude ze stránky odebrána.</string>
+    <string name="note_placed_hint">Poznámku přesunete přetažením, velikost změníte tažením za roh</string>
     <string name="translate">Přeložit</string>
     <string name="settings_translation">Překlad a slovník</string>
     <string name="settings_translation_summary">Překlad vybraného textu a výklad slov offline</string>
@@ -582,6 +593,7 @@
     <string name="highlight_brown">Zvýraznit hnědě</string>
     <string name="highlight_cyan">Zvýraznit azurově</string>
     <string name="highlight_red">Zvýraznit červeně</string>
+    <string name="highlight_custom">Zvýraznit barvou %1$s</string>
     <string name="color_yellow">Žlutá</string>
     <string name="color_orange">Oranžová</string>
     <string name="color_pink_red">Růžovočervená</string>
@@ -718,6 +730,7 @@
     <string name="collapse_all">Sbalit vše</string>
     <string name="locate_me">Najít aktuální místo</string>
     <string name="table_of_contents">Obsah</string>
+    <string name="table_of_contents_show_borders">Zobrazit ohraničení</string>
     <string name="screenshot_saved">Snímek obrazovky byl uložen</string>
     <string name="failed_save_screenshot">Snímek obrazovky se nepodařilo uložit!</string>
     <string name="links_in_file">Odkazy v souboru</string>
@@ -774,6 +787,8 @@
     <string name="always_horizontal_summary">Při otevírání PDF ve výchozím stavu otočit obrazovku na šířku.</string>
     <string name="dark_theme_for_app">Motiv rozhraní</string>
     <string name="dark_theme_for_pdf">Motiv stránek PDF</string>
+    <string name="keep_image_colors_title">Zachovat barvy obrázků na tmavých stránkách</string>
+    <string name="keep_image_colors_summary">Zobrazovat obrázky v jejich skutečných barvách, když jsou stránky PDF tmavé. Celostránkové skeny se stále ztmaví.</string>
     <string name="page_background_title">Pozadí kolem stránek</string>
     <string name="page_background_follow_app">Podle motivu rozhraní</string>
     <string name="page_background_follow_pdf">Podle motivu stránek PDF</string>

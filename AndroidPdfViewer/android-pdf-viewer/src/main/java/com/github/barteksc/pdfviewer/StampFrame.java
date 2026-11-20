@@ -18,28 +18,39 @@ final class StampFrame {
     }
 
     void resize(StampPlacementManager.DragMode mode, float dxFrame, float frameWidth, float frameHeight, float aspect) {
-        float minWidth = MIN_WIDTH_PAGE_FRACTION * frameWidth;
+        resize(mode, dxFrame, frameWidth, frameHeight, aspect, MIN_WIDTH_PAGE_FRACTION * frameWidth, Float.MAX_VALUE);
+    }
+
+    void resize(StampPlacementManager.DragMode mode, float dxFrame, float frameWidth, float frameHeight, float aspect,
+                float minWidth, float sizeCap) {
         float width = (right - left);
         float newWidth;
         float maxWidth;
         switch (mode) {
             case RESIZE_TL:
                 newWidth = width - dxFrame;
-                maxWidth = Math.min(right, bottom / aspect);
+                maxWidth = Math.min(Math.min(right, bottom / aspect), sizeCap);
                 newWidth = clamp(newWidth, minWidth, maxWidth);
                 left = right - newWidth;
                 top = bottom - newWidth * aspect;
                 break;
+            case RESIZE_TR:
+                newWidth = width + dxFrame;
+                maxWidth = Math.min(Math.min(frameWidth - left, bottom / aspect), sizeCap);
+                newWidth = clamp(newWidth, minWidth, maxWidth);
+                right = left + newWidth;
+                top = bottom - newWidth * aspect;
+                break;
             case RESIZE_BL:
                 newWidth = width - dxFrame;
-                maxWidth = Math.min(right, (frameHeight - top) / aspect);
+                maxWidth = Math.min(Math.min(right, (frameHeight - top) / aspect), sizeCap);
                 newWidth = clamp(newWidth, minWidth, maxWidth);
                 left = right - newWidth;
                 bottom = top + newWidth * aspect;
                 break;
             case RESIZE_BR:
                 newWidth = width + dxFrame;
-                maxWidth = Math.min(frameWidth - left, (frameHeight - top) / aspect);
+                maxWidth = Math.min(Math.min(frameWidth - left, (frameHeight - top) / aspect), sizeCap);
                 newWidth = clamp(newWidth, minWidth, maxWidth);
                 right = left + newWidth;
                 bottom = top + newWidth * aspect;

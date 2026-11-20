@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Przyciąganie strony i szybkie przewijanie strony</string>
     <string name="features_reading_snap_body">Przyciąganie strony wyrównuje widok do najbliższej strony po przewinięciu.\nSzybkie przewijanie strony przechodzi dokładnie o jedną stronę przy szybkim przesunięciu.</string>
     <string name="features_reading_browser_title">Przewijanie jak w przeglądarce</string>
-    <string name="features_reading_browser_body">Przewijaj pionowo bez bocznego dryfowania; widok przesuwa się w bok tylko przy wyraźnie poziomym przesunięciu.</string>
+    <string name="features_reading_browser_body">Przewijaj w jednym kierunku naraz: pionowe przesunięcie nie dryfuje w bok, a poziome nie dryfuje w górę ani w dół.</string>
     <string name="features_reading_auto_scroll_title">Automatyczne przewijanie</string>
     <string name="features_reading_auto_scroll_body">Czytanie bez rąk z regulowaną prędkością, taką samą rzeczywistą prędkością na każdym urządzeniu.\nPauzuje, gdy dotykasz strony.\nKażdy dokument zapamiętuje własną prędkość.</string>
     <string name="features_reading_dark_title">Motyw stron PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Kolory zaznaczeń i zachowanie wykrywania</string>
     <string name="highlight_colors">Kolory zaznaczeń</string>
     <string name="highlight_colors_summary">Wybierz 6 kolorów pokazywanych na pasku zaznaczeń.</string>
+    <string name="highlight_author_title">Nazwa autora</string>
+    <string name="highlight_author_summary">Zapisywana z nowymi zaznaczeniami i notatkami. Inne aplikacje PDF pokazują ją jako autora.</string>
     <string name="highlight_colors_max_toast">Możesz wybrać %1$d kolorów. Najpierw odznacz jeden.</string>
+    <string name="highlight_colors_add_custom">Dodaj własny kolor</string>
+    <string name="highlight_colors_remove_custom">Usuń %1$s</string>
+    <string name="highlight_custom_color_title">Własny kolor zaznaczenia</string>
+    <string name="highlight_custom_color_add">Dodaj</string>
+    <string name="highlight_custom_color_invalid">Wpisz kolor, np. #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Ten kolor jest już na liście</string>
+    <string name="highlight_custom_color_added_unselected">Dodano kolor. Odznacz inny kolor, aby go użyć.</string>
     <string name="add_note">Dodaj notatkę</string>
     <string name="view_note">Zobacz notatkę</string>
     <string name="note">Notatka</string>
@@ -253,6 +262,8 @@
     <string name="delete_note_title">Usunąć notatkę?</string>
     <string name="delete_note_message">Ta notatka zostanie usunięta z zaznaczenia.</string>
     <string name="note_failed">Nie udało się zapisać notatki</string>
+    <string name="delete_page_note_message">Ta notatka zostanie usunięta ze strony.</string>
+    <string name="note_placed_hint">Przeciągnij notatkę, aby ją przenieść, lub róg, aby zmienić rozmiar</string>
     <string name="translate">Tłumacz</string>
     <string name="settings_translation">Tłumaczenie i słownik</string>
     <string name="settings_translation_summary">Tłumacz zaznaczony tekst i sprawdzaj definicje słów offline</string>
@@ -260,6 +271,9 @@
     <string name="translate_with_summary">Wybierz, w jaki sposób tłumaczony jest zaznaczony tekst</string>
     <string name="translation_mode_installed_apps">Zainstalowane aplikacje</string>
     <string name="translation_mode_web_translator">Tłumacz internetowy</string>
+    <string name="translation_app_title">Aplikacja do tłumaczenia</string>
+    <string name="translation_app_ask">Pytaj za każdym razem</string>
+    <string name="translation_app_always">Zawsze używaj tej aplikacji</string>
     <string name="translation_engine_title">Silnik</string>
     <string name="translation_engine_custom">Własny URL</string>
     <string name="translation_engine_unstable">%1$s (niestabilny)</string>
@@ -353,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Przewracaj strony przyciskami myszy</string>
     <string name="turn_page_by_mouse_buttons_summary">Przyciski wstecz i dalej myszy zmieniają strony. Gdy wyłączone, przycisk wstecz myszy zamyka czytnik.</string>
     <string name="browser_scroll_mode_title">Przewijanie jak w przeglądarce</string>
-    <string name="browser_scroll_mode_summary">Przewijaj pionowo bez bocznego dryfowania; widok przesuwa się w bok tylko przy wyraźnie poziomym przesunięciu.</string>
+    <string name="browser_scroll_mode_summary">Przewijaj w jednym kierunku naraz: pionowe przesunięcie nie dryfuje w bok, a poziome nie dryfuje w górę ani w dół.</string>
     <string name="jump_back">Wróć</string>
     <string name="jump_forward">Idź dalej</string>
     <string name="navigation_history">Historia nawigacji</string>
@@ -485,6 +499,7 @@
     <string name="highlight_brown">Zaznaczenie brązowe</string>
     <string name="highlight_cyan">Zaznaczenie błękitne</string>
     <string name="highlight_red">Zaznaczenie czerwone</string>
+    <string name="highlight_custom">Zaznaczenie %1$s</string>
     <string name="color_yellow">Żółty</string>
     <string name="color_orange">Pomarańczowy</string>
     <string name="color_pink_red">Różowo-czerwony</string>
@@ -601,6 +616,7 @@
     <string name="collapse_all">Zwiń wszystko</string>
     <string name="locate_me">Zlokalizuj mnie</string>
     <string name="table_of_contents">Spis treści</string>
+    <string name="table_of_contents_show_borders">Pokaż obramowanie</string>
     <string name="screenshot_saved">Zrzut ekranu zapisany pomyślnie</string>
     <string name="failed_save_screenshot">Nie można zapisać zrzutu ekranu!</string>
     <string name="links_in_file">Linki w pliku</string>
@@ -657,6 +673,8 @@
     <string name="always_horizontal_summary">Zawsze używaj trybu krajobrazowego / poziomego zamiast trybu portretowego.</string>
     <string name="dark_theme_for_app">Interfejs użytkownika zgodny z motywem systemu</string>
     <string name="dark_theme_for_pdf">PDF zgodny z motywem systemu</string>
+    <string name="keep_image_colors_title">Zachowaj kolory obrazów na ciemnych stronach</string>
+    <string name="keep_image_colors_summary">Pokazuj obrazy w ich prawdziwych kolorach, gdy strony PDF są ciemne. Skany całych stron nadal są przyciemniane.</string>
     <string name="page_background_title">Tło wokół stron</string>
     <string name="page_background_follow_app">Zgodnie z motywem interfejsu</string>
     <string name="page_background_follow_pdf">Zgodnie z motywem stron PDF</string>
@@ -1032,6 +1050,7 @@
     <string name="reading_mode_summary">Jak strony są rozmieszczone i jak przechodzisz między nimi.</string>
     <string name="reading_mode_title">Tryb czytania</string>
     <string name="rotation_not_available">Obróć nie działa tutaj, ponieważ orientacją tego okna steruje system.</string>
+    <string name="rotation_refused_by_screen">Obróć nie działa na tym ekranie, ponieważ system nie pozwala go obracać. Zamiast tego włącz autoobracanie i obróć urządzenie.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d sekunda</item>

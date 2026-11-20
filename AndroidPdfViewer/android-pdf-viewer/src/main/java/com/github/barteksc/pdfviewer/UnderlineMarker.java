@@ -11,15 +11,8 @@ final class UnderlineMarker {
 
     private UnderlineMarker() {}
 
-    static boolean shouldDraw(boolean appOwned, boolean nightMode, boolean hasNote) {
-        return appOwned || nightMode || hasNote;
-    }
-
-    static int color(int markColor, boolean appOwned, boolean nightMode) {
-        if (nightMode) {
-            return 0xFF000000 | (markColor & 0x00FFFFFF);
-        }
-        return appOwned ? UnderlineInk.of(markColor) : 0xFF000000 | (markColor & 0x00FFFFFF);
+    static int color(int markColor, boolean nightMode) {
+        return nightMode ? 0xFF000000 | (markColor & 0x00FFFFFF) : UnderlineInk.of(markColor);
     }
 
     static float width(float lineHeight, float density) {

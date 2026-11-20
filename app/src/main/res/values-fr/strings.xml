@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Centrage de la page et Glisser pour changer de page</string>
     <string name="features_reading_snap_body">Centrage de la page aligne la vue sur la page la plus proche après le défilement.\nGlisser pour changer de page tourne exactement une page par glissement rapide.</string>
     <string name="features_reading_browser_title">Défilement façon navigateur</string>
-    <string name="features_reading_browser_body">Défilez verticalement sans dérive latérale ; la vue ne se déplace latéralement que lors d\'un glissement clairement horizontal.</string>
+    <string name="features_reading_browser_body">Défilez dans une seule direction à la fois : un glissement vertical ne dérive pas latéralement et un glissement horizontal ne dérive ni vers le haut ni vers le bas.</string>
     <string name="features_reading_auto_scroll_title">Défilement automatique</string>
     <string name="features_reading_auto_scroll_body">Lecture mains libres à vitesse réglable, la même vitesse réelle sur tous les appareils.\nSe met en pause lorsque vous touchez la page.\nChaque document mémorise sa propre vitesse.</string>
     <string name="features_reading_dark_title">Thème des pages du PDF</string>
@@ -243,7 +243,16 @@
     <string name="settings_highlighting_summary">Couleurs de surlignage et comportement de détection</string>
     <string name="highlight_colors">Couleurs de surlignage</string>
     <string name="highlight_colors_summary">Choisissez les 6 couleurs affichées dans la barre de surlignage.</string>
+    <string name="highlight_author_title">Nom de l\'auteur</string>
+    <string name="highlight_author_summary">Enregistré avec les nouveaux surlignages et les nouvelles notes. Les autres applications PDF l\'affichent comme auteur.</string>
     <string name="highlight_colors_max_toast">Vous pouvez choisir %1$d couleurs. Désélectionnez-en une d\'abord.</string>
+    <string name="highlight_colors_add_custom">Ajouter une couleur personnalisée</string>
+    <string name="highlight_colors_remove_custom">Retirer %1$s</string>
+    <string name="highlight_custom_color_title">Couleur de surlignage personnalisée</string>
+    <string name="highlight_custom_color_add">Ajouter</string>
+    <string name="highlight_custom_color_invalid">Saisissez une couleur comme #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Cette couleur est déjà dans la liste</string>
+    <string name="highlight_custom_color_added_unselected">Couleur ajoutée. Désélectionnez une autre couleur pour l\'utiliser.</string>
     <string name="add_note">Ajouter une note</string>
     <string name="view_note">Voir la note</string>
     <string name="note">Note</string>
@@ -253,6 +262,8 @@
     <string name="delete_note_title">Supprimer la note ?</string>
     <string name="delete_note_message">Cette note sera retirée du surlignage.</string>
     <string name="note_failed">Impossible d\'enregistrer la note</string>
+    <string name="delete_page_note_message">Cette note sera retirée de la page.</string>
+    <string name="note_placed_hint">Faites glisser la note pour la déplacer, ou un coin pour la redimensionner</string>
     <string name="translate">Traduire</string>
     <string name="settings_translation">Traduction et dictionnaire</string>
     <string name="settings_translation_summary">Traduisez le texte sélectionné et définissez des mots hors ligne</string>
@@ -260,6 +271,9 @@
     <string name="translate_with_summary">Choisissez comment le texte sélectionné est traduit</string>
     <string name="translation_mode_installed_apps">Applications installées</string>
     <string name="translation_mode_web_translator">Traducteur web</string>
+    <string name="translation_app_title">Application de traduction</string>
+    <string name="translation_app_ask">Toujours demander</string>
+    <string name="translation_app_always">Toujours utiliser cette application</string>
     <string name="translation_engine_title">Moteur</string>
     <string name="translation_engine_custom">URL personnalisée</string>
     <string name="translation_engine_unstable">%1$s (instable)</string>
@@ -353,7 +367,7 @@
     <string name="turn_page_by_mouse_buttons_title">Tourner les pages avec les boutons de la souris</string>
     <string name="turn_page_by_mouse_buttons_summary">Les boutons précédent et suivant de la souris changent de page. Lorsque désactivé, le bouton précédent de la souris ferme le lecteur.</string>
     <string name="browser_scroll_mode_title">Défilement façon navigateur</string>
-    <string name="browser_scroll_mode_summary">Défilez verticalement sans dérive latérale ; la vue ne se déplace latéralement que lors d\'un glissement clairement horizontal.</string>
+    <string name="browser_scroll_mode_summary">Défilez dans une seule direction à la fois : un glissement vertical ne dérive pas latéralement et un glissement horizontal ne dérive ni vers le haut ni vers le bas.</string>
     <string name="jump_back">Revenir en arrière</string>
     <string name="jump_forward">Aller en avant</string>
     <string name="navigation_history">Historique de navigation</string>
@@ -485,6 +499,7 @@
     <string name="highlight_brown">Surligner en marron</string>
     <string name="highlight_cyan">Surligner en cyan</string>
     <string name="highlight_red">Surligner en rouge</string>
+    <string name="highlight_custom">Surligner en %1$s</string>
     <string name="color_yellow">Jaune</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink_red">Rose-Rouge</string>
@@ -601,6 +616,7 @@
     <string name="collapse_all">Tout replier</string>
     <string name="locate_me">Me localiser</string>
     <string name="table_of_contents">Table des matières</string>
+    <string name="table_of_contents_show_borders">Afficher les bordures</string>
     <string name="screenshot_saved">Copie d\'écran sauvegardée avec succès</string>
     <string name="failed_save_screenshot">Impossible de sauvegarder la copie d\'écran</string>
     <string name="links_in_file">Liens dans le fichier</string>
@@ -657,6 +673,8 @@
     <string name="always_horizontal_summary">Toujours utiliser le mode horizontal/paysage au lieu du mode vertical/portrait.</string>
     <string name="dark_theme_for_app">L\'interface utilisateur respecte le thème du système</string>
     <string name="dark_theme_for_pdf">Le PDF respecte le thème du système</string>
+    <string name="keep_image_colors_title">Conserver les couleurs des images sur les pages sombres</string>
+    <string name="keep_image_colors_summary">Afficher les images dans leurs vraies couleurs quand les pages PDF sont sombres. Les numérisations pleine page restent assombries.</string>
     <string name="page_background_title">Arrière-plan autour des pages</string>
     <string name="page_background_follow_app">Suivre le thème de l\'interface</string>
     <string name="page_background_follow_pdf">Suivre le thème des pages PDF</string>
@@ -1022,6 +1040,7 @@
     <string name="reading_mode_summary">Comment les pages sont disposées et comment vous passez de l\'une à l\'autre.</string>
     <string name="reading_mode_title">Mode de lecture</string>
     <string name="rotation_not_available">Pivoter n\'a aucun effet ici car le système contrôle l\'orientation de cette fenêtre.</string>
+    <string name="rotation_refused_by_screen">Pivoter n\'a aucun effet sur cet écran car le système l\'empêche de tourner. Activez plutôt la rotation automatique et tournez l\'appareil.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d seconde</item>
