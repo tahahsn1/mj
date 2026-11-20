@@ -1044,6 +1044,7 @@
     <string name="reading_mode_summary">Jak strony są rozmieszczone i jak przechodzisz między nimi.</string>
     <string name="reading_mode_title">Tryb czytania</string>
     <string name="rotation_not_available">Obróć nie działa tutaj, ponieważ orientacją tego okna steruje system.</string>
+    <string name="rotation_refused_by_screen">Obróć nie działa na tym ekranie, ponieważ system nie pozwala go obracać. Zamiast tego włącz autoobracanie i obróć urządzenie.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d sekunda</item>

@@ -1062,6 +1062,7 @@
     <string name="reading_mode_summary">طريقة ترتيب الصفحات وكيفية التنقل بينها.</string>
     <string name="reading_mode_title">وضع القراءة</string>
     <string name="rotation_not_available">لا تأثير للتدوير هنا لأن النظام يتحكم في اتجاه هذه النافذة.</string>
+    <string name="rotation_refused_by_screen">لا تأثير للتدوير على هذه الشاشة لأن النظام يمنع دورانها. فعّل التدوير التلقائي وأدر الجهاز بدلًا من ذلك.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="zero">%d ثانية</item>

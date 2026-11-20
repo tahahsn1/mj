@@ -1034,6 +1034,7 @@
     <string name="reading_mode_summary">Comment les pages sont disposées et comment vous passez de l\'une à l\'autre.</string>
     <string name="reading_mode_title">Mode de lecture</string>
     <string name="rotation_not_available">Pivoter n\'a aucun effet ici car le système contrôle l\'orientation de cette fenêtre.</string>
+    <string name="rotation_refused_by_screen">Pivoter n\'a aucun effet sur cet écran car le système l\'empêche de tourner. Activez plutôt la rotation automatique et tournez l\'appareil.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d seconde</item>

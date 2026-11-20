@@ -1034,6 +1034,7 @@
     <string name="reading_mode_summary">Como as páginas são organizadas e como você navega entre elas.</string>
     <string name="reading_mode_title">Modo de Leitura</string>
     <string name="rotation_not_available">Girar não tem efeito aqui porque o sistema controla a orientação desta janela.</string>
+    <string name="rotation_refused_by_screen">Girar não tem efeito nesta tela porque o sistema impede que ela gire. Ative a rotação automática e gire o dispositivo.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d segundo</item>

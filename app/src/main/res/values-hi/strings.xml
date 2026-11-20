@@ -1026,6 +1026,7 @@
     <string name="reading_mode_summary">पेज कैसे व्यवस्थित होते हैं और आप उनके बीच कैसे जाते हैं।</string>
     <string name="reading_mode_title">पढ़ने का मोड</string>
     <string name="rotation_not_available">घुमाने का यहाँ कोई असर नहीं है क्योंकि इस विंडो का ओरिएंटेशन सिस्टम नियंत्रित करता है।</string>
+    <string name="rotation_refused_by_screen">इस स्क्रीन पर घुमाने का कोई असर नहीं है क्योंकि सिस्टम इसे घूमने नहीं देता। इसके बजाय ऑटो-रोटेट चालू करें और डिवाइस को घुमाएँ।</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d सेकंड</item>

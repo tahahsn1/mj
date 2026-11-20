@@ -590,6 +590,7 @@
     <string name="copy_consent_just_open">Just read it</string>
     <string name="copy_consent_remember">Remember my choice for shared files</string>
     <string name="rotation_not_available">Rotate has no effect here because the system controls the orientation of this window.</string>
+    <string name="rotation_refused_by_screen">Rotate has no effect on this screen because the system keeps it from turning. Turn on auto-rotate and turn the device instead.</string>
     <string name="highlight_yellow">Highlight yellow</string>
     <string name="highlight_green">Highlight green</string>
     <string name="highlight_blue">Highlight blue</string>

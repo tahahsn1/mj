@@ -1026,6 +1026,7 @@
     <string name="reading_mode_summary">نحوه چیدمان صفحات و نحوه جابه‌جایی شما بین آن‌ها.</string>
     <string name="reading_mode_title">حالت خواندن</string>
     <string name="rotation_not_available">چرخش اینجا اثری ندارد، زیرا سامانه جهت این پنجره را کنترل می‌کند.</string>
+    <string name="rotation_refused_by_screen">چرخش روی این صفحه اثری ندارد، زیرا سامانه اجازه چرخیدن آن را نمی‌دهد. به جای آن چرخش خودکار را روشن کنید و دستگاه را بچرخانید.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d ثانیه</item>

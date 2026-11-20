@@ -1044,6 +1044,7 @@
     <string name="reading_mode_summary">Як розташовані сторінки і як ви переміщуєтеся між ними.</string>
     <string name="reading_mode_title">Режим читання</string>
     <string name="rotation_not_available">Обертання тут не діє, бо орієнтацією цього вікна керує система.</string>
+    <string name="rotation_refused_by_screen">Обертання на цьому екрані не діє, бо система не дає його обертати. Натомість увімкніть автоповорот і поверніть пристрій.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d секунда</item>

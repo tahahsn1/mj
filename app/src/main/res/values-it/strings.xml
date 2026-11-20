@@ -1028,6 +1028,7 @@
     <string name="reading_mode_summary">Come le pagine sono disposte e come ti sposti tra di esse.</string>
     <string name="reading_mode_title">Modalità di lettura</string>
     <string name="rotation_not_available">Ruota non ha effetto qui perché il sistema controlla l\'orientamento di questa finestra.</string>
+    <string name="rotation_refused_by_screen">Ruota non ha effetto su questo schermo perché il sistema ne impedisce la rotazione. Attiva invece la rotazione automatica e ruota il dispositivo.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d secondo</item>

@@ -1017,6 +1017,7 @@
     <string name="reading_mode_summary">页面的排列方式，以及您在页面间移动的方式。</string>
     <string name="reading_mode_title">阅读模式</string>
     <string name="rotation_not_available">旋转在此处无效，因为此窗口的方向由系统控制。</string>
+    <string name="rotation_refused_by_screen">此屏幕的旋转受系统限制，因此旋转在此无效。请开启自动旋转并转动设备。</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d 秒</item>

@@ -1026,6 +1026,7 @@
     <string name="reading_mode_summary">Hoe pagina\'s worden gerangschikt en hoe je ertussen beweegt.</string>
     <string name="reading_mode_title">Leesmodus</string>
     <string name="rotation_not_available">Draaien heeft hier geen effect omdat het systeem de oriëntatie van dit venster bepaalt.</string>
+    <string name="rotation_refused_by_screen">Draaien heeft op dit scherm geen effect omdat het systeem het niet laat draaien. Zet in plaats daarvan automatisch draaien aan en draai het apparaat.</string>
 
     <plurals name="hide_delay_seconds">
         <item quantity="one">%d seconde</item>
