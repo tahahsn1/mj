@@ -21,6 +21,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import java.util.UUID
 
 fun getFileName(context: Context, uri: Uri): String {
     var result: String? = null
@@ -131,20 +132,24 @@ internal fun String.takeUtf8Bytes(maxBytes: Int): String = buildString {
 fun pdfShareUri(context: Context, sourceUri: Uri, displayName: String): Uri {
     val shareDir = File(context.cacheDir, SHARE_CACHE_DIR).apply { mkdirs() }
     val expiredBefore = System.currentTimeMillis() - SHARE_CACHE_MAX_AGE_MILLIS
-    shareDir.listFiles()?.forEach { file ->
-        if (file.name.endsWith(PDF_SUFFIX, ignoreCase = true) && file.lastModified() < expiredBefore) {
-            file.delete()
+    shareDir.listFiles()?.forEach { entry ->
+        if (entry.lastModified() < expiredBefore) {
+            entry.deleteRecursively()
         }
     }
 
-    val target = File(shareDir, ensurePdfFileName(displayName))
+    val copyDir = File(shareDir, UUID.randomUUID().toString())
+    if (!copyDir.mkdirs()) {
+        throw IOException("Unable to create a share folder")
+    }
+    val target = File(copyDir, ensurePdfFileName(displayName))
     try {
         context.contentResolver.openInputStream(sourceUri).use { input ->
             input ?: throw IOException("Unable to open source for sharing")
             FileOutputStream(target).use { output -> input.copyTo(output) }
         }
     } catch (e: Exception) {
-        target.delete()
+        copyDir.deleteRecursively()
         throw e
     }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)

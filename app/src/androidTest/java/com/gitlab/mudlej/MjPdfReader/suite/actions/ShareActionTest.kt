@@ -23,6 +23,9 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
@@ -208,6 +211,52 @@ class ShareActionTest {
             )
         }
     }
+
+    @Test
+    @TestId("ACT-60")
+    fun sharingTheAppsOwnSharedCopyAgainKeepsBothCopiesWhole() {
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.NEVER_COPY.name)
+        IntentStubs.stubChooser()
+        val contentUri = mediaStoreUriFor(ActionsFixtures.NORMAL)
+        val original = sha256(contentUri)
+
+        val firstCopy = ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(contentUri)).use {
+            act.awaitReady()
+            act.runFromActionsDialog(ActionLabels.of(ConfigurableAction.SHARE))
+            sharedStreamOf(ShareIntents.awaitChooser())
+        }
+
+        val chooserCount = Intents.getIntents().size
+        val secondCopy = ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(firstCopy)).use {
+            act.awaitReady()
+            act.runFromActionsDialog(ActionLabels.of(ConfigurableAction.SHARE))
+            sharedStreamOf(ShareIntents.awaitChooser(after = chooserCount))
+        }
+
+        assertTrue(
+            "each share must get its own copy, both read $firstCopy",
+            firstCopy != secondCopy,
+        )
+        assertEquals(
+            "the second copy must be the app's own copy, it read $secondCopy",
+            "${TestEnvironment.targetPackage}$FILE_PROVIDER_SUFFIX",
+            secondCopy.authority,
+        )
+        assertArrayEquals(
+            "sharing the shared copy again must leave that copy whole",
+            original,
+            sha256(firstCopy),
+        )
+        assertArrayEquals(
+            "the second copy must hold the whole document",
+            original,
+            sha256(secondCopy),
+        )
+    }
+
+    private fun sharedStreamOf(chooser: Intent): Uri =
+        IntentCompat.getParcelableExtra(ShareIntents.payloadOf(chooser), Intent.EXTRA_STREAM, Uri::class.java)
+            ?: throw AssertionError("The share payload carries no EXTRA_STREAM")
 
     private fun sha256(uri: Uri): ByteArray {
         val digest = MessageDigest.getInstance("SHA-256")
