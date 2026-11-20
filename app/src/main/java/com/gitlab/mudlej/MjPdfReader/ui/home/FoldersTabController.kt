@@ -107,11 +107,13 @@ class FoldersTabController(
 
         breadcrumbAdapter.submit(contents.crumbs)
         folderAdapter.submitList(contents.folders)
-        val fileItems = if (lastIndex.phase == ScanPhase.IDLE || lastIndex.phase == ScanPhase.INCOMPLETE) {
-            libraryController.reconcileWithScan(lastItems, contents.files)
-        } else {
-            libraryController.mergeDuringDiscovery(lastItems, contents.files)
-        }
+        val fileItems = libraryController.folderSort().sort(
+            if (lastIndex.phase == ScanPhase.IDLE || lastIndex.phase == ScanPhase.INCOMPLETE) {
+                libraryController.reconcileWithScan(lastItems, contents.files)
+            } else {
+                libraryController.mergeDuringDiscovery(lastItems, contents.files)
+            }
+        )
         filesAdapter.submitList(fileItems)
         if (BuildConfig.DEBUG) {
             HomeDebugState.noteRendered(HomeTab.FOLDERS, contents.folders.size + fileItems.size)

@@ -57,6 +57,7 @@ class LibraryPresentationTest {
         val presentation = presentation()
         val plan = LibraryPresentation.Plan(
             filter = ListFilter.ALL,
+            libraryFilter = LibraryFilter.NONE,
             items = emptyList(),
             sections = listOf(HomeSection.Chips),
             canonical = true,
@@ -134,6 +135,54 @@ class LibraryPresentationTest {
                 assertEquals("filter=$filter progress=$progress", expected, sections)
             }
         }
+    }
+
+    @Test fun notesProgressReplacesTheEmptyStateUnderHasNotes() {
+        val progress = ScanProgress.FindingNotes(4, 9)
+        for (filter in listOf(ListFilter.ALL, ListFilter.READING)) {
+            val sections = LibraryPresentation.buildSections(
+                filter, progress, itemsEmpty = true,
+                hasFullAccess = { true }, showScanSetup = { false }, libraryFilter = LibraryFilter.HAS_NOTES,
+            )
+
+            assertEquals(
+                listOf(
+                    HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES),
+                    HomeSection.ScanProgressRow(progress),
+                ),
+                sections,
+            )
+        }
+    }
+
+    @Test fun anEmptyLibraryFilterShowsItsOwnEmptyStateUnderEveryChip() {
+        for (filter in listOf(ListFilter.ALL, ListFilter.READING)) {
+            for (libraryFilter in LibraryFilter.entries.filter { it != LibraryFilter.NONE }) {
+                val sections = LibraryPresentation.buildSections(
+                    filter, progress = null, itemsEmpty = true,
+                    hasFullAccess = { true }, showScanSetup = { false }, libraryFilter = libraryFilter,
+                )
+
+                assertEquals(
+                    "$filter $libraryFilter",
+                    listOf(HomeSection.Chips, HomeSection.ActiveFilter(libraryFilter), emptyFor(libraryFilter)),
+                    sections,
+                )
+            }
+        }
+    }
+
+    private fun emptyFor(filter: LibraryFilter): HomeSection.EmptyState = when (filter) {
+        LibraryFilter.NOT_STARTED -> HomeSection.EmptyState(
+            R.string.home_empty_status_title, R.string.home_empty_not_started_message,
+        )
+        LibraryFilter.BOOKMARKED -> HomeSection.EmptyState(
+            R.string.home_empty_status_title, R.string.home_empty_bookmarked_message,
+        )
+        LibraryFilter.HAS_NOTES -> HomeSection.EmptyState(
+            R.string.home_empty_status_title, R.string.home_empty_notes_message,
+        )
+        LibraryFilter.NONE -> emptyStatus
     }
 
     @Test fun permissionAndSetupCardsPrecedeChipsAndProgress() {

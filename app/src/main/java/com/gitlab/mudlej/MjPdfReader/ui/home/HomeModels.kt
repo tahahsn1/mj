@@ -20,8 +20,15 @@ enum class HomeProgressStyle { RING, BAR }
 
 enum class HomeGridSize(val targetCellDp: Int) { SMALL(96), MEDIUM(120), LARGE(150) }
 
-enum class HomeSortOrder { LAST_OPENED, NAME }
+enum class HomeSortOrder { LAST_OPENED, NAME, DATE_MODIFIED, SIZE, PAGE_COUNT, PROGRESS }
 
 enum class ListFilter { RECENT, ALL, FAVORITE, TO_READ, READING, ON_HOLD, COMPLETED, ABANDONED }
+
+enum class LibraryFilter(@StringRes val labelRes: Int) {
+    NONE(R.string.home_filter_none),
+    NOT_STARTED(R.string.home_filter_not_started),
+    BOOKMARKED(R.string.home_filter_bookmarked),
+    HAS_NOTES(R.string.home_filter_has_notes),
+}
 
 enum class ScanMode { NOT_CONFIGURED, WHOLE_DEVICE, SELECTED_LOCATIONS }

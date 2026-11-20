@@ -16,6 +16,9 @@ interface UserBookmarkDao {
     @Query("SELECT * FROM UserBookmark ORDER BY fileHash, sortOrder, pageIndex")
     fun findAll(): List<UserBookmark>
 
+    @Query("SELECT DISTINCT fileHash FROM UserBookmark")
+    fun findBookmarkedHashes(): List<String>
+
     @Query("SELECT COALESCE(MAX(sortOrder), -1) + 1 FROM UserBookmark WHERE fileHash = :fileHash")
     fun nextSortOrder(fileHash: String): Int
 

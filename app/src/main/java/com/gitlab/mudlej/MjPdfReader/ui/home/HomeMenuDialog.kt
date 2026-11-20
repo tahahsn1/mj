@@ -21,6 +21,7 @@ class HomeMenuDialog(
     private val onViewModeChanged: () -> Unit,
     private val onGridSizeChanged: () -> Unit,
     private val onSortChanged: () -> Unit,
+    private val onLibraryFilterChanged: () -> Unit,
     private val onFolderModeChanged: () -> Unit,
     private val onShowStats: () -> Unit,
     private val hasFullAccess: () -> Boolean,
@@ -39,18 +40,22 @@ class HomeMenuDialog(
             if (tab == HomeTab.LIBRARY) View.VISIBLE else View.GONE
         binding.foldersSection.visibility =
             if (tab == HomeTab.FOLDERS) View.VISIBLE else View.GONE
+        binding.sortSection.visibility =
+            if (tab == HomeTab.RECENT) View.GONE else View.VISIBLE
+        binding.libraryFilterSection.visibility =
+            if (tab == HomeTab.LIBRARY) View.VISIBLE else View.GONE
         binding.menuDivider.visibility =
             if (tab == HomeTab.RECENT) View.GONE else View.VISIBLE
 
         bindViewMode(binding)
         bindGridSize(binding)
-        bindSort(binding)
+        bindSort(binding, tab)
+        bindLibraryFilter(binding)
         bindFoldersMode(binding)
         updateGridSizeVisibility(binding)
 
         SegmentedButtonStyler.attach(binding.viewModeGroup)
         SegmentedButtonStyler.attach(binding.gridSizeGroup)
-        SegmentedButtonStyler.attach(binding.sortGroup)
         SegmentedButtonStyler.attach(binding.foldersModeGroup)
 
         binding.settingsRow.setOnClickListener {
@@ -136,27 +141,76 @@ class HomeMenuDialog(
         }
     }
 
-    private fun bindSort(binding: DialogHomeMenuBinding) {
-        binding.sortGroup.check(
-            when (pref.getHomeSort()) {
-                HomeSortOrder.LAST_OPENED -> R.id.sortLastOpenedButton
-                HomeSortOrder.NAME -> R.id.sortNameButton
-            }
+    private fun bindSort(binding: DialogHomeMenuBinding, tab: HomeTab) {
+        if (tab == HomeTab.RECENT) return
+        val folders = tab == HomeTab.FOLDERS
+        val orders = listOf(
+            HomeSortOrder.NAME, HomeSortOrder.LAST_OPENED, HomeSortOrder.DATE_MODIFIED,
+            HomeSortOrder.SIZE, HomeSortOrder.PAGE_COUNT, HomeSortOrder.PROGRESS,
         )
-        binding.sortGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) {
-                return@addOnButtonCheckedListener
-            }
-            val newSort = if (checkedId == R.id.sortNameButton) {
-                HomeSortOrder.NAME
+        val labels = orders.map { activity.getString(sortLabel(it)) }
+        fun current() = if (folders) pref.getHomeFolderSort() else pref.getHomeSort()
+        fun reversed() = if (folders) pref.getHomeFolderSortReversed() else pref.getHomeSortReversed()
+        fun store(order: HomeSortOrder, reversed: Boolean) {
+            if (folders) {
+                pref.setHomeFolderSort(order)
+                pref.setHomeFolderSortReversed(reversed)
             } else {
-                HomeSortOrder.LAST_OPENED
-            }
-            if (newSort != pref.getHomeSort()) {
-                pref.setHomeSort(newSort)
-                onSortChanged()
+                pref.setHomeSort(order)
+                pref.setHomeSortReversed(reversed)
             }
         }
+        fun show() {
+            binding.sortDropdown.setText(labels[orders.indexOf(current())], false)
+            val (natural, opposite) = directionLabels(current())
+            binding.sortDirectionButton.setText(if (reversed()) opposite else natural)
+        }
+
+        binding.sortDropdown.setSimpleItems(labels.toTypedArray())
+        show()
+        binding.sortDropdown.setOnItemClickListener { _, _, position, _ ->
+            val order = orders[position]
+            if (order == current()) return@setOnItemClickListener
+            store(order, reversed = false)
+            show()
+            onSortChanged()
+        }
+        binding.sortDirectionButton.setOnClickListener {
+            store(current(), !reversed())
+            show()
+            onSortChanged()
+        }
+    }
+
+    private fun sortLabel(order: HomeSortOrder): Int = when (order) {
+        HomeSortOrder.NAME -> R.string.home_sort_name
+        HomeSortOrder.LAST_OPENED -> R.string.home_sort_last_opened
+        HomeSortOrder.DATE_MODIFIED -> R.string.home_sort_date_modified
+        HomeSortOrder.SIZE -> R.string.home_sort_size
+        HomeSortOrder.PAGE_COUNT -> R.string.home_sort_page_count
+        HomeSortOrder.PROGRESS -> R.string.home_sort_progress
+    }
+
+    private fun bindLibraryFilter(binding: DialogHomeMenuBinding) {
+        val filters = LibraryFilter.entries
+        val labels = filters.map { activity.getString(it.labelRes) }
+        binding.libraryFilterDropdown.setSimpleItems(labels.toTypedArray())
+        binding.libraryFilterDropdown.setText(labels[filters.indexOf(pref.getLibraryFilter())], false)
+        binding.libraryFilterDropdown.setOnItemClickListener { _, _, position, _ ->
+            val filter = filters[position]
+            if (filter == pref.getLibraryFilter()) return@setOnItemClickListener
+            pref.setLibraryFilter(filter)
+            onLibraryFilterChanged()
+        }
+    }
+
+    private fun directionLabels(order: HomeSortOrder): Pair<Int, Int> = when (order) {
+        HomeSortOrder.NAME -> R.string.home_sort_a_to_z to R.string.home_sort_z_to_a
+        HomeSortOrder.LAST_OPENED, HomeSortOrder.DATE_MODIFIED ->
+            R.string.home_sort_newest_first to R.string.home_sort_oldest_first
+        HomeSortOrder.SIZE -> R.string.home_sort_largest_first to R.string.home_sort_smallest_first
+        HomeSortOrder.PAGE_COUNT -> R.string.home_sort_most_pages to R.string.home_sort_fewest_pages
+        HomeSortOrder.PROGRESS -> R.string.home_sort_most_read to R.string.home_sort_least_read
     }
 
     private fun bindFoldersMode(binding: DialogHomeMenuBinding) {

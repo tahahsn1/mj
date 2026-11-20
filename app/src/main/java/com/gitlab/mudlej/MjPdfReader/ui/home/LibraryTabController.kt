@@ -3,6 +3,8 @@
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.content.Context
+import android.os.SystemClock
+import android.util.Log
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
@@ -22,12 +24,13 @@ class LibraryTabController(
     scope: CoroutineScope,
     functions: HomeItemFunctions,
     private val selection: () -> Set<String>,
-    libraryController: HomeLibraryController,
+    private val libraryController: HomeLibraryController,
     hasFullAccess: () -> Boolean,
     onGrantAccessClicked: () -> Unit,
     showScanSetup: () -> Boolean,
     onScanSetupClicked: () -> Unit,
     onFilterChanged: () -> Unit,
+    onActiveFilterClicked: () -> Unit = {},
     private val onPresentationInvalidated: () -> Unit,
 ) {
     val libraryAdapter = LibraryAdapter(
@@ -48,12 +51,25 @@ class LibraryTabController(
             pref.setListFilter(filter)
             onFilterChanged()
         },
+        onActiveFilterClicked = onActiveFilterClicked,
+        onActiveFilterCleared = {
+            pref.setLibraryFilter(LibraryFilter.NONE)
+            onFilterChanged()
+        },
     )
 
+    private val notesProbe by lazy { NotesProbe(context) }
+    private val notesFinder = LibraryNotesFinder(
+        scope = scope,
+        probe = { item, password -> notesProbe.probe(item.uri, password) },
+        passwordFor = libraryController::passwordFor,
+        onProgress = { if (!hostStopped) onPresentationInvalidated() },
+    )
     private val presentation = LibraryPresentation(
-        pref, libraryController, hasFullAccess, showScanSetup,
+        pref, libraryController, hasFullAccess, showScanSetup, notesFinder,
     )
     private val renderMutex = Mutex()
+    private var presentedOrder: Triple<ListFilter, LibraryFilter, HomeSort>? = null
     private var hostStopped = false
     private val viewport = LibraryViewport(
         context, pref, libraryAdapter, sectionsAdapter,
@@ -82,13 +98,23 @@ class LibraryTabController(
         renderMutex.withLock {
             withContext(NonCancellable) {
                 presentation.onSelectionChanged(selection().isNotEmpty())
-                val plan = presentation.plan(allItems, index, libraryAdapter.currentList)
-                if (!viewport.submit(plan.items, plan.sections, plan.canonical)) return@withContext
+                val startedAt = SystemClock.elapsedRealtime()
+                val bookmarked = if (pref.getLibraryFilter() == LibraryFilter.BOOKMARKED) {
+                    libraryController.bookmarkedHashes()
+                } else emptySet()
+                val plan = presentation.plan(allItems, index, libraryAdapter.currentList, bookmarked)
+                if (BuildConfig.DEBUG) {
+                    Log.d(PERF_TAG, "plan filter=${plan.filter} libraryFilter=${plan.libraryFilter} items=${plan.items.size} ms=${SystemClock.elapsedRealtime() - startedAt}")
+                }
+                val order = Triple(plan.filter, plan.libraryFilter, libraryController.librarySort())
+                val fromTop = presentedOrder != null && presentedOrder != order
+                if (!viewport.submit(plan.items, plan.sections, plan.canonical, fromTop)) return@withContext
+                presentedOrder = order
                 val changed = presentation.commit(plan)
                 if (BuildConfig.DEBUG) {
                     HomeDebugState.noteRendered(HomeTab.LIBRARY, plan.items.size)
                     val token = HomeDebugState.notePresentationCommitted()
-                    if (plan.filter == ListFilter.ALL) {
+                    if (plan.filter == ListFilter.ALL && plan.libraryFilter == LibraryFilter.NONE) {
                         val keys = plan.items.map { it.stableKey }
                         if (!plan.canonical) {
                             ScanDebugSignals.noteAppend(keys)
@@ -137,5 +163,9 @@ class LibraryTabController(
     fun onCoversChanged() {
         sectionsAdapter.rebindCovers()
         libraryAdapter.notifyDataSetChanged()
+    }
+
+    private companion object {
+        const val PERF_TAG = "HomePerf"
     }
 }

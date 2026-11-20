@@ -126,7 +126,12 @@ internal class LibraryViewport(
         return true
     }
 
-    suspend fun submit(items: List<HomeItem>, sections: List<HomeSection>, canonical: Boolean): Boolean {
+    suspend fun submit(
+        items: List<HomeItem>,
+        sections: List<HomeSection>,
+        canonical: Boolean,
+        fromTop: Boolean = false,
+    ): Boolean {
         if (hostStopped || (canonical && (touching || scrolling))) return false
         val revision = attachmentRevision
         val view = recyclerView
@@ -134,7 +139,7 @@ internal class LibraryViewport(
         val presented = libraryAdapter.currentList
         val needsAnchor = sections != sectionsAdapter.currentList ||
             items.take(presented.size).map { it.stableKey } != presented.map { it.stableKey }
-        val anchor = if (needsAnchor) captureAnchor(manager, view, presented) else null
+        val anchor = if (needsAnchor && !fromTop) captureAnchor(manager, view, presented) else null
         val scrollAtCapture = scrolledBy
         return suspendCoroutine { continuation ->
             var finished = false
@@ -163,10 +168,14 @@ internal class LibraryViewport(
                         complete(false)
                         return@sectionsCommitted
                     }
-                    restoreAnchor(
-                        anchor?.copy(top = anchor.top - (scrolledBy - scrollAtCapture).toInt()),
-                        libraryAdapter.currentList, manager, view,
-                    )
+                    if (fromTop) {
+                        manager?.scrollToPositionWithOffset(0, 0)
+                    } else {
+                        restoreAnchor(
+                            anchor?.copy(top = anchor.top - (scrolledBy - scrollAtCapture).toInt()),
+                            libraryAdapter.currentList, manager, view,
+                        )
+                    }
                     complete(true)
                 }
             }

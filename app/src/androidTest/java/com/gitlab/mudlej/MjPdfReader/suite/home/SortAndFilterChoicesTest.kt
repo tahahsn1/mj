@@ -1,0 +1,286 @@
+// Written by Mudlej. License is GPLv3.
+
+package com.gitlab.mudlej.MjPdfReader.suite.home
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.robot.HomeRobot
+import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
+import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryFilter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@LargeTest
+@RunWith(AndroidJUnit4::class)
+@TestDuration(DurationCategory.SHORT)
+class SortAndFilterChoicesTest {
+
+    @get:Rule
+    val rules = SuiteRules.standard()
+
+    @get:Rule
+    val homeCleanup = HomeCleanupRule()
+
+    private val home = HomeRobot()
+
+    @Test
+    @TestId("HOME-88")
+    fun hasNotesListsOnlyPdfsCarryingNotes() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(WITH_NOTES, pages = 6),
+            BookSeed(WITHOUT_NOTES, pages = 3),
+            BookSeed(HomeFixtures.ALPHA, record = false),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "highlights", "highlights-plain"))
+
+        pickFilter(R.string.home_filter_has_notes)
+
+        grid.awaitTitles(listOf("highlights"))
+        HomePrefs.awaitString(Preferences.libraryFilterKey, "HAS_NOTES")
+        assertEquals("the notes search leaves no progress row once it is done", null, grid.scanProgress())
+    }
+
+    @Test
+    @TestId("HOME-89")
+    fun bookmarkedListsOnlyBooksWithABookmark() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1, lastOpened = daysAgo(2), bookmarks = listOf(0)),
+            BookSeed(HomeFixtures.BETA, pages = 1, lastOpened = daysAgo(1)),
+            BookSeed(HomeFixtures.GAMMA, record = false),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "beta", "gamma"))
+
+        pickFilter(R.string.home_filter_bookmarked)
+
+        grid.awaitTitles(listOf("alpha"))
+        HomePrefs.awaitString(Preferences.libraryFilterKey, "BOOKMARKED")
+    }
+
+    @Test
+    @TestId("HOME-90")
+    fun notStartedListsOnlyPdfsNeverOpened() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1, lastOpened = daysAgo(2)),
+            BookSeed(HomeFixtures.BETA, pages = 1),
+            BookSeed(HomeFixtures.GAMMA, record = false),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "beta", "gamma"))
+
+        pickFilter(R.string.home_filter_not_started)
+
+        grid.awaitTitles(listOf("beta", "gamma"))
+        HomePrefs.awaitString(Preferences.libraryFilterKey, "NOT_STARTED")
+    }
+
+    @Test
+    @TestId("HOME-91")
+    fun sizeSortPutsTheLargestFirstAndReverses() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(SMALL, record = false),
+            BookSeed(LARGE, record = false),
+            BookSeed(MEDIUM, record = false),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "highlights", "highlights-huge"))
+
+        home.openOverflowMenu()
+        home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
+        HomePrefs.awaitString(Preferences.homeSortKey, HomeSortOrder.SIZE.name)
+        grid.awaitTitles(listOf("highlights-huge", "highlights", "alpha"))
+
+        home.tapMenuRow(R.id.sortDirectionButton)
+        home.dismissOverflowMenu()
+
+        HomePrefs.awaitBoolean(Preferences.homeSortReversedKey, true)
+        grid.awaitTitles(listOf("alpha", "highlights", "highlights-huge"))
+    }
+
+    @Test
+    @TestId("HOME-92")
+    fun foldersKeepTheirOwnSort() {
+        val directory = rules.testDirectory.directory()
+        HomeBaselines.scopedLibrary(
+            directory,
+            BookSeed(HomeFixtures.APPLE, record = false),
+            BookSeed(HomeFixtures.BANANA, record = false),
+            BookSeed(HomeFixtures.CHERRY, record = false),
+        )
+        SettingsSeeder.seed(Preferences.homeFolderFlatKey, true)
+
+        home.launchFromLauncher()
+        home.library().awaitTitles(listOf("Apple", "banana", "Cherry"))
+        val folders = home.selectTab(HomeTab.FOLDERS)
+        folders.tapFolder(directory.name)
+        folders.awaitTitles(listOf("Apple", "banana", "Cherry"))
+
+        home.openOverflowMenu()
+        home.tapMenuRow(R.id.sortDirectionButton)
+        home.dismissOverflowMenu()
+
+        HomePrefs.awaitBoolean(Preferences.homeFolderSortReversedKey, true)
+        home.openOverflowMenu()
+        assertFalse("the Folders menu has no filter", home.isMenuRowDisplayed(R.id.libraryFilterDropdown))
+        home.dismissOverflowMenu()
+        folders.awaitTitles(listOf("Cherry", "banana", "Apple"))
+        assertFalse("the library sort is left alone", SettingsSeeder.preferences.getBoolean(Preferences.homeSortReversedKey, false))
+        home.selectTab(HomeTab.LIBRARY).awaitTitles(listOf("Apple", "banana", "Cherry"))
+    }
+
+    @Test
+    @TestId("HOME-93")
+    fun nameSortReadsNumbersByValue() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, name = "Volume 10.pdf", record = false),
+            BookSeed(HomeFixtures.BETA, name = "Volume 2.pdf", record = false),
+            BookSeed(HomeFixtures.GAMMA, name = "Volume 1.pdf", record = false),
+        )
+
+        home.launchFromLauncher()
+
+        home.library().awaitTitles(listOf("Volume 1", "Volume 2", "Volume 10"))
+    }
+
+    @Test
+    @TestId("HOME-94")
+    fun theRecentTabMenuHasNoSort() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1, lastOpened = daysAgo(1)),
+        )
+
+        home.launchFromLauncher()
+        home.selectTab(HomeTab.RECENT)
+        home.openOverflowMenu()
+
+        assertFalse("Recent shows no sort choices", home.isMenuRowDisplayed(R.id.sortDropdown))
+        assertFalse("Recent shows no filter", home.isMenuRowDisplayed(R.id.libraryFilterDropdown))
+        assertTrue("the menu itself is open", home.isMenuRowDisplayed(R.id.settingsRow))
+        home.dismissOverflowMenu()
+    }
+
+    @Test
+    @TestId("HOME-95")
+    fun changingTheSortReturnsToTheTopOfTheLibrary() {
+        val seeds = (1..40).map { BookSeed(HomeFixtures.ALPHA, name = "Book $it.pdf", record = false) } +
+            BookSeed(LARGE, record = false)
+        HomeBaselines.scopedLibrary(rules.testDirectory.directory(), *seeds.toTypedArray())
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitItemCount(seeds.size)
+        assertEquals("Book 1", grid.titles().first())
+
+        home.openOverflowMenu()
+        home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
+        home.dismissOverflowMenu()
+        Await.until("the largest file leads the grid") { grid.titles().firstOrNull() == "highlights-huge" }
+
+        assertTrue("the chip row is still on screen", home.isMenuRowDisplayed(R.id.chipAllFiles))
+        assertEquals(grid.items().first().stableKey, grid.firstVisibleAnchor()?.stableKey)
+    }
+
+    @Test
+    @TestId("HOME-96")
+    fun theFilterNarrowsTheSelectedChip() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1, lastOpened = daysAgo(3), reading = ReadingStatus.READING, bookmarks = listOf(0)),
+            BookSeed(HomeFixtures.BETA, pages = 1, lastOpened = daysAgo(2), reading = ReadingStatus.READING),
+            BookSeed(HomeFixtures.GAMMA, pages = 1, lastOpened = daysAgo(1), reading = ReadingStatus.COMPLETED, bookmarks = listOf(0)),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "beta", "gamma"))
+        home.tapChip(R.id.chipReading)
+        grid.awaitTitles(listOf("alpha", "beta"))
+
+        pickFilter(R.string.home_filter_bookmarked)
+
+        grid.awaitTitles(listOf("alpha"))
+        HomePrefs.awaitString(Preferences.listFilterKey, "READING")
+
+        home.tapChip(R.id.chipAllFiles)
+        grid.awaitTitles(listOf("alpha", "gamma"))
+
+        pickFilter(R.string.home_filter_none)
+        grid.awaitTitles(listOf("alpha", "beta", "gamma"))
+    }
+
+    @Test
+    @TestId("HOME-97")
+    fun theActiveFilterBarNamesTheFilterAndClearsIt() {
+        HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1, lastOpened = daysAgo(2), bookmarks = listOf(0)),
+            BookSeed(HomeFixtures.BETA, pages = 1, lastOpened = daysAgo(1)),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "beta"))
+        assertEquals("no bar without a filter", null, grid.activeFilter())
+
+        pickFilter(R.string.home_filter_bookmarked)
+        grid.awaitTitles(listOf("alpha"))
+        assertEquals(LibraryFilter.BOOKMARKED, grid.activeFilter())
+        val expected = TestEnvironment.appString(
+            R.string.home_filter_active, TestEnvironment.appString(R.string.home_filter_bookmarked),
+        )
+        Await.until("the bar reads $expected") { grid.activeFilterLabel() == expected }
+
+        home.tapVisible(R.id.activeFilterRow)
+        assertTrue("tapping the bar opens the menu", home.isMenuRowDisplayed(R.id.libraryFilterDropdown))
+        home.dismissOverflowMenu()
+
+        home.tapVisible(R.id.activeFilterClear)
+        grid.awaitTitles(listOf("alpha", "beta"))
+        HomePrefs.awaitString(Preferences.libraryFilterKey, LibraryFilter.NONE.name)
+        Await.until("the bar is gone") { grid.activeFilter() == null }
+    }
+
+    private fun pickFilter(optionRes: Int) {
+        home.openOverflowMenu()
+        home.pickMenuOption(R.id.libraryFilterDropdown, optionRes)
+        home.dismissOverflowMenu()
+    }
+
+    private companion object {
+        const val WITH_NOTES = "highlights.pdf"
+        const val WITHOUT_NOTES = "highlights-plain.pdf"
+        const val SMALL = HomeFixtures.ALPHA
+        const val MEDIUM = "highlights.pdf"
+        const val LARGE = "highlights-huge.pdf"
+    }
+}

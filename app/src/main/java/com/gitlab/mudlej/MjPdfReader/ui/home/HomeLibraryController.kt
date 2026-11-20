@@ -125,18 +125,15 @@ class HomeLibraryController(
         PersistedGrantKeeper.releaseUnused(context, pdfRepository, uris)
     }
 
-    fun sort(items: List<HomeItem>): List<HomeItem> {
-        return when (pref.getHomeSort()) {
-            HomeSortOrder.LAST_OPENED -> items.sortedWith(
-                compareByDescending<HomeItem> { it.lastOpened }
-                    .thenBy { it.sortKey }
-                    .thenBy { it.uri.toString() }
-            )
-            HomeSortOrder.NAME -> items.sortedWith(
-                compareBy<HomeItem> { it.sortKey }.thenBy { it.uri.toString() }
-            )
-        }
-    }
+    fun librarySort() = HomeSort(pref.getHomeSort(), pref.getHomeSortReversed())
+
+    fun folderSort() = HomeSort(pref.getHomeFolderSort(), pref.getHomeFolderSortReversed())
+
+    fun sort(items: List<HomeItem>): List<HomeItem> = librarySort().sort(items)
+
+    suspend fun bookmarkedHashes(): Set<String> = pdfRepository.findBookmarkedHashes()
+
+    suspend fun passwordFor(hash: String): String? = pdfRepository.findPdfPassword(hash)
 
     fun excludeMissingRecordFiles(records: List<HomeItem>, index: LibraryIndex): LibraryIndex {
         val missingPaths = records.asSequence()
@@ -155,6 +152,7 @@ class HomeLibraryController(
             val match = recordsByPath[entry.path]
             match?.copy(
                 sizeBytes = if (match.sizeBytes > 0) match.sizeBytes else entry.size,
+                lastModified = if (match.lastModified > 0) match.lastModified else entry.lastModified,
                 length = if (match.length > 0) match.length else entry.completedPageCount,
             ) ?: HomeItem.fromScan(entry)
         }.distinctBy { it.stableKey }
@@ -171,6 +169,7 @@ class HomeLibraryController(
                 val match = recordsByPath[entry.path] ?: entry.hash?.let { recordsByHash[it] }
                 match?.copy(
                     sizeBytes = if (match.sizeBytes > 0) match.sizeBytes else entry.size,
+                    lastModified = if (match.lastModified > 0) match.lastModified else entry.lastModified,
                     length = if (match.length > 0) match.length else entry.completedPageCount,
                 ) ?: HomeItem.fromScan(entry)
             }

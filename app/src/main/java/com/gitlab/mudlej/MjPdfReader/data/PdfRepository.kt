@@ -63,6 +63,12 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
+    suspend fun findBookmarkedHashes(): Set<String> {
+        return withContext(Dispatchers.IO) {
+            database.userBookmarkDao().findBookmarkedHashes().toSet()
+        }
+    }
+
     suspend fun addUserBookmark(bookmark: UserBookmark) {
         safeWrite {
             val dao = database.userBookmarkDao()

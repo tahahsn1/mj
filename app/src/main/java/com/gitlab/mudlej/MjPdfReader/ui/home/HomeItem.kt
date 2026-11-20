@@ -23,6 +23,7 @@ data class HomeItem(
     val isScanOnly: Boolean,
     val coverKey: String,
     val sizeBytes: Long,
+    val lastModified: Long,
     val hidden: Boolean,
     val sortKey: String,
     val availability: Availability = Availability.AVAILABLE,
@@ -83,6 +84,11 @@ data class HomeItem(
                 } else {
                     0L
                 },
+                lastModified = if (record.uri.scheme == "file") {
+                    record.uri.path?.let { File(it).lastModified() } ?: 0L
+                } else {
+                    0L
+                },
                 hidden = record.hidden,
                 sortKey = sortKeyOf(record.fileName),
                 availability = availability,
@@ -108,6 +114,7 @@ data class HomeItem(
                 isScanOnly = true,
                 coverKey = contentKey,
                 sizeBytes = entry.size,
+                lastModified = entry.lastModified,
                 hidden = false,
                 sortKey = sortKeyOf(file.name),
             )

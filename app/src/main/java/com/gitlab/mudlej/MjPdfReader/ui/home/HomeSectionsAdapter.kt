@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeActiveFilterBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeChipRowBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeEmptyStateBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeHeroSectionBinding
@@ -27,6 +28,8 @@ class HomeSectionsAdapter(
     private val onScanSetupClicked: () -> Unit = {},
     private val selectedFilter: () -> ListFilter = { ListFilter.ALL },
     private val onChipSelected: (ListFilter) -> Unit = {},
+    private val onActiveFilterClicked: () -> Unit = {},
+    private val onActiveFilterCleared: () -> Unit = {},
 ) : ListAdapter<HomeSection, RecyclerView.ViewHolder>(SectionComparator()) {
 
     private var coverEpoch = 0
@@ -42,6 +45,7 @@ class HomeSectionsAdapter(
             is HomeSection.ScanSetupCard -> TYPE_SCAN_SETUP
             is HomeSection.Hero -> TYPE_HERO
             is HomeSection.Chips -> TYPE_CHIPS
+            is HomeSection.ActiveFilter -> TYPE_ACTIVE_FILTER
             is HomeSection.EmptyState -> TYPE_EMPTY_STATE
             is HomeSection.ScanProgressRow -> TYPE_SCAN_PROGRESS
         }
@@ -62,6 +66,9 @@ class HomeSectionsAdapter(
             TYPE_CHIPS -> ChipRowViewHolder(
                 ItemHomeChipRowBinding.inflate(inflater, parent, false)
             )
+            TYPE_ACTIVE_FILTER -> ActiveFilterViewHolder(
+                ItemHomeActiveFilterBinding.inflate(inflater, parent, false)
+            )
             TYPE_SCAN_PROGRESS -> ScanProgressViewHolder(
                 ItemHomeScanProgressBinding.inflate(inflater, parent, false)
             )
@@ -77,6 +84,7 @@ class HomeSectionsAdapter(
             is HomeSection.ScanSetupCard -> (holder as ScanSetupCardViewHolder).bind()
             is HomeSection.Hero -> (holder as HeroSectionViewHolder).bind(section)
             is HomeSection.Chips -> (holder as ChipRowViewHolder).bind()
+            is HomeSection.ActiveFilter -> (holder as ActiveFilterViewHolder).bind(section)
             is HomeSection.ScanProgressRow -> (holder as ScanProgressViewHolder).bind(section)
             is HomeSection.EmptyState -> (holder as EmptyStateViewHolder).bind(section)
         }
@@ -127,6 +135,19 @@ class HomeSectionsAdapter(
                 boundCoverEpoch = coverEpoch
                 heroAdapter.notifyDataSetChanged()
             }
+        }
+    }
+
+    inner class ActiveFilterViewHolder(
+        private val binding: ItemHomeActiveFilterBinding,
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(section: HomeSection.ActiveFilter) {
+            val context = binding.root.context
+            binding.activeFilterLabel.text =
+                context.getString(R.string.home_filter_active, context.getString(section.filter.labelRes))
+            binding.activeFilterRow.setOnClickListener { onActiveFilterClicked() }
+            binding.activeFilterClear.setOnClickListener { onActiveFilterCleared() }
         }
     }
 
@@ -182,6 +203,15 @@ class HomeSectionsAdapter(
                         R.string.home_scan_incomplete, progress.found
                     )
                 }
+                is ScanProgress.FindingNotes -> {
+                    binding.scanIndicator.visibility = View.VISIBLE
+                    binding.scanIndicator.isIndeterminate = false
+                    binding.scanIndicator.max = progress.total.coerceAtLeast(1)
+                    binding.scanIndicator.setProgressCompat(progress.checked, true)
+                    binding.scanLabel.text = context.getString(
+                        R.string.home_notes_finding, progress.checked, progress.total
+                    )
+                }
             }
         }
     }
@@ -214,5 +244,6 @@ class HomeSectionsAdapter(
         private const val TYPE_EMPTY_STATE = 3
         private const val TYPE_SCAN_PROGRESS = 4
         private const val TYPE_SCAN_SETUP = 5
+        private const val TYPE_ACTIVE_FILTER = 6
     }
 }

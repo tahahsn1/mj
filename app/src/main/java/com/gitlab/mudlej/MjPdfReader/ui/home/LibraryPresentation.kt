@@ -12,6 +12,7 @@ internal class LibraryPresentation(
     private val libraryController: HomeLibraryController,
     private val hasFullAccess: () -> Boolean,
     private val showScanSetup: () -> Boolean,
+    private val notesFinder: LibraryNotesFinder? = null,
 ) {
     private var committed: Plan? = null
     private var interacting = false
@@ -19,6 +20,7 @@ internal class LibraryPresentation(
 
     internal data class Plan(
         val filter: ListFilter,
+        val libraryFilter: LibraryFilter,
         val items: List<HomeItem>,
         val sections: List<HomeSection>,
         val canonical: Boolean,
@@ -35,20 +37,44 @@ internal class LibraryPresentation(
         allItems: List<HomeItem>,
         index: LibraryIndex,
         presentedItems: List<HomeItem>,
+        bookmarked: Set<String> = emptySet(),
     ): Plan {
         val filter = currentFilter()
+        val libraryFilter = pref.getLibraryFilter()
         val canonical = !interacting && !selecting &&
             (index.phase == ScanPhase.IDLE || index.phase == ScanPhase.INCOMPLETE)
-        val candidates = selectCandidates(allItems, index, filter, canonical)
+        if (libraryFilter != LibraryFilter.HAS_NOTES) notesFinder?.stop()
+        var notesProgress: ScanProgress? = null
+        val base = if (libraryFilter != LibraryFilter.NONE && filter == ListFilter.ALL) {
+            knownItems(allItems, index, canonical)
+        } else {
+            selectCandidates(allItems, index, filter, canonical)
+        }
+        val candidates = when (libraryFilter) {
+            LibraryFilter.NONE -> base
+            LibraryFilter.NOT_STARTED -> base.filter { !it.hasBeenOpened && it.pageNumber == 0 }
+            LibraryFilter.BOOKMARKED -> base.filter { it.hash in bookmarked }
+            LibraryFilter.HAS_NOTES -> {
+                val state = notesFinder?.state(base)
+                if (state != null && !state.finished) {
+                    notesProgress = ScanProgress.FindingNotes(state.checked, state.total)
+                }
+                base.filter { state != null && it.stableKey in state.withNotes }
+            }
+        }
         val previous = committed
-        val items = if (canonical || (previous != null && previous.filter != filter)) {
+        val reordered = previous != null && (previous.filter != filter || previous.libraryFilter != libraryFilter)
+        val items = if (canonical || reordered) {
             libraryController.sort(candidates)
         } else {
             stableAppend(presentedItems, candidates)
         }
         return Plan(
-            filter, items,
-            buildSections(filter, progressFor(index), items.isEmpty(), hasFullAccess, showScanSetup),
+            filter, libraryFilter, items,
+            buildSections(
+                filter, notesProgress ?: progressFor(index), items.isEmpty(),
+                hasFullAccess, showScanSetup, libraryFilter,
+            ),
             canonical, index.generation, index.revision,
         )
     }
@@ -89,6 +115,18 @@ internal class LibraryPresentation(
         return candidates.filter { !it.hidden }
     }
 
+    private fun knownItems(
+        allItems: List<HomeItem>,
+        index: LibraryIndex,
+        canonical: Boolean,
+    ): List<HomeItem> {
+        val scanned = selectCandidates(allItems, index, ListFilter.ALL, canonical)
+        val hashes = scanned.mapTo(HashSet()) { it.hash }
+        val keys = scanned.mapTo(HashSet()) { it.stableKey }
+        val unscanned = allItems.filter { !it.hidden && it.hash !in hashes && it.stableKey !in keys }
+        return scanned + unscanned
+    }
+
     private fun stableAppend(presented: List<HomeItem>, candidates: List<HomeItem>): List<HomeItem> {
         val fresh = candidates.associateBy { it.stableKey }
         val kept = presented.mapNotNull { fresh[it.stableKey] }
@@ -116,15 +154,27 @@ internal class LibraryPresentation(
             itemsEmpty: Boolean,
             hasFullAccess: () -> Boolean,
             showScanSetup: () -> Boolean,
+            libraryFilter: LibraryFilter = LibraryFilter.NONE,
         ): List<HomeSection> = buildList {
             if (!hasFullAccess()) add(HomeSection.PermissionCard())
             else if (showScanSetup()) add(HomeSection.ScanSetupCard)
             add(HomeSection.Chips)
-            if (filter == ListFilter.ALL && progress != null) add(HomeSection.ScanProgressRow(progress))
-            if (itemsEmpty && (filter != ListFilter.ALL || progress == null) && !showScanSetup()) {
+            if (libraryFilter != LibraryFilter.NONE) add(HomeSection.ActiveFilter(libraryFilter))
+            val shownProgress = progress?.takeIf { filter == ListFilter.ALL || it is ScanProgress.FindingNotes }
+            shownProgress?.let { add(HomeSection.ScanProgressRow(it)) }
+            if (itemsEmpty && shownProgress == null && !showScanSetup()) {
                 add(
-                    when (filter) {
-                        ListFilter.ALL -> HomeSection.EmptyState(
+                    when {
+                        libraryFilter == LibraryFilter.NOT_STARTED -> HomeSection.EmptyState(
+                            R.string.home_empty_status_title, R.string.home_empty_not_started_message,
+                        )
+                        libraryFilter == LibraryFilter.BOOKMARKED -> HomeSection.EmptyState(
+                            R.string.home_empty_status_title, R.string.home_empty_bookmarked_message,
+                        )
+                        libraryFilter == LibraryFilter.HAS_NOTES -> HomeSection.EmptyState(
+                            R.string.home_empty_status_title, R.string.home_empty_notes_message,
+                        )
+                        filter == ListFilter.ALL -> HomeSection.EmptyState(
                             R.string.home_empty_all_title, R.string.home_empty_all_message,
                         )
                         else -> HomeSection.EmptyState(
