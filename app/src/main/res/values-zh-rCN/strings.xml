@@ -651,6 +651,8 @@
     <string name="always_horizontal_summary">总是使用横屏模式而不是竖屏模式。</string>
     <string name="dark_theme_for_app">UI 跟随系统主题</string>
     <string name="dark_theme_for_pdf">PDF 跟随系统主题</string>
+    <string name="keep_image_colors_title">在深色页面中保留图片颜色</string>
+    <string name="keep_image_colors_summary">当 PDF 页面为深色时，以图片的真实颜色显示。整页扫描仍会变暗。</string>
     <string name="page_background_title">页面周围的背景</string>
     <string name="page_background_follow_app">跟随界面主题</string>
     <string name="page_background_follow_pdf">跟随 PDF 页面主题</string>

@@ -651,6 +651,8 @@
     <string name="always_horizontal_summary">Sempre usar o modo paisagem/horizontal em vez do modo retrato.</string>
     <string name="dark_theme_for_app">A UI segue o Tema do Sistema</string>
     <string name="dark_theme_for_pdf">PDF segue o Tema do Sistema</string>
+    <string name="keep_image_colors_title">Manter as cores das imagens em páginas escuras</string>
+    <string name="keep_image_colors_summary">Mostra as imagens com suas cores reais quando as páginas do PDF estão escuras. Digitalizações de página inteira continuam escurecidas.</string>
     <string name="page_background_title">Fundo ao redor das páginas</string>
     <string name="page_background_follow_app">Seguir o tema da interface</string>
     <string name="page_background_follow_pdf">Seguir o tema das páginas do PDF</string>

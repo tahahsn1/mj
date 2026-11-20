@@ -27,8 +27,11 @@ using namespace android;
 #include <fpdf_edit.h>
 #include <fpdf_save.h>
 #include <fpdf_progressive.h>
+#include <fpdf_transformpage.h>
 #include <string>
 
+#include <algorithm>
+#include <float.h>
 #include <set>
 #include <vector>
 
@@ -2239,6 +2242,160 @@ JNI_FUNC(jfloatArray, PdfiumCore, nativeGetFormFieldRects)(JNI_ARGS,
         FPDFPage_CloseAnnot(annot);
     }
 
+    jfloatArray result = env->NewFloatArray(values.size());
+    if (result != NULL && !values.empty()) {
+        env->SetFloatArrayRegion(result, 0, values.size(), values.data());
+    }
+    return result;
+}
+
+static const int kMaxImageFormDepth = 16;
+static const size_t kMaxImageRegions = 1024;
+
+struct UserBox {
+    float left;
+    float bottom;
+    float right;
+    float top;
+};
+
+static FS_MATRIX concatMatrix(const FS_MATRIX& inner, const FS_MATRIX& outer) {
+    FS_MATRIX result;
+    result.a = inner.a * outer.a + inner.b * outer.c;
+    result.b = inner.a * outer.b + inner.b * outer.d;
+    result.c = inner.c * outer.a + inner.d * outer.c;
+    result.d = inner.c * outer.b + inner.d * outer.d;
+    result.e = inner.e * outer.a + inner.f * outer.c + outer.e;
+    result.f = inner.e * outer.b + inner.f * outer.d + outer.f;
+    return result;
+}
+
+static void transformPoint(const FS_MATRIX& m, float x, float y, float* outX, float* outY) {
+    *outX = m.a * x + m.c * y + m.e;
+    *outY = m.b * x + m.d * y + m.f;
+}
+
+static bool intersectBox(UserBox* box, const UserBox& other) {
+    box->left = std::max(box->left, other.left);
+    box->bottom = std::max(box->bottom, other.bottom);
+    box->right = std::min(box->right, other.right);
+    box->top = std::min(box->top, other.top);
+    return box->left < box->right && box->bottom < box->top;
+}
+
+static bool applyObjectClip(FPDF_PAGEOBJECT object, const FS_MATRIX& toPage, UserBox* box) {
+    FPDF_CLIPPATH clip = FPDFPageObj_GetClipPath(object);
+    if (clip == NULL) {
+        return true;
+    }
+    int pathCount = FPDFClipPath_CountPaths(clip);
+    for (int p = 0; p < pathCount; p++) {
+        int segmentCount = FPDFClipPath_CountPathSegments(clip, p);
+        bool hasPoint = false;
+        UserBox pathBox = {0, 0, 0, 0};
+        for (int s = 0; s < segmentCount; s++) {
+            FPDF_PATHSEGMENT segment = FPDFClipPath_GetPathSegment(clip, p, s);
+            float x;
+            float y;
+            if (segment == NULL || !FPDFPathSegment_GetPoint(segment, &x, &y)) {
+                continue;
+            }
+            float pageX;
+            float pageY;
+            transformPoint(toPage, x, y, &pageX, &pageY);
+            if (!hasPoint) {
+                pathBox = {pageX, pageY, pageX, pageY};
+                hasPoint = true;
+            } else {
+                pathBox.left = std::min(pathBox.left, pageX);
+                pathBox.bottom = std::min(pathBox.bottom, pageY);
+                pathBox.right = std::max(pathBox.right, pageX);
+                pathBox.top = std::max(pathBox.top, pageY);
+            }
+        }
+        if (hasPoint && !intersectBox(box, pathBox)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool isColorImage(FPDF_PAGEOBJECT object, FPDF_PAGE page) {
+    FPDF_IMAGEOBJ_METADATA metadata;
+    if (!FPDFImageObj_GetImageMetadata(object, page, &metadata)) {
+        return false;
+    }
+    return metadata.bits_per_pixel != 1;
+}
+
+static void collectImageRegions(FPDF_PAGE page, FPDF_PAGEOBJECT form, const FS_MATRIX& toPage,
+                                const UserBox& inheritedClip, int depth, std::vector<jfloat>& values) {
+    int count = form == NULL ? FPDFPage_CountObjects(page) : FPDFFormObj_CountObjects(form);
+    for (int i = 0; i < count; i++) {
+        if (values.size() / 12 >= kMaxImageRegions) {
+            return;
+        }
+        FPDF_PAGEOBJECT object = form == NULL ? FPDFPage_GetObject(page, i)
+                                              : FPDFFormObj_GetObject(form, (unsigned long)i);
+        if (object == NULL) {
+            continue;
+        }
+        int type = FPDFPageObj_GetType(object);
+        if (type != FPDF_PAGEOBJ_IMAGE && type != FPDF_PAGEOBJ_FORM) {
+            continue;
+        }
+        UserBox clip = inheritedClip;
+        if (!applyObjectClip(object, toPage, &clip)) {
+            continue;
+        }
+        FS_MATRIX matrix;
+        if (!FPDFPageObj_GetMatrix(object, &matrix)) {
+            continue;
+        }
+        FS_MATRIX objectToPage = concatMatrix(matrix, toPage);
+        if (type == FPDF_PAGEOBJ_FORM) {
+            if (depth < kMaxImageFormDepth) {
+                collectImageRegions(page, object, objectToPage, clip, depth + 1, values);
+            }
+            continue;
+        }
+        if (!isColorImage(object, page)) {
+            continue;
+        }
+        static const float corners[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+        float quad[8];
+        UserBox quadBox = {0, 0, 0, 0};
+        for (int c = 0; c < 4; c++) {
+            transformPoint(objectToPage, corners[c][0], corners[c][1], &quad[c * 2], &quad[c * 2 + 1]);
+            if (c == 0) {
+                quadBox = {quad[0], quad[1], quad[0], quad[1]};
+            } else {
+                quadBox.left = std::min(quadBox.left, quad[c * 2]);
+                quadBox.bottom = std::min(quadBox.bottom, quad[c * 2 + 1]);
+                quadBox.right = std::max(quadBox.right, quad[c * 2]);
+                quadBox.top = std::max(quadBox.top, quad[c * 2 + 1]);
+            }
+        }
+        if (!intersectBox(&clip, quadBox)) {
+            continue;
+        }
+        values.insert(values.end(), quad, quad + 8);
+        values.push_back(clip.left);
+        values.push_back(clip.bottom);
+        values.push_back(clip.right);
+        values.push_back(clip.top);
+    }
+}
+
+JNI_FUNC(jfloatArray, PdfiumCore, nativeGetPageImageRegions)(JNI_ARGS, jlong pagePtr) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL) {
+        return env->NewFloatArray(0);
+    }
+    std::vector<jfloat> values;
+    FS_MATRIX identity = {1, 0, 0, 1, 0, 0};
+    UserBox unbounded = {-FLT_MAX, -FLT_MAX, FLT_MAX, FLT_MAX};
+    collectImageRegions(page, NULL, identity, unbounded, 0, values);
     jfloatArray result = env->NewFloatArray(values.size());
     if (result != NULL && !values.empty()) {
         env->SetFloatArrayRegion(result, 0, values.size(), values.data());

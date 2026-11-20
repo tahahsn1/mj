@@ -651,6 +651,8 @@
     <string name="always_horizontal_summary">पोर्ट्रेट मोड के बजाय हमेशा लैंडस्केप / क्षैतिज मोड का उपयोग करें।</string>
     <string name="dark_theme_for_app">यूआई सिस्टम थीम का अनुसरण करता है</string>
     <string name="dark_theme_for_pdf">पीडीएफ सिस्टम थीम का अनुसरण करता है</string>
+    <string name="keep_image_colors_title">गहरे पेजों पर चित्रों के रंग बनाए रखें</string>
+    <string name="keep_image_colors_summary">जब PDF पेज गहरे हों तो चित्रों को उनके असली रंगों में दिखाएँ। पूरे पेज के स्कैन फिर भी गहरे किए जाते हैं।</string>
     <string name="page_background_title">पेजों के आसपास का बैकग्राउंड</string>
     <string name="page_background_follow_app">इंटरफ़ेस थीम के अनुसार</string>
     <string name="page_background_follow_pdf">PDF पेजों की थीम के अनुसार</string>

@@ -85,6 +85,7 @@ class PdfFile implements ViewportMath.Layout {
     private volatile int pinnedRenderPage = -1;
     private final Map<Integer, List<PdfDocument.HighlightAnnotation>> highlightAnnotationCache = new ConcurrentHashMap<>();
     private final Map<Integer, float[]> formFieldRectCache = new ConcurrentHashMap<>();
+    private final Map<Integer, float[]> imageRegionCache = new ConcurrentHashMap<>();
     private final Map<Integer, Map<String, List<PdfDocument.HighlightAnnotation>>> highlightGroupCache =
             new ConcurrentHashMap<>();
     int debugHighlightGroupCacheMisses;
@@ -1427,6 +1428,13 @@ class PdfFile implements ViewportMath.Layout {
         }
     }
 
+    void prewarmImageRegions(int pageIndex) {
+        try {
+            getImageRegions(pageIndex);
+        } catch (Throwable ignored) {
+        }
+    }
+
     boolean refillPageCaches(int pageIndex) {
         if (disposed || pdfDocument == null) {
             return false;
@@ -1495,6 +1503,40 @@ class PdfFile implements ViewportMath.Layout {
         return formFieldRectCache.get(pageIndex);
     }
 
+    float[] peekImageRegions(int pageIndex) {
+        return imageRegionCache.get(pageIndex);
+    }
+
+    float[] getImageRegions(int pageIndex) {
+        float[] cached = imageRegionCache.get(pageIndex);
+        if (cached != null) {
+            return cached;
+        }
+        warnIfMainThreadFill("getImageRegions");
+        int docPage = documentPage(pageIndex);
+        float[] none = new float[0];
+        if (docPage < 0) {
+            imageRegionCache.put(pageIndex, none);
+            return none;
+        }
+        try {
+            openPage(pageIndex);
+        } catch (PageRenderingException e) {
+            imageRegionCache.put(pageIndex, none);
+            return none;
+        }
+        float[] values;
+        synchronized (lock) {
+            if (disposed || pdfDocument == null) {
+                return new float[0];
+            }
+            values = pdfiumCore.getPageImageRegions(pdfDocument, docPage);
+        }
+        float[] regions = NightModeImageRegions.fromNative(getPageGeometry(pageIndex), values);
+        imageRegionCache.put(pageIndex, regions);
+        return regions;
+    }
+
     static void setDebugChecksEnabled(boolean enabled) {
         debugChecksEnabled = enabled;
     }
@@ -1556,6 +1598,10 @@ class PdfFile implements ViewportMath.Layout {
 
     public void invalidateFormFieldRectCache(int pageIndex) {
         formFieldRectCache.remove(pageIndex);
+    }
+
+    void invalidateImageRegionCache(int pageIndex) {
+        imageRegionCache.remove(pageIndex);
     }
 
     public boolean setHighlightAnnotationColor(int pageIndex, int annotationIndex,
@@ -1854,6 +1900,7 @@ class PdfFile implements ViewportMath.Layout {
                 highlightGroupCache.clear();
                 highlightAnnotationCache.clear();
                 formFieldRectCache.clear();
+                imageRegionCache.clear();
                 pageRowIndexes = new int[0];
                 rowFirstPages.clear();
                 rowOffsets.clear();

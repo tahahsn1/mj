@@ -749,6 +749,8 @@
     <string name="always_horizontal_summary">PDFを開くと画面を横向きにします。</string>
     <string name="dark_theme_for_app">アプリのテーマ</string>
     <string name="dark_theme_for_pdf">PDFページのテーマ</string>
+    <string name="keep_image_colors_title">暗いページで画像の色を保持</string>
+    <string name="keep_image_colors_summary">PDFページが暗いとき、画像を本来の色で表示します。ページ全体のスキャンは引き続き暗くなります。</string>
     <string name="page_background_title">ページ周囲の背景</string>
     <string name="page_background_follow_app">インターフェースのテーマに合わせる</string>
     <string name="page_background_follow_pdf">PDFページのテーマに合わせる</string>

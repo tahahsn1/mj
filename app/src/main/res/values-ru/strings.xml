@@ -651,6 +651,8 @@
     <string name="always_horizontal_summary">Всегда использовать горизонтальный режим вместо портретного.</string>
     <string name="dark_theme_for_app">Темная тема интерфейса соответствует системной теме</string>
     <string name="dark_theme_for_pdf">PDF соответствует системной теме</string>
+    <string name="keep_image_colors_title">Сохранять цвета изображений на тёмных страницах</string>
+    <string name="keep_image_colors_summary">Показывать изображения в их настоящих цветах, когда страницы PDF тёмные. Сканы целых страниц всё равно затемняются.</string>
     <string name="page_background_title">Фон вокруг страниц</string>
     <string name="page_background_follow_app">Как тема интерфейса</string>
     <string name="page_background_follow_pdf">Как тема страниц PDF</string>

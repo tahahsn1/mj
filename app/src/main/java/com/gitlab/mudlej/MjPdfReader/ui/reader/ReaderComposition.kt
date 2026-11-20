@@ -556,6 +556,7 @@ class ReaderComposition(
             .linkHandler(readerNavigationController.createLinkHandler())
             .scrollHandle(createScrollHandle())
             .nightMode(pdfThemeController.effectivePdfDarkTheme())
+            .keepImageColorsInNightMode(pref.getKeepImageColorsInDarkTheme())
             .onTextSelectionChange(object : OnTextSelectionChangeListener {
                 override fun onTextSelectionChanged(viewBounds: RectF?, pageIndex: Int) {
                     inlineAnnotationActionController.showSelectionActions(viewBounds)

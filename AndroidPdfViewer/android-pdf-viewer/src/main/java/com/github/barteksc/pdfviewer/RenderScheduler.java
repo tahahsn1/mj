@@ -227,6 +227,9 @@ class RenderScheduler {
                 try {
                     pdfView.onPrewarmStarted(task.page);
                     pdfFile.refillPageCaches(task.page);
+                    if (pdfView.isKeepingImageColors()) {
+                        pdfFile.prewarmImageRegions(task.page);
+                    }
                     pdfView.onPrewarmComplete(task.page);
                 } finally {
                     pdfFile.unpinPage();
@@ -259,6 +262,9 @@ class RenderScheduler {
                     calculateBounds(w, h, task);
                     pdfFile.renderPageBitmap(render, task.page, roundedRenderBounds, task.annotationRendering);
                     pdfFile.prewarmPageCaches(task.page);
+                    if (pdfView.isKeepingImageColors()) {
+                        pdfFile.prewarmImageRegions(task.page);
+                    }
                 } catch (RuntimeException | Error e) {
                     render.recycle();
                     throw e;
@@ -308,6 +314,9 @@ class RenderScheduler {
                             recyclePart(render);
                             result = RenderResult.aborted();
                         } else {
+                            if (pdfView.isKeepingImageColors()) {
+                                pdfFile.prewarmImageRegions(task.page);
+                            }
                             boolean repainted = pdfView.onPreviewRendered(task.page, render, task.generation);
                             if (PdfFile.isDebugChecksEnabled()) {
                                 Log.d("MjPdfPerf", "preview p" + task.page + " " + (SystemClock.uptimeMillis() - startMs) + "ms "

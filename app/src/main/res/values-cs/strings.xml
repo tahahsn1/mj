@@ -768,6 +768,8 @@
     <string name="always_horizontal_summary">Při otevírání PDF ve výchozím stavu otočit obrazovku na šířku.</string>
     <string name="dark_theme_for_app">Motiv rozhraní</string>
     <string name="dark_theme_for_pdf">Motiv stránek PDF</string>
+    <string name="keep_image_colors_title">Zachovat barvy obrázků na tmavých stránkách</string>
+    <string name="keep_image_colors_summary">Zobrazovat obrázky v jejich skutečných barvách, když jsou stránky PDF tmavé. Celostránkové skeny se stále ztmaví.</string>
     <string name="page_background_title">Pozadí kolem stránek</string>
     <string name="page_background_follow_app">Podle motivu rozhraní</string>
     <string name="page_background_follow_pdf">Podle motivu stránek PDF</string>

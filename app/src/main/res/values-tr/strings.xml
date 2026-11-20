@@ -651,6 +651,8 @@
     <string name="always_horizontal_summary">Portre modu yerine her zaman manzara / yatay modu kullanın.</string>
     <string name="dark_theme_for_app">UI Sistem Temasını Takip Ediyor</string>
     <string name="dark_theme_for_pdf">PDF Sistem Temasını Takip Ediyor</string>
+    <string name="keep_image_colors_title">Koyu sayfalarda görsel renklerini koru</string>
+    <string name="keep_image_colors_summary">PDF sayfaları koyu olduğunda görselleri gerçek renkleriyle göster. Tam sayfa taramalar yine de koyulaştırılır.</string>
     <string name="page_background_title">Sayfaların Etrafındaki Arka Plan</string>
     <string name="page_background_follow_app">Arayüz temasına uy</string>
     <string name="page_background_follow_pdf">PDF sayfa temasına uy</string>
