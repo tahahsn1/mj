@@ -37,7 +37,9 @@ import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationSettings
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
+import com.gitlab.mudlej.MjPdfReader.data.getDualPageStep
 import com.gitlab.mudlej.MjPdfReader.data.resolveReadingLayout
+import com.gitlab.mudlej.MjPdfReader.data.setDualPageStep
 import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableActionResolver
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.FullScreenButtonController
@@ -418,7 +420,7 @@ class ReaderComposition(
         doc::hasFile,
         { resolveReadingLayout(pref).swipeHorizontal },
         { vm.cropMarginsEnabled },
-        pref::getDualPageMode,
+        pref::getDualPageStep,
         { pdfThemeController.effectivePdfDarkTheme() },
         { readerHistory.canGoBack() },
         { readerHistory.canGoForward() },
@@ -829,7 +831,7 @@ class ReaderComposition(
         if (!doc.hasFile()) {
             return
         }
-        pref.setDualPageMode(!pref.getDualPageMode())
+        pref.setDualPageStep(pref.getDualPageStep().next())
         vm.captureViewStateForSave(binding.pdfView.captureViewState())
         refreshActions()
         activity.displayFromUri(doc.uri)

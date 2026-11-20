@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.DualPageStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -99,7 +100,7 @@ class ConfigurableActionResolverTest {
             val state = ResolverState().apply {
                 horizontal = flags and 1 != 0
                 cropMargins = flags and 2 != 0
-                dualPage = flags and 4 != 0
+                dualPage = if (flags and 4 != 0) DualPageStep.DUAL else DualPageStep.OFF
                 darkTheme = flags and 8 != 0
                 bookmarked = flags and 16 != 0
                 incognito = flags and 32 != 0
@@ -166,11 +167,13 @@ class ConfigurableActionResolverTest {
     }
 
     @Test
-    fun dualPageStateChangesTheLabelAndCheckmark() {
+    fun dualPageLabelNamesTheNextStepOfTheCycle() {
         val state = ResolverState()
 
         state.assertAppearance("dual_page", R.string.dual_page_mode_title, R.drawable.ic_dual_page, false)
-        state.dualPage = true
+        state.dualPage = DualPageStep.DUAL
+        state.assertAppearance("dual_page", R.string.dual_page_first_page_alone_title, R.drawable.ic_dual_page, true)
+        state.dualPage = DualPageStep.FIRST_PAGE_ALONE
         state.assertAppearance("dual_page", R.string.dual_page_off_action, R.drawable.ic_dual_page, true)
     }
 
@@ -250,7 +253,7 @@ class ConfigurableActionResolverTest {
         var hasFile = true
         var horizontal = false
         var cropMargins = false
-        var dualPage = false
+        var dualPage = DualPageStep.OFF
         var darkTheme = false
         var back = false
         var forward = false
@@ -264,7 +267,7 @@ class ConfigurableActionResolverTest {
             hasFile = { hasFile },
             horizontalScrollEnabled = { horizontal },
             cropMarginsEnabled = { cropMargins },
-            dualPageEnabled = { dualPage },
+            dualPageStep = { dualPage },
             isPdfDarkTheme = { darkTheme },
             canNavigateBack = { back },
             canNavigateForward = { forward },

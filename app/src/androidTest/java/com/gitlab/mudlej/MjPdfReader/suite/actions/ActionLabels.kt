@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.suite.actions
 
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.DualPageStep
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 
@@ -36,8 +37,13 @@ object ActionLabels {
     fun cropMargins(cropped: Boolean): String =
         string(if (cropped) R.string.show_margins else R.string.crop_margins)
 
-    fun dualPage(enabled: Boolean): String =
-        string(if (enabled) R.string.dual_page_off_action else R.string.dual_page_mode_title)
+    fun dualPage(current: DualPageStep): String = string(
+        when (current.next()) {
+            DualPageStep.OFF -> R.string.dual_page_off_action
+            DualPageStep.DUAL -> R.string.dual_page_mode_title
+            DualPageStep.FIRST_PAGE_ALONE -> R.string.dual_page_first_page_alone_title
+        }
+    )
 
     fun switchTheme(pdfDarkTheme: Boolean): String =
         string(if (pdfDarkTheme) R.string.switch_to_light_mode else R.string.switch_to_dark_mode)
