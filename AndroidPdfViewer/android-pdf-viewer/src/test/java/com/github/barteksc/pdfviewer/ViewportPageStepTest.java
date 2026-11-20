@@ -46,6 +46,27 @@ public class ViewportPageStepTest extends PdfiumTestSupport.InitializedTest {
     }
 
     @Test
+    public void forwardDragsFromACenterInPageSpacingNeverMoveBackward() {
+        PdfFile file = new PdfFileTestSupport(
+                new Size(100, 1000), new Size(100, 10), new Size(100, 1000), new Size(100, 10), new Size(100, 10000))
+                .view(100, 800).vertical(true).rtl(false).pagesPerRow(1).spacing(10).build();
+        float startOffset = -622;
+        float fraction = ViewportMath.pageStepFraction(file, 100, 800, 1, true, 0, startOffset);
+        assertTrue("the saved spot must stay inside its page slot, read " + fraction, fraction >= 0 && fraction <= 1);
+
+        float startProgress = ViewportMath.getPositionOffset(file, 100, 800, 1, true, 0, startOffset);
+        assertEquals(startOffset, ViewportMath.pageStepOffset(file, 100, 800, 1, true, startProgress, fraction), 0.5f);
+
+        float previous = startOffset;
+        for (float progress = startProgress; progress < 1; progress += 0.0005f) {
+            float offset = ViewportMath.pageStepOffset(file, 100, 800, 1, true, progress, fraction);
+            assertTrue("a forward drag moved backward at progress " + progress + ", from " + previous + " to " + offset,
+                    offset <= previous + 0.01f);
+            previous = offset;
+        }
+    }
+
+    @Test
     public void twoUpLayoutsStepByRow() {
         PdfFile file = PdfFileTestSupport.uniform(6, 100, 200)
                 .view(200, 200).vertical(true).rtl(false).pagesPerRow(2).spacing(0).build();

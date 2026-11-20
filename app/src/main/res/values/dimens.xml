@@ -16,6 +16,7 @@
     <dimen name="fs_panel_fading_edge">24dp</dimen>
     <dimen name="fullscreen_info_max_width">280dp</dimen>
     <dimen name="text_mode_controls_max_width">560dp</dimen>
+    <dimen name="reader_menu_max_width">400dp</dimen>
     <dimen name="text_mode_content_max_width">640dp</dimen>
 
     <dimen name="properties_padding">5dp</dimen>

@@ -3,11 +3,15 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.os.Build
 import android.graphics.Typeface
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.widget.PopupMenu
@@ -17,6 +21,7 @@ import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.google.android.material.button.MaterialButton
@@ -47,6 +52,10 @@ private const val QUICK_TOP_PADDING_DP = 12
 private const val QUICK_BOTTOM_PADDING_DP = 16
 private const val MORE_BUTTON_HORIZONTAL_MARGIN_DP = 20
 private const val MORE_BUTTON_TOP_MARGIN_DP = 8
+private const val SCROLLBAR_WIDTH_DP = 8
+private const val SCROLLBAR_END_INSET_DP = 4
+private const val SCROLLBAR_VERTICAL_INSET_DP = 20
+private const val SCROLLBAR_ALPHA = 140
 
 data class ReaderAction(
     @StringRes val titleRes: Int,
@@ -87,7 +96,10 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     var dismiss: () -> Unit = {}
 
     val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-    val scroll = ScrollView(activity).apply { addView(column) }
+    val scroll = ScrollView(activity).apply {
+        addView(column)
+        showScrollbarWhenScrollable(this, density)
+    }
     val headerColor = MaterialColors.getColor(activity, R.attr.colorPrimary, COLOR_FALLBACK)
 
     fun showAllSections() {
@@ -136,7 +148,55 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
         .create()
     dismiss = { dialog.dismiss() }
     dialog.show()
+    keepWithinMaxWidth(activity, dialog, scroll)
     return dialog
+}
+
+private fun showScrollbarWhenScrollable(scroll: ScrollView, density: Float) {
+    scroll.isVerticalScrollBarEnabled = true
+    scroll.isScrollbarFadingEnabled = false
+    scroll.scrollBarSize = dpToPx(SCROLLBAR_WIDTH_DP, density)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val color = MaterialColors.getColor(scroll, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        scroll.verticalScrollbarThumbDrawable = InsetDrawable(
+            GradientDrawable().apply {
+                setColor(ColorUtils.setAlphaComponent(color, SCROLLBAR_ALPHA))
+                cornerRadius = dpToPx(SCROLLBAR_WIDTH_DP, density) / 2f
+            },
+            0, dpToPx(SCROLLBAR_VERTICAL_INSET_DP, density), dpToPx(SCROLLBAR_END_INSET_DP, density),
+            dpToPx(SCROLLBAR_VERTICAL_INSET_DP, density),
+        )
+    }
+}
+
+private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, content: View) {
+    val window = dialog.window ?: return
+    val maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+    val naturalWidth = window.attributes.width
+    val decor = window.decorView
+    val host = activity.window.decorView
+    var hostWidth = host.width
+    val capBeforeDrawing = ViewTreeObserver.OnPreDrawListener {
+        val cappedWidth = decor.width - (content.width - maxWidth)
+        if (content.width > maxWidth && window.attributes.width != cappedWidth) {
+            window.setLayout(cappedWidth, window.attributes.height)
+            false
+        } else {
+            true
+        }
+    }
+    val remeasureOnResize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        if (host.width != hostWidth) {
+            hostWidth = host.width
+            window.setLayout(naturalWidth, window.attributes.height)
+        }
+    }
+    decor.viewTreeObserver.addOnPreDrawListener(capBeforeDrawing)
+    host.addOnLayoutChangeListener(remeasureOnResize)
+    dialog.setOnDismissListener {
+        decor.viewTreeObserver.takeIf { it.isAlive }?.removeOnPreDrawListener(capBeforeDrawing)
+        host.removeOnLayoutChangeListener(remeasureOnResize)
+    }
 }
 
 private fun showAlwaysOpenFullPopup(anchor: View, alwaysOpenFull: Boolean, onChanged: (Boolean) -> Unit) {
