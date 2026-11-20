@@ -10,6 +10,8 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.HomeProgressStyle
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTitleEllipsize
+import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
+import com.gitlab.mudlej.MjPdfReader.ui.settings.parseHexColor
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeViewMode
 import com.gitlab.mudlej.MjPdfReader.ui.home.ListFilter
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
@@ -136,6 +138,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val inlineTextSelectionKey = "inlineTextSelection"
         const val detectExistingHighlightsKey = "detectExistingHighlights"
         const val highlightColorsKey = "highlightColors"
+        const val customHighlightColorsKey = "customHighlightColors"
         const val searchIgnoreAccentsKey = "searchIgnoreAccents"
         const val searchZoomToResultKey = "searchZoomToResult"
         const val defaultTextModeKey = "defaultTextMode"
@@ -345,7 +348,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             listOf(
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
                 secondaryButtonActionKey, fullScreenOverlayActionOrderKey, shortcutBarActionOrderKey,
-                highlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
+                highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey,
@@ -455,16 +458,25 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getMaxZoom() = safeGetFloat(maxZoomKey, maxZoomDefault)
     fun getInlineTextSelection() = safeGetBoolean(inlineTextSelectionKey, inlineTextSelectionDefault)
     fun getDetectExistingHighlights() = safeGetBoolean(detectExistingHighlightsKey, detectExistingHighlightsDefault)
+    fun getCustomHighlightColors(): List<Int> {
+        val presetColors = HighlightPalette.selectable.map { it.colorValue }.toSet()
+        return safeGetString(customHighlightColorsKey, null).orEmpty()
+            .split(",")
+            .mapNotNull(::parseHexColor)
+            .filter { it !in presetColors }
+            .distinct()
+    }
     fun getHighlightColors(): List<Int> {
-        val stored = safeGetString(highlightColorsKey, null)
-            ?.split(",")
-            ?.mapNotNull(HighlightPalette::fromName)
-            ?: HighlightPalette.defaultSelection
-        return (stored + HighlightPalette.defaultSelection)
-            .filter { it in HighlightPalette.selectable }
+        val custom = getCustomHighlightColors().toSet()
+        val stored = safeGetString(highlightColorsKey, null).orEmpty()
+            .split(",")
+            .mapNotNull { token ->
+                HighlightPalette.fromName(token)?.takeIf { it in HighlightPalette.selectable }?.colorValue
+                    ?: parseHexColor(token)?.takeIf { it in custom }
+            }
+        return (stored + HighlightPalette.defaultSelection.map { it.colorValue })
             .distinct()
             .take(highlightColorsCount)
-            .map { it.colorValue }
     }
     fun getSearchIgnoreAccents() = safeGetBoolean(searchIgnoreAccentsKey, searchIgnoreAccentsDefault)
     fun getSearchZoomToResult() = safeGetBoolean(searchZoomToResultKey, searchZoomToResultDefault)
@@ -629,8 +641,11 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setMaxZoom(value: Float) = prefMan.edit().putFloat(maxZoomKey, value).apply()
     fun setInlineTextSelection(value: Boolean) = prefMan.edit().putBoolean(inlineTextSelectionKey, value).apply()
     fun setDetectExistingHighlights(value: Boolean) = prefMan.edit().putBoolean(detectExistingHighlightsKey, value).apply()
-    fun setHighlightColors(value: List<HighlightPalette>) = prefMan.edit()
-        .putString(highlightColorsKey, value.joinToString(",") { it.name })
+    fun setHighlightColors(selected: List<Int>, custom: List<Int>) = prefMan.edit()
+        .putString(highlightColorsKey, selected.joinToString(",") { color ->
+            HighlightPalette.selectable.firstOrNull { it.colorValue == color }?.name ?: formatHexColor(color)
+        })
+        .putString(customHighlightColorsKey, custom.joinToString(",", transform = ::formatHexColor))
         .apply()
     fun setSearchIgnoreAccents(value: Boolean) = prefMan.edit().putBoolean(searchIgnoreAccentsKey, value).apply()
     fun setDefaultTextMode(value: Boolean) = prefMan.edit().putBoolean(defaultTextModeKey, value).apply()

@@ -244,6 +244,13 @@
     <string name="highlight_colors">高亮颜色</string>
     <string name="highlight_colors_summary">选择高亮色条中显示的 6 种颜色。</string>
     <string name="highlight_colors_max_toast">最多可选择 %1$d 种颜色，请先取消选择一种。</string>
+    <string name="highlight_colors_add_custom">添加自定义颜色</string>
+    <string name="highlight_colors_remove_custom">移除 %1$s</string>
+    <string name="highlight_custom_color_title">自定义高亮颜色</string>
+    <string name="highlight_custom_color_add">添加</string>
+    <string name="highlight_custom_color_invalid">请输入类似 #FFFF00 的颜色</string>
+    <string name="highlight_custom_color_duplicate">此颜色已在列表中</string>
+    <string name="highlight_custom_color_added_unselected">已添加颜色。请先取消选择另一种颜色再使用它。</string>
     <string name="add_note">添加笔记</string>
     <string name="view_note">查看笔记</string>
     <string name="note">笔记</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">棕色高亮</string>
     <string name="highlight_cyan">青色高亮</string>
     <string name="highlight_red">红色高亮</string>
+    <string name="highlight_custom">%1$s 高亮</string>
     <string name="color_yellow">黄色</string>
     <string name="color_orange">橙色</string>
     <string name="color_pink_red">粉红色</string>

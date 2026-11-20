@@ -244,6 +244,13 @@
     <string name="highlight_colors">ألوان التظليل</string>
     <string name="highlight_colors_summary">اختر الألوان الستة المعروضة في شريط التظليل.</string>
     <string name="highlight_colors_max_toast">يمكنك اختيار %1$d ألوان. ألغِ تحديد أحدها أولاً.</string>
+    <string name="highlight_colors_add_custom">إضافة لون مخصص</string>
+    <string name="highlight_colors_remove_custom">إزالة %1$s</string>
+    <string name="highlight_custom_color_title">لون تظليل مخصص</string>
+    <string name="highlight_custom_color_add">إضافة</string>
+    <string name="highlight_custom_color_invalid">أدخل لونًا مثل #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">هذا اللون موجود في القائمة بالفعل</string>
+    <string name="highlight_custom_color_added_unselected">تمت إضافة اللون. ألغِ تحديد لون آخر لاستخدامه.</string>
     <string name="add_note">إضافة ملاحظة</string>
     <string name="view_note">عرض الملاحظة</string>
     <string name="note">ملاحظة</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">تظليل بني</string>
     <string name="highlight_cyan">تظليل سماوي</string>
     <string name="highlight_red">تظليل أحمر</string>
+    <string name="highlight_custom">تظليل %1$s</string>
     <string name="color_yellow">أصفر</string>
     <string name="color_orange">برتقالي</string>
     <string name="color_pink_red">وردي-أحمر</string>

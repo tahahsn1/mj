@@ -244,6 +244,13 @@
     <string name="highlight_colors">Кольори виділення</string>
     <string name="highlight_colors_summary">Виберіть від 2 до 4 кольорів для акцентної смуги.</string>
     <string name="highlight_colors_max_toast">Ви можете обрати %1$d кольорів. Спершу зніміть позначку з одного.</string>
+    <string name="highlight_colors_add_custom">Додати власний колір</string>
+    <string name="highlight_colors_remove_custom">Видалити %1$s</string>
+    <string name="highlight_custom_color_title">Власний колір виділення</string>
+    <string name="highlight_custom_color_add">Додати</string>
+    <string name="highlight_custom_color_invalid">Введіть колір, наприклад #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Цей колір уже є в списку</string>
+    <string name="highlight_custom_color_added_unselected">Колір додано. Щоб використати його, зніміть позначку з іншого кольору.</string>
     <string name="add_note">Додати нотатку</string>
     <string name="view_note">Переглянути нотатку</string>
     <string name="note">Нотатка</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">Виділити коричневим</string>
     <string name="highlight_cyan">Виділити блакитним</string>
     <string name="highlight_red">Виділити червоним</string>
+    <string name="highlight_custom">Виділити %1$s</string>
     <string name="color_yellow">Жовтий</string>
     <string name="color_orange">Помаранчевий</string>
     <string name="color_pink_red">Рожево-червоний</string>

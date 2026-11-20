@@ -244,6 +244,13 @@
     <string name="highlight_colors">Markeringskleuren</string>
     <string name="highlight_colors_summary">Kies de 6 kleuren die in de markeringsbalk worden getoond.</string>
     <string name="highlight_colors_max_toast">Je kunt %1$d kleuren kiezen. Deselecteer er eerst een.</string>
+    <string name="highlight_colors_add_custom">Aangepaste kleur toevoegen</string>
+    <string name="highlight_colors_remove_custom">%1$s verwijderen</string>
+    <string name="highlight_custom_color_title">Aangepaste markeringskleur</string>
+    <string name="highlight_custom_color_add">Toevoegen</string>
+    <string name="highlight_custom_color_invalid">Voer een kleur in zoals #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Deze kleur staat al in de lijst</string>
+    <string name="highlight_custom_color_added_unselected">Kleur toegevoegd. Deselecteer een andere kleur om deze te gebruiken.</string>
     <string name="add_note">Notitie toevoegen</string>
     <string name="view_note">Notitie bekijken</string>
     <string name="note">Notitie</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">Markering bruin</string>
     <string name="highlight_cyan">Markering cyaan</string>
     <string name="highlight_red">Markering rood</string>
+    <string name="highlight_custom">Markering %1$s</string>
     <string name="color_yellow">Geel</string>
     <string name="color_orange">Oranje</string>
     <string name="color_pink_red">Roze-rood</string>

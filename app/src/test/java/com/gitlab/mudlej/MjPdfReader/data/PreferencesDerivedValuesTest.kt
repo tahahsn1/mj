@@ -81,6 +81,37 @@ class PreferencesDerivedValuesTest {
         assertEquals(defaultHighlightColors(), Preferences(stored).getHighlightColors())
     }
 
+    @Test fun customHighlightColorsJoinTheStripOnlyWhenListedAsCustom() {
+        val stored = InMemorySharedPreferences(mapOf(
+            Preferences.customHighlightColorsKey to "#00FFFF,FF0000,#00ffff,#FFF176,bogus",
+            Preferences.highlightColorsKey to "#00FFFF,YELLOW,#FF0000,#123456,#FFF176,GRAY",
+        ))
+        val preferences = Preferences(stored)
+
+        assertEquals(listOf(0xFF00FFFF.toInt(), 0xFFFF0000.toInt()), preferences.getCustomHighlightColors())
+        assertEquals(listOf(
+            0xFF00FFFF.toInt(), HighlightPalette.YELLOW.colorValue, 0xFFFF0000.toInt(),
+            HighlightPalette.ORANGE.colorValue, HighlightPalette.GREEN.colorValue, HighlightPalette.BLUE.colorValue,
+        ), preferences.getHighlightColors())
+    }
+
+    @Test fun savedHighlightColorsStorePresetNamesAndCustomHex() {
+        val stored = InMemorySharedPreferences(emptyMap())
+        val preferences = Preferences(stored)
+        val selected = listOf(
+            0xFF00FFFF.toInt(), HighlightPalette.YELLOW.colorValue, 0xFFFF0000.toInt(),
+            HighlightPalette.TEAL.colorValue, HighlightPalette.GREEN.colorValue, HighlightPalette.BLUE.colorValue,
+        )
+
+        preferences.setHighlightColors(selected, listOf(0xFF00FFFF.toInt(), 0xFFFF0000.toInt(), 0xFF123456.toInt()))
+
+        assertEquals(mapOf(
+            Preferences.highlightColorsKey to "#00FFFF,YELLOW,#FF0000,TEAL,GREEN,BLUE",
+            Preferences.customHighlightColorsKey to "#00FFFF,#FF0000,#123456",
+        ), stored.snapshot())
+        assertEquals(selected, preferences.getHighlightColors())
+    }
+
     @Test fun secondaryActionUsesLegacyReloadOnlyWhenNoActionIsStored() {
         for (reloadEnabled in listOf(false, true)) {
             for ((action, expected) in listOf(

@@ -244,6 +244,13 @@
     <string name="highlight_colors">Couleurs de surlignage</string>
     <string name="highlight_colors_summary">Choisissez les 6 couleurs affichées dans la barre de surlignage.</string>
     <string name="highlight_colors_max_toast">Vous pouvez choisir %1$d couleurs. Désélectionnez-en une d\'abord.</string>
+    <string name="highlight_colors_add_custom">Ajouter une couleur personnalisée</string>
+    <string name="highlight_colors_remove_custom">Retirer %1$s</string>
+    <string name="highlight_custom_color_title">Couleur de surlignage personnalisée</string>
+    <string name="highlight_custom_color_add">Ajouter</string>
+    <string name="highlight_custom_color_invalid">Saisissez une couleur comme #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Cette couleur est déjà dans la liste</string>
+    <string name="highlight_custom_color_added_unselected">Couleur ajoutée. Désélectionnez une autre couleur pour l\'utiliser.</string>
     <string name="add_note">Ajouter une note</string>
     <string name="view_note">Voir la note</string>
     <string name="note">Note</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">Surligner en marron</string>
     <string name="highlight_cyan">Surligner en cyan</string>
     <string name="highlight_red">Surligner en rouge</string>
+    <string name="highlight_custom">Surligner en %1$s</string>
     <string name="color_yellow">Jaune</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink_red">Rose-Rouge</string>

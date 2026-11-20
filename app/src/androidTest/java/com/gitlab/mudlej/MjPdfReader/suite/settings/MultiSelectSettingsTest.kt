@@ -4,12 +4,21 @@ package com.gitlab.mudlej.MjPdfReader.suite.settings
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.core.Toasts
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
@@ -206,6 +215,109 @@ class MultiSelectSettingsTest : SettingsTestCase() {
         }
     }
 
+    @Test
+    @TestId("SET-92")
+    fun aCustomHexColourIsAddedUnselectedThenAppliedToTheStrip() {
+        launchSettingsOn(SettingsPage.HIGHLIGHTING).use {
+            openRowDialog(SettingsStrings.of(R.string.highlight_colors))
+            openAddCustomColour()
+            assertFalse("Add starts disabled with an empty field", SettingsDialog.isButtonEnabled(SettingsDialog.POSITIVE))
+
+            SettingsDialog.setInputText("00ffff")
+            SettingsDialog.awaitButtonEnabled(SettingsDialog.POSITIVE, true)
+            SettingsDialog.tap(SettingsDialog.POSITIVE)
+
+            Toasts.awaitText(SettingsStrings.of(R.string.highlight_custom_color_added_unselected))
+            awaitDialogTitle(SettingsStrings.of(R.string.highlight_colors))
+            SettingsDialog.awaitRecyclerRowChecked(CUSTOM_CYAN, false)
+            assertTrue("Apply stays enabled at six colours", SettingsDialog.isButtonEnabled(SettingsDialog.POSITIVE))
+
+            SettingsDialog.setRecyclerRowChecked(colorLabel(HighlightPalette.PURPLE), false)
+            SettingsDialog.setRecyclerRowChecked(CUSTOM_CYAN, true)
+            SettingsDialog.apply()
+            SettingsDialog.awaitDismissed()
+
+            SettingsPrefs.awaitString(Preferences.highlightColorsKey, "YELLOW,ORANGE,PINK_RED,BLUE,GREEN,$CUSTOM_CYAN")
+            SettingsPrefs.assertString(Preferences.customHighlightColorsKey, CUSTOM_CYAN)
+        }
+    }
+
+    @Test
+    @TestId("SET-93")
+    @TestDuration(DurationCategory.SHORT)
+    fun aDuplicateOrMalformedHexCodeIsRefusedWithAnError() {
+        launchSettingsOn(SettingsPage.HIGHLIGHTING).use {
+            openRowDialog(SettingsStrings.of(R.string.highlight_colors))
+            openAddCustomColour()
+
+            SettingsDialog.setInputText("#4DB6AC")
+            SettingsDialog.awaitInputError(SettingsStrings.of(R.string.highlight_custom_color_duplicate))
+            assertFalse("a preset colour cannot be added again", SettingsDialog.isButtonEnabled(SettingsDialog.POSITIVE))
+
+            SettingsDialog.setInputText("12345G")
+            SettingsDialog.awaitInputError(SettingsStrings.of(R.string.highlight_custom_color_invalid))
+            assertFalse("a malformed code cannot be added", SettingsDialog.isButtonEnabled(SettingsDialog.POSITIVE))
+
+            SettingsDialog.cancel()
+            awaitDialogTitle(SettingsStrings.of(R.string.highlight_colors))
+            SettingsDialog.cancel()
+            SettingsDialog.awaitDismissed()
+            SettingsPrefs.assertUnset(Preferences.highlightColorsKey, Preferences.customHighlightColorsKey)
+        }
+    }
+
+    @Test
+    @TestId("SET-94")
+    fun removingASelectedCustomColourDropsItFromBothKeys() {
+        SettingsSeeder.seed(Preferences.customHighlightColorsKey, CUSTOM_CYAN)
+        SettingsSeeder.seed(Preferences.highlightColorsKey, "YELLOW,ORANGE,PINK_RED,BLUE,GREEN,$CUSTOM_CYAN")
+
+        launchSettingsOn(SettingsPage.HIGHLIGHTING).use {
+            openRowDialog(SettingsStrings.of(R.string.highlight_colors))
+            assertTrue("the seeded custom colour opens ticked", SettingsDialog.isRecyclerRowChecked(CUSTOM_CYAN))
+
+            scrollDialogListToEnd()
+            onView(withContentDescription(SettingsStrings.of(R.string.highlight_colors_remove_custom, CUSTOM_CYAN)))
+                .inRoot(isDialog())
+                .perform(click())
+            TestEnvironment.waitForIdleSync()
+            SettingsDialog.awaitButtonEnabled(SettingsDialog.POSITIVE, false)
+            assertFalse(
+                "the removed colour no longer has a row",
+                SettingsDialog.allRowLabelsInOrder().contains(CUSTOM_CYAN),
+            )
+
+            SettingsDialog.setRecyclerRowChecked(colorLabel(HighlightPalette.PURPLE), true)
+            SettingsDialog.apply()
+            SettingsDialog.awaitDismissed()
+
+            SettingsPrefs.awaitString(Preferences.highlightColorsKey, "YELLOW,ORANGE,PINK_RED,BLUE,GREEN,PURPLE")
+            SettingsPrefs.assertString(Preferences.customHighlightColorsKey, "")
+        }
+    }
+
+    private fun openAddCustomColour() {
+        SettingsDialog.tapRecyclerRow(SettingsStrings.of(R.string.highlight_colors_add_custom))
+        awaitDialogTitle(SettingsStrings.of(R.string.highlight_custom_color_title))
+    }
+
+    private fun scrollDialogListToEnd() {
+        SettingsDialog.readRoot { root ->
+            val list = Dialogs.firstDescendant(root, RecyclerView::class.java)
+                ?: throw AssertionError("The dialog carries no list")
+            list.scrollToPosition((list.adapter?.itemCount ?: 1) - 1)
+        }
+        TestEnvironment.waitForIdleSync()
+    }
+
+    private fun awaitDialogTitle(expected: String) {
+        Await.untilValue(
+            "the dialog on top is titled \"$expected\"",
+            Await.DEFAULT_TIMEOUT_MS,
+            read = { runCatching { SettingsDialog.title() }.getOrNull() },
+        ) { it == expected }
+    }
+
     private fun openMultiChoice(rowTitle: String) {
         SettingsScreen.tapRow(rowTitle)
         SettingsDialog.awaitChoiceList()
@@ -218,4 +330,8 @@ class MultiSelectSettingsTest : SettingsTestCase() {
     }
 
     private fun colorLabel(colour: HighlightPalette): String = SettingsStrings.of(colour.nameRes)
+
+    private companion object {
+        const val CUSTOM_CYAN = "#00FFFF"
+    }
 }

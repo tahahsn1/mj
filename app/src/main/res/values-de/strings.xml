@@ -244,6 +244,13 @@
     <string name="highlight_colors">Hervorhebungsfarben</string>
     <string name="highlight_colors_summary">Wählen Sie die 6 Farben, die im Hervorhebungsstreifen angezeigt werden.</string>
     <string name="highlight_colors_max_toast">Sie können %1$d Farben wählen. Wählen Sie zuerst eine ab.</string>
+    <string name="highlight_colors_add_custom">Eigene Farbe hinzufügen</string>
+    <string name="highlight_colors_remove_custom">%1$s entfernen</string>
+    <string name="highlight_custom_color_title">Eigene Hervorhebungsfarbe</string>
+    <string name="highlight_custom_color_add">Hinzufügen</string>
+    <string name="highlight_custom_color_invalid">Gib eine Farbe wie #FFFF00 ein</string>
+    <string name="highlight_custom_color_duplicate">Diese Farbe ist bereits in der Liste</string>
+    <string name="highlight_custom_color_added_unselected">Farbe hinzugefügt. Wählen Sie eine andere Farbe ab, um sie zu verwenden.</string>
     <string name="add_note">Notiz hinzufügen</string>
     <string name="view_note">Notiz ansehen</string>
     <string name="note">Notiz</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">Braun hervorheben</string>
     <string name="highlight_cyan">Cyan hervorheben</string>
     <string name="highlight_red">Rot hervorheben</string>
+    <string name="highlight_custom">%1$s hervorheben</string>
     <string name="color_yellow">Gelb</string>
     <string name="color_orange">Orange</string>
     <string name="color_pink_red">Rosa-Rot</string>

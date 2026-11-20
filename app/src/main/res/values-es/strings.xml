@@ -244,6 +244,13 @@
     <string name="highlight_colors">Colores de Resaltado</string>
     <string name="highlight_colors_summary">Elija los 6 colores que se muestran en la franja de resaltado.</string>
     <string name="highlight_colors_max_toast">Puede elegir %1$d colores. Deseleccione uno primero.</string>
+    <string name="highlight_colors_add_custom">Añadir color personalizado</string>
+    <string name="highlight_colors_remove_custom">Quitar %1$s</string>
+    <string name="highlight_custom_color_title">Color de Resaltado Personalizado</string>
+    <string name="highlight_custom_color_add">Añadir</string>
+    <string name="highlight_custom_color_invalid">Introduce un color como #FFFF00</string>
+    <string name="highlight_custom_color_duplicate">Este color ya está en la lista</string>
+    <string name="highlight_custom_color_added_unselected">Color añadido. Deseleccione otro color para usarlo.</string>
     <string name="add_note">Agregar nota</string>
     <string name="view_note">Ver nota</string>
     <string name="note">Nota</string>
@@ -485,6 +492,7 @@
     <string name="highlight_brown">Resaltar marrón</string>
     <string name="highlight_cyan">Resaltar cian</string>
     <string name="highlight_red">Resaltar rojo</string>
+    <string name="highlight_custom">Resaltar %1$s</string>
     <string name="color_yellow">Amarillo</string>
     <string name="color_orange">Naranja</string>
     <string name="color_pink_red">Rosa-Rojo</string>
