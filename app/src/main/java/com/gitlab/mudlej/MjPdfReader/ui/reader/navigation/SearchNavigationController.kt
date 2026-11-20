@@ -41,6 +41,8 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -185,6 +187,9 @@ class SearchNavigationController(
     }
 
     fun clearHighlight() {
+        showHitJob?.cancel()
+        showHitJob = null
+        clearPageMatches()
         binding.pdfView.clearSearchMatches()
         activeHighlightPageNumber = null
     }
@@ -227,32 +232,44 @@ class SearchNavigationController(
         val job = scope.launch {
             val bounds = withContext(Dispatchers.IO) {
                 val rawText = binding.pdfView.getPageRawText(pageIndex + 1)
-                hits.associate { hit -> hit.resultIndex to hitBounds(hit, rawText, matchQueryLength) }
+                hitBounds(pageIndex + 1, hits, rawText, matchQueryLength)
             }
             if (generation != matchGeneration) {
                 return@launch
             }
             pendingMatchPages.remove(pageIndex)
-            pageMatches[pageIndex] = PageMatches(hits.size, bounds)
+            pageMatches[pageIndex] =
+                PageMatches(hits.size, hits.indices.associate { hits[it].resultIndex to bounds[it] })
             binding.pdfView.invalidate()
         }
         matchJobs.removeAll { it.isCompleted }
         matchJobs.add(job)
     }
 
-    private fun hitBounds(hit: SearchSessionCache.Hit, rawText: String, queryLength: Int): Array<Rect> {
-        val matchLength = if (hit.matchLength > 0) hit.matchLength else queryLength
-        val rawRange = NormalizedTextMapper.toRawRange(rawText, hit.originalIndex, matchLength) ?: return emptyArray()
-        return binding.pdfView.getPageTextBounds(hit.pageNumber, rawRange.first, rawRange.last + 1 - rawRange.first)
+    private suspend fun hitBounds(
+        pageNumber: Int,
+        hits: List<SearchSessionCache.Hit>,
+        rawText: String,
+        queryLength: Int,
+    ): Array<Array<Rect>> {
+        val index = NormalizedTextMapper.Index(rawText)
+        val starts = IntArray(hits.size)
+        val counts = IntArray(hits.size)
+        hits.forEachIndexed { position, hit ->
+            currentCoroutineContext().ensureActive()
+            val matchLength = if (hit.matchLength > 0) hit.matchLength else queryLength
+            val rawRange = index.toRawRange(hit.originalIndex, matchLength) ?: return@forEachIndexed
+            starts[position] = rawRange.first
+            counts[position] = rawRange.last + 1 - rawRange.first
+        }
+        currentCoroutineContext().ensureActive()
+        return binding.pdfView.getPageTextBounds(pageNumber, starts, counts)
     }
 
     fun reset() {
         unsubscribeFromActiveSearch()
-        showHitJob?.cancel()
-        showHitJob = null
         rawTextCachePage = -1
         rawTextCache = null
-        clearPageMatches()
         clearHighlight()
         dismissSnackbar()
         cursor.hits = emptyList()
@@ -424,7 +441,11 @@ class SearchNavigationController(
             val cached = if (rawTextCachePage == hit.pageNumber) rawTextCache else null
             val (rawText, textBounds) = withContext(Dispatchers.IO) {
                 val text = cached ?: binding.pdfView.getPageRawText(hit.pageNumber)
-                val bounds = if (failHighlight) emptyArray() else hitBounds(hit, text, matchQueryLength)
+                val bounds = if (failHighlight) {
+                    emptyArray()
+                } else {
+                    hitBounds(hit.pageNumber, listOf(hit), text, matchQueryLength)[0]
+                }
                 text to bounds
             }
             if (cursor.hits.getOrNull(cursor.currentPosition) !== hit) {

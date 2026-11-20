@@ -31,9 +31,10 @@ class NormalizedTextMapperTest {
         var checked = 0
         for (raw in fixtures) {
             val normalized = normalize(raw)
+            val index = NormalizedTextMapper.Index(raw)
             for (start in normalized.indices) {
                 for (length in 1..normalized.length - start) {
-                    val range = NormalizedTextMapper.toRawRange(raw, start, length)
+                    val range = index.toRawRange(start, length)
                     val target = normalized.substring(start, start + length)
                     val message = "raw=${escape(raw)} start=$start length=$length target=${escape(target)}"
 
@@ -68,6 +69,11 @@ class NormalizedTextMapperTest {
         val range = NormalizedTextMapper.toRawRange(raw, 5, 3)
 
         assertEquals("ﬂow", raw.substring(range!!.first, range.last + 1))
+    }
+
+    @Test
+    fun aMatchRunningPastTheEndStopsAtTheEndOfTheText() {
+        assertEquals(3 until 5, NormalizedTextMapper.toRawRange("short", 3, 9))
     }
 
     @Test

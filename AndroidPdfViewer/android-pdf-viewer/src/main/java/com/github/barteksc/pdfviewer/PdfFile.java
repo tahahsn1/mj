@@ -1292,21 +1292,20 @@ class PdfFile implements ViewportMath.Layout {
         return pagesText;
     }
 
-    public Rect[] getPageTextBounds(int pageIndex, int start, int count) {
+    public Rect[][] getPageTextBounds(int pageIndex, int[] starts, int[] counts) {
         if (disposed || pdfDocument == null) {
-            return new Rect[0];
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
         int docPage = documentPage(pageIndex);
         if (docPage < 0) {
-            return new Rect[0];
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
         try {
             openPage(pageIndex);
         } catch (PageRenderingException e) {
-            return new Rect[0];
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
-        Rect[] result = pdfiumCore.getPageTextBounds(pdfDocument, docPage, start, count);
-        return result == null ? new Rect[0] : result;
+        return pdfiumCore.getPageTextBounds(pdfDocument, docPage, starts, counts);
     }
 
     public Rect[] createHighlightText(int pageIndex, int start, int end, boolean padding) {

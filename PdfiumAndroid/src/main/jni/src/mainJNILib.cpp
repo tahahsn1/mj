@@ -2463,14 +2463,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageFonts)(JNI_ARGS, jlong pagePtr) 
     return result;
 }
 
-JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong pagePtr, jint start, jint count) {
-    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
-    jclass rectCls = env->FindClass("android/graphics/Rect");
-    FPDF_TEXTPAGE pageText = FPDFText_LoadPage(page);
-    if (pageText == NULL) {
-        return env->NewObjectArray(0, rectCls, 0);
-    }
-
+static jobjectArray textPageBounds(JNIEnv *env, jclass rectCls, FPDF_TEXTPAGE pageText, int start, int count) {
     int charStart = -1;
     for (int textIndex = start; textIndex < start + count && charStart < 0; ++textIndex) {
         charStart = FPDFText_GetCharIndexFromTextIndex(pageText, textIndex);
@@ -2480,17 +2473,18 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong page
         charLast = FPDFText_GetCharIndexFromTextIndex(pageText, textIndex);
     }
     if (charStart < 0 || charLast < charStart) {
-        FPDFText_ClosePage(pageText);
         return env->NewObjectArray(0, rectCls, 0);
     }
 
     int rectsCount = FPDFText_CountRects(pageText, charStart, charLast - charStart + 1);
     if (rectsCount < 0) {
-        FPDFText_ClosePage(pageText);
         return env->NewObjectArray(0, rectCls, 0);
     }
     jmethodID constructorID = env->GetMethodID(rectCls, "<init>", "(IIII)V");
     jobjectArray array = env->NewObjectArray(rectsCount, rectCls, 0);
+    if (array == NULL) {
+        return NULL;
+    }
 
     for (int i = 0; i < rectsCount; ++i) {
         double left = -1, top = -1, right = -1, bottom = -1;
@@ -2502,9 +2496,56 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong page
         env->SetObjectArrayElement(array, i, sizeObj);
         env->DeleteLocalRef(sizeObj);
     }
+    return array;
+}
 
+JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong pagePtr, jint start, jint count) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    jclass rectCls = env->FindClass("android/graphics/Rect");
+    FPDF_TEXTPAGE pageText = FPDFText_LoadPage(page);
+    if (pageText == NULL) {
+        return env->NewObjectArray(0, rectCls, 0);
+    }
+    jobjectArray array = textPageBounds(env, rectCls, pageText, start, count);
     FPDFText_ClosePage(pageText);
     return array;
+}
+
+JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBoundsList)(JNI_ARGS, jlong pagePtr, jintArray starts, jintArray counts) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    jclass rectCls = env->FindClass("android/graphics/Rect");
+    jclass rectArrayCls = env->FindClass("[Landroid/graphics/Rect;");
+    jsize size = env->GetArrayLength(starts);
+    if (env->GetArrayLength(counts) != size) {
+        return NULL;
+    }
+    std::vector<jint> startValues(size);
+    std::vector<jint> countValues(size);
+    if (size > 0) {
+        env->GetIntArrayRegion(starts, 0, size, startValues.data());
+        env->GetIntArrayRegion(counts, 0, size, countValues.data());
+    }
+    jobjectArray result = env->NewObjectArray(size, rectArrayCls, NULL);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    FPDF_TEXTPAGE pageText = FPDFText_LoadPage(page);
+    for (jsize i = 0; i < size; ++i) {
+        jobjectArray bounds = pageText == NULL
+            ? env->NewObjectArray(0, rectCls, 0)
+            : textPageBounds(env, rectCls, pageText, startValues[i], countValues[i]);
+        if (bounds == NULL) {
+            result = NULL;
+            break;
+        }
+        env->SetObjectArrayElement(result, i, bounds);
+        env->DeleteLocalRef(bounds);
+    }
+    if (pageText != NULL) {
+        FPDFText_ClosePage(pageText);
+    }
+    return result;
 }
 
 JNI_FUNC(jlong, PdfiumCore, nativeLoadTextPage)(JNI_ARGS, jlong pagePtr) {

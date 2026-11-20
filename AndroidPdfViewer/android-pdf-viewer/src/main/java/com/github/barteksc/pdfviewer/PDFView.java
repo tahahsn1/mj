@@ -3265,16 +3265,16 @@ public class PDFView extends RelativeLayout {
         return pdfFile.getPageRawText(pageNumber - 1);
     }
 
-    public Rect[] getPageTextBounds(int pageNumber, int start, int count) {
+    public Rect[][] getPageTextBounds(int pageNumber, int[] starts, int[] counts) {
         PdfFile file = pdfFile;
         if (file == null) {
-            return new Rect[0];
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
         try {
-            return file.getPageTextBounds(pageNumber - 1, start, count);
+            return file.getPageTextBounds(pageNumber - 1, starts, counts);
         } catch (Throwable throwable) {
             Log.e(TAG, "getPageTextBounds: An error occurred while reading the text bounds", throwable);
-            return new Rect[0];
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
     }
 
