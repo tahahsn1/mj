@@ -1483,6 +1483,7 @@ public class PDFView extends RelativeLayout {
 
         drawFormFieldIndicators(canvas, visiblePages);
         drawHighlightAnnotationOverlays(canvas, visiblePages);
+        collectVisiblePages(visiblePages);
         drawSearchMatches(canvas, visiblePages);
         drawSelectedHighlightAnnotation(canvas);
 

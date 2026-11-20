@@ -1264,23 +1264,25 @@ class PdfFile implements ViewportMath.Layout {
     }
 
     public String getPageRawText(int pageIndex) {
-        if (disposed || pdfDocument == null) {
-            return "";
-        }
         warnIfMainThreadFill("getPageRawText");
         int docPage = documentPage(pageIndex);
         if (docPage < 0) {
             return "";
         }
-        try {
-            openPage(pageIndex);
-        } catch (PageRenderingException e) {
-            return "";
-        }
-        try {
-            return pdfiumCore.getPageRawText(pdfDocument, docPage);
-        } catch (PageTextTooLargeException e) {
-            return "";
+        synchronized (lock) {
+            if (disposed || pdfDocument == null) {
+                return "";
+            }
+            try {
+                openPage(pageIndex);
+            } catch (PageRenderingException e) {
+                return "";
+            }
+            try {
+                return pdfiumCore.getPageRawText(pdfDocument, docPage);
+            } catch (PageTextTooLargeException e) {
+                return "";
+            }
         }
     }
 
@@ -1293,19 +1295,21 @@ class PdfFile implements ViewportMath.Layout {
     }
 
     public Rect[][] getPageTextBounds(int pageIndex, int[] starts, int[] counts) {
-        if (disposed || pdfDocument == null) {
-            return PdfiumCore.emptyTextBounds(starts.length);
-        }
         int docPage = documentPage(pageIndex);
         if (docPage < 0) {
             return PdfiumCore.emptyTextBounds(starts.length);
         }
-        try {
-            openPage(pageIndex);
-        } catch (PageRenderingException e) {
-            return PdfiumCore.emptyTextBounds(starts.length);
+        synchronized (lock) {
+            if (disposed || pdfDocument == null) {
+                return PdfiumCore.emptyTextBounds(starts.length);
+            }
+            try {
+                openPage(pageIndex);
+            } catch (PageRenderingException e) {
+                return PdfiumCore.emptyTextBounds(starts.length);
+            }
+            return pdfiumCore.getPageTextBounds(pdfDocument, docPage, starts, counts);
         }
-        return pdfiumCore.getPageTextBounds(pdfDocument, docPage, starts, counts);
     }
 
     public Rect[] createHighlightText(int pageIndex, int start, int end, boolean padding) {
