@@ -285,6 +285,8 @@
     <string name="settings_highlighting_summary">Barvy zvýraznění a chování rozpoznávání</string>
     <string name="highlight_colors">Barvy zvýraznění</string>
     <string name="highlight_colors_summary">Vyberte 6 barev zobrazených na liště zvýraznění.</string>
+    <string name="highlight_author_title">Jméno autora</string>
+    <string name="highlight_author_summary">Ukládá se s novými zvýrazněními a poznámkami. Jiné aplikace pro PDF ho zobrazují jako autora.</string>
     <string name="highlight_colors_max_toast">Maximální počet barev: %1$d. Nejprve zrušte výběr jedné z nich.</string>
     <string name="add_note">Přidat poznámku</string>
     <string name="view_note">Zobrazit poznámku</string>

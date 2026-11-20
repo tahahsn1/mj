@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Кольори виділення та поведінка виявлення.</string>
     <string name="highlight_colors">Кольори виділення</string>
     <string name="highlight_colors_summary">Виберіть від 2 до 4 кольорів для акцентної смуги.</string>
+    <string name="highlight_author_title">Ім\'я автора</string>
+    <string name="highlight_author_summary">Зберігається з новими виділеннями та нотатками. Інші PDF-застосунки показують його як автора.</string>
     <string name="highlight_colors_max_toast">Ви можете обрати %1$d кольорів. Спершу зніміть позначку з одного.</string>
     <string name="add_note">Додати нотатку</string>
     <string name="view_note">Переглянути нотатку</string>

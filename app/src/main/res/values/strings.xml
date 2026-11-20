@@ -285,6 +285,8 @@
     <string name="settings_highlighting_summary">Highlight colors and detection behavior</string>
     <string name="highlight_colors">Highlight Colors</string>
     <string name="highlight_colors_summary">Pick the 6 colors shown in the highlight strip.</string>
+    <string name="highlight_author_title">Author Name</string>
+    <string name="highlight_author_summary">Saved with new highlights and notes. Other PDF apps show it as the author.</string>
     <string name="highlight_colors_max_toast">You can pick %1$d colors. Unselect one first.</string>
     <string name="add_note">Add note</string>
     <string name="view_note">View note</string>

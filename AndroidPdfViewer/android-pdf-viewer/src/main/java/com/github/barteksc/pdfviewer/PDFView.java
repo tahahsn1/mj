@@ -2335,30 +2335,32 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean addHighlight(HighlightRequest request, int color, String groupKey) {
-        return addHighlight(request, color, groupKey, null);
+        return addHighlight(request, color, groupKey, null, null);
     }
 
-    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate) {
+    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate,
+                                String author) {
         if (request == null) {
             return false;
         }
         return addHighlightAnnotation(request.pageIndex, request.pdfRects, color, request.selectedText,
-                groupKey, creationDate);
+                groupKey, creationDate, author);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
                                           String contents, String groupKey) {
-        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, null);
+        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, null, null);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
-                                          String contents, String groupKey, String creationDate) {
+                                          String contents, String groupKey, String creationDate,
+                                          String author) {
         if (pdfFile == null || pdfRects == null || pdfRects.isEmpty()) {
             return false;
         }
         try {
             boolean created = pdfFile.createHighlightAnnotation(pageIndex, pdfRects, color, contents,
-                    groupKey, creationDate);
+                    groupKey, creationDate, author);
             if (created) {
                 overlayContentChanged(pageIndex);
             }

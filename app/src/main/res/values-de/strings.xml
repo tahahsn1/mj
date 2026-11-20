@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Hervorhebungsfarben und Erkennungsverhalten</string>
     <string name="highlight_colors">Hervorhebungsfarben</string>
     <string name="highlight_colors_summary">Wählen Sie die 6 Farben, die im Hervorhebungsstreifen angezeigt werden.</string>
+    <string name="highlight_author_title">Name des Autors</string>
+    <string name="highlight_author_summary">Wird mit neuen Hervorhebungen und Notizen gespeichert. Andere PDF-Apps zeigen ihn als Autor an.</string>
     <string name="highlight_colors_max_toast">Sie können %1$d Farben wählen. Wählen Sie zuerst eine ab.</string>
     <string name="add_note">Notiz hinzufügen</string>
     <string name="view_note">Notiz ansehen</string>

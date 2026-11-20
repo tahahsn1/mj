@@ -377,6 +377,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ) { breadcrumb ->
                 highlightColorsPreference(breadcrumb = breadcrumb)
             },
+            SettingEntry(
+                page = SettingsPage.HIGHLIGHTING,
+                titleRes = R.string.highlight_author_title,
+                summaryRes = R.string.highlight_author_summary,
+                keywords = listOf("author", "name", "highlight", "note", "annotation"),
+            ) { breadcrumb ->
+                highlightAuthorPreference(breadcrumb)
+            },
             switchEntry(
                 page = SettingsPage.HIGHLIGHTING,
                 titleRes = R.string.detect_existing_highlights_title,

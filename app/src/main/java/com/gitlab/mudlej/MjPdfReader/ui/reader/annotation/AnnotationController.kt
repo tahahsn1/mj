@@ -175,7 +175,9 @@ class AnnotationController(
         val pdfView = binding.pdfView
         val applied = when (edit) {
             is AnnotationEdit.Add ->
-                pdfView.addHighlightAnnotation(edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate)
+                pdfView.addHighlightAnnotation(
+                    edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate, edit.author,
+                )
             is AnnotationEdit.Recolor ->
                 pdfView.setHighlightAnnotationColor(
                     highlightReference(edit.page, edit.group, edit.annotationIndex),

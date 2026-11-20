@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Cores de destaque e comportamento de detecção</string>
     <string name="highlight_colors">Cores de Destaque</string>
     <string name="highlight_colors_summary">Escolha as 6 cores mostradas na barra de destaque.</string>
+    <string name="highlight_author_title">Nome do autor</string>
+    <string name="highlight_author_summary">Salvo com novos destaques e notas. Outros apps de PDF o mostram como autor.</string>
     <string name="highlight_colors_max_toast">Você pode escolher %1$d cores. Desmarque uma primeiro.</string>
     <string name="add_note">Adicionar nota</string>
     <string name="view_note">Ver nota</string>

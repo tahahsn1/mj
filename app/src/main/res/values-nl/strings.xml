@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Markeringskleuren en herkenningsgedrag</string>
     <string name="highlight_colors">Markeringskleuren</string>
     <string name="highlight_colors_summary">Kies de 6 kleuren die in de markeringsbalk worden getoond.</string>
+    <string name="highlight_author_title">Naam van de auteur</string>
+    <string name="highlight_author_summary">Wordt opgeslagen bij nieuwe markeringen en notities. Andere pdf-apps tonen dit als de auteur.</string>
     <string name="highlight_colors_max_toast">Je kunt %1$d kleuren kiezen. Deselecteer er eerst een.</string>
     <string name="add_note">Notitie toevoegen</string>
     <string name="view_note">Notitie bekijken</string>
