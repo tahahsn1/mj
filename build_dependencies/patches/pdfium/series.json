@@ -59,7 +59,7 @@
     },
     {
       "file": "missing-glyph-fallback.patch",
-      "sha256": "b292c156090298006c82d353ff3516d522af54ee707585a3529509f646a588e3"
+      "sha256": "01b99db6f074c5affe4160442cc970c2279defc67d8f5e70810dcb667960b2d3"
     }
   ]
 }
