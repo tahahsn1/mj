@@ -2254,6 +2254,7 @@ static const size_t kMaxImageRegions = 1024;
 static const size_t kMaxPageItems = 20000;
 static const float kClipTolerance = 0.01f;
 static const double kMaxAlphaCheckPixels = 4000000.0;
+static const float kTextCoverShare = 0.1f;
 
 struct UserBox {
     float left;
@@ -2556,16 +2557,21 @@ static void collectPageItems(FPDF_PAGE page, FPDF_PAGEOBJECT form, const FS_MATR
 
 static bool coveredByLaterText(const std::vector<PageItem>& items, size_t imageIndex) {
     const UserBox& image = items[imageIndex].box;
+    float limit = boxArea(image) * kTextCoverShare;
+    if (limit <= 0) {
+        return false;
+    }
+    float covered = 0;
     for (size_t j = imageIndex + 1; j < items.size(); j++) {
         if (items[j].image) {
             continue;
         }
         UserBox overlap = items[j].box;
-        float textArea = boxArea(overlap);
-        if (textArea <= 0 || !intersectBox(&overlap, image)) {
+        if (!intersectBox(&overlap, image)) {
             continue;
         }
-        if (boxArea(overlap) * 2 >= textArea) {
+        covered += boxArea(overlap);
+        if (covered >= limit) {
             return true;
         }
     }
