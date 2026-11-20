@@ -46,6 +46,7 @@ plugins {
 
 android {
     def fdroidAbi = project.findProperty("fdroidAbi")
+    ndkVersion "28.2.13676358"
 
     defaultConfig {
         applicationId "com.gitlab.mudlej.MjPdfReader"
@@ -119,6 +120,9 @@ android {
             minifyEnabled true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            ndk {
+                debugSymbolLevel 'FULL'
+            }
         }
 
         debug {

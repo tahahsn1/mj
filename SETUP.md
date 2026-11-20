@@ -66,8 +66,8 @@ Run `just` to list them.
 | `just build-jni` | Rebuild only the JNI bridge |
 | `just preview-native-build` | Show what a native build would do |
 | `just build-debug` | Build the debug APK |
-| `just build-release` | Build the unsigned release APKs |
-| `just sign-release <keystore>` | Sign the release APKs into `signed/` |
+| `just build-release` | Build the unsigned release APKs and the native debug symbols zip |
+| `just sign-release <keystore>` | Sign the release APKs and copy the native debug symbols zip into `signed/` |
 | `just release-guard` | Check that no test hook is left in the release APK |
 | `just unit-tests [module] [filter]` | Run the JVM unit tests |
 | `just check` | Run every test that needs no emulator |
@@ -80,6 +80,7 @@ Run `just` to list them.
 
 - The test PDFs for the end to end tests need extra fonts and libraries. The box has them. Elsewhere, `python3 tools/check-environment.py --require-test-pdf-tools` lists what is missing.
 - A release needs the native libraries for all four architectures. A debug build needs only one.
+- Upload `signed/mj-pdf-native-debug-symbols.zip` to Play Console with each release.
 - The native build uses NDK `28.2.13676358` from the SDK. Set `ANDROID_NDK` to use another one.
 - PDFium is built from the pinned revision with the local patches. See the [patchset maintenance guide](build_dependencies/patches/pdfium/README.md).
 - `--pdfium prebuilt` downloads an **unpatched** comparison build without the local Arabic fixes. It is not a fallback when patch application fails.

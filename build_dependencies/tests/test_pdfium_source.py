@@ -857,8 +857,9 @@ class PdfiumSourceTests(unittest.TestCase):
 
     def test_install_lib_is_atomic_and_previous_library_survives_copy_failure(self):
         out_dir = self.root / "out"
-        out_dir.mkdir()
-        built = out_dir / "libpdfium.so"
+        (out_dir / "lib.unstripped").mkdir(parents=True)
+        (out_dir / "libpdfium.so").write_bytes(b"stripped library")
+        built = out_dir / "lib.unstripped" / "libpdfium.so"
         built.write_bytes(b"new library")
         destination = self.root / "installed/libmodpdfium.so"
         destination.parent.mkdir()
@@ -894,6 +895,18 @@ class PdfiumSourceTests(unittest.TestCase):
                         pdfium_source.install_lib(out_dir, Arch.arm64)
                 replacement.assert_not_called()
                 self.assertEqual(self.snapshot(destination.parent), before)
+
+    def test_install_lib_refuses_a_build_without_the_unstripped_library(self):
+        out_dir = self.root / "out"
+        out_dir.mkdir()
+        (out_dir / "libpdfium.so").write_bytes(b"stripped library")
+        destination = self.root / "installed/libmodpdfium.so"
+        destination.parent.mkdir()
+        destination.write_bytes(b"previous library")
+        with mock.patch.object(pdfium_source, "get_lib_path", return_value=str(destination)):
+            with self.assertRaises(REJECTION):
+                pdfium_source.install_lib(out_dir, Arch.arm64)
+        self.assertEqual(destination.read_bytes(), b"previous library")
 
 
 if __name__ == "__main__":
