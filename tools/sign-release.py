@@ -91,17 +91,6 @@ def sign(apksigner: Path, keystore: Path, password: str, unsigned: Path, signed:
         raise RuntimeError(f"apksigner could not verify the signed copy of {unsigned.name}")
 
 
-def copy_symbols(symbols: Path, out: Path) -> Path:
-    final = out / SIGNED_SYMBOLS_NAME
-    temporary = final.with_name(f".{final.name}.partial")
-    try:
-        shutil.copyfile(symbols, temporary)
-        temporary.replace(final)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return final
-
-
 def temporary_name(final: Path) -> Path:
     return final.with_name(f".{final.stem}.unverified.apk")
 
@@ -111,13 +100,17 @@ def remove_temporary(temporary: Path) -> None:
     temporary.with_name(temporary.name + ".idsig").unlink(missing_ok=True)
 
 
-def sign_all(apksigner: Path, keystore: Path, password: str, apks: list[Path], out: Path) -> list[Path]:
+def sign_all(apksigner: Path, keystore: Path, password: str, apks: list[Path], symbols: Path,
+             out: Path) -> list[Path]:
     pending: list[tuple[Path, Path]] = []
     try:
         for unsigned in apks:
             final = out / signed_name(unsigned)
             pending.append((temporary_name(final), final))
             sign(apksigner, keystore, password, unsigned, pending[-1][0])
+        final = out / SIGNED_SYMBOLS_NAME
+        pending.append((final.with_name(f".{final.name}.partial"), final))
+        shutil.copyfile(symbols, pending[-1][0])
     except BaseException:
         for temporary, _ in pending:
             remove_temporary(temporary)
@@ -166,8 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         out.mkdir(parents=True, exist_ok=True)
-        signed_paths = sign_all(apksigner, keystore, password, apks, out)
-        signed_paths.append(copy_symbols(symbols, out))
+        signed_paths = sign_all(apksigner, keystore, password, apks, symbols, out)
     except RuntimeError as error:
         print(f"sign-release.py: {error}, the signed APKs in {out} are unchanged", file=sys.stderr)
         return 1
