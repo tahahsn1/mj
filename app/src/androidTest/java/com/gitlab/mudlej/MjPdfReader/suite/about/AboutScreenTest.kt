@@ -271,6 +271,7 @@ class AboutScreenTest {
 
     private fun openReaderAbout() {
         onView(withId(R.id.readerActionsOption)).perform(click())
+        Dialogs.expandReaderMenu()
         Await.untilNoThrow("the reader actions dialog offers About") {
             onView(withContentDescription(string(R.string.action_about)))
                 .perform(scrollTo(), click())

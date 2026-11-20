@@ -42,7 +42,10 @@ import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableActionResolver
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.FullScreenButtonController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PageTextCopier
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPin
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ReaderMenu
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ScreenshotController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ShortcutBarController
@@ -70,6 +73,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentListener
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentLoadedEvent
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentLoader
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.OnlinePdfController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.NavigationHistorySnackbar
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderHistoryManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderNavigationController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.UserBookmarkController
@@ -191,6 +195,10 @@ class ReaderComposition(
         }
     }
 
+    private val saveCopyLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
+        saveCopyController.handleDestination(result.data?.data?.takeIf { result.resultCode == Activity.RESULT_OK })
+    }
+
     private val tableOfContentsLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
         ui.hideProgress()
         readerNavigationController.handleTableOfContentsResult(result.resultCode, result.data)
@@ -261,6 +269,17 @@ class ReaderComposition(
     )
 
     val annotationController: AnnotationController = AnnotationController(activity, binding, vm, historyPolicy)
+    val saveCopyController = SaveCopyController(
+        activity,
+        binding,
+        doc,
+        vm,
+        backgroundSaveScope,
+        saveCopyLauncher,
+        hasUnsavedChanges = { annotationController.hasUnsavedAnnotations },
+        commitPendingSignature = { signatureController.commitPendingSignature() },
+        clearSearchHighlight = { readerNavigationController.clearActiveSearchResultHighlight() },
+    )
     val formFieldController = FormFieldController(activity, binding, ::onAnnotationEdit, ::canEditDocument)
     val signatureController: SignatureController = SignatureController(
         activity,
@@ -346,6 +365,7 @@ class ReaderComposition(
     )
 
     val readerHistory: ReaderHistoryManager = ReaderHistoryManager({ binding.pdfView }, ::onHistoryChanged)
+    private val navigationHistorySnackbar = NavigationHistorySnackbar(binding.root, readerHistory, ::showNavigationHistory)
     val userBookmarkController: UserBookmarkController = UserBookmarkController(
         binding,
         vm,
@@ -412,7 +432,8 @@ class ReaderComposition(
         pref,
         actionResolver,
     ) { vm.isFullScreenToggled }
-    val readerMenu: ReaderMenu = ReaderMenu(activity, actionResolver, doc::hasFile, ::toggleSecondBar)
+    val readerMenu: ReaderMenu =
+        ReaderMenu(activity, actionResolver, doc::hasFile, pref, navigationHistorySnackbar, ::toggleSecondBar)
     val fullscreenController: FullscreenController = FullscreenController(
         activity,
         binding,
@@ -483,6 +504,8 @@ class ReaderComposition(
 
     private val readerPermissionManager = PermissionManager(activity)
 
+    private val homeScreenPinner = HomeScreenPinner(activity, readerPermissionManager, scope, binding.root)
+
     private fun showCopyConsent(request: CopyConsentRequest) {
         binding.root.post {
             if (activity.isFinishing || activity.isDestroyed || doc.fileHash != request.fileHash) {
@@ -519,6 +542,7 @@ class ReaderComposition(
 
     fun onActivityDestroyed() {
         readerNavigationController.onActivityDestroyed()
+        saveCopyController.onActivityDestroyed()
         if (activity.isFinishing) {
             vm.onSaveComplete = null
         }
@@ -761,6 +785,7 @@ class ReaderComposition(
             extractText = { pageTextCopier.copyPageText() },
             textMode = ::navToTextMode,
             share = { activity.shareFile(doc.uri) },
+            saveCopy = ::saveCopy,
             settings = ::openSettings,
             fileMetadata = activity::showFileMetadata,
             about = { activity.startActivity(navIntent(activity, AboutActivity::class.java)) },
@@ -771,6 +796,7 @@ class ReaderComposition(
             userHighlights = ::showUserHighlights,
             linksInFile = { readerNavigationController.showLinks() },
             print = ::printFile,
+            addToHomeScreen = ::addToHomeScreen,
             addSignature = { signatureController.showSignatureDialog() },
             toggleIncognito = ::toggleIncognito,
         )
@@ -949,6 +975,7 @@ class ReaderComposition(
 
     private fun onHistoryChanged() {
         publishDebugHistory()
+        navigationHistorySnackbar.refresh()
         val navState = readerHistory.canGoBack() to readerHistory.canGoForward()
         if (navState != historyNavState) {
             historyNavState = navState
@@ -1014,6 +1041,21 @@ class ReaderComposition(
             return
         }
         activity.runAfterAnnotationSaveGate(PostSaveAction.SHOW_USER_HIGHLIGHTS)
+    }
+
+    private fun addToHomeScreen() {
+        if (!ui.checkHasFile()) {
+            return
+        }
+        val uri = doc.uri ?: return
+        homeScreenPinner.pin(HomeScreenPin(uri, doc.fileHash, doc.getTitle()))
+    }
+
+    private fun saveCopy() {
+        if (!ui.checkHasFile()) {
+            return
+        }
+        saveCopyController.pickDestination()
     }
 
     private fun printFile() {

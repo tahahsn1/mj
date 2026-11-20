@@ -25,6 +25,28 @@ class ConfigurableActionResolverTest {
     }
 
     @Test
+    fun addToHomeScreenNeedsAnOpenFile() {
+        val state = ResolverState().apply { hasFile = false }
+        assertFalse(state.resolver.perform("add_to_home_screen"))
+
+        state.hasFile = true
+
+        assertTrue(state.resolver.perform("add_to_home_screen"))
+        assertEquals(listOf("add_to_home_screen"), state.calls)
+    }
+
+    @Test
+    fun saveCopyNeedsAnOpenFile() {
+        val state = ResolverState().apply { hasFile = false }
+        assertFalse(state.resolver.perform("save_copy"))
+
+        state.hasFile = true
+
+        assertTrue(state.resolver.perform("save_copy"))
+        assertEquals(listOf("save_copy"), state.calls)
+    }
+
+    @Test
     fun searchRunsOnceAfterAFileBecomesAvailable() {
         val state = ResolverState().apply { hasFile = false }
         assertFalse(state.resolver.perform("search"))
@@ -205,6 +227,25 @@ class ConfigurableActionResolverTest {
         }
     }
 
+    @Test
+    fun everyActionWithAFixedAppearanceShowsTheTitleAndIconItDeclares() {
+        val state = ResolverState()
+        val stateDependent = setOf(
+            ConfigurableAction.HORIZONTAL_LOCK,
+            ConfigurableAction.CROP_MARGINS,
+            ConfigurableAction.DUAL_PAGE,
+            ConfigurableAction.SWITCH_THEME,
+            ConfigurableAction.BOOKMARK_PAGE,
+            ConfigurableAction.INCOGNITO,
+        )
+
+        for (action in ConfigurableAction.entries.filterNot { it in stateDependent }) {
+            val configured = state.resolver.action(action) ?: continue
+            assertEquals("${action.id} label", action.titleRes, configured.titleRes)
+            assertEquals("${action.id} icon", action.iconRes, configured.iconRes)
+        }
+    }
+
     private class ResolverState {
         var hasFile = true
         var horizontal = false
@@ -253,6 +294,7 @@ class ConfigurableActionResolverTest {
                 extractText = { calls.add("extract_text") },
                 textMode = { calls.add("text_mode") },
                 share = { calls.add("share") },
+                saveCopy = { calls.add("save_copy") },
                 settings = { calls.add("settings") },
                 fileMetadata = { calls.add("file_metadata") },
                 about = { calls.add("about") },
@@ -263,6 +305,7 @@ class ConfigurableActionResolverTest {
                 userHighlights = { calls.add("user_highlights") },
                 linksInFile = { calls.add("links_in_file") },
                 print = { calls.add("print") },
+                addToHomeScreen = { calls.add("add_to_home_screen") },
                 addSignature = { calls.add("add_signature") },
                 toggleIncognito = { calls.add("incognito") },
             ),

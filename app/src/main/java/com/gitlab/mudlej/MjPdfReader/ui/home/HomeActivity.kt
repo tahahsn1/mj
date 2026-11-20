@@ -33,6 +33,8 @@ import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationJournal
 import com.gitlab.mudlej.MjPdfReader.data.signature.SignatureStore
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPin
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.core.debug.DebugRootDescription
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
@@ -71,6 +73,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     private lateinit var historyPolicy: HistoryPolicy
     private lateinit var historyCleaner: HistoryCleaner
     private lateinit var permissionManager: PermissionManager
+    private lateinit var homeScreenPinner: HomeScreenPinner
     private lateinit var coverCache: CoverCache
     private lateinit var libraryController: HomeLibraryController
     private lateinit var libraryScanner: LibraryScanner
@@ -252,6 +255,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             coverCache = coverCache,
         )
         permissionManager = PermissionManager(this) { rendering.onStorageAccessChanged(it) }
+        homeScreenPinner = HomeScreenPinner(this, permissionManager, lifecycleScope, binding.root)
         val initialAccess = permissionManager.hasFullAccess()
         libraryController = HomeLibraryController(pdfRepository, pref, historyPolicy)
         libraryScanner = LibraryScanner.getInstance(applicationContext)
@@ -306,6 +310,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
                     incognito = true,
                 )
             },
+            onAddToHomeScreen = { item -> homeScreenPinner.pin(HomeScreenPin(item.uri, item.coverKey, item.title)) },
             onChanged = { rendering.refresh() },
         )
         recentTab = RecentTabController(

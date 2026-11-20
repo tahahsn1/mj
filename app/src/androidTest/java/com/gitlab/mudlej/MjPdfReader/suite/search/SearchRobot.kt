@@ -18,6 +18,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiObject2
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
@@ -44,6 +45,7 @@ class SearchRobot(private val reader: ReaderRobot = ReaderRobot()) {
             TestEnvironment.uiDevice.hasObject(By.res(TestEnvironment.targetPackage, ACTIONS_ITEM_ID))
         }
         onView(withId(R.id.readerActionsOption)).perform(click())
+        Dialogs.expandReaderMenu()
         Await.until("the reader actions dialog offers its always present Settings tile") {
             hasTile(string(R.string.settings))
         }

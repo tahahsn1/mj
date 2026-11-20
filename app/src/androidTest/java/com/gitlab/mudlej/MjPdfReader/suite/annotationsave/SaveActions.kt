@@ -45,6 +45,7 @@ object SaveActions {
     fun runFromActionsDialog(labelRes: Int) {
         val label = AnnotationDialogs.string(labelRes)
         openActionsDialog()
+        Dialogs.expandReaderMenu()
         AnnotationDialogs.awaitTextShown(label)
         onView(withContentDescription(label)).inRoot(isDialog())
             .perform(ViewActions.scrollTo(), ViewActions.click())

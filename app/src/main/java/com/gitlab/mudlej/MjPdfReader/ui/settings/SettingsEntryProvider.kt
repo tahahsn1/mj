@@ -285,6 +285,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 keywords = listOf("toolbar", "app bar", "button", "action"),
                 onActionSelected = preferences::setSecondaryButtonAction,
             ),
+            switchEntry(
+                page = SettingsPage.CUSTOMIZE_CONTROLS,
+                titleRes = R.string.open_full_menu,
+                key = Preferences.openFullMenuKey,
+                defaultValue = Preferences.openFullMenuDefault,
+                summaryRes = R.string.open_full_menu_summary,
+                keywords = listOf("menu", "actions", "more", "full"),
+            ),
             shortcutBarEntry(),
             fullScreenButtonsEntry(),
             switchEntry(

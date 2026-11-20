@@ -12,12 +12,14 @@ import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.data.annotation.SourceKey
 import com.gitlab.mudlej.MjPdfReader.pdf.ReadingDirection
+import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyHandoff
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.SaveOutcome
 
 class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
 
     val doc = DocumentState()
 
+    @Volatile
     var currentLoadToken = 0L
         private set
     var pendingViewState: PDFView.ViewState? = null
@@ -65,6 +67,9 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
     var pendingDownloadUrl: String? = null
     var pendingAnnotationSourceUri: Uri? = null
     var pendingAnnotationDestinationIsCopy = false
+    var saveCopySourceUri: Uri? = null
+    var saveCopyLoadToken: Long? = null
+    val saveCopyHandoff = SaveCopyHandoff()
     var alwaysHideMarginsAtSettingsOpen: Boolean? = null
 
     init {
@@ -194,6 +199,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         out.putString(KEY_PENDING_DOWNLOAD_URL, pendingDownloadUrl)
         out.putParcelable(KEY_ANNOTATION_SOURCE_URI, pendingAnnotationSourceUri)
         out.putBoolean(KEY_ANNOTATION_DESTINATION_COPY, pendingAnnotationDestinationIsCopy)
+        out.putParcelable(KEY_SAVE_COPY_SOURCE_URI, saveCopySourceUri)
         alwaysHideMarginsAtSettingsOpen?.let { out.putBoolean(KEY_MARGINS_BASELINE, it) }
         return out
     }
@@ -255,6 +261,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         pendingDownloadUrl = saved.getString(KEY_PENDING_DOWNLOAD_URL)
         pendingAnnotationSourceUri = saved.getParcelable(KEY_ANNOTATION_SOURCE_URI)
         pendingAnnotationDestinationIsCopy = saved.getBoolean(KEY_ANNOTATION_DESTINATION_COPY, false)
+        saveCopySourceUri = saved.getParcelable(KEY_SAVE_COPY_SOURCE_URI)
         if (saved.containsKey(KEY_MARGINS_BASELINE)) {
             alwaysHideMarginsAtSettingsOpen = saved.getBoolean(KEY_MARGINS_BASELINE)
         }
@@ -277,6 +284,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         const val KEY_PENDING_DOWNLOAD_URL = "pendingDownloadUrl"
         const val KEY_ANNOTATION_SOURCE_URI = "pendingAnnotationSourceUri"
         const val KEY_ANNOTATION_DESTINATION_COPY = "pendingAnnotationDestinationIsCopy"
+        const val KEY_SAVE_COPY_SOURCE_URI = "saveCopySourceUri"
         const val KEY_MARGINS_BASELINE = "alwaysHideMarginsAtSettingsOpen"
     }
 }

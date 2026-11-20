@@ -155,6 +155,7 @@ class BackupSettingsRangeTest {
             Preferences.doubleTapToExitEnabledKey,
             Preferences.doubleTapThreeStepZoomKey,
             Preferences.openPdfsInSeparateWindowsKey,
+            Preferences.openFullMenuKey,
             Preferences.alwaysOpenAtFirstPageKey,
             Preferences.autoFullScreenKey,
             Preferences.alwaysHorizontalKey,

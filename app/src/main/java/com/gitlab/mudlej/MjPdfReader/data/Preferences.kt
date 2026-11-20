@@ -152,6 +152,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val doubleTapToExitEnabledKey = "doubleTapToExitEnabled"
         const val doubleTapThreeStepZoomKey = "doubleTapThreeStepZoom"
         const val openPdfsInSeparateWindowsKey = "openPdfsInSeparateWindows"
+        const val openFullMenuKey = "openFullMenu"
         const val alwaysOpenAtFirstPageKey = "alwaysOpenAtFirstPage"
         const val autoFullScreenKey = "autoFullScreenSwitch"
         const val alwaysHorizontalKey = "alwaysHorizontal"
@@ -254,6 +255,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val doubleTapToExitEnabledDefault = false
         const val doubleTapThreeStepZoomDefault = false
         const val openPdfsInSeparateWindowsDefault = true
+        const val openFullMenuDefault = false
         const val alwaysOpenAtFirstPageDefault = false
         const val autoFullScreenDefault = false
         const val alwaysHorizontalDefault = false
@@ -326,7 +328,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 autoFullScreenKey, alwaysHorizontalKey, homeDisabledKey, homeShowPdfTitleKey,
                 homeFolderFlatKey, homeBadgePagesKey, homeBadgeProgressKey, homeBadgeLastOpenedKey,
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
-                dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey,
+                dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
@@ -480,6 +482,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getDoubleTapToExitEnabled() = safeGetBoolean(doubleTapToExitEnabledKey, doubleTapToExitEnabledDefault)
     fun getDoubleTapThreeStepZoom() = safeGetBoolean(doubleTapThreeStepZoomKey, doubleTapThreeStepZoomDefault)
     fun getOpenPdfsInSeparateWindows() = safeGetBoolean(openPdfsInSeparateWindowsKey, openPdfsInSeparateWindowsDefault)
+    fun getOpenFullMenu() = safeGetBoolean(openFullMenuKey, openFullMenuDefault)
 
     fun getAlwaysOpenAtFirstPage() = safeGetBoolean(alwaysOpenAtFirstPageKey, alwaysOpenAtFirstPageDefault)
     fun getAutoFullScreen() = safeGetBoolean(autoFullScreenKey, autoFullScreenDefault)
@@ -639,6 +642,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setDoubleTapToExitEnabled(value: Boolean) = prefMan.edit().putBoolean(doubleTapToExitEnabledKey, value).apply()
     fun setDoubleTapThreeStepZoom(value: Boolean) = prefMan.edit().putBoolean(doubleTapThreeStepZoomKey, value).apply()
     fun setOpenPdfsInSeparateWindows(value: Boolean) = prefMan.edit().putBoolean(openPdfsInSeparateWindowsKey, value).apply()
+    fun setOpenFullMenu(value: Boolean) = prefMan.edit().putBoolean(openFullMenuKey, value).apply()
     fun setAutoFullScreen(value: Boolean) = prefMan.edit().putBoolean(autoFullScreenKey, value).apply()
     fun setAlwaysHorizontal(value: Boolean) = prefMan.edit().putBoolean(alwaysHorizontalKey, value).apply()
     fun setHideButtonsLabels(value: Boolean) = prefMan.edit().putBoolean(hideButtonsLabelsKey, value).apply()

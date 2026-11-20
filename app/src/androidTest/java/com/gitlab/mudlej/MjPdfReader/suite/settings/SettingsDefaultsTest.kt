@@ -58,6 +58,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             }
 
             openPageAndAssert(SettingsPage.CUSTOMIZE_CONTROLS) {
+                assertSwitch(R.string.open_full_menu, false)
                 assertSwitch(R.string.turn_page_by_volume_buttons_title, false)
                 assertSwitch(R.string.turn_page_by_mouse_buttons_title, true)
                 assertSwitch(R.string.auto_full_screen, false)
@@ -189,6 +190,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.doubleTapToExitEnabledKey,
             Preferences.doubleTapThreeStepZoomKey,
             Preferences.openPdfsInSeparateWindowsKey,
+            Preferences.openFullMenuKey,
             Preferences.autoBackupEnabledKey,
             Preferences.hideDelayKey,
             Preferences.pageFitPolicyKey,

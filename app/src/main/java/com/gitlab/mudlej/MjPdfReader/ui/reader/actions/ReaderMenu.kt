@@ -9,7 +9,9 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.doOnPreDraw
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
+import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.NavigationHistorySnackbar
 
 private const val PREWARM_ICON_BATCH = 6
 
@@ -17,6 +19,8 @@ class ReaderMenu(
     private val activity: MainActivity,
     private val actionResolver: ConfigurableActionResolver,
     private val hasFile: () -> Boolean,
+    private val pref: Preferences,
+    private val navigationHistorySnackbar: NavigationHistorySnackbar,
     private val toggleSecondBar: () -> Unit,
 ) {
 
@@ -55,51 +59,100 @@ class ReaderMenu(
     private fun menuContent(): ReaderMenuContent {
         return ReaderMenuContent(
             sections = listOf(
-                ReaderMenuSection(actionsSection()),
-                ReaderMenuSection(pagesSection()),
+                ReaderMenuSection(R.string.menu_section_read, readSection()),
+                ReaderMenuSection(R.string.menu_section_view, viewSection()),
+                ReaderMenuSection(R.string.menu_section_tools, toolsSection()),
+                ReaderMenuSection(R.string.menu_section_file, fileSection()),
+                ReaderMenuSection(R.string.menu_section_app, appSection()),
             ),
+            quickActions = if (pref.getOpenFullMenu() || !hasFile()) emptyList() else quickSection(),
+            alwaysOpenFull = pref.getOpenFullMenu(),
+            setAlwaysOpenFull = pref::setOpenFullMenu,
         )
     }
 
-    private fun actionsSection(): List<ReaderAction> {
+    private fun quickSection(): List<ReaderAction> {
         return listOfNotNull(
-            action(ConfigurableAction.OPEN_LOCAL),
-            action(ConfigurableAction.SWITCH_THEME),
             action(ConfigurableAction.SEARCH),
             action(ConfigurableAction.GO_TO_PAGE),
+            action(ConfigurableAction.TABLE_OF_CONTENTS),
+            action(ConfigurableAction.SWITCH_THEME),
             action(ConfigurableAction.BOOKMARK_PAGE),
+            action(ConfigurableAction.USER_BOOKMARKS),
+            action(ConfigurableAction.USER_HIGHLIGHTS),
+            action(ConfigurableAction.USER_NOTES),
+            action(ConfigurableAction.ADD_SIGNATURE),
+            action(ConfigurableAction.TEXT_MODE),
+            action(ConfigurableAction.SHARE),
+            action(ConfigurableAction.SETTINGS),
+        )
+    }
+
+    private fun readSection(): List<ReaderAction> {
+        return listOfNotNull(
+            action(ConfigurableAction.SEARCH),
+            action(ConfigurableAction.GO_TO_PAGE),
+            action(ConfigurableAction.TABLE_OF_CONTENTS),
+            historyAction(),
+            action(ConfigurableAction.BOOKMARK_PAGE),
+            action(ConfigurableAction.USER_BOOKMARKS),
+            action(ConfigurableAction.USER_HIGHLIGHTS),
+            action(ConfigurableAction.USER_NOTES),
+        )
+    }
+
+    private fun viewSection(): List<ReaderAction> {
+        return listOfNotNull(
+            action(ConfigurableAction.SWITCH_THEME),
+            action(ConfigurableAction.CROP_MARGINS),
+            action(ConfigurableAction.TEXT_MODE),
             action(ConfigurableAction.FULLSCREEN),
             action(ConfigurableAction.READING_DIRECTION),
-            action(ConfigurableAction.CROP_MARGINS),
+        )
+    }
+
+    private fun toolsSection(): List<ReaderAction> {
+        return listOfNotNull(
             action(ConfigurableAction.SCREENSHOT),
             action(ConfigurableAction.EXTRACT_TEXT),
-            action(ConfigurableAction.SHARE),
-            action(ConfigurableAction.PRINT),
+            action(ConfigurableAction.LINKS_IN_FILE),
             action(ConfigurableAction.ADD_SIGNATURE),
-            action(ConfigurableAction.RELOAD),
+        )
+    }
+
+    private fun fileSection(): List<ReaderAction> {
+        return listOfNotNull(
+            action(ConfigurableAction.OPEN_LOCAL),
             action(ConfigurableAction.OPEN_ONLINE),
+            action(ConfigurableAction.RELOAD),
             action(ConfigurableAction.FILE_METADATA),
+            action(ConfigurableAction.SHARE),
+            action(ConfigurableAction.SAVE_COPY),
+            action(ConfigurableAction.PRINT),
+            action(ConfigurableAction.ADD_TO_HOME_SCREEN),
+        )
+    }
+
+    private fun appSection(): List<ReaderAction> {
+        return listOfNotNull(
             action(ConfigurableAction.INCOGNITO),
             ReaderAction(R.string.toggle_shortcuts, R.drawable.ic_awesome, visible = hasFile()) {
                 toggleSecondBar()
             },
-            navAction(ConfigurableAction.NAV_BACK),
-            navAction(ConfigurableAction.NAV_FORWARD),
-            navAction(ConfigurableAction.NAV_HISTORY),
-        )
-    }
-
-    private fun pagesSection(): List<ReaderAction> {
-        return listOfNotNull(
-            action(ConfigurableAction.TABLE_OF_CONTENTS),
-            action(ConfigurableAction.USER_BOOKMARKS),
-            action(ConfigurableAction.USER_NOTES),
-            action(ConfigurableAction.USER_HIGHLIGHTS),
-            action(ConfigurableAction.TEXT_MODE),
-            action(ConfigurableAction.LINKS_IN_FILE),
             action(ConfigurableAction.SETTINGS),
             action(ConfigurableAction.ABOUT),
         )
+    }
+
+    private fun historyAction(): ReaderAction {
+        return ReaderAction(
+            R.string.navigation_history,
+            R.drawable.ic_history,
+            visible = hasFile(),
+            enabled = actionResolver.action(ConfigurableAction.NAVIGATION_HISTORY)?.visible == true,
+        ) {
+            navigationHistorySnackbar.show()
+        }
     }
 
     private fun action(action: ConfigurableAction): ReaderAction? {
@@ -108,18 +161,6 @@ class ReaderMenu(
             configuredAction.titleRes,
             configuredAction.iconRes,
             visible = configuredAction.visible,
-        ) {
-            configuredAction.run()
-        }
-    }
-
-    private fun navAction(action: ConfigurableAction): ReaderAction? {
-        val configuredAction = actionResolver.action(action) ?: return null
-        return ReaderAction(
-            configuredAction.titleRes,
-            configuredAction.iconRes,
-            visible = hasFile(),
-            enabled = configuredAction.visible,
         ) {
             configuredAction.run()
         }
