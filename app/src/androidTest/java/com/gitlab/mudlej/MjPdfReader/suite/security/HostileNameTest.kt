@@ -66,23 +66,13 @@ class HostileNameTest {
     @Test
     @TestId("SEC-40")
     fun aHostileDisplayNameCannotEscapeTheShareCacheDirectory() {
-        assertShareStaysInsideTheCache(
-            HostileNames.DATABASE_TRAVERSAL,
-            expectsCacheCopy = false,
-        )
-        assertShareStaysInsideTheCache(
-            HostileNames.DATABASE_TRAVERSAL.removeSuffix(PDF_SUFFIX),
-            expectsCacheCopy = true,
-        )
+        assertShareStaysInsideTheCache(HostileNames.DATABASE_TRAVERSAL)
     }
 
     @Test
     @TestId("SEC-41")
     fun theDoubleDecodedSmbNamePathCannotReintroduceASeparator() {
-        assertShareStaysInsideTheCache(
-            HostileNames.SMB_DOUBLE_ENCODED.removeSuffix(PDF_SUFFIX),
-            expectsCacheCopy = true,
-        )
+        assertShareStaysInsideTheCache(HostileNames.SMB_DOUBLE_ENCODED.removeSuffix(PDF_SUFFIX))
     }
 
     @Test
@@ -182,7 +172,7 @@ class HostileNameTest {
         }
     }
 
-    private fun assertShareStaysInsideTheCache(displayName: String, expectsCacheCopy: Boolean) {
+    private fun assertShareStaysInsideTheCache(displayName: String) {
         IntentStubs.stubChooser()
         val database = File(FileTree.dataDirectory, DATABASE_PATH)
         val dataBefore = FileTree.snapshot(FileTree.dataDirectory)
@@ -199,32 +189,27 @@ class HostileNameTest {
             val stream = IntentCompat.getParcelableExtra(payload, Intent.EXTRA_STREAM, Uri::class.java)
             assertTrue("the share payload must carry a stream", stream != null)
 
-            if (expectsCacheCopy) {
-                assertEquals(
-                    "a name the source cannot be shared under directly must be staged through the app's own " +
-                        "FileProvider, the stream read $stream",
-                    "${TestEnvironment.targetPackage}$FILE_PROVIDER_SUFFIX",
-                    stream?.authority,
-                )
-                assertTrue(
-                    "the staged copy must sit under the share path the provider declares, the stream read " +
-                        "$stream",
-                    stream?.path?.startsWith(SHARE_PATH_PREFIX) == true,
-                )
-            }
+            assertEquals(
+                "a document from another app must be staged through the app's own FileProvider, the stream " +
+                    "read $stream",
+                "${TestEnvironment.targetPackage}$FILE_PROVIDER_SUFFIX",
+                stream?.authority,
+            )
+            assertTrue(
+                "the staged copy must sit under the share path the provider declares, the stream read $stream",
+                stream?.path?.startsWith(SHARE_PATH_PREFIX) == true,
+            )
         }
 
         Screens.awaitGone(MainActivity::class.java, Await.LONG_TIMEOUT_MS)
 
         val added = FileTree.diff(dataBefore, FileTree.snapshot(FileTree.dataDirectory)).added
         val shareWrites = added.filter { it.path.contains(SHARE_CACHE_FRAGMENT) }
-        if (expectsCacheCopy) {
-            assertEquals(
-                "the share path must stage exactly one file, it wrote $shareWrites",
-                1,
-                shareWrites.size,
-            )
-        }
+        assertEquals(
+            "the share path must stage exactly one file, it wrote $shareWrites",
+            1,
+            shareWrites.size,
+        )
         for (facts in shareWrites) {
             val name = File(facts.path).name
             assertFalse(
