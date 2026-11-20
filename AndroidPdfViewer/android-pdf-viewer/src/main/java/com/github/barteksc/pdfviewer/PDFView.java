@@ -18,6 +18,7 @@ package com.github.barteksc.pdfviewer;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.MAXIMUM_ZOOM;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.MINIMUM_ZOOM;
 
+import android.animation.ValueAnimator;
 import android.app.ActivityManager;
 import android.content.ComponentCallbacks2;
 import android.content.Context;
@@ -51,6 +52,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
+import android.view.animation.AnimationUtils;
 import android.widget.RelativeLayout;
 
 import com.github.barteksc.pdfviewer.exception.PageRenderingException;
@@ -1189,7 +1191,7 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean isAnimating() {
-        return animationManager != null && animationManager.isAnimating();
+        return wheelScroll.isActive() || (animationManager != null && animationManager.isAnimating());
     }
 
     public boolean isFlinging() {
@@ -1259,6 +1261,7 @@ public class PDFView extends RelativeLayout {
         waitingDocumentConfigurator = null;
 
         animationManager.stopAll();
+        stopWheelScroll();
         dragPinchManager.disable();
 
         // Stop tasks
@@ -1370,6 +1373,7 @@ public class PDFView extends RelativeLayout {
             if (zoomDisabled) {
                 return true;
             }
+            stopWheelScroll();
             float dr = (float) Math.pow(1.15f, vScroll);
             float wantedZoom = zoom * dr;
             float minWheelZoom = Math.min(MINIMUM_ZOOM, getMinZoom());
@@ -1396,11 +1400,76 @@ public class PDFView extends RelativeLayout {
             dx = isHorizontalReadingDirectionRtl() ? -vScroll * factor : vScroll * factor;
             dy = hScroll * factor;
         }
-        moveRelativeTo(dx, dy);
-        loadPageByOffset();
+        startWheelScroll(dx, dy);
         scheduleWheelSettle(true);
         return true;
     }
+
+    private final WheelScrollMotion wheelScroll = new WheelScrollMotion();
+    private long wheelScrollFrameTime;
+    private float wheelScrollLastX;
+    private float wheelScrollLastY;
+
+    private void startWheelScroll(float dx, float dy) {
+        if (animationManager.isAnimating()) {
+            animationManager.stopAll();
+        }
+        if (!animatorsEnabled()) {
+            moveRelativeTo(dx, dy);
+            loadPageByOffset();
+            return;
+        }
+        boolean running = wheelScroll.isActive() && !wheelScrollMovedElsewhere();
+        if (!running) {
+            stopWheelScroll();
+            wheelScrollLastX = currentXOffset;
+            wheelScrollLastY = currentYOffset;
+            wheelScrollFrameTime = AnimationUtils.currentAnimationTimeMillis();
+        }
+        wheelScroll.add(dx, dy);
+        if (!running && wheelScroll.isActive()) {
+            postOnAnimation(wheelScrollFrame);
+        }
+    }
+
+    private void stopWheelScroll() {
+        removeCallbacks(wheelScrollFrame);
+        wheelScroll.cancel();
+    }
+
+    private boolean wheelScrollMovedElsewhere() {
+        return currentXOffset != wheelScrollLastX || currentYOffset != wheelScrollLastY;
+    }
+
+    private boolean animatorsEnabled() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+    }
+
+    private final Runnable wheelScrollFrame = new Runnable() {
+        @Override
+        public void run() {
+            if (pdfFile == null || recycled || wheelScrollMovedElsewhere()) {
+                wheelScroll.cancel();
+                publishDebugState();
+                return;
+            }
+            long now = AnimationUtils.currentAnimationTimeMillis();
+            wheelScroll.step(now - wheelScrollFrameTime);
+            wheelScrollFrameTime = now;
+            float startX = currentXOffset;
+            float startY = currentYOffset;
+            moveRelativeTo(wheelScroll.stepX(), wheelScroll.stepY());
+            loadPageByOffset();
+            wheelScroll.applied(currentXOffset - startX, currentYOffset - startY);
+            wheelScrollLastX = currentXOffset;
+            wheelScrollLastY = currentYOffset;
+            if (wheelScroll.isActive()) {
+                postOnAnimation(this);
+            } else {
+                publishDebugState();
+            }
+        }
+    };
 
     private float wheelScrollFactor() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1423,6 +1492,10 @@ public class PDFView extends RelativeLayout {
             if (pdfFile == null || recycled) {
                 return;
             }
+            if (wheelScroll.isActive()) {
+                postDelayed(this, WHEEL_SETTLE_DELAY_MS);
+                return;
+            }
             loadPages();
             if (wheelSettleSnap) {
                 performPageSnap();
@@ -1433,6 +1506,7 @@ public class PDFView extends RelativeLayout {
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(wheelSettleRunnable);
+        stopWheelScroll();
         if (autoReleasingWhenDetachedFromWindow) {
             release();
         }
