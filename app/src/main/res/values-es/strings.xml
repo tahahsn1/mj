@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Ajuste de Página y Lanzamiento de Página</string>
     <string name="features_reading_snap_body">Ajuste de Página alinea la vista a la página más cercana después de desplazarse.\nLanzamiento de Página avanza exactamente una página por cada deslizamiento rápido.</string>
     <string name="features_reading_browser_title">Desplazamiento al Estilo Navegador</string>
-    <string name="features_reading_browser_body">Desplácese verticalmente sin desvío lateral; la vista solo se mueve hacia los lados con un deslizamiento claramente horizontal.</string>
+    <string name="features_reading_browser_body">Desplácese en una sola dirección a la vez: un deslizamiento vertical no se desvía hacia los lados y uno horizontal no se desvía hacia arriba ni hacia abajo.</string>
     <string name="features_reading_auto_scroll_title">Desplazamiento automático</string>
     <string name="features_reading_auto_scroll_body">Lectura sin usar las manos con velocidad ajustable, la misma velocidad real en todos los dispositivos.\nSe pausa mientras toca la página.\nCada documento recuerda su propia velocidad.</string>
     <string name="features_reading_dark_title">Tema de las Páginas PDF</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Colores de resaltado y comportamiento de detección</string>
     <string name="highlight_colors">Colores de Resaltado</string>
     <string name="highlight_colors_summary">Elija los 6 colores que se muestran en la franja de resaltado.</string>
+    <string name="highlight_author_title">Nombre del autor</string>
+    <string name="highlight_author_summary">Se guarda con los nuevos resaltados y notas. Otras apps de PDF lo muestran como autor.</string>
     <string name="highlight_colors_max_toast">Puede elegir %1$d colores. Deseleccione uno primero.</string>
     <string name="highlight_colors_add_custom">Añadir color personalizado</string>
     <string name="highlight_colors_remove_custom">Quitar %1$s</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">Cambiar Página con Botones del Ratón</string>
     <string name="turn_page_by_mouse_buttons_summary">Los botones de retroceso y avance del ratón cambian de página. Cuando está desactivado, el botón de retroceso del ratón cierra el lector.</string>
     <string name="browser_scroll_mode_title">Desplazamiento al Estilo Navegador</string>
-    <string name="browser_scroll_mode_summary">Desplácese verticalmente sin desvío lateral; la vista se mueve hacia los lados solo con un deslizamiento claramente horizontal.</string>
+    <string name="browser_scroll_mode_summary">Desplácese en una sola dirección a la vez: un deslizamiento vertical no se desvía hacia los lados y uno horizontal no se desvía hacia arriba ni hacia abajo.</string>
     <string name="jump_back">Saltar Atrás</string>
     <string name="jump_forward">Saltar Adelante</string>
     <string name="navigation_history">Historial de Navegación</string>

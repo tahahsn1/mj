@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Seitenrastung und Seitenwurf</string>
     <string name="features_reading_snap_body">Seitenrastung richtet die Ansicht nach dem Scrollen an der nächsten Seite aus.\nSeitenwurf blättert bei einem schnellen Wischen genau eine Seite weiter.</string>
     <string name="features_reading_browser_title">Browserartiges Scrollen</string>
-    <string name="features_reading_browser_body">Scrollen Sie vertikal ohne seitliches Abdriften; die Ansicht bewegt sich seitlich nur bei einem eindeutig horizontalen Wischen.</string>
+    <string name="features_reading_browser_body">Scrollen Sie in jeweils eine Richtung: Ein vertikales Wischen driftet nicht seitlich ab und ein horizontales Wischen nicht nach oben oder unten.</string>
     <string name="features_reading_auto_scroll_title">Automatisches Scrollen</string>
     <string name="features_reading_auto_scroll_body">Freihändiges Lesen mit anpassbarer Geschwindigkeit, auf jedem Gerät die gleiche tatsächliche Geschwindigkeit.\nPausiert, während Sie die Seite berühren.\nJedes Dokument merkt sich seine eigene Geschwindigkeit.</string>
     <string name="features_reading_dark_title">PDF-Seiten-Theme</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Hervorhebungsfarben und Erkennungsverhalten</string>
     <string name="highlight_colors">Hervorhebungsfarben</string>
     <string name="highlight_colors_summary">Wählen Sie die 6 Farben, die im Hervorhebungsstreifen angezeigt werden.</string>
+    <string name="highlight_author_title">Name des Autors</string>
+    <string name="highlight_author_summary">Wird mit neuen Hervorhebungen und Notizen gespeichert. Andere PDF-Apps zeigen ihn als Autor an.</string>
     <string name="highlight_colors_max_toast">Sie können %1$d Farben wählen. Wählen Sie zuerst eine ab.</string>
     <string name="highlight_colors_add_custom">Eigene Farbe hinzufügen</string>
     <string name="highlight_colors_remove_custom">%1$s entfernen</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">Seiten mit Maustasten umblättern</string>
     <string name="turn_page_by_mouse_buttons_summary">Die Zurück- und Vorwärtstasten der Maus wechseln die Seite. Wenn deaktiviert, schließt die Zurück-Taste der Maus den Reader.</string>
     <string name="browser_scroll_mode_title">Browserartiges Scrollen</string>
-    <string name="browser_scroll_mode_summary">Vertikales Scrollen ohne seitliches Abdriften; die Ansicht bewegt sich seitlich nur bei einem eindeutig horizontalen Wischen.</string>
+    <string name="browser_scroll_mode_summary">Scrollen Sie in jeweils eine Richtung: Ein vertikales Wischen driftet nicht seitlich ab und ein horizontales Wischen nicht nach oben oder unten.</string>
     <string name="jump_back">Zurückspringen</string>
     <string name="jump_forward">Vorwärtsspringen</string>
     <string name="navigation_history">Navigationsverlauf</string>

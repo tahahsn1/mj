@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Centrage de la page et Glisser pour changer de page</string>
     <string name="features_reading_snap_body">Centrage de la page aligne la vue sur la page la plus proche après le défilement.\nGlisser pour changer de page tourne exactement une page par glissement rapide.</string>
     <string name="features_reading_browser_title">Défilement façon navigateur</string>
-    <string name="features_reading_browser_body">Défilez verticalement sans dérive latérale ; la vue ne se déplace latéralement que lors d\'un glissement clairement horizontal.</string>
+    <string name="features_reading_browser_body">Défilez dans une seule direction à la fois : un glissement vertical ne dérive pas latéralement et un glissement horizontal ne dérive ni vers le haut ni vers le bas.</string>
     <string name="features_reading_auto_scroll_title">Défilement automatique</string>
     <string name="features_reading_auto_scroll_body">Lecture mains libres à vitesse réglable, la même vitesse réelle sur tous les appareils.\nSe met en pause lorsque vous touchez la page.\nChaque document mémorise sa propre vitesse.</string>
     <string name="features_reading_dark_title">Thème des pages du PDF</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Couleurs de surlignage et comportement de détection</string>
     <string name="highlight_colors">Couleurs de surlignage</string>
     <string name="highlight_colors_summary">Choisissez les 6 couleurs affichées dans la barre de surlignage.</string>
+    <string name="highlight_author_title">Nom de l\'auteur</string>
+    <string name="highlight_author_summary">Enregistré avec les nouveaux surlignages et les nouvelles notes. Les autres applications PDF l\'affichent comme auteur.</string>
     <string name="highlight_colors_max_toast">Vous pouvez choisir %1$d couleurs. Désélectionnez-en une d\'abord.</string>
     <string name="highlight_colors_add_custom">Ajouter une couleur personnalisée</string>
     <string name="highlight_colors_remove_custom">Retirer %1$s</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">Tourner les pages avec les boutons de la souris</string>
     <string name="turn_page_by_mouse_buttons_summary">Les boutons précédent et suivant de la souris changent de page. Lorsque désactivé, le bouton précédent de la souris ferme le lecteur.</string>
     <string name="browser_scroll_mode_title">Défilement façon navigateur</string>
-    <string name="browser_scroll_mode_summary">Défilez verticalement sans dérive latérale ; la vue ne se déplace latéralement que lors d\'un glissement clairement horizontal.</string>
+    <string name="browser_scroll_mode_summary">Défilez dans une seule direction à la fois : un glissement vertical ne dérive pas latéralement et un glissement horizontal ne dérive ni vers le haut ni vers le bas.</string>
     <string name="jump_back">Revenir en arrière</string>
     <string name="jump_forward">Aller en avant</string>
     <string name="navigation_history">Historique de navigation</string>

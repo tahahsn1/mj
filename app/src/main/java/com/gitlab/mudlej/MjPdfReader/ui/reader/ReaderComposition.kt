@@ -305,6 +305,7 @@ class ReaderComposition(
         ui::updateDirtyUiPosition,
         { pref.getDetectExistingHighlights() },
         { pref.getHighlightColors() },
+        { pref.getHighlightAuthor() },
         { doc.getTitle() },
         {
             TranslationSettings(

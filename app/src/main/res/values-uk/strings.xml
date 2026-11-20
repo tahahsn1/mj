@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Прив\'язка й гортання сторінок</string>
     <string name="features_reading_snap_body">«Прив\'язка сторінки» вирівнює вигляд до найближчої сторінки після прокручування.\n«Гортання сторінки» перегортає рівно одну сторінку за кожен швидкий помах.</string>
     <string name="features_reading_browser_title">Прокручування як у браузері</string>
-    <string name="features_reading_browser_body">Прокручуйте вертикально без бокового зсуву; вигляд рухається вбік лише за явно горизонтального помаху.</string>
+    <string name="features_reading_browser_body">Прокручування лише в одному напрямку: вертикальний помах не зсуває вигляд убік, а горизонтальний не зсуває його вгору чи вниз.</string>
     <string name="features_reading_auto_scroll_title">Автопрокручування</string>
     <string name="features_reading_auto_scroll_body">Читання без рук з регульованою швидкістю, однакова реальна швидкість на кожному пристрої.\nПризупиняється, поки ви торкаєтеся сторінки.\nКожен документ пам\'ятає власну швидкість.</string>
     <string name="features_reading_dark_title">Тема сторінок PDF</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Кольори виділення та поведінка виявлення.</string>
     <string name="highlight_colors">Кольори виділення</string>
     <string name="highlight_colors_summary">Виберіть від 2 до 4 кольорів для акцентної смуги.</string>
+    <string name="highlight_author_title">Ім\'я автора</string>
+    <string name="highlight_author_summary">Зберігається з новими виділеннями та нотатками. Інші PDF-застосунки показують його як автора.</string>
     <string name="highlight_colors_max_toast">Ви можете обрати %1$d кольорів. Спершу зніміть позначку з одного.</string>
     <string name="highlight_colors_add_custom">Додати власний колір</string>
     <string name="highlight_colors_remove_custom">Видалити %1$s</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">Гортати сторінки кнопками миші</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки миші «назад» і «вперед» гортають сторінки. Якщо цю функцію вимкнено, кнопка «назад» закриває переглядач.</string>
     <string name="browser_scroll_mode_title">Гортання як у у браузері</string>
-    <string name="browser_scroll_mode_summary">Гортає вертикально без зсуву вбік; перегляд зміщується вбік лише за умови чіткого горизонтального проведення.</string>
+    <string name="browser_scroll_mode_summary">Прокручування лише в одному напрямку: вертикальний помах не зсуває вигляд убік, а горизонтальний не зсуває його вгору чи вниз.</string>
     <string name="jump_back">Повернутися</string>
     <string name="jump_forward">Перейти далі</string>
     <string name="navigation_history">Історія навігації</string>

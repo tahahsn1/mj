@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">पेज स्नैप और पेज फ्लिंग</string>
     <string name="features_reading_snap_body">पेज स्नैप स्क्रॉल करने के बाद दृश्य को निकटतम पेज पर संरेखित करता है।\nपेज फ्लिंग हर तेज़ स्वाइप पर बिल्कुल एक पेज पलटता है।</string>
     <string name="features_reading_browser_title">ब्राउज़र जैसी स्क्रॉलिंग</string>
-    <string name="features_reading_browser_body">बिना बग़ल में खिसके लंबवत स्क्रॉल करें; दृश्य केवल स्पष्ट रूप से क्षैतिज स्वाइप पर बग़ल में हिलता है।</string>
+    <string name="features_reading_browser_body">एक समय में एक ही दिशा में स्क्रॉल करें: लंबवत स्वाइप बग़ल में नहीं खिसकता और क्षैतिज स्वाइप ऊपर या नीचे नहीं खिसकता।</string>
     <string name="features_reading_auto_scroll_title">ऑटो स्क्रॉल</string>
     <string name="features_reading_auto_scroll_body">समायोज्य गति के साथ हैंड्स-फ्री पढ़ना, हर डिवाइस पर वही वास्तविक गति।\nजब आप पेज को छूते हैं तो रुक जाता है।\nहर दस्तावेज़ अपनी खुद की गति याद रखता है।</string>
     <string name="features_reading_dark_title">PDF पेज थीम</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">हाइलाइट रंग और पहचान व्यवहार</string>
     <string name="highlight_colors">हाइलाइट रंग</string>
     <string name="highlight_colors_summary">हाइलाइट स्ट्रिप में दिखाए गए 6 रंग चुनें।</string>
+    <string name="highlight_author_title">लेखक का नाम</string>
+    <string name="highlight_author_summary">नए हाइलाइट और नोट के साथ सहेजा जाता है। अन्य PDF ऐप इसे लेखक के रूप में दिखाते हैं।</string>
     <string name="highlight_colors_max_toast">आप %1$d रंग चुन सकते हैं। पहले एक को अचयनित करें।</string>
     <string name="highlight_colors_add_custom">कस्टम रंग जोड़ें</string>
     <string name="highlight_colors_remove_custom">%1$s हटाएं</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">माउस बटन से पेज पलटें</string>
     <string name="turn_page_by_mouse_buttons_summary">माउस के आगे-पीछे के बटन पेज बदलते हैं। बंद होने पर, माउस का बैक बटन रीडर को बंद कर देता है।</string>
     <string name="browser_scroll_mode_title">ब्राउज़र जैसी स्क्रॉलिंग</string>
-    <string name="browser_scroll_mode_summary">बिना बग़ल में खिसके लंबवत स्क्रॉल करें; दृश्य केवल स्पष्ट रूप से क्षैतिज स्वाइप पर बग़ल में हिलता है।</string>
+    <string name="browser_scroll_mode_summary">एक समय में एक ही दिशा में स्क्रॉल करें: लंबवत स्वाइप बग़ल में नहीं खिसकता और क्षैतिज स्वाइप ऊपर या नीचे नहीं खिसकता।</string>
     <string name="jump_back">पीछे जाएं</string>
     <string name="jump_forward">आगे जाएं</string>
     <string name="navigation_history">नेविगेशन इतिहास</string>

@@ -1629,7 +1629,8 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
     jint alpha,
     jstring contents,
     jstring groupKey,
-    jstring creationDate
+    jstring creationDate,
+    jstring author
 ) {
     DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
     FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
@@ -1705,7 +1706,7 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
                 && FPDFAnnot_AppendAttachmentPoints(annot, &quadpoints)
                 && FPDFAnnot_SetFlags(annot, FPDF_ANNOT_FLAG_PRINT | FPDF_ANNOT_FLAG_HIDDEN)
                 && setAnnotWideString(env, annot, "MJQuote", contents)
-                && setAnnotAsciiString(annot, "T", "MJ PDF")
+                && setAnnotWideString(env, annot, "T", author)
                 && setAnnotAsciiString(annot, "NM", name.c_str())
                 && setAnnotAsciiString(annot, "MJGroup", groupName.c_str())
                 && setAnnotAsciiString(annot, "MJColor", colorValue.c_str())

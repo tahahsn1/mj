@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">تثبيت الصفحة وقلب الصفحة</string>
     <string name="features_reading_snap_body">يُحاذي تثبيت الصفحة العرض مع أقرب صفحة بعد التمرير.\nيقلب قلب الصفحة صفحة واحدة بالضبط مع كل تمرير سريع.</string>
     <string name="features_reading_browser_title">التمرير على طريقة المتصفح</string>
-    <string name="features_reading_browser_body">مرر عموديًا دون انحراف جانبي؛ لا يتحرك العرض جانبيًا إلا مع تمرير أفقي واضح.</string>
+    <string name="features_reading_browser_body">مرر في اتجاه واحد في كل مرة: التمرير العمودي لا ينحرف جانبيًا والتمرير الأفقي لا ينحرف إلى الأعلى أو الأسفل.</string>
     <string name="features_reading_auto_scroll_title">التصفح التلقائي</string>
     <string name="features_reading_auto_scroll_body">قراءة بلا استخدام يديك بسرعة قابلة للتعديل، ونفس السرعة الحقيقية على كل جهاز.\nيتوقف عند لمسك للصفحة.\nيتذكر كل مستند سرعته الخاصة.</string>
     <string name="features_reading_dark_title">ثيم صفحات PDF</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">ألوان التظليل وسلوك الاكتشاف</string>
     <string name="highlight_colors">ألوان التظليل</string>
     <string name="highlight_colors_summary">اختر الألوان الستة المعروضة في شريط التظليل.</string>
+    <string name="highlight_author_title">اسم المؤلف</string>
+    <string name="highlight_author_summary">يُحفظ مع التظليلات والملاحظات الجديدة. تعرضه تطبيقات PDF الأخرى على أنه المؤلف.</string>
     <string name="highlight_colors_max_toast">يمكنك اختيار %1$d ألوان. ألغِ تحديد أحدها أولاً.</string>
     <string name="highlight_colors_add_custom">إضافة لون مخصص</string>
     <string name="highlight_colors_remove_custom">إزالة %1$s</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">تقليب الصفحات بأزرار الماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">يغيّر زرا الرجوع والتقدم في الماوس الصفحات. عند الإيقاف، يغلق زر الرجوع في الماوس القارئ.</string>
     <string name="browser_scroll_mode_title">التمرير على طريقة المتصفح</string>
-    <string name="browser_scroll_mode_summary">مرر عموديًا دون انحراف جانبي؛ لا يتحرك العرض جانبيًا إلا مع تمرير أفقي واضح.</string>
+    <string name="browser_scroll_mode_summary">مرر في اتجاه واحد في كل مرة: التمرير العمودي لا ينحرف جانبيًا والتمرير الأفقي لا ينحرف إلى الأعلى أو الأسفل.</string>
     <string name="jump_back">القفز للخلف</string>
     <string name="jump_forward">القفز للأمام</string>
     <string name="navigation_history">سجل التنقل</string>

@@ -115,7 +115,7 @@
     <string name="features_reading_snap_title">ページ位置の自動調整とフリックでのページ送り</string>
     <string name="features_reading_snap_body">「ページ位置に自動調整」は、スクロール後に最も近いページに表示位置を合わせます。\n「フリックでページをめくる」は、素早くスワイプするたびに1ページずつ送ります。</string>
     <string name="features_reading_browser_title">ブラウザーのようにスクロール</string>
-    <string name="features_reading_browser_body">縦にスクロールするときに横へずれません。はっきり横方向にスワイプしたときだけ、横に移動します。</string>
+    <string name="features_reading_browser_body">一度に一方向だけスクロールします。縦にスワイプしても横にずれず、横にスワイプしても上下にずれません。</string>
     <string name="features_reading_auto_scroll_title">自動スクロール</string>
     <string name="features_reading_auto_scroll_body">速度を調整して、手を使わずに読み進められます。実際のスクロール速度はどの端末でも同じです。\nページに触れている間は一時停止します。\n速度は文書ごとに記憶されます。</string>
     <string name="features_reading_dark_title">PDFページのテーマ</string>
@@ -271,6 +271,8 @@
     <string name="settings_highlighting_summary">ハイライトの色と検出動作</string>
     <string name="highlight_colors">ハイライトの色</string>
     <string name="highlight_colors_summary">ハイライトのカラーバーに表示する6色を選びます。</string>
+    <string name="highlight_author_title">作成者名</string>
+    <string name="highlight_author_summary">新しいハイライトとメモと一緒に保存されます。ほかのPDFアプリでは作成者として表示されます。</string>
     <string name="highlight_colors_max_toast">選べる色は%1$d色までです。先にどれか1色の選択を解除してください。</string>
     <string name="highlight_colors_add_custom">カスタムカラーを追加</string>
     <string name="highlight_colors_remove_custom">%1$s を削除</string>
@@ -405,7 +407,7 @@
     <string name="turn_page_by_mouse_buttons_title">マウスのボタンでページをめくる</string>
     <string name="turn_page_by_mouse_buttons_summary">マウスの戻る・進むボタンでページを移動します。オフの場合、マウスの戻るボタンでビューアーを閉じます。</string>
     <string name="browser_scroll_mode_title">ブラウザーのようにスクロール</string>
-    <string name="browser_scroll_mode_summary">縦スクロール中の横ずれを防ぎます。明確に横方向へスワイプしたときだけ、表示が横に移動します。</string>
+    <string name="browser_scroll_mode_summary">一度に一方向だけスクロールします。縦にスワイプしても横にずれず、横にスワイプしても上下にずれません。</string>
     <string name="jump_back">前の移動位置に戻る</string>
     <string name="jump_forward">次の移動位置に進む</string>
     <string name="navigation_history">移動履歴</string>

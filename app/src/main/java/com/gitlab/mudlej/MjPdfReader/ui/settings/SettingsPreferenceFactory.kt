@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.settings
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
+import android.text.InputFilter
 import android.text.InputType
 import android.text.format.Formatter
 import android.view.ViewGroup
@@ -709,6 +710,20 @@ internal class SettingsPreferenceFactory(
         }
     }
 
+    fun highlightAuthorPreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        return Preference(context).apply {
+            title = getString(R.string.highlight_author_title)
+            key = Preferences.highlightAuthorKey
+            summary = formatSummary(breadcrumb, appPreferences.getHighlightAuthor())
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                showHighlightAuthorDialog(host)
+                true
+            }
+        }
+    }
+
     fun translationModePreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val modes = listOf(
@@ -889,6 +904,35 @@ internal class SettingsPreferenceFactory(
                 dialog.dismiss()
             }
         }
+        dialog.show()
+    }
+
+    private fun showHighlightAuthorDialog(host: SettingsFragment?) {
+        val inputLayout = fragment.layoutInflater.inflate(R.layout.input_layout, null) as TextInputLayout
+        inputLayout.hint = getString(R.string.highlight_author_title)
+        inputLayout.helperText = getString(R.string.highlight_author_summary)
+        inputLayout.setStartIconDrawable(R.drawable.ic_edit)
+        inputLayout.editText?.apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            filters = arrayOf(InputFilter.LengthFilter(Preferences.highlightAuthorMaxLength))
+            setSingleLine(true)
+            setText(appPreferences.getHighlightAuthor())
+            setSelection(text?.length ?: 0)
+        }
+
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.highlight_author_title)
+            .setView(inputLayout)
+            .setPositiveButton(R.string.save) { _, _ ->
+                appPreferences.setHighlightAuthor(inputLayout.editText?.text?.toString().orEmpty())
+                host?.refreshPreferences()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.reset) { _, _ ->
+                appPreferences.setHighlightAuthor("")
+                host?.refreshPreferences()
+            }
+            .create()
         dialog.show()
     }
 

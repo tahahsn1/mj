@@ -185,6 +185,31 @@ class PreferencesDerivedValuesTest {
         }
     }
 
+    @Test fun highlightAuthorFallsBackToMjPdfWhenUnsetOrBlank() {
+        for (stored in listOf<Map<String, Any?>>(emptyMap(), mapOf(Preferences.highlightAuthorKey to ""),
+            mapOf(Preferences.highlightAuthorKey to "   "))) {
+            assertEquals("stored=$stored", "MJ PDF", Preferences(InMemorySharedPreferences(stored)).getHighlightAuthor())
+        }
+        val padded = InMemorySharedPreferences(mapOf(Preferences.highlightAuthorKey to "  Ada  "))
+
+        assertEquals("Ada", Preferences(padded).getHighlightAuthor())
+    }
+
+    @Test fun settingABlankOrDefaultHighlightAuthorClearsTheStoredName() {
+        val stored = InMemorySharedPreferences(emptyMap())
+        val preferences = Preferences(stored)
+
+        preferences.setHighlightAuthor("  Ada Lovelace ")
+        assertEquals(mapOf(Preferences.highlightAuthorKey to "Ada Lovelace"), stored.snapshot())
+
+        for (reset in listOf("", "  ", "MJ PDF")) {
+            preferences.setHighlightAuthor("Ada")
+            preferences.setHighlightAuthor(reset)
+            assertEquals("reset=\"$reset\"", emptyMap<String, Any?>(), stored.snapshot())
+            assertEquals("MJ PDF", preferences.getHighlightAuthor())
+        }
+    }
+
     @Ignore("Pending ruling: an empty stored overlay order returns an empty list, expected the default order")
     @Test fun emptyOverlayActionOrderUsesTheDefaultOrder() {
         val stored = InMemorySharedPreferences(mapOf(Preferences.fullScreenOverlayActionOrderKey to ""))

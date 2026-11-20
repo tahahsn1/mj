@@ -51,6 +51,7 @@ class InlineAnnotationActionController(
     private val updateSaveUiPosition: () -> Unit,
     private val isDetectExistingHighlightsEnabled: () -> Boolean,
     private val getHighlightColors: () -> List<Int>,
+    private val getHighlightAuthor: () -> String,
     private val getDocumentName: () -> String,
     private val getTranslationSettings: () -> TranslationSettings,
     private val onDefineWord: (String, () -> Unit) -> Boolean,
@@ -261,11 +262,12 @@ class InlineAnnotationActionController(
         val request = binding.pdfView.getHighlightRequest()
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
+        val author = getHighlightAuthor()
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, author)
         ) {
             AppSnackbar.make(binding.root, R.string.highlight_failed, Snackbar.LENGTH_SHORT).show()
             return
@@ -274,7 +276,9 @@ class InlineAnnotationActionController(
         binding.pdfView.clearTextSelection()
         refreshCardRendering()
         onAnnotationEdit(
-            AnnotationEdit.Add(request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate)
+            AnnotationEdit.Add(
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author,
+            )
         )
     }
 
@@ -372,18 +376,21 @@ class InlineAnnotationActionController(
         val request = binding.pdfView.getHighlightRequest()
         val groupKey = UUID.randomUUID().toString()
         val createdDate = pdfDateNow()
+        val author = getHighlightAuthor()
         val color = HighlightPalette.noteHighlight.colorValue
         if (!canEditDocument()) {
             return
         }
         if (request == null || AnnotationTestHooks.consumeHighlightWriteFailure() ||
-            !binding.pdfView.addHighlight(request, color, groupKey, createdDate)
+            !binding.pdfView.addHighlight(request, color, groupKey, createdDate, author)
         ) {
             AppSnackbar.make(binding.root, R.string.highlight_failed, Snackbar.LENGTH_SHORT).show()
             return
         }
         onAnnotationEdit(
-            AnnotationEdit.Add(request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate)
+            AnnotationEdit.Add(
+                request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author,
+            )
         )
 
         val reference = PDFView.HighlightAnnotation(request.pageIndex, -1, groupKey, null, "")

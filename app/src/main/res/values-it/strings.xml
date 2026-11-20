@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">Scatto della pagina e Lancio della pagina</string>
     <string name="features_reading_snap_body">Scatto della pagina allinea la vista alla pagina più vicina dopo lo scorrimento.\nLancio della pagina fa passare esattamente una pagina per ogni scorrimento rapido.</string>
     <string name="features_reading_browser_title">Scorrimento in stile browser</string>
-    <string name="features_reading_browser_body">Scorri verticalmente senza deriva laterale; la vista si sposta lateralmente solo con uno scorrimento chiaramente orizzontale.</string>
+    <string name="features_reading_browser_body">Scorri in una sola direzione alla volta: uno scorrimento verticale non devia lateralmente e uno orizzontale non devia verso l\'alto o il basso.</string>
     <string name="features_reading_auto_scroll_title">Scorrimento automatico</string>
     <string name="features_reading_auto_scroll_body">Lettura a mani libere con velocità regolabile, la stessa velocità reale su ogni dispositivo.\nSi mette in pausa quando tocchi la pagina.\nOgni documento ricorda la propria velocità.</string>
     <string name="features_reading_dark_title">Tema delle pagine PDF</string>
@@ -243,6 +243,8 @@
     <string name="settings_highlighting_summary">Colori delle evidenziazioni e comportamento di rilevamento</string>
     <string name="highlight_colors">Colori delle evidenziazioni</string>
     <string name="highlight_colors_summary">Scegli i 6 colori mostrati nella barra delle evidenziazioni.</string>
+    <string name="highlight_author_title">Nome dell\'autore</string>
+    <string name="highlight_author_summary">Salvato con le nuove evidenziazioni e note. Le altre app PDF lo mostrano come autore.</string>
     <string name="highlight_colors_max_toast">Puoi scegliere %1$d colori. Deselezionane prima uno.</string>
     <string name="highlight_colors_add_custom">Aggiungi colore personalizzato</string>
     <string name="highlight_colors_remove_custom">Rimuovi %1$s</string>
@@ -360,7 +362,7 @@
     <string name="turn_page_by_mouse_buttons_title">Cambia pagina con i pulsanti del mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">I pulsanti avanti e indietro del mouse cambiano pagina. Se disattivata, il pulsante indietro del mouse chiude il lettore.</string>
     <string name="browser_scroll_mode_title">Scorrimento in stile browser</string>
-    <string name="browser_scroll_mode_summary">Scorri verticalmente senza deriva laterale; la vista si sposta lateralmente solo con uno scorrimento chiaramente orizzontale.</string>
+    <string name="browser_scroll_mode_summary">Scorri in una sola direzione alla volta: uno scorrimento verticale non devia lateralmente e uno orizzontale non devia verso l\'alto o il basso.</string>
     <string name="jump_back">Vai indietro</string>
     <string name="jump_forward">Vai avanti</string>
     <string name="navigation_history">Cronologia di navigazione</string>
