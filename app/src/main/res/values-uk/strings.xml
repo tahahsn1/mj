@@ -262,6 +262,8 @@
     <string name="delete_note_title">Видалити нотатку?</string>
     <string name="delete_note_message">Цю нотатку буде прибрано з виділення.</string>
     <string name="note_failed">Не вдалося зберегти нотатку</string>
+    <string name="delete_page_note_message">Цю нотатку буде прибрано зі сторінки.</string>
+    <string name="note_placed_hint">Перетягніть нотатку, щоб перемістити її, або кут, щоб змінити розмір</string>
     <string name="translate">Перекласти</string>
     <string name="settings_translation">Переклад і словник</string>
     <string name="settings_translation_summary">Перекладайте виділений текст і визначайте слова офлайн</string>

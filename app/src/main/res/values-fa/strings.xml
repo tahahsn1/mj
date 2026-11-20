@@ -262,6 +262,8 @@
     <string name="delete_note_title">یادداشت حذف شود؟</string>
     <string name="delete_note_message">این یادداشت از هایلایت حذف خواهد شد.</string>
     <string name="note_failed">ذخیره یادداشت ناموفق بود</string>
+    <string name="delete_page_note_message">این یادداشت از صفحه حذف خواهد شد.</string>
+    <string name="note_placed_hint">یادداشت را برای جابه‌جایی بکشید، یا یک گوشه را برای تغییر اندازه</string>
     <string name="translate">ترجمه</string>
     <string name="settings_translation">ترجمه و فرهنگ لغت</string>
     <string name="settings_translation_summary">متن انتخاب‌شده را ترجمه کنید و واژه‌ها را به‌صورت آفلاین تعریف کنید</string>

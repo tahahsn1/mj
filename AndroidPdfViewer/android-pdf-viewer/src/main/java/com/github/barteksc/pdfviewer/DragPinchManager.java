@@ -225,6 +225,11 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return true;
         }
 
+        NoteFrameManager noteFrameManager = pdfView.getNoteFrameManager();
+        if (noteFrameManager != null && noteFrameManager.isDragging()) {
+            return true;
+        }
+
         if (!scrolling) {
             animationManager.stopScrollAnimation();
         }
@@ -420,6 +425,11 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
 
         StampPlacementManager stampPlacementManager = pdfView.getStampPlacementManager();
         if (stampPlacementManager != null && stampPlacementManager.handleTouch(event)) {
+            return true;
+        }
+
+        NoteFrameManager noteFrameManager = pdfView.getNoteFrameManager();
+        if (noteFrameManager != null && noteFrameManager.handleTouch(event)) {
             return true;
         }
 

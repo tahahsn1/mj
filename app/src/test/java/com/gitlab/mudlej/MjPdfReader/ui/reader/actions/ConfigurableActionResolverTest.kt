@@ -307,6 +307,7 @@ class ConfigurableActionResolverTest {
                 print = { calls.add("print") },
                 addToHomeScreen = { calls.add("add_to_home_screen") },
                 addSignature = { calls.add("add_signature") },
+                addNote = { calls.add("add_note") },
                 toggleIncognito = { calls.add("incognito") },
             ),
         )

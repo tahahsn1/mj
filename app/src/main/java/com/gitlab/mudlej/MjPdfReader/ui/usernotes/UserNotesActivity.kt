@@ -31,6 +31,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
 import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageHighlights
+import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageNotes
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfDocument
@@ -118,6 +119,7 @@ class UserNotesActivity : AppCompatActivity() {
             for (pageIndex in 0 until pageCount) {
                 yield()
                 collected.addAll(sweepPageHighlights(pdfExtractor, pageIndex).filter { it.note.isNotBlank() })
+                collected.addAll(sweepPageNotes(pdfExtractor, pageIndex).filter { it.note.isNotBlank() })
                 scannedPageLiveData.postValue(pageIndex + 1)
 
                 val isBatchBoundary = pageIndex % SCAN_BATCH_PAGES == 0 || pageIndex == pageCount - 1
@@ -207,6 +209,7 @@ class UserNotesActivity : AppCompatActivity() {
         resultIntent.putExtra(PDF.chosenHighlightGroupKey, item.groupKey)
         resultIntent.putExtra(PDF.chosenHighlightAnnotationIndexKey, item.annotationIndex)
         item.bounds?.let { resultIntent.putExtra(PDF.chosenHighlightBoundsKey, it) }
+        resultIntent.putExtra(PDF.chosenPageNoteKey, item.pageNote)
         setResult(PDF.TABLE_OF_CONTENTS_RESULT_OK, resultIntent)
         finish()
     }

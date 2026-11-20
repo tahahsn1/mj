@@ -152,6 +152,7 @@ public class PDFView extends RelativeLayout {
     private static final int FORM_FIELD_STROKE_COLOR = 0x662196F3; // 40% Material blue hairline
 
     private static final float FORM_FIELD_TOUCH_TOLERANCE_DP = 12f;
+    private static final float NOTE_MIN_TOUCH_TARGET_DP = 48f;
 
     private static final long WHEEL_SETTLE_DELAY_MS = 250;
 
@@ -215,6 +216,62 @@ public class PDFView extends RelativeLayout {
             this.readOnly = field.isReadOnly();
             this.multiline = field.isMultiline();
         }
+    }
+
+    public static final class PageNote {
+        public final int pageIndex;
+        public final int annotationIndex;
+        public final String groupKey;
+        public final RectF pdfBounds;
+        public final RectF viewBounds;
+        public final int color;
+        public final String text;
+        public final String author;
+        public final String date;
+        public final boolean editable;
+
+        public PageNote(int pageIndex, int annotationIndex, String groupKey, RectF pdfBounds, RectF viewBounds,
+                        int color, String text, String author, String date, boolean editable) {
+            this.pageIndex = pageIndex;
+            this.annotationIndex = annotationIndex;
+            this.groupKey = groupKey == null ? "" : groupKey;
+            this.pdfBounds = pdfBounds == null ? null : new RectF(pdfBounds);
+            this.viewBounds = viewBounds == null ? null : new RectF(viewBounds);
+            this.color = color;
+            this.text = text == null ? "" : text;
+            this.author = author == null ? "" : author;
+            this.date = date == null ? "" : date;
+            this.editable = editable;
+        }
+
+        public PageNote withBounds(RectF bounds) {
+            return new PageNote(pageIndex, annotationIndex, groupKey, bounds, null, color, text, author, date,
+                    editable);
+        }
+
+        public PageNote withColor(int newColor) {
+            return new PageNote(pageIndex, annotationIndex, groupKey, pdfBounds, viewBounds, newColor, text, author,
+                    date, editable);
+        }
+
+        public PageNote withText(String newText, String newDate) {
+            return new PageNote(pageIndex, annotationIndex, groupKey, pdfBounds, viewBounds, color, newText, author,
+                    newDate, editable);
+        }
+
+        public boolean sameAnnotation(PageNote other) {
+            if (other == null || other.pageIndex != pageIndex) {
+                return false;
+            }
+            if (!groupKey.isEmpty() || !other.groupKey.isEmpty()) {
+                return groupKey.equals(other.groupKey);
+            }
+            return annotationIndex == other.annotationIndex;
+        }
+    }
+
+    public interface OnNoteFrameChangeListener {
+        boolean onNoteFrameChanged(PageNote note, RectF pdfRect);
     }
 
     public static final class HighlightAnnotation {
@@ -628,6 +685,10 @@ public class PDFView extends RelativeLayout {
 
     private StampPlacementManager stampPlacementManager;
 
+    private NoteFrameManager noteFrameManager;
+
+    private OnNoteFrameChangeListener onNoteFrameChangeListener;
+
     private Runnable onStampPlacementDiscardListener;
 
     PdfFile pdfFile;
@@ -888,6 +949,7 @@ public class PDFView extends RelativeLayout {
         animationManager = new AnimationManager(this);
         textSelectionManager = new TextSelectionManager(this);
         stampPlacementManager = new StampPlacementManager(this);
+        noteFrameManager = new NoteFrameManager(this);
         dragPinchManager = new DragPinchManager(this, animationManager);
         pagesLoader = new PagesLoader(this);
 
@@ -1152,6 +1214,9 @@ public class PDFView extends RelativeLayout {
         }
         if (stampPlacementManager != null) {
             stampPlacementManager.recycle();
+        }
+        if (noteFrameManager != null) {
+            noteFrameManager.clear();
         }
         selectedHighlightAnnotation = null;
 
@@ -1489,6 +1554,10 @@ public class PDFView extends RelativeLayout {
 
         if (stampPlacementManager != null) {
             stampPlacementManager.draw(canvas);
+        }
+
+        if (noteFrameManager != null) {
+            noteFrameManager.draw(canvas);
         }
 
         canvas.translate(-currentXOffset, -currentYOffset);
@@ -2351,6 +2420,10 @@ public class PDFView extends RelativeLayout {
         return textSelectionManager;
     }
 
+    NoteFrameManager getNoteFrameManager() {
+        return noteFrameManager;
+    }
+
     StampPlacementManager getStampPlacementManager() {
         return stampPlacementManager;
     }
@@ -2693,6 +2766,22 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    public List<PdfDocument.PageNote> debugPageNotes(int pageIndex) {
+        if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+            return Collections.emptyList();
+        }
+        try {
+            if (!pdfFile.refillPageCaches(pageIndex)) {
+                return Collections.emptyList();
+            }
+            List<PdfDocument.PageNote> notes = pdfFile.peekPageNotes(pageIndex);
+            return notes == null ? Collections.<PdfDocument.PageNote>emptyList() : notes;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "debugPageNotes: failed to read notes", throwable);
+            return Collections.emptyList();
+        }
+    }
+
     public PdfDocument.FormField debugFormField(int pageIndex, int annotationIndex) {
         if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
             return null;
@@ -2819,6 +2908,252 @@ public class PDFView extends RelativeLayout {
             Log.e(TAG, "removeHighlightAnnotation: failed to remove highlight", throwable);
             return false;
         }
+    }
+
+    public PageNote findNoteAt(float viewX, float viewY) {
+        if (pdfFile == null) {
+            return null;
+        }
+        float docX = -getCurrentXOffset() + viewX;
+        float docY = -getCurrentYOffset() + viewY;
+        int page = pdfFile.getPageAtOffset(isSwipeVertical() ? docY : docX,
+                isSwipeVertical() ? docX : docY, getZoom());
+        if (page < 0 || page >= pdfFile.getPagesCount()) {
+            return null;
+        }
+        List<PdfDocument.PageNote> notes;
+        try {
+            notes = pdfFile.getPageNotes(page);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "findNoteAt: failed to read notes", throwable);
+            return null;
+        }
+        if (notes == null || notes.isEmpty()) {
+            return null;
+        }
+        float minTarget = NOTE_MIN_TOUCH_TARGET_DP * getResources().getDisplayMetrics().density;
+        PdfDocument.PageNote best = null;
+        RectF bestRect = null;
+        float bestArea = Float.MAX_VALUE;
+        for (PdfDocument.PageNote note : notes) {
+            RectF bounds = note.getBounds();
+            if (bounds == null) {
+                continue;
+            }
+            RectF docRect = pdfFile.pdfRectToDocument(page, getZoom(), bounds.left, bounds.bottom,
+                    bounds.right, bounds.top, false);
+            if (docRect == null) {
+                continue;
+            }
+            RectF target = new RectF(docRect);
+            if (target.width() < minTarget) {
+                target.inset((target.width() - minTarget) / 2f, 0f);
+            }
+            if (target.height() < minTarget) {
+                target.inset(0f, (target.height() - minTarget) / 2f);
+            }
+            if (!target.contains(docX, docY)) {
+                continue;
+            }
+            float area = docRect.width() * docRect.height();
+            boolean better = best == null
+                    || (note.isEditable() && !best.isEditable())
+                    || (note.isEditable() == best.isEditable() && area <= bestArea);
+            if (better) {
+                best = note;
+                bestRect = docRect;
+                bestArea = area;
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        RectF viewBounds = new RectF(bestRect);
+        viewBounds.offset(getCurrentXOffset(), getCurrentYOffset());
+        return toPageNote(page, best, viewBounds);
+    }
+
+    public List<PageNote> getPageNotes(int pageIndex) {
+        if (pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+            return Collections.emptyList();
+        }
+        List<PdfDocument.PageNote> notes;
+        try {
+            notes = pdfFile.getPageNotes(pageIndex);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "getPageNotes: failed to read notes", throwable);
+            return Collections.emptyList();
+        }
+        List<PageNote> result = new ArrayList<>();
+        if (notes != null) {
+            for (PdfDocument.PageNote note : notes) {
+                result.add(toPageNote(pageIndex, note, null));
+            }
+        }
+        return result;
+    }
+
+    private static PageNote toPageNote(int page, PdfDocument.PageNote note, RectF viewBounds) {
+        return new PageNote(page, note.getAnnotationIndex(), note.getGroupKey(), note.getBounds(), viewBounds,
+                note.getColor(), note.getText(), note.getAuthor(), note.getDate(), note.isEditable());
+    }
+
+    public RectF noteRectAtViewCenter(int[] pageOut, float sizeFraction, float minSize, float maxSize) {
+        if (pdfFile == null || pageOut == null || pageOut.length < 1) {
+            return null;
+        }
+        float docX = -currentXOffset + getWidth() / 2f;
+        float docY = -currentYOffset + getHeight() / 2f;
+        int page = pdfFile.getPageAtOffset(isSwipeVertical() ? docY : docX,
+                isSwipeVertical() ? docX : docY, zoom);
+        if (page < 0 || page >= pdfFile.getPagesCount()) {
+            return null;
+        }
+        pdfFile.ensurePageGeometry(page);
+        PointF center = pdfFile.documentToPdf(page, zoom, docX, docY);
+        SizeF frameSize = pdfFile.getPageFrameSize(page);
+        float frameWidth = frameSize.getWidth();
+        float frameHeight = frameSize.getHeight();
+        if (center == null || frameWidth <= 0 || frameHeight <= 0) {
+            return null;
+        }
+        float size = Math.max(minSize, Math.min(maxSize, sizeFraction * frameWidth));
+        size = Math.min(size, Math.min(frameWidth, frameHeight));
+        PointF frameCenter = pdfFile.userToFrame(page, center.x, center.y);
+        float left = Math.max(0f, Math.min(frameCenter.x - size / 2f, frameWidth - size));
+        float top = Math.max(0f, Math.min(frameCenter.y - size / 2f, frameHeight - size));
+        pageOut[0] = page;
+        return pdfFile.frameRectToUser(page, left, top, left + size, top + size);
+    }
+
+    public boolean addNote(int pageIndex, RectF pdfRect, int color, String text, String groupKey,
+                           String creationDate) {
+        if (pdfFile == null) {
+            return false;
+        }
+        try {
+            boolean created = pdfFile.createNoteAnnotation(pageIndex, pdfRect, color, text, groupKey,
+                    creationDate);
+            if (created) {
+                pageContentChanged(pageIndex);
+            }
+            return created;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "addNote: failed to add note", throwable);
+            return false;
+        }
+    }
+
+    public boolean setNoteRect(PageNote note, RectF pdfRect) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationRect(note.pageIndex, note.annotationIndex, note.groupKey,
+                    pdfRect);
+            if (updated) {
+                replaceSelectedNote(note, note.withBounds(pdfRect));
+                pageContentChanged(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteRect: failed to move note", throwable);
+            return false;
+        }
+    }
+
+    public boolean setNoteColor(PageNote note, int color) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationColor(note.pageIndex, note.annotationIndex, note.groupKey,
+                    color);
+            if (updated) {
+                replaceSelectedNote(note, note.withColor(color));
+                pageContentChanged(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteColor: failed to recolor note", throwable);
+            return false;
+        }
+    }
+
+    public boolean setNoteText(PageNote note, String text, String modifiedDate) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationText(note.pageIndex, note.annotationIndex, note.groupKey,
+                    text, modifiedDate);
+            if (updated) {
+                replaceSelectedNote(note, note.withText(text, modifiedDate));
+                pdfFile.invalidateHighlightAnnotationCache(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteText: failed to update note", throwable);
+            return false;
+        }
+    }
+
+    public boolean removeNote(PageNote note) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean removed = pdfFile.removeNoteAnnotation(note.pageIndex, note.annotationIndex, note.groupKey);
+            if (removed) {
+                PageNote selected = getSelectedNote();
+                if (selected != null && selected.sameAnnotation(note)) {
+                    clearSelectedNote();
+                }
+                pageContentChanged(note.pageIndex);
+            }
+            return removed;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "removeNote: failed to remove note", throwable);
+            return false;
+        }
+    }
+
+    public boolean selectNote(PageNote note) {
+        if (noteFrameManager == null) {
+            return false;
+        }
+        boolean selected = noteFrameManager.select(note);
+        invalidate();
+        return selected;
+    }
+
+    public void clearSelectedNote() {
+        if (noteFrameManager == null) {
+            return;
+        }
+        noteFrameManager.clear();
+        invalidate();
+    }
+
+    public PageNote getSelectedNote() {
+        return noteFrameManager == null ? null : noteFrameManager.getNote();
+    }
+
+    private void replaceSelectedNote(PageNote previous, PageNote updated) {
+        PageNote selected = getSelectedNote();
+        if (selected != null && selected.sameAnnotation(previous)) {
+            noteFrameManager.select(updated);
+            invalidate();
+        }
+    }
+
+    public void setOnNoteFrameChangeListener(OnNoteFrameChangeListener listener) {
+        this.onNoteFrameChangeListener = listener;
+    }
+
+    boolean notifyNoteFrameChanged(PageNote note, RectF pdfRect) {
+        OnNoteFrameChangeListener listener = onNoteFrameChangeListener;
+        return listener != null && listener.onNoteFrameChanged(note, pdfRect);
     }
 
     public FormField findFormFieldAt(float viewX, float viewY) {

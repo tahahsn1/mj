@@ -290,6 +290,8 @@
     <string name="delete_note_title">メモを削除しますか？</string>
     <string name="delete_note_message">このメモをハイライトから削除します。</string>
     <string name="note_failed">メモを保存できませんでした</string>
+    <string name="delete_page_note_message">このメモをページから削除します。</string>
+    <string name="note_placed_hint">メモをドラッグして移動、角をドラッグしてサイズを変更できます</string>
     <string name="translate">翻訳</string>
     <string name="settings_translation">翻訳と辞書</string>
     <string name="settings_translation_summary">選択したテキストの翻訳、オフラインでの単語の意味の確認</string>

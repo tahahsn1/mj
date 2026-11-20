@@ -262,6 +262,8 @@
     <string name="delete_note_title">Usunąć notatkę?</string>
     <string name="delete_note_message">Ta notatka zostanie usunięta z zaznaczenia.</string>
     <string name="note_failed">Nie udało się zapisać notatki</string>
+    <string name="delete_page_note_message">Ta notatka zostanie usunięta ze strony.</string>
+    <string name="note_placed_hint">Przeciągnij notatkę, aby ją przenieść, lub róg, aby zmienić rozmiar</string>
     <string name="translate">Tłumacz</string>
     <string name="settings_translation">Tłumaczenie i słownik</string>
     <string name="settings_translation_summary">Tłumacz zaznaczony tekst i sprawdzaj definicje słów offline</string>

@@ -304,6 +304,8 @@
     <string name="delete_note_title">Smazat poznámku?</string>
     <string name="delete_note_message">Tato poznámka bude ze zvýraznění odebrána.</string>
     <string name="note_failed">Poznámku se nepodařilo uložit</string>
+    <string name="delete_page_note_message">Tato poznámka bude ze stránky odebrána.</string>
+    <string name="note_placed_hint">Poznámku přesunete přetažením, velikost změníte tažením za roh</string>
     <string name="translate">Přeložit</string>
     <string name="settings_translation">Překlad a slovník</string>
     <string name="settings_translation_summary">Překlad vybraného textu a výklad slov offline</string>

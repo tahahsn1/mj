@@ -262,6 +262,8 @@
     <string name="delete_note_title">Notitie verwijderen?</string>
     <string name="delete_note_message">Deze notitie wordt van de markering verwijderd.</string>
     <string name="note_failed">Kon de notitie niet opslaan</string>
+    <string name="delete_page_note_message">Deze notitie wordt van de pagina verwijderd.</string>
+    <string name="note_placed_hint">Sleep de notitie om haar te verplaatsen, of een hoek om het formaat te wijzigen</string>
     <string name="translate">Vertalen</string>
     <string name="settings_translation">Vertaling en woordenboek</string>
     <string name="settings_translation_summary">Vertaal geselecteerde tekst en zoek de betekenis van woorden offline op</string>

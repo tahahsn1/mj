@@ -262,6 +262,8 @@
     <string name="delete_note_title">Not silinsin mi?</string>
     <string name="delete_note_message">Bu not vurgudan kaldırılacak.</string>
     <string name="note_failed">Not kaydedilemedi</string>
+    <string name="delete_page_note_message">Bu not sayfadan kaldırılacak.</string>
+    <string name="note_placed_hint">Taşımak için notu, yeniden boyutlandırmak için bir köşesini sürükleyin</string>
     <string name="translate">Çevir</string>
     <string name="settings_translation">Çeviri ve Sözlük</string>
     <string name="settings_translation_summary">Seçilen metni çevirin ve kelimeleri çevrimdışı tanımlayın</string>

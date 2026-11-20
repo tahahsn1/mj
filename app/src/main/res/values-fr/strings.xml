@@ -262,6 +262,8 @@
     <string name="delete_note_title">Supprimer la note ?</string>
     <string name="delete_note_message">Cette note sera retirée du surlignage.</string>
     <string name="note_failed">Impossible d\'enregistrer la note</string>
+    <string name="delete_page_note_message">Cette note sera retirée de la page.</string>
+    <string name="note_placed_hint">Faites glisser la note pour la déplacer, ou un coin pour la redimensionner</string>
     <string name="translate">Traduire</string>
     <string name="settings_translation">Traduction et dictionnaire</string>
     <string name="settings_translation_summary">Traduisez le texte sélectionné et définissez des mots hors ligne</string>

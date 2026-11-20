@@ -190,6 +190,22 @@ public class PdfiumCore {
     private native boolean nativeRemoveHighlightAnnotation(long pagePtr, int annotationIndex,
                                                            String groupKey);
 
+    private native PdfDocument.PageNote[] nativeGetPageNotes(long pagePtr);
+
+    private native boolean nativeCreateNoteAnnotation(long pagePtr, float[] rect, int r, int g, int b,
+                                                      String contents, String groupKey, String creationDate);
+
+    private native boolean nativeSetNoteAnnotationRect(long pagePtr, int annotationIndex, String groupKey,
+                                                       float[] rect);
+
+    private native boolean nativeSetNoteAnnotationColor(long pagePtr, int annotationIndex, String groupKey,
+                                                        int r, int g, int b);
+
+    private native boolean nativeSetNoteAnnotationText(long pagePtr, int annotationIndex, String groupKey,
+                                                       String text, String modifiedDate);
+
+    private native boolean nativeRemoveNoteAnnotation(long pagePtr, int annotationIndex, String groupKey);
+
     private native int nativeClearSearchResultAnnot(long pagePtr, int pageIndex);
 
     private native Integer nativeGetDestPageIndex(long docPtr, long linkPtr);
@@ -1053,6 +1069,91 @@ public class PdfiumCore {
             }
             return nativeRemoveHighlightAnnotation(nativePagePtr, annotationIndex, groupKey);
         }
+    }
+
+    public List<PdfDocument.PageNote> getPageNotes(PdfDocument doc, int pageIndex) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            List<PdfDocument.PageNote> result = new ArrayList<>();
+            if (nativePagePtr == null) {
+                return result;
+            }
+            PdfDocument.PageNote[] notes = nativeGetPageNotes(nativePagePtr);
+            if (notes != null) {
+                for (PdfDocument.PageNote note : notes) {
+                    if (note != null) {
+                        result.add(note);
+                    }
+                }
+            }
+            return result;
+        }
+    }
+
+    public boolean createNoteAnnotation(PdfDocument doc, int pageIndex, RectF rect, int color,
+                                        String contents, String groupKey, String creationDate) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || rect == null) {
+                return false;
+            }
+            return nativeCreateNoteAnnotation(nativePagePtr, toNativeRect(rect),
+                    Color.red(color), Color.green(color), Color.blue(color),
+                    contents == null ? "" : contents, groupKey == null ? "" : groupKey, creationDate);
+        }
+    }
+
+    public boolean setNoteAnnotationRect(PdfDocument doc, int pageIndex, int annotationIndex,
+                                         String groupKey, RectF rect) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || rect == null) {
+                return false;
+            }
+            return nativeSetNoteAnnotationRect(nativePagePtr, annotationIndex,
+                    groupKey == null ? "" : groupKey, toNativeRect(rect));
+        }
+    }
+
+    public boolean setNoteAnnotationColor(PdfDocument doc, int pageIndex, int annotationIndex,
+                                          String groupKey, int color) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null) {
+                return false;
+            }
+            return nativeSetNoteAnnotationColor(nativePagePtr, annotationIndex,
+                    groupKey == null ? "" : groupKey,
+                    Color.red(color), Color.green(color), Color.blue(color));
+        }
+    }
+
+    public boolean setNoteAnnotationText(PdfDocument doc, int pageIndex, int annotationIndex,
+                                         String groupKey, String text, String modifiedDate) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null) {
+                return false;
+            }
+            return nativeSetNoteAnnotationText(nativePagePtr, annotationIndex,
+                    groupKey == null ? "" : groupKey, text == null ? "" : text, modifiedDate);
+        }
+    }
+
+    public boolean removeNoteAnnotation(PdfDocument doc, int pageIndex, int annotationIndex,
+                                        String groupKey) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null) {
+                return false;
+            }
+            return nativeRemoveNoteAnnotation(nativePagePtr, annotationIndex,
+                    groupKey == null ? "" : groupKey);
+        }
+    }
+
+    private static float[] toNativeRect(RectF rect) {
+        return new float[]{rect.left, rect.top, rect.right, rect.bottom};
     }
 
     public void clearSearchResultsAnnot(PdfDocument doc, int pageIndex) {

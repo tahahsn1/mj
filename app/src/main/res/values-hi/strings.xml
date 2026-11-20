@@ -262,6 +262,8 @@
     <string name="delete_note_title">नोट हटाएं?</string>
     <string name="delete_note_message">यह नोट हाइलाइट से हटा दिया जाएगा।</string>
     <string name="note_failed">नोट सहेजा नहीं जा सका</string>
+    <string name="delete_page_note_message">यह नोट पेज से हटा दिया जाएगा।</string>
+    <string name="note_placed_hint">नोट को हटाने के लिए खींचें, या आकार बदलने के लिए कोना खींचें</string>
     <string name="translate">अनुवाद करें</string>
     <string name="settings_translation">अनुवाद और शब्दकोश</string>
     <string name="settings_translation_summary">चयनित टेक्स्ट का अनुवाद करें और ऑफ़लाइन शब्दों का अर्थ जानें</string>

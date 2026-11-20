@@ -262,6 +262,8 @@
     <string name="delete_note_title">Удалить заметку?</string>
     <string name="delete_note_message">Эта заметка будет удалена из подсветки.</string>
     <string name="note_failed">Не удалось сохранить заметку</string>
+    <string name="delete_page_note_message">Эта заметка будет удалена со страницы.</string>
+    <string name="note_placed_hint">Перетащите заметку, чтобы переместить её, или угол, чтобы изменить размер</string>
     <string name="translate">Перевести</string>
     <string name="settings_translation">Перевод и словарь</string>
     <string name="settings_translation_summary">Переводите выделенный текст и узнавайте значения слов офлайн</string>
