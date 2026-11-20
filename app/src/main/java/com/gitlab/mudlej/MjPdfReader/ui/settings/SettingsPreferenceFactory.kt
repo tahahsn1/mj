@@ -56,7 +56,18 @@ internal class SettingsPreferenceFactory(
         SettingsEntryProvider(appPreferences).entries()
     }
 
+    private var shownTranslationApps: List<String>? = null
+
     fun entries(): List<SettingEntry> = allEntries
+
+    fun translationAppsChanged(): Boolean {
+        val shown = shownTranslationApps ?: return false
+        if (shown == TranslationApps.installed(context).map { it.component }) {
+            return false
+        }
+        shownTranslationApps = null
+        return true
+    }
 
     fun entriesFor(page: SettingsPage): List<SettingEntry> {
         return allEntries.filter { it.page == page }
@@ -719,6 +730,7 @@ internal class SettingsPreferenceFactory(
     fun translationAppPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val apps = TranslationApps.installed(context)
+        shownTranslationApps = apps.map { it.component }
         val askLabel = getString(R.string.translation_app_ask)
         val chosen = TranslationApps.chosen(appPreferences.getTranslationApp(), apps)
         val detail = when {
@@ -733,18 +745,19 @@ internal class SettingsPreferenceFactory(
             isEnabled = appPreferences.getTranslationMode() == Preferences.translationModeApps && apps.isNotEmpty()
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
-                val current = TranslationApps.chosen(appPreferences.getTranslationApp(), apps)
+                val choices = TranslationApps.installed(context)
+                val current = TranslationApps.chosen(appPreferences.getTranslationApp(), choices)
                 showSingleChoiceDialog(
                     title = getString(R.string.translation_app_title),
-                    items = listOf(askLabel) + apps.map { it.label },
-                    checkedIndex = if (current == null) 0 else apps.indexOf(current) + 1,
+                    items = listOf(askLabel) + choices.map { it.label },
+                    checkedIndex = if (current == null) 0 else choices.indexOf(current) + 1,
                     onReset = {
                         appPreferences.setTranslationApp(Preferences.translationAppDefault)
                         host?.refreshPreferences()
                     },
                 ) { index ->
                     appPreferences.setTranslationApp(
-                        if (index == 0) Preferences.translationAppDefault else apps[index - 1].component,
+                        if (index == 0) Preferences.translationAppDefault else choices[index - 1].component,
                     )
                     host?.refreshPreferences()
                 }

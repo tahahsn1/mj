@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.suite.settings
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
@@ -146,7 +147,7 @@ class TranslationSettingsTest : SettingsTestCase() {
     }
 
     @Test
-    @TestId("SET-92")
+    @TestId("SET-95")
     @TestDuration(DurationCategory.SHORT)
     fun theTranslationAppIsStoredResetAsksAgainAndWebModeDisablesTheRow() {
         translators.enableBoth()
@@ -174,6 +175,31 @@ class TranslationSettingsTest : SettingsTestCase() {
             SettingsDialog.awaitDismissed()
             SettingsScreen.awaitEnabled(appTitle, false)
         }
+    }
+
+    @Test
+    @TestId("SET-96")
+    @TestDuration(DurationCategory.SHORT)
+    fun aTranslatorInstalledWhileSettingsIsInTheBackgroundShowsOnReturn() {
+        SettingsSeeder.seed(Preferences.translationAppKey, translators.two.flattenToString())
+
+        launchSettingsOn(SettingsPage.TRANSLATION).use { scenario ->
+            assertFalse(
+                "the stored app is not installed yet, so the row must not name it",
+                SettingsScreen.row(appTitle).summaryOrEmpty().contains(STUB_TWO_NAME),
+            )
+
+            scenario.moveToState(Lifecycle.State.CREATED)
+            translators.enableBoth()
+            scenario.moveToState(Lifecycle.State.RESUMED)
+
+            SettingsScreen.awaitEnabled(appTitle, true)
+            SettingsScreen.awaitRowSummaryIs(appTitle, translators.labelOf(translators.two))
+        }
+    }
+
+    private companion object {
+        const val STUB_TWO_NAME = "Stub Translator Two"
     }
 
     private val appTitle: String get() = SettingsStrings.of(R.string.translation_app_title)

@@ -152,6 +152,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
         super.onResume()
         (childFragmentManager.findFragmentByTag(AUTO_BACKUP_TIME_PICKER_TAG) as? MaterialTimePicker)
             ?.let(::bindAutoBackupTimePicker)
+        if (preferenceFactory.translationAppsChanged()) {
+            rebuildPreferences()
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
