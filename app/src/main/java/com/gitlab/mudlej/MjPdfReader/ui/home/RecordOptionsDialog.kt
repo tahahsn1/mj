@@ -149,9 +149,17 @@ class RecordOptionsDialog(
 
         binding.optionsInfoButton.setOnClickListener { showFullProperties(item, record) }
 
+        val renamable = UriCanonicalizer.isDeviceStorage(item.uri.scheme, item.uri.authority)
+        if (!renamable) {
+            binding.renameRow.alpha = UNAVAILABLE_ROW_ALPHA
+        }
         binding.renameRow.setOnClickListener {
             dialog.dismiss()
-            startRename(item, record)
+            if (renamable) {
+                startRename(item, record)
+            } else {
+                explainRenameUnavailable()
+            }
         }
 
         binding.deleteRow.setOnClickListener {
@@ -329,6 +337,14 @@ class RecordOptionsDialog(
         }
     }
 
+    private fun explainRenameUnavailable() {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.home_rename)
+            .setMessage(R.string.home_rename_unavailable)
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
+
     private fun showRenameDialog(item: HomeItem, record: PdfRecord?, file: File) {
         val binding = DialogRenameRecordBinding.inflate(activity.layoutInflater)
         binding.renameInput.setText(fileNameOf(item, record))
@@ -403,6 +419,7 @@ class RecordOptionsDialog(
 
     companion object {
         private const val COVER_WIDTH_PX = 256
+        private const val UNAVAILABLE_ROW_ALPHA = 0.38f
     }
 }
 

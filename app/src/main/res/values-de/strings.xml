@@ -784,6 +784,7 @@
     <string name="home_rename_exists">Eine Datei mit diesem Namen existiert bereits.</string>
     <string name="home_rename_failed">Die Datei konnte nicht umbenannt werden.</string>
     <string name="home_rename_needs_access">Um dieses PDF umzubenennen, braucht MJ PDF Zugriff auf alle Dateien, damit der Name dort geändert werden kann, wo die Datei gespeichert ist. Android öffnet eine Einstellungsseite, auf der du den Zugriff erlauben kannst.</string>
+    <string name="home_rename_unavailable">Dieses PDF wurde aus einer anderen App geöffnet, die MJ PDF den Namen nicht ändern lässt. Benenne es in dieser App um, oder öffne die Datei aus dem Gerätespeicher und benenne sie hier um.</string>
     <string name="home_delete_failed">Die Datei konnte nicht gelöscht werden.</string>
     <string name="home_delete_confirm_message">„%1$s“ wird dauerhaft von diesem Gerät gelöscht.</string>
     <plurals name="home_delete_batch_confirm_message">

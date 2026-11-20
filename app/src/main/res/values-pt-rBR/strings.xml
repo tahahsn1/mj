@@ -784,6 +784,7 @@
     <string name="home_rename_exists">Já existe um arquivo com esse nome.</string>
     <string name="home_rename_failed">Não foi possível renomear o arquivo.</string>
     <string name="home_rename_needs_access">Para renomear este PDF, o MJ PDF precisa de acesso a todos os arquivos, para poder mudar o nome onde o arquivo está salvo. O Android abrirá uma tela de configurações onde você pode permitir isso.</string>
+    <string name="home_rename_unavailable">Este PDF foi aberto a partir de outro app, que não permite que o MJ PDF mude o nome dele. Renomeie-o nesse app, ou abra o arquivo pelo armazenamento do dispositivo e renomeie-o aqui.</string>
     <string name="home_delete_failed">Não foi possível excluir o arquivo.</string>
     <string name="home_delete_confirm_message">\"%1$s\" será excluído permanentemente deste dispositivo.</string>
     <plurals name="home_delete_batch_confirm_message">

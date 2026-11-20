@@ -29,6 +29,17 @@ class UriCanonicalizerIdsTest {
         }
     }
 
+    @Test fun onlyDeviceFilesAndSystemStorageProvidersCountAsDeviceStorage() {
+        assertTrue(UriCanonicalizer.isDeviceStorage("file", null))
+        for (authority in listOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents", "media")) {
+            assertTrue(authority, UriCanonicalizer.isDeviceStorage("content", authority))
+        }
+        for (authority in listOf("com.example.fileprovider", "com.google.android.apps.docs.storage", null)) {
+            assertFalse(authority, UriCanonicalizer.isDeviceStorage("content", authority))
+        }
+        assertFalse(UriCanonicalizer.isDeviceStorage("https", "media"))
+    }
+
     @Ignore("Pending ruling: home maps under /storage/home, expected the primary Documents folder")
     @Test fun homeDocumentIdsResolveUnderPrimaryDocuments() {
         assertEquals(File(primary, "Documents/Books/a.pdf"), UriCanonicalizer.pathForExternalStorageDocId("home:Books/a.pdf", primary))
