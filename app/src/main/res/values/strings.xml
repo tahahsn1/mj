@@ -121,7 +121,7 @@
     <string name="features_reading_snap_title">Page Snap and Page Fling</string>
     <string name="features_reading_snap_body">Page Snap aligns the view to the nearest page after scrolling.\nPage Fling turns exactly one page per quick swipe.</string>
     <string name="features_reading_browser_title">Browser-Like Scrolling</string>
-    <string name="features_reading_browser_body">Scroll vertically without sideways drift; the view only moves sideways on a clearly horizontal swipe.</string>
+    <string name="features_reading_browser_body">Scroll along one direction at a time: a vertical swipe does not drift sideways and a horizontal swipe does not drift up or down.</string>
     <string name="features_reading_auto_scroll_title">Auto scroll</string>
     <string name="features_reading_auto_scroll_body">Hands free reading with adjustable speed, the same real speed on every device.\nPauses while you touch the page.\nEach document remembers its own speed.</string>
     <string name="features_reading_dark_title">PDF Pages Theme</string>
@@ -417,7 +417,7 @@
     <string name="turn_page_by_mouse_buttons_title">Turn Pages with Mouse Buttons</string>
     <string name="turn_page_by_mouse_buttons_summary">The mouse back and forward buttons change pages. When off, the mouse back button closes the reader.</string>
     <string name="browser_scroll_mode_title">Browser-Like Scrolling</string>
-    <string name="browser_scroll_mode_summary">Scroll vertically without sideways drift; the view moves sideways only on a clearly horizontal swipe.</string>
+    <string name="browser_scroll_mode_summary">Scroll along one direction at a time: a vertical swipe does not drift sideways and a horizontal swipe does not drift up or down.</string>
     <string name="jump_back">Jump Back</string>
     <string name="jump_forward">Jump Forward</string>
     <string name="navigation_history">Navigation History</string>

@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">页面对齐与页面快速滚动</string>
     <string name="features_reading_snap_body">页面对齐会在滚动结束后将视图对齐到最近的页面。\n页面快速滚动可让一次快速滑动准确翻过一页。</string>
     <string name="features_reading_browser_title">类浏览器滚动</string>
-    <string name="features_reading_browser_body">垂直滚动时不会横向漂移；只有在明显的横向滑动时视图才会横向移动。</string>
+    <string name="features_reading_browser_body">每次只沿一个方向滚动：垂直滑动不会横向漂移，水平滑动也不会上下漂移。</string>
     <string name="features_reading_auto_scroll_title">自动滚动</string>
     <string name="features_reading_auto_scroll_body">免手动的阅读体验，速度可调节，且在所有设备上保持相同的实际速度。\n触碰页面时会自动暂停。\n每份文档会记住自己的速度。</string>
     <string name="features_reading_dark_title">PDF 页面主题</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">使用鼠标按钮翻页</string>
     <string name="turn_page_by_mouse_buttons_summary">鼠标的前进和后退按钮用于翻页。关闭时，鼠标后退按钮将关闭阅读器。</string>
     <string name="browser_scroll_mode_title">类浏览器滚动</string>
-    <string name="browser_scroll_mode_summary">垂直滚动时不会横向漂移；只有在明显的横向滑动时视图才会横向移动。</string>
+    <string name="browser_scroll_mode_summary">每次只沿一个方向滚动：垂直滑动不会横向漂移，水平滑动也不会上下漂移。</string>
     <string name="jump_back">跳转返回</string>
     <string name="jump_forward">跳转前进</string>
     <string name="navigation_history">导航历史</string>

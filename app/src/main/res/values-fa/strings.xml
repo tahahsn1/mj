@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">چفت صفحه و پرش صفحه</string>
     <string name="features_reading_snap_body">چفت صفحه نما را پس از پیمایش با نزدیک‌ترین صفحه هم‌تراز می‌کند.\nپرش صفحه با هر کشیدن سریع دقیقاً یک صفحه ورق می‌زند.</string>
     <string name="features_reading_browser_title">پیمایش شبیه مرورگر</string>
-    <string name="features_reading_browser_body">بدون انحراف جانبی به‌صورت عمودی پیمایش کنید؛ نما تنها با یک کشیدن کاملاً افقی به پهلو حرکت می‌کند.</string>
+    <string name="features_reading_browser_body">در هر لحظه فقط در یک جهت پیمایش کنید: کشیدن عمودی به پهلو منحرف نمی‌شود و کشیدن افقی به بالا یا پایین منحرف نمی‌شود.</string>
     <string name="features_reading_auto_scroll_title">پیمایش خودکار</string>
     <string name="features_reading_auto_scroll_body">خواندن دست‌آزاد با سرعت قابل تنظیم، همان سرعت واقعی روی هر دستگاه.\nهنگام لمس صفحه متوقف می‌شود.\nهر سند سرعت خودش را به خاطر می‌سپارد.</string>
     <string name="features_reading_dark_title">پوسته صفحات PDF</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">ورق زدن صفحه با دکمه‌های ماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">دکمه‌های پیش و پس ماوس صفحات را تغییر می‌دهند. وقتی خاموش است، دکمه پس ماوس خواننده را می‌بندد.</string>
     <string name="browser_scroll_mode_title">پیمایش شبیه مرورگر</string>
-    <string name="browser_scroll_mode_summary">بدون انحراف جانبی به‌صورت عمودی پیمایش کنید؛ نما تنها با یک کشیدن کاملاً افقی به پهلو حرکت می‌کند.</string>
+    <string name="browser_scroll_mode_summary">در هر لحظه فقط در یک جهت پیمایش کنید: کشیدن عمودی به پهلو منحرف نمی‌شود و کشیدن افقی به بالا یا پایین منحرف نمی‌شود.</string>
     <string name="jump_back">پرش به عقب</string>
     <string name="jump_forward">پرش به جلو</string>
     <string name="navigation_history">تاریخچه پیمایش</string>

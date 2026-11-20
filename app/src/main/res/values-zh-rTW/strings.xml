@@ -91,7 +91,7 @@
     <string name="features_reading_snap_title">頁面對齊與頁面快速滑動</string>
     <string name="features_reading_snap_body">「頁面對齊」會在捲動後將視角對齊最近的頁面。\n「頁面快速滑動」讓每次快速滑動剛好翻一頁。</string>
     <string name="features_reading_browser_title">類瀏覽器捲動</string>
-    <string name="features_reading_browser_body">垂直捲動時不會產生橫向偏移；只有在明顯的水平滑動時，視角才會橫向移動。</string>
+    <string name="features_reading_browser_body">每次只沿一個方向捲動：垂直滑動不會橫向偏移，水平滑動也不會上下偏移。</string>
     <string name="features_reading_auto_scroll_title">自動捲動</string>
     <string name="features_reading_auto_scroll_body">免持閱讀，速度可調整，且在每部裝置上都是相同的實際速度。\n觸碰頁面時會暫停。\n每份文件會記住自己的速度。</string>
     <string name="features_reading_dark_title">PDF 頁面主題</string>
@@ -353,7 +353,7 @@
     <string name="turn_page_by_mouse_buttons_title">用滑鼠按鈕翻頁</string>
     <string name="turn_page_by_mouse_buttons_summary">滑鼠的上一頁／下一頁按鈕可用來翻頁。關閉時，滑鼠的返回按鈕會關閉閱讀器。</string>
     <string name="browser_scroll_mode_title">類瀏覽器捲動</string>
-    <string name="browser_scroll_mode_summary">垂直捲動時不會產生橫向偏移；只有在明顯的水平滑動時，視角才會橫向移動。</string>
+    <string name="browser_scroll_mode_summary">每次只沿一個方向捲動：垂直滑動不會橫向偏移，水平滑動也不會上下偏移。</string>
     <string name="jump_back">跳回上一步</string>
     <string name="jump_forward">跳至下一步</string>
     <string name="navigation_history">瀏覽記錄</string>
