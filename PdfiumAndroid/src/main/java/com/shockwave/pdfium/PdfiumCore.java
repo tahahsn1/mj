@@ -921,6 +921,16 @@ public class PdfiumCore {
         }
     }
 
+    public Rect[] getPageTextBounds(PdfDocument doc, int pageIndex, int start, int count) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || nativePagePtr == 0L || count <= 0) {
+                return new Rect[0];
+            }
+            return nativeGetPageTextBounds(nativePagePtr, start, count);
+        }
+    }
+
     public boolean createHighlightAnnotation(PdfDocument doc, int pageIndex, List<RectF> rects,
                                               int color, String contents, String groupKey,
                                               String creationDate) {
