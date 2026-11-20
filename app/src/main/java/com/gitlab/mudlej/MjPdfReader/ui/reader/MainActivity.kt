@@ -927,6 +927,9 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         if (reader.mousePager.handleKeyDown(keyCode, event)) {
             return true
         }
+        if (reader.pageKeyPager.handleKeyDown(keyCode)) {
+            return true
+        }
         return super.onKeyDown(keyCode, event)
     }
 

@@ -67,6 +67,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.readingdirection.Reading
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.readingdirection.ReadingDirectionResolver
 import com.gitlab.mudlej.MjPdfReader.ui.reader.input.EdgeTapPager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.input.MousePager
+import com.gitlab.mudlej.MjPdfReader.ui.reader.input.PageKeyPager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.input.TapDispatcher
 import com.gitlab.mudlej.MjPdfReader.ui.reader.input.VolumeKeyPager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.DocumentListener
@@ -257,6 +258,7 @@ class ReaderComposition(
     val pdfThemeController = PdfThemeController(activity, binding, pref)
     val volumeKeyPager = VolumeKeyPager(binding, doc, pref)
     val mousePager = MousePager(binding, doc, pref)
+    val pageKeyPager = PageKeyPager(binding, doc)
     val edgeTapPager = EdgeTapPager(binding, doc, pref)
     val printController = PrintController(activity, binding, doc, scope) { activity.shareFile(doc.uri) }
     val pageTextCopier = PageTextCopier(activity, binding, doc, scope)
