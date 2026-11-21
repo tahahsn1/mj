@@ -69,7 +69,8 @@ class HomeLibraryController(
                     )
                 }
         }
-        return sort(items)
+        val sort = librarySort()
+        return withContext(Dispatchers.Default) { sort.sort(items) }
     }
 
     internal suspend fun relinkCompletedIndex(
@@ -87,12 +88,14 @@ class HomeLibraryController(
         HomeRelinkTestHooks.noteStarted()
         try {
             HomeRelinkTestHooks.awaitRelease()
-            val candidates = scanIndex.entries.filter {
-                it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
-                    ScanScope.contains(scanIndex.scopeRoots, it.path)
-            }.groupBy { it.hash }
-            for (record in records) {
-                if (availability[record.uri.toString()] != Availability.MISSING) continue
+            val (candidates, missing) = withContext(Dispatchers.Default) {
+                scanIndex.entries.filter {
+                    it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
+                        ScanScope.contains(scanIndex.scopeRoots, it.path)
+                }.groupBy { it.hash } to
+                    records.filter { availability[it.uri.toString()] == Availability.MISSING }
+            }
+            for (record in missing) {
                 if (!historyPolicy.canRecord() || !isCurrent()) return relinked
                 val recordCandidates = candidates[record.hash] ?: continue
                 val stillMissing = withContext(Dispatchers.IO) {
@@ -218,6 +221,7 @@ class HomeLibraryController(
         records: List<HomeItem>,
         entries: List<ScannedPdfEntry>,
         query: String,
+        sort: HomeSort = librarySort(),
     ): List<HomeItem> {
         if (query.isBlank()) {
             return records
@@ -225,7 +229,7 @@ class HomeLibraryController(
         val recordMatches = filterByQuery(records, query)
         val scanMatches = reconcileWithScan(records, entries)
             .filter { it.isScanOnly && it.title.contains(query, ignoreCase = true) }
-        return sort(recordMatches + scanMatches)
+        return sort.sort(recordMatches + scanMatches)
     }
 
     companion object {

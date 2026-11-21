@@ -11,7 +11,9 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,6 +33,7 @@ class LibraryTabController(
     onScanSetupClicked: () -> Unit,
     onFilterChanged: () -> Unit,
     onActiveFilterClicked: () -> Unit = {},
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
     private val onPresentationInvalidated: () -> Unit,
 ) {
     val libraryAdapter = LibraryAdapter(
@@ -99,23 +102,38 @@ class LibraryTabController(
             withContext(NonCancellable) {
                 presentation.onSelectionChanged(selection().isNotEmpty())
                 val startedAt = SystemClock.elapsedRealtime()
-                val bookmarked = if (pref.getLibraryFilter() == LibraryFilter.BOOKMARKED) {
-                    libraryController.bookmarkedHashes()
-                } else emptySet()
-                val plan = presentation.plan(allItems, index, libraryAdapter.currentList, bookmarked)
+                val withKeys = BuildConfig.DEBUG
+                var inputs: LibraryPresentation.Inputs
+                var presented: List<HomeItem>
+                var planned: LibraryPresentation.Planned
+                do {
+                    val current = presentation.inputs()
+                    val bookmarked = if (current.libraryFilter == LibraryFilter.BOOKMARKED) {
+                        libraryController.bookmarkedHashes()
+                    } else emptySet()
+                    val previous = presentation.committed()
+                    val shown = libraryAdapter.currentList
+                    planned = withContext(compute) {
+                        presentation.plan(current, previous, allItems, index, shown, bookmarked, withKeys)
+                    }
+                    inputs = current
+                    presented = shown
+                } while (presentation.inputs() != inputs)
+                val plan = planned.plan
                 if (BuildConfig.DEBUG) {
                     Log.d(PERF_TAG, "plan filter=${plan.filter} libraryFilter=${plan.libraryFilter} items=${plan.items.size} ms=${SystemClock.elapsedRealtime() - startedAt}")
                 }
-                val order = Triple(plan.filter, plan.libraryFilter, libraryController.librarySort())
+                val order = Triple(plan.filter, plan.libraryFilter, inputs.sort)
                 val fromTop = presentedOrder != null && presentedOrder != order
-                if (!viewport.submit(plan.items, plan.sections, plan.canonical, fromTop)) return@withContext
+                val keepsOrder = planned.keepsPresentedOrder.takeIf { libraryAdapter.currentList === presented }
+                if (!viewport.submit(plan.items, plan.sections, plan.canonical, fromTop, keepsOrder)) return@withContext
                 presentedOrder = order
-                val changed = presentation.commit(plan)
+                val changed = presentation.commit(planned)
                 if (BuildConfig.DEBUG) {
                     HomeDebugState.noteRendered(HomeTab.LIBRARY, plan.items.size)
                     val token = HomeDebugState.notePresentationCommitted()
-                    if (plan.filter == ListFilter.ALL && plan.libraryFilter == LibraryFilter.NONE) {
-                        val keys = plan.items.map { it.stableKey }
+                    val keys = planned.keys
+                    if (keys != null && plan.filter == ListFilter.ALL && plan.libraryFilter == LibraryFilter.NONE) {
                         if (!plan.canonical) {
                             ScanDebugSignals.noteAppend(keys)
                         } else if (changed) {

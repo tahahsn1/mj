@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.suite.performance
 
 import android.os.SystemClock
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
@@ -19,9 +20,11 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.home.BookSeed
 import com.gitlab.mudlej.MjPdfReader.suite.home.HomeCleanupRule
+import com.gitlab.mudlej.MjPdfReader.suite.home.HomeDialogs
 import com.gitlab.mudlej.MjPdfReader.suite.home.HomeLibrary
 import com.gitlab.mudlej.MjPdfReader.suite.home.SeededBook
 import com.gitlab.mudlej.MjPdfReader.suite.home.daysAgo
+import com.gitlab.mudlej.MjPdfReader.suite.home.openTestFolder
 import com.gitlab.mudlej.MjPdfReader.suite.intake.IntakeFixtures
 import com.gitlab.mudlej.MjPdfReader.suite.robot.HomePage
 import com.gitlab.mudlej.MjPdfReader.suite.robot.HomeRobot
@@ -29,6 +32,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSort
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanProgress
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
@@ -119,6 +123,8 @@ class SortFilterMeasurementTest {
             }
         }
 
+        measureEverydayActions(id, grid, parts, total)
+
         home.openOverflowMenu()
         for ((order, label) in SORT_LABELS) {
             timed(id, "sort ${order.name}") {
@@ -182,6 +188,7 @@ class SortFilterMeasurementTest {
                 it.scanPhase == ScanPhase.IDLE.name && it.scanning == false && it.showProgress == false
             }
         }
+        measureEverydayActions(id, grid, parts, total)
         val items = grid.items()
         for (order in HomeSortOrder.entries) {
             for (reversed in listOf(false, true)) {
@@ -201,23 +208,82 @@ class SortFilterMeasurementTest {
         PerfReport.record(id, "compute BOOKMARKED with query ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
         PerfReport.record(id, "BOOKMARKED count", bookmarked, RECORD_ONLY)
 
-        val since = AppLogcat.since()
-        start = SystemClock.elapsedRealtime()
-        pickFilter(R.string.home_filter_has_notes)
-        val finder = Await.untilValue("the notes finder reports", NOTES_WAIT_MS, read = {
-            AppLogcat.appLinesSince(since, "LibraryNotesFinder:I *:S").firstNotNullOfOrNull { NOTES_LINE.find(it)?.value }
-        }) { it != null }
-        PerfReport.record(id, "filter HAS_NOTES cold until search done ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
-        PerfReport.record(id, "filter HAS_NOTES cold notes finder", finder!!, RECORD_ONLY)
+        timed(id, "filter HAS_NOTES cold until search done") {
+            val since = AppLogcat.since()
+            pickFilter(R.string.home_filter_has_notes)
+            Await.untilValue<String?>("the notes finder reports", NOTES_WAIT_MS, read = {
+                AppLogcat.appLinesSince(since, "LibraryNotesFinder:I *:S").firstNotNullOfOrNull { NOTES_LINE.find(it)?.value }
+            }) { it != null }
+        }
         timed(id, "filter HAS_NOTES grid settles after search") { awaitNotesDone(grid, withNotes) }
-        pickFilter(R.string.home_filter_not_started)
+        timed(id, "filter NOT_STARTED until plan") {
+            val since = AppLogcat.since()
+            pickFilter(R.string.home_filter_not_started)
+            awaitPlan(since, "libraryFilter=NOT_STARTED items=")
+        }
         val warmSince = AppLogcat.since()
-        start = SystemClock.elapsedRealtime()
-        pickFilter(R.string.home_filter_has_notes)
-        Await.untilValue("the Has Notes plan lists $withNotes PDFs", LONG_WAIT_MS, read = {
-            AppLogcat.appLinesSince(warmSince, "HomePerf:D *:S").any { "libraryFilter=HAS_NOTES items=$withNotes " in it }
-        }) { it }
-        PerfReport.record(id, "filter HAS_NOTES warm until plan ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
+        timed(id, "filter HAS_NOTES warm until plan") {
+            pickFilter(R.string.home_filter_has_notes)
+            awaitPlan(warmSince, "libraryFilter=HAS_NOTES items=$withNotes ")
+        }
+        timed(id, "filter NONE until plan") {
+            pickFilter(R.string.home_filter_none)
+            awaitPlan(warmSince, "libraryFilter=NONE items=$total ")
+        }
+        timed(id, "sort SIZE first seconds") {
+            home.openOverflowMenu()
+            home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
+            home.dismissOverflowMenu()
+            SystemClock.sleep(SORT_WATCH_MS)
+        }
+    }
+
+    private fun awaitPlan(since: String, line: String) {
+        Await.until("the library plan logs $line", LONG_WAIT_MS) {
+            AppLogcat.appLinesSince(since, "HomePerf:D *:S").any { line in it }
+        }
+    }
+
+    private fun measureEverydayActions(id: String, grid: HomePage, parts: List<Part>, total: Int) {
+        timed(id, "idle") { SystemClock.sleep(IDLE_WATCH_MS) }
+        timed(id, "jump scroll") {
+            for (divisor in listOf(4, 2, 1)) {
+                grid.scrollToIndex((total - 1) / divisor)
+                TestEnvironment.waitForIdleSync()
+                SystemClock.sleep(SCROLL_SETTLE_MS)
+            }
+            grid.scrollToIndex(0)
+            TestEnvironment.waitForIdleSync()
+        }
+        timed(id, "stats dialog") {
+            home.openOverflowMenu()
+            home.tapMenuRow(R.id.statsRow)
+            HomeDialogs.awaitStatsDialog()
+        }
+        Espresso.pressBack()
+        if (home.isVisible(R.id.homeMenuScroll)) home.dismissOverflowMenu()
+
+        val query = parts.first().fixture.removeSuffix(BookSeed.PDF_SUFFIX) + "-1"
+        timed(id, "search typing") {
+            home.openSearch()
+            for (length in listOf(1, 2, 3, query.length)) home.typeSearchQuery(query.take(length))
+            Await.untilValue<List<String>>("the search lists only titles with $query", LONG_WAIT_MS, read = { home.searchTitles() }) {
+                it.isNotEmpty() && it.all { title -> query in title }
+            }
+        }
+        home.closeSearch()
+
+        lateinit var folders: HomePage
+        timed(id, "open Folders tab") {
+            folders = home.selectTab(HomeTab.FOLDERS)
+            Await.until("the Folders tab lists a folder", LONG_WAIT_MS) { folders.folders().isNotEmpty() }
+        }
+        timed(id, "open the library folder") {
+            folders.openTestFolder(rules.testDirectory)
+            folders.awaitItemCount(total, LONG_WAIT_MS)
+        }
+        home.selectTab(HomeTab.LIBRARY)
+        grid.awaitItemCount(total, LONG_WAIT_MS)
     }
 
     private fun seed(id: String, directory: File, parts: List<Part>): List<SeededBook> {
@@ -291,8 +357,20 @@ class SortFilterMeasurementTest {
     private fun timed(id: String, metric: String, block: () -> Unit) {
         val since = AppLogcat.since()
         val start = SystemClock.elapsedRealtime()
-        block()
+        val (_, stalls) = MainThreadStalls.during(block)
         PerfReport.record(id, "$metric ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
+        PerfReport.record(id, "$metric main longest stall ms", stalls.longestMs, RECORD_ONLY)
+        PerfReport.record(id, "$metric main stalled ms", stalls.stalledMs, RECORD_ONLY)
+        PerfReport.record(id, "$metric main stalls", stalls.stalls, RECORD_ONLY)
+        stalls.messages.take(SLOW_LINES).forEach {
+            PerfReport.record(
+                id, "$metric main slow message",
+                "${it.name} count ${it.count} total ${it.totalMs} longest ${it.longestMs}", RECORD_ONLY,
+            )
+        }
+        stalls.samples.take(SLOW_LINES).forEach { (frames, count) ->
+            PerfReport.record(id, "$metric main stall sample", "$frames samples $count", RECORD_ONLY)
+        }
         val plans = AppLogcat.appLinesSince(since, "HomePerf:D *:S")
             .mapNotNull { PLAN_MS.find(it)?.groupValues?.get(1)?.toLongOrNull() }
         if (plans.isNotEmpty()) {
@@ -310,6 +388,10 @@ class SortFilterMeasurementTest {
         val NOTES_LINE = Regex("probed files=\\d+ pages=\\d+ ms=\\d+")
         const val LONG_WAIT_MS = 900_000L
         const val NOTES_WAIT_MS = 1_800_000L
+        const val IDLE_WATCH_MS = 3_000L
+        const val SCROLL_SETTLE_MS = 500L
+        const val SORT_WATCH_MS = 15_000L
+        const val SLOW_LINES = 12
         val SORT_LABELS = listOf(
             HomeSortOrder.LAST_OPENED to R.string.home_sort_last_opened,
             HomeSortOrder.DATE_MODIFIED to R.string.home_sort_date_modified,

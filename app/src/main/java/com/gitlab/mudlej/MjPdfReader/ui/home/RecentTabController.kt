@@ -11,8 +11,11 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 class RecentTabController(
     coverCache: CoverCache,
@@ -22,6 +25,7 @@ class RecentTabController(
     private val libraryController: HomeLibraryController,
     onGrantAccessClicked: () -> Unit,
     selection: () -> Set<String> = { emptySet() },
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
 
     private val sectionsAdapter = HomeSectionsAdapter(
@@ -56,14 +60,16 @@ class RecentTabController(
             private set
 
         suspend fun submit(allItems: List<HomeItem>) {
-            val visibleItems = allItems.filter { !it.hidden }
-            val heroItems = libraryController.continueReading(
-                visibleItems.filter { it.availability == Availability.AVAILABLE }
-            )
-            val rows = visibleItems
-                .filter { it.hasBeenOpened }
-                .sortedByDescending { it.lastOpened }
-            val sections = buildSections(rows, heroItems)
+            val (rows, sections) = withContext(compute) {
+                val visibleItems = allItems.filter { !it.hidden }
+                val heroItems = libraryController.continueReading(
+                    visibleItems.filter { it.availability == Availability.AVAILABLE }
+                )
+                val rows = visibleItems
+                    .filter { it.hasBeenOpened }
+                    .sortedByDescending { it.lastOpened }
+                rows to buildSections(rows, heroItems)
+            }
 
             awaitSubmissions(rows, sections)
             renderedRows = rows.size

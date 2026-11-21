@@ -131,6 +131,7 @@ internal class LibraryViewport(
         sections: List<HomeSection>,
         canonical: Boolean,
         fromTop: Boolean = false,
+        keepsPresentedOrder: Boolean? = null,
     ): Boolean {
         if (hostStopped || (canonical && (touching || scrolling))) return false
         val revision = attachmentRevision
@@ -138,7 +139,7 @@ internal class LibraryViewport(
         val manager = gridLayoutManager
         val presented = libraryAdapter.currentList
         val needsAnchor = sections != sectionsAdapter.currentList ||
-            items.take(presented.size).map { it.stableKey } != presented.map { it.stableKey }
+            !(keepsPresentedOrder ?: keepsOrder(presented, items))
         val anchor = if (needsAnchor && !fromTop) captureAnchor(manager, view, presented) else null
         val scrollAtCapture = scrolledBy
         return suspendCoroutine { continuation ->
@@ -223,6 +224,14 @@ internal class LibraryViewport(
         (context.resources.configuration.screenWidthDp / pref.getHomeGridSize().targetCellDp).coerceAtLeast(2)
 
     companion object {
+        fun keepsOrder(presented: List<HomeItem>, items: List<HomeItem>): Boolean {
+            if (items.size < presented.size) return false
+            for (index in presented.indices) {
+                if (items[index].stableKey != presented[index].stableKey) return false
+            }
+            return true
+        }
+
         fun anchorIndex(presented: List<HomeItem>, index: Int, items: List<HomeItem>): Int? {
             val anchor = presented.getOrNull(index) ?: return null
             val positions = items.withIndex().associate { it.value.stableKey to it.index }

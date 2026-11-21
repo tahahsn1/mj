@@ -37,6 +37,14 @@ class HomePage(val tab: HomeTab) {
     fun itemCount(): Int = items().size
     data class VisibleAnchor(val stableKey: String, val pixelOffset: Int)
 
+    fun scrollToIndex(index: Int) {
+        TestEnvironment.onMainThread {
+            val recycler = recycler()
+            val sectionCount = sectionAdapters(recycler).sumOf { it.itemCount }
+            (recycler.layoutManager as GridLayoutManager).scrollToPositionWithOffset(sectionCount + index, 0)
+        }
+    }
+
     fun scrollToStableKey(stableKey: String, pixelOffset: Int = 0) {
         TestEnvironment.onMainThread {
             val recycler = recycler()

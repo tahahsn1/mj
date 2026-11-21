@@ -33,17 +33,53 @@ internal class LibraryPresentation(
         return if (stored == ListFilter.RECENT || stored == ListFilter.FAVORITE) ListFilter.ALL else stored
     }
 
+    internal data class Inputs(
+        val filter: ListFilter,
+        val libraryFilter: LibraryFilter,
+        val sort: HomeSort,
+        val blocked: Boolean,
+        val hasFullAccess: Boolean,
+        val showScanSetup: Boolean,
+    )
+
+    internal class Planned(
+        val plan: Plan,
+        val changed: Boolean,
+        val keepsPresentedOrder: Boolean,
+        val keys: List<String>?,
+    )
+
+    fun inputs(): Inputs {
+        val libraryFilter = pref.getLibraryFilter()
+        if (libraryFilter != LibraryFilter.HAS_NOTES) notesFinder?.stop()
+        return Inputs(
+            currentFilter(), libraryFilter, libraryController.librarySort(),
+            interacting || selecting, hasFullAccess(), showScanSetup(),
+        )
+    }
+
+    fun committed(): Plan? = committed
+
     fun plan(
         allItems: List<HomeItem>,
         index: LibraryIndex,
         presentedItems: List<HomeItem>,
         bookmarked: Set<String> = emptySet(),
-    ): Plan {
-        val filter = currentFilter()
-        val libraryFilter = pref.getLibraryFilter()
-        val canonical = !interacting && !selecting &&
+    ): Plan = plan(inputs(), committed, allItems, index, presentedItems, bookmarked).plan
+
+    fun plan(
+        inputs: Inputs,
+        previous: Plan?,
+        allItems: List<HomeItem>,
+        index: LibraryIndex,
+        presentedItems: List<HomeItem>,
+        bookmarked: Set<String>,
+        withKeys: Boolean = false,
+    ): Planned {
+        val filter = inputs.filter
+        val libraryFilter = inputs.libraryFilter
+        val canonical = !inputs.blocked &&
             (index.phase == ScanPhase.IDLE || index.phase == ScanPhase.INCOMPLETE)
-        if (libraryFilter != LibraryFilter.HAS_NOTES) notesFinder?.stop()
         var notesProgress: ScanProgress? = null
         val base = if (libraryFilter != LibraryFilter.NONE && filter == ListFilter.ALL) {
             knownItems(allItems, index, canonical)
@@ -62,20 +98,25 @@ internal class LibraryPresentation(
                 base.filter { state != null && it.stableKey in state.withNotes }
             }
         }
-        val previous = committed
         val reordered = previous != null && (previous.filter != filter || previous.libraryFilter != libraryFilter)
         val items = if (canonical || reordered) {
-            libraryController.sort(candidates)
+            inputs.sort.sort(candidates)
         } else {
-            stableAppend(presentedItems, candidates)
+            stableAppend(presentedItems, candidates, inputs.sort)
         }
-        return Plan(
+        val plan = Plan(
             filter, libraryFilter, items,
             buildSections(
                 filter, notesProgress ?: progressFor(index), items.isEmpty(),
-                hasFullAccess, showScanSetup, libraryFilter,
+                { inputs.hasFullAccess }, { inputs.showScanSetup }, libraryFilter,
             ),
             canonical, index.generation, index.revision,
+        )
+        return Planned(
+            plan,
+            changed = previous != plan,
+            keepsPresentedOrder = LibraryViewport.keepsOrder(presentedItems, items),
+            keys = if (withKeys) items.map { it.stableKey } else null,
         )
     }
 
@@ -83,6 +124,11 @@ internal class LibraryPresentation(
         val changed = committed != plan
         committed = plan
         return changed
+    }
+
+    fun commit(planned: Planned): Boolean {
+        committed = planned.plan
+        return planned.changed
     }
 
     fun onViewportInteractionChanged(active: Boolean): Boolean {
@@ -127,11 +173,15 @@ internal class LibraryPresentation(
         return scanned + unscanned
     }
 
-    private fun stableAppend(presented: List<HomeItem>, candidates: List<HomeItem>): List<HomeItem> {
+    private fun stableAppend(
+        presented: List<HomeItem>,
+        candidates: List<HomeItem>,
+        sort: HomeSort,
+    ): List<HomeItem> {
         val fresh = candidates.associateBy { it.stableKey }
         val kept = presented.mapNotNull { fresh[it.stableKey] }
         val existing = kept.mapTo(HashSet()) { it.stableKey }
-        return kept + libraryController.sort(candidates.filter { it.stableKey !in existing })
+        return kept + sort.sort(candidates.filter { it.stableKey !in existing })
     }
 
     companion object {

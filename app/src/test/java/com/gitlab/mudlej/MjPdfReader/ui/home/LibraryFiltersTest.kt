@@ -45,6 +45,43 @@ class LibraryFiltersTest {
 
     private fun titles(plan: LibraryPresentation.Plan) = plan.items.map { it.title }.sorted()
 
+    @Test fun aPlanKeepsTheInputsItWasGivenWhenPreferencesChangeMeanwhile() {
+        val small = scanned("small")
+        val big = scanned("big").copy(size = 900)
+        val presentation = presentation()
+        pref.setHomeSort(HomeSortOrder.SIZE)
+        val inputs = presentation.inputs()
+
+        pref.setHomeSort(HomeSortOrder.NAME)
+        pref.setLibraryFilter(LibraryFilter.NOT_STARTED)
+        val planned = presentation.plan(inputs, null, listOf(opened(small)), index(small, big), emptyList(), emptySet())
+
+        assertEquals(LibraryFilter.NONE, planned.plan.libraryFilter)
+        assertEquals(listOf("big", "small"), planned.plan.items.map { it.title })
+        assertTrue(planned.changed)
+        assertTrue(presentation.inputs() != inputs)
+    }
+
+    @Test fun aPlanReportsWhetherItChangedAndWhetherItKeepsThePresentedOrder() {
+        val a = scanned("a")
+        val b = scanned("b")
+        val presentation = presentation()
+        val inputs = presentation.inputs()
+        val first = presentation.plan(inputs, null, emptyList(), index(a, b), emptyList(), emptySet(), withKeys = true)
+        presentation.commit(first)
+
+        val same = presentation.plan(inputs, presentation.committed(), emptyList(), index(a, b), first.plan.items, emptySet())
+        val reversed = presentation.plan(
+            inputs.copy(sort = HomeSort(HomeSortOrder.NAME, reversed = true)),
+            presentation.committed(), emptyList(), index(a, b), first.plan.items, emptySet(),
+        )
+
+        assertEquals(first.plan.items.map { it.stableKey }, first.keys)
+        assertTrue(first.changed)
+        assertTrue(!same.changed && same.keepsPresentedOrder && same.keys == null)
+        assertTrue(reversed.changed && !reversed.keepsPresentedOrder)
+    }
+
     @Test fun notStartedListsScannedFilesNeverOpened() {
         val read = scanned("read")
         val fresh = scanned("fresh")

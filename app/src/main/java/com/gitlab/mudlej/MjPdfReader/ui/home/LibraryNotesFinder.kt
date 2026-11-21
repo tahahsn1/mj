@@ -32,6 +32,7 @@ internal class LibraryNotesFinder(
     @Volatile private var pending: List<HomeItem> = emptyList()
     private var job: Job? = null
     private var running = false
+    private var token: Any? = null
 
     fun state(candidates: List<HomeItem>): State {
         val withNotes = HashSet<String>()
@@ -47,20 +48,26 @@ internal class LibraryNotesFinder(
                 false -> checked++
             }
         }
-        pending = unchecked
-        if (unchecked.isNotEmpty() && !running) start()
+        synchronized(this) {
+            pending = unchecked
+            if (unchecked.isNotEmpty() && !running) start()
+        }
         return State(withNotes, checked, candidates.size)
     }
 
     fun stop() {
-        pending = emptyList()
-        job?.cancel()
-        job = null
-        running = false
+        synchronized(this) {
+            pending = emptyList()
+            job?.cancel()
+            job = null
+            running = false
+        }
     }
 
     private fun start() {
         running = true
+        val started = Any()
+        token = started
         job = scope.launch(io) {
             val startedAt = SystemClock.elapsedRealtime()
             var files = 0
@@ -92,8 +99,12 @@ internal class LibraryNotesFinder(
                 Log.i(TAG, "probed files=$files pages=$pages ms=${SystemClock.elapsedRealtime() - startedAt}")
             }
             withContext(main) {
-                running = false
-                job = null
+                synchronized(this@LibraryNotesFinder) {
+                    if (token === started) {
+                        running = false
+                        job = null
+                    }
+                }
                 onProgress()
             }
         }

@@ -348,6 +348,12 @@ class HomeRobot : Robot() {
 
     fun isSearchShowing(): Boolean = onMain { requireView<SearchView>(R.id.searchView).isShowing }
 
+    fun closeSearch(): HomeRobot {
+        onMain { requireView<SearchView>(R.id.searchView).hide() }
+        awaitSearchClosed()
+        return this
+    }
+
     fun awaitSearchClosed(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
         Await.until("the search view is closed and the search bar is back", timeoutMs) {
             !isSearchShowing() && isSearchBarShown()
