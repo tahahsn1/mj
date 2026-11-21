@@ -6,18 +6,37 @@ data class HomeSort(val order: HomeSortOrder, val reversed: Boolean = false) {
 
     val comparator: Comparator<HomeItem>
         get() {
-            val byValue = valueComparator(order)
-            val directed = if (descendingByDefault(order) != reversed) byValue.reversed() else byValue
-            return compareBy<HomeItem> { if (isKnown(order, it)) 0 else 1 }
-                .then(directed)
-                .then(byName)
-                .thenBy { it.uri.toString() }
+            val descending = descendingByDefault(order) != reversed
+            return Comparator { a, b ->
+                val known = isKnown(order, a)
+                if (known != isKnown(order, b)) return@Comparator if (known) -1 else 1
+                val byValue = if (descending) compareValue(order, b, a) else compareValue(order, a, b)
+                if (byValue != 0) return@Comparator byValue
+                if (order != HomeSortOrder.NAME) {
+                    val byName = NaturalOrder.compare(a.sortKey, b.sortKey)
+                    if (byName != 0) return@Comparator byName
+                }
+                a.uri.toString().compareTo(b.uri.toString())
+            }
+        }
+
+    val byValue: Comparator<HomeItem>
+        get() {
+            val descending = descendingByDefault(order) != reversed
+            return Comparator { a, b ->
+                val known = isKnown(order, a)
+                if (known != isKnown(order, b)) return@Comparator if (known) -1 else 1
+                if (descending) compareValue(order, b, a) else compareValue(order, a, b)
+            }
         }
 
     fun sort(items: List<HomeItem>): List<HomeItem> = items.sortedWith(comparator)
 
     companion object {
-        private val byName: Comparator<HomeItem> = Comparator { a, b -> NaturalOrder.compare(a.sortKey, b.sortKey) }
+        val byName: Comparator<HomeItem> = Comparator { a, b ->
+            val byName = NaturalOrder.compare(a.sortKey, b.sortKey)
+            if (byName != 0) byName else a.uri.toString().compareTo(b.uri.toString())
+        }
 
         fun descendingByDefault(order: HomeSortOrder): Boolean = order != HomeSortOrder.NAME
 
@@ -30,14 +49,72 @@ data class HomeSort(val order: HomeSortOrder, val reversed: Boolean = false) {
             HomeSortOrder.PROGRESS -> item.readingStarted
         }
 
-        private fun valueComparator(order: HomeSortOrder): Comparator<HomeItem> = when (order) {
-            HomeSortOrder.NAME -> byName
-            HomeSortOrder.LAST_OPENED -> compareBy { it.lastOpened }
-            HomeSortOrder.DATE_MODIFIED -> compareBy { it.lastModified }
-            HomeSortOrder.SIZE -> compareBy { it.sizeBytes }
-            HomeSortOrder.PAGE_COUNT -> compareBy { it.length }
-            HomeSortOrder.PROGRESS -> compareBy { it.progressPercent }
+        private fun compareValue(order: HomeSortOrder, a: HomeItem, b: HomeItem): Int = when (order) {
+            HomeSortOrder.NAME -> NaturalOrder.compare(a.sortKey, b.sortKey)
+            HomeSortOrder.LAST_OPENED -> a.lastOpened.compareTo(b.lastOpened)
+            HomeSortOrder.DATE_MODIFIED -> a.lastModified.compareTo(b.lastModified)
+            HomeSortOrder.SIZE -> a.sizeBytes.compareTo(b.sizeBytes)
+            HomeSortOrder.PAGE_COUNT -> a.length.compareTo(b.length)
+            HomeSortOrder.PROGRESS -> a.progressPercent.compareTo(b.progressPercent)
         }
+    }
+}
+
+class NameOrder {
+    @Volatile private var ranks: Map<String, Int> = emptyMap()
+
+    fun sort(items: List<HomeItem>, sort: HomeSort, remember: Boolean = false): List<HomeItem> {
+        val named = byName(items, remember)
+        return when {
+            sort.order != HomeSortOrder.NAME -> named.sortedWith(sort.byValue)
+            sort.reversed -> named.asReversed().sortedWith(sort.comparator)
+            else -> named
+        }
+    }
+
+    private fun byName(items: List<HomeItem>, remember: Boolean): List<HomeItem> {
+        val known = ranks
+        val rest = ArrayList<HomeItem>()
+        val hinted = if (known.isEmpty()) items else hinted(items, known, rest)
+        val sorted = hinted.sortedWith(HomeSort.byName)
+        val unchanged = rest.isEmpty() && sorted.size == known.size && sameOrder(hinted, sorted)
+        if (remember && !unchanged) {
+            val fresh = HashMap<String, Int>(sorted.size * 2)
+            for (item in sorted) fresh.getOrPut(item.stableKey) { fresh.size }
+            ranks = fresh
+        }
+        return sorted
+    }
+
+    private fun hinted(items: List<HomeItem>, known: Map<String, Int>, rest: MutableList<HomeItem>): List<HomeItem> {
+        val hinted = ArrayList<HomeItem>(items.size)
+        if (items.size * SPARSE < known.size) {
+            val ranked = ArrayList<Pair<Int, HomeItem>>(items.size)
+            for (item in items) {
+                val rank = known[item.stableKey]
+                if (rank == null) rest.add(item) else ranked.add(rank to item)
+            }
+            ranked.sortBy { it.first }
+            ranked.mapTo(hinted) { it.second }
+        } else {
+            val slots = arrayOfNulls<HomeItem>(known.size)
+            for (item in items) {
+                val rank = known[item.stableKey]
+                if (rank == null || slots[rank] != null) rest.add(item) else slots[rank] = item
+            }
+            slots.filterNotNullTo(hinted)
+        }
+        hinted.addAll(rest)
+        return hinted
+    }
+
+    private fun sameOrder(first: List<HomeItem>, second: List<HomeItem>): Boolean {
+        for (index in first.indices) if (first[index] !== second[index]) return false
+        return true
+    }
+
+    private companion object {
+        const val SPARSE = 8
     }
 }
 

@@ -48,6 +48,7 @@ class FoldersTabController(
     private val bottomSections = HomeSectionsAdapter(coverCache, scope, functions)
 
     private var index: FolderIndex? = null
+    private var indexedEntries: List<ScannedPdfEntry> = emptyList()
     private var currentDir: String? = null
     private var lastItems: List<HomeItem> = emptyList()
     private var lastIndex = LibraryIndex()
@@ -70,7 +71,13 @@ class FoldersTabController(
 
     suspend fun render(allItems: List<HomeItem>, scanIndex: LibraryIndex) {
         val storageLabel = context.getString(R.string.home_folder_storage)
-        index = withContext(compute) { FolderIndex(scanIndex.entries, storageLabel) }
+        val entries = scanIndex.entries
+        val built = index
+        val builtFrom = indexedEntries
+        index = withContext(compute) {
+            if (built != null && entries == builtFrom) built else FolderIndex(entries, storageLabel)
+        }
+        indexedEntries = entries
         lastItems = allItems
         lastIndex = scanIndex
         renderCurrent()
@@ -120,12 +127,13 @@ class FoldersTabController(
         val shown = filesAdapter.currentList
         val rendered = withContext(compute) {
             val contents = contentsFor(folderIndex, dir, flat)
-            val fileItems = sort.sort(
+            val fileItems = libraryController.sorted(
                 if (scanIndex.phase == ScanPhase.IDLE || scanIndex.phase == ScanPhase.INCOMPLETE) {
                     libraryController.reconcileWithScan(items, contents.files)
                 } else {
                     libraryController.mergeDuringDiscovery(items, contents.files)
-                }
+                },
+                sort,
             )
             Rendered(contents, fileItems, ListChange.between(shown, fileItems))
         }

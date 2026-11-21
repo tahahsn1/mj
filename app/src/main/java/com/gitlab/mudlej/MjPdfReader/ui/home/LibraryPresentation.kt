@@ -101,7 +101,10 @@ internal class LibraryPresentation(
         }
         val reordered = previous != null && (previous.filter != filter || previous.libraryFilter != libraryFilter)
         val items = if (canonical || reordered) {
-            inputs.sort.sort(candidates)
+            libraryController.sorted(
+                candidates, inputs.sort,
+                remember = filter == ListFilter.ALL && libraryFilter == LibraryFilter.NONE,
+            )
         } else {
             stableAppend(presentedItems, candidates, inputs.sort)
         }
@@ -154,7 +157,8 @@ internal class LibraryPresentation(
         if (filter != ListFilter.ALL) {
             return libraryController.filterByChip(allItems, filter).filter { !it.hidden }
         }
-        val entries = index.entries.filter { ScanScope.contains(index.scopeRoots, it.path) }
+        val inScope = ScanScope.matcher(index.scopeRoots)
+        val entries = index.entries.filter { inScope(it.path) }
         val candidates = if (canonical) {
             libraryController.reconcileWithScan(allItems, entries)
         } else {
@@ -183,7 +187,7 @@ internal class LibraryPresentation(
         val fresh = candidates.associateBy { it.stableKey }
         val kept = presented.mapNotNull { fresh[it.stableKey] }
         val existing = kept.mapTo(HashSet()) { it.stableKey }
-        return kept + sort.sort(candidates.filter { it.stableKey !in existing })
+        return kept + libraryController.sorted(candidates.filter { it.stableKey !in existing }, sort)
     }
 
     companion object {

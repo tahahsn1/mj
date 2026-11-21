@@ -36,7 +36,7 @@ data class HomeItem(
         get() = availability == Availability.AVAILABLE
 
     val hasBeenOpened: Boolean
-        get() = lastOpened != LocalDateTime.parse(PdfRecord.UNSET_DATE)
+        get() = lastOpened != NEVER_OPENED
 
     val readingStarted: Boolean
         get() = length > 0 && (hasBeenOpened || pageNumber > 0)
@@ -51,6 +51,7 @@ data class HomeItem(
     companion object {
 
         private const val ANNOTATED_SUFFIX = "-annotated"
+        val NEVER_OPENED: LocalDateTime = LocalDateTime.parse(PdfRecord.UNSET_DATE)
 
         fun from(
             record: PdfRecord,
@@ -97,9 +98,8 @@ data class HomeItem(
 
         fun fromScan(entry: ScannedPdfEntry): HomeItem {
             val file = File(entry.path)
-            val syntheticKey =
-                "p" + (computeHash(entry.path.toByteArray()) ?: entry.path.hashCode().toString())
-            val contentKey = entry.hash ?: syntheticKey
+            val contentKey = entry.hash
+                ?: ("p" + (computeHash(entry.path.toByteArray()) ?: entry.path.hashCode().toString()))
             return HomeItem(
                 hash = contentKey,
                 uri = Uri.fromFile(file),
@@ -110,7 +110,7 @@ data class HomeItem(
                 } ?: 0,
                 favorite = false,
                 readingStatus = ReadingStatus.UNSET,
-                lastOpened = LocalDateTime.parse(PdfRecord.UNSET_DATE),
+                lastOpened = NEVER_OPENED,
                 isScanOnly = true,
                 coverKey = contentKey,
                 sizeBytes = entry.size,

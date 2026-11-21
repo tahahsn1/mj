@@ -56,6 +56,26 @@ class HomeLibraryControllerMergeTest {
         }
     }
 
+    @Test fun scanOnlyRowsAreBuiltOncePerEntry() {
+        val first = entry("first.pdf", "hash-1")
+        val second = entry("second.pdf")
+        val rows = controller.reconcileWithScan(emptyList(), listOf(first, second))
+        val again = controller.reconcileWithScan(emptyList(), listOf(second.copy(), first.copy()))
+        assertSame(rows[0], again[1])
+        assertSame(rows[1], again[0])
+        assertSame(rows[0], controller.mergeDuringDiscovery(emptyList(), listOf(first)).single())
+    }
+
+    @Test fun aChangedEntryGetsANewScanOnlyRow() {
+        val scan = entry("book.pdf")
+        val before = controller.reconcileWithScan(emptyList(), listOf(scan)).single()
+        val after = controller.reconcileWithScan(emptyList(), listOf(scan.copy(size = 900, hash = "known"))).single()
+        assertEquals(17L, before.sizeBytes)
+        assertEquals(900L, after.sizeBytes)
+        assertEquals("known", after.hash)
+        assertEquals(HomeItem.fromScan(scan), before)
+    }
+
     @Test fun hashMatchUsesTheMovedFilesRecordWithoutReplacingItsIdentity() {
         val record = homeRecordItem(files.newFile("old.pdf")).copy(favorite = true, pageNumber = 3)
         val moved = entry("moved.pdf", record.hash)

@@ -277,7 +277,7 @@ internal class HomeRendering(
         val sort = libraryController.librarySort()
         val (displayIndex, visibleItems) = withContext(Dispatchers.Default) {
             libraryController.excludeMissingRecordFiles(recordItems, scanIndex) to
-                sort.sort(recordItems).filter { it.availability != Availability.MISSING }
+                libraryController.sorted(recordItems, sort).filter { it.availability != Availability.MISSING }
         }
         libraryTab.render(visibleItems, displayIndex)
         if (!isStorageAccessCurrent(access)) return false

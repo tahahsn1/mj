@@ -35,6 +35,12 @@ object ScanScope {
         return roots.any { path == it || path.startsWith(it.trimEnd(File.separatorChar) + File.separatorChar) }
     }
 
+    fun matcher(roots: List<String>?): (String) -> Boolean {
+        if (roots == null) return { true }
+        val prefixes = roots.map { it.trimEnd(File.separatorChar) + File.separatorChar }
+        return { path -> roots.indices.any { path == roots[it] || path.startsWith(prefixes[it]) } }
+    }
+
     fun newRoots(previous: List<String>?, current: List<String>?): List<String>? {
         if (previous == null) return emptyList()
         if (current == null) return null

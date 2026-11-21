@@ -18,6 +18,8 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeRelinkTestHooks
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
 import java.io.File
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -33,6 +35,9 @@ class HomeLibraryController(
     private val pref: Preferences,
     private val historyPolicy: HistoryPolicy,
 ) {
+    private val scanItems = Collections.synchronizedMap(WeakHashMap<ScannedPdfEntry, HomeItem>())
+    private val names = NameOrder()
+
     fun observeRecords(): Flow<List<PdfRecord>> = pdfRepository.observeRecords()
 
     internal fun redundantCopies(
@@ -70,7 +75,7 @@ class HomeLibraryController(
                 }
         }
         val sort = librarySort()
-        return withContext(Dispatchers.Default) { sort.sort(items) }
+        return withContext(Dispatchers.Default) { sorted(items, sort) }
     }
 
     internal suspend fun relinkCompletedIndex(
@@ -132,7 +137,10 @@ class HomeLibraryController(
 
     fun folderSort() = HomeSort(pref.getHomeFolderSort(), pref.getHomeFolderSortReversed())
 
-    fun sort(items: List<HomeItem>): List<HomeItem> = librarySort().sort(items)
+    fun sort(items: List<HomeItem>): List<HomeItem> = sorted(items, librarySort())
+
+    fun sorted(items: List<HomeItem>, sort: HomeSort, remember: Boolean = false): List<HomeItem> =
+        names.sort(items, sort, remember)
 
     suspend fun bookmarkedHashes(): Set<String> = pdfRepository.findBookmarkedHashes()
 
@@ -157,7 +165,7 @@ class HomeLibraryController(
                 sizeBytes = if (match.sizeBytes > 0) match.sizeBytes else entry.size,
                 lastModified = if (match.lastModified > 0) match.lastModified else entry.lastModified,
                 length = if (match.length > 0) match.length else entry.completedPageCount,
-            ) ?: HomeItem.fromScan(entry)
+            ) ?: scanItem(entry)
         }.distinctBy { it.stableKey }
     }
 
@@ -174,10 +182,13 @@ class HomeLibraryController(
                     sizeBytes = if (match.sizeBytes > 0) match.sizeBytes else entry.size,
                     lastModified = if (match.lastModified > 0) match.lastModified else entry.lastModified,
                     length = if (match.length > 0) match.length else entry.completedPageCount,
-                ) ?: HomeItem.fromScan(entry)
+                ) ?: scanItem(entry)
             }
             .distinctBy { it.uri }
     }
+
+    private fun scanItem(entry: ScannedPdfEntry): HomeItem =
+        scanItems[entry] ?: HomeItem.fromScan(entry).also { scanItems[entry] = it }
 
     private val ScannedPdfEntry.completedPageCount: Int
         get() = pageCount.takeIf { metadataState == ScannedPdfMetadataState.COMPLETE } ?: 0
@@ -229,7 +240,7 @@ class HomeLibraryController(
         val recordMatches = filterByQuery(records, query)
         val scanMatches = reconcileWithScan(records, entries)
             .filter { it.isScanOnly && it.title.contains(query, ignoreCase = true) }
-        return sort.sort(recordMatches + scanMatches)
+        return sorted(recordMatches + scanMatches, sort)
     }
 
     companion object {
