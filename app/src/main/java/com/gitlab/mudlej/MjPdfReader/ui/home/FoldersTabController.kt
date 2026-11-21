@@ -59,7 +59,7 @@ class FoldersTabController(
         val crumbs: List<Crumb> = emptyList(),
     )
 
-    private class Rendered(val contents: Contents, val fileItems: List<HomeItem>)
+    private class Rendered(val contents: Contents, val fileItems: List<HomeItem>, val change: ListChange)
 
     fun attach(recyclerView: RecyclerView) {
         recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
@@ -117,6 +117,7 @@ class FoldersTabController(
         val sort = libraryController.folderSort()
         val items = lastItems
         val scanIndex = lastIndex
+        val shown = filesAdapter.currentList
         val rendered = withContext(compute) {
             val contents = contentsFor(folderIndex, dir, flat)
             val fileItems = sort.sort(
@@ -126,14 +127,14 @@ class FoldersTabController(
                     libraryController.mergeDuringDiscovery(items, contents.files)
                 }
             )
-            Rendered(contents, fileItems)
+            Rendered(contents, fileItems, ListChange.between(shown, fileItems))
         }
         if (request != renderRequest) return
         val contents = rendered.contents
 
         breadcrumbAdapter.submit(contents.crumbs)
         folderAdapter.submitList(contents.folders)
-        filesAdapter.submitList(rendered.fileItems)
+        filesAdapter.submit(rendered.fileItems, rendered.change)
         if (BuildConfig.DEBUG) {
             HomeDebugState.noteRendered(HomeTab.FOLDERS, contents.folders.size + rendered.fileItems.size)
         }

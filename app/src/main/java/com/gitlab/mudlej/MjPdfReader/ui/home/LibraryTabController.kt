@@ -126,7 +126,7 @@ class LibraryTabController(
                 val order = Triple(plan.filter, plan.libraryFilter, inputs.sort)
                 val fromTop = presentedOrder != null && presentedOrder != order
                 val keepsOrder = planned.keepsPresentedOrder.takeIf { libraryAdapter.currentList === presented }
-                if (!viewport.submit(plan.items, plan.sections, plan.canonical, fromTop, keepsOrder)) return@withContext
+                if (!viewport.submit(plan.items, plan.sections, plan.canonical, fromTop, keepsOrder, planned.change)) return@withContext
                 presentedOrder = order
                 val changed = presentation.commit(planned)
                 if (BuildConfig.DEBUG) {

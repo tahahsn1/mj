@@ -60,7 +60,8 @@ class RecentTabController(
             private set
 
         suspend fun submit(allItems: List<HomeItem>) {
-            val (rows, sections) = withContext(compute) {
+            val shown = rowsAdapter.currentList
+            val (rows, sections, change) = withContext(compute) {
                 val visibleItems = allItems.filter { !it.hidden }
                 val heroItems = libraryController.continueReading(
                     visibleItems.filter { it.availability == Availability.AVAILABLE }
@@ -68,10 +69,10 @@ class RecentTabController(
                 val rows = visibleItems
                     .filter { it.hasBeenOpened }
                     .sortedByDescending { it.lastOpened }
-                rows to buildSections(rows, heroItems)
+                Triple(rows, buildSections(rows, heroItems), ListChange.between(shown, rows))
             }
 
-            awaitSubmissions(rows, sections)
+            awaitSubmissions(rows, sections, change)
             renderedRows = rows.size
         }
     }
@@ -118,7 +119,7 @@ class RecentTabController(
 
     internal suspend fun holdRenderUntilAccessInvalidatedForTest() = layout.holdUntilAccessInvalidatedForTest()
 
-    private suspend fun awaitSubmissions(rows: List<HomeItem>, sections: List<HomeSection>) {
+    private suspend fun awaitSubmissions(rows: List<HomeItem>, sections: List<HomeSection>, change: ListChange) {
         suspendCancellableCoroutine { continuation ->
             val remaining = AtomicInteger(2)
             val committed = Runnable {
@@ -126,7 +127,7 @@ class RecentTabController(
                     continuation.resume(Unit)
                 }
             }
-            rowsAdapter.submitList(rows, committed)
+            rowsAdapter.submit(rows, change, committed = committed)
             sectionsAdapter.submitList(sections, committed)
         }
     }

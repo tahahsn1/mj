@@ -37,6 +37,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanProgress
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
 import java.io.File
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,7 +93,7 @@ class SortFilterMeasurementTest {
 
     @Test
     @TestId("PERF-54")
-    fun fiftyThousandFiles() = measureWithoutGridWaits(
+    fun fiftyThousandFiles() = measure(
         "PERF-54",
         listOf(
             Part("alpha.pdf", 16_164, false, 1), Part("beta.pdf", 16_163, false, 1), Part("gamma.pdf", 16_163, false, 1),
@@ -100,9 +101,10 @@ class SortFilterMeasurementTest {
             Part("highlights-scanned.pdf", 250, true, 1), Part("highlights_mj_authored.pdf", 250, true, 3),
             Part("perf-500p.pdf", 5, false, 500), Part("TLCL-25.12A.pdf", 5, false, 597),
         ),
+        sortCompute = true,
     )
 
-    private fun measure(id: String, parts: List<Part>) {
+    private fun measure(id: String, parts: List<Part>, sortCompute: Boolean = false) {
         val directory = rules.testDirectory.directory()
         val books = seed(id, directory, parts)
         val total = books.size
@@ -124,21 +126,28 @@ class SortFilterMeasurementTest {
         }
 
         measureEverydayActions(id, grid, parts, total)
+        if (sortCompute) measureSortCompute(id, grid)
 
         home.openOverflowMenu()
         for ((order, label) in SORT_LABELS) {
             timed(id, "sort ${order.name}") {
+                val shown = presentations()
                 home.pickMenuOption(R.id.sortDropdown, label)
-                awaitSorted(grid, HomeSort(order, reversed = false))
+                awaitSorted(grid, HomeSort(order, reversed = false), shown)
             }
+            assertSorted(grid, HomeSort(order, reversed = false))
             timed(id, "sort ${order.name} reversed") {
+                val shown = presentations()
                 home.tapMenuRow(R.id.sortDirectionButton)
-                awaitSorted(grid, HomeSort(order, reversed = true))
+                awaitSorted(grid, HomeSort(order, reversed = true), shown)
             }
+            assertSorted(grid, HomeSort(order, reversed = true))
         }
+        val shown = presentations()
         home.tapMenuRow(R.id.sortDirectionButton)
         home.dismissOverflowMenu()
-        awaitSorted(grid, HomeSort(HomeSortOrder.NAME))
+        awaitSorted(grid, HomeSort(HomeSortOrder.NAME), shown)
+        assertSorted(grid, HomeSort(HomeSortOrder.NAME))
 
         timed(id, "filter NOT_STARTED") {
             pickFilter(R.string.home_filter_not_started)
@@ -170,25 +179,7 @@ class SortFilterMeasurementTest {
         home.dismissOverflowMenu()
     }
 
-    private fun measureWithoutGridWaits(id: String, parts: List<Part>) {
-        val directory = rules.testDirectory.directory()
-        val books = seed(id, directory, parts)
-        val total = books.size
-        val withNotes = parts.filter { it.notes }.sumOf { it.copies }
-        PerfReport.record(id, "library files", total, RECORD_ONLY)
-        PerfReport.record(id, "library pages", parts.sumOf { it.pages * it.copies }, RECORD_ONLY)
-
-        val grid = home.library()
-        timed(id, "launch to full library") {
-            home.launchFromLauncher(LONG_WAIT_MS)
-            grid.awaitItemCount(total, LONG_WAIT_MS)
-        }
-        timed(id, "scan settled") {
-            home.awaitState("the scan is idle", LONG_WAIT_MS) {
-                it.scanPhase == ScanPhase.IDLE.name && it.scanning == false && it.showProgress == false
-            }
-        }
-        measureEverydayActions(id, grid, parts, total)
+    private fun measureSortCompute(id: String, grid: HomePage) {
         val items = grid.items()
         for (order in HomeSortOrder.entries) {
             for (reversed in listOf(false, true)) {
@@ -198,50 +189,10 @@ class SortFilterMeasurementTest {
                 PerfReport.record(id, "compute sort ${order.name}${if (reversed) " reversed" else ""} ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
             }
         }
-        var start = SystemClock.elapsedRealtime()
+        val start = SystemClock.elapsedRealtime()
         val notStarted = items.count { !it.hasBeenOpened && it.pageNumber == 0 }
         PerfReport.record(id, "compute NOT_STARTED ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
         PerfReport.record(id, "NOT_STARTED count", notStarted, RECORD_ONLY)
-        start = SystemClock.elapsedRealtime()
-        val bookmarkedHashes = AppDatabase.getInstance(TestEnvironment.targetContext).userBookmarkDao().findBookmarkedHashes().toSet()
-        val bookmarked = items.count { it.hash in bookmarkedHashes }
-        PerfReport.record(id, "compute BOOKMARKED with query ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
-        PerfReport.record(id, "BOOKMARKED count", bookmarked, RECORD_ONLY)
-
-        timed(id, "filter HAS_NOTES cold until search done") {
-            val since = AppLogcat.since()
-            pickFilter(R.string.home_filter_has_notes)
-            Await.untilValue<String?>("the notes finder reports", NOTES_WAIT_MS, read = {
-                AppLogcat.appLinesSince(since, "LibraryNotesFinder:I *:S").firstNotNullOfOrNull { NOTES_LINE.find(it)?.value }
-            }) { it != null }
-        }
-        timed(id, "filter HAS_NOTES grid settles after search") { awaitNotesDone(grid, withNotes) }
-        timed(id, "filter NOT_STARTED until plan") {
-            val since = AppLogcat.since()
-            pickFilter(R.string.home_filter_not_started)
-            awaitPlan(since, "libraryFilter=NOT_STARTED items=")
-        }
-        val warmSince = AppLogcat.since()
-        timed(id, "filter HAS_NOTES warm until plan") {
-            pickFilter(R.string.home_filter_has_notes)
-            awaitPlan(warmSince, "libraryFilter=HAS_NOTES items=$withNotes ")
-        }
-        timed(id, "filter NONE until plan") {
-            pickFilter(R.string.home_filter_none)
-            awaitPlan(warmSince, "libraryFilter=NONE items=$total ")
-        }
-        timed(id, "sort SIZE first seconds") {
-            home.openOverflowMenu()
-            home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
-            home.dismissOverflowMenu()
-            SystemClock.sleep(SORT_WATCH_MS)
-        }
-    }
-
-    private fun awaitPlan(since: String, line: String) {
-        Await.until("the library plan logs $line", LONG_WAIT_MS) {
-            AppLogcat.appLinesSince(since, "HomePerf:D *:S").any { line in it }
-        }
     }
 
     private fun measureEverydayActions(id: String, grid: HomePage, parts: List<Part>, total: Int) {
@@ -341,11 +292,23 @@ class SortFilterMeasurementTest {
         return books
     }
 
-    private fun awaitSorted(grid: HomePage, sort: HomeSort) {
+    private fun presentations(): Long = home.readStateOrNull()?.uiRevision ?: 0L
+
+    private fun awaitSorted(grid: HomePage, sort: HomeSort, shown: Long) {
+        home.awaitState("the library shows a new presentation", LONG_WAIT_MS) { (it.uiRevision ?: 0L) > shown }
         val comparator = sort.comparator
         Await.untilValue("the library is sorted by $sort", LONG_WAIT_MS, read = { grid.items() }) { items ->
-            items.isNotEmpty() && items.zipWithNext().all { (a, b) -> comparator.compare(a, b) <= 0 }
+            val checked = if (items.size > SORTED_SAMPLE * 2) {
+                items.take(SORTED_SAMPLE) + items.takeLast(SORTED_SAMPLE)
+            } else items
+            items.isNotEmpty() && checked.zipWithNext().all { (a, b) -> comparator.compare(a, b) <= 0 }
         }
+    }
+
+    private fun assertSorted(grid: HomePage, sort: HomeSort) {
+        val comparator = sort.comparator
+        val items = grid.items()
+        assertTrue("The library is not sorted by $sort", items.zipWithNext().all { (a, b) -> comparator.compare(a, b) <= 0 })
     }
 
     private fun awaitNotesDone(grid: HomePage, expected: Int) {
@@ -390,7 +353,7 @@ class SortFilterMeasurementTest {
         const val NOTES_WAIT_MS = 1_800_000L
         const val IDLE_WATCH_MS = 3_000L
         const val SCROLL_SETTLE_MS = 500L
-        const val SORT_WATCH_MS = 15_000L
+        const val SORTED_SAMPLE = 2_500
         const val SLOW_LINES = 12
         val SORT_LABELS = listOf(
             HomeSortOrder.LAST_OPENED to R.string.home_sort_last_opened,

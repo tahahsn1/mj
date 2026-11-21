@@ -336,11 +336,13 @@ internal class HomeRendering(
     private suspend fun submitSearchResults(items: List<HomeItem>, scanIndex: LibraryIndex) {
         val query = binding.searchView.editText.text?.toString().orEmpty()
         val sort = libraryController.librarySort()
-        val results = withContext(Dispatchers.Default) {
-            libraryController.searchAll(items, libraryScanner.libraryEntries(scanIndex), query, sort)
+        val shown = searchResultsAdapter.currentList
+        val (results, change) = withContext(Dispatchers.Default) {
+            val results = libraryController.searchAll(items, libraryScanner.libraryEntries(scanIndex), query, sort)
+            results to ListChange.between(shown, results)
         }
         if (query != binding.searchView.editText.text?.toString().orEmpty()) return
-        searchResultsAdapter.submitList(results)
+        searchResultsAdapter.submit(results, change)
     }
 
     fun showStats() {

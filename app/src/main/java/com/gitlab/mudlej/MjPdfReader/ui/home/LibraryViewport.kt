@@ -132,13 +132,16 @@ internal class LibraryViewport(
         canonical: Boolean,
         fromTop: Boolean = false,
         keepsPresentedOrder: Boolean? = null,
+        change: ListChange? = null,
     ): Boolean {
         if (hostStopped || (canonical && (touching || scrolling))) return false
         val revision = attachmentRevision
         val view = recyclerView
         val manager = gridLayoutManager
         val presented = libraryAdapter.currentList
-        val needsAnchor = sections != sectionsAdapter.currentList ||
+        val rowChange = change ?: ListChange.between(presented, items)
+        val replaces = rowChange.replaces(presented)
+        val needsAnchor = replaces || sections != sectionsAdapter.currentList ||
             !(keepsPresentedOrder ?: keepsOrder(presented, items))
         val anchor = if (needsAnchor && !fromTop) captureAnchor(manager, view, presented) else null
         val scrollAtCapture = scrolledBy
@@ -157,26 +160,30 @@ internal class LibraryViewport(
                     complete(false)
                 }
             }
-            libraryAdapter.submitList(items) rowsCommitted@{
+            fun place() {
+                if (fromTop) {
+                    manager?.scrollToPositionWithOffset(0, 0)
+                } else {
+                    restoreAnchor(
+                        anchor?.copy(top = anchor.top - (scrolledBy - scrollAtCapture).toInt()),
+                        libraryAdapter.currentList, manager, view,
+                    )
+                }
+            }
+            libraryAdapter.submit(items, rowChange, keepPosition = false) rowsCommitted@{
                 if (finished) return@rowsCommitted
                 if (revision != attachmentRevision) {
                     complete(false)
                     return@rowsCommitted
                 }
+                if (replaces) place()
                 sectionsAdapter.submitList(sections) sectionsCommitted@{
                     if (finished) return@sectionsCommitted
                     if (revision != attachmentRevision) {
                         complete(false)
                         return@sectionsCommitted
                     }
-                    if (fromTop) {
-                        manager?.scrollToPositionWithOffset(0, 0)
-                    } else {
-                        restoreAnchor(
-                            anchor?.copy(top = anchor.top - (scrolledBy - scrollAtCapture).toInt()),
-                            libraryAdapter.currentList, manager, view,
-                        )
-                    }
+                    place()
                     complete(true)
                 }
             }
@@ -224,6 +231,8 @@ internal class LibraryViewport(
         (context.resources.configuration.screenWidthDp / pref.getHomeGridSize().targetCellDp).coerceAtLeast(2)
 
     companion object {
+        private const val NEIGHBOR_REACH = 32
+
         fun keepsOrder(presented: List<HomeItem>, items: List<HomeItem>): Boolean {
             if (items.size < presented.size) return false
             for (index in presented.indices) {
@@ -234,16 +243,32 @@ internal class LibraryViewport(
 
         fun anchorIndex(presented: List<HomeItem>, index: Int, items: List<HomeItem>): Int? {
             val anchor = presented.getOrNull(index) ?: return null
-            val positions = items.withIndex().associate { it.value.stableKey to it.index }
-            positions[anchor.stableKey]?.let { return it }
+            val key = anchor.stableKey
+            val kept = items.indexOfLast { it.stableKey == key }
+            if (kept >= 0) return kept
             if (presented.count { it.hash == anchor.hash } == 1) {
                 items.withIndex().singleOrNull { it.value.hash == anchor.hash }?.let { return it.index }
             }
-            for (distance in 1 until presented.size) {
-                presented.getOrNull(index + distance)?.let { positions[it.stableKey] }?.let { return it }
-                presented.getOrNull(index - distance)?.let { positions[it.stableKey] }?.let { return it }
+            var reach = NEIGHBOR_REACH
+            while (true) {
+                val ranks = HashMap<String, Int>()
+                for (distance in 1..minOf(reach, presented.size - 1)) {
+                    presented.getOrNull(index + distance)?.let { ranks.putIfAbsent(it.stableKey, distance * 2) }
+                    presented.getOrNull(index - distance)?.let { ranks.putIfAbsent(it.stableKey, distance * 2 + 1) }
+                }
+                var best = Int.MAX_VALUE
+                var found = -1
+                for (position in items.indices) {
+                    val rank = ranks[items[position].stableKey] ?: continue
+                    if (rank <= best) {
+                        best = rank
+                        found = position
+                    }
+                }
+                if (found >= 0) return found
+                if (reach >= presented.size - 1) return null
+                reach *= NEIGHBOR_REACH
             }
-            return null
         }
     }
 }

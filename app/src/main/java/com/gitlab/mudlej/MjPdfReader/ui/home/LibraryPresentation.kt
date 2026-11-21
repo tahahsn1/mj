@@ -47,6 +47,7 @@ internal class LibraryPresentation(
         val changed: Boolean,
         val keepsPresentedOrder: Boolean,
         val keys: List<String>?,
+        val change: ListChange,
     )
 
     fun inputs(): Inputs {
@@ -117,6 +118,7 @@ internal class LibraryPresentation(
             changed = previous != plan,
             keepsPresentedOrder = LibraryViewport.keepsOrder(presentedItems, items),
             keys = if (withKeys) items.map { it.stableKey } else null,
+            change = ListChange.between(presentedItems, items),
         )
     }
 
