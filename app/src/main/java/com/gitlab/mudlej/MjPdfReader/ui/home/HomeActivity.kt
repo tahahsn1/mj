@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +22,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityHomeBinding
@@ -407,11 +409,18 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     }
 
     private fun setupOpenFab() {
-        binding.openPdfFab.setOnClickListener { pdfPicker.launch(arrayOf(PDF.FILE_TYPE)) }
+        binding.openPdfFab.setOnClickListener { launchPdfPicker(pdfPicker) }
         binding.openPdfFab.setOnLongClickListener {
-            toast(this, R.string.open_in_incognito_hint, Toast.LENGTH_SHORT)
-            pdfPickerIncognito.launch(arrayOf(PDF.FILE_TYPE))
+            if (launchPdfPicker(pdfPickerIncognito)) {
+                toast(this, R.string.open_in_incognito_hint, Toast.LENGTH_SHORT)
+            }
             true
+        }
+    }
+
+    private fun launchPdfPicker(picker: ActivityResultLauncher<Array<String>>): Boolean {
+        return picker.launchPicker(arrayOf(PDF.FILE_TYPE)) {
+            AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
         }
     }
 

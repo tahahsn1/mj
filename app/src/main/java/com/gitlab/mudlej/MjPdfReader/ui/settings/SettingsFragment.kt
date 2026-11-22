@@ -23,6 +23,7 @@ import android.widget.Toast
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.BackupDebugHooks
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.ReadingLayout
@@ -98,12 +99,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (uri != null) {
             onBackupFolderPicked(uri)
         } else {
-            pendingExportToFolder = false
-            if (pendingAutoBackupEnable) {
-                pendingAutoBackupEnable = false
-                appPreferences.setAutoBackupEnabled(false)
-                rebuildPreferences()
-            }
+            onBackupFolderNotPicked()
         }
     }
     private val importBackupLauncher = registerForActivityResult(
@@ -291,10 +287,23 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    fun startPickBackupFolder() {
+    fun startPickBackupFolder(): Boolean {
         val initialUri = DocumentsContract.buildDocumentUri(
             "com.android.externalstorage.documents", "primary:Documents")
-        backupFolderPickerLauncher.launch(initialUri)
+        return backupFolderPickerLauncher.launchPicker(initialUri) {
+            pendingExportToFolder = false
+            pendingAutoBackupEnable = false
+            toast(requireContext(), R.string.toast_pick_file_error, Toast.LENGTH_LONG)
+        }
+    }
+
+    private fun onBackupFolderNotPicked() {
+        pendingExportToFolder = false
+        if (pendingAutoBackupEnable) {
+            pendingAutoBackupEnable = false
+            appPreferences.setAutoBackupEnabled(false)
+            rebuildPreferences()
+        }
     }
 
     private fun onBackupFolderPicked(uri: android.net.Uri) {
@@ -312,18 +321,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    fun onAutoBackupToggled(enabled: Boolean) {
+    fun onAutoBackupToggled(enabled: Boolean): Boolean {
         if (!enabled) {
             pendingAutoBackupEnable = false
             AutoBackupScheduler.cancel(requireContext())
-            return
+            return true
         }
         if (appPreferences.getBackupFolderTreeUri() == null) {
             pendingAutoBackupEnable = true
-            startPickBackupFolder()
-        } else {
-            enableAutoBackup()
+            return startPickBackupFolder()
         }
+        enableAutoBackup()
+        return true
     }
 
     private fun enableAutoBackup() {
@@ -360,7 +369,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     fun startBackupImport() {
-        importBackupLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+        importBackupLauncher.launchPicker(arrayOf("application/json", "application/octet-stream", "text/plain")) {
+            toast(requireContext(), R.string.toast_pick_file_error, Toast.LENGTH_LONG)
+        }
     }
 
     fun startClearReadingHistory() {

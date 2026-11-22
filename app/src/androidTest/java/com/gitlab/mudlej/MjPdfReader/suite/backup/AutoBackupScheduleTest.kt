@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.backup
 
+import android.content.Intent
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,10 +13,12 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.robot.SafPickerRobot
+import com.gitlab.mudlej.MjPdfReader.suite.rules.PackageDisableRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -27,6 +30,9 @@ import java.time.format.FormatStyle
 @RunWith(AndroidJUnit4::class)
 @TestDuration(DurationCategory.NORMAL)
 class AutoBackupScheduleTest : BackupTestCase() {
+    @get:Rule
+    val packages = PackageDisableRule()
+
     @Test
     @TestId("BKP-44")
     fun enablingAutoBackupWithNoFolderWalksThePickerThenTheTimePicker() {
@@ -80,6 +86,35 @@ class AutoBackupScheduleTest : BackupTestCase() {
             BackupWork.assertStaysWithoutLiveWork()
             assertFalse(
                 "Backing out of the picker must leave no backup folder behind",
+                BackupSeed.contains(Preferences.backupFolderTreeUriKey),
+            )
+        }
+    }
+
+    @Test
+    @TestId("BKP-62")
+    fun turningTheSwitchOnWithNoFolderPickerLeavesAutomaticBackupOff() {
+        val folderPicker = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        packages.disableHandlersOf(folderPicker)
+        assertTrue(
+            "a folder picker still answers OPEN_DOCUMENT_TREE, so the missing picker branch cannot be reached",
+            packages.handlerPackagesOf(folderPicker).isEmpty(),
+        )
+
+        launchBackupPage().use {
+            BackupPage.tapAutoBackupSwitch()
+            waitForIdle()
+
+            BackupPage.awaitShown()
+            assertEquals(
+                "With no folder picker the switch must not save automatic backup as on",
+                false,
+                autoBackupEnabledOrDefault(),
+            )
+            BackupPage.awaitSwitchChecked(BackupStrings.autoBackupTitle, expected = false)
+            BackupWork.assertStaysWithoutLiveWork()
+            assertFalse(
+                "A missing picker must leave no backup folder behind",
                 BackupSeed.contains(Preferences.backupFolderTreeUriKey),
             )
         }

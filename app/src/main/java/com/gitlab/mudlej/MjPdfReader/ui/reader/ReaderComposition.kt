@@ -5,8 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.widget.Toast
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -86,6 +86,8 @@ import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.showGoToPageDialog
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
+import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.core.io.navIntent
@@ -907,7 +909,7 @@ class ReaderComposition(
             .setMessage(activity.getString(R.string.home_relocate_message, record.fileName))
             .setPositiveButton(R.string.home_relocate_action) { _, _ ->
                 vm.pendingRelocate = PendingRelocate(record.hash)
-                relocatePickerLauncher.launch(arrayOf(PDF.FILE_TYPE))
+                launchRelocatePicker()
             }
             .setNegativeButton(R.string.cancel) { _, _ -> exitAfterFailedRecovery() }
             .setOnCancelListener { exitAfterFailedRecovery() }
@@ -920,7 +922,7 @@ class ReaderComposition(
             .setMessage(R.string.stale_shared_message)
             .setPositiveButton(R.string.stale_shared_locate) { _, _ ->
                 vm.pendingRelocate = PendingRelocate(null)
-                relocatePickerLauncher.launch(arrayOf(PDF.FILE_TYPE))
+                launchRelocatePicker()
             }
             .setNegativeButton(R.string.cancel) { _, _ -> exitAfterFailedRecovery() }
             .setOnCancelListener { exitAfterFailedRecovery() }
@@ -945,13 +947,21 @@ class ReaderComposition(
             .show()
     }
 
-    private fun exitAfterFailedRecovery() {
+    private fun launchRelocatePicker() {
+        relocatePickerLauncher.launchPicker(arrayOf(PDF.FILE_TYPE)) {
+            vm.pendingRelocate = null
+            toast(activity, R.string.toast_pick_file_error, Toast.LENGTH_LONG)
+            exitAfterFailedRecovery(pickerAvailable = false)
+        }
+    }
+
+    private fun exitAfterFailedRecovery(pickerAvailable: Boolean = true) {
         if (activity.intent.getBooleanExtra(HomeActivity.EXTRA_FROM_HOME, false) && !pref.getHomeDisabled()) {
             activity.startActivity(Intent(activity, HomeActivity::class.java))
             activity.finish()
         } else if (activity.intent.data != null) {
             activity.finish()
-        } else {
+        } else if (pickerAvailable) {
             pickFile()
         }
     }
@@ -969,9 +979,7 @@ class ReaderComposition(
     }
 
     private fun launchPdfPicker() {
-        try {
-            pdfPickerLauncher.launch(arrayOf(PDF.FILE_TYPE))
-        } catch (e: ActivityNotFoundException) {
+        pdfPickerLauncher.launchPicker(arrayOf(PDF.FILE_TYPE)) {
             AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
         }
     }

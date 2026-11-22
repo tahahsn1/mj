@@ -593,8 +593,7 @@ internal class SettingsPreferenceFactory(
             summary = formatSummary(breadcrumb, getString(R.string.auto_backup_summary))
             isIconSpaceReserved = false
             setOnPreferenceChangeListener { _, newValue ->
-                host?.onAutoBackupToggled(newValue == true)
-                true
+                host?.onAutoBackupToggled(newValue == true) ?: true
             }
         }
     }
