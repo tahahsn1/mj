@@ -14,7 +14,7 @@
         android:textAppearance="?attr/textAppearanceLabelMedium"
         android:textColor="?attr/colorPrimary" />
 
-    <TextView
+    <com.gitlab.mudlej.MjPdfReader.core.ui.SelectableTextView
         android:id="@+id/senseDefinition"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
