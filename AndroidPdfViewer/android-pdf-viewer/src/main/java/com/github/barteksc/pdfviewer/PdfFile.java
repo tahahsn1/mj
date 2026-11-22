@@ -1838,6 +1838,11 @@ class PdfFile implements ViewportMath.Layout {
                 annotationIndex, groupKey, pdfRect));
     }
 
+    public boolean setNoteAnnotationHidden(int pageIndex, int annotationIndex, String groupKey, boolean hidden) {
+        return writeNote(pageIndex, docPage -> pdfiumCore.setNoteAnnotationHidden(pdfDocument, docPage,
+                annotationIndex, groupKey, hidden));
+    }
+
     public boolean setNoteAnnotationColor(int pageIndex, int annotationIndex, String groupKey, int color) {
         return writeNote(pageIndex, docPage -> pdfiumCore.setNoteAnnotationColor(pdfDocument, docPage,
                 annotationIndex, groupKey, color));

@@ -29,6 +29,50 @@ import org.junit.runner.RunWith
 class HighlightJournalTest : AnnotationTestCase() {
 
     @Test
+    @TestId("ANN-86")
+    fun aHighlightAddedAndThenDeletedLeavesNothingToSave() {
+        openReader(AnnotationFixtures.NORMAL) { _, _ ->
+            val journal = journal()
+
+            val point = findSelectionPointOnNormalPage()
+            AnnotationCard.tapSwatch(HighlightPalette.YELLOW)
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+            AnnotationReaderUi.awaitSaveFabVisible()
+
+            longPressViewPoint(point)
+            AnnotationCard.awaitShown()
+            AnnotationCard.tapSwatch(HighlightPalette.GREEN)
+            AnnotationJournalFile.awaitLineCount(journal, 2)
+
+            tapViewPoint(point)
+            AnnotationCard.awaitShown()
+            AnnotationCard.tapButton(R.id.textSelectionDeleteHighlightButton)
+
+            AnnotationReaderUi.awaitSaveFabGone()
+            AnnotationJournalFile.awaitAbsent(journal)
+            AnnotationReaderUi.assertBothFabsStayGone()
+        }
+    }
+
+    @Test
+    @TestId("ANN-87")
+    fun deletingAHighlightFromTheFileStillAsksToSaveAfterAnAddedOneIsDeleted() {
+        openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->
+            val journal = journal()
+
+            tapPdfRect(AnnotationFixtures.singleLineRect)
+            AnnotationCard.awaitShown()
+            AnnotationCard.tapButton(R.id.textSelectionDeleteHighlightButton)
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+            AnnotationCard.awaitGone()
+
+            AnnotationReaderUi.awaitSaveFabVisible()
+            assertTrue("discard stays offered too", AnnotationReaderUi.discardFab().visible)
+            AnnotationJournalFile.assertLineCountStays(journal, 1)
+        }
+    }
+
+    @Test
     @TestId("ANN-30")
     fun deletingAHighlightRemovesItAndRecordsTheRemoval() {
         openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->
@@ -107,7 +151,7 @@ class HighlightJournalTest : AnnotationTestCase() {
             assertEquals(
                 "reading a stored note stays available in incognito",
                 AnnotationFixtures.SINGLE_LINE_NOTE,
-                AnnotationDialogs.messageText(),
+                AnnotationDialogs.noteText(),
             )
             AnnotationDialogs.pressPositive()
             awaitIncognitoRefusal()

@@ -211,6 +211,9 @@ public class PdfiumCore {
     private native boolean nativeSetNoteAnnotationRect(long pagePtr, int annotationIndex, String groupKey,
                                                        float[] rect);
 
+    private native boolean nativeSetNoteAnnotationHidden(long pagePtr, int annotationIndex, String groupKey,
+                                                         boolean hidden);
+
     private native boolean nativeSetNoteAnnotationColor(long pagePtr, int annotationIndex, String groupKey,
                                                         int r, int g, int b);
 
@@ -1190,6 +1193,18 @@ public class PdfiumCore {
             }
             return nativeSetNoteAnnotationRect(nativePagePtr, annotationIndex,
                     groupKey == null ? "" : groupKey, toNativeRect(rect));
+        }
+    }
+
+    public boolean setNoteAnnotationHidden(PdfDocument doc, int pageIndex, int annotationIndex,
+                                           String groupKey, boolean hidden) {
+        synchronized (lock) {
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null) {
+                return false;
+            }
+            return nativeSetNoteAnnotationHidden(nativePagePtr, annotationIndex,
+                    groupKey == null ? "" : groupKey, hidden);
         }
     }
 

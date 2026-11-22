@@ -314,6 +314,7 @@ class ReaderComposition(
         { readerNavigationController.clearActiveSearchResultHighlight() },
         ::onAnnotationEdit,
         ::canEditDocument,
+        { documentEditBlock(vm.incognito, annotationController.isSaving) != null },
         ui::updateDirtyUiPosition,
         { pref.getDetectExistingHighlights() },
         { pref.getHighlightColors() },

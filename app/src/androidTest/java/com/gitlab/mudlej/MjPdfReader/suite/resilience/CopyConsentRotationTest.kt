@@ -66,7 +66,8 @@ class CopyConsentRotationTest : ResilienceTestCase() {
     @TestId("RES-08")
     fun theCopyConsentPromptSurvivesRotation() {
         val source = fixture(ResilienceFixtures.NORMAL)
-        val sharedUri = StubSharerProvider.publish(SHARED_NAME, source.readBytes())
+        val sharedBytes = Fixtures.asDocumentFoundNowhereElse(source.readBytes())
+        val sharedUri = StubSharerProvider.publish(SHARED_NAME, sharedBytes)
         val before = durableFileNames()
 
         ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(sharedUri)).use {
@@ -103,7 +104,7 @@ class CopyConsentRotationTest : ResilienceTestCase() {
                 "the record must no longer point at the temporary shared URI, but it reads ${record.uri}",
                 record.uri.toString() != sharedUri.toString(),
             )
-            assertBytesReadable(record.uri, source.length())
+            assertBytesReadable(record.uri, sharedBytes.size.toLong())
         }
     }
 

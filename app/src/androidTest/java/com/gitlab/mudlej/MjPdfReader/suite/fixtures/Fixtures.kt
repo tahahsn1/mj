@@ -74,6 +74,9 @@ object Fixtures {
         deleteRecursively(directory)
     }
 
+    fun asDocumentFoundNowhereElse(pdf: ByteArray): ByteArray =
+        pdf + "\n%only here ${System.nanoTime()}\n".toByteArray()
+
     fun pushBytes(bytes: ByteArray, target: File): File {
         ensureAllFilesAccess()
         target.parentFile?.mkdirs()

@@ -31,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -118,6 +119,89 @@ class ProviderDocumentsTest {
         assertNull("a stale persisted URI is missing, not permission-blocked", recent.permissionCard())
     }
 
+    @Test
+    @TestId("HOME-86")
+    fun renamingADeviceFileWithoutAllFilesAccessAsksForAccess() {
+        val baseline = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1),
+        )
+        val picked = Fixtures.pickerFixture(HomeFixtures.BANANA)
+
+        home.launchFromLauncher()
+        home.library().awaitTitles(listOf("alpha"))
+
+        openThroughThePicker(picked.name)
+        val pinned = HomeLibrary.records().single { it.hash != baseline.hashOf("alpha") }
+
+        val deniedFrom = home.readState()
+        HomeBaselines.simulateDeniedAccess(Fixtures.seededFixture(HomeFixtures.BANANA))
+        home.resumeExistingTaskAfter(deniedFrom, expectedStorageAccess = false)
+
+        val recent = home.selectTab(HomeTab.RECENT)
+        val providerItem = recent.awaitItemWithHash(pinned.hash, Availability.AVAILABLE)
+        recent.cell(providerItem.title).tapOptions()
+        HomeDialogs.awaitOptionsDialog()
+        assertTrue(
+            "the rename row shows for a document opened from another app",
+            R.id.renameRow in HomeDialogs.visibleOptionRows(),
+        )
+        HomeDialogs.tapRow(R.id.renameRow)
+
+        HomeDialogs.awaitConfirmationDialog()
+        assertEquals(
+            HomeDialogs.string(R.string.storage_permission_rationale_title),
+            HomeDialogs.dialogTitle(),
+        )
+        assertEquals(
+            HomeDialogs.string(R.string.home_rename_needs_access),
+            HomeDialogs.confirmationMessage(),
+        )
+        HomeDialogs.tapNegative()
+        HomeDialogs.awaitConfirmationDialogGone()
+
+        assertEquals("declining leaves the record untouched", pinned, HomeLibrary.requireRecord(pinned.hash))
+    }
+
+    @Test
+    @TestId("HOME-87")
+    fun renamingAProviderDocumentWithAllFilesAccessRenamesTheFileOnDisk() {
+        val baseline = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 1),
+        )
+        val picked = Fixtures.pickerFixture(HomeFixtures.BANANA)
+        val renamed = File(picked.parentFile, "$RENAMED_PICKER_NAME.pdf")
+        try {
+            home.launchFromLauncher()
+            home.library().awaitTitles(listOf("alpha"))
+
+            val contentUri = openThroughThePicker(picked.name)
+            val providerRecord = HomeLibrary.records().single { it.hash != baseline.hashOf("alpha") }
+            val pinned = HomeLibrary.replaceRecordUri(providerRecord.hash, contentUri)
+
+            val pinnedFrom = home.readState()
+            home.resumeExistingTaskAfter(pinnedFrom, expectedStorageAccess = true)
+
+            val recent = home.selectTab(HomeTab.RECENT)
+            val providerItem = recent.awaitItemWithHash(pinned.hash, Availability.AVAILABLE)
+            recent.cell(providerItem.title).tapOptions()
+            HomeDialogs.awaitOptionsDialog()
+            HomeDialogs.tapRow(R.id.renameRow)
+            HomeDialogs.enterRenameText(RENAMED_PICKER_NAME)
+            HomeDialogs.tapPositive()
+
+            Await.until("the picked file is renamed on disk") { renamed.isFile && !picked.exists() }
+            HomeLibrary.awaitRecordUri(pinned.hash, Uri.fromFile(renamed).toString())
+            val record = HomeLibrary.awaitRecordFileName(pinned.hash, RENAMED_PICKER_NAME)
+            assertNull("renaming clears the embedded title", record.documentTitle)
+            recent.awaitContains(RENAMED_PICKER_NAME)
+        } finally {
+            Fixtures.deleteMediaStoreRowsUnder(renamed)
+            Fixtures.deleteFromShell(renamed)
+        }
+    }
+
     private fun denyAccessDuringPendingRecentLayout() {
         Await.until("access changes while Recent has a controlled layout continuation", Await.LONG_TIMEOUT_MS) {
             TestEnvironment.onMainThread {
@@ -185,5 +269,6 @@ class ProviderDocumentsTest {
 
     private companion object {
         const val ALPHA_TOLERANCE = 0.001f
+        const val RENAMED_PICKER_NAME = "picker-banana-renamed"
     }
 }

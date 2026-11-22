@@ -117,6 +117,5 @@ abstract class ArtifactTestCase {
     protected companion object {
         const val SMALL_GROWTH_BUDGET = 131_072L
         const val GROWTH_BUDGET = 262_144L
-        const val NO_CHANGE_BUDGET = 65_536L
     }
 }

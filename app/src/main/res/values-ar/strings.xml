@@ -257,6 +257,7 @@
     <string name="view_note">عرض الملاحظة</string>
     <string name="note">ملاحظة</string>
     <string name="note_hint">اكتب ملاحظتك</string>
+    <string name="note_details">تفاصيل الملاحظة</string>
     <string name="save">حفظ</string>
     <string name="edit">تعديل</string>
     <string name="delete_note_title">حذف الملاحظة؟</string>
@@ -794,6 +795,8 @@
     <string name="home_delete_from_device">حذف ملف PDF</string>
     <string name="home_rename_exists">يوجد ملف بهذا الاسم مسبقًا.</string>
     <string name="home_rename_failed">تعذرت إعادة تسمية الملف.</string>
+    <string name="home_rename_needs_access">لإعادة تسمية ملف PDF هذا، يحتاج MJ PDF إلى إذن الوصول إلى كل الملفات، حتى يتمكن من تغيير الاسم في مكان حفظ الملف. سيفتح Android شاشة إعدادات يمكنك السماح منها.</string>
+    <string name="home_rename_unavailable">فُتح ملف PDF هذا من تطبيق آخر لا يسمح لـ MJ PDF بتغيير اسمه. أعد تسميته في ذلك التطبيق، أو افتح الملف من مساحة تخزين جهازك وأعد تسميته هنا.</string>
     <string name="home_delete_failed">تعذر حذف الملف.</string>
     <string name="home_delete_confirm_message">سيُحذف \"%1$s\" نهائيًا من هذا الجهاز.</string>
     <plurals name="home_delete_batch_confirm_message">

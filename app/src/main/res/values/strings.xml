@@ -299,6 +299,7 @@
     <string name="view_note">View note</string>
     <string name="note">Note</string>
     <string name="note_hint">Write your note</string>
+    <string name="note_details">Note details</string>
     <string name="save">Save</string>
     <string name="edit">Edit</string>
     <string name="delete_note_title">Delete note?</string>
@@ -921,6 +922,8 @@
     <string name="home_delete_from_device">Delete PDF</string>
     <string name="home_rename_exists">A file with that name already exists.</string>
     <string name="home_rename_failed">Could not rename the file.</string>
+    <string name="home_rename_needs_access">To rename this PDF, MJ PDF needs access to all files, so it can change the name where the file is stored. Android will open a settings screen where you can allow it.</string>
+    <string name="home_rename_unavailable">This PDF was opened from another app, which does not let MJ PDF change its name. Rename it in that app, or open the file from your device storage and rename it here.</string>
     <string name="home_share_failed">Could not share the file.</string>
     <string name="home_delete_failed">Could not delete the file.</string>
     <string name="home_delete_confirm_message">\"%1$s\" will be permanently deleted from this device.</string>

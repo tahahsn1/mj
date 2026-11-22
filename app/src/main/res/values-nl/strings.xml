@@ -257,6 +257,7 @@
     <string name="view_note">Notitie bekijken</string>
     <string name="note">Notitie</string>
     <string name="note_hint">Schrijf je notitie</string>
+    <string name="note_details">Notitiedetails</string>
     <string name="save">Opslaan</string>
     <string name="edit">Bewerken</string>
     <string name="delete_note_title">Notitie verwijderen?</string>
@@ -794,6 +795,8 @@
     <string name="home_delete_from_device">PDF verwijderen</string>
     <string name="home_rename_exists">Er bestaat al een bestand met die naam.</string>
     <string name="home_rename_failed">Kon het bestand niet hernoemen.</string>
+    <string name="home_rename_needs_access">Om deze pdf te hernoemen, heeft MJ PDF toegang tot alle bestanden nodig, zodat de naam kan worden gewijzigd waar het bestand is opgeslagen. Android opent een instellingenscherm waar je dit kunt toestaan.</string>
+    <string name="home_rename_unavailable">Deze pdf is geopend vanuit een andere app, die MJ PDF de naam niet laat wijzigen. Hernoem hem in die app, of open het bestand vanuit de opslag van je apparaat en hernoem hem hier.</string>
     <string name="home_delete_failed">Kon het bestand niet verwijderen.</string>
     <string name="home_delete_confirm_message">\"%1$s\" wordt definitief van dit apparaat verwijderd.</string>
     <plurals name="home_delete_batch_confirm_message">

@@ -212,9 +212,10 @@ public class PdfDocument {
         private final String text;
         private final String author;
         private final String date;
+        private final boolean appDrawn;
 
         public PageNote(int annotationIndex, int subtype, String groupKey, RectF bounds, int color,
-                        String text, String author, String date) {
+                        String text, String author, String date, boolean appDrawn) {
             this.annotationIndex = annotationIndex;
             this.subtype = subtype;
             this.groupKey = groupKey == null ? "" : groupKey;
@@ -223,6 +224,11 @@ public class PdfDocument {
             this.text = text == null ? "" : text;
             this.author = author == null ? "" : author;
             this.date = date == null ? "" : date;
+            this.appDrawn = appDrawn;
+        }
+
+        public boolean isAppDrawn() {
+            return appDrawn;
         }
 
         public int getAnnotationIndex() {

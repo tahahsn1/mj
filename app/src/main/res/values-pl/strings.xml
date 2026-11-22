@@ -257,6 +257,7 @@
     <string name="view_note">Zobacz notatkę</string>
     <string name="note">Notatka</string>
     <string name="note_hint">Napisz swoją notatkę</string>
+    <string name="note_details">Szczegóły notatki</string>
     <string name="save">Zapisz</string>
     <string name="edit">Edytuj</string>
     <string name="delete_note_title">Usunąć notatkę?</string>
@@ -794,6 +795,8 @@
     <string name="home_delete_from_device">Usuń PDF</string>
     <string name="home_rename_exists">Plik o tej nazwie już istnieje.</string>
     <string name="home_rename_failed">Nie udało się zmienić nazwy pliku.</string>
+    <string name="home_rename_needs_access">Aby zmienić nazwę tego pliku PDF, MJ PDF potrzebuje dostępu do wszystkich plików, żeby zmienić nazwę tam, gdzie plik jest zapisany. Android otworzy ekran ustawień, na którym możesz na to zezwolić.</string>
+    <string name="home_rename_unavailable">Ten plik PDF został otwarty z innej aplikacji, która nie pozwala MJ PDF zmienić jego nazwy. Zmień nazwę w tamtej aplikacji albo otwórz plik z pamięci urządzenia i zmień nazwę tutaj.</string>
     <string name="home_delete_failed">Nie udało się usunąć pliku.</string>
     <string name="home_delete_confirm_message">„%1$s” zostanie trwale usunięty z tego urządzenia.</string>
     <plurals name="home_delete_batch_confirm_message">

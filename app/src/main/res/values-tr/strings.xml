@@ -257,6 +257,7 @@
     <string name="view_note">Notu görüntüle</string>
     <string name="note">Not</string>
     <string name="note_hint">Notunuzu yazın</string>
+    <string name="note_details">Not ayrıntıları</string>
     <string name="save">Kaydet</string>
     <string name="edit">Düzenle</string>
     <string name="delete_note_title">Not silinsin mi?</string>
@@ -794,6 +795,8 @@
     <string name="home_delete_from_device">PDF\'i Sil</string>
     <string name="home_rename_exists">Bu isimde bir dosya zaten mevcut.</string>
     <string name="home_rename_failed">Dosya yeniden adlandırılamadı.</string>
+    <string name="home_rename_needs_access">Bu PDF\'yi yeniden adlandırmak için MJ PDF\'nin tüm dosyalara erişmesi gerekir, böylece adı dosyanın kayıtlı olduğu yerde değiştirebilir. Android, izin verebileceğiniz bir ayarlar ekranı açacak.</string>
+    <string name="home_rename_unavailable">Bu PDF başka bir uygulamadan açıldı ve o uygulama MJ PDF\'nin adını değiştirmesine izin vermiyor. Onu o uygulamada yeniden adlandırın ya da dosyayı cihaz depolamasından açıp burada yeniden adlandırın.</string>
     <string name="home_delete_failed">Dosya silinemedi.</string>
     <string name="home_delete_confirm_message">\"%1$s\" bu cihazdan kalıcı olarak silinecek.</string>
     <plurals name="home_delete_batch_confirm_message">

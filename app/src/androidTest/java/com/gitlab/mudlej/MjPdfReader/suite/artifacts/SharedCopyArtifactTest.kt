@@ -56,7 +56,7 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
         SharedDocumentFlow.requireProviderInstalled()
         seedCopyMode(SharedCopyMode.ALWAYS_COPY)
 
-        val source = fixture(ArtifactFixtures.SMALL)
+        val source = SharedDocumentFlow.keptOnlyByTheSharer(fixture(ArtifactFixtures.SMALL))
         val sourceDigest = ArtifactBytes.sha256(source)
         val sourceLength = source.length()
         val sourcePages = ProducedPdf.pageCount(source)
@@ -236,7 +236,7 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
         SharedDocumentFlow.requireProviderInstalled()
         seedCopyMode(SharedCopyMode.ALWAYS_COPY)
 
-        val source = fixture(ArtifactFixtures.SMALL)
+        val source = SharedDocumentFlow.keptOnlyByTheSharer(fixture(ArtifactFixtures.SMALL))
         val sourcePages = ProducedPdf.pageCount(source)
         val hostile = HOSTILE_PREFIX + "\t" + "a".repeat(HOSTILE_TAIL_LETTERS) + PDF_SUFFIX
         val served = SharedDocumentFlow.serveUnder(HOSTILE_KEY, hostile, source)

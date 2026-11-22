@@ -30,7 +30,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.divider.MaterialDivider
 
 private const val COLOR_FALLBACK = 0
-private const val GRID_COLUMNS = 4
 private const val TILE_ICON_SIZE_DP = 26
 private const val TILE_HEIGHT_DP = 100
 private const val TILE_CONTAINER_WIDTH_DP = 64
@@ -120,21 +119,24 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     val bottomSheet = com.google.android.material.bottomsheet.BottomSheetDialog(activity)
     val headerColor = MaterialColors.getColor(activity, R.attr.colorPrimary, COLOR_FALLBACK)
 
+    val quickActions = content.quickActions.filter { it.visible }
+    var showingAll = quickActions.isEmpty()
+    val columns = menuColumns(activity)
+
     fun showAllSections() {
+        showingAll = true
         column.removeAllViews()
         column.setPadding(0, dpToPx(CONTENT_TOP_PADDING_DP, density), 0, dpToPx(CONTENT_BOTTOM_PADDING_DP, density))
-        addSections(activity, column, content.sections, style, headerColor) { dismiss() }
+        addSections(activity, column, content.sections, columns, style, headerColor) { dismiss() }
         scroll.scrollTo(0, 0)
         bottomSheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
     }
 
-    val quickActions = content.quickActions.filter { it.visible }
-    if (quickActions.isEmpty()) {
-        showAllSections()
-    } else {
+    fun showQuickActions() {
+        column.removeAllViews()
         column.setPadding(0, dpToPx(QUICK_TOP_PADDING_DP, density), 0, dpToPx(QUICK_BOTTOM_PADDING_DP, density))
         val quickStyle = TileStyle(style.textColor, style.iconTint, style.rippleRes, density, QUICK_TILE_VERTICAL_PADDING_DP)
-        column.addView(buildTileGrid(activity, quickActions, GRID_COLUMNS, quickStyle, GRID_COLUMNS) { dismiss() })
+        column.addView(buildTileGrid(activity, quickActions, columns, quickStyle, columns) { dismiss() })
         column.addView(
             MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonTonalStyle).apply {
                 setText(R.string.menu_more)
@@ -168,6 +170,7 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     bottomSheet.behavior.maxHeight =
         activity.window.decorView.height - statusBarHeight - dpToPx(SHEET_TOP_GAP_DP, density)
     bottomSheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+    if (showingAll) showAllSections() else showQuickActions()
     dismiss = { bottomSheet.dismiss() }
     bottomSheet.show()
     return bottomSheet
@@ -190,9 +193,11 @@ private fun showScrollbarWhenScrollable(scroll: ScrollView, density: Float) {
     }
 }
 
-private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, content: View) {
+private fun menuColumns(activity: MainActivity): Int = activity.resources.getInteger(R.integer.reader_menu_columns)
+
+private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, content: View, onHostResized: () -> Unit) {
     val window = dialog.window ?: return
-    val maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+    var maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
     val naturalWidth = window.attributes.width
     val decor = window.decorView
     val host = activity.window.decorView
@@ -209,6 +214,8 @@ private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, cont
     val remeasureOnResize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
         if (host.width != hostWidth) {
             hostWidth = host.width
+            maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+            onHostResized()
             window.setLayout(naturalWidth, window.attributes.height)
         }
     }
@@ -238,6 +245,7 @@ private fun addSections(
     activity: MainActivity,
     column: LinearLayout,
     sections: List<ReaderMenuSection>,
+    columns: Int,
     style: TileStyle,
     headerColor: Int,
     dismiss: () -> Unit,
@@ -260,7 +268,7 @@ private fun addSections(
             setPadding(0, dpToPx(SECTION_CARD_TOP_PADDING_DP, style.density), 0, dpToPx(SECTION_CARD_BOTTOM_PADDING_DP, style.density))
             addView(createSectionHeader(activity, section.titleRes, headerColor, style.density))
             addView(
-                buildTileGrid(activity, actions, GRID_COLUMNS, style) { dismiss() }.apply {
+                buildTileGrid(activity, actions, columns, style) { dismiss() }.apply {
                     val padding = dpToPx(SECTION_GRID_PADDING_DP, style.density)
                     setPadding(padding, 0, padding, 0)
                 }
