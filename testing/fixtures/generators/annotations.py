@@ -27,6 +27,7 @@ time zone.
 
 import json
 import re
+import zlib
 
 from lib import arabic, manifest
 from lib.doc import Document, OutlineEntry
@@ -404,6 +405,7 @@ def build(root):
     _mj_authored(root)
     _foreign(root)
     _notes_foreign(root)
+    _small_note_cases(root)
     _forms_all_field_types(root)
     _form_values(root)
     _palette(root)
@@ -907,6 +909,135 @@ def _notes_foreign(root):
         box_comment=NOTE_BOX_TEXT, box_rect=NOTE_BOX_RECT,
         margin_highlight_rect=NOTE_UNDER_HIGHLIGHT_RECT,
         underline_comment=NOTE_UNDERLINE_TEXT, underline_page_index=1,
+    ).tag("annotations")
+
+
+def _raw_objects(objects):
+    out = bytearray(b"%PDF-1.5\n")
+    offsets = {}
+    for number, body in objects:
+        offsets[number] = len(out)
+        out += b"%d 0 obj\n" % number + body + b"\nendobj\n"
+    return out, offsets
+
+
+def _note_in_object_stream(path):
+    members = [
+        (1, b"<< /Type /Catalog /Pages 2 0 R >>"),
+        (2, b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
+        (3, b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Contents 4 0 R /Annots [5 0 R] >>"),
+        (5, b"<< /Type /Annot /Subtype /Text /Rect [100 600 120 620] "
+            b"/Contents (a note kept inside an object stream) /T (Other App) >>"),
+    ]
+    header = b""
+    bodies = b""
+    for number, body in members:
+        header += b"%d %d " % (number, len(bodies))
+        bodies += body + b" "
+    packed = zlib.compress(header + bodies)
+    content = b"0 0 m 10 10 l S"
+    out, offsets = _raw_objects([
+        (4, b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream"),
+        (6, b"<< /Type /ObjStm /N %d /First %d /Filter /FlateDecode /Length %d >>\nstream\n"
+            % (len(members), len(header), len(packed)) + packed + b"\nendstream"),
+    ])
+    xref_at = len(out)
+    rows = [(0, 0, 65535), (2, 6, 0), (2, 6, 1), (2, 6, 2), (1, offsets[4], 0),
+            (2, 6, 3), (1, offsets[6], 0), (1, xref_at, 0)]
+    table = b"".join(bytes([kind]) + second.to_bytes(4, "big") + third.to_bytes(2, "big")
+                     for kind, second, third in rows)
+    out += (b"7 0 obj\n<< /Type /XRef /Size 8 /W [1 4 2] /Root 1 0 R /Length %d >>\nstream\n"
+            % len(table) + table + b"\nendstream\nendobj\nstartxref\n%d\n%%%%EOF\n" % xref_at)
+    with open(path, "wb") as f:
+        f.write(bytes(out))
+
+
+def _note_under_escaped_key(path):
+    content = b"0 0 m 10 10 l S"
+    out, offsets = _raw_objects([
+        (1, b"<< /Type /Catalog /Pages 2 0 R >>"),
+        (2, b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
+        (3, b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            b"/Contents 4 0 R /#41nn#6fts [5 0 R] >>"),
+        (4, b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream"),
+        (5, b"<< /Type /Annot /Subtype /Text /Rect [100 600 120 620] "
+            b"/Contents (a note under an escaped key) /T (Other App) >>"),
+    ])
+    xref_at = len(out)
+    out += b"xref\n0 6\n0000000000 65535 f \n"
+    for number in range(1, 6):
+        out += b"%010d 00000 n \n" % offsets[number]
+    out += b"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % xref_at
+    with open(path, "wb") as f:
+        f.write(bytes(out))
+
+
+def _small_note_cases(root):
+    path = out_path(root, "notes-object-stream.pdf")
+    _note_in_object_stream(path)
+    manifest.register(
+        "notes-object-stream.pdf", path,
+        "One page whose page dictionary and one sticky note sit inside a "
+        "compressed object stream, read through a cross reference stream",
+        pages=1, notes=1, note="a note kept inside an object stream",
+        raw_bytes_hold="/ObjStm and no /Annots",
+    ).tag("annotations")
+
+    path = out_path(root, "notes-escaped-key.pdf")
+    _note_under_escaped_key(path)
+    manifest.register(
+        "notes-escaped-key.pdf", path,
+        "One page whose annotation list key is spelled /#41nn#6fts, with one "
+        "sticky note",
+        pages=1, notes=1, note="a note under an escaped key",
+        raw_bytes_hold="no literal /Annots and no /ObjStm",
+    ).tag("annotations")
+
+    d = Document(title="Small Locked")
+    p = _grey_page(d, 5)
+    _mj_highlight(p, [(90.0, 420.0, 470.0, 560.0)], PALETTE["YELLOW"], "",
+                  "small-locked-group-1", "D:20240812093000", "locked and small")
+    path = out_path(root, "notes-locked-small.pdf")
+    salt = _save_encrypted(d, path, "letmein")
+    manifest.register(
+        "notes-locked-small.pdf", path,
+        "User password letmein, one image only page, one highlight with the "
+        "note 'locked and small', small enough for the notes prefilter",
+        pages=1, password="letmein", highlight_groups=1, groups_with_notes=1,
+        note="locked and small",
+        catalog_salt=f"MJSalt of {salt} characters, read by nothing",
+    ).tag("annotations")
+
+    d = Document(title="Blank Note")
+    p = _grey_page(d, 7)
+    _mj_highlight(p, [(90.0, 420.0, 470.0, 560.0)], PALETTE["YELLOW"], "",
+                  "blank-group-1", "D:20240812093000", "\u00a0 \u2003\t")
+    path = out_path(root, "notes-blank.pdf")
+    d.save(path)
+    manifest.register(
+        "notes-blank.pdf", path,
+        "One image only page with one highlight whose note is only white "
+        "space: a no-break space, a space, an em space and a tab",
+        pages=1, highlight_groups=1, groups_with_notes=0,
+    ).tag("annotations")
+
+    d = Document(title="Second Line Note")
+    p = _grey_page(d, 9)
+    _mj_highlight(p, [(90.0, 520.0, 470.0, 560.0)], PALETTE["YELLOW"], "",
+                  "second-line-group-1", "D:20240812093000")
+    _mj_highlight(p, [(90.0, 470.0, 470.0, 510.0)], PALETTE["YELLOW"], "",
+                  "second-line-group-1", "D:20240812093000",
+                  "written on the second line by another app")
+    path = out_path(root, "notes-second-line.pdf")
+    d.save(path)
+    manifest.register(
+        "notes-second-line.pdf", path,
+        "One image only page with a two line highlight group where only the "
+        "second line's annotation carries a note, which the notes list does "
+        "not show",
+        pages=1, highlight_groups=1, highlight_annotations=2,
+        groups_with_notes=0,
     ).tag("annotations")
 
 

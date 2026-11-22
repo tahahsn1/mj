@@ -50,6 +50,42 @@ class HomeSortTest {
         assertEquals(0, NaturalOrder.compare("v007", "v007"))
     }
 
+    private fun mixedScriptNames(count: Int, seed: Long): List<String> {
+        val pieces = listOf("0", "1", "2", "9", "٠", "١", "٢", "۲", "a", "b", "z", "ب", "ت", " ", ".", "_", "-")
+        val random = java.util.Random(seed)
+        return (0 until count).map {
+            (0 until random.nextInt(7)).joinToString("") { pieces[random.nextInt(pieces.size)] }
+        }
+    }
+
+    @Test fun naturalOrderIsOneConsistentOrderAcrossDigitScripts() {
+        val names = mixedScriptNames(160, seed = 11)
+        for (a in names) {
+            for (b in names) {
+                val ab = Integer.signum(NaturalOrder.compare(a, b))
+                assertEquals("$a against $b", -ab, Integer.signum(NaturalOrder.compare(b, a)))
+                for (c in names) {
+                    if (ab <= 0 && NaturalOrder.compare(b, c) <= 0) {
+                        assertTrue("$a, $b, $c", NaturalOrder.compare(a, c) <= 0)
+                    }
+                }
+            }
+        }
+        assertTrue(NaturalOrder.compare("2", "١") > 0)
+        assertTrue(NaturalOrder.compare("١", "a") < 0)
+        assertTrue(NaturalOrder.compare("2", "a") < 0)
+    }
+
+    @Test fun mixedScriptNamesSortTheSameFromAnyStartingOrder() {
+        val names = mixedScriptNames(600, seed = 5).distinct()
+        val sorted = names.sortedWith(NaturalOrder)
+        for (seed in 1L..5L) {
+            val again = names.shuffled(java.util.Random(seed)).sortedWith(NaturalOrder)
+            assertTrue(sorted.indices.all { NaturalOrder.compare(sorted[it], again[it]) == 0 })
+        }
+        assertEquals(0, NaturalOrder.compare("2 a", "٢ a"))
+    }
+
     @Test fun nameSortUsesNaturalOrderAndReverses() {
         val items = listOf(item("Vol 10"), item("vol 2"), item("Vol 1"))
         assertEquals(listOf("Vol 1", "vol 2", "Vol 10"), titles(HomeSortOrder.NAME, false, items))
@@ -101,6 +137,100 @@ class HomeSortTest {
     @Test fun onlyNameSortsAscendingByDefault() {
         for (order in HomeSortOrder.entries) {
             assertEquals(order.name, order != HomeSortOrder.NAME, HomeSort.descendingByDefault(order))
+        }
+    }
+
+    @Test fun accentedNamesSortBesideTheirBaseLetter() {
+        val items = listOf(item("Zola"), item("Étude"), item("Eagle"), item("Fox"), item("Ärger"), item("Eyre"))
+        assertEquals(
+            listOf("Ärger", "Eagle", "Étude", "Eyre", "Fox", "Zola"),
+            titles(HomeSortOrder.NAME, false, items),
+        )
+        assertEquals(
+            listOf("Zola", "Fox", "Eyre", "Étude", "Eagle", "Ärger"),
+            titles(HomeSortOrder.NAME, true, items),
+        )
+    }
+
+    @Test fun alefWithHamzaOrMaddaSortsAsAlef() {
+        val items = listOf(item("بدر"), item("إسلام"), item("أحمد"), item("ابراهيم"), item("آدم"), item("ٱلله"))
+        assertEquals(
+            listOf("ابراهيم", "أحمد", "آدم", "إسلام", "ٱلله", "بدر"),
+            titles(HomeSortOrder.NAME, false, items),
+        )
+        val same = listOf(item("اسم"), item("أسم"), item("إسم"))
+        assertEquals(titles(HomeSortOrder.NAME, false, same), titles(HomeSortOrder.NAME, false, same.reversed()))
+    }
+
+    @Test fun composedAndDecomposedAccentsSortAsTheSameName() {
+        val composed = item("\u00e9tude 2")
+        val decomposed = item("e\u0301tude 10")
+        assertEquals(listOf(composed, decomposed), HomeSort(HomeSortOrder.NAME).sort(listOf(decomposed, composed)))
+    }
+
+    @Test fun numbersStayInNumberOrderAcrossAccents() {
+        val items = listOf(item("etude 10"), item("Étude 2"), item("etude 1"), item("Étude 03"), item("Étude 100"))
+        assertEquals(
+            listOf("etude 1", "Étude 2", "Étude 03", "etude 10", "Étude 100"),
+            titles(HomeSortOrder.NAME, false, items),
+        )
+    }
+
+    @Test fun digitRunsAreWrittenWithTheirLengthFirst() {
+        assertEquals("volume", NaturalOrder.numbered("volume"))
+        assertEquals("volume 012", NaturalOrder.numbered("volume 2"))
+        assertEquals("volume 012", NaturalOrder.numbered("volume 002"))
+        assertEquals("010", NaturalOrder.numbered("000"))
+        assertEquals("0210 a 011", NaturalOrder.numbered("١٠ a ۱"))
+        assertEquals("99" + "7".repeat(120), NaturalOrder.numbered("7".repeat(120)))
+    }
+
+    @Test fun collatedNamesAreOneConsistentOrder() {
+        val pieces = listOf("0", "1", "9", "١", "a", "b", "é", "e\u0301", "z", "ب", "أ", "ا", " ", "_", "-")
+        val random = java.util.Random(23)
+        val names = (0 until 120).map {
+            (0 until random.nextInt(6)).joinToString("") { pieces[random.nextInt(pieces.size)] }
+        }
+        val items = names.mapIndexed { index, name -> homeRecordItem(files.newFile("law-$index.pdf"), name) }
+        for (sort in listOf(HomeSort(HomeSortOrder.NAME), HomeSort(HomeSortOrder.NAME, reversed = true))) {
+            val comparator = sort.comparator
+            for (a in items) {
+                for (b in items) {
+                    val ab = Integer.signum(comparator.compare(a, b))
+                    assertEquals("${a.title} against ${b.title}", -ab, Integer.signum(comparator.compare(b, a)))
+                    for (c in items) {
+                        if (ab <= 0 && comparator.compare(b, c) <= 0) {
+                            assertTrue("${a.title}, ${b.title}, ${c.title}", comparator.compare(a, c) <= 0)
+                        }
+                    }
+                }
+            }
+            val sorted = sort.sort(items)
+            for (seed in 1L..4L) assertEquals(sorted, sort.sort(items.shuffled(java.util.Random(seed))))
+        }
+    }
+
+    @Test fun namesFollowTheLanguageInUse() {
+        val before = java.util.Locale.getDefault()
+        val names = NameOrder()
+        val items = listOf(item("Zebra"), item("Öl"), item("Oboe"), item("Pan"))
+        try {
+            java.util.Locale.setDefault(java.util.Locale.ENGLISH)
+            assertEquals(
+                listOf("Oboe", "Öl", "Pan", "Zebra"),
+                names.sort(items, HomeSort(HomeSortOrder.NAME), remember = true).map { it.title },
+            )
+            java.util.Locale.setDefault(java.util.Locale("sv"))
+            assertEquals(
+                listOf("Oboe", "Pan", "Zebra", "Öl"),
+                names.sort(items, HomeSort(HomeSortOrder.NAME), remember = true).map { it.title },
+            )
+            assertEquals(
+                listOf("Oboe", "Pan", "Zebra", "Öl"),
+                HomeSort(HomeSortOrder.NAME).sort(items).map { it.title },
+            )
+        } finally {
+            java.util.Locale.setDefault(before)
         }
     }
 }

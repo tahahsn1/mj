@@ -14,6 +14,7 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataState
 import com.gitlab.mudlej.MjPdfReader.suite.core.AppLogcat
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -32,6 +33,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSort
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
+import com.gitlab.mudlej.MjPdfReader.ui.home.NameOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanProgress
@@ -169,6 +171,20 @@ class SortFilterMeasurementTest {
             pickFilter(R.string.home_filter_has_notes)
             awaitNotesDone(grid, withNotes)
         }
+        val relaunched = AppLogcat.since()
+        timed(id, "launch with HAS_NOTES stored") {
+            Screens.finishAppTask()
+            home.launchFromLauncher(LONG_WAIT_MS)
+            awaitNotesDone(grid, withNotes)
+        }
+        timed(id, "stored answers checked against the files") {
+            Await.until("the notes finder has checked every stored answer", LONG_WAIT_MS) {
+                AppLogcat.appLinesSince(relaunched, "LibraryNotesFinder:I *:S").any { "checked unchanged=" in it }
+            }
+        }
+        AppLogcat.appLinesSince(relaunched, "LibraryNotesFinder:I *:S")
+            .mapNotNull { NOTES_LINE.find(it)?.value }
+            .forEach { PerfReport.record(id, "launch with HAS_NOTES stored, whole launch notes finder", it, RECORD_ONLY) }
         pickFilter(R.string.home_filter_none)
         grid.awaitItemCount(total, LONG_WAIT_MS)
     }
@@ -181,11 +197,17 @@ class SortFilterMeasurementTest {
 
     private fun measureSortCompute(id: String, grid: HomePage) {
         val items = grid.items()
+        val unkeyed = items.map { it.copy() }
+        val first = SystemClock.elapsedRealtime()
+        NameOrder().sort(unkeyed, HomeSort(HomeSortOrder.NAME), remember = true)
+        PerfReport.record(id, "compute first name order ms", SystemClock.elapsedRealtime() - first, RECORD_ONLY)
+        val names = NameOrder()
+        names.sort(items, HomeSort(HomeSortOrder.NAME), remember = true)
         for (order in HomeSortOrder.entries) {
             for (reversed in listOf(false, true)) {
                 val sort = HomeSort(order, reversed)
                 val start = SystemClock.elapsedRealtime()
-                sort.sort(items)
+                names.sort(items, sort, remember = true)
                 PerfReport.record(id, "compute sort ${order.name}${if (reversed) " reversed" else ""} ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
             }
         }
@@ -348,7 +370,7 @@ class SortFilterMeasurementTest {
     private companion object {
         const val RECORD_ONLY = "record only"
         val PLAN_MS = Regex("plan filter=\\S+ libraryFilter=\\S+ items=\\d+ ms=(\\d+)")
-        val NOTES_LINE = Regex("probed files=\\d+ pages=\\d+ ms=\\d+")
+        val NOTES_LINE = Regex("checked unchanged=.* ms=\\d+|restored entries=\\d+ ms=\\d+")
         const val LONG_WAIT_MS = 900_000L
         const val NOTES_WAIT_MS = 1_800_000L
         const val IDLE_WATCH_MS = 3_000L

@@ -201,6 +201,10 @@ public class PdfiumCore {
 
     private native PdfDocument.PageNote[] nativeGetPageNotes(long pagePtr);
 
+    private native int nativeFirstPageWithNote(long docPtr, int fromPage, int toPage);
+
+    private native boolean nativeReadsNotesWithoutPageContent();
+
     private native boolean nativeCreateNoteAnnotation(long pagePtr, float[] rect, int r, int g, int b,
                                                       String contents, String groupKey, String creationDate);
 
@@ -1152,6 +1156,16 @@ public class PdfiumCore {
             }
             return result;
         }
+    }
+
+    public int firstPageWithNote(PdfDocument doc, int fromPage, int toPage) {
+        synchronized (lock) {
+            return nativeFirstPageWithNote(doc.mNativeDocPtr, fromPage, toPage);
+        }
+    }
+
+    public boolean readsNotesWithoutPageContent() {
+        return nativeReadsNotesWithoutPageContent();
     }
 
     public boolean createNoteAnnotation(PdfDocument doc, int pageIndex, RectF rect, int color,

@@ -11,6 +11,7 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
+import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,9 +65,14 @@ class LibraryTabController(
     private val notesProbe by lazy { NotesProbe(context) }
     private val notesFinder = LibraryNotesFinder(
         scope = scope,
-        probe = { item, password -> notesProbe.probe(item.uri, password) },
+        probe = { notesProbe.probe(it) },
         passwordFor = libraryController::passwordFor,
         onProgress = { if (!hostStopped) onPresentationInvalidated() },
+        store = libraryController.notesResults,
+        mayForget = hasFullAccess,
+        stampOf = { notesProbe.stampOf(it) },
+        workers = Runtime.getRuntime().availableProcessors().coerceIn(1, NOTES_WORKERS),
+        guard = NotesProbeMarkers(File(context.noBackupFilesDir, "notes-probe")),
     )
     private val presentation = LibraryPresentation(
         pref, libraryController, hasFullAccess, showScanSetup, notesFinder,
@@ -84,12 +90,14 @@ class LibraryTabController(
 
     fun onHostStopped() {
         hostStopped = true
+        notesFinder.pause()
         presentation.onSelectionChanged(selection().isNotEmpty())
         viewport.onHostStopped()
     }
 
     fun onHostStarted() {
         hostStopped = false
+        notesFinder.resume()
         presentation.onSelectionChanged(selection().isNotEmpty())
         viewport.onHostStarted()
         onPresentationInvalidated()
@@ -111,6 +119,7 @@ class LibraryTabController(
                     val bookmarked = if (current.libraryFilter == LibraryFilter.BOOKMARKED) {
                         libraryController.bookmarkedHashes()
                     } else emptySet()
+                    if (current.libraryFilter == LibraryFilter.HAS_NOTES) notesFinder.restore()
                     val previous = presentation.committed()
                     val shown = libraryAdapter.currentList
                     planned = withContext(compute) {
@@ -185,5 +194,6 @@ class LibraryTabController(
 
     private companion object {
         const val PERF_TAG = "HomePerf"
+        const val NOTES_WORKERS = 4
     }
 }

@@ -9,6 +9,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentities
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfAnnotationSaveDestination
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
@@ -553,6 +554,36 @@ class PdfRepository(private val database: AppDatabase) {
         database.withTransaction { block() }
     }
 
+    suspend fun findNotesProbes(rules: Int): List<NotesProbeEntry> = withContext(Dispatchers.IO) {
+        try {
+            database.notesProbeEntryDao().deleteOtherRules(rules)
+            database.notesProbeEntryDao().findByRules(rules)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Reading the stored notes results failed", e)
+            emptyList()
+        }
+    }
+
+    suspend fun saveNotesProbes(entries: List<NotesProbeEntry>) {
+        safeWrite {
+            database.notesProbeEntryDao().upsertAll(entries)
+        }
+    }
+
+    suspend fun clearNotesProbes() {
+        safeWrite {
+            database.notesProbeEntryDao().deleteAll()
+        }
+    }
+
+    suspend fun deleteNotesProbes(uris: List<String>) {
+        safeWrite {
+            uris.chunked(DELETE_CHUNK).forEach { database.notesProbeEntryDao().deleteByUris(it) }
+        }
+    }
+
     suspend fun setPassword(fileHash: String, password: String) {
         safeWrite {
             database.pdfRecordDao().updatePassword(fileHash, password)
@@ -603,6 +634,7 @@ class PdfRepository(private val database: AppDatabase) {
 
     companion object {
         private const val TAG = "PdfRepository"
+        private const val DELETE_CHUNK = 500
         private val positionWriteOrder = PositionWriteOrder()
 
         fun nextPositionOrder(): Long = positionWriteOrder.next()

@@ -2276,6 +2276,81 @@ static bool isListedNoteAnnotation(FPDF_ANNOTATION annot) {
     return !getAnnotWideString(annot, "Contents").empty();
 }
 
+static bool isBlankText(const std::vector<FPDF_WCHAR>& text) {
+    for (FPDF_WCHAR unit : text) {
+        bool whitespace = (unit >= 0x0009 && unit <= 0x000D) || (unit >= 0x001C && unit <= 0x0020)
+                || unit == 0x00A0 || unit == 0x1680 || (unit >= 0x2000 && unit <= 0x200A)
+                || unit == 0x2028 || unit == 0x2029 || unit == 0x202F || unit == 0x205F || unit == 0x3000;
+        if (!whitespace) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool isFirstListedHighlightOfItsGroup(FPDF_ANNOTATION annot, std::set<std::vector<FPDF_WCHAR>>& seenGroups) {
+    FS_RECTF rect;
+    if (!isListedHighlightAnnotation(annot) || !FPDFAnnot_GetRect(annot, &rect)) {
+        return false;
+    }
+    std::vector<FPDF_WCHAR> group = getAnnotWideString(annot, "MJGroup");
+    return group.empty() || seenGroups.insert(group).second;
+}
+
+static bool isListedNoteWithBounds(FPDF_ANNOTATION annot) {
+    FS_RECTF rect;
+    return isListedNoteAnnotation(annot) && FPDFAnnot_GetRect(annot, &rect);
+}
+
+static bool pageHasListedNote(FPDF_PAGE page) {
+    std::set<std::vector<FPDF_WCHAR>> seenGroups;
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    for (int i = 0; i < annotCount; i++) {
+        FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
+        if (annot == NULL) {
+            continue;
+        }
+        bool listed = isFirstListedHighlightOfItsGroup(annot, seenGroups);
+        listed = isListedNoteWithBounds(annot) || listed;
+        bool found = listed && !isBlankText(getAnnotWideString(annot, "Contents"));
+        FPDFPage_CloseAnnot(annot);
+        if (found) {
+            return true;
+        }
+    }
+    return false;
+}
+
+FPDF_PAGE FPDF_LoadPageWithoutContent(FPDF_DOCUMENT document, int page_index) __attribute__((weak));
+
+JNI_FUNC(jboolean, PdfiumCore, nativeReadsNotesWithoutPageContent)(JNI_ARGS) {
+    return FPDF_LoadPageWithoutContent != NULL;
+}
+
+JNI_FUNC(jint, PdfiumCore, nativeFirstPageWithNote)(JNI_ARGS, jlong docPtr, jint fromPage, jint toPage) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    if (doc == NULL || doc->pdfDocument == NULL) {
+        return -1;
+    }
+    FPDF_DOCUMENT pdfDoc = doc->pdfDocument;
+    int pageCount = FPDF_GetPageCount(pdfDoc);
+    int end = toPage < pageCount ? toPage : pageCount;
+    for (int i = fromPage < 0 ? 0 : fromPage; i < end; i++) {
+        FPDF_PAGE page = FPDF_LoadPageWithoutContent != NULL
+                ? FPDF_LoadPageWithoutContent(pdfDoc, i)
+                : FPDF_LoadPage(pdfDoc, i);
+        if (page == NULL) {
+            continue;
+        }
+        bool found = pageHasListedNote(page);
+        FPDF_ClosePage(page);
+        if (found) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static bool isEditableNoteAnnotation(FPDF_ANNOTATION annot, const std::vector<FPDF_WCHAR>& group) {
     if (annot == NULL || FPDFAnnot_GetSubtype(annot) != FPDF_ANNOT_TEXT) {
         return false;

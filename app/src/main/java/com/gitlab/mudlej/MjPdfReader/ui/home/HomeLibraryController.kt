@@ -4,11 +4,13 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataState
@@ -145,6 +147,21 @@ class HomeLibraryController(
     suspend fun bookmarkedHashes(): Set<String> = pdfRepository.findBookmarkedHashes()
 
     suspend fun passwordFor(hash: String): String? = pdfRepository.findPdfPassword(hash)
+
+    internal val notesResults = object : NotesResultStore {
+        override suspend fun load(): List<NotesProbeEntry> = pdfRepository.findNotesProbes(NotesProbe.RULES)
+
+        override suspend fun save(entries: List<NotesProbeEntry>) =
+            pdfRepository.saveNotesProbes(entries.map { it.copy(rules = NotesProbe.RULES) })
+
+        override suspend fun delete(uris: List<String>) = pdfRepository.deleteNotesProbes(uris)
+
+        override fun exists(uri: String): Boolean {
+            val parsed = Uri.parse(uri)
+            val file = parsed.path?.takeIf { parsed.scheme == "file" }?.let { File(it) } ?: return true
+            return file.exists() || Environment.getExternalStorageState(file) != Environment.MEDIA_MOUNTED
+        }
+    }
 
     fun excludeMissingRecordFiles(records: List<HomeItem>, index: LibraryIndex): LibraryIndex {
         val missingPaths = records.asSequence()

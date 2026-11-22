@@ -130,19 +130,17 @@ internal class LibraryViewport(
         items: List<HomeItem>,
         sections: List<HomeSection>,
         canonical: Boolean,
-        fromTop: Boolean = false,
-        keepsPresentedOrder: Boolean? = null,
-        change: ListChange? = null,
+        fromTop: Boolean,
+        keepsPresentedOrder: Boolean?,
+        change: ListChange,
     ): Boolean {
         if (hostStopped || (canonical && (touching || scrolling))) return false
         val revision = attachmentRevision
         val view = recyclerView
         val manager = gridLayoutManager
         val presented = libraryAdapter.currentList
-        val rowChange = change ?: ListChange.between(presented, items)
-        val replaces = rowChange.replaces(presented)
-        val needsAnchor = replaces || sections != sectionsAdapter.currentList ||
-            !(keepsPresentedOrder ?: keepsOrder(presented, items))
+        val replaces = change.replaces(presented)
+        val needsAnchor = replaces || sections != sectionsAdapter.currentList || keepsPresentedOrder != true
         val anchor = if (needsAnchor && !fromTop) captureAnchor(manager, view, presented) else null
         val scrollAtCapture = scrolledBy
         return suspendCoroutine { continuation ->
@@ -170,7 +168,7 @@ internal class LibraryViewport(
                     )
                 }
             }
-            libraryAdapter.submit(items, rowChange, keepPosition = false) rowsCommitted@{
+            libraryAdapter.submit(items, change, keepPosition = false) rowsCommitted@{
                 if (finished) return@rowsCommitted
                 if (revision != attachmentRevision) {
                     complete(false)

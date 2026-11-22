@@ -9,6 +9,7 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataState
 import com.gitlab.mudlej.MjPdfReader.core.io.computeHash
 import java.io.File
+import java.text.CollationKey
 import java.time.LocalDateTime
 
 data class HomeItem(
@@ -31,6 +32,13 @@ data class HomeItem(
     val stableKey: String
         get() = uri.normalizeScheme().toString()
 
+    @Volatile private var nameKey: Pair<NameCollation, CollationKey>? = null
+
+    internal fun nameKey(collation: NameCollation): CollationKey {
+        val known = nameKey
+        if (known != null && known.first === collation) return known.second
+        return collation.keyOf(sortKey).also { nameKey = collation to it }
+    }
 
     val available: Boolean
         get() = availability == Availability.AVAILABLE

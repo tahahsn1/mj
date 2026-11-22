@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataFailure
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
 
@@ -92,7 +93,10 @@ internal class LibraryPresentation(
             LibraryFilter.NOT_STARTED -> base.filter { !it.hasBeenOpened && it.pageNumber == 0 }
             LibraryFilter.BOOKMARKED -> base.filter { it.hash in bookmarked }
             LibraryFilter.HAS_NOTES -> {
-                val state = notesFinder?.state(base)
+                val unsafe = index.entries.asSequence()
+                    .filter { it.metadataFailure == ScannedPdfMetadataFailure.WORKER_CRASH }
+                    .mapTo(HashSet()) { it.path }
+                val state = notesFinder?.state(base, unsafe)
                 if (state != null && !state.finished) {
                     notesProgress = ScanProgress.FindingNotes(state.checked, state.total)
                 }

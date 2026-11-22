@@ -9,6 +9,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.robot.HomeRobot
@@ -18,6 +19,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryFilter
+import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,9 +56,9 @@ class SortAndFilterChoicesTest {
 
         pickFilter(R.string.home_filter_has_notes)
 
+        Await.until("the notes search is done and has left no progress row") { grid.scanProgress() == null }
         grid.awaitTitles(listOf("highlights"))
         HomePrefs.awaitString(Preferences.libraryFilterKey, "HAS_NOTES")
-        assertEquals("the notes search leaves no progress row once it is done", null, grid.scanProgress())
     }
 
     @Test
@@ -200,6 +202,11 @@ class SortAndFilterChoicesTest {
         val grid = home.library()
         grid.awaitItemCount(seeds.size)
         assertEquals("Book 1", grid.titles().first())
+        val top = grid.items().first().stableKey
+        grid.scrollToStableKey(grid.item("Book 15").stableKey)
+        Await.until("the grid is scrolled away from its first book") {
+            grid.firstVisibleAnchor()?.stableKey.let { it != null && it != top }
+        }
 
         home.openOverflowMenu()
         home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
@@ -268,6 +275,145 @@ class SortAndFilterChoicesTest {
         grid.awaitTitles(listOf("alpha", "beta"))
         HomePrefs.awaitString(Preferences.libraryFilterKey, LibraryFilter.NONE.name)
         Await.until("the bar is gone") { grid.activeFilter() == null }
+    }
+
+    @Test
+    @TestId("HOME-98")
+    fun hasNotesKeepsItsResultsForTheNextSearch() {
+        val library = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(WITH_NOTES, record = false, pages = 6),
+            BookSeed(WITHOUT_NOTES, record = false, pages = 3),
+            BookSeed(HomeFixtures.ALPHA, record = false),
+        )
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "highlights", "highlights-plain"))
+        pickFilter(R.string.home_filter_has_notes)
+        grid.awaitTitles(listOf("highlights"))
+
+        val expected = setOf(
+            HomeLibrary.notesResultFor(library[WITH_NOTES], hasNotes = true),
+            HomeLibrary.notesResultFor(library[WITHOUT_NOTES], hasNotes = false),
+            HomeLibrary.notesResultFor(library[HomeFixtures.ALPHA], hasNotes = false),
+        )
+        Await.until("the notes results are stored for all three files") {
+            HomeLibrary.notesResults().toSet() == expected
+        }
+    }
+
+    @Test
+    @TestId("HOME-99")
+    fun hasNotesUsesAStoredResultWithoutReadingTheFileAgain() {
+        val library = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(WITH_NOTES, record = false, pages = 6),
+            BookSeed(WITHOUT_NOTES, record = false, pages = 3),
+            BookSeed(HomeFixtures.ALPHA, record = false),
+        )
+        HomeLibrary.insertNotesResult(HomeLibrary.notesResultFor(library[WITH_NOTES], hasNotes = false))
+        HomeLibrary.insertNotesResult(HomeLibrary.notesResultFor(library[WITHOUT_NOTES], hasNotes = true))
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("alpha", "highlights", "highlights-plain"))
+        pickFilter(R.string.home_filter_has_notes)
+
+        grid.awaitTitles(listOf("highlights-plain"))
+        Await.until("the search is done and has left no progress row") { grid.scanProgress() == null }
+        assertEquals(listOf("highlights-plain"), grid.titles())
+        Await.until("the one file with no stored result is probed and stored") {
+            HomeLibrary.notesResults().toSet() == setOf(
+                HomeLibrary.notesResultFor(library[WITH_NOTES], hasNotes = false),
+                HomeLibrary.notesResultFor(library[WITHOUT_NOTES], hasNotes = true),
+                HomeLibrary.notesResultFor(library[HomeFixtures.ALPHA], hasNotes = false),
+            )
+        }
+    }
+
+    @Test
+    @TestId("HOME-100")
+    fun hasNotesReadsAFileAgainWhenItChangedSinceItsStoredResult() {
+        val library = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(WITH_NOTES, record = false, pages = 6),
+            BookSeed(WITHOUT_NOTES, record = false, pages = 3),
+        )
+        val current = HomeLibrary.notesResultFor(library[WITH_NOTES], hasNotes = true)
+        HomeLibrary.insertNotesResult(current.copy(size = current.size - 1, hasNotes = false))
+        HomeLibrary.insertNotesResult(HomeLibrary.notesResultFor(library[WITHOUT_NOTES], hasNotes = false))
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("highlights", "highlights-plain"))
+        pickFilter(R.string.home_filter_has_notes)
+
+        grid.awaitTitles(listOf("highlights"))
+        Await.until("the changed file's result is replaced") {
+            HomeLibrary.notesResults().toSet() ==
+                setOf(current, HomeLibrary.notesResultFor(library[WITHOUT_NOTES], hasNotes = false))
+        }
+    }
+
+    @Test
+    @TestId("HOME-101")
+    fun hasNotesNoticesAFileAnotherAppChangedWhenHomeReturns() {
+        val library = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(WITH_NOTES, record = false, pages = 6),
+            BookSeed(WITHOUT_NOTES, record = false, pages = 3),
+        )
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("highlights", "highlights-plain"))
+        pickFilter(R.string.home_filter_has_notes)
+        grid.awaitTitles(listOf("highlights"))
+        Await.until("the first search is stored") { HomeLibrary.notesResults().size == 2 }
+
+        home.openOverflowMenu()
+        home.tapMenuRow(R.id.settingsRow)
+        Screens.awaitResumed(SettingsActivity::class.java, Await.LONG_TIMEOUT_MS)
+        val changed = library[WITHOUT_NOTES]
+        changed.file.writeBytes(library[WITH_NOTES].file.readBytes())
+        home.pressBack()
+
+        grid.awaitTitles(listOf("highlights", "highlights-plain"), Await.LONG_TIMEOUT_MS)
+        Await.until("the changed file's result carries its new size and says it has notes") {
+            HomeLibrary.notesResults().toSet() == setOf(
+                HomeLibrary.notesResultFor(library[WITH_NOTES], hasNotes = true),
+                HomeLibrary.notesResultFor(changed, hasNotes = true),
+            )
+        }
+    }
+
+    @Test
+    @TestId("HOME-102")
+    fun nameSortPutsAccentedAndHamzaNamesBesideTheirBaseLetter() {
+        val directory = rules.testDirectory.directory()
+        HomeBaselines.scopedLibrary(
+            directory,
+            BookSeed(HomeFixtures.ALPHA, name = "Zola.pdf", record = false),
+            BookSeed(HomeFixtures.BETA, name = "Étude.pdf", record = false),
+            BookSeed(HomeFixtures.GAMMA, name = "Eagle.pdf", record = false),
+            BookSeed(HomeFixtures.APPLE, name = "ابراهيم.pdf", record = false),
+            BookSeed(HomeFixtures.BANANA, name = "أحمد.pdf", record = false),
+            BookSeed(HomeFixtures.CHERRY, name = "إسلام.pdf", record = false),
+        )
+        SettingsSeeder.seed(Preferences.homeFolderFlatKey, true)
+
+        home.launchFromLauncher()
+        val grid = home.library()
+        grid.awaitTitles(listOf("Eagle", "Étude", "Zola", "ابراهيم", "أحمد", "إسلام"))
+
+        home.openOverflowMenu()
+        home.tapMenuRow(R.id.sortDirectionButton)
+        home.dismissOverflowMenu()
+
+        grid.awaitTitles(listOf("إسلام", "أحمد", "ابراهيم", "Zola", "Étude", "Eagle"))
+        val folders = home.selectTab(HomeTab.FOLDERS)
+        folders.tapFolder(directory.name)
+        folders.awaitTitles(listOf("Eagle", "Étude", "Zola", "ابراهيم", "أحمد", "إسلام"))
     }
 
     private fun pickFilter(optionRes: Int) {
