@@ -506,6 +506,44 @@ class LibraryNotesFinderTest {
         assertEquals(listOf("book", "plain"), titles(presentation.plan(emptyList(), index(changed, plain), emptyList())))
     }
 
+    @Test fun theDeathLimitHoldsForABookWhoseStampCarriesItsHash() {
+        val book = scanned("book")
+        val plain = scanned("plain")
+        val once = stored(book, false).copy(crashes = 1)
+        val store = FakeStore(once)
+        val probed = mutableListOf<String>()
+        val finder = finder(
+            probe = { item, _ ->
+                probed += item.title
+                NotesProbe.Result(true, 1)
+            },
+            store = store, guard = FakeGuard(once.uri to FileStamp(once.size, once.lastModified)),
+            stampOf = { FileStamp(it.sizeBytes, it.lastModified, it.hash) },
+        )
+
+        assertEquals(listOf("plain"), hasNotesTitles(finder, book, plain))
+        assertEquals(listOf("plain"), probed)
+        assertEquals(2, store.rows.getValue(once.uri).crashes)
+    }
+
+    @Test fun aBookWhoseStampCarriesItsHashIsProbedOnceMoreAfterOneDeath() {
+        val book = scanned("book")
+        val store = FakeStore()
+        val key = HomeItem.fromScan(book).stableKey
+        val probed = mutableListOf<String>()
+        val finder = finder(
+            probe = { item, _ ->
+                probed += item.title
+                NotesProbe.Result(true, 1)
+            },
+            store = store, guard = FakeGuard(key to FileStamp(book.size, book.lastModified)),
+            stampOf = { FileStamp(it.sizeBytes, it.lastModified, it.hash) },
+        )
+
+        assertEquals(listOf("book"), hasNotesTitles(finder, book))
+        assertEquals(listOf("book"), probed)
+    }
+
     @Test fun aPausedSearchProbesNothingUntilItIsResumed() {
         val book = scanned("book")
         var probes = 0

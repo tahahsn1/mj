@@ -34,7 +34,10 @@ internal interface NotesResultStore {
     fun exists(uri: String): Boolean
 }
 
-internal data class FileStamp(val size: Long, val lastModified: Long, val token: String = "")
+internal data class FileStamp(val size: Long, val lastModified: Long, val token: String = "") {
+    fun isOf(current: FileStamp): Boolean =
+        size == current.size && lastModified == current.lastModified && (token.isEmpty() || token == current.token)
+}
 
 internal class LibraryNotesFinder(
     private val scope: CoroutineScope,
@@ -276,7 +279,7 @@ internal class LibraryNotesFinder(
         val known = results[key]
         if (known != null && rows[key] == row) return
         val stamp = stampOf(item)
-        if (known != null && known.stamp == stamp && known.settled) {
+        if (known != null && known.stamp.isOf(stamp) && known.settled) {
             rows[key] = row
             run.unchanged.incrementAndGet()
             reportProgress(run)
@@ -295,7 +298,7 @@ internal class LibraryNotesFinder(
         val result = probed(check.item, stamp, slot)
         if (result == null) coroutineContext.ensureActive()
         val found = result?.hasNotes == true
-        val crashes = if (result == null && check.known?.stamp == stamp) check.known.crashes else 0
+        val crashes = if (result == null && check.known?.stamp?.isOf(stamp) == true) check.known.crashes else 0
         results[check.key] = Known(stamp, found, failed = result == null, crashes = crashes)
         check.rows[check.key] = check.row
         if (result?.ruledOut == true) run.ruledOut.incrementAndGet() else run.probed.incrementAndGet()
