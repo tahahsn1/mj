@@ -287,11 +287,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    fun startPickBackupFolder() {
+    fun startPickBackupFolder(): Boolean {
         val initialUri = DocumentsContract.buildDocumentUri(
             "com.android.externalstorage.documents", "primary:Documents")
-        backupFolderPickerLauncher.launchPicker(initialUri) {
-            onBackupFolderNotPicked()
+        return backupFolderPickerLauncher.launchPicker(initialUri) {
+            pendingExportToFolder = false
+            pendingAutoBackupEnable = false
             toast(requireContext(), R.string.toast_pick_file_error, Toast.LENGTH_LONG)
         }
     }
@@ -320,18 +321,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    fun onAutoBackupToggled(enabled: Boolean) {
+    fun onAutoBackupToggled(enabled: Boolean): Boolean {
         if (!enabled) {
             pendingAutoBackupEnable = false
             AutoBackupScheduler.cancel(requireContext())
-            return
+            return true
         }
         if (appPreferences.getBackupFolderTreeUri() == null) {
             pendingAutoBackupEnable = true
-            startPickBackupFolder()
-        } else {
-            enableAutoBackup()
+            return startPickBackupFolder()
         }
+        enableAutoBackup()
+        return true
     }
 
     private fun enableAutoBackup() {
