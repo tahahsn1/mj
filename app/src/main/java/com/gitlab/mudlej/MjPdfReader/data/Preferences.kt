@@ -7,12 +7,14 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeGridSize
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeProgressStyle
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSort
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTitleEllipsize
 import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
 import com.gitlab.mudlej.MjPdfReader.ui.settings.parseHexColor
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeViewMode
+import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryFilter
 import com.gitlab.mudlej.MjPdfReader.ui.home.ListFilter
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.ReaderFontFamily
@@ -193,6 +195,10 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val autoBackupEnabledAtKey = "autoBackupEnabledAt"
         const val importResultPendingKey = "importResultPending"
         const val homeSortKey = "homeSort"
+        const val homeSortReversedKey = "homeSortReversed"
+        const val homeFolderSortKey = "homeFolderSort"
+        const val homeFolderSortReversedKey = "homeFolderSortReversed"
+        const val libraryFilterKey = "libraryFilter"
         const val historyEnabledKey = "historyEnabled"
         const val keepSharedCopiesKey = "keepSharedCopies"
         const val sharedCopyModeKey = "sharedCopyMode"
@@ -289,6 +295,9 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val tableOfContentsBordersDefault = true
         const val homeBadgeDefault = true
         const val homeSortDefault = "NAME"
+        const val homeFolderSortDefault = "NAME"
+        const val homeSortReversedDefault = false
+        const val libraryFilterDefault = "NONE"
         const val historyEnabledDefault = true
         const val keepSharedCopiesDefault = true
         const val sharedCopyModeDefault = "ASK"
@@ -348,6 +357,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey, tableOfContentsBordersKey,
+                homeSortReversedKey, homeFolderSortReversedKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -364,7 +374,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
                 secondaryButtonActionKey, fullScreenOverlayActionOrderKey, shortcutBarActionOrderKey,
                 highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
-                homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, scanModeKey, pageFitPolicyKey,
+                homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, homeFolderSortKey, libraryFilterKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey, translationAppKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
@@ -383,6 +393,8 @@ class Preferences(private val prefMan: SharedPreferences) {
             homeGridSizeKey to HomeGridSize.entries.map { it.name }.toSet(),
             homeTitleEllipsizeKey to HomeTitleEllipsize.entries.map { it.name }.toSet(),
             homeSortKey to HomeSortOrder.entries.map { it.name }.toSet(),
+            homeFolderSortKey to HomeSortOrder.entries.map { it.name }.toSet(),
+            libraryFilterKey to LibraryFilter.entries.map { it.name }.toSet(),
             scanModeKey to ScanMode.entries.map { it.name }.toSet(),
             pageFitPolicyKey to PageFitPolicy.entries.map { it.name }.toSet(),
             tapToTurnKey to TapToTurnZones.entries.map { it.name }.toSet(),
@@ -572,6 +584,15 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getHomeBadgeFileSize() = safeGetBoolean(homeBadgeFileSizeKey, homeBadgeDefault)
     fun getHomeBadgeStatus() = safeGetBoolean(homeBadgeStatusKey, homeBadgeDefault)
     fun getHomeSort() = safeGetEnum<HomeSortOrder>(homeSortKey, homeSortDefault)
+    fun getHomeSortReversed() = safeGetBoolean(homeSortReversedKey, homeSortReversedDefault)
+    fun getHomeFolderSort() = safeGetEnum<HomeSortOrder>(homeFolderSortKey, homeFolderSortDefault)
+    fun getHomeFolderSortReversed() = safeGetBoolean(homeFolderSortReversedKey, homeSortReversedDefault)
+    fun getTabSort(tab: HomeTab) = if (tab == HomeTab.FOLDERS) {
+        HomeSort(getHomeFolderSort(), getHomeFolderSortReversed())
+    } else {
+        HomeSort(getHomeSort(), getHomeSortReversed())
+    }
+    fun getLibraryFilter() = safeGetEnum<LibraryFilter>(libraryFilterKey, libraryFilterDefault)
     fun getHistoryEnabled() = safeGetBoolean(historyEnabledKey, historyEnabledDefault)
 
     fun getKeepSharedCopies() = safeGetBoolean(keepSharedCopiesKey, keepSharedCopiesDefault)
@@ -731,6 +752,17 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setHomeBadgeFileSize(value: Boolean) = prefMan.edit().putBoolean(homeBadgeFileSizeKey, value).apply()
     fun setHomeBadgeStatus(value: Boolean) = prefMan.edit().putBoolean(homeBadgeStatusKey, value).apply()
     fun setHomeSort(value: HomeSortOrder) = prefMan.edit().putString(homeSortKey, value.name).apply()
+    fun setHomeSortReversed(value: Boolean) = prefMan.edit().putBoolean(homeSortReversedKey, value).apply()
+    fun setHomeFolderSort(value: HomeSortOrder) = prefMan.edit().putString(homeFolderSortKey, value.name).apply()
+    fun setHomeFolderSortReversed(value: Boolean) = prefMan.edit().putBoolean(homeFolderSortReversedKey, value).apply()
+    fun setTabSort(tab: HomeTab, sort: HomeSort) {
+        val folders = tab == HomeTab.FOLDERS
+        prefMan.edit()
+            .putString(if (folders) homeFolderSortKey else homeSortKey, sort.order.name)
+            .putBoolean(if (folders) homeFolderSortReversedKey else homeSortReversedKey, sort.reversed)
+            .apply()
+    }
+    fun setLibraryFilter(value: LibraryFilter) = prefMan.edit().putString(libraryFilterKey, value.name).apply()
     fun setHistoryEnabled(value: Boolean) = prefMan.edit().putBoolean(historyEnabledKey, value).apply()
 
     fun setKeepSharedCopies(value: Boolean) = prefMan.edit().putBoolean(keepSharedCopiesKey, value).apply()

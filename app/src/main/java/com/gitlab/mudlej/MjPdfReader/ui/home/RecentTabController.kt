@@ -10,9 +10,11 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.resume
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class RecentTabController(
     coverCache: CoverCache,
@@ -22,6 +24,7 @@ class RecentTabController(
     private val libraryController: HomeLibraryController,
     onGrantAccessClicked: () -> Unit,
     selection: () -> Set<String> = { emptySet() },
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
 
     private val sectionsAdapter = HomeSectionsAdapter(
@@ -56,16 +59,19 @@ class RecentTabController(
             private set
 
         suspend fun submit(allItems: List<HomeItem>) {
-            val visibleItems = allItems.filter { !it.hidden }
-            val heroItems = libraryController.continueReading(
-                visibleItems.filter { it.availability == Availability.AVAILABLE }
-            )
-            val rows = visibleItems
-                .filter { it.hasBeenOpened }
-                .sortedByDescending { it.lastOpened }
-            val sections = buildSections(rows, heroItems)
+            val shown = rowsAdapter.currentList
+            val (rows, sections, change) = withContext(compute) {
+                val visibleItems = allItems.filter { !it.hidden }
+                val heroItems = libraryController.continueReading(
+                    visibleItems.filter { it.availability == Availability.AVAILABLE }
+                )
+                val rows = visibleItems
+                    .filter { it.hasBeenOpened }
+                    .sortedByDescending { it.lastOpened }
+                Triple(rows, buildSections(rows, heroItems), ListChange.between(shown, rows))
+            }
 
-            awaitSubmissions(rows, sections)
+            awaitSubmissions(rows, sections, change)
             renderedRows = rows.size
         }
     }
@@ -112,17 +118,15 @@ class RecentTabController(
 
     internal suspend fun holdRenderUntilAccessInvalidatedForTest() = layout.holdUntilAccessInvalidatedForTest()
 
-    private suspend fun awaitSubmissions(rows: List<HomeItem>, sections: List<HomeSection>) {
-        suspendCancellableCoroutine { continuation ->
-            val remaining = AtomicInteger(2)
-            val committed = Runnable {
-                if (remaining.decrementAndGet() == 0 && continuation.isActive) {
-                    continuation.resume(Unit)
-                }
-            }
-            rowsAdapter.submitList(rows, committed)
-            sectionsAdapter.submitList(sections, committed)
+    private suspend fun awaitSubmissions(rows: List<HomeItem>, sections: List<HomeSection>, change: ListChange) {
+        val remaining = AtomicInteger(2)
+        val done = CompletableDeferred<Unit>()
+        val committed = Runnable {
+            if (remaining.decrementAndGet() == 0) done.complete(Unit)
         }
+        rowsAdapter.submitChangeInPlace(rows, change, committed)
+        sectionsAdapter.submitList(sections, committed)
+        done.await()
     }
 
     fun currentItems(): List<HomeItem> = rowsAdapter.currentList

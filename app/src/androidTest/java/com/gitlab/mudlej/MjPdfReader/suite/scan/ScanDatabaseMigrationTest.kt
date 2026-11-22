@@ -11,6 +11,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabaseMigrations
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -126,6 +127,40 @@ class ScanDatabaseMigrationTest {
             .build()
         try {
             assertTrue(room.scannedPdfEntryDao().findAll().isEmpty())
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
+    @TestId("SCAN-57")
+    fun migration15To16AddsTheNotesResultsAndKeepsTheScanRows() {
+        helper.createDatabase(NAME, 15).apply {
+            execSQL(
+                "INSERT INTO ScannedPdfCache (path, size, lastModified, hash, pageCount, metadataState, " +
+                    "metadataWorkerDeaths) VALUES ('/kept.pdf', 7, 9000, 'h2-kept', 12, 'COMPLETE', 0)"
+            )
+            close()
+        }
+        helper.runMigrationsAndValidate(NAME, 16, true).close()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val room = Room.databaseBuilder(context, AppDatabase::class.java, NAME)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val kept = room.scannedPdfEntryDao().findAll().single()
+            assertEquals("/kept.pdf", kept.path)
+            assertEquals(12, kept.pageCount)
+            val notes = room.notesProbeEntryDao()
+            assertTrue(notes.findAll().isEmpty())
+            val first = NotesProbeEntry("file:///kept.pdf", 7, 9000, hasNotes = false)
+            val other = NotesProbeEntry("file:///other.pdf", 1, 1000, hasNotes = false)
+            notes.upsertAll(listOf(first, other))
+            notes.upsertAll(listOf(first.copy(size = 8, hasNotes = true)))
+            assertEquals(setOf(first.copy(size = 8, hasNotes = true), other), notes.findAll().toSet())
+            notes.deleteByUris(listOf(other.uri, "file:///absent.pdf"))
+            assertEquals(listOf(first.copy(size = 8, hasNotes = true)), notes.findAll())
         } finally {
             room.close()
         }

@@ -338,6 +338,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             showScanSetup = ::shouldShowScanSetup,
             onScanSetupClicked = { scanSetupDialog.show() },
             onFilterChanged = { rendering.refresh() },
+            onActiveFilterClicked = { menuDialog.show() },
             onPresentationInvalidated = { rendering.refresh() },
         )
         selectionController = HomeSelectionController(
@@ -387,6 +388,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             onViewModeChanged = { libraryTab.applyViewMode() },
             onGridSizeChanged = { libraryTab.applyGridSize() },
             onSortChanged = { rendering.refresh() },
+            onLibraryFilterChanged = { rendering.refresh() },
             onFolderModeChanged = { foldersTab.onModeChanged() },
             onShowStats = { rendering.showStats() },
             hasFullAccess = { permissionManager.hasFullAccess() },

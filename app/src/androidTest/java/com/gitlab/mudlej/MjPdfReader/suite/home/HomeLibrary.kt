@@ -4,10 +4,13 @@ package com.gitlab.mudlej.MjPdfReader.suite.home
 
 import android.net.Uri
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.UserBookmark
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeItem
+import com.gitlab.mudlej.MjPdfReader.ui.home.NotesProbe
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.intake.IntakeFixtures
@@ -136,6 +139,23 @@ object HomeLibrary {
     fun scannedEntry(path: String): ScannedPdfEntry? = scannedEntries().firstOrNull { it.path == path }
 
     fun bookmarks(hash: String): List<UserBookmark> = database.userBookmarkDao().findByHash(hash)
+
+    fun insertNotesResult(entry: NotesProbeEntry) {
+        database.notesProbeEntryDao().upsertAll(listOf(entry))
+    }
+
+    fun notesResultFor(book: SeededBook, hasNotes: Boolean): NotesProbeEntry {
+        val stamp = NotesProbe(TestEnvironment.targetContext).stampOf(HomeItem.fromScan(scannedEntryFor(book, null)))
+        return NotesProbeEntry(
+            uri = book.uri.normalizeScheme().toString(),
+            size = stamp.size,
+            lastModified = stamp.lastModified,
+            hasNotes = hasNotes,
+            rulesVersion = NotesProbe.RULES_VERSION,
+        )
+    }
+
+    fun notesResults(): List<NotesProbeEntry> = database.notesProbeEntryDao().findAll()
 
     fun clearRecords() {
         database.pdfRecordDao().deleteAll()

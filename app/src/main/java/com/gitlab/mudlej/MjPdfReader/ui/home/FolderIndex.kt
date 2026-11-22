@@ -51,8 +51,7 @@ class FolderIndex(
     }
 
     fun foldersIn(dir: String): List<FolderNode> {
-        return childDirs[dir].orEmpty()
-            .sortedBy { File(it).name.lowercase() }
+        return NameCollation.current().sorted(childDirs[dir].orEmpty()) { File(it).name.lowercase() }
             .map { path ->
                 FolderNode(path, File(path).name, null, recursiveCounts[path] ?: 0)
             }
@@ -63,8 +62,7 @@ class FolderIndex(
     }
 
     fun flatFolders(): List<FolderNode> {
-        return filesByDir.entries
-            .sortedBy { File(it.key).name.lowercase() }
+        return NameCollation.current().sorted(filesByDir.entries) { File(it.key).name.lowercase() }
             .map { (dir, files) ->
                 FolderNode(dir, File(dir).name, parentLabel(dir), files.size)
             }

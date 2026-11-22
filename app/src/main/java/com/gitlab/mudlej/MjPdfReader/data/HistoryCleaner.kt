@@ -18,6 +18,7 @@ class HistoryCleaner(
 ) {
 
     suspend fun clearReadingHistory(): Int {
+        pdfRepository.clearNotesProbes()
         val forgottenUris = pdfRepository.findAllRecords().flatMap { listOf(it.uri.toString(), it.sourceUri) } +
             pdfRepository.findAllAnnotationSaveDestinations().map { it.destinationUri }
         pdfRepository.removeAllAnnotationSaveDestinations()
@@ -51,6 +52,7 @@ class HistoryCleaner(
             annotationJournal.delete(record.uri)
             pdfRepository.removeAnnotationSaveDestinationBySourceKey(SourceKey.of(record.uri))
             pdfRepository.removeRecords(listOf(fileHash))
+            pdfRepository.deleteNotesProbes(listOf(record.uri.normalizeScheme().toString()))
         }
         coverCache.invalidate(fileHash)
         PersistedGrantKeeper.releaseUnused(context, pdfRepository, forgottenUris)

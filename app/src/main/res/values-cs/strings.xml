@@ -96,7 +96,7 @@
     <string name="features_home_views_title">Mřížka a seznam</string>
     <string name="features_home_views_body">Přepínejte mezi mřížkou obálek a seznamem.\nVelikost mřížky a pořadí řazení změníte tlačítkem nabídky na horním panelu.</string>
     <string name="features_home_options_title">Možnosti knihy</string>
-    <string name="features_home_options_body">Tlačítko se třemi tečkami u každé knihy nabízí:\nVlastnosti a průběh čtení.\nStav čtení a označení jako oblíbené.\nSkrytí v knihovně.\nPřejmenování souboru na disku.\nSmazání ze zařízení.</string>
+    <string name="features_home_options_body">Tlačítko se třemi tečkami u každé knihy nabízí:\nVlastnosti a průběh čtení.\nStav čtení.\nSkrytí v knihovně.\nPřejmenování souboru na disku.\nSmazání ze zařízení.</string>
     <string name="features_home_folders_title">Složky</string>
     <string name="features_home_folders_body">Karta Složky umožňuje procházet zařízení jako ve správci souborů:\nOtevírejte složky a vracejte se pomocí navigační cesty.\nU každé složky uvidíte počet PDF.\nPřepněte na zobrazení všech PDF najednou bez složek.\nZahrnuty jsou i karty SD.</string>
     <string name="features_home_search_title">Hledání všude</string>
@@ -106,7 +106,7 @@
     <string name="features_home_hidden_title">Skryté knihy</string>
     <string name="features_home_hidden_body">Skrytím odeberete knihu z knihovny bez změny souboru.\nSkryté knihy zůstávají uvedeny na obrazovce Historie čtení.</string>
     <string name="features_home_stats_title">Statistiky knihovny</string>
-    <string name="features_home_stats_body">V domovské nabídce otevřete Statistiky knihovny. Zobrazují:\nÚložiště využité vašimi PDF.\nPřečtené stránky a oblíbené položky.\nPočet pro každý stav čtení.</string>
+    <string name="features_home_stats_body">V domovské nabídce otevřete Statistiky knihovny. Zobrazují:\nÚložiště využité vašimi PDF.\nPřečtené stránky.\nPočet pro každý stav čtení.</string>
     <string name="features_home_disable_title">Přeskočení domovské obrazovky</string>
     <string name="features_home_disable_body">Vyhovovalo vám staré chování? Volba Vypnout domovskou knihovnu v pokročilém nastavení zajistí, že aplikace po spuštění rovnou otevře systémový výběr souborů.</string>
 
@@ -868,6 +868,9 @@
     <string name="home_empty_message">Zde se zobrazí dokumenty PDF, které v tomto zařízení otevřete.</string>
     <string name="home_empty_status_title">Zatím tu nic není</string>
     <string name="home_empty_status_message">Podržením dokumentů PDF nastavíte jejich stav čtení.</string>
+    <string name="home_empty_not_started_message">Zde se zobrazí PDF, které jste ještě neotevřeli.</string>
+    <string name="home_empty_bookmarked_message">Při čtení přidejte na stránku záložku a kniha se zobrazí zde.</string>
+    <string name="home_empty_notes_message">Zde se zobrazí PDF s poznámkami nebo se zvýrazněním s poznámkou.</string>
     <string name="home_empty_all_title">Nebyly nalezeny žádné dokumenty PDF</string>
     <string name="home_empty_all_message">V tomto zařízení nebyly nalezeny žádné soubory PDF.</string>
     <string name="home_continue_reading">Pokračovat ve čtení</string>
@@ -877,10 +880,18 @@
     <string name="home_chip_completed">Dočtené</string>
     <string name="home_chip_abandoned">Nedočtené</string>
     <string name="home_chip_all_files">Všechny soubory</string>
+    <string name="home_filter">Filtr</string>
+    <string name="home_filter_none">Žádný</string>
+    <string name="home_filter_active">Filtr: %1$s</string>
+    <string name="home_filter_clear">Zrušit filtr</string>
+    <string name="home_filter_not_started">Nezahájené</string>
+    <string name="home_filter_bookmarked">Se záložkami</string>
+    <string name="home_filter_has_notes">S poznámkami</string>
     <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Hledání dokumentů PDF… Nalezeno: %1$d</string>
     <string name="home_scan_reading_details">Načítání údajů o dokumentech PDF… %1$d z %2$d</string>
     <string name="home_scan_incomplete">Prohledávání není dokončeno… Nalezeno dokumentů PDF: %1$d</string>
+    <string name="home_notes_finding">Hledání poznámek… %1$d z %2$d</string>
     <string name="home_menu_title">Nabídka knihovny</string>
     <string name="home_menu_view">Zobrazení</string>
     <string name="home_menu_stats">Statistiky knihovny</string>
@@ -950,6 +961,20 @@
     <string name="home_sort">Seřadit podle</string>
     <string name="home_sort_last_opened">Posledního otevření</string>
     <string name="home_sort_name">Názvu</string>
+    <string name="home_sort_date_modified">Data změny</string>
+    <string name="home_sort_size">Velikosti</string>
+    <string name="home_sort_page_count">Počtu stran</string>
+    <string name="home_sort_progress">Průběhu</string>
+    <string name="home_sort_a_to_z">A až Z</string>
+    <string name="home_sort_z_to_a">Z až A</string>
+    <string name="home_sort_newest_first">Nejnovější první</string>
+    <string name="home_sort_oldest_first">Nejstarší první</string>
+    <string name="home_sort_largest_first">Největší první</string>
+    <string name="home_sort_smallest_first">Nejmenší první</string>
+    <string name="home_sort_most_pages">Nejvíce stran</string>
+    <string name="home_sort_fewest_pages">Nejméně stran</string>
+    <string name="home_sort_most_read">Nejvíce přečtené</string>
+    <string name="home_sort_least_read">Nejméně přečtené</string>
     <string name="home_selected_count">Vybráno: %1$d</string>
     <string name="home_set_status">Nastavit stav</string>
     <string name="home_relocate_title">Soubor nebyl nalezen</string>
