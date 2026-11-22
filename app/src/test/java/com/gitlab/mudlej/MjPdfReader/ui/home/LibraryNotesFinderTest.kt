@@ -119,8 +119,9 @@ class LibraryNotesFinderTest {
         main: CoroutineDispatcher = Dispatchers.Unconfined,
         onProgress: () -> Unit = {},
         clock: () -> Long = { 0L },
+        scope: CoroutineScope = CoroutineScope(SupervisorJob() + io),
     ) = LibraryNotesFinder(
-        scope = CoroutineScope(SupervisorJob() + io),
+        scope = scope,
         probe = { request -> probe(request.item, request.password) },
         passwordFor = passwordFor,
         onProgress = onProgress,
@@ -148,6 +149,24 @@ class LibraryNotesFinderTest {
 
         override fun exit(slot: Int) {
             open.remove(slot)
+        }
+
+        @Volatile var closed = false
+
+        override fun close() {
+            closed = true
+        }
+    }
+
+    private class Queued : CoroutineDispatcher() {
+        private val tasks = ArrayDeque<Runnable>()
+
+        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+            tasks += block
+        }
+
+        fun runAll() {
+            while (true) (tasks.removeFirstOrNull() ?: return).run()
         }
     }
 
@@ -505,6 +524,67 @@ class LibraryNotesFinderTest {
 
         assertEquals(listOf("book"), titles(presentation.plan(emptyList(), index(book), emptyList())))
         assertEquals(1, probes)
+    }
+
+    @Test fun aSearchStoppedBeforeItsWorkerStartedLeavesTheWorkerFree() {
+        val book = scanned("book")
+        var probes = 0
+        val queued = Queued()
+        val finder = finder(probe = { _, _ ->
+            probes++
+            NotesProbe.Result(true, 1)
+        }, io = queued)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        finder.pause()
+        queued.runAll()
+        assertEquals(0, probes)
+
+        finder.resume()
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+
+        assertEquals(1, probes)
+        assertEquals(listOf("book"), titles(presentation.plan(emptyList(), index(book), emptyList())))
+    }
+
+    @Test fun aSearchStartedAfterItsOwnerIsGoneStartsNoWorker() {
+        val book = scanned("book")
+        var probes = 0
+        val queued = Queued()
+        val scope = CoroutineScope(SupervisorJob() + queued)
+        val finder = finder(probe = { _, _ ->
+            probes++
+            NotesProbe.Result(true, 1)
+        }, io = queued, scope = scope)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+        queued.runAll()
+
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+
+        assertEquals(0, probes)
+    }
+
+    @Test fun theProbeMarksAreClosedOnceTheOwnerIsGoneAndItsWorkersAreDone() {
+        val book = scanned("book")
+        val guard = FakeGuard()
+        val queued = Queued()
+        val scope = CoroutineScope(SupervisorJob() + queued)
+        val finder = finder(probe = { _, _ -> NotesProbe.Result(true, 1) }, guard = guard, io = queued, scope = scope)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        presentation(finder).plan(emptyList(), index(book), emptyList())
+
+        scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+        assertEquals(false, guard.closed)
+
+        queued.runAll()
+        assertEquals(true, guard.closed)
+        assertTrue(guard.open.isEmpty())
     }
 
     @Test fun aFileThatCrashedTheScanWorkerIsNotProbed() {

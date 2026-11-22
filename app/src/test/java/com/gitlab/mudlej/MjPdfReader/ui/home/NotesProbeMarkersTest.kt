@@ -27,6 +27,24 @@ class NotesProbeMarkersTest {
         )
     }
 
+    @Test fun closedMarksKeepWhatIsStillRunningAndCanBeUsedAgain() {
+        val directory = files.newFolder("markers")
+        val markers = NotesProbeMarkers(directory)
+        markers.enter(0, "file:///books/done.pdf", FileStamp(1, 1))
+        markers.exit(0)
+        markers.enter(1, "file:///books/running.pdf", FileStamp(2, 2))
+
+        markers.close()
+        markers.exit(1)
+        markers.close()
+        markers.enter(0, "file:///books/next.pdf", FileStamp(3, 3))
+
+        assertEquals(
+            setOf("file:///books/running.pdf" to FileStamp(2, 2), "file:///books/next.pdf" to FileStamp(3, 3)),
+            NotesProbeMarkers(directory).killed().toSet(),
+        )
+    }
+
     @Test fun finishedProbesAndAReadReportLeaveNothingBehind() {
         val directory = files.newFolder("markers")
         val markers = NotesProbeMarkers(directory)

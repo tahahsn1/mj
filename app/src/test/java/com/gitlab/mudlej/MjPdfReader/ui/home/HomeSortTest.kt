@@ -189,11 +189,28 @@ class HomeSortTest {
 
     @Test fun digitRunsAreWrittenWithTheirLengthFirst() {
         assertEquals("volume", NaturalOrder.numbered("volume"))
-        assertEquals("volume 012", NaturalOrder.numbered("volume 2"))
-        assertEquals("volume 012", NaturalOrder.numbered("volume 002"))
-        assertEquals("010", NaturalOrder.numbered("000"))
-        assertEquals("0210 a 011", NaturalOrder.numbered("١٠ a ۱"))
-        assertEquals("99" + "7".repeat(120), NaturalOrder.numbered("7".repeat(120)))
+        assertEquals("volume 112", NaturalOrder.numbered("volume 2"))
+        assertEquals("volume 112", NaturalOrder.numbered("volume 002"))
+        assertEquals("110", NaturalOrder.numbered("000"))
+        assertEquals("1210 a 111", NaturalOrder.numbered("١٠ a ۱"))
+        assertEquals("3120" + "7".repeat(120), NaturalOrder.numbered("7".repeat(120)))
+    }
+
+    @Test fun numbersOfAnyLengthKeepTheirOrderInTheWrittenForm() {
+        val numbers = listOf(
+            "0", "1", "9", "10", "99", "100",
+            "9".repeat(9), "1" + "0".repeat(9), "9".repeat(10),
+            "9".repeat(99), "1" + "0".repeat(99), "9".repeat(100), "1" + "0".repeat(100),
+            "9".repeat(250),
+        )
+        for (lower in numbers.indices) {
+            for (higher in lower + 1 until numbers.size) {
+                val small = "scan ${numbers[lower]} of"
+                val big = "scan ${numbers[higher]} of"
+                assertTrue("$small before $big", NaturalOrder.compare(small, big) < 0)
+                assertTrue("$small before $big when written", NaturalOrder.numbered(small) < NaturalOrder.numbered(big))
+            }
+        }
     }
 
     @Test fun collatedNamesAreOneConsistentOrder() {

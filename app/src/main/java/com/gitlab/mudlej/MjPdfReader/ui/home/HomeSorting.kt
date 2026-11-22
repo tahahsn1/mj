@@ -201,15 +201,13 @@ object NaturalOrder : Comparator<String> {
             }
             val end = digitRunEnd(name, index)
             val first = firstSignificant(name, index, end)
-            val length = (end - first).coerceAtMost(MAX_COUNTED_DIGITS)
-            out.append('0' + length / 10).append('0' + length % 10)
+            val length = (end - first).toString()
+            out.append('0' + length.length).append(length)
             for (digit in first until end) out.append('0' + Character.digit(name[digit], 10))
             index = end
         }
         return out.toString()
     }
-
-    private const val MAX_COUNTED_DIGITS = 99
 
     private fun asciiDigit(char: Char): Char =
         if (Character.isDigit(char)) '0' + Character.digit(char, 10) else char

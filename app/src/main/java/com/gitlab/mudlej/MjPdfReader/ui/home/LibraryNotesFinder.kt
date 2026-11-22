@@ -11,6 +11,8 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -107,6 +109,10 @@ internal class LibraryNotesFinder(
     private val jobs = arrayOfNulls<Job>(busy.size)
     private var run: Run? = null
 
+    init {
+        scope.coroutineContext[Job]?.invokeOnCompletion { guard?.close() }
+    }
+
     suspend fun restore() {
         val store = store ?: return
         if (restored) return
@@ -201,14 +207,15 @@ internal class LibraryNotesFinder(
         if (checkedAs.isNotEmpty()) recheck()
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
     private fun fill() {
         for (slot in busy.indices) {
-            if (paused || work.done) return
+            if (paused || work.done || !scope.isActive) return
             if (busy[slot]) continue
             busy[slot] = true
             val current = run ?: Run(clock()).also { run = it }
             current.active++
-            jobs[slot] = scope.launch(io) { worker(slot, current) }
+            jobs[slot] = scope.launch(io, CoroutineStart.ATOMIC) { worker(slot, current) }
         }
     }
 
