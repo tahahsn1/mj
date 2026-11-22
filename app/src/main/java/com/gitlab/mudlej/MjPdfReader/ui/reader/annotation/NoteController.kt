@@ -4,18 +4,12 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 
 import android.app.Activity
 import android.graphics.RectF
-import android.text.InputType
-import android.view.Gravity
-import android.widget.EditText
-import android.widget.FrameLayout
-import androidx.annotation.StringRes
 import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfDateNow
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationEdit
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import java.util.UUID
 
@@ -32,11 +26,14 @@ class NoteController(
         if (!canEditDocument()) {
             return
         }
-        showNoteEditor(activity, R.string.add_note, "") { text ->
-            if (text.isNotBlank()) {
-                addNote(text)?.let(onAdded)
-            }
-        }
+        showNoteDialog(
+            activity,
+            NoteDialogRequest(R.string.add_note, "", onSave = { text ->
+                if (text.isNotBlank()) {
+                    addNote(text)?.let(onAdded)
+                }
+            }),
+        )
     }
 
     private fun addNote(text: String): PDFView.PageNote? {
@@ -54,7 +51,7 @@ class NoteController(
         }
         onAnnotationEdit(AnnotationEdit.AddNote(page[0], group, RectF(rect), color, text, date))
         AppSnackbar.make(binding.root, R.string.note_placed_hint, Snackbar.LENGTH_SHORT).show()
-        return PDFView.PageNote(page[0], AnnotationEdit.NO_INDEX, group, rect, null, color, text, "", date, true)
+        return PDFView.PageNote(page[0], AnnotationEdit.NO_INDEX, group, rect, null, color, text, "", date, true, true)
     }
 
     fun move(note: PDFView.PageNote, rect: RectF): Boolean {
@@ -81,19 +78,8 @@ class NoteController(
         return note.withColor(color)
     }
 
-    fun edit(note: PDFView.PageNote, onEdited: (PDFView.PageNote) -> Unit) {
-        if (!note.editable || !canEditDocument()) {
-            return
-        }
-        showNoteEditor(activity, R.string.note, note.text) { text ->
-            if (text != note.text) {
-                setText(note, text)?.let(onEdited)
-            }
-        }
-    }
-
-    private fun setText(note: PDFView.PageNote, text: String): PDFView.PageNote? {
-        if (!canEditDocument()) {
+    fun setText(note: PDFView.PageNote, text: String): PDFView.PageNote? {
+        if (!note.editable || text == note.text || !canEditDocument()) {
             return null
         }
         val date = pdfDateNow()
@@ -130,27 +116,3 @@ class NoteController(
 
 internal fun PDFView.PageNote.journalIndex(): Int =
     if (groupKey.isEmpty()) annotationIndex else AnnotationEdit.NO_INDEX
-
-internal fun showNoteEditor(activity: Activity, @StringRes titleRes: Int, initialText: String, onSave: (String) -> Unit) {
-    val density = activity.resources.displayMetrics.density
-    val editText = EditText(activity).apply {
-        inputType = InputType.TYPE_CLASS_TEXT or
-            InputType.TYPE_TEXT_FLAG_MULTI_LINE or
-            InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-        minLines = 3
-        gravity = Gravity.TOP or Gravity.START
-        hint = activity.getString(R.string.note_hint)
-        setText(initialText)
-        setSelection(text.length)
-    }
-    val container = FrameLayout(activity).apply {
-        setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), 0)
-        addView(editText)
-    }
-    MaterialAlertDialogBuilder(activity)
-        .setTitle(titleRes)
-        .setView(container)
-        .setPositiveButton(R.string.save) { _, _ -> onSave(editText.text.toString().trim()) }
-        .setNegativeButton(R.string.cancel, null)
-        .show()
-}

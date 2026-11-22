@@ -257,6 +257,7 @@
     <string name="view_note">دیدن یادداشت</string>
     <string name="note">یادداشت</string>
     <string name="note_hint">یادداشت خود را بنویسید</string>
+    <string name="note_details">جزئیات یادداشت</string>
     <string name="save">ذخیره</string>
     <string name="edit">ویرایش</string>
     <string name="delete_note_title">یادداشت حذف شود؟</string>

@@ -299,6 +299,7 @@
     <string name="view_note">Zobrazit poznámku</string>
     <string name="note">Poznámka</string>
     <string name="note_hint">Napište poznámku</string>
+    <string name="note_details">Podrobnosti poznámky</string>
     <string name="save">Uložit</string>
     <string name="edit">Upravit</string>
     <string name="delete_note_title">Smazat poznámku?</string>

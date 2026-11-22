@@ -297,6 +297,7 @@ class ReaderNavigationController(
                     note.author,
                     note.date,
                     note.editable,
+                    note.appDrawn,
                 ),
             )
         }

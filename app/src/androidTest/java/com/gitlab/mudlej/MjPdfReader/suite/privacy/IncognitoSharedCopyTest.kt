@@ -17,6 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.StubSharerProvider
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
@@ -115,7 +116,7 @@ class IncognitoSharedCopyTest {
             PrivacyStores.importedFiles().any { it.name.startsWith(SHARED_STEM) }
 
     private fun publishFixture(): Uri {
-        val bytes = PrivacyFixtures.file(PrivacyFixtures.NORMAL).readBytes()
+        val bytes = Fixtures.asDocumentFoundNowhereElse(PrivacyFixtures.file(PrivacyFixtures.NORMAL).readBytes())
         return StubSharerProvider.publish(SHARED_NAME, bytes)
     }
 

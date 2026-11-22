@@ -2429,7 +2429,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageNotes)(JNI_ARGS,
     }
     jmethodID rectConstructor = env->GetMethodID(rectClass, "<init>", "(FFFF)V");
     jmethodID noteConstructor = env->GetMethodID(noteClass, "<init>",
-            "(IILjava/lang/String;Landroid/graphics/RectF;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+            "(IILjava/lang/String;Landroid/graphics/RectF;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V");
     if (rectConstructor == NULL || noteConstructor == NULL) {
         env->DeleteLocalRef(rectClass);
         env->DeleteLocalRef(noteClass);
@@ -2477,7 +2477,8 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageNotes)(JNI_ARGS,
         jstring dateString = wideToJString(env, date);
         jobject noteObject = env->NewObject(noteClass, noteConstructor,
                 static_cast<jint>(i), static_cast<jint>(FPDFAnnot_GetSubtype(annot)), groupString, rectObject,
-                static_cast<jint>(color), contentsString, authorString, dateString);
+                static_cast<jint>(color), contentsString, authorString, dateString,
+                static_cast<jboolean>(hasAppNoteAppearance(annot)));
         if (noteObject != NULL) {
             notes.push_back(env->NewGlobalRef(noteObject));
             env->DeleteLocalRef(noteObject);
@@ -2581,6 +2582,31 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetNoteAnnotationRect)(JNI_ARGS,
         getAnnotStoredColor(annot, &red, &green, &blue);
         success = setNoteAppearance(annot, red, green, blue);
     }
+    FPDFPage_CloseAnnot(annot);
+    return success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetNoteAnnotationHidden)(JNI_ARGS,
+    jlong pagePtr,
+    jint annotIndex,
+    jstring groupKey,
+    jboolean hidden
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL) {
+        return false;
+    }
+    int index = findNoteAnnotIndex(page, annotIndex, jstringToWide(env, groupKey));
+    if (index < 0) {
+        return false;
+    }
+    FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, index);
+    if (annot == NULL) {
+        return false;
+    }
+    int flags = FPDFAnnot_GetFlags(annot);
+    int updated = hidden ? (flags | FPDF_ANNOT_FLAG_HIDDEN) : (flags & ~FPDF_ANNOT_FLAG_HIDDEN);
+    bool success = updated == flags || FPDFAnnot_SetFlags(annot, updated);
     FPDFPage_CloseAnnot(annot);
     return success;
 }

@@ -257,6 +257,7 @@
     <string name="view_note">नोट देखें</string>
     <string name="note">नोट</string>
     <string name="note_hint">अपना नोट लिखें</string>
+    <string name="note_details">नोट का विवरण</string>
     <string name="save">सहेजें</string>
     <string name="edit">संपादित करें</string>
     <string name="delete_note_title">नोट हटाएं?</string>

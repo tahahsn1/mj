@@ -257,6 +257,7 @@
     <string name="view_note">檢視筆記</string>
     <string name="note">筆記</string>
     <string name="note_hint">寫下您的筆記</string>
+    <string name="note_details">筆記詳細資料</string>
     <string name="save">儲存</string>
     <string name="edit">編輯</string>
     <string name="delete_note_title">刪除筆記？</string>

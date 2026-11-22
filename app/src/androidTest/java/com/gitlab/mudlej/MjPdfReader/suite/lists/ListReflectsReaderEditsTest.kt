@@ -89,7 +89,6 @@ class ListReflectsReaderEditsTest : ListsTestCase() {
             tapFocusedHighlight(target)
             AnnotationCard.awaitButtonShown(R.id.textSelectionNoteButton)
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
-            NoteDialog.tapEdit()
             NoteDialog.replaceNoteText(REVISED_NOTE)
             NoteDialog.tapSave()
 

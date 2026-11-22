@@ -299,6 +299,7 @@
     <string name="view_note">View note</string>
     <string name="note">Note</string>
     <string name="note_hint">Write your note</string>
+    <string name="note_details">Note details</string>
     <string name="save">Save</string>
     <string name="edit">Edit</string>
     <string name="delete_note_title">Delete note?</string>

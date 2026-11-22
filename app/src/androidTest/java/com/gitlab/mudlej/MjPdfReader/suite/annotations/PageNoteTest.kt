@@ -20,6 +20,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
@@ -54,9 +55,10 @@ class PageNoteTest : AnnotationTestCase() {
 
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
             AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.note))
-            val message = AnnotationDialogs.messageText()
-            assertTrue("the dialog shows the note text, read $message", message.startsWith(AnnotationFixtures.FIGURE_NOTE_TEXT))
-            assertTrue("the dialog names the author, read $message", message.contains(AnnotationFixtures.FIGURE_NOTE_AUTHOR))
+            assertEquals("the dialog shows the note text", AnnotationFixtures.FIGURE_NOTE_TEXT, AnnotationDialogs.editorText())
+            assertFalse("the details stay hidden until asked for", AnnotationDialogs.areNoteDetailsShown())
+            val details = AnnotationDialogs.openNoteDetails()
+            assertTrue("the details name the author, read $details", details.contains(AnnotationFixtures.FIGURE_NOTE_AUTHOR))
             AnnotationDialogs.pressNegative()
             AnnotationJournalFile.assertStaysAbsent(journal())
         }
@@ -146,8 +148,6 @@ class PageNoteTest : AnnotationTestCase() {
 
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
             AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.note))
-            AnnotationDialogs.pressPositive()
-            AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.note))
             AnnotationDialogs.typeIntoEditor(EDITED_TEXT)
             AnnotationDialogs.pressPositive()
 
@@ -159,7 +159,7 @@ class PageNoteTest : AnnotationTestCase() {
 
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
             AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.note))
-            assertTrue("the dialog shows the new text", AnnotationDialogs.messageText().startsWith(EDITED_TEXT))
+            assertEquals("the dialog shows the new text", EDITED_TEXT, AnnotationDialogs.editorText())
             AnnotationDialogs.pressNegative()
         }
     }
@@ -220,6 +220,33 @@ class PageNoteTest : AnnotationTestCase() {
     }
 
     @Test
+    @TestId("ANN-85")
+    fun aNoteAddedAndThenDeletedLeavesNothingToSave() {
+        openReader(AnnotationFixtures.NORMAL) { _, _ ->
+            val journal = journal()
+
+            openAddNoteFromReaderActions()
+            AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.add_note))
+            AnnotationDialogs.typeIntoEditor(ADDED_TEXT)
+            AnnotationDialogs.pressPositive()
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+            AnnotationReaderUi.awaitSaveFabVisible()
+            AnnotationCard.awaitShown()
+            Snackbars.awaitGone()
+
+            AnnotationCard.tapSwatch(HighlightPalette.GREEN)
+            AnnotationJournalFile.awaitLineCount(journal, 2)
+            AnnotationCard.tapButton(R.id.textSelectionDeleteHighlightButton)
+            AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.delete_note_title))
+            AnnotationDialogs.pressPositive()
+
+            AnnotationReaderUi.awaitSaveFabGone()
+            AnnotationJournalFile.awaitAbsent(journal)
+            AnnotationReaderUi.assertBothFabsStayGone()
+        }
+    }
+
+    @Test
     @TestId("ANN-82")
     fun cancellingOrLeavingTheNewNoteBlankAddsNothing() {
         openReader(AnnotationFixtures.NORMAL) { _, _ ->
@@ -262,7 +289,7 @@ class PageNoteTest : AnnotationTestCase() {
 
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
             AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.note))
-            assertTrue("the dialog shows the comment", AnnotationDialogs.messageText().startsWith(AnnotationFixtures.BOX_COMMENT_TEXT))
+            assertTrue("the dialog shows the comment", AnnotationDialogs.noteText().startsWith(AnnotationFixtures.BOX_COMMENT_TEXT))
             assertFalse("a read only comment offers no edit", AnnotationDialogs.hasButton(android.R.id.button1))
             assertFalse("a read only comment offers no delete", AnnotationDialogs.hasButton(android.R.id.button3))
             AnnotationDialogs.pressNegative()
