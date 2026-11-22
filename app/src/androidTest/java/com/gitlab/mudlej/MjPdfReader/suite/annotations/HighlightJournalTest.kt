@@ -56,7 +56,7 @@ class HighlightJournalTest : AnnotationTestCase() {
 
     @Test
     @TestId("ANN-87")
-    fun deletingAHighlightFromTheFileStillAsksToSaveAfterAnAddedOneIsDeleted() {
+    fun deletingAHighlightThatWasInTheFileStillAsksToSave() {
         openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->
             val journal = journal()
 

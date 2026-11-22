@@ -313,7 +313,7 @@ class InlineAnnotationActionController(
                 text = note.text,
                 details = noteMeta(note),
                 onSave = if (note.editable && !blocked) { text -> saveNoteText(note, text) } else null,
-                onEdit = if (blocked) { { canEditDocument() } } else null,
+                onEdit = if (blocked) { { if (canEditDocument()) openNote(note) } } else null,
                 onDelete = if (note.editable) { { confirmDeleteNote(note) } } else null,
             ),
         )
@@ -549,7 +549,7 @@ class InlineAnnotationActionController(
                         applyNoteToAnnotation(annotation, note)
                     }
                 },
-                onEdit = if (blocked) { { canEditDocument() } } else null,
+                onEdit = if (blocked) { { if (canEditDocument()) handleNoteClicked() } } else null,
                 onDelete = if (annotation.note.isBlank()) null else { { confirmDeleteHighlightNote(annotation) } },
             ),
         )

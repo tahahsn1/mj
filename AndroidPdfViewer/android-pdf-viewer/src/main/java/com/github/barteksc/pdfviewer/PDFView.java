@@ -1310,7 +1310,7 @@ public class PDFView extends RelativeLayout {
             stampPlacementManager.recycle();
         }
         if (noteFrameManager != null) {
-            noteFrameManager.clear();
+            noteFrameManager.recycle();
         }
         selectedHighlightAnnotation = null;
 
@@ -1726,8 +1726,8 @@ public class PDFView extends RelativeLayout {
 
         drawFormFieldIndicators(canvas, visiblePages);
         drawHighlightAnnotationOverlays(canvas, visiblePages);
-        drawNightModeNotes(canvas, visiblePages);
         collectVisiblePages(visiblePages);
+        drawNightModeNotes(canvas, visiblePages);
         drawSearchMatches(canvas, visiblePages);
         drawSelectedHighlightAnnotation(canvas);
 
@@ -1878,15 +1878,32 @@ public class PDFView extends RelativeLayout {
             } else {
                 lastDrawnNotes.put(page, notes);
             }
+            int saved = -1;
             for (PdfDocument.PageNote note : notes) {
                 if (!note.isAppDrawn() || note.getBounds() == null
                         || (selected != null && selected.isSameAs(page, note))) {
                     continue;
                 }
+                if (saved < 0) {
+                    saved = canvas.save();
+                    clipToPage(canvas, page);
+                }
                 noteIcon.draw(canvas, pdfFile, page, zoom, note.getBounds(), note.getColor(),
                         NIGHT_NOTE_OUTSET_PX);
             }
+            if (saved >= 0) {
+                canvas.restoreToCount(saved);
+            }
         }
+    }
+
+    private void clipToPage(Canvas canvas, int page) {
+        SizeF size = pdfFile.getPageSize(page);
+        float along = pdfFile.getPageOffset(page, zoom);
+        float across = pdfFile.getSecondaryPageOffset(page, zoom);
+        float left = swipeVertical ? across : along;
+        float top = swipeVertical ? along : across;
+        canvas.clipRect(left, top, left + toCurrentScale(size.getWidth()), top + toCurrentScale(size.getHeight()));
     }
 
     float noteOutsetPx() {

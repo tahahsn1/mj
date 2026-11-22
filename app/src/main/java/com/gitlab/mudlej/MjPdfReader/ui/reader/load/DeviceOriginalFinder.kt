@@ -10,23 +10,51 @@ import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.DurableCopyStore
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import java.io.File
+import java.io.InputStream
 
 internal class DeviceOriginalFinder(
     private val pdfPathsOfSize: (Long) -> List<String>,
     private val isCopy: (File) -> Boolean,
     private val identityOf: (File) -> DocumentIdentities?,
 ) {
-    fun find(hash: String, sizeBytes: Long?): File? {
+    fun find(hash: String, sizeBytes: Long?, openShared: () -> InputStream?): File? {
         if (sizeBytes == null || sizeBytes <= 0L) return null
         return pdfPathsOfSize(sizeBytes).asSequence()
             .map(::File)
             .filter { it.canRead() && it.length() == sizeBytes && !isCopy(it) }
-            .firstOrNull { identityOf(it)?.matches(hash) == true }
+            .filter { identityOf(it)?.matches(hash) == true }
+            .firstOrNull { holdsTheBytesOf(it, openShared) }
     }
+
+    private fun holdsTheBytesOf(file: File, openShared: () -> InputStream?): Boolean = runCatching {
+        openShared()?.use { shared -> file.inputStream().use { sameBytes(shared, it) } }
+    }.getOrNull() == true
 
     companion object {
         private const val EXTERNAL_VOLUME = "external"
         private const val PDF_SUFFIX = "%.pdf"
+        private const val COMPARE_CHUNK_BYTES = 64 * 1024
+
+        internal fun sameBytes(first: InputStream, second: InputStream): Boolean {
+            val a = ByteArray(COMPARE_CHUNK_BYTES)
+            val b = ByteArray(COMPARE_CHUNK_BYTES)
+            while (true) {
+                val count = readChunk(first, a)
+                if (count != readChunk(second, b)) return false
+                for (index in 0 until count) if (a[index] != b[index]) return false
+                if (count < COMPARE_CHUNK_BYTES) return true
+            }
+        }
+
+        private fun readChunk(stream: InputStream, buffer: ByteArray): Int {
+            var total = 0
+            while (total < buffer.size) {
+                val read = stream.read(buffer, total, buffer.size - total)
+                if (read < 0) break
+                total += read
+            }
+            return total
+        }
 
         fun onDevice(context: Context) = DeviceOriginalFinder(
             pdfPathsOfSize = { size -> indexedPdfPathsOfSize(context, size) },

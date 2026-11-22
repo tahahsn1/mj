@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.suite.annotations
 
 import android.graphics.PointF
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewConfiguration
@@ -15,6 +16,9 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.baseline.BaselineCapture
+import com.gitlab.mudlej.MjPdfReader.suite.baseline.PixelRegions
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
@@ -22,6 +26,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import org.junit.Assert.assertEquals
@@ -247,6 +252,35 @@ class PageNoteTest : AnnotationTestCase() {
     }
 
     @Test
+    @TestId("ANN-88")
+    fun aNoteInTheDarkPdfThemeIsPaintedInItsOwnColor() {
+        SettingsSeeder.seedAll(
+            mapOf(
+                Preferences.pdfPagesThemeKey to Preferences.themeDark,
+                Preferences.pdfDarkThemeKey to true,
+                Preferences.pdfFollowSystemThemeKey to false,
+            )
+        )
+        openReader(AnnotationFixtures.NORMAL) { _, _ ->
+            val journal = journal()
+
+            openAddNoteFromReaderActions()
+            AnnotationDialogs.awaitTitle(AnnotationDialogs.string(R.string.add_note))
+            AnnotationDialogs.typeIntoEditor(ADDED_TEXT)
+            AnnotationDialogs.pressPositive()
+            val line = AnnotationJournalFile.awaitLineCount(journal, 1).single()
+            val note = AnnotationDump.awaitNote(line.page, "the live dump holds the added note") { it.group == line.group }
+            AnnotationCard.awaitShown()
+            Snackbars.awaitGone()
+            awaitNotePaintedYellow("while the note is selected", note.rect)
+
+            tapBlankSpot()
+            AnnotationCard.awaitGone()
+            awaitNotePaintedYellow("after the selection is cleared", note.rect)
+        }
+    }
+
+    @Test
     @TestId("ANN-82")
     fun cancellingOrLeavingTheNewNoteBlankAddsNothing() {
         openReader(AnnotationFixtures.NORMAL) { _, _ ->
@@ -340,6 +374,25 @@ class PageNoteTest : AnnotationTestCase() {
         TestEnvironment.waitForIdleSync()
     }
 
+    private fun awaitNotePaintedYellow(what: String, rect: PdfRect) {
+        val yellow = HighlightPalette.YELLOW.colorValue
+        Await.until("$what, most of the note is painted yellow") {
+            val area = frame().toViewRect(rect)
+            val origin = selection.readerViewOriginOnScreen()
+            val region = Rect(
+                (origin.x + area.left).toInt(), (origin.y + area.top).toInt(),
+                (origin.x + area.right).toInt(), (origin.y + area.bottom).toInt(),
+            )
+            val screen = BaselineCapture.screen()
+            try {
+                val painted = PixelRegions.countMatching(screen, region) { PixelRegions.isNear(it, yellow, NOTE_COLOR_TOLERANCE) }
+                painted >= NOTE_FILL_SHARE * region.width() * region.height()
+            } finally {
+                screen.recycle()
+            }
+        }
+    }
+
     private fun openAddNoteFromReaderActions() {
         SignaturePad.tapToolbarActions()
         AnnotationDialogs.awaitTextShown(AnnotationDialogs.string(R.string.menu_more))
@@ -366,5 +419,7 @@ class PageNoteTest : AnnotationTestCase() {
         const val FRAME_MARGIN_FRACTION = 0.2f
         const val EDITED_TEXT = "Figure checked, matches the scan."
         const val ADDED_TEXT = "Remember to compare this page."
+        const val NOTE_COLOR_TOLERANCE = 24
+        const val NOTE_FILL_SHARE = 0.25f
     }
 }

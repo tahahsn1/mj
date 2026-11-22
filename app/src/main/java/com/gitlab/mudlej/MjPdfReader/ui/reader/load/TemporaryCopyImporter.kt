@@ -80,7 +80,9 @@ class TemporaryCopyImporter(
             return
         }
         val sizeBytes = DocumentSize.of(context, uri)
-        val original = if (PermissionManager.hasFullAccess(context)) originalFinder.find(fileHash, sizeBytes) else null
+        val original = if (PermissionManager.hasFullAccess(context)) {
+            originalFinder.find(fileHash, sizeBytes) { context.contentResolver.openInputStream(uri) }
+        } else null
         if (original != null) {
             useOriginal(record, original, uri)
             return
