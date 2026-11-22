@@ -15,7 +15,6 @@ import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
-import com.google.android.material.color.DynamicColors
 import com.shockwave.pdfium.PdfiumCore
 import org.acra.ACRA
 import kotlin.concurrent.thread
@@ -26,7 +25,6 @@ class App : Application() {
         if (AppProcess.isPdfMetadata(this)) {
             return
         }
-        DynamicColors.applyToActivitiesIfAvailable(this)
         if (!ACRA.isACRASenderServiceProcess()) {
             installDebugThreadPolicy()
             val preferences = Preferences(PreferenceManager.getDefaultSharedPreferences(this))

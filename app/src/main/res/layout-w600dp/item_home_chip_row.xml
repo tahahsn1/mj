@@ -17,74 +17,74 @@
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipAllFiles"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/ExpressiveFilterChip"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:textAlignment="center"
             app:checkedIconVisible="false"
-            app:chipMinHeight="36dp"
+            app:chipMinHeight="44dp"
             android:text="@string/home_chip_all_files" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipToRead"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/ExpressiveFilterChip"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:textAlignment="center"
             app:checkedIconVisible="false"
-            app:chipMinHeight="36dp"
+            app:chipMinHeight="44dp"
             android:text="@string/home_chip_to_read" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipReading"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/ExpressiveFilterChip"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:textAlignment="center"
             app:checkedIconVisible="false"
-            app:chipMinHeight="36dp"
+            app:chipMinHeight="44dp"
             android:text="@string/home_chip_reading" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipOnHold"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/ExpressiveFilterChip"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:textAlignment="center"
             app:checkedIconVisible="false"
-            app:chipMinHeight="36dp"
+            app:chipMinHeight="44dp"
             android:text="@string/home_chip_on_hold" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipCompleted"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/ExpressiveFilterChip"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:textAlignment="center"
             app:checkedIconVisible="false"
-            app:chipMinHeight="36dp"
+            app:chipMinHeight="44dp"
             android:text="@string/home_chip_completed" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipAbandoned"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/ExpressiveFilterChip"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:textAlignment="center"
             app:checkedIconVisible="false"
-            app:chipMinHeight="36dp"
+            app:chipMinHeight="44dp"
             android:text="@string/home_chip_abandoned" />
     </LinearLayout>
 </LinearLayout>

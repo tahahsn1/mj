@@ -103,7 +103,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/themeLight"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/ExpressiveFilterChip"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
@@ -112,11 +112,11 @@
                     android:text="@string/light"
                     android:textAlignment="center"
                     app:checkedIconVisible="false"
-                    app:chipMinHeight="36dp" />
+                    app:chipMinHeight="44dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/themeDark"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/ExpressiveFilterChip"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
@@ -124,11 +124,11 @@
                     android:text="@string/dark"
                     android:textAlignment="center"
                     app:checkedIconVisible="false"
-                    app:chipMinHeight="36dp" />
+                    app:chipMinHeight="44dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/themeSepia"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/ExpressiveFilterChip"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
@@ -136,7 +136,7 @@
                     android:text="@string/sepia"
                     android:textAlignment="center"
                     app:checkedIconVisible="false"
-                    app:chipMinHeight="36dp" />
+                    app:chipMinHeight="44dp" />
             </LinearLayout>
 
             <LinearLayout
@@ -148,7 +148,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/themeRose"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/ExpressiveFilterChip"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
@@ -156,11 +156,11 @@
                     android:text="@string/theme_rose"
                     android:textAlignment="center"
                     app:checkedIconVisible="false"
-                    app:chipMinHeight="36dp" />
+                    app:chipMinHeight="44dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/themeLavender"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/ExpressiveFilterChip"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
@@ -168,11 +168,11 @@
                     android:text="@string/theme_lavender"
                     android:textAlignment="center"
                     app:checkedIconVisible="false"
-                    app:chipMinHeight="36dp" />
+                    app:chipMinHeight="44dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/themeMint"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/ExpressiveFilterChip"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="5dp"
@@ -180,7 +180,7 @@
                     android:text="@string/theme_mint"
                     android:textAlignment="center"
                     app:checkedIconVisible="false"
-                    app:chipMinHeight="36dp" />
+                    app:chipMinHeight="44dp" />
             </LinearLayout>
 
             <com.google.android.material.materialswitch.MaterialSwitch

@@ -27,7 +27,7 @@ class LibraryTabController(
     onGrantAccessClicked: () -> Unit,
     showScanSetup: () -> Boolean,
     onScanSetupClicked: () -> Unit,
-    onFilterChanged: () -> Unit,
+    private val onFilterChanged: () -> Unit,
     private val onPresentationInvalidated: () -> Unit,
 ) {
     val libraryAdapter = LibraryAdapter(
@@ -77,6 +77,11 @@ class LibraryTabController(
     }
 
     fun currentFilter(): ListFilter = presentation.currentFilter()
+
+    fun selectFilter(filter: ListFilter) {
+        pref.setListFilter(filter)
+        onFilterChanged()
+    }
 
     suspend fun render(allItems: List<HomeItem>, index: LibraryIndex) {
         renderMutex.withLock {

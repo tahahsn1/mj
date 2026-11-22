@@ -50,32 +50,34 @@
         android:id="@+id/readerControlsCard"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_margin="12dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="20dp"
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone"
-        app:cardCornerRadius="18dp"
-        app:cardElevation="6dp"
-        app:cardUseCompatPadding="true"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+        app:cardCornerRadius="40dp"
+        app:cardElevation="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintWidth_max="@dimen/text_mode_controls_max_width"
-        app:rippleColor="@android:color/transparent">
+        app:rippleColor="@android:color/transparent"
+        app:strokeWidth="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="10dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="16dp">
+            android:paddingHorizontal="14dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="14dp">
 
             <com.google.android.material.slider.Slider
                 android:id="@+id/pageSlider"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
+                android:layout_marginHorizontal="4dp"
                 android:stepSize="1"
                 android:valueFrom="1"
                 android:valueTo="2" />
@@ -83,127 +85,69 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/previousPageButton"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+                    android:layout_width="44dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/text_mode_previous_short"
+                    android:tooltipText="@string/text_mode_previous_short"
+                    app:icon="@drawable/ic_chevron_left" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/previousPageButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/text_mode_previous_short"
-                        android:textSize="14sp"
-                        app:icon="@drawable/ic_double_arrow_left"
-                        app:iconGravity="textStart"
-                        app:iconPadding="4dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pageButton"
+                    style="@style/Widget.Material3Expressive.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginHorizontal="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="2dp"
+                    android:text="@string/page_number"
+                    android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/pageButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/page_number"
-                        android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/nextPageButton"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+                    android:layout_width="44dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/text_mode_next_short"
+                    android:tooltipText="@string/text_mode_next_short"
+                    app:icon="@drawable/ic_chevron_right" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/nextPageButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/text_mode_next_short"
-                        android:textSize="14sp"
-                        app:icon="@drawable/ic_double_arrow_right"
-                        app:iconGravity="textEnd"
-                        app:iconPadding="4dp" />
-                </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tableOfContentsButton"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
+                    android:layout_width="44dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/text_mode_table_short"
+                    android:tooltipText="@string/text_mode_table_short"
+                    app:icon="@drawable/ic_book_bookmark" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/tableOfContentsButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/text_mode_table_short"
-                        android:textSize="14sp"
-                        app:icon="@drawable/ic_book_bookmark"
-                        app:iconGravity="textStart"
-                        app:iconPadding="4dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/typographyButton"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
+                    android:layout_width="44dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/text_mode_settings_short"
+                    android:tooltipText="@string/text_mode_settings_short"
+                    app:icon="@drawable/ic_display_settings" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/typographyButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/text_mode_settings_short"
-                        android:textSize="14sp"
-                        app:icon="@drawable/ic_display_settings"
-                        app:iconGravity="textStart"
-                        app:iconPadding="4dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/backToPdfButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="4dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:minWidth="0dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/text_mode_pdf_short"
-                        android:textSize="14sp"
-                        app:icon="@drawable/ic_elevated_pdf"
-                        app:iconGravity="textStart"
-                        app:iconPadding="4dp" />
-                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/backToPdfButton"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
+                    android:layout_width="44dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/text_mode_pdf_short"
+                    android:tooltipText="@string/text_mode_pdf_short"
+                    app:icon="@drawable/ic_elevated_pdf" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

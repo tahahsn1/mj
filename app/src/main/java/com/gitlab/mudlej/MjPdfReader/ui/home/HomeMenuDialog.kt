@@ -30,9 +30,10 @@ class HomeMenuDialog(
 
     fun show() {
         val binding = DialogHomeMenuBinding.inflate(activity.layoutInflater)
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setView(binding.root)
-            .create()
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(activity)
+        dialog.setContentView(binding.root)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
 
         val tab = currentTab()
         binding.librarySection.visibility =

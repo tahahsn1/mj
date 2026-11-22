@@ -399,10 +399,22 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             if (menuItem.itemId == R.id.homeMenuOption) {
                 menuDialog.show()
                 true
+            } else if (menuItem.itemId == R.id.homeFilterOption) {
+                showHomeFilterSheet(this, libraryTab.currentFilter()) { filter ->
+                    libraryTab.selectFilter(filter)
+                    updateFilterOption()
+                }
+                true
             } else {
                 false
             }
         }
+    }
+
+    private fun updateFilterOption() {
+        val item = binding.searchBar.menu.findItem(R.id.homeFilterOption) ?: return
+        item.isVisible = binding.homeTabs.selectedTabPosition == HomeTab.LIBRARY.ordinal
+        item.setIcon(if (libraryTab.currentFilter() == ListFilter.ALL) R.drawable.ic_filter else R.drawable.ic_filter_active)
     }
 
     private fun setupOpenFab() {
@@ -432,6 +444,13 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         binding.homePager.offscreenPageLimit = HomeTab.entries.size - 1
 
         TabLayoutMediator(binding.homeTabs, binding.homePager) { tab, position ->
+            tab.setIcon(
+                when (HomeTab.entries[position]) {
+                    HomeTab.RECENT -> R.drawable.ic_history
+                    HomeTab.LIBRARY -> R.drawable.ic_book_bookmark
+                    HomeTab.FOLDERS -> R.drawable.ic_folder
+                }
+            )
             tab.setText(
                 when (HomeTab.entries[position]) {
                     HomeTab.RECENT -> R.string.home_tab_recent
@@ -440,6 +459,16 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
                 }
             )
         }.attach()
+        binding.homeTabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
+                binding.homeHeadline.text = tab.text
+                updateFilterOption()
+            }
+            override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
+        })
+        binding.homeHeadline.text = binding.homeTabs.getTabAt(binding.homeTabs.selectedTabPosition)?.text
+        binding.homeTabs.post { updateFilterOption() }
 
         binding.homePager.setCurrentItem(pref.getHomeTab().ordinal, false)
         binding.homePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {

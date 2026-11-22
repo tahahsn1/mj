@@ -1,6 +1,6 @@
 <!-- Written by Mudlej. License is GPLv3. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="BaseTheme" parent="Theme.Material3.DayNight">
+    <style name="BaseTheme" parent="Theme.Material3Expressive.DayNight">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -17,17 +17,34 @@
         <item name="colorErrorContainer">@color/md_theme_errorContainer</item>
         <item name="colorOnError">@color/md_theme_onError</item>
         <item name="colorOnErrorContainer">@color/md_theme_onErrorContainer</item>
-        <item name="android:colorBackground">@color/md_theme_surfaceContainerHigh</item>
         <item name="colorOnBackground">@color/md_theme_onBackground</item>
-        <item name="colorSurface">@color/md_theme_surfaceContainerHigh</item>
-        <item name="colorOnSurface">@color/md_theme_onSurface</item>
-        <item name="colorSurfaceContainer">@color/md_theme_surfaceContainerHigh</item>
-        <item name="colorSurfaceContainerLow">@color/md_theme_surfaceContainerHigh</item>
-        <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerHigh</item>
+        <item name="android:colorBackground">@color/md_theme_surface</item>
+        <item name="colorSurface">@color/md_theme_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/md_theme_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer</item>
         <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh</item>
-        <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHigh</item>
-        <item name="colorSurfaceBright">@color/md_theme_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
+        <item name="colorSurfaceBright">@color/md_theme_surface</item>
         <item name="colorSurfaceDim">@color/md_theme_surfaceContainerHigh</item>
+        <item name="colorOutlineVariant">@color/md_theme_outlineVariant</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.App.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.App.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.App.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.App.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.App.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.App.TitleSmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.App.LabelLarge</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.App.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.App.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.App.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.App.ExtraLarge</item>
+        <item name="materialAlertDialogTheme">@style/ChromeMaterialAlertDialog</item>
+        <item name="tabStyle">@style/ExpressiveTabs</item>
+        <item name="floatingActionButtonStyle">@style/ExpressiveFab</item>
+        <item name="preferenceTheme">@style/ExpressivePreferenceTheme</item>
+        <item name="toolbarStyle">@style/ExpressiveToolbar</item>
+        <item name="colorOnSurface">@color/md_theme_onSurface</item>
         <item name="colorSurfaceVariant">@color/md_theme_surfaceVariant</item>
         <item name="colorOnSurfaceVariant">@color/md_theme_onSurfaceVariant</item>
         <item name="colorOutline">@color/md_theme_outline</item>
@@ -40,15 +57,12 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
         <item name="elevationOverlayEnabled">false</item>
-        <item name="materialButtonStyle">@style/ChromeMaterialButton</item>
         <item name="actionBarTheme">@style/ChromeActionBarTheme</item>
         <item name="actionBarPopupTheme">@style/CustomPopupMenuTheme</item>
         <item name="actionOverflowMenuStyle">@style/CustomOverflowMenuStyle</item>
         <item name="popupMenuStyle">@style/CustomPopupMenuStyle</item>
         <item name="popupMenuBackground">@drawable/chrome_popup_background</item>
-        <item name="materialAlertDialogTheme">@style/ChromeMaterialAlertDialog</item>
         <item name="snackbarStyle">@style/ChromeSnackbar</item>
-        <item name="snackbarButtonStyle">@style/ChromeSnackbarButton</item>
         <item name="snackbarTextViewStyle">@style/ChromeSnackbarTextView</item>
 <!--        <item name="actionBarStyle">@style/MyActionBarStyle</item>-->
     </style>
@@ -105,15 +119,7 @@
         <item name="cornerSize">5%</item>
     </style>
 
-    <style name="ChromeMaterialButton" parent="Widget.Material3.Button">
-        <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">?attr/colorOnSurface</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="iconTint">?attr/colorOnSurface</item>
-        <item name="backgroundTint">?attr/colorSurfaceContainerHigh</item>
-        <item name="android:backgroundTint">?attr/colorSurfaceContainerHigh</item>
-        <item name="elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+    <style name="ChromeMaterialButton" parent="Widget.Material3Expressive.Button.TonalButton">
     </style>
 
     <style name="CustomMaterialButton" parent="@style/ChromeMaterialButton">
@@ -170,15 +176,11 @@
     </style>
 
 
-    <style name="ChromeMaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="buttonBarButtonStyle">@style/ChromeDialogButton</item>
-        <item name="buttonBarPositiveButtonStyle">@style/ChromeDialogButton</item>
-        <item name="buttonBarNegativeButtonStyle">@style/ChromeDialogButton</item>
-        <item name="buttonBarNeutralButtonStyle">@style/ChromeDialogButton</item>
-        <item name="android:buttonBarButtonStyle">@style/ChromeDialogButton</item>
-        <item name="android:buttonBarPositiveButtonStyle">@style/ChromeDialogButton</item>
-        <item name="android:buttonBarNegativeButtonStyle">@style/ChromeDialogButton</item>
-        <item name="android:buttonBarNeutralButtonStyle">@style/ChromeDialogButton</item>
+    <style name="ChromeMaterialAlertDialog" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/ExpressiveDialogTitle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/ExpressiveDialogPositiveButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/ExpressiveDialogTonalButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/ExpressiveDialogTonalButton</item>
     </style>
 
     <style name="CompactMaterialAlertDialog" parent="ChromeMaterialAlertDialog">
@@ -187,20 +189,15 @@
     </style>
 
     <style name="ChromeSnackbar" parent="Widget.Material3.Snackbar">
-        <item name="backgroundTint">?attr/colorSurfaceContainerHigh</item>
         <item name="shapeAppearance">@style/ChromeSnackbarShape</item>
-        <item name="elevation">6dp</item>
-        <item name="android:layout_margin">16dp</item>
     </style>
 
     <style name="ChromeSnackbarShape" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
+        <item name="cornerSize">28dp</item>
     </style>
 
     <style name="ChromeSnackbarTextView" parent="Widget.Material3.Snackbar.TextView">
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:alpha">1</item>
     </style>
 
     <style name="ChromeSnackbarButton" parent="Widget.Material3.Button.TextButton.Snackbar">
@@ -209,4 +206,139 @@
         <item name="android:backgroundTint">@android:color/transparent</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
+
+    <style name="TextAppearance.App.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.App.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.App.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.App.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.App.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.App.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.App.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerSize">14dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">22dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.Large" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerSize">30dp</item>
+    </style>
+
+    <style name="ShapeAppearance.App.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">40dp</item>
+    </style>
+
+    <style name="ExpressiveTabs" parent="Widget.Material3.TabLayout">
+        <item name="android:background">@drawable/expressive_tab_track</item>
+        <item name="tabIndicator">@drawable/expressive_tab_indicator</item>
+        <item name="tabIndicatorGravity">stretch</item>
+        <item name="tabIndicatorColor">?attr/colorPrimaryContainer</item>
+        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorAnimationMode">elastic</item>
+        <item name="tabTextColor">@color/expressive_tab_content</item>
+        <item name="tabIconTint">@color/expressive_tab_content</item>
+        <item name="tabInlineLabel">true</item>
+        <item name="tabRippleColor">@null</item>
+        <item name="tabTextAppearance">@style/TextAppearance.App.LabelLarge</item>
+    </style>
+
+    <style name="ExpressiveFab" parent="Widget.Material3Expressive.FloatingActionButton">
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="tint">?attr/colorOnPrimary</item>
+    </style>
+
+    <style name="ExpressiveToolbar" parent="Widget.Material3Expressive.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.App.TitleLarge</item>
+    </style>
+
+    <style name="ExpressiveFilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/expressive_chip_background</item>
+        <item name="android:textColor">@color/expressive_chip_text</item>
+        <item name="chipStrokeColor">@color/expressive_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">20dp</item>
+        <item name="chipStartPadding">10dp</item>
+        <item name="chipEndPadding">10dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.App.LabelLarge</item>
+    </style>
+
+    <style name="ExpressivePreferenceTheme" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/ExpressivePreference</item>
+        <item name="switchPreferenceCompatStyle">@style/ExpressiveSwitchPreference</item>
+        <item name="dialogPreferenceStyle">@style/ExpressiveDialogPreference</item>
+        <item name="checkBoxPreferenceStyle">@style/ExpressiveCheckBoxPreference</item>
+        <item name="editTextPreferenceStyle">@style/ExpressiveEditTextPreference</item>
+    </style>
+
+    <style name="ExpressivePreference" parent="Preference.Material">
+        <item name="android:layout">@layout/preference_expressive</item>
+    </style>
+
+    <style name="ExpressiveSwitchPreference" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/preference_expressive</item>
+    </style>
+
+    <style name="ExpressiveDialogPreference" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/preference_expressive</item>
+    </style>
+
+    <style name="ExpressiveCheckBoxPreference" parent="Preference.CheckBoxPreference.Material">
+        <item name="android:layout">@layout/preference_expressive</item>
+    </style>
+
+    <style name="ExpressiveEditTextPreference" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/preference_expressive</item>
+    </style>
+
+    <style name="ExpressiveDialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.App.HeadlineSmall</item>
+    </style>
+
+    <style name="ExpressiveDialogPositiveButton" parent="Widget.Material3.Button">
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+    </style>
+
+    <style name="ExpressiveDialogTonalButton" parent="Widget.Material3.Button.TextButton.Dialog">
+    </style>
 </resources>
+ 

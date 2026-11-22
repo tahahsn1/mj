@@ -32,26 +32,34 @@ import com.google.android.material.divider.MaterialDivider
 private const val COLOR_FALLBACK = 0
 private const val GRID_COLUMNS = 4
 private const val TILE_ICON_SIZE_DP = 26
+private const val TILE_HEIGHT_DP = 100
+private const val TILE_CONTAINER_WIDTH_DP = 64
+private const val TILE_CONTAINER_HEIGHT_DP = 52
+private const val TILE_TOP_PADDING_DP = 6
+private const val TILE_RIPPLE_RADIUS_DP = 18
+private const val TILE_RIPPLE_ALPHA = 40
+private const val MORE_BUTTON_HEIGHT_DP = 52
+private const val TILE_CONTAINER_RADIUS_DP = 26
 private const val TILE_VERTICAL_PADDING_DP = 10
 private const val QUICK_TILE_VERTICAL_PADDING_DP = 14
 private const val DISABLED_TILE_ALPHA = 0.38f
 private const val TILE_LABEL_TOP_PADDING_DP = 6
-private const val TILE_LABEL_HORIZONTAL_PADDING_DP = 2
-private const val TILE_LABEL_TEXT_SP = 12f
+private const val TILE_LABEL_HORIZONTAL_PADDING_DP = 3
+private const val TILE_LABEL_TEXT_SP = 13f
 private const val GRID_HORIZONTAL_PADDING_DP = 10
-private const val CONTENT_TOP_PADDING_DP = 4
-private const val CONTENT_BOTTOM_PADDING_DP = 8
-private const val HEADER_START_PADDING_DP = 24
+private const val CONTENT_TOP_PADDING_DP = 0
+private const val CONTENT_BOTTOM_PADDING_DP = 12
+private const val HEADER_START_PADDING_DP = 20
 private const val HEADER_END_PADDING_DP = 24
 private const val HEADER_LINE_GAP_DP = 12
-private const val HEADER_TOP_PADDING_DP = 6
+private const val HEADER_TOP_PADDING_DP = 10
 private const val HEADER_BOTTOM_PADDING_DP = 2
 private const val HEADER_TEXT_SP = 13f
 private const val DIALOG_VERTICAL_INSET_DP = 16
-private const val QUICK_TOP_PADDING_DP = 12
+private const val QUICK_TOP_PADDING_DP = 0
 private const val QUICK_BOTTOM_PADDING_DP = 16
-private const val MORE_BUTTON_HORIZONTAL_MARGIN_DP = 20
-private const val MORE_BUTTON_TOP_MARGIN_DP = 8
+private const val MORE_BUTTON_HORIZONTAL_MARGIN_DP = 16
+private const val MORE_BUTTON_TOP_MARGIN_DP = 6
 private const val SCROLLBAR_WIDTH_DP = 8
 private const val SCROLLBAR_END_INSET_DP = 4
 private const val SCROLLBAR_VERTICAL_INSET_DP = 20
@@ -85,7 +93,7 @@ private class TileStyle(
     val verticalPaddingDp: Int = TILE_VERTICAL_PADDING_DP,
 )
 
-fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent): AlertDialog {
+fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent): android.app.Dialog {
     val density = activity.resources.displayMetrics.density
     val textColor = MaterialColors.getColor(activity, R.attr.colorOnSurface, COLOR_FALLBACK)
     val rippleValue = TypedValue().also {
@@ -96,10 +104,13 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     var dismiss: () -> Unit = {}
 
     val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-    val scroll = ScrollView(activity).apply {
-        addView(column)
-        showScrollbarWhenScrollable(this, density)
+    val scroll = androidx.core.widget.NestedScrollView(activity).apply { addView(column) }
+    val sheet = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(com.google.android.material.bottomsheet.BottomSheetDragHandleView(activity))
+        addView(scroll)
     }
+    val bottomSheet = com.google.android.material.bottomsheet.BottomSheetDialog(activity)
     val headerColor = MaterialColors.getColor(activity, R.attr.colorPrimary, COLOR_FALLBACK)
 
     fun showAllSections() {
@@ -107,6 +118,7 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
         column.setPadding(0, dpToPx(CONTENT_TOP_PADDING_DP, density), 0, dpToPx(CONTENT_BOTTOM_PADDING_DP, density))
         addSections(activity, column, content.sections, style, headerColor) { dismiss() }
         scroll.scrollTo(0, 0)
+        bottomSheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
     }
 
     val quickActions = content.quickActions.filter { it.visible }
@@ -115,10 +127,11 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     } else {
         column.setPadding(0, dpToPx(QUICK_TOP_PADDING_DP, density), 0, dpToPx(QUICK_BOTTOM_PADDING_DP, density))
         val quickStyle = TileStyle(style.textColor, style.iconTint, style.rippleRes, density, QUICK_TILE_VERTICAL_PADDING_DP)
-        column.addView(buildTileGrid(activity, quickActions, GRID_COLUMNS, quickStyle) { dismiss() })
+        column.addView(buildTileGrid(activity, quickActions, GRID_COLUMNS, quickStyle, GRID_COLUMNS) { dismiss() })
         column.addView(
             MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonTonalStyle).apply {
                 setText(R.string.menu_more)
+                minimumHeight = dpToPx(MORE_BUTTON_HEIGHT_DP, density)
                 setIconResource(R.drawable.ic_small_arrow_down)
                 iconGravity = MaterialButton.ICON_GRAVITY_TEXT_END
                 setOnClickListener { showAllSections() }
@@ -141,15 +154,12 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
         )
     }
 
-    val dialog = MaterialAlertDialogBuilder(activity)
-        .setView(scroll)
-        .setBackgroundInsetTop(dpToPx(DIALOG_VERTICAL_INSET_DP, density))
-        .setBackgroundInsetBottom(dpToPx(DIALOG_VERTICAL_INSET_DP, density))
-        .create()
-    dismiss = { dialog.dismiss() }
-    dialog.show()
-    keepWithinMaxWidth(activity, dialog, scroll)
-    return dialog
+    bottomSheet.setContentView(sheet)
+    bottomSheet.behavior.skipCollapsed = true
+    bottomSheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+    dismiss = { bottomSheet.dismiss() }
+    bottomSheet.show()
+    return bottomSheet
 }
 
 private fun showScrollbarWhenScrollable(scroll: ScrollView, density: Float) {
@@ -238,7 +248,6 @@ private fun createSectionHeader(activity: MainActivity, @StringRes titleRes: Int
         setTextSize(TypedValue.COMPLEX_UNIT_SP, HEADER_TEXT_SP)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
-    val line = MaterialDivider(activity)
     return LinearLayout(activity).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -249,20 +258,18 @@ private fun createSectionHeader(activity: MainActivity, @StringRes titleRes: Int
             dpToPx(HEADER_BOTTOM_PADDING_DP, density),
         )
         addView(label)
-        addView(
-            line,
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = dpToPx(HEADER_LINE_GAP_DP, density)
-            },
-        )
     }
 }
+
+private enum class TileTone { PLAIN, EMPHASIZED, MORE }
 
 private fun buildTileGrid(
     activity: MainActivity,
     actions: List<ReaderAction>,
     columns: Int,
     style: TileStyle,
+    emphasizedCount: Int = 0,
+    trailing: View? = null,
     dismiss: () -> Unit,
 ): LinearLayout {
     val grid = LinearLayout(activity).apply {
@@ -270,12 +277,13 @@ private fun buildTileGrid(
         val padding = dpToPx(GRID_HORIZONTAL_PADDING_DP, style.density)
         setPadding(padding, 0, padding, 0)
     }
-    actions.chunked(columns).forEach { rowActions ->
+    val tiles = actions.mapIndexed { index, action ->
+        buildActionTile(activity, action, style, if (index < emphasizedCount) TileTone.EMPHASIZED else TileTone.PLAIN, dismiss)
+    } + listOfNotNull(trailing)
+    tiles.chunked(columns).forEach { rowTiles ->
         val row = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-        rowActions.forEach { action ->
-            row.addView(buildActionTile(activity, action, style, dismiss))
-        }
-        repeat(columns - rowActions.size) {
+        rowTiles.forEach { row.addView(it) }
+        repeat(columns - rowTiles.size) {
             row.addView(Space(activity), LinearLayout.LayoutParams(0, 0, 1f))
         }
         grid.addView(row)
@@ -287,38 +295,69 @@ private fun buildActionTile(
     activity: MainActivity,
     action: ReaderAction,
     style: TileStyle,
+    tone: TileTone,
     dismiss: () -> Unit,
 ): View {
+    val containerAttr = when (tone) {
+        TileTone.EMPHASIZED -> com.google.android.material.R.attr.colorPrimaryContainer
+        TileTone.MORE -> R.attr.colorPrimary
+        TileTone.PLAIN -> com.google.android.material.R.attr.colorSurfaceContainerHighest
+    }
+    val iconAttr = when (tone) {
+        TileTone.EMPHASIZED -> com.google.android.material.R.attr.colorOnPrimaryContainer
+        TileTone.MORE -> com.google.android.material.R.attr.colorOnPrimary
+        TileTone.PLAIN -> com.google.android.material.R.attr.colorOnSurface
+    }
+    val iconColor = MaterialColors.getColor(activity, iconAttr, COLOR_FALLBACK)
     val iconView = ImageView(activity).apply {
-        layoutParams = LinearLayout.LayoutParams(
-            dpToPx(TILE_ICON_SIZE_DP, style.density),
-            dpToPx(TILE_ICON_SIZE_DP, style.density),
-        )
         setImageDrawable(AppCompatResources.getDrawable(activity, action.iconRes))
-        imageTintList = style.iconTint
+        imageTintList = ColorStateList.valueOf(iconColor)
+    }
+    val iconContainer = android.widget.FrameLayout(activity).apply {
+        background = GradientDrawable().apply {
+            cornerRadius = dpToPx(TILE_CONTAINER_HEIGHT_DP, style.density) / 2f
+            setColor(MaterialColors.getColor(activity, containerAttr, COLOR_FALLBACK))
+        }
+        addView(
+            iconView,
+            android.widget.FrameLayout.LayoutParams(
+                dpToPx(TILE_ICON_SIZE_DP, style.density), dpToPx(TILE_ICON_SIZE_DP, style.density), Gravity.CENTER,
+            ),
+        )
     }
     val label = activity.getString(action.titleRes)
     val labelView = TextView(activity).apply {
         text = label
-        gravity = Gravity.CENTER
+        gravity = Gravity.CENTER_HORIZONTAL
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
         setTextColor(style.textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TILE_LABEL_TEXT_SP)
+        setLineSpacing(0f, 0.92f)
         val horizontalPadding = dpToPx(TILE_LABEL_HORIZONTAL_PADDING_DP, style.density)
         setPadding(horizontalPadding, dpToPx(TILE_LABEL_TOP_PADDING_DP, style.density), horizontalPadding, 0)
     }
+    val rippleMask = GradientDrawable().apply {
+        cornerRadius = dpToPx(TILE_RIPPLE_RADIUS_DP, style.density).toFloat()
+        setColor(android.graphics.Color.WHITE)
+    }
     return LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        val verticalPadding = dpToPx(style.verticalPaddingDp, style.density)
-        setPadding(0, verticalPadding, 0, verticalPadding)
+        gravity = Gravity.CENTER_HORIZONTAL
+        layoutParams = LinearLayout.LayoutParams(0, dpToPx(TILE_HEIGHT_DP, style.density), 1f)
+        setPadding(0, dpToPx(TILE_TOP_PADDING_DP, style.density), 0, 0)
         contentDescription = label
-        addView(iconView)
+        addView(
+            iconContainer,
+            LinearLayout.LayoutParams(
+                dpToPx(TILE_CONTAINER_WIDTH_DP, style.density), dpToPx(TILE_CONTAINER_HEIGHT_DP, style.density),
+            ),
+        )
         addView(labelView)
         if (action.enabled) {
-            setBackgroundResource(style.rippleRes)
+            background = android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(ColorUtils.setAlphaComponent(style.textColor, TILE_RIPPLE_ALPHA)), null, rippleMask,
+            )
             isClickable = true
             isFocusable = true
             setOnClickListener {

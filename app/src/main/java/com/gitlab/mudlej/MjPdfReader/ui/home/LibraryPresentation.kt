@@ -119,7 +119,6 @@ internal class LibraryPresentation(
         ): List<HomeSection> = buildList {
             if (!hasFullAccess()) add(HomeSection.PermissionCard())
             else if (showScanSetup()) add(HomeSection.ScanSetupCard)
-            add(HomeSection.Chips)
             if (filter == ListFilter.ALL && progress != null) add(HomeSection.ScanProgressRow(progress))
             if (itemsEmpty && (filter != ListFilter.ALL || progress == null) && !showScanSetup()) {
                 add(
