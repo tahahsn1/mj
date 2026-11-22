@@ -48,8 +48,11 @@ class NotesResultStoreTest {
 
     @After fun tearDown() {
         scope.cancel()
-        database.close()
-        Fixtures.deleteDirectoryForTest(DIRECTORY)
+        try {
+            if (::database.isInitialized) database.close()
+        } finally {
+            Fixtures.deleteDirectoryForTest(DIRECTORY)
+        }
     }
 
     private fun keyOf(file: File) = Uri.fromFile(file).normalizeScheme().toString()

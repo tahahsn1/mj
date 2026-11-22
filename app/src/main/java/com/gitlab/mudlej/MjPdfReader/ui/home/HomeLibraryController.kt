@@ -47,9 +47,10 @@ class HomeLibraryController(
         records: List<PdfRecord>,
         isCopy: (Uri) -> Boolean,
     ): List<RedundantCopy> {
+        val inScope = ScanScope.matcher(scanIndex.scopeRoots)
         val originals = scanIndex.entries.filter {
             it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
-                ScanScope.contains(scanIndex.scopeRoots, it.path) && !isCopy(Uri.fromFile(File(it.path)))
+                inScope(it.path) && !isCopy(Uri.fromFile(File(it.path)))
         }.groupBy { it.hash }
         return records.mapNotNull { record ->
             if (record.sourceUri == null || !isCopy(record.uri)) return@mapNotNull null
@@ -96,9 +97,9 @@ class HomeLibraryController(
         try {
             HomeRelinkTestHooks.awaitRelease()
             val (candidates, missing) = withContext(Dispatchers.Default) {
+                val inScope = ScanScope.matcher(scanIndex.scopeRoots)
                 scanIndex.entries.filter {
-                    it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
-                        ScanScope.contains(scanIndex.scopeRoots, it.path)
+                    it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE && inScope(it.path)
                 }.groupBy { it.hash } to
                     records.filter { availability[it.uri.toString()] == Availability.MISSING }
             }

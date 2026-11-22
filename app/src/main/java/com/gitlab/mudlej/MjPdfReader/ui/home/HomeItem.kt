@@ -37,7 +37,7 @@ data class HomeItem(
     internal fun nameKey(collation: NameCollation): CollationKey {
         val known = nameKey
         if (known != null && known.first === collation) return known.second
-        return collation.keyOf(sortKey).also { nameKey = collation to it }
+        return collation.keyOf(sortKey.lowercase(collation.locale)).also { nameKey = collation to it }
     }
 
     val available: Boolean
@@ -59,6 +59,7 @@ data class HomeItem(
     companion object {
 
         private const val ANNOTATED_SUFFIX = "-annotated"
+        private const val PDF_SUFFIX = ".pdf"
         val NEVER_OPENED: LocalDateTime = LocalDateTime.parse(PdfRecord.UNSET_DATE)
 
         fun from(
@@ -129,7 +130,7 @@ data class HomeItem(
         }
 
         private fun sortKeyOf(name: String): String {
-            return name.lowercase().removeSuffix(".pdf")
+            return if (name.endsWith(PDF_SUFFIX, ignoreCase = true)) name.dropLast(PDF_SUFFIX.length) else name
         }
     }
 }

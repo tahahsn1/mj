@@ -119,8 +119,9 @@ class LibraryNotesFinderTest {
         main: CoroutineDispatcher = Dispatchers.Unconfined,
         onProgress: () -> Unit = {},
         clock: () -> Long = { 0L },
+        scope: CoroutineScope = CoroutineScope(SupervisorJob() + io),
     ) = LibraryNotesFinder(
-        scope = CoroutineScope(SupervisorJob() + io),
+        scope = scope,
         probe = { request -> probe(request.item, request.password) },
         passwordFor = passwordFor,
         onProgress = onProgress,
@@ -148,6 +149,24 @@ class LibraryNotesFinderTest {
 
         override fun exit(slot: Int) {
             open.remove(slot)
+        }
+
+        @Volatile var closed = false
+
+        override fun close() {
+            closed = true
+        }
+    }
+
+    private class Queued : CoroutineDispatcher() {
+        private val tasks = ArrayDeque<Runnable>()
+
+        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+            tasks += block
+        }
+
+        fun runAll() {
+            while (true) (tasks.removeFirstOrNull() ?: return).run()
         }
     }
 
@@ -487,6 +506,61 @@ class LibraryNotesFinderTest {
         assertEquals(listOf("book", "plain"), titles(presentation.plan(emptyList(), index(changed, plain), emptyList())))
     }
 
+    @Test fun theDeathLimitHoldsForABookStampedByItsHashUntilTheHashChanges() {
+        val book = scanned("book")
+        val plain = scanned("plain")
+        val key = HomeItem.fromScan(book).stableKey
+        val stamp = FileStamp.ofHash(book.size, book.hash!!)
+        val once = NotesProbeEntry(key, stamp.size, stamp.lastModified, hasNotes = false, crashes = 1)
+        val store = FakeStore(once)
+        val probed = mutableListOf<String>()
+        val finder = finder(
+            probe = { item, _ ->
+                probed += item.title
+                NotesProbe.Result(true, 1)
+            },
+            store = store, guard = FakeGuard(key to stamp),
+            stampOf = { FileStamp.ofHash(it.sizeBytes, it.hash) },
+        )
+
+        assertEquals(listOf("plain"), hasNotesTitles(finder, book, plain))
+        assertEquals(listOf("plain"), probed)
+        assertEquals(2, store.rows.getValue(key).crashes)
+        assertEquals(stamp.lastModified, store.rows.getValue(key).lastModified)
+
+        val replaced = book.copy(hash = "hash-of-the-replaced-book")
+        finder.recheck()
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(replaced, plain), emptyList())
+        assertEquals(listOf("book", "plain"), titles(presentation.plan(emptyList(), index(replaced, plain), emptyList())))
+        assertEquals(listOf("plain", "book"), probed)
+    }
+
+    @Test fun aBookStampedByItsHashIsProbedOnceMoreAfterOneDeath() {
+        val book = scanned("book")
+        val key = HomeItem.fromScan(book).stableKey
+        val probed = mutableListOf<String>()
+        val finder = finder(
+            probe = { item, _ ->
+                probed += item.title
+                NotesProbe.Result(true, 1)
+            },
+            store = FakeStore(), guard = FakeGuard(key to FileStamp.ofHash(book.size, book.hash!!)),
+            stampOf = { FileStamp.ofHash(it.sizeBytes, it.hash) },
+        )
+
+        assertEquals(listOf("book"), hasNotesTitles(finder, book))
+        assertEquals(listOf("book"), probed)
+    }
+
+    @Test fun aStampMadeFromAHashIsNeverAModifiedTimeAndDiffersByHash() {
+        val first = FileStamp.ofHash(0, "h2aaaa")
+        assertTrue(first.lastModified < 0)
+        assertEquals(first, FileStamp.ofHash(0, "h2aaaa"))
+        assertTrue(first != FileStamp.ofHash(0, "h2aaab"))
+        assertTrue(FileStamp.ofHash(0, "").lastModified < 0)
+    }
+
     @Test fun aPausedSearchProbesNothingUntilItIsResumed() {
         val book = scanned("book")
         var probes = 0
@@ -505,6 +579,118 @@ class LibraryNotesFinderTest {
 
         assertEquals(listOf("book"), titles(presentation.plan(emptyList(), index(book), emptyList())))
         assertEquals(1, probes)
+    }
+
+    @Test fun aSearchStoppedBeforeItsWorkerStartedLeavesTheWorkerFree() {
+        val book = scanned("book")
+        var probes = 0
+        val queued = Queued()
+        val finder = finder(probe = { _, _ ->
+            probes++
+            NotesProbe.Result(true, 1)
+        }, io = queued)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        finder.pause()
+        queued.runAll()
+        assertEquals(0, probes)
+
+        finder.resume()
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+
+        assertEquals(1, probes)
+        assertEquals(listOf("book"), titles(presentation.plan(emptyList(), index(book), emptyList())))
+    }
+
+    @Test fun aSearchStartedAfterItsOwnerIsGoneStartsNoWorker() {
+        val book = scanned("book")
+        var probes = 0
+        val queued = Queued()
+        val scope = CoroutineScope(SupervisorJob() + queued)
+        val finder = finder(probe = { _, _ ->
+            probes++
+            NotesProbe.Result(true, 1)
+        }, io = queued, scope = scope)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+        queued.runAll()
+
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+
+        assertEquals(0, probes)
+    }
+
+    @Test fun theProbeMarksAreClosedOnceTheOwnerIsGoneAndItsWorkersAreDone() {
+        val book = scanned("book")
+        val guard = FakeGuard()
+        val queued = Queued()
+        val scope = CoroutineScope(SupervisorJob() + queued)
+        val finder = finder(probe = { _, _ -> NotesProbe.Result(true, 1) }, guard = guard, io = queued, scope = scope)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        presentation(finder).plan(emptyList(), index(book), emptyList())
+
+        scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel()
+        assertEquals(false, guard.closed)
+
+        queued.runAll()
+        assertEquals(true, guard.closed)
+        assertTrue(guard.open.isEmpty())
+    }
+
+    @Test fun aFileThatCrashedTheScanWorkerAfterItChangedKeepsItsStoredAnswerAndIsNotProbed() {
+        val book = scanned("book")
+        val probed = mutableListOf<String>()
+        val finder = finder(probe = { item, _ ->
+            probed += item.title
+            NotesProbe.Result(true, 1)
+        })
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        assertEquals(listOf("book"), probed)
+
+        val crashing = book.copy(
+            lastModified = 9_000,
+            metadataState = ScannedPdfMetadataState.FAILED, metadataFailure = ScannedPdfMetadataFailure.WORKER_CRASH,
+        )
+        finder.recheck()
+        presentation.plan(emptyList(), index(crashing), emptyList())
+        val plan = presentation.plan(emptyList(), index(crashing), emptyList())
+
+        assertEquals(listOf("book"), probed)
+        assertEquals(listOf("book"), titles(plan))
+    }
+
+    @Test fun aProbeCutShortByAStopIsNotCountedAsChecked() {
+        val book = scanned("book")
+        var probes = 0
+        val queued = Queued()
+        lateinit var finder: LibraryNotesFinder
+        finder = finder(probe = { _, _ ->
+            probes++
+            if (probes == 1) {
+                finder.stop()
+                null
+            } else {
+                NotesProbe.Result(true, 1)
+            }
+        }, io = queued)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+        assertEquals(1, probes)
+
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+
+        assertEquals(2, probes)
+        assertEquals(listOf("book"), titles(presentation.plan(emptyList(), index(book), emptyList())))
     }
 
     @Test fun aFileThatCrashedTheScanWorkerIsNotProbed() {

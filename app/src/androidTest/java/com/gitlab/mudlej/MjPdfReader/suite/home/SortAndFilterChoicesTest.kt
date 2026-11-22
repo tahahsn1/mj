@@ -218,6 +218,37 @@ class SortAndFilterChoicesTest {
     }
 
     @Test
+    @TestId("HOME-104")
+    fun changingTheSortReturnsToTheTopOfAFolder() {
+        val directory = rules.testDirectory.directory()
+        val seeds = (1..40).map { BookSeed(HomeFixtures.ALPHA, name = "Book $it.pdf", record = false) } +
+            BookSeed(LARGE, record = false)
+        HomeBaselines.scopedLibrary(directory, *seeds.toTypedArray())
+        SettingsSeeder.seed(Preferences.homeFolderFlatKey, true)
+
+        home.launchFromLauncher()
+        home.library().awaitItemCount(seeds.size)
+        val folders = home.selectTab(HomeTab.FOLDERS)
+        folders.tapFolder(directory.name)
+        folders.awaitItemCount(seeds.size)
+        assertEquals("Book 1", folders.titles().first())
+        val top = folders.items().first().stableKey
+        folders.scrollToStableKey(folders.item("Book 15").stableKey)
+        Await.until("the folder is scrolled away from its first book") {
+            folders.firstVisibleAnchor()?.stableKey.let { it != null && it != top }
+        }
+
+        home.openOverflowMenu()
+        home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
+        home.dismissOverflowMenu()
+        Await.until("the largest file leads the folder") { folders.titles().firstOrNull() == "highlights-huge" }
+
+        Await.until("the folder shows its first book again") {
+            folders.firstVisibleAnchor()?.stableKey == folders.items().first().stableKey
+        }
+    }
+
+    @Test
     @TestId("HOME-96")
     fun theFilterNarrowsTheSelectedChip() {
         HomeBaselines.scopedLibrary(

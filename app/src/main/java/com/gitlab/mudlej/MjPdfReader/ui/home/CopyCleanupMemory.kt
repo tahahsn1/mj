@@ -8,10 +8,13 @@ internal class CopyCleanupMemory(private val sharedPreferences: SharedPreference
     fun keptHashes(): Set<String> = sharedPreferences.getStringSet(KEY, emptySet()).orEmpty().toSet()
 
     fun keep(hashes: Collection<String>) {
-        sharedPreferences.edit().putStringSet(KEY, keptHashes() + hashes).apply()
+        synchronized(WRITES) {
+            sharedPreferences.edit().putStringSet(KEY, keptHashes() + hashes).apply()
+        }
     }
 
     private companion object {
         const val KEY = "copyCleanupDeclinedHashes"
+        val WRITES = Any()
     }
 }

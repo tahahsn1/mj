@@ -751,7 +751,7 @@
     <string name="home_empty_message">इस डिवाइस पर आपके द्वारा खोली गई PDF यहाँ दिखाई देंगी।</string>
     <string name="home_empty_status_title">अभी तक यहाँ कुछ नहीं</string>
     <string name="home_empty_status_message">उनकी पढ़ने की स्थिति सेट करने के लिए PDF को लंबे समय तक दबाएं।</string>
-    <string name="home_empty_not_started_message">आपने अपनी लाइब्रेरी की हर PDF खोल ली है।</string>
+    <string name="home_empty_not_started_message">जो PDF आपने अभी तक नहीं खोली हैं, वे यहाँ दिखती हैं।</string>
     <string name="home_empty_bookmarked_message">पढ़ते समय किसी पृष्ठ को बुकमार्क करें और किताब यहाँ दिखेगी।</string>
     <string name="home_empty_notes_message">नोट्स या नोट वाले हाइलाइट्स वाली PDF यहाँ दिखती हैं।</string>
     <string name="home_empty_all_title">कोई PDF नहीं मिली</string>

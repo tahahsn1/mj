@@ -35,7 +35,8 @@ data class HomeSort(val order: HomeSortOrder, val reversed: Boolean = false) {
         fun descendingByDefault(order: HomeSortOrder): Boolean = order != HomeSortOrder.NAME
 
         private fun isKnown(order: HomeSortOrder, item: HomeItem): Boolean = when (order) {
-            HomeSortOrder.NAME, HomeSortOrder.PROGRESS -> true
+            HomeSortOrder.NAME -> true
+            HomeSortOrder.PROGRESS -> item.length > 0 || !item.hasBeenOpened
             HomeSortOrder.LAST_OPENED -> item.hasBeenOpened
             HomeSortOrder.DATE_MODIFIED -> item.lastModified > 0
             HomeSortOrder.SIZE -> item.sizeBytes > 0
@@ -76,7 +77,7 @@ internal class NameCollation(val locale: Locale) {
 
     fun compare(a: HomeItem, b: HomeItem): Int {
         val byKey = a.nameKey(this).compareTo(b.nameKey(this))
-        return if (byKey != 0) byKey else NaturalOrder.compare(a.sortKey, b.sortKey)
+        return if (byKey != 0) byKey else NaturalOrder.compare(a.sortKey.lowercase(locale), b.sortKey.lowercase(locale))
     }
 
     fun <T> sorted(items: Collection<T>, name: (T) -> String): List<T> {
@@ -201,15 +202,13 @@ object NaturalOrder : Comparator<String> {
             }
             val end = digitRunEnd(name, index)
             val first = firstSignificant(name, index, end)
-            val length = (end - first).coerceAtMost(MAX_COUNTED_DIGITS)
-            out.append('0' + length / 10).append('0' + length % 10)
+            val length = (end - first).toString()
+            out.append('0' + length.length).append(length)
             for (digit in first until end) out.append('0' + Character.digit(name[digit], 10))
             index = end
         }
         return out.toString()
     }
-
-    private const val MAX_COUNTED_DIGITS = 99
 
     private fun asciiDigit(char: Char): Char =
         if (Character.isDigit(char)) '0' + Character.digit(char, 10) else char

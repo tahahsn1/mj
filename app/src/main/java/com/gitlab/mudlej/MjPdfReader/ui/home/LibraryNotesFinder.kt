@@ -11,6 +11,8 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -32,7 +34,18 @@ internal interface NotesResultStore {
     fun exists(uri: String): Boolean
 }
 
-internal data class FileStamp(val size: Long, val lastModified: Long, val token: String = "")
+internal data class FileStamp(val size: Long, val lastModified: Long, val token: String = "") {
+    companion object {
+        private const val FNV_OFFSET = -3750763034362895579L
+        private const val FNV_PRIME = 1099511628211L
+
+        fun ofHash(size: Long, hash: String): FileStamp {
+            var mixed = FNV_OFFSET
+            for (char in hash) mixed = (mixed xor char.code.toLong()) * FNV_PRIME
+            return FileStamp(size, -1L - (mixed and Long.MAX_VALUE))
+        }
+    }
+}
 
 internal class LibraryNotesFinder(
     private val scope: CoroutineScope,
@@ -107,6 +120,10 @@ internal class LibraryNotesFinder(
     private val jobs = arrayOfNulls<Job>(busy.size)
     private var run: Run? = null
 
+    init {
+        scope.coroutineContext[Job]?.invokeOnCompletion { guard?.close() }
+    }
+
     suspend fun restore() {
         val store = store ?: return
         if (restored) return
@@ -153,9 +170,10 @@ internal class LibraryNotesFinder(
         for (item in candidates) {
             val key = item.stableKey
             val known = results[key]
+            val unsafe = unsafePaths.isNotEmpty() && item.uri.path in unsafePaths
             if (known == null) {
                 when {
-                    unsafePaths.isNotEmpty() && item.uri.path in unsafePaths -> checked++
+                    unsafe -> checked++
                     item.isScanOnly -> neverOpened += item
                     else -> unchecked += item
                 }
@@ -163,7 +181,7 @@ internal class LibraryNotesFinder(
             }
             checked++
             if (known.hasNotes) withNotes += key
-            if (rows[key] != rowOf(item)) queue += item
+            if (!unsafe && rows[key] != rowOf(item)) queue += item
         }
         val unconfirmed = queue.size
         queue += unchecked
@@ -201,14 +219,15 @@ internal class LibraryNotesFinder(
         if (checkedAs.isNotEmpty()) recheck()
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
     private fun fill() {
         for (slot in busy.indices) {
-            if (paused || work.done) return
+            if (paused || work.done || !scope.isActive) return
             if (busy[slot]) continue
             busy[slot] = true
             val current = run ?: Run(clock()).also { run = it }
             current.active++
-            jobs[slot] = scope.launch(io) { worker(slot, current) }
+            jobs[slot] = scope.launch(io, CoroutineStart.ATOMIC) { worker(slot, current) }
         }
     }
 
@@ -285,6 +304,7 @@ internal class LibraryNotesFinder(
     private suspend fun settle(check: Check, run: Run, slot: Int) {
         val stamp = check.stamp
         val result = probed(check.item, stamp, slot)
+        if (result == null) coroutineContext.ensureActive()
         val found = result?.hasNotes == true
         val crashes = if (result == null && check.known?.stamp == stamp) check.known.crashes else 0
         results[check.key] = Known(stamp, found, failed = result == null, crashes = crashes)

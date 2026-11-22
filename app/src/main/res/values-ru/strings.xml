@@ -751,7 +751,7 @@
     <string name="home_empty_message">PDF, открытые вами на этом устройстве, появятся здесь.</string>
     <string name="home_empty_status_title">Здесь пока пусто</string>
     <string name="home_empty_status_message">Нажмите и удерживайте PDF, чтобы задать статус чтения.</string>
-    <string name="home_empty_not_started_message">Вы открыли все PDF в своей библиотеке.</string>
+    <string name="home_empty_not_started_message">Здесь появляются PDF, которые вы ещё не открывали.</string>
     <string name="home_empty_bookmarked_message">Добавьте закладку во время чтения, и книга появится здесь.</string>
     <string name="home_empty_notes_message">Здесь появляются PDF с заметками или выделениями с заметками.</string>
     <string name="home_empty_all_title">PDF не найдены</string>

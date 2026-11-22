@@ -62,7 +62,7 @@ internal class NotesProbe(context: Context) {
     fun readsNotesWithoutPageContent(): Boolean = pdfium.readsNotesWithoutPageContent()
 
     fun stampOf(item: HomeItem): FileStamp {
-        val file = fileOf(item.uri) ?: return FileStamp(item.sizeBytes, item.lastModified, item.hash)
+        val file = fileOf(item.uri) ?: return FileStamp.ofHash(item.sizeBytes, item.hash)
         return try {
             val stat = Os.stat(file.path)
             val modified = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {

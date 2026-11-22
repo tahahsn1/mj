@@ -751,7 +751,7 @@
     <string name="home_empty_message">Les PDF que vous ouvrez sur cet appareil apparaîtront ici.</string>
     <string name="home_empty_status_title">Rien ici pour l\'instant</string>
     <string name="home_empty_status_message">Appuyez longuement sur des PDF pour définir leur statut de lecture.</string>
-    <string name="home_empty_not_started_message">Vous avez ouvert tous les PDF de votre bibliothèque.</string>
+    <string name="home_empty_not_started_message">Les PDF que vous n\'avez pas encore ouverts apparaissent ici.</string>
     <string name="home_empty_bookmarked_message">Ajoutez un marque-page pendant la lecture et le livre apparaîtra ici.</string>
     <string name="home_empty_notes_message">Les PDF avec des notes ou des surlignages annotés apparaissent ici.</string>
     <string name="home_empty_all_title">Aucun PDF trouvé</string>

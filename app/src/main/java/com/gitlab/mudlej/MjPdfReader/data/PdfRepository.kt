@@ -578,7 +578,7 @@ class PdfRepository(private val database: AppDatabase) {
     }
 
     suspend fun clearNotesProbes() {
-        safeWrite {
+        withContext(Dispatchers.IO) {
             database.notesProbeEntryDao().deleteAll()
         }
     }

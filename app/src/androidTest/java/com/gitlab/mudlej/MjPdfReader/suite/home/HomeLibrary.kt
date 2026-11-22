@@ -9,6 +9,7 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.UserBookmark
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeItem
 import com.gitlab.mudlej.MjPdfReader.ui.home.NotesProbe
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -143,13 +144,16 @@ object HomeLibrary {
         database.notesProbeEntryDao().upsertAll(listOf(entry))
     }
 
-    fun notesResultFor(book: SeededBook, hasNotes: Boolean) = NotesProbeEntry(
-        uri = book.uri.normalizeScheme().toString(),
-        size = book.file.length(),
-        lastModified = book.file.lastModified(),
-        hasNotes = hasNotes,
-        rulesVersion = NotesProbe.RULES_VERSION,
-    )
+    fun notesResultFor(book: SeededBook, hasNotes: Boolean): NotesProbeEntry {
+        val stamp = NotesProbe(TestEnvironment.targetContext).stampOf(HomeItem.fromScan(scannedEntryFor(book, null)))
+        return NotesProbeEntry(
+            uri = book.uri.normalizeScheme().toString(),
+            size = stamp.size,
+            lastModified = stamp.lastModified,
+            hasNotes = hasNotes,
+            rulesVersion = NotesProbe.RULES_VERSION,
+        )
+    }
 
     fun notesResults(): List<NotesProbeEntry> = database.notesProbeEntryDao().findAll()
 

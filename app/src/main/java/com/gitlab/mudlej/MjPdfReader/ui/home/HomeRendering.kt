@@ -283,6 +283,7 @@ internal class HomeRendering(
         if (!isStorageAccessCurrent(access)) return false
         foldersTab.render(visibleItems, displayIndex)
         if (binding.searchView.isShowing) submitSearchResults(visibleItems, displayIndex)
+        if (!isStorageAccessCurrent(access)) return false
         lastPresentedScanIndex = displayIndex
         allItems = visibleItems
         if (snapshot != null) {
@@ -341,8 +342,9 @@ internal class HomeRendering(
             val results = libraryController.searchAll(items, libraryScanner.libraryEntries(scanIndex), query, sort)
             results to ListChange.between(shown, results)
         }
-        if (query != binding.searchView.editText.text?.toString().orEmpty()) return
-        searchResultsAdapter.submitChangeInPlace(results, change)
+        val typed = { binding.searchView.editText.text?.toString().orEmpty() }
+        if (query != typed()) return
+        searchResultsAdapter.submitChangeInPlace(results, change, isCurrent = { query == typed() })
     }
 
     fun showStats() {

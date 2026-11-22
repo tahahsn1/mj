@@ -30,6 +30,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks.SaveFault
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.canWriteToDownloadFolder
@@ -307,7 +308,12 @@ class AnnotationSaveController(
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             .addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, sourceUri)
-        updateDestinationLauncher.launch(intent)
+        updateDestinationLauncher.launchPicker(intent, ::onDestinationPickerMissing)
+    }
+
+    private fun onDestinationPickerMissing() {
+        clearPendingRequests()
+        AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
     }
 
     private fun launchCreateDestinationPicker() {
@@ -322,7 +328,7 @@ class AnnotationSaveController(
             .addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             .putExtra(Intent.EXTRA_TITLE, suggestedAnnotatedFileName(pdf.name))
         intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, sourceUri)
-        createDestinationLauncher.launch(intent)
+        createDestinationLauncher.launchPicker(intent, ::onDestinationPickerMissing)
     }
 
     @SuppressLint("WrongConstant")

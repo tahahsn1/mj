@@ -69,9 +69,10 @@ class TemporaryCopyImporter(
             return
         }
         val record = pdfRepository.findRecord(fileHash) ?: return
-        val scannedFile = pdfRepository.findScannedPdfsByHash(fileHash)
-            .map { File(it.path) }
-            .firstOrNull { it.canRead() }
+        val openShared = { context.contentResolver.openInputStream(uri) }
+        val scannedFile = originalFinder.firstWithTheBytes(
+            pdfRepository.findScannedPdfsByHash(fileHash).map { File(it.path) }, openShared,
+        )
         if (scannedFile != null) {
             useOriginal(record, scannedFile, uri)
             return
@@ -80,7 +81,9 @@ class TemporaryCopyImporter(
             return
         }
         val sizeBytes = DocumentSize.of(context, uri)
-        val original = if (PermissionManager.hasFullAccess(context)) originalFinder.find(fileHash, sizeBytes) else null
+        val original = if (PermissionManager.hasFullAccess(context)) {
+            originalFinder.find(fileHash, sizeBytes, openShared)
+        } else null
         if (original != null) {
             useOriginal(record, original, uri)
             return

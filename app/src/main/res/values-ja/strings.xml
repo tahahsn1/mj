@@ -852,7 +852,7 @@
     <string name="home_empty_message">この端末で開いたPDFがここに表示されます。</string>
     <string name="home_empty_status_title">まだ何もありません</string>
     <string name="home_empty_status_message">PDFを長押しすると、読書状況を設定できます。</string>
-    <string name="home_empty_not_started_message">ライブラリのPDFはすべて開いています。</string>
+    <string name="home_empty_not_started_message">まだ開いていないPDFがここに表示されます。</string>
     <string name="home_empty_bookmarked_message">読書中にページにしおりを付けると、本がここに表示されます。</string>
     <string name="home_empty_notes_message">メモ付きのPDFや、メモ付きハイライトのあるPDFがここに表示されます。</string>
     <string name="home_empty_all_title">PDFが見つかりません</string>

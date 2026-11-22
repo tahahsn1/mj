@@ -751,7 +751,7 @@
     <string name="home_empty_message">Bu cihazda açtığınız PDF\'ler burada görünecek.</string>
     <string name="home_empty_status_title">Burada henüz bir şey yok</string>
     <string name="home_empty_status_message">Okuma durumlarını ayarlamak için PDF\'lere uzun basın.</string>
-    <string name="home_empty_not_started_message">Kitaplığınızdaki tüm PDF\'leri açtınız.</string>
+    <string name="home_empty_not_started_message">Henüz açmadığınız PDF\'ler burada görünür.</string>
     <string name="home_empty_bookmarked_message">Okurken bir sayfaya yer işareti koyun, kitap burada görünür.</string>
     <string name="home_empty_notes_message">Notlu veya notlu vurgulamaları olan PDF\'ler burada görünür.</string>
     <string name="home_empty_all_title">PDF bulunamadı</string>

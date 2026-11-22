@@ -22,6 +22,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.filters.SdkSuppress
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -496,6 +497,34 @@ class SharedCopyIntakeTest {
             assertEquals("the record remembers which link it was opened from", shared.toString(), record.sourceUri)
             IntakeDialogs.holdAbsent(IntakeDialogs.string(R.string.copy_consent_title))
             IntakeReader.holdNoDurableCopy()
+        }
+    }
+
+    @Test
+    @TestId("INTAKE-65")
+    fun aScannedFileThatChangedSinceItWasIndexedIsNotLinkedToAShare() {
+        StubSharer.requireInstalled()
+        assertTrue("the suite baseline grants file access", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
+        val asset = TestEnvironment.testContext.assets.open(ASSET_NAME).use { it.readBytes() }
+        val bytes = Fixtures.asDocumentFoundNowhereElse(asset)
+        val changed = Fixtures.pushBytes(
+            Fixtures.asDocumentFoundNowhereElse(asset), suite.testDirectory.fileNamed("changed-since-the-scan.pdf"),
+        )
+        val identity = DocumentIdentity.fromForwardRead(bytes.inputStream())!!.identity
+        IntakeDb.insertScannedEntry(changed.absolutePath, identity, changed)
+        val shared = StubSharer.publish(SHARED_NAME, bytes)
+
+        ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
+            reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
+            val hash = reader.awaitFileHashResolved()
+            assertEquals("the scan row names the shared document", identity, hash)
+
+            IntakeDialogs.awaitShowing(IntakeDialogs.string(R.string.copy_consent_title), Await.LONG_TIMEOUT_MS)
+            assertEquals(
+                "the record still points at the share", shared.toString(), IntakeDb.record(hash)?.uri?.toString(),
+            )
+            IntakeDialogs.tap(IntakeDialogs.string(R.string.copy_consent_just_open))
         }
     }
 

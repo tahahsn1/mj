@@ -751,7 +751,7 @@
     <string name="home_empty_message">PDFs, die Sie auf diesem Gerät öffnen, erscheinen hier.</string>
     <string name="home_empty_status_title">Noch nichts hier</string>
     <string name="home_empty_status_message">Halten Sie PDFs lange gedrückt, um ihren Lesestatus festzulegen.</string>
-    <string name="home_empty_not_started_message">Sie haben jede PDF in Ihrer Bibliothek geöffnet.</string>
+    <string name="home_empty_not_started_message">PDFs, die Sie noch nicht geöffnet haben, erscheinen hier.</string>
     <string name="home_empty_bookmarked_message">Setzen Sie beim Lesen ein Lesezeichen, dann erscheint das Buch hier.</string>
     <string name="home_empty_notes_message">PDFs mit Notizen oder Markierungen mit Notiz erscheinen hier.</string>
     <string name="home_empty_all_title">Keine PDFs gefunden</string>

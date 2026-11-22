@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
+import android.content.SharedPreferences
 import android.net.Uri
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase_Impl
 import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
@@ -16,6 +17,10 @@ import com.gitlab.mudlej.MjPdfReader.support.InMemorySharedPreferences
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import java.io.File
 import java.time.LocalDateTime
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -93,6 +98,32 @@ class RedundantCopiesTest {
                 listOf(entry("/books/first.pdf", "first"), entry("/books/second.pdf", "second")),
             ),
         )
+    }
+
+    @Test fun keepChoicesMadeAtTheSameTimeAreBothKept() {
+        val firstHasRead = CountDownLatch(1)
+        val secondIsDone = CountDownLatch(1)
+        val reads = AtomicInteger()
+        val slowFirstRead = object : SharedPreferences by preferences {
+            override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? {
+                val value = preferences.getStringSet(key, defValues)
+                if (reads.getAndIncrement() == 0) {
+                    firstHasRead.countDown()
+                    secondIsDone.await(300, TimeUnit.MILLISECONDS)
+                }
+                return value
+            }
+        }
+        val first = thread { CopyCleanupMemory(slowFirstRead).keep(listOf("one")) }
+        firstHasRead.await()
+        val second = thread {
+            CopyCleanupMemory(preferences).keep(listOf("two"))
+            secondIsDone.countDown()
+        }
+        first.join()
+        second.join()
+
+        assertEquals("neither choice replaces the other", setOf("one", "two"), memory.keptHashes())
     }
 
     @Test fun noHashesAreDeclinedByDefault() {

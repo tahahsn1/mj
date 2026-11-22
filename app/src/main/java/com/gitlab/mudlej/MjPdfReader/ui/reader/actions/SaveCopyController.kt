@@ -15,6 +15,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.DurableCopyStore
 import com.gitlab.mudlej.MjPdfReader.core.io.ensurePdfFileName
 import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
@@ -74,7 +75,11 @@ class SaveCopyController(
             .putExtra(Intent.EXTRA_TITLE, ensurePdfFileName(pdf.name))
         vm.saveCopySourceUri = sourceUri
         vm.saveCopyLoadToken = vm.currentLoadToken
-        createDocumentLauncher.launch(intent)
+        createDocumentLauncher.launchPicker(intent) {
+            vm.saveCopySourceUri = null
+            vm.saveCopyLoadToken = null
+            AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
+        }
     }
 
     fun handleDestination(destinationUri: Uri?) {

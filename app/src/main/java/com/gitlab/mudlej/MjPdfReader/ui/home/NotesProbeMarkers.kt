@@ -10,14 +10,14 @@ internal interface ProbeGuard {
     fun killed(): List<Pair<String, FileStamp>>
     fun enter(slot: Int, uri: String, stamp: FileStamp)
     fun exit(slot: Int)
+    fun close()
 }
 
 internal class NotesProbeMarkers(private val directory: File) : ProbeGuard {
     private val slots = ConcurrentHashMap<Int, RandomAccessFile>()
 
     override fun killed(): List<Pair<String, FileStamp>> {
-        slots.values.forEach { runCatching { it.close() } }
-        slots.clear()
+        close()
         val files = directory.listFiles().orEmpty()
         val killed = files.mapNotNull { file -> runCatching { parse(file.readText()) }.getOrNull() }
         files.forEach { it.delete() }
@@ -41,6 +41,12 @@ internal class NotesProbeMarkers(private val directory: File) : ProbeGuard {
 
     override fun exit(slot: Int) {
         runCatching { slots[slot]?.let { file -> synchronized(file) { file.setLength(0) } } }
+    }
+
+    override fun close() {
+        for (slot in slots.keys.toList()) {
+            slots.remove(slot)?.let { file -> runCatching { synchronized(file) { file.close() } } }
+        }
     }
 
     private fun parse(text: String): Pair<String, FileStamp>? {

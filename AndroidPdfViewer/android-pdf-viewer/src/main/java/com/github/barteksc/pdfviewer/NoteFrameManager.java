@@ -94,11 +94,14 @@ final class NoteFrameManager {
     }
 
     private void showHiddenNote() {
-        PDFView.PageNote hidden = hiddenNote;
-        hiddenNote = null;
-        if (hidden != null) {
-            pdfView.setNoteHidden(hidden, false);
+        if (hiddenNote != null && pdfView.setNoteHidden(hiddenNote, false)) {
+            hiddenNote = null;
         }
+    }
+
+    void recycle() {
+        clear();
+        hiddenNote = null;
     }
 
     PDFView.PageNote getNote() {

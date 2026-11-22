@@ -1799,6 +1799,32 @@ class PdfFile implements ViewportMath.Layout {
         boolean apply(int docPage);
     }
 
+    private interface DocumentSave {
+        boolean to(ParcelFileDescriptor fd) throws IOException;
+    }
+
+    private static final class HiddenNote {
+        final int pageIndex;
+        final int annotationIndex;
+        final String groupKey;
+
+        HiddenNote(int pageIndex, int annotationIndex, String groupKey) {
+            this.pageIndex = pageIndex;
+            this.annotationIndex = annotationIndex;
+            this.groupKey = groupKey;
+        }
+
+        boolean is(int page, int index, String group) {
+            if (page != pageIndex) {
+                return false;
+            }
+            boolean grouped = groupKey != null && !groupKey.isEmpty();
+            return grouped ? groupKey.equals(group) : index == annotationIndex;
+        }
+    }
+
+    private HiddenNote hiddenNote;
+
     private boolean writeNote(int pageIndex, NoteWrite write) {
         if (disposed || pdfDocument == null) {
             return false;
@@ -1839,8 +1865,18 @@ class PdfFile implements ViewportMath.Layout {
     }
 
     public boolean setNoteAnnotationHidden(int pageIndex, int annotationIndex, String groupKey, boolean hidden) {
-        return writeNote(pageIndex, docPage -> pdfiumCore.setNoteAnnotationHidden(pdfDocument, docPage,
-                annotationIndex, groupKey, hidden));
+        return writeNote(pageIndex, docPage -> {
+            boolean changed = pdfiumCore.setNoteAnnotationHidden(pdfDocument, docPage, annotationIndex, groupKey,
+                    hidden);
+            if (changed) {
+                hiddenNote = hidden ? new HiddenNote(pageIndex, annotationIndex, groupKey) : null;
+            }
+            return changed;
+        });
+    }
+
+    private boolean setHidden(HiddenNote note, boolean hidden) {
+        return setNoteAnnotationHidden(note.pageIndex, note.annotationIndex, note.groupKey, hidden);
     }
 
     public boolean setNoteAnnotationColor(int pageIndex, int annotationIndex, String groupKey, int color) {
@@ -1855,8 +1891,13 @@ class PdfFile implements ViewportMath.Layout {
     }
 
     public boolean removeNoteAnnotation(int pageIndex, int annotationIndex, String groupKey) {
-        return writeNote(pageIndex, docPage -> pdfiumCore.removeNoteAnnotation(pdfDocument, docPage,
-                annotationIndex, groupKey));
+        return writeNote(pageIndex, docPage -> {
+            boolean removed = pdfiumCore.removeNoteAnnotation(pdfDocument, docPage, annotationIndex, groupKey);
+            if (removed && hiddenNote != null && hiddenNote.is(pageIndex, annotationIndex, groupKey)) {
+                hiddenNote = null;
+            }
+            return removed;
+        });
     }
 
     public boolean removeHighlightAnnotation(int pageIndex, int annotationIndex, String groupKey) {
@@ -1983,42 +2024,40 @@ class PdfFile implements ViewportMath.Layout {
     }
 
     public boolean saveAsCopy(File outputFile) throws IOException {
-        if (disposed || pdfDocument == null || outputFile == null) {
-            return false;
-        }
-        ParcelFileDescriptor fd = ParcelFileDescriptor.open(outputFile,
-                ParcelFileDescriptor.MODE_CREATE
-                        | ParcelFileDescriptor.MODE_TRUNCATE
-                        | ParcelFileDescriptor.MODE_WRITE_ONLY);
-        fenceRenders();
-        try {
-            return pdfiumCore.saveAsCopy(pdfDocument, fd);
-        } finally {
-            try {
-                fd.close();
-            } finally {
-                renderGate.unlock();
-            }
-        }
+        return save(outputFile, fd -> pdfiumCore.saveAsCopy(pdfDocument, fd));
     }
 
     public boolean saveDecryptedCopy(File outputFile) throws IOException {
+        return save(outputFile, fd -> pdfiumCore.saveDecryptedCopy(pdfDocument, fd));
+    }
+
+    private boolean save(File outputFile, DocumentSave save) throws IOException {
         if (disposed || pdfDocument == null || outputFile == null) {
             return false;
         }
-        ParcelFileDescriptor fd = ParcelFileDescriptor.open(outputFile,
-                ParcelFileDescriptor.MODE_CREATE
-                        | ParcelFileDescriptor.MODE_TRUNCATE
-                        | ParcelFileDescriptor.MODE_WRITE_ONLY);
         fenceRenders();
         try {
-            return pdfiumCore.saveDecryptedCopy(pdfDocument, fd);
-        } finally {
-            try {
-                fd.close();
-            } finally {
-                renderGate.unlock();
+            HiddenNote hidden = hiddenNote;
+            if (hidden != null && !setHidden(hidden, false)) {
+                return false;
             }
+            try {
+                ParcelFileDescriptor fd = ParcelFileDescriptor.open(outputFile,
+                        ParcelFileDescriptor.MODE_CREATE
+                                | ParcelFileDescriptor.MODE_TRUNCATE
+                                | ParcelFileDescriptor.MODE_WRITE_ONLY);
+                try {
+                    return save.to(fd);
+                } finally {
+                    fd.close();
+                }
+            } finally {
+                if (hidden != null) {
+                    setHidden(hidden, true);
+                }
+            }
+        } finally {
+            renderGate.unlock();
         }
     }
 
