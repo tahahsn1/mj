@@ -18,15 +18,30 @@
         app:liftOnScroll="false">
 
         <TextView
+            android:id="@+id/homeAppName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.3"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="18dp"
+            android:text="@string/mj_app_name"
+            android:textAllCaps="true"
+            android:textColor="?attr/colorSecondary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:layout_scrollFlags="scroll|enterAlways|snap" />
+
+        <TextView
             android:id="@+id/homeHeadline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif"
+            android:fontFamily="serif"
             android:paddingHorizontal="20dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="8dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="10dp"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="38sp"
+            android:textSize="36sp"
             app:layout_scrollFlags="scroll|enterAlways|snap"
             tools:text="Library" />
 
@@ -72,20 +87,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="104dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="92dp"
         android:contentDescription="@string/home_open_pdf"
         app:srcCompat="@drawable/ic_open_pdf" />
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/homeTabs"
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="76dp"
         android:layout_gravity="bottom"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="20dp"
-        android:elevation="4dp"
-        android:outlineProvider="background"
         app:tabMode="fixed" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

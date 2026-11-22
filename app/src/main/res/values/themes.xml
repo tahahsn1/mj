@@ -208,26 +208,26 @@
     </style>
 
     <style name="TextAppearance.App.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
         <item name="android:textStyle">normal</item>
     </style>
 
     <style name="TextAppearance.App.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
         <item name="android:textStyle">normal</item>
     </style>
 
     <style name="TextAppearance.App.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
         <item name="android:textStyle">normal</item>
     </style>
 
     <style name="TextAppearance.App.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
         <item name="android:textStyle">normal</item>
     </style>
 
@@ -268,20 +268,25 @@
     <style name="ExpressiveTabs" parent="Widget.Material3.TabLayout">
         <item name="android:background">@drawable/expressive_tab_track</item>
         <item name="tabIndicator">@drawable/expressive_tab_indicator</item>
-        <item name="tabIndicatorGravity">stretch</item>
-        <item name="tabIndicatorColor">?attr/colorPrimaryContainer</item>
-        <item name="tabIndicatorFullWidth">true</item>
+        <item name="tabIndicatorGravity">top</item>
+        <item name="tabIndicatorColor">?attr/colorPrimary</item>
+        <item name="tabIndicatorFullWidth">false</item>
         <item name="tabIndicatorAnimationMode">elastic</item>
         <item name="tabTextColor">@color/expressive_tab_content</item>
         <item name="tabIconTint">@color/expressive_tab_content</item>
-        <item name="tabInlineLabel">true</item>
-        <item name="tabRippleColor">@null</item>
+        <item name="tabInlineLabel">false</item>
         <item name="tabTextAppearance">@style/TextAppearance.App.LabelLarge</item>
     </style>
 
-    <style name="ExpressiveFab" parent="Widget.Material3Expressive.FloatingActionButton">
+    <style name="ExpressiveFab" parent="Widget.Material3.FloatingActionButton.Primary">
         <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="tint">?attr/colorOnPrimary</item>
+        <item name="shapeAppearanceOverlay">@style/ExpressiveFabShape</item>
+    </style>
+
+    <style name="ExpressiveFabShape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
     </style>
 
     <style name="ExpressiveToolbar" parent="Widget.Material3Expressive.Toolbar">

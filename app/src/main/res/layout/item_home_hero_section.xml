@@ -12,8 +12,8 @@
         android:layout_marginTop="12dp"
         android:layout_marginBottom="8dp"
         android:text="@string/home_continue_reading"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="?attr/colorOnSurface" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/heroRecyclerView"

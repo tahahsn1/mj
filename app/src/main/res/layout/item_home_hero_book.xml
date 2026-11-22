@@ -52,8 +52,10 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
+                android:fontFamily="serif"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnSurface"
+                android:textSize="18sp"
                 tools:text="Title of the PDF File" />
 
             <LinearLayout

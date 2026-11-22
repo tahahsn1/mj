@@ -49,7 +49,14 @@ private const val TILE_LABEL_TEXT_SP = 13f
 private const val GRID_HORIZONTAL_PADDING_DP = 10
 private const val CONTENT_TOP_PADDING_DP = 0
 private const val CONTENT_BOTTOM_PADDING_DP = 12
-private const val HEADER_START_PADDING_DP = 20
+private const val HEADER_START_PADDING_DP = 18
+private const val SECTION_CARD_RADIUS_DP = 28
+private const val SECTION_CARD_TOP_PADDING_DP = 6
+private const val SECTION_CARD_BOTTOM_PADDING_DP = 4
+private const val SECTION_CARD_SIDE_MARGIN_DP = 12
+private const val SECTION_CARD_GAP_DP = 10
+private const val SECTION_GRID_PADDING_DP = 2
+private const val SHEET_TOP_GAP_DP = 12
 private const val HEADER_END_PADDING_DP = 24
 private const val HEADER_LINE_GAP_DP = 12
 private const val HEADER_TOP_PADDING_DP = 10
@@ -156,6 +163,10 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
 
     bottomSheet.setContentView(sheet)
     bottomSheet.behavior.skipCollapsed = true
+    val statusBarHeight = androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)
+        ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
+    bottomSheet.behavior.maxHeight =
+        activity.window.decorView.height - statusBarHeight - dpToPx(SHEET_TOP_GAP_DP, density)
     bottomSheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
     dismiss = { bottomSheet.dismiss() }
     bottomSheet.show()
@@ -236,8 +247,32 @@ private fun addSections(
         if (actions.isEmpty()) {
             return@forEach
         }
-        column.addView(createSectionHeader(activity, section.titleRes, headerColor, style.density))
-        column.addView(buildTileGrid(activity, actions, GRID_COLUMNS, style) { dismiss() })
+        val card = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = dpToPx(SECTION_CARD_RADIUS_DP, style.density).toFloat()
+                setColor(
+                    MaterialColors.getColor(
+                        activity, com.google.android.material.R.attr.colorSurfaceContainerLowest, COLOR_FALLBACK,
+                    )
+                )
+            }
+            setPadding(0, dpToPx(SECTION_CARD_TOP_PADDING_DP, style.density), 0, dpToPx(SECTION_CARD_BOTTOM_PADDING_DP, style.density))
+            addView(createSectionHeader(activity, section.titleRes, headerColor, style.density))
+            addView(
+                buildTileGrid(activity, actions, GRID_COLUMNS, style) { dismiss() }.apply {
+                    val padding = dpToPx(SECTION_GRID_PADDING_DP, style.density)
+                    setPadding(padding, 0, padding, 0)
+                }
+            )
+        }
+        column.addView(
+            card,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                val side = dpToPx(SECTION_CARD_SIDE_MARGIN_DP, style.density)
+                setMargins(side, 0, side, dpToPx(SECTION_CARD_GAP_DP, style.density))
+            },
+        )
     }
 }
 

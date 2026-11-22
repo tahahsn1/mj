@@ -413,7 +413,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
 
     private fun updateFilterOption() {
         val item = binding.searchBar.menu.findItem(R.id.homeFilterOption) ?: return
-        item.isVisible = binding.homeTabs.selectedTabPosition == HomeTab.LIBRARY.ordinal
+        item.isVisible = false
         item.setIcon(if (libraryTab.currentFilter() == ListFilter.ALL) R.drawable.ic_filter else R.drawable.ic_filter_active)
     }
 
