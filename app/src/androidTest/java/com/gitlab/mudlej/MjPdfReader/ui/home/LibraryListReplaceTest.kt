@@ -178,7 +178,7 @@ class LibraryListReplaceTest {
 
         withTimeout(5_000) {
             suspendCancellableCoroutine { continuation ->
-                adapter.submit(moved, ListChange.between(rows, moved)) { continuation.resume(Unit) }
+                adapter.submitChange(moved, ListChange.between(rows, moved)) { continuation.resume(Unit) }
                 assertEquals(rows, adapter.currentList)
             }
         }
@@ -228,10 +228,10 @@ class LibraryListReplaceTest {
         }
     }
 
-    private fun submit(items: List<HomeItem>) {
+    private suspend fun submit(items: List<HomeItem>) {
         val change = ListChange.between(adapter.currentList, items)
         assertTrue(change.replaces(adapter.currentList))
-        adapter.submit(items, change)
+        adapter.submitChangeInPlace(items, change)
     }
 
     private fun entry(number: Int) =

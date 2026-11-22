@@ -126,7 +126,9 @@ class FoldersTabController(
         val scanIndex = lastIndex
         val shown = filesAdapter.currentList
         val rendered = withContext(compute) {
-            val contents = contentsFor(folderIndex, dir, flat)
+            val contents = contentsFor(folderIndex, dir, flat).let {
+                if (sort.order == HomeSortOrder.NAME && sort.reversed) it.copy(folders = it.folders.asReversed()) else it
+            }
             val fileItems = libraryController.sorted(
                 if (scanIndex.phase == ScanPhase.IDLE || scanIndex.phase == ScanPhase.INCOMPLETE) {
                     libraryController.reconcileWithScan(items, contents.files)
@@ -142,7 +144,8 @@ class FoldersTabController(
 
         breadcrumbAdapter.submit(contents.crumbs)
         folderAdapter.submitList(contents.folders)
-        filesAdapter.submit(rendered.fileItems, rendered.change)
+        filesAdapter.submitChangeInPlace(rendered.fileItems, rendered.change)
+        if (request != renderRequest) return
         if (BuildConfig.DEBUG) {
             HomeDebugState.noteRendered(HomeTab.FOLDERS, contents.folders.size + rendered.fileItems.size)
         }

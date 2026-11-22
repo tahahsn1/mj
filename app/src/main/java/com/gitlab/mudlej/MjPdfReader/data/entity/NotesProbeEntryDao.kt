@@ -13,11 +13,11 @@ interface NotesProbeEntryDao {
     @Query("SELECT * FROM NotesProbeCache")
     fun findAll(): List<NotesProbeEntry>
 
-    @Query("SELECT * FROM NotesProbeCache WHERE rules = :rules")
-    fun findByRules(rules: Int): List<NotesProbeEntry>
+    @Query("SELECT * FROM NotesProbeCache WHERE rules = :rulesVersion")
+    fun findByRulesVersion(rulesVersion: Int): List<NotesProbeEntry>
 
-    @Query("DELETE FROM NotesProbeCache WHERE rules != :rules")
-    fun deleteOtherRules(rules: Int)
+    @Query("DELETE FROM NotesProbeCache WHERE rules != :rulesVersion")
+    fun deleteOtherRulesVersions(rulesVersion: Int)
 
     @Query("DELETE FROM NotesProbeCache")
     fun deleteAll()

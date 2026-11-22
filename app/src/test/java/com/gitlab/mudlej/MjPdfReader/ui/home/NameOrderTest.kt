@@ -26,7 +26,7 @@ class NameOrderTest {
 
     private fun assertSortsLikeAPlainSort(names: NameOrder, items: List<HomeItem>, remember: Boolean = false) {
         for (sort in sorts) {
-            assertEquals("${sort.order} reversed=${sort.reversed}", sort.sort(items), names.sort(items, sort, remember))
+            assertEquals("${sort.order} reversed=${sort.reversed}", items.sortedWith(sort.comparator), names.sort(items, sort, remember))
         }
     }
 
@@ -79,7 +79,7 @@ class NameOrderTest {
         for (sort in sorts) {
             assertEquals(
                 "${sort.order} reversed=${sort.reversed}",
-                sort.sort(items + twin).map { it.hash }.toSet(),
+                (items + twin).sortedWith(sort.comparator).map { it.hash }.toSet(),
                 names.sort(items + twin, sort, remember = true).map { it.hash }.toSet(),
             )
             assertEquals(61, names.sort(items + twin, sort).size)

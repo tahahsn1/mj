@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -11,6 +12,6 @@ data class NotesProbeEntry(
     val size: Long,
     val lastModified: Long,
     val hasNotes: Boolean,
-    val rules: Int = 0,
+    @ColumnInfo(name = "rules") val rulesVersion: Int = 0,
     val crashes: Int = 0,
 )

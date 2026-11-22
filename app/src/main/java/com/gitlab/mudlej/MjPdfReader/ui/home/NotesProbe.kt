@@ -84,7 +84,7 @@ internal class NotesProbe(context: Context) {
     }
 
     companion object {
-        const val RULES = 1
+        const val RULES_VERSION = 1
         private const val PAGES_PER_CALL = 64
         private const val MAX_PROBE_MS = 5_000L
     }

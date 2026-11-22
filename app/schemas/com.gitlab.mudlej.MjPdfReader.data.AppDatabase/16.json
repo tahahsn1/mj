@@ -333,7 +333,7 @@
             "notNull": true
           },
           {
-            "fieldPath": "rules",
+            "fieldPath": "rulesVersion",
             "columnName": "rules",
             "affinity": "INTEGER",
             "notNull": true

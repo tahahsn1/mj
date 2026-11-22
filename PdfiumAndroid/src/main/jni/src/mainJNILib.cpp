@@ -2333,6 +2333,11 @@ JNI_FUNC(jint, PdfiumCore, nativeFirstPageWithNote)(JNI_ARGS, jlong docPtr, jint
         return -1;
     }
     FPDF_DOCUMENT pdfDoc = doc->pdfDocument;
+    static bool fallbackLogged = false;
+    if (FPDF_LoadPageWithoutContent == NULL && !fallbackLogged) {
+        fallbackLogged = true;
+        LOGE("FPDF_LoadPageWithoutContent is missing from this pdfium build, the notes search parses page content");
+    }
     int pageCount = FPDF_GetPageCount(pdfDoc);
     int end = toPage < pageCount ? toPage : pageCount;
     for (int i = fromPage < 0 ? 0 : fromPage; i < end; i++) {

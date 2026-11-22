@@ -55,7 +55,7 @@ class NotesResultStoreTest {
     private fun keyOf(file: File) = Uri.fromFile(file).normalizeScheme().toString()
 
     private fun row(file: File, hasNotes: Boolean = false) =
-        NotesProbeEntry(keyOf(file), 10, 9_000, hasNotes, rules = NotesProbe.RULES)
+        NotesProbeEntry(keyOf(file), 10, 9_000, hasNotes, rulesVersion = NotesProbe.RULES_VERSION)
 
     @Test
     fun rowsOfDeletedFilesAreForgottenAndOddNamesAreKept() = runBlocking {
@@ -83,9 +83,9 @@ class NotesResultStoreTest {
     fun rowsWrittenUnderOtherRulesAreDroppedOnLoad() = runBlocking {
         val file = File(directory, "book.pdf").apply { writeBytes(ByteArray(10)) }
         database.notesProbeEntryDao().upsertAll(
-            listOf(row(file).copy(uri = keyOf(file) + "-old", rules = NotesProbe.RULES - 1))
+            listOf(row(file).copy(uri = keyOf(file) + "-old", rulesVersion = NotesProbe.RULES_VERSION - 1))
         )
-        store.save(listOf(row(file).copy(rules = 0)))
+        store.save(listOf(row(file).copy(rulesVersion = 0)))
 
         assertEquals(listOf(row(file)), store.load())
         assertEquals(listOf(row(file)), database.notesProbeEntryDao().findAll())

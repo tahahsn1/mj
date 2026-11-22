@@ -148,7 +148,7 @@ object HomeLibrary {
         size = book.file.length(),
         lastModified = book.file.lastModified(),
         hasNotes = hasNotes,
-        rules = NotesProbe.RULES,
+        rulesVersion = NotesProbe.RULES_VERSION,
     )
 
     fun notesResults(): List<NotesProbeEntry> = database.notesProbeEntryDao().findAll()

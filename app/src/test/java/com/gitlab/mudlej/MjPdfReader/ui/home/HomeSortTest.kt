@@ -31,7 +31,7 @@ class HomeSortTest {
     private val unopened = LocalDateTime.parse(PdfRecord.UNSET_DATE)
 
     private fun titles(order: HomeSortOrder, reversed: Boolean, items: List<HomeItem>) =
-        HomeSort(order, reversed).sort(items).map { it.title }
+        items.sortedWith(HomeSort(order, reversed).comparator).map { it.title }
 
     @Test fun naturalOrderComparesDigitRunsAsNumbers() {
         val names = listOf("ch 10", "ch 2", "ch 1", "ch 02", "ch", "ch 2a", "ch 100")
@@ -120,12 +120,23 @@ class HomeSortTest {
             item("Known B", lastModified = 2_000, size = 20, pages = 20, page = 3, openedDay = 2),
         )
         val unknown = listOf(item("Unknown B"), item("Unknown A"))
-        for (order in HomeSortOrder.entries.filter { it != HomeSortOrder.NAME }) {
+        for (order in listOf(
+            HomeSortOrder.LAST_OPENED, HomeSortOrder.DATE_MODIFIED, HomeSortOrder.SIZE, HomeSortOrder.PAGE_COUNT,
+        )) {
             for (reversed in listOf(false, true)) {
                 val sorted = titles(order, reversed, unknown + known)
                 assertEquals("$order reversed=$reversed", listOf("Unknown A", "Unknown B"), sorted.takeLast(2))
             }
         }
+    }
+
+    @Test fun booksNeverStartedCountAsZeroProgress() {
+        val items = listOf(
+            item("Fresh B"), item("Half", pages = 4, page = 1, openedDay = 1), item("Fresh A"),
+            item("Done", pages = 10, page = 9, openedDay = 1),
+        )
+        assertEquals(listOf("Done", "Half", "Fresh A", "Fresh B"), titles(HomeSortOrder.PROGRESS, false, items))
+        assertEquals(listOf("Fresh A", "Fresh B", "Half", "Done"), titles(HomeSortOrder.PROGRESS, true, items))
     }
 
     @Test fun equalValuesFallBackToNaturalNameOrder() {
@@ -165,7 +176,7 @@ class HomeSortTest {
     @Test fun composedAndDecomposedAccentsSortAsTheSameName() {
         val composed = item("\u00e9tude 2")
         val decomposed = item("e\u0301tude 10")
-        assertEquals(listOf(composed, decomposed), HomeSort(HomeSortOrder.NAME).sort(listOf(decomposed, composed)))
+        assertEquals(listOf(composed, decomposed), listOf(decomposed, composed).sortedWith(HomeSort(HomeSortOrder.NAME).comparator))
     }
 
     @Test fun numbersStayInNumberOrderAcrossAccents() {
@@ -205,8 +216,8 @@ class HomeSortTest {
                     }
                 }
             }
-            val sorted = sort.sort(items)
-            for (seed in 1L..4L) assertEquals(sorted, sort.sort(items.shuffled(java.util.Random(seed))))
+            val sorted = items.sortedWith(sort.comparator)
+            for (seed in 1L..4L) assertEquals(sorted, items.shuffled(java.util.Random(seed)).sortedWith(sort.comparator))
         }
     }
 
@@ -227,7 +238,7 @@ class HomeSortTest {
             )
             assertEquals(
                 listOf("Oboe", "Pan", "Zebra", "Öl"),
-                HomeSort(HomeSortOrder.NAME).sort(items).map { it.title },
+                items.sortedWith(HomeSort(HomeSortOrder.NAME).comparator).map { it.title },
             )
         } finally {
             java.util.Locale.setDefault(before)

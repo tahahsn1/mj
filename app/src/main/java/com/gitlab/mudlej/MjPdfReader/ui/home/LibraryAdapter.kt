@@ -21,7 +21,10 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.core.io.formatRelativeDate
 import com.gitlab.mudlej.MjPdfReader.core.text.StringUtil.formatEnumToTitle
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 enum class ListMetaStyle { FOLDERS, LIBRARY, RECENT }
 
@@ -31,6 +34,7 @@ class LibraryAdapter(
     private val functions: HomeItemFunctions,
     private val pref: Preferences,
     private val selection: () -> Set<String> = { emptySet() },
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     var viewMode: HomeViewMode = HomeViewMode.GRID
@@ -41,6 +45,7 @@ class LibraryAdapter(
     private var appliedTitleSignature: String? = null
     private var host: RecyclerView? = null
     private var muted = false
+    private var submissions = 0L
     private val updates = AdapterListUpdateCallback(this)
     private val differ = AsyncListDiffer(
         object : ListUpdateCallback {
@@ -115,19 +120,43 @@ class LibraryAdapter(
 
     private fun getItem(position: Int): HomeItem = differ.currentList[position]
 
-    internal fun submit(
-        items: List<HomeItem>,
-        change: ListChange,
-        keepPosition: Boolean = true,
-        committed: Runnable? = null,
-    ) {
+    internal fun submitChange(items: List<HomeItem>, change: ListChange, committed: Runnable? = null) {
+        submissions++
         val rows = differ.currentList
-        if (!change.replaces(rows)) {
+        if (change.replaces(rows)) {
+            replace(items, change.span(rows, items))
+            committed?.run()
+        } else {
             differ.submitList(items, committed)
+        }
+    }
+
+    internal suspend fun submitChangeInPlace(items: List<HomeItem>, change: ListChange, committed: Runnable? = null) {
+        val submission = ++submissions
+        while (true) {
+            val rows = differ.currentList
+            if (!change.replaces(rows)) {
+                differ.submitList(items, committed)
+                return
+            }
+            val span = change.span(rows, items)
+            val shown = shownRows(rows, span)
+            val row = shown?.let { withContext(compute) { it.rowIn(items, span) } }
+            if (submission != submissions) {
+                committed?.run()
+                return
+            }
+            if (differ.currentList !== rows) continue
+            replace(items, span)
+            if (shown != null && row != null) {
+                shown.manager.scrollToPositionWithOffset(shown.before + row, shown.tops.getValue(items[row].stableKey))
+            }
+            committed?.run()
             return
         }
-        val span = change.span(rows, items)
-        val shown = if (keepPosition) shownRows(rows, span) else null
+    }
+
+    private fun replace(items: List<HomeItem>, span: ListChange.Span) {
         muted = true
         differ.submitList(null)
         differ.submitList(items)
@@ -139,11 +168,25 @@ class LibraryAdapter(
             val end = span.start + span.inserted
             notifyItemRangeChanged(end, items.size - end)
         }
-        shown?.let { showAgain(it, items, span) }
-        committed?.run()
     }
 
-    private class ShownRows(val manager: LinearLayoutManager, val before: Int, val tops: Map<String, Int>)
+    private class ShownRows(val manager: LinearLayoutManager, val before: Int, val tops: Map<String, Int>) {
+        fun rowIn(items: List<HomeItem>, span: ListChange.Span): Int? {
+            val ranks = HashMap<String, Int>()
+            tops.keys.forEachIndexed { rank, key -> ranks[key] = rank }
+            var best = Int.MAX_VALUE
+            var found: Int? = null
+            for (index in span.start until span.start + span.inserted) {
+                val rank = ranks[items[index].stableKey] ?: continue
+                if (rank < best) {
+                    best = rank
+                    found = index
+                    if (rank == 0) break
+                }
+            }
+            return found
+        }
+    }
 
     private fun shownRows(rows: List<HomeItem>, span: ListChange.Span): ShownRows? {
         val view = host ?: return null
@@ -164,23 +207,6 @@ class LibraryAdapter(
             tops.putIfAbsent(rows[index].stableKey, manager.getDecoratedTop(child) - margin - view.paddingTop)
         }
         return if (tops.isEmpty()) null else ShownRows(manager, before, tops)
-    }
-
-    private fun showAgain(shown: ShownRows, items: List<HomeItem>, span: ListChange.Span) {
-        val ranks = HashMap<String, Int>()
-        shown.tops.keys.forEachIndexed { rank, key -> ranks[key] = rank }
-        var best = Int.MAX_VALUE
-        var found = -1
-        for (index in span.start until span.start + span.inserted) {
-            val rank = ranks[items[index].stableKey] ?: continue
-            if (rank < best) {
-                best = rank
-                found = index
-                if (rank == 0) break
-            }
-        }
-        if (found < 0) return
-        shown.manager.scrollToPositionWithOffset(shown.before + found, shown.tops.getValue(items[found].stableKey))
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

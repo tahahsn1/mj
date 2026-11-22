@@ -19,15 +19,19 @@ internal class LibraryPresentation(
     private var interacting = false
     private var selecting = false
 
+    internal data class Order(val filter: ListFilter, val libraryFilter: LibraryFilter, val sort: HomeSort)
+
     internal data class Plan(
-        val filter: ListFilter,
-        val libraryFilter: LibraryFilter,
+        val order: Order,
         val items: List<HomeItem>,
         val sections: List<HomeSection>,
         val canonical: Boolean,
         val generation: Long,
         val revision: Long,
-    )
+    ) {
+        val filter: ListFilter get() = order.filter
+        val libraryFilter: LibraryFilter get() = order.libraryFilter
+    }
 
     fun currentFilter(): ListFilter {
         val stored = pref.getListFilter()
@@ -46,28 +50,16 @@ internal class LibraryPresentation(
     internal class Planned(
         val plan: Plan,
         val changed: Boolean,
-        val keepsPresentedOrder: Boolean,
         val keys: List<String>?,
         val change: ListChange,
     )
 
-    fun inputs(): Inputs {
-        val libraryFilter = pref.getLibraryFilter()
-        if (libraryFilter != LibraryFilter.HAS_NOTES) notesFinder?.stop()
-        return Inputs(
-            currentFilter(), libraryFilter, libraryController.librarySort(),
-            interacting || selecting, hasFullAccess(), showScanSetup(),
-        )
-    }
+    fun inputs(): Inputs = Inputs(
+        currentFilter(), pref.getLibraryFilter(), libraryController.librarySort(),
+        interacting || selecting, hasFullAccess(), showScanSetup(),
+    )
 
     fun committed(): Plan? = committed
-
-    fun plan(
-        allItems: List<HomeItem>,
-        index: LibraryIndex,
-        presentedItems: List<HomeItem>,
-        bookmarked: Set<String> = emptySet(),
-    ): Plan = plan(inputs(), committed, allItems, index, presentedItems, bookmarked).plan
 
     fun plan(
         inputs: Inputs,
@@ -83,11 +75,8 @@ internal class LibraryPresentation(
         val canonical = !inputs.blocked &&
             (index.phase == ScanPhase.IDLE || index.phase == ScanPhase.INCOMPLETE)
         var notesProgress: ScanProgress? = null
-        val base = if (libraryFilter != LibraryFilter.NONE && filter == ListFilter.ALL) {
-            knownItems(allItems, index, canonical)
-        } else {
-            selectCandidates(allItems, index, filter, canonical)
-        }
+        if (libraryFilter != LibraryFilter.HAS_NOTES) notesFinder?.stop()
+        val base = selectCandidates(allItems, index, filter, canonical)
         val candidates = when (libraryFilter) {
             LibraryFilter.NONE -> base
             LibraryFilter.NOT_STARTED -> base.filter { !it.hasBeenOpened && it.pageNumber == 0 }
@@ -96,14 +85,15 @@ internal class LibraryPresentation(
                 val unsafe = index.entries.asSequence()
                     .filter { it.metadataFailure == ScannedPdfMetadataFailure.WORKER_CRASH }
                     .mapTo(HashSet()) { it.path }
-                val state = notesFinder?.state(base, unsafe)
+                val state = notesFinder?.search(base, unsafe)
                 if (state != null && !state.finished) {
                     notesProgress = ScanProgress.FindingNotes(state.checked, state.total)
                 }
                 base.filter { state != null && it.stableKey in state.withNotes }
             }
         }
-        val reordered = previous != null && (previous.filter != filter || previous.libraryFilter != libraryFilter)
+        val order = Order(filter, libraryFilter, inputs.sort)
+        val reordered = previous != null && previous.order != order
         val items = if (canonical || reordered) {
             libraryController.sorted(
                 candidates, inputs.sort,
@@ -113,7 +103,7 @@ internal class LibraryPresentation(
             stableAppend(presentedItems, candidates, inputs.sort)
         }
         val plan = Plan(
-            filter, libraryFilter, items,
+            order, items,
             buildSections(
                 filter, notesProgress ?: progressFor(index), items.isEmpty(),
                 { inputs.hasFullAccess }, { inputs.showScanSetup }, libraryFilter,
@@ -123,16 +113,9 @@ internal class LibraryPresentation(
         return Planned(
             plan,
             changed = previous != plan,
-            keepsPresentedOrder = LibraryViewport.keepsOrder(presentedItems, items),
             keys = if (withKeys) items.map { it.stableKey } else null,
             change = ListChange.between(presentedItems, items),
         )
-    }
-
-    fun commit(plan: Plan): Boolean {
-        val changed = committed != plan
-        committed = plan
-        return changed
     }
 
     fun commit(planned: Planned): Boolean {
@@ -169,18 +152,6 @@ internal class LibraryPresentation(
             libraryController.mergeDuringDiscovery(allItems, entries)
         }
         return candidates.filter { !it.hidden }
-    }
-
-    private fun knownItems(
-        allItems: List<HomeItem>,
-        index: LibraryIndex,
-        canonical: Boolean,
-    ): List<HomeItem> {
-        val scanned = selectCandidates(allItems, index, ListFilter.ALL, canonical)
-        val hashes = scanned.mapTo(HashSet()) { it.hash }
-        val keys = scanned.mapTo(HashSet()) { it.stableKey }
-        val unscanned = allItems.filter { !it.hidden && it.hash !in hashes && it.stableKey !in keys }
-        return scanned + unscanned
     }
 
     private fun stableAppend(

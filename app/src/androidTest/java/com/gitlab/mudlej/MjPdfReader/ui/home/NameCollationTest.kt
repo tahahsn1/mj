@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 class NameCollationTest {
     private fun sorted(vararg names: String, reversed: Boolean = false): List<String> {
         val items = names.map { HomeItem.fromScan(ScannedPdfEntry("/storage/emulated/0/Books/$it.pdf", 1, 1, null)) }
-        return HomeSort(HomeSortOrder.NAME, reversed).sort(items).map { it.title }
+        return items.sortedWith(HomeSort(HomeSortOrder.NAME, reversed).comparator).map { it.title }
     }
 
     @Test fun accentedNamesSortBesideTheirBaseLetter() {

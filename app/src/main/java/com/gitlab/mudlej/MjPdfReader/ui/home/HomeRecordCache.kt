@@ -40,10 +40,6 @@ internal class HomeRecordCache {
 
     internal fun indexState() = IndexState(identities, lastSources, lastCompletedSources)
 
-    fun updateRecords(records: List<Identity>) {
-        diffRecords(identities, records)?.let(::applyRecords)
-    }
-
     internal fun applyRecords(diff: RecordsDiff) {
         availability = availability.filterKeys { it in diff.reusableUris }
         identities = diff.identities
@@ -55,9 +51,6 @@ internal class HomeRecordCache {
         availability = emptyMap()
     }
 
-    fun onLibraryIndex(index: LibraryIndex): Boolean =
-        diffIndex(indexState(), index)?.let(::applyIndex) ?: false
-
     internal fun applyIndex(diff: IndexDiff): Boolean {
         lastSources = diff.sources
         lastCompletedSources = diff.completedSources
@@ -67,10 +60,10 @@ internal class HomeRecordCache {
         return true
     }
 
-    suspend fun resolve(probe: suspend (String) -> Availability): Snapshot? =
-        resolve(EmptyCoroutineContext, probe)
-
-    suspend fun resolve(context: CoroutineContext, probe: suspend (String) -> Availability): Snapshot? {
+    suspend fun resolve(
+        context: CoroutineContext = EmptyCoroutineContext,
+        probe: suspend (String) -> Availability,
+    ): Snapshot? {
         val requestedEpoch = epoch
         val known = availability
         val records = identities

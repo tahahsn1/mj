@@ -6,6 +6,7 @@ internal class ListChange private constructor(
     private val presented: List<HomeItem>,
     val distance: Int,
     private val span: Span,
+    private val appends: Boolean,
 ) {
     class Span(
         val start: Int,
@@ -16,6 +17,8 @@ internal class ListChange private constructor(
     )
 
     fun replaces(current: List<HomeItem>): Boolean = current !== presented || distance > DIFF_LIMIT
+
+    fun keepsOrder(current: List<HomeItem>): Boolean = current === presented && appends
 
     fun span(current: List<HomeItem>, items: List<HomeItem>): Span =
         if (current === presented) span else Span(0, current.size, items.size)
@@ -38,13 +41,12 @@ internal class ListChange private constructor(
             val removed = presentedEnd - start
             val inserted = itemsEnd - start
             val distance = removed + inserted - 2 * kept(presented, start, presentedEnd, items, itemsEnd)
-            if (distance <= DIFF_LIMIT) return ListChange(presented, distance, Span(start, removed, inserted))
+            val appends = start == presented.size
+            if (distance <= DIFF_LIMIT) return ListChange(presented, distance, Span(start, removed, inserted), appends)
             val startChanged = (0 until start).any { presented[it] != items[it] }
             val endChanged = (itemsEnd until items.size).any { presented[it - inserted + removed] != items[it] }
-            return ListChange(presented, distance, Span(start, removed, inserted, startChanged, endChanged))
+            return ListChange(presented, distance, Span(start, removed, inserted, startChanged, endChanged), appends)
         }
-
-        fun distance(presented: List<HomeItem>, items: List<HomeItem>): Int = between(presented, items).distance
 
         private fun kept(
             presented: List<HomeItem>,

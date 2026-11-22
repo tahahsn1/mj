@@ -416,6 +416,37 @@ class SortAndFilterChoicesTest {
         folders.awaitTitles(listOf("Eagle", "Étude", "Zola", "ابراهيم", "أحمد", "إسلام"))
     }
 
+    @Test
+    @TestId("HOME-103")
+    fun folderRowsFollowTheNameDirection() {
+        val directory = rules.testDirectory.directory()
+        HomeBaselines.scopedLibrary(
+            directory,
+            BookSeed(HomeFixtures.ALPHA, name = "Fiction/alpha.pdf", record = false),
+            BookSeed(HomeFixtures.BETA, name = "Science/beta.pdf", record = false),
+        )
+
+        home.launchFromLauncher()
+        home.awaitRendered()
+        val folders = home.selectTab(HomeTab.FOLDERS)
+        folders.openTestFolder(rules.testDirectory)
+        folders.awaitFolders(listOf("Fiction", "Science"))
+
+        home.openOverflowMenu()
+        home.tapMenuRow(R.id.sortDirectionButton)
+        home.dismissOverflowMenu()
+
+        HomePrefs.awaitBoolean(Preferences.homeFolderSortReversedKey, true)
+        folders.awaitFolders(listOf("Science", "Fiction"))
+
+        home.openOverflowMenu()
+        home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_size)
+        home.dismissOverflowMenu()
+
+        HomePrefs.awaitString(Preferences.homeFolderSortKey, "SIZE")
+        folders.awaitFolders(listOf("Fiction", "Science"))
+    }
+
     private fun pickFilter(optionRes: Int) {
         home.openOverflowMenu()
         home.pickMenuOption(R.id.libraryFilterDropdown, optionRes)

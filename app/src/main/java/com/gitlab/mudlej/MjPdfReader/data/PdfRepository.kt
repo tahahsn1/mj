@@ -554,10 +554,15 @@ class PdfRepository(private val database: AppDatabase) {
         database.withTransaction { block() }
     }
 
-    suspend fun findNotesProbes(rules: Int): List<NotesProbeEntry> = withContext(Dispatchers.IO) {
+    suspend fun deleteNotesProbesOfOtherRules(rulesVersion: Int) {
+        safeWrite {
+            database.notesProbeEntryDao().deleteOtherRulesVersions(rulesVersion)
+        }
+    }
+
+    suspend fun findNotesProbes(rulesVersion: Int): List<NotesProbeEntry> = withContext(Dispatchers.IO) {
         try {
-            database.notesProbeEntryDao().deleteOtherRules(rules)
-            database.notesProbeEntryDao().findByRules(rules)
+            database.notesProbeEntryDao().findByRulesVersion(rulesVersion)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

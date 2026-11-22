@@ -55,21 +55,16 @@ class LibraryPresentationTest {
 
     @Test fun commitReportsOnlyChangesFromTheLastCommittedPlan() {
         val presentation = presentation()
-        val plan = LibraryPresentation.Plan(
-            filter = ListFilter.ALL,
-            libraryFilter = LibraryFilter.NONE,
-            items = emptyList(),
-            sections = listOf(HomeSection.Chips),
-            canonical = true,
-            generation = 3L,
-            revision = 5L,
-        )
+        fun commit(revision: Long): Boolean {
+            val index = LibraryIndex(loaded = true, phase = ScanPhase.IDLE, generation = 3L, revision = revision)
+            return presentation.commit(presentation.planned(emptyList(), index, emptyList()))
+        }
 
-        assertTrue(presentation.commit(plan))
-        assertFalse(presentation.commit(plan.copy()))
-        assertTrue(presentation.commit(plan.copy(revision = 6L)))
-        assertFalse(presentation.commit(plan.copy(revision = 6L)))
-        assertTrue(presentation.commit(plan))
+        assertTrue(commit(5L))
+        assertFalse(commit(5L))
+        assertTrue(commit(6L))
+        assertFalse(commit(6L))
+        assertTrue(commit(5L))
     }
 
     private fun presentation(preferences: Preferences = Preferences(InMemorySharedPreferences())) = LibraryPresentation(

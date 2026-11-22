@@ -8,6 +8,9 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -18,6 +21,7 @@ internal class LibraryViewport(
     private val sectionsAdapter: HomeSectionsAdapter,
     private val onInteractionChanged: (Boolean) -> Unit,
     private val onPresentationInvalidated: () -> Unit,
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private var spanCount = 2
     private var gridLayoutManager: GridLayoutManager? = null
@@ -126,23 +130,26 @@ internal class LibraryViewport(
         return true
     }
 
-    suspend fun submit(
-        items: List<HomeItem>,
-        sections: List<HomeSection>,
-        canonical: Boolean,
-        fromTop: Boolean,
-        keepsPresentedOrder: Boolean?,
-        change: ListChange,
-    ): Boolean {
-        if (hostStopped || (canonical && (touching || scrolling))) return false
+    private fun accepts(plan: LibraryPresentation.Plan): Boolean =
+        !hostStopped && !(plan.canonical && (touching || scrolling))
+
+    suspend fun submit(plan: LibraryPresentation.Plan, change: ListChange, fromTop: Boolean): Boolean {
+        if (!accepts(plan)) return false
+        val items = plan.items
+        val sections = plan.sections
+        val canonical = plan.canonical
         val revision = attachmentRevision
         val view = recyclerView
         val manager = gridLayoutManager
         val presented = libraryAdapter.currentList
         val replaces = change.replaces(presented)
-        val needsAnchor = replaces || sections != sectionsAdapter.currentList || keepsPresentedOrder != true
+        val needsAnchor = replaces || sections != sectionsAdapter.currentList || !change.keepsOrder(presented)
         val anchor = if (needsAnchor && !fromTop) captureAnchor(manager, view, presented) else null
         val scrollAtCapture = scrolledBy
+        val anchorRow = anchor?.let { withContext(compute) { anchorIndex(presented, it.index, items) } }
+        if (anchor != null &&
+            (revision != attachmentRevision || !accepts(plan) || libraryAdapter.currentList !== presented)
+        ) return false
         return suspendCoroutine { continuation ->
             var finished = false
             fun complete(accepted: Boolean) {
@@ -161,14 +168,14 @@ internal class LibraryViewport(
             fun place() {
                 if (fromTop) {
                     manager?.scrollToPositionWithOffset(0, 0)
-                } else {
-                    restoreAnchor(
-                        anchor?.copy(top = anchor.top - (scrolledBy - scrollAtCapture).toInt()),
-                        libraryAdapter.currentList, manager, view,
+                } else if (anchor != null && anchorRow != null && manager != null && view?.isAttachedToWindow == true) {
+                    manager.scrollToPositionWithOffset(
+                        sectionsAdapter.itemCount + anchorRow,
+                        anchor.top - (scrolledBy - scrollAtCapture).toInt(),
                     )
                 }
             }
-            libraryAdapter.submit(items, change, keepPosition = false) rowsCommitted@{
+            libraryAdapter.submitChange(items, change) rowsCommitted@{
                 if (finished) return@rowsCommitted
                 if (revision != attachmentRevision) {
                     complete(false)
@@ -188,7 +195,7 @@ internal class LibraryViewport(
         }
     }
 
-    private data class Anchor(val items: List<HomeItem>, val index: Int, val top: Int)
+    private class Anchor(val index: Int, val top: Int)
 
     private fun captureAnchor(
         manager: GridLayoutManager?,
@@ -206,23 +213,9 @@ internal class LibraryViewport(
             val index = holder.bindingAdapterPosition
             if (index !in presented.indices) continue
             val margin = (child.layoutParams as RecyclerView.LayoutParams).topMargin
-            return Anchor(presented, index, manager.getDecoratedTop(child) - margin - view.paddingTop)
+            return Anchor(index, manager.getDecoratedTop(child) - margin - view.paddingTop)
         }
         return null
-    }
-
-    private fun restoreAnchor(
-        anchor: Anchor?,
-        canonical: List<HomeItem>,
-        manager: GridLayoutManager?,
-        view: RecyclerView?,
-    ) {
-        if (anchor == null || manager == null || view?.isAttachedToWindow != true) return
-        val retainedIndex = anchorIndex(anchor.items, anchor.index, canonical) ?: return
-        manager.scrollToPositionWithOffset(
-            sectionsAdapter.itemCount + retainedIndex,
-            anchor.top,
-        )
     }
 
     private fun computeSpanCount(): Int =
@@ -230,14 +223,6 @@ internal class LibraryViewport(
 
     companion object {
         private const val NEIGHBOR_REACH = 32
-
-        fun keepsOrder(presented: List<HomeItem>, items: List<HomeItem>): Boolean {
-            if (items.size < presented.size) return false
-            for (index in presented.indices) {
-                if (items[index].stableKey != presented[index].stableKey) return false
-            }
-            return true
-        }
 
         fun anchorIndex(presented: List<HomeItem>, index: Int, items: List<HomeItem>): Int? {
             val anchor = presented.getOrNull(index) ?: return null

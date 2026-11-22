@@ -28,12 +28,7 @@ object ScanScope {
         }
     }
 
-    fun contains(roots: List<String>?, path: String): Boolean {
-        if (roots == null) {
-            return true
-        }
-        return roots.any { path == it || path.startsWith(it.trimEnd(File.separatorChar) + File.separatorChar) }
-    }
+    fun contains(roots: List<String>?, path: String): Boolean = matcher(roots)(path)
 
     fun matcher(roots: List<String>?): (String) -> Boolean {
         if (roots == null) return { true }

@@ -135,11 +135,9 @@ class HomeLibraryController(
         PersistedGrantKeeper.releaseUnused(context, pdfRepository, uris)
     }
 
-    fun librarySort() = HomeSort(pref.getHomeSort(), pref.getHomeSortReversed())
+    fun librarySort() = pref.getTabSort(HomeTab.LIBRARY)
 
-    fun folderSort() = HomeSort(pref.getHomeFolderSort(), pref.getHomeFolderSortReversed())
-
-    fun sort(items: List<HomeItem>): List<HomeItem> = sorted(items, librarySort())
+    fun folderSort() = pref.getTabSort(HomeTab.FOLDERS)
 
     fun sorted(items: List<HomeItem>, sort: HomeSort, remember: Boolean = false): List<HomeItem> =
         names.sort(items, sort, remember)
@@ -149,10 +147,13 @@ class HomeLibraryController(
     suspend fun passwordFor(hash: String): String? = pdfRepository.findPdfPassword(hash)
 
     internal val notesResults = object : NotesResultStore {
-        override suspend fun load(): List<NotesProbeEntry> = pdfRepository.findNotesProbes(NotesProbe.RULES)
+        override suspend fun load(): List<NotesProbeEntry> {
+            pdfRepository.deleteNotesProbesOfOtherRules(NotesProbe.RULES_VERSION)
+            return pdfRepository.findNotesProbes(NotesProbe.RULES_VERSION)
+        }
 
         override suspend fun save(entries: List<NotesProbeEntry>) =
-            pdfRepository.saveNotesProbes(entries.map { it.copy(rules = NotesProbe.RULES) })
+            pdfRepository.saveNotesProbes(entries.map { it.copy(rulesVersion = NotesProbe.RULES_VERSION) })
 
         override suspend fun delete(uris: List<String>) = pdfRepository.deleteNotesProbes(uris)
 

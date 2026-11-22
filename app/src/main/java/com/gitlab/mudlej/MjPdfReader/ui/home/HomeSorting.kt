@@ -10,37 +10,21 @@ data class HomeSort(val order: HomeSortOrder, val reversed: Boolean = false) {
 
     val comparator: Comparator<HomeItem>
         get() {
-            val descending = descendingByDefault(order) != reversed
             val collation = NameCollation.current()
-            return Comparator { a, b ->
-                val known = isKnown(order, a)
-                if (known != isKnown(order, b)) return@Comparator if (known) -1 else 1
-                val byValue = if (descending) {
-                    compareValue(order, b, a, collation)
-                } else {
-                    compareValue(order, a, b, collation)
-                }
-                if (byValue != 0) return@Comparator byValue
-                if (order != HomeSortOrder.NAME) {
-                    val byName = collation.compare(a, b)
-                    if (byName != 0) return@Comparator byName
-                }
-                a.uri.toString().compareTo(b.uri.toString())
-            }
+            return byValue(collation).then(byName(collation))
         }
 
     val byValue: Comparator<HomeItem>
-        get() {
-            val descending = descendingByDefault(order) != reversed
-            val collation = NameCollation.current()
-            return Comparator { a, b ->
-                val known = isKnown(order, a)
-                if (known != isKnown(order, b)) return@Comparator if (known) -1 else 1
-                if (descending) compareValue(order, b, a, collation) else compareValue(order, a, b, collation)
-            }
-        }
+        get() = byValue(NameCollation.current())
 
-    fun sort(items: List<HomeItem>): List<HomeItem> = items.sortedWith(comparator)
+    private fun byValue(collation: NameCollation): Comparator<HomeItem> {
+        val descending = descendingByDefault(order) != reversed
+        return Comparator { a, b ->
+            val known = isKnown(order, a)
+            if (known != isKnown(order, b)) return@Comparator if (known) -1 else 1
+            if (descending) compareValue(order, b, a, collation) else compareValue(order, a, b, collation)
+        }
+    }
 
     companion object {
         internal fun byName(collation: NameCollation): Comparator<HomeItem> = Comparator { a, b ->
@@ -51,12 +35,11 @@ data class HomeSort(val order: HomeSortOrder, val reversed: Boolean = false) {
         fun descendingByDefault(order: HomeSortOrder): Boolean = order != HomeSortOrder.NAME
 
         private fun isKnown(order: HomeSortOrder, item: HomeItem): Boolean = when (order) {
-            HomeSortOrder.NAME -> true
+            HomeSortOrder.NAME, HomeSortOrder.PROGRESS -> true
             HomeSortOrder.LAST_OPENED -> item.hasBeenOpened
             HomeSortOrder.DATE_MODIFIED -> item.lastModified > 0
             HomeSortOrder.SIZE -> item.sizeBytes > 0
             HomeSortOrder.PAGE_COUNT -> item.length > 0
-            HomeSortOrder.PROGRESS -> item.readingStarted
         }
 
         private fun compareValue(
@@ -119,7 +102,7 @@ internal class NameCollation(val locale: Locale) {
 }
 
 class NameOrder {
-    private class Ranks(val collation: NameCollation?, val of: Map<String, Int>)
+    private class Ranks(val collation: NameCollation?, val byKey: Map<String, Int>)
 
     @Volatile private var ranks = Ranks(null, emptyMap())
 
@@ -134,7 +117,7 @@ class NameOrder {
 
     private fun byName(items: List<HomeItem>, remember: Boolean): List<HomeItem> {
         val collation = NameCollation.current()
-        val known = ranks.takeIf { it.collation === collation }?.of.orEmpty()
+        val known = ranks.takeIf { it.collation === collation }?.byKey.orEmpty()
         val rest = ArrayList<HomeItem>()
         val hinted = if (known.isEmpty()) items else hinted(items, known, rest)
         val sorted = hinted.sortedWith(HomeSort.byName(collation))
@@ -149,7 +132,7 @@ class NameOrder {
 
     private fun hinted(items: List<HomeItem>, known: Map<String, Int>, rest: MutableList<HomeItem>): List<HomeItem> {
         val hinted = ArrayList<HomeItem>(items.size)
-        if (items.size * SPARSE < known.size) {
+        if (items.size * FEW_ITEMS_RATIO < known.size) {
             val ranked = ArrayList<Pair<Int, HomeItem>>(items.size)
             for (item in items) {
                 val rank = known[item.stableKey]
@@ -175,33 +158,33 @@ class NameOrder {
     }
 
     private companion object {
-        const val SPARSE = 8
+        const val FEW_ITEMS_RATIO = 8
     }
 }
 
 object NaturalOrder : Comparator<String> {
 
     override fun compare(a: String, b: String): Int {
-        var i = 0
-        var j = 0
+        var indexA = 0
+        var indexB = 0
         var zeroTie = 0
-        while (i < a.length && j < b.length) {
-            if (Character.isDigit(a[i]) && Character.isDigit(b[j])) {
-                val endA = digitRunEnd(a, i)
-                val endB = digitRunEnd(b, j)
-                val byNumber = compareNumbers(a, i, endA, b, j, endB)
+        while (indexA < a.length && indexB < b.length) {
+            if (Character.isDigit(a[indexA]) && Character.isDigit(b[indexB])) {
+                val endA = digitRunEnd(a, indexA)
+                val endB = digitRunEnd(b, indexB)
+                val byNumber = compareNumbers(a, indexA, endA, b, indexB, endB)
                 if (byNumber != 0) return byNumber
-                if (zeroTie == 0) zeroTie = (endA - i).compareTo(endB - j)
-                i = endA
-                j = endB
+                if (zeroTie == 0) zeroTie = (endA - indexA).compareTo(endB - indexB)
+                indexA = endA
+                indexB = endB
             } else {
-                val byChar = asciiDigit(a[i]).compareTo(asciiDigit(b[j]))
+                val byChar = asciiDigit(a[indexA]).compareTo(asciiDigit(b[indexB]))
                 if (byChar != 0) return byChar
-                i++
-                j++
+                indexA++
+                indexB++
             }
         }
-        val byRest = (a.length - i).compareTo(b.length - j)
+        val byRest = (a.length - indexA).compareTo(b.length - indexB)
         return if (byRest != 0) byRest else zeroTie
     }
 
@@ -242,13 +225,13 @@ object NaturalOrder : Comparator<String> {
         val firstB = firstSignificant(b, startB, endB)
         val byLength = (endA - firstA).compareTo(endB - firstB)
         if (byLength != 0) return byLength
-        var i = firstA
-        var j = firstB
-        while (i < endA) {
-            val byDigit = Character.digit(a[i], 10).compareTo(Character.digit(b[j], 10))
+        var indexA = firstA
+        var indexB = firstB
+        while (indexA < endA) {
+            val byDigit = Character.digit(a[indexA], 10).compareTo(Character.digit(b[indexB], 10))
             if (byDigit != 0) return byDigit
-            i++
-            j++
+            indexA++
+            indexB++
         }
         return 0
     }

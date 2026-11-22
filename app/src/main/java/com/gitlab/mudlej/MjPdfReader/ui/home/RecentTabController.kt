@@ -10,11 +10,10 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.resume
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
 class RecentTabController(
@@ -120,16 +119,14 @@ class RecentTabController(
     internal suspend fun holdRenderUntilAccessInvalidatedForTest() = layout.holdUntilAccessInvalidatedForTest()
 
     private suspend fun awaitSubmissions(rows: List<HomeItem>, sections: List<HomeSection>, change: ListChange) {
-        suspendCancellableCoroutine { continuation ->
-            val remaining = AtomicInteger(2)
-            val committed = Runnable {
-                if (remaining.decrementAndGet() == 0 && continuation.isActive) {
-                    continuation.resume(Unit)
-                }
-            }
-            rowsAdapter.submit(rows, change, committed = committed)
-            sectionsAdapter.submitList(sections, committed)
+        val remaining = AtomicInteger(2)
+        val done = CompletableDeferred<Unit>()
+        val committed = Runnable {
+            if (remaining.decrementAndGet() == 0) done.complete(Unit)
         }
+        rowsAdapter.submitChangeInPlace(rows, change, committed)
+        sectionsAdapter.submitList(sections, committed)
+        done.await()
     }
 
     fun currentItems(): List<HomeItem> = rowsAdapter.currentList

@@ -4,10 +4,10 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.content.Context
 import android.os.SystemClock
-import android.util.Log
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
+import com.gitlab.mudlej.MjPdfReader.core.debug.HomeTiming
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
@@ -78,7 +78,7 @@ class LibraryTabController(
         pref, libraryController, hasFullAccess, showScanSetup, notesFinder,
     )
     private val renderMutex = Mutex()
-    private var presentedOrder: Triple<ListFilter, LibraryFilter, HomeSort>? = null
+    private var presentedOrder: LibraryPresentation.Order? = null
     private var hostStopped = false
     private val viewport = LibraryViewport(
         context, pref, libraryAdapter, sectionsAdapter,
@@ -112,7 +112,6 @@ class LibraryTabController(
                 val startedAt = SystemClock.elapsedRealtime()
                 val withKeys = BuildConfig.DEBUG
                 var inputs: LibraryPresentation.Inputs
-                var presented: List<HomeItem>
                 var planned: LibraryPresentation.Planned
                 do {
                     val current = presentation.inputs()
@@ -126,16 +125,18 @@ class LibraryTabController(
                         presentation.plan(current, previous, allItems, index, shown, bookmarked, withKeys)
                     }
                     inputs = current
-                    presented = shown
                 } while (presentation.inputs() != inputs)
                 val plan = planned.plan
                 if (BuildConfig.DEBUG) {
-                    Log.d(PERF_TAG, "plan filter=${plan.filter} libraryFilter=${plan.libraryFilter} items=${plan.items.size} ms=${SystemClock.elapsedRealtime() - startedAt}")
+                    HomeDebugState.noteTimed(
+                        HomeTiming.LIBRARY_PLAN,
+                        "plan filter=${plan.filter} libraryFilter=${plan.libraryFilter} items=${plan.items.size}",
+                        SystemClock.elapsedRealtime() - startedAt,
+                    )
                 }
-                val order = Triple(plan.filter, plan.libraryFilter, inputs.sort)
+                val order = plan.order
                 val fromTop = presentedOrder != null && presentedOrder != order
-                val keepsOrder = planned.keepsPresentedOrder.takeIf { libraryAdapter.currentList === presented }
-                if (!viewport.submit(plan.items, plan.sections, plan.canonical, fromTop, keepsOrder, planned.change)) return@withContext
+                if (!viewport.submit(plan, planned.change, fromTop)) return@withContext
                 presentedOrder = order
                 val changed = presentation.commit(planned)
                 if (BuildConfig.DEBUG) {
@@ -193,7 +194,6 @@ class LibraryTabController(
     }
 
     private companion object {
-        const val PERF_TAG = "HomePerf"
         const val NOTES_WORKERS = 4
     }
 }

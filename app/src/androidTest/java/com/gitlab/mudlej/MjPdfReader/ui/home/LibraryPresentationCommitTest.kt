@@ -162,7 +162,7 @@ class LibraryPresentationCommitTest {
         assertTrue(proposed.canonical)
         assertEquals(listOf("a", "z"), proposed.items.map { it.title })
         assertEquals(listOf("z", "a"), rows.map { it.title })
-        assertFalse(presentation.commit(committed))
+        assertEquals(committed, presentation.committed())
 
         render(index(a, z, a.copy(path = "/books/b.pdf")))
         assertEquals(listOf("z", "a", "b"), rows.map { it.title })
@@ -180,12 +180,12 @@ class LibraryPresentationCommitTest {
 
     @Test fun onlyExplicitCommitChangesTheCommittedPlan() {
         render(index(z))
-        val first = presentation.plan(emptyList(), index(a, z), rows)
-        val second = presentation.plan(emptyList(), index(a, z), rows)
+        val first = presentation.planned(emptyList(), index(a, z), rows)
+        val second = presentation.planned(emptyList(), index(a, z), rows)
 
-        assertEquals(first, second)
+        assertEquals(first.plan, second.plan)
         assertTrue(presentation.commit(first))
-        assertFalse(presentation.commit(second))
+        assertFalse(presentation.planned(emptyList(), index(a, z), rows).changed)
         assertEquals(listOf("z"), rows.map { it.title })
     }
 
@@ -195,10 +195,11 @@ class LibraryPresentationCommitTest {
     )
 
     private fun render(index: LibraryIndex, records: List<HomeItem> = emptyList()): LibraryPresentation.Plan {
-        val plan = presentation.plan(records, index, rows)
+        val planned = presentation.planned(records, index, rows)
+        val plan = planned.plan
         rows = plan.items
         sections = plan.sections
-        presentation.commit(plan)
+        presentation.commit(planned)
         return plan
     }
 }

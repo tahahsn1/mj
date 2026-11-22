@@ -78,8 +78,11 @@ class LibraryViewportCommitTest {
 
     private suspend fun submit(items: List<HomeItem>, shown: List<HomeSection>, canonical: Boolean): Boolean =
         viewport.submit(
-            items, shown, canonical, fromTop = false, keepsPresentedOrder = null,
-            change = ListChange.between(adapter.currentList, items),
+            LibraryPresentation.Plan(
+                LibraryPresentation.Order(ListFilter.ALL, LibraryFilter.NONE, HomeSort(HomeSortOrder.NAME)),
+                items, shown, canonical, generation = 0L, revision = 0L,
+            ),
+            ListChange.between(adapter.currentList, items), fromTop = false,
         )
 
     @After fun tearDown() {

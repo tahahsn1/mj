@@ -342,7 +342,7 @@ internal class HomeRendering(
             results to ListChange.between(shown, results)
         }
         if (query != binding.searchView.editText.text?.toString().orEmpty()) return
-        searchResultsAdapter.submit(results, change)
+        searchResultsAdapter.submitChangeInPlace(results, change)
     }
 
     fun showStats() {

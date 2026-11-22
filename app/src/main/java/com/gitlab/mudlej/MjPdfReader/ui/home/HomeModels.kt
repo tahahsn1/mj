@@ -20,7 +20,18 @@ enum class HomeProgressStyle { RING, BAR }
 
 enum class HomeGridSize(val targetCellDp: Int) { SMALL(96), MEDIUM(120), LARGE(150) }
 
-enum class HomeSortOrder { LAST_OPENED, NAME, DATE_MODIFIED, SIZE, PAGE_COUNT, PROGRESS }
+enum class HomeSortOrder(
+    @StringRes val labelRes: Int,
+    @StringRes val directionRes: Int,
+    @StringRes val reversedDirectionRes: Int,
+) {
+    NAME(R.string.home_sort_name, R.string.home_sort_a_to_z, R.string.home_sort_z_to_a),
+    LAST_OPENED(R.string.home_sort_last_opened, R.string.home_sort_newest_first, R.string.home_sort_oldest_first),
+    DATE_MODIFIED(R.string.home_sort_date_modified, R.string.home_sort_newest_first, R.string.home_sort_oldest_first),
+    SIZE(R.string.home_sort_size, R.string.home_sort_largest_first, R.string.home_sort_smallest_first),
+    PAGE_COUNT(R.string.home_sort_page_count, R.string.home_sort_most_pages, R.string.home_sort_fewest_pages),
+    PROGRESS(R.string.home_sort_progress, R.string.home_sort_most_read, R.string.home_sort_least_read),
+}
 
 enum class ListFilter { RECENT, ALL, FAVORITE, TO_READ, READING, ON_HOLD, COMPLETED, ABANDONED }
 

@@ -5,6 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 import android.os.SystemClock
 import android.util.Log
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
+import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
+import com.gitlab.mudlej.MjPdfReader.core.debug.HomeTiming
 import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -58,6 +60,17 @@ internal class LibraryNotesFinder(
     ) {
         val settled: Boolean get() = !failed || crashes >= MAX_KILLS
     }
+
+    private class Check(
+        val item: HomeItem,
+        val key: String,
+        val row: FileStamp,
+        val stamp: FileStamp,
+        val known: Known?,
+        val rows: ConcurrentHashMap<String, FileStamp>,
+    )
+
+    private enum class Left { NO, YES, AS_LAST }
 
     private class Work(val items: List<HomeItem>) {
         val next = AtomicInteger()
@@ -116,7 +129,9 @@ internal class LibraryNotesFinder(
                 }
                 if (killed.isNotEmpty()) store.save(killed)
                 if (BuildConfig.DEBUG) {
-                    Log.i(TAG, "restored entries=${entries.size} ms=${clock() - startedAt}")
+                    HomeDebugState.noteTimed(
+                        HomeTiming.NOTES_RESTORED, "restored entries=${entries.size}", clock() - startedAt,
+                    )
                 }
                 scope.launch(io) {
                     if (!mayForget()) return@launch
@@ -128,7 +143,7 @@ internal class LibraryNotesFinder(
         }
     }
 
-    fun state(candidates: List<HomeItem>, unsafePaths: Set<String> = emptySet()): State {
+    fun search(candidates: List<HomeItem>, unsafePaths: Set<String> = emptySet()): State {
         val withNotes = HashSet<String>()
         var checked = 0
         val queue = ArrayList<HomeItem>()
@@ -148,10 +163,7 @@ internal class LibraryNotesFinder(
             }
             checked++
             if (known.hasNotes) withNotes += key
-            val row = rows[key]
-            if (row == null || row.size != item.sizeBytes || row.lastModified != item.lastModified ||
-                row.token != item.hash
-            ) queue += item
+            if (rows[key] != rowOf(item)) queue += item
         }
         val unconfirmed = queue.size
         queue += unchecked
@@ -163,6 +175,8 @@ internal class LibraryNotesFinder(
         }
         return State(withNotes, if (slow) checked - unconfirmed else checked, candidates.size)
     }
+
+    private fun rowOf(item: HomeItem) = FileStamp(item.sizeBytes, item.lastModified, item.hash)
 
     fun recheck() {
         checkedAs = ConcurrentHashMap()
@@ -198,38 +212,38 @@ internal class LibraryNotesFinder(
         }
     }
 
-    private fun leave(slot: Int, run: Run, drained: Work? = null, refill: Boolean = false): Boolean? =
+    private fun leave(slot: Int, run: Run, drained: Work? = null, refill: Boolean = false): Left =
         synchronized(this) {
-            if (drained != null && work !== drained) return null
+            if (drained != null && work !== drained) return Left.NO
             busy[slot] = false
             run.active--
             val last = run.active == 0
             if (last && this.run === run) this.run = null
             if (refill) fill()
-            last
+            if (last) Left.AS_LAST else Left.YES
         }
 
     private suspend fun worker(slot: Int, run: Run) {
-        var last: Boolean? = null
+        var left = Left.NO
         try {
-            while (last == null) {
+            while (left == Left.NO) {
                 coroutineContext.ensureActive()
                 val current = work
                 val index = current.next.getAndIncrement()
                 if (index < current.items.size) {
                     check(current.items[index], run, slot)
                 } else {
-                    last = leave(slot, run, drained = current)
+                    left = leave(slot, run, drained = current)
                 }
             }
         } catch (error: CancellationException) {
-            last = leave(slot, run, refill = true)
+            left = leave(slot, run, refill = true)
             throw error
         } catch (error: Exception) {
-            last = leave(slot, run)
+            left = leave(slot, run)
             Log.e(TAG, "The notes search stopped on an error", error)
         } finally {
-            if (last == true) finish(run)
+            if (left == Left.AS_LAST) finish(run)
         }
     }
 
@@ -237,10 +251,11 @@ internal class LibraryNotesFinder(
         val rest = run.rest()
         if (store != null && rest.isNotEmpty()) withContext(NonCancellable) { store.save(rest) }
         if (BuildConfig.DEBUG) {
-            Log.i(
-                TAG,
+            HomeDebugState.noteTimed(
+                HomeTiming.NOTES_CHECKED,
                 "checked unchanged=${run.unchanged.get()} ruledOut=${run.ruledOut.get()} probed=${run.probed.get()} " +
-                    "pages=${run.pages.get()} ms=${clock() - run.startedAt}",
+                    "pages=${run.pages.get()}",
+                clock() - run.startedAt,
             )
         }
         if (coroutineContext.isActive) withContext(main) { onProgress() }
@@ -249,44 +264,41 @@ internal class LibraryNotesFinder(
     private suspend fun check(item: HomeItem, run: Run, slot: Int) {
         val rows = checkedAs
         val key = item.stableKey
-        val row = FileStamp(item.sizeBytes, item.lastModified, item.hash)
+        val row = rowOf(item)
         val known = results[key]
         if (known != null && rows[key] == row) return
         val stamp = stampOf(item)
         if (known != null && known.stamp == stamp && known.settled) {
             rows[key] = row
             run.unchanged.incrementAndGet()
+            reportProgress(run)
             return
         }
         if (!inFlight.add(key)) return
         try {
-            if (results[key] === known) settle(item, key, row, stamp, known, rows, run, slot)
+            if (results[key] === known) settle(Check(item, key, row, stamp, known, rows), run, slot)
         } finally {
             inFlight.remove(key)
         }
     }
 
-    private suspend fun settle(
-        item: HomeItem,
-        key: String,
-        row: FileStamp,
-        stamp: FileStamp,
-        known: Known?,
-        rows: ConcurrentHashMap<String, FileStamp>,
-        run: Run,
-        slot: Int,
-    ) {
-        val result = probed(item, stamp, slot)
+    private suspend fun settle(check: Check, run: Run, slot: Int) {
+        val stamp = check.stamp
+        val result = probed(check.item, stamp, slot)
         val found = result?.hasNotes == true
-        val crashes = if (result == null && known?.stamp == stamp) known.crashes else 0
-        results[key] = Known(stamp, found, failed = result == null, crashes = crashes)
-        rows[key] = row
+        val crashes = if (result == null && check.known?.stamp == stamp) check.known.crashes else 0
+        results[check.key] = Known(stamp, found, failed = result == null, crashes = crashes)
+        check.rows[check.key] = check.row
         if (result?.ruledOut == true) run.ruledOut.incrementAndGet() else run.probed.incrementAndGet()
         run.pages.addAndGet((result?.pagesRead ?: 0).toLong())
         if (store != null && result != null && stamp.lastModified > 0L) {
-            val batch = run.add(NotesProbeEntry(key, stamp.size, stamp.lastModified, found))
+            val batch = run.add(NotesProbeEntry(check.key, stamp.size, stamp.lastModified, found))
             if (batch != null) withContext(NonCancellable) { store.save(batch) }
         }
+        reportProgress(run)
+    }
+
+    private fun reportProgress(run: Run) {
         val now = clock()
         val last = run.lastNotified.get()
         if (now - last >= NOTIFY_INTERVAL_MS && run.lastNotified.compareAndSet(last, now)) {

@@ -143,52 +143,30 @@ class HomeMenuDialog(
 
     private fun bindSort(binding: DialogHomeMenuBinding, tab: HomeTab) {
         if (tab == HomeTab.RECENT) return
-        val folders = tab == HomeTab.FOLDERS
-        val orders = listOf(
-            HomeSortOrder.NAME, HomeSortOrder.LAST_OPENED, HomeSortOrder.DATE_MODIFIED,
-            HomeSortOrder.SIZE, HomeSortOrder.PAGE_COUNT, HomeSortOrder.PROGRESS,
-        )
-        val labels = orders.map { activity.getString(sortLabel(it)) }
-        fun current() = if (folders) pref.getHomeFolderSort() else pref.getHomeSort()
-        fun reversed() = if (folders) pref.getHomeFolderSortReversed() else pref.getHomeSortReversed()
-        fun store(order: HomeSortOrder, reversed: Boolean) {
-            if (folders) {
-                pref.setHomeFolderSort(order)
-                pref.setHomeFolderSortReversed(reversed)
-            } else {
-                pref.setHomeSort(order)
-                pref.setHomeSortReversed(reversed)
-            }
+        val orders = HomeSortOrder.entries
+        val labels = orders.map { activity.getString(it.labelRes) }
+        fun show(sort: HomeSort) {
+            binding.sortDropdown.setText(labels[orders.indexOf(sort.order)], false)
+            binding.sortDirectionButton.setText(
+                if (sort.reversed) sort.order.reversedDirectionRes else sort.order.directionRes
+            )
         }
-        fun show() {
-            binding.sortDropdown.setText(labels[orders.indexOf(current())], false)
-            val (natural, opposite) = directionLabels(current())
-            binding.sortDirectionButton.setText(if (reversed()) opposite else natural)
+        fun pick(sort: HomeSort) {
+            pref.setTabSort(tab, sort)
+            show(sort)
+            onSortChanged()
         }
 
         binding.sortDropdown.setSimpleItems(labels.toTypedArray())
-        show()
+        show(pref.getTabSort(tab))
         binding.sortDropdown.setOnItemClickListener { _, _, position, _ ->
             val order = orders[position]
-            if (order == current()) return@setOnItemClickListener
-            store(order, reversed = false)
-            show()
-            onSortChanged()
+            if (order != pref.getTabSort(tab).order) pick(HomeSort(order))
         }
         binding.sortDirectionButton.setOnClickListener {
-            store(current(), !reversed())
-            show()
-            onSortChanged()
+            val sort = pref.getTabSort(tab)
+            pick(sort.copy(reversed = !sort.reversed))
         }
-    }
-
-    private fun sortLabel(order: HomeSortOrder): Int = when (order) {
-        HomeSortOrder.NAME -> R.string.home_sort_name
-        HomeSortOrder.LAST_OPENED -> R.string.home_sort_last_opened
-        HomeSortOrder.DATE_MODIFIED -> R.string.home_sort_date_modified
-        HomeSortOrder.SIZE -> R.string.home_sort_size
-        HomeSortOrder.PAGE_COUNT -> R.string.home_sort_page_count
-        HomeSortOrder.PROGRESS -> R.string.home_sort_progress
     }
 
     private fun bindLibraryFilter(binding: DialogHomeMenuBinding) {
@@ -202,15 +180,6 @@ class HomeMenuDialog(
             pref.setLibraryFilter(filter)
             onLibraryFilterChanged()
         }
-    }
-
-    private fun directionLabels(order: HomeSortOrder): Pair<Int, Int> = when (order) {
-        HomeSortOrder.NAME -> R.string.home_sort_a_to_z to R.string.home_sort_z_to_a
-        HomeSortOrder.LAST_OPENED, HomeSortOrder.DATE_MODIFIED ->
-            R.string.home_sort_newest_first to R.string.home_sort_oldest_first
-        HomeSortOrder.SIZE -> R.string.home_sort_largest_first to R.string.home_sort_smallest_first
-        HomeSortOrder.PAGE_COUNT -> R.string.home_sort_most_pages to R.string.home_sort_fewest_pages
-        HomeSortOrder.PROGRESS -> R.string.home_sort_most_read to R.string.home_sort_least_read
     }
 
     private fun bindFoldersMode(binding: DialogHomeMenuBinding) {

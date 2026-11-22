@@ -7,6 +7,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeGridSize
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeProgressStyle
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSort
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTitleEllipsize
@@ -586,6 +587,11 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getHomeSortReversed() = safeGetBoolean(homeSortReversedKey, homeSortReversedDefault)
     fun getHomeFolderSort() = safeGetEnum<HomeSortOrder>(homeFolderSortKey, homeFolderSortDefault)
     fun getHomeFolderSortReversed() = safeGetBoolean(homeFolderSortReversedKey, homeSortReversedDefault)
+    fun getTabSort(tab: HomeTab) = if (tab == HomeTab.FOLDERS) {
+        HomeSort(getHomeFolderSort(), getHomeFolderSortReversed())
+    } else {
+        HomeSort(getHomeSort(), getHomeSortReversed())
+    }
     fun getLibraryFilter() = safeGetEnum<LibraryFilter>(libraryFilterKey, libraryFilterDefault)
     fun getHistoryEnabled() = safeGetBoolean(historyEnabledKey, historyEnabledDefault)
 
@@ -749,6 +755,13 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setHomeSortReversed(value: Boolean) = prefMan.edit().putBoolean(homeSortReversedKey, value).apply()
     fun setHomeFolderSort(value: HomeSortOrder) = prefMan.edit().putString(homeFolderSortKey, value.name).apply()
     fun setHomeFolderSortReversed(value: Boolean) = prefMan.edit().putBoolean(homeFolderSortReversedKey, value).apply()
+    fun setTabSort(tab: HomeTab, sort: HomeSort) {
+        val folders = tab == HomeTab.FOLDERS
+        prefMan.edit()
+            .putString(if (folders) homeFolderSortKey else homeSortKey, sort.order.name)
+            .putBoolean(if (folders) homeFolderSortReversedKey else homeSortReversedKey, sort.reversed)
+            .apply()
+    }
     fun setLibraryFilter(value: LibraryFilter) = prefMan.edit().putString(libraryFilterKey, value.name).apply()
     fun setHistoryEnabled(value: Boolean) = prefMan.edit().putBoolean(historyEnabledKey, value).apply()
 

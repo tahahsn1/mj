@@ -16,33 +16,44 @@ class ListChangeTest {
     @Test fun theSameRowsAreNoChange() {
         val rows = rows(1..5)
 
-        assertEquals(0, ListChange.distance(rows, rows(1..5)))
-        assertEquals(0, ListChange.distance(emptyList(), emptyList()))
+        assertEquals(0, ListChange.between(rows, rows(1..5)).distance)
+        assertEquals(0, ListChange.between(emptyList(), emptyList()).distance)
     }
 
     @Test fun addedAndRemovedRowsCountOnceEach() {
         val rows = rows(1..10)
 
-        assertEquals(3, ListChange.distance(rows, rows + rows(11..13)))
-        assertEquals(10, ListChange.distance(emptyList(), rows))
-        assertEquals(10, ListChange.distance(rows, emptyList()))
-        assertEquals(2, ListChange.distance(rows, rows.take(4) + rows.drop(6)))
-        assertEquals(4, ListChange.distance(rows, rows.take(4) + rows(20..21) + rows.drop(6)))
-        assertEquals(20, ListChange.distance(rows, rows(11..20)))
+        assertEquals(3, ListChange.between(rows, rows + rows(11..13)).distance)
+        assertEquals(10, ListChange.between(emptyList(), rows).distance)
+        assertEquals(10, ListChange.between(rows, emptyList()).distance)
+        assertEquals(2, ListChange.between(rows, rows.take(4) + rows.drop(6)).distance)
+        assertEquals(4, ListChange.between(rows, rows.take(4) + rows(20..21) + rows.drop(6)).distance)
+        assertEquals(20, ListChange.between(rows, rows(11..20)).distance)
+    }
+
+    @Test fun onlyAppendingToTheShownRowsKeepsTheirOrder() {
+        val rows = rows(1..10)
+
+        assertTrue(ListChange.between(rows, rows).keepsOrder(rows))
+        assertTrue(ListChange.between(rows, rows + rows(11..13)).keepsOrder(rows))
+        assertFalse(ListChange.between(rows, rows.dropLast(1)).keepsOrder(rows))
+        assertFalse(ListChange.between(rows, rows(11..11) + rows).keepsOrder(rows))
+        assertFalse(ListChange.between(rows, rows.reversed()).keepsOrder(rows))
+        assertFalse(ListChange.between(rows, rows + rows(11..13)).keepsOrder(rows.toList()))
     }
 
     @Test fun aMovedRowCountsTwiceHoweverFarItMoved() {
         val rows = rows(1..50)
 
-        assertEquals(2, ListChange.distance(rows, listOf(rows.last()) + rows.dropLast(1)))
-        assertEquals(2, ListChange.distance(rows, rows.drop(1) + rows.first()))
-        assertEquals(2, ListChange.distance(rows, rows.take(10) + rows[30] + rows.subList(10, 30) + rows.drop(31)))
+        assertEquals(2, ListChange.between(rows, listOf(rows.last()) + rows.dropLast(1)).distance)
+        assertEquals(2, ListChange.between(rows, rows.drop(1) + rows.first()).distance)
+        assertEquals(2, ListChange.between(rows, rows.take(10) + rows[30] + rows.subList(10, 30) + rows.drop(31)).distance)
     }
 
     @Test fun aReversedListCountsEveryRowButOneTwice() {
         val rows = rows(1..50)
 
-        assertEquals(98, ListChange.distance(rows, rows.reversed()))
+        assertEquals(98, ListChange.between(rows, rows.reversed()).distance)
     }
 
     @Test fun aChangeOverTheLimitReplacesAndASmallerOneDiffs() {

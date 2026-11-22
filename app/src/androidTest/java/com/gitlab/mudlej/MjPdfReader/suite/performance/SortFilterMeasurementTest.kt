@@ -11,7 +11,8 @@ import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataState
-import com.gitlab.mudlej.MjPdfReader.suite.core.AppLogcat
+import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
+import com.gitlab.mudlej.MjPdfReader.core.debug.HomeTiming
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
@@ -131,10 +132,10 @@ class SortFilterMeasurementTest {
         if (sortCompute) measureSortCompute(id, grid)
 
         home.openOverflowMenu()
-        for ((order, label) in SORT_LABELS) {
+        for (order in SORT_ORDERS) {
             timed(id, "sort ${order.name}") {
                 val shown = presentations()
-                home.pickMenuOption(R.id.sortDropdown, label)
+                home.pickMenuOption(R.id.sortDropdown, order.labelRes)
                 awaitSorted(grid, HomeSort(order, reversed = false), shown)
             }
             assertSorted(grid, HomeSort(order, reversed = false))
@@ -171,7 +172,7 @@ class SortFilterMeasurementTest {
             pickFilter(R.string.home_filter_has_notes)
             awaitNotesDone(grid, withNotes)
         }
-        val relaunched = AppLogcat.since()
+        val relaunched = SystemClock.elapsedRealtime()
         timed(id, "launch with HAS_NOTES stored") {
             Screens.finishAppTask()
             home.launchFromLauncher(LONG_WAIT_MS)
@@ -179,11 +180,10 @@ class SortFilterMeasurementTest {
         }
         timed(id, "stored answers checked against the files") {
             Await.until("the notes finder has checked every stored answer", LONG_WAIT_MS) {
-                AppLogcat.appLinesSince(relaunched, "LibraryNotesFinder:I *:S").any { "checked unchanged=" in it }
+                HomeDebugState.timedSince(relaunched, HomeTiming.NOTES_CHECKED).isNotEmpty()
             }
         }
-        AppLogcat.appLinesSince(relaunched, "LibraryNotesFinder:I *:S")
-            .mapNotNull { NOTES_LINE.find(it)?.value }
+        notesTimings(relaunched)
             .forEach { PerfReport.record(id, "launch with HAS_NOTES stored, whole launch notes finder", it, RECORD_ONLY) }
         pickFilter(R.string.home_filter_none)
         grid.awaitItemCount(total, LONG_WAIT_MS)
@@ -340,7 +340,6 @@ class SortFilterMeasurementTest {
     }
 
     private fun timed(id: String, metric: String, block: () -> Unit) {
-        val since = AppLogcat.since()
         val start = SystemClock.elapsedRealtime()
         val (_, stalls) = MainThreadStalls.during(block)
         PerfReport.record(id, "$metric ms", SystemClock.elapsedRealtime() - start, RECORD_ONLY)
@@ -356,34 +355,31 @@ class SortFilterMeasurementTest {
         stalls.samples.take(SLOW_LINES).forEach { (frames, count) ->
             PerfReport.record(id, "$metric main stall sample", "$frames samples $count", RECORD_ONLY)
         }
-        val plans = AppLogcat.appLinesSince(since, "HomePerf:D *:S")
-            .mapNotNull { PLAN_MS.find(it)?.groupValues?.get(1)?.toLongOrNull() }
+        val plans = HomeDebugState.timedSince(start, HomeTiming.LIBRARY_PLAN).map { it.ms }
         if (plans.isNotEmpty()) {
             PerfReport.record(id, "$metric plan max ms", plans.max(), RECORD_ONLY)
             PerfReport.record(id, "$metric plans", plans.size, RECORD_ONLY)
         }
-        AppLogcat.appLinesSince(since, "LibraryNotesFinder:I *:S")
-            .mapNotNull { NOTES_LINE.find(it)?.value }
-            .forEach { PerfReport.record(id, "$metric notes finder", it, RECORD_ONLY) }
+        notesTimings(start).forEach { PerfReport.record(id, "$metric notes finder", it, RECORD_ONLY) }
     }
+
+    private fun notesTimings(since: Long): List<String> =
+        (HomeDebugState.timedSince(since, HomeTiming.NOTES_RESTORED) +
+            HomeDebugState.timedSince(since, HomeTiming.NOTES_CHECKED))
+            .sortedBy { it.at }
+            .map { "${it.detail} ms=${it.ms}" }
 
     private companion object {
         const val RECORD_ONLY = "record only"
-        val PLAN_MS = Regex("plan filter=\\S+ libraryFilter=\\S+ items=\\d+ ms=(\\d+)")
-        val NOTES_LINE = Regex("checked unchanged=.* ms=\\d+|restored entries=\\d+ ms=\\d+")
         const val LONG_WAIT_MS = 900_000L
         const val NOTES_WAIT_MS = 1_800_000L
         const val IDLE_WATCH_MS = 3_000L
         const val SCROLL_SETTLE_MS = 500L
         const val SORTED_SAMPLE = 2_500
         const val SLOW_LINES = 12
-        val SORT_LABELS = listOf(
-            HomeSortOrder.LAST_OPENED to R.string.home_sort_last_opened,
-            HomeSortOrder.DATE_MODIFIED to R.string.home_sort_date_modified,
-            HomeSortOrder.SIZE to R.string.home_sort_size,
-            HomeSortOrder.PAGE_COUNT to R.string.home_sort_page_count,
-            HomeSortOrder.PROGRESS to R.string.home_sort_progress,
-            HomeSortOrder.NAME to R.string.home_sort_name,
+        val SORT_ORDERS = listOf(
+            HomeSortOrder.LAST_OPENED, HomeSortOrder.DATE_MODIFIED, HomeSortOrder.SIZE,
+            HomeSortOrder.PAGE_COUNT, HomeSortOrder.PROGRESS, HomeSortOrder.NAME,
         )
     }
 }
