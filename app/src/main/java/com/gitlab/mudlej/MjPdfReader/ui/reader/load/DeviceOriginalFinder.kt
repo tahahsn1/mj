@@ -26,6 +26,9 @@ internal class DeviceOriginalFinder(
             .firstOrNull { holdsTheBytesOf(it, openShared) }
     }
 
+    fun firstWithTheBytes(candidates: List<File>, openShared: () -> InputStream?): File? =
+        candidates.firstOrNull { it.canRead() && holdsTheBytesOf(it, openShared) }
+
     private fun holdsTheBytesOf(file: File, openShared: () -> InputStream?): Boolean = runCatching {
         openShared()?.use { shared -> file.inputStream().use { sameBytes(shared, it) } }
     }.getOrNull() == true

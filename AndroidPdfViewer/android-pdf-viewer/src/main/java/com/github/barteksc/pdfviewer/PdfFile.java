@@ -1813,6 +1813,14 @@ class PdfFile implements ViewportMath.Layout {
             this.annotationIndex = annotationIndex;
             this.groupKey = groupKey;
         }
+
+        boolean is(int page, int index, String group) {
+            if (page != pageIndex) {
+                return false;
+            }
+            boolean grouped = groupKey != null && !groupKey.isEmpty();
+            return grouped ? groupKey.equals(group) : index == annotationIndex;
+        }
     }
 
     private HiddenNote hiddenNote;
@@ -1883,8 +1891,13 @@ class PdfFile implements ViewportMath.Layout {
     }
 
     public boolean removeNoteAnnotation(int pageIndex, int annotationIndex, String groupKey) {
-        return writeNote(pageIndex, docPage -> pdfiumCore.removeNoteAnnotation(pdfDocument, docPage,
-                annotationIndex, groupKey));
+        return writeNote(pageIndex, docPage -> {
+            boolean removed = pdfiumCore.removeNoteAnnotation(pdfDocument, docPage, annotationIndex, groupKey);
+            if (removed && hiddenNote != null && hiddenNote.is(pageIndex, annotationIndex, groupKey)) {
+                hiddenNote = null;
+            }
+            return removed;
+        });
     }
 
     public boolean removeHighlightAnnotation(int pageIndex, int annotationIndex, String groupKey) {
@@ -2022,27 +2035,29 @@ class PdfFile implements ViewportMath.Layout {
         if (disposed || pdfDocument == null || outputFile == null) {
             return false;
         }
-        ParcelFileDescriptor fd = ParcelFileDescriptor.open(outputFile,
-                ParcelFileDescriptor.MODE_CREATE
-                        | ParcelFileDescriptor.MODE_TRUNCATE
-                        | ParcelFileDescriptor.MODE_WRITE_ONLY);
         fenceRenders();
         try {
             HiddenNote hidden = hiddenNote;
-            boolean shown = hidden != null && setHidden(hidden, false);
+            if (hidden != null && !setHidden(hidden, false)) {
+                return false;
+            }
             try {
-                return save.to(fd);
+                ParcelFileDescriptor fd = ParcelFileDescriptor.open(outputFile,
+                        ParcelFileDescriptor.MODE_CREATE
+                                | ParcelFileDescriptor.MODE_TRUNCATE
+                                | ParcelFileDescriptor.MODE_WRITE_ONLY);
+                try {
+                    return save.to(fd);
+                } finally {
+                    fd.close();
+                }
             } finally {
-                if (shown) {
+                if (hidden != null) {
                     setHidden(hidden, true);
                 }
             }
         } finally {
-            try {
-                fd.close();
-            } finally {
-                renderGate.unlock();
-            }
+            renderGate.unlock();
         }
     }
 

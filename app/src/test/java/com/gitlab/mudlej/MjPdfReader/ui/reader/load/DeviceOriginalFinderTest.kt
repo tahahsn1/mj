@@ -115,6 +115,19 @@ class DeviceOriginalFinderTest {
     }
 
     @Test
+    fun picksTheFirstGivenFileThatHoldsTheSharedBytes() {
+        val changed = file("changed-since-the-scan.pdf", 40, hash = "h2-book")
+        changed.writeBytes(ByteArray(40).also { it[7] = 1 })
+        val same = file("book.pdf", 40, hash = "h2-book")
+        val gone = File(folder.root, "gone.pdf")
+
+        assertEquals(same, finder.firstWithTheBytes(listOf(gone, changed, same), shared(40)))
+        assertNull(finder.firstWithTheBytes(listOf(gone, changed), shared(40)))
+        assertNull(finder.firstWithTheBytes(listOf(same), { null }))
+        assertEquals(emptyList<Long>(), asked)
+    }
+
+    @Test
     fun comparesStreamsToTheLastByte() {
         val long = ByteArray(200_000) { (it % 251).toByte() }
         val changedLate = long.copyOf().also { it[199_999] = 0 }

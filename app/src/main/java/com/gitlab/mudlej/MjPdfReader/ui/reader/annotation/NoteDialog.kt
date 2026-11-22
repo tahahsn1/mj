@@ -81,7 +81,7 @@ internal fun showNoteDialog(activity: Activity, request: NoteDialogRequest) {
         .setView(ScrollView(context).apply { addView(body) })
         .setNegativeButton(R.string.close, null)
     if (editor != null) {
-        builder.setPositiveButton(R.string.save) { _, _ -> request.onSave(editor.text.toString().trim()) }
+        builder.setPositiveButton(R.string.save) { _, _ -> request.onSave?.invoke(editor.text.toString().trim()) }
     } else if (request.onEdit != null) {
         builder.setPositiveButton(R.string.edit) { _, _ -> request.onEdit.invoke() }
     }
