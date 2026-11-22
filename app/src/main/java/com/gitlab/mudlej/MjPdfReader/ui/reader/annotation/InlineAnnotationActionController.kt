@@ -52,6 +52,7 @@ class InlineAnnotationActionController(
     private val clearActiveSearchResultHighlight: () -> Unit,
     private val onAnnotationEdit: (AnnotationEdit) -> Unit,
     private val canEditDocument: () -> Boolean,
+    private val isEditBlocked: () -> Boolean,
     private val updateSaveUiPosition: () -> Unit,
     private val isDetectExistingHighlightsEnabled: () -> Boolean,
     private val getHighlightColors: () -> List<Int>,
@@ -91,10 +92,8 @@ class InlineAnnotationActionController(
             val note = activeNote
             if (note == null) {
                 handleNoteClicked()
-            } else if (note.text.isBlank()) {
-                editActiveNote(note)
             } else {
-                showNoteTextDialog(note)
+                openNote(note)
             }
         }
         binding.textSelectionTranslateButton.setOnClickListener {
@@ -305,13 +304,27 @@ class InlineAnnotationActionController(
         swatchIds.forEach { id -> binding.textSelectionActionContent.findViewById<View>(id)?.visibility = visibility }
     }
 
-    private fun editActiveNote(note: PDFView.PageNote) {
-        noteController.edit(note) { updated ->
-            if (activeNote?.sameAnnotation(note) == true) {
-                activeNote = updated
-                bindNoteButtons(updated)
-                refreshCardRendering()
-            }
+    private fun openNote(note: PDFView.PageNote) {
+        val blocked = note.editable && isEditBlocked()
+        showNoteDialog(
+            activity,
+            NoteDialogRequest(
+                titleRes = R.string.note,
+                text = note.text,
+                details = noteMeta(note),
+                onSave = if (note.editable && !blocked) { text -> saveNoteText(note, text) } else null,
+                onEdit = if (blocked) { { if (canEditDocument()) openNote(note) } } else null,
+                onDelete = if (note.editable) { { confirmDeleteNote(note) } } else null,
+            ),
+        )
+    }
+
+    private fun saveNoteText(note: PDFView.PageNote, text: String) {
+        val updated = noteController.setText(note, text) ?: return
+        if (activeNote?.sameAnnotation(note) == true) {
+            activeNote = updated
+            bindNoteButtons(updated)
+            refreshCardRendering()
         }
     }
 
@@ -329,20 +342,6 @@ class InlineAnnotationActionController(
                 hideActions()
             }
         }
-    }
-
-    private fun showNoteTextDialog(note: PDFView.PageNote) {
-        val meta = noteMeta(note)
-        val message = if (meta.isBlank()) note.text else "${note.text}\n\n$meta"
-        val builder = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.note)
-            .setMessage(message)
-            .setNegativeButton(R.string.close, null)
-        if (note.editable) {
-            builder.setPositiveButton(R.string.edit) { _, _ -> editActiveNote(note) }
-            builder.setNeutralButton(R.string.delete) { _, _ -> confirmDeleteNote(note) }
-        }
-        builder.show()
     }
 
     fun showSelectionActions(viewBounds: RectF?) {
@@ -522,11 +521,38 @@ class InlineAnnotationActionController(
 
     private fun handleNoteClicked() {
         val annotation = activeHighlightAnnotation
-        if (annotation != null && annotation.note.isNotBlank()) {
-            showNoteViewDialog(annotation)
-        } else {
-            showNoteEditorDialog(annotation)
+        if (annotation == null) {
+            if (!canEditDocument()) {
+                return
+            }
+            showNoteDialog(
+                activity,
+                NoteDialogRequest(R.string.note, "", onSave = { note ->
+                    if (note.isNotBlank()) {
+                        addNoteToSelection(note)
+                    }
+                }),
+            )
+            return
         }
+        if (annotation.note.isBlank() && !canEditDocument()) {
+            return
+        }
+        val blocked = isEditBlocked()
+        showNoteDialog(
+            activity,
+            NoteDialogRequest(
+                titleRes = R.string.note,
+                text = annotation.note,
+                onSave = if (blocked) null else { note ->
+                    if (note != annotation.note) {
+                        applyNoteToAnnotation(annotation, note)
+                    }
+                },
+                onEdit = if (blocked) { { if (canEditDocument()) handleNoteClicked() } } else null,
+                onDelete = if (annotation.note.isBlank()) null else { { confirmDeleteHighlightNote(annotation) } },
+            ),
+        )
     }
 
     private fun applyNoteButtonState(hasNote: Boolean) {
@@ -535,39 +561,18 @@ class InlineAnnotationActionController(
             activity.getString(if (hasNote) R.string.view_note else R.string.add_note)
     }
 
-    private fun showNoteEditorDialog(annotation: PDFView.HighlightAnnotation?) {
+    private fun confirmDeleteHighlightNote(annotation: PDFView.HighlightAnnotation) {
         if (!canEditDocument()) {
             return
         }
-        showNoteEditor(activity, R.string.note, annotation?.note.orEmpty()) { note ->
-            if (annotation != null) {
-                applyNoteToAnnotation(annotation, note)
-            } else if (note.isNotBlank()) {
-                addNoteToSelection(note)
-            }
+        confirmDialog(
+            activity,
+            R.string.delete_note_title,
+            activity.getString(R.string.delete_note_message),
+            R.string.delete,
+        ) {
+            applyNoteToAnnotation(annotation, "")
         }
-    }
-
-    private fun showNoteViewDialog(annotation: PDFView.HighlightAnnotation) {
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.note)
-            .setMessage(annotation.note)
-            .setPositiveButton(R.string.edit) { _, _ -> showNoteEditorDialog(annotation) }
-            .setNegativeButton(R.string.close, null)
-            .setNeutralButton(R.string.delete) { _, _ ->
-                if (!canEditDocument()) {
-                    return@setNeutralButton
-                }
-                confirmDialog(
-                    activity,
-                    R.string.delete_note_title,
-                    activity.getString(R.string.delete_note_message),
-                    R.string.delete,
-                ) {
-                    applyNoteToAnnotation(annotation, "")
-                }
-            }
-            .show()
     }
 
     private fun applyNoteToAnnotation(annotation: PDFView.HighlightAnnotation, note: String) {

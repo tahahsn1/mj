@@ -257,6 +257,7 @@
     <string name="view_note">Voir la note</string>
     <string name="note">Note</string>
     <string name="note_hint">Écrivez votre note</string>
+    <string name="note_details">Détails de la note</string>
     <string name="save">Enregistrer</string>
     <string name="edit">Modifier</string>
     <string name="delete_note_title">Supprimer la note ?</string>

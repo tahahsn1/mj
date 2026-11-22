@@ -257,6 +257,7 @@
     <string name="view_note">Переглянути нотатку</string>
     <string name="note">Нотатка</string>
     <string name="note_hint">Напишіть свою нотатку</string>
+    <string name="note_details">Відомості про нотатку</string>
     <string name="save">Зберегти</string>
     <string name="edit">Редагувати</string>
     <string name="delete_note_title">Видалити нотатку?</string>

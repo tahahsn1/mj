@@ -257,6 +257,7 @@
     <string name="view_note">Notitie bekijken</string>
     <string name="note">Notitie</string>
     <string name="note_hint">Schrijf je notitie</string>
+    <string name="note_details">Notitiedetails</string>
     <string name="save">Opslaan</string>
     <string name="edit">Bewerken</string>
     <string name="delete_note_title">Notitie verwijderen?</string>

@@ -257,6 +257,7 @@
     <string name="view_note">Notiz ansehen</string>
     <string name="note">Notiz</string>
     <string name="note_hint">Schreiben Sie Ihre Notiz</string>
+    <string name="note_details">Notizdetails</string>
     <string name="save">Speichern</string>
     <string name="edit">Bearbeiten</string>
     <string name="delete_note_title">Notiz löschen?</string>

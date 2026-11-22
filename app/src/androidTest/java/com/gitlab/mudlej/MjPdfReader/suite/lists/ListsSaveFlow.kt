@@ -119,20 +119,6 @@ object DestinationChooser {
 
 object NoteDialog {
 
-    fun awaitViewShown(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
-        if (TestEnvironment.uiDevice.wait(Until.hasObject(By.text(string(R.string.edit))), timeoutMs) != true) {
-            throw ConditionTimeoutException(
-                "The note view dialog never appeared, so its Edit button could not be pressed"
-            )
-        }
-    }
-
-    fun tapEdit() {
-        awaitViewShown()
-        onView(withText(string(R.string.edit))).inRoot(isDialog()).perform(click())
-        TestEnvironment.waitForIdleSync()
-    }
-
     fun replaceNoteText(text: String) {
         Dialogs.awaitEditFieldOnScreen()
         onView(isAssignableFrom(android.widget.EditText::class.java)).inRoot(isDialog())

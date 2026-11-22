@@ -257,6 +257,7 @@
     <string name="view_note">Notu görüntüle</string>
     <string name="note">Not</string>
     <string name="note_hint">Notunuzu yazın</string>
+    <string name="note_details">Not ayrıntıları</string>
     <string name="save">Kaydet</string>
     <string name="edit">Düzenle</string>
     <string name="delete_note_title">Not silinsin mi?</string>
