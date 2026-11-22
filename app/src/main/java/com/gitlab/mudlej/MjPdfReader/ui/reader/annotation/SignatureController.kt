@@ -138,6 +138,7 @@ class SignatureController(
         if (!vm.signatureDirtyBeforePlacement) {
             annotationController.clearDirty()
         }
+        annotationController.clearDirtyIfNothingIsLeft()
         updateDirtyUi()
     }
 

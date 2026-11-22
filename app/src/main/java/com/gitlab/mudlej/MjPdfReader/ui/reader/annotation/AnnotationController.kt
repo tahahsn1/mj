@@ -51,6 +51,13 @@ class AnnotationController(
         vm.hasUnsavedAnnotations = true
     }
 
+    fun clearDirtyIfNothingIsLeft() {
+        if (!vm.hasUnsavedAnnotations || !vm.pendingAnnotationChanges.isEmpty ||
+            binding.pdfView.hasPendingStampPlacement()
+        ) return
+        clearJournal(resetContentTags = false)
+    }
+
     fun clearDirty() {
         vm.hasUnsavedAnnotations = false
         vm.hasRecoverableUnsavedAnnotations = false
@@ -72,6 +79,8 @@ class AnnotationController(
         }
         vm.sessionOwnedAnnotationKeys.add(SourceKey.of(uri))
         vm.hasUnsavedAnnotations = true
+        vm.pendingAnnotationChanges.record(edit)
+        clearDirtyIfNothingIsLeft()
     }
 
     fun resetContentTags() {
@@ -133,6 +142,8 @@ class AnnotationController(
         markSessionOwned(uri)
         vm.hasUnsavedAnnotations = true
         vm.hasRecoverableUnsavedAnnotations = true
+        vm.pendingAnnotationChanges.reset()
+        edits.forEach(vm.pendingAnnotationChanges::record)
         return true
     }
 

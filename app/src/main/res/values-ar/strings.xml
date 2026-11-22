@@ -257,6 +257,7 @@
     <string name="view_note">عرض الملاحظة</string>
     <string name="note">ملاحظة</string>
     <string name="note_hint">اكتب ملاحظتك</string>
+    <string name="note_details">تفاصيل الملاحظة</string>
     <string name="save">حفظ</string>
     <string name="edit">تعديل</string>
     <string name="delete_note_title">حذف الملاحظة؟</string>

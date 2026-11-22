@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.suite.artifacts
 
 import android.net.Uri
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.StubSharerProvider
 import java.io.File
 
@@ -33,7 +34,18 @@ object SharedDocumentFlow {
         return uri
     }
 
+    fun keptOnlyByTheSharer(fixture: File): File {
+        keptByTheSharer.mkdirs()
+        return File(keptByTheSharer, fixture.name).also {
+            it.writeBytes(Fixtures.asDocumentFoundNowhereElse(fixture.readBytes()))
+        }
+    }
+
     fun clear() {
         runCatching { StubSharerProvider.clear() }
+        runCatching { keptByTheSharer.deleteRecursively() }
     }
+
+    private val keptByTheSharer: File
+        get() = File(TestEnvironment.targetContext.cacheDir, "kept-by-the-sharer")
 }

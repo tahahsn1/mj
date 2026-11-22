@@ -146,7 +146,7 @@ class SavePrivacyTest : SaveTestCase() {
         grantAllFilesAccess()
         SettingsSeeder.seed(Preferences.keepSharedCopiesKey, true)
 
-        val source = place(SaveFixtures.NORMAL)
+        val source = placeWhereOnlyTheSharerReaches(SaveFixtures.NORMAL)
         val name = ownedName(SaveFixtures.NORMAL)
         val shared = StubSharerProvider.registerPath(name, source.absolutePath)
         StubSharerProvider.blockFirstOpenMatching(name) {

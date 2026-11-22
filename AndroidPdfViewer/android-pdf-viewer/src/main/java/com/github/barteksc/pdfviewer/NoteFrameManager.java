@@ -39,6 +39,7 @@ final class NoteFrameManager {
     private StampPlacementManager.DragMode dragMode = StampPlacementManager.DragMode.NONE;
     private float lastDocX;
     private float lastDocY;
+    private PDFView.PageNote hiddenNote;
 
     NoteFrameManager(PDFView pdfView) {
         this.pdfView = pdfView;
@@ -67,6 +68,9 @@ final class NoteFrameManager {
         if (frameRect.width() <= 0 || frameRect.height() <= 0) {
             return false;
         }
+        if (hiddenNote != null && !hiddenNote.sameAnnotation(selected)) {
+            showHiddenNote();
+        }
         note = selected;
         frame.left = frameRect.left;
         frame.top = frameRect.top;
@@ -78,8 +82,23 @@ final class NoteFrameManager {
     }
 
     void clear() {
+        showHiddenNote();
         note = null;
         dragMode = StampPlacementManager.DragMode.NONE;
+    }
+
+    private void hideNoteWhileDragging() {
+        if (hiddenNote == null && note != null && note.appDrawn && pdfView.setNoteHidden(note, true)) {
+            hiddenNote = note;
+        }
+    }
+
+    private void showHiddenNote() {
+        PDFView.PageNote hidden = hiddenNote;
+        hiddenNote = null;
+        if (hidden != null) {
+            pdfView.setNoteHidden(hidden, false);
+        }
     }
 
     PDFView.PageNote getNote() {
@@ -98,6 +117,7 @@ final class NoteFrameManager {
         if (docRect == null || docRect.width() <= 0) {
             return;
         }
+        drawNote(canvas);
         canvas.drawRect(docRect, borderPaint);
         if (!note.editable) {
             return;
@@ -108,6 +128,16 @@ final class NoteFrameManager {
         canvas.drawCircle(docRect.right, docRect.top, radius, handlePaint);
         canvas.drawCircle(docRect.left, docRect.bottom, radius, handlePaint);
         canvas.drawCircle(docRect.right, docRect.bottom, radius, handlePaint);
+    }
+
+    private void drawNote(Canvas canvas) {
+        PdfFile pdfFile = pdfView.pdfFile;
+        if (pdfFile == null || !note.appDrawn) {
+            return;
+        }
+        RectF userRect = pdfFile.frameRectToUser(note.pageIndex, frame.left, frame.top, frame.right, frame.bottom);
+        pdfView.getNoteIcon().draw(canvas, pdfFile, note.pageIndex, pdfView.getZoom(), userRect, note.color,
+                pdfView.noteOutsetPx());
     }
 
     boolean handleTouch(MotionEvent event) {
@@ -135,6 +165,7 @@ final class NoteFrameManager {
             case MotionEvent.ACTION_CANCEL:
                 if (isDragging()) {
                     dragMode = StampPlacementManager.DragMode.NONE;
+                    showHiddenNote();
                     restoreStartFrame();
                     return true;
                 }
@@ -225,17 +256,25 @@ final class NoteFrameManager {
         }
         lastDocX = docX;
         lastDocY = docY;
+        if (frameMoved()) {
+            hideNoteWhileDragging();
+        }
         pdfView.invalidate();
+    }
+
+    private boolean frameMoved() {
+        return Math.abs(frame.left - startFrame.left) >= 0.01f || Math.abs(frame.top - startFrame.top) >= 0.01f
+                || Math.abs(frame.right - startFrame.right) >= 0.01f
+                || Math.abs(frame.bottom - startFrame.bottom) >= 0.01f;
     }
 
     private void finishDrag() {
         PdfFile pdfFile = pdfView.pdfFile;
+        showHiddenNote();
         if (pdfFile == null || note == null) {
             return;
         }
-        if (Math.abs(frame.left - startFrame.left) < 0.01f && Math.abs(frame.top - startFrame.top) < 0.01f
-                && Math.abs(frame.right - startFrame.right) < 0.01f
-                && Math.abs(frame.bottom - startFrame.bottom) < 0.01f) {
+        if (!frameMoved()) {
             return;
         }
         RectF userRect = pdfFile.frameRectToUser(note.pageIndex, frame.left, frame.top, frame.right, frame.bottom);

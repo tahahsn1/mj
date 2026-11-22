@@ -30,7 +30,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.divider.MaterialDivider
 
 private const val COLOR_FALLBACK = 0
-private const val GRID_COLUMNS = 4
 private const val TILE_ICON_SIZE_DP = 26
 private const val TILE_VERTICAL_PADDING_DP = 10
 private const val QUICK_TILE_VERTICAL_PADDING_DP = 14
@@ -102,20 +101,23 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
     }
     val headerColor = MaterialColors.getColor(activity, R.attr.colorPrimary, COLOR_FALLBACK)
 
+    val quickActions = content.quickActions.filter { it.visible }
+    var showingAll = quickActions.isEmpty()
+    var columns = menuColumns(activity)
+
     fun showAllSections() {
+        showingAll = true
         column.removeAllViews()
         column.setPadding(0, dpToPx(CONTENT_TOP_PADDING_DP, density), 0, dpToPx(CONTENT_BOTTOM_PADDING_DP, density))
-        addSections(activity, column, content.sections, style, headerColor) { dismiss() }
+        addSections(activity, column, content.sections, columns, style, headerColor) { dismiss() }
         scroll.scrollTo(0, 0)
     }
 
-    val quickActions = content.quickActions.filter { it.visible }
-    if (quickActions.isEmpty()) {
-        showAllSections()
-    } else {
+    fun showQuickActions() {
+        column.removeAllViews()
         column.setPadding(0, dpToPx(QUICK_TOP_PADDING_DP, density), 0, dpToPx(QUICK_BOTTOM_PADDING_DP, density))
         val quickStyle = TileStyle(style.textColor, style.iconTint, style.rippleRes, density, QUICK_TILE_VERTICAL_PADDING_DP)
-        column.addView(buildTileGrid(activity, quickActions, GRID_COLUMNS, quickStyle) { dismiss() })
+        column.addView(buildTileGrid(activity, quickActions, columns, quickStyle) { dismiss() })
         column.addView(
             MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonTonalStyle).apply {
                 setText(R.string.menu_more)
@@ -141,6 +143,12 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
         )
     }
 
+    fun showContent() {
+        if (showingAll) showAllSections() else showQuickActions()
+    }
+
+    showContent()
+
     val dialog = MaterialAlertDialogBuilder(activity)
         .setView(scroll)
         .setBackgroundInsetTop(dpToPx(DIALOG_VERTICAL_INSET_DP, density))
@@ -148,7 +156,13 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
         .create()
     dismiss = { dialog.dismiss() }
     dialog.show()
-    keepWithinMaxWidth(activity, dialog, scroll)
+    keepWithinMaxWidth(activity, dialog, scroll) {
+        val resized = menuColumns(activity)
+        if (resized != columns) {
+            columns = resized
+            showContent()
+        }
+    }
     return dialog
 }
 
@@ -169,9 +183,11 @@ private fun showScrollbarWhenScrollable(scroll: ScrollView, density: Float) {
     }
 }
 
-private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, content: View) {
+private fun menuColumns(activity: MainActivity): Int = activity.resources.getInteger(R.integer.reader_menu_columns)
+
+private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, content: View, onHostResized: () -> Unit) {
     val window = dialog.window ?: return
-    val maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+    var maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
     val naturalWidth = window.attributes.width
     val decor = window.decorView
     val host = activity.window.decorView
@@ -188,6 +204,8 @@ private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, cont
     val remeasureOnResize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
         if (host.width != hostWidth) {
             hostWidth = host.width
+            maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+            onHostResized()
             window.setLayout(naturalWidth, window.attributes.height)
         }
     }
@@ -217,6 +235,7 @@ private fun addSections(
     activity: MainActivity,
     column: LinearLayout,
     sections: List<ReaderMenuSection>,
+    columns: Int,
     style: TileStyle,
     headerColor: Int,
     dismiss: () -> Unit,
@@ -227,7 +246,7 @@ private fun addSections(
             return@forEach
         }
         column.addView(createSectionHeader(activity, section.titleRes, headerColor, style.density))
-        column.addView(buildTileGrid(activity, actions, GRID_COLUMNS, style) { dismiss() })
+        column.addView(buildTileGrid(activity, actions, columns, style) { dismiss() })
     }
 }
 

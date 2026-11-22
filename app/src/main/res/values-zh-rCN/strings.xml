@@ -257,6 +257,7 @@
     <string name="view_note">查看笔记</string>
     <string name="note">笔记</string>
     <string name="note_hint">写下您的笔记</string>
+    <string name="note_details">笔记详情</string>
     <string name="save">保存</string>
     <string name="edit">编辑</string>
     <string name="delete_note_title">删除笔记？</string>

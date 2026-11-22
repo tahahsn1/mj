@@ -10,6 +10,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.selection.SelectionPageText
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -116,10 +117,9 @@ class SaveSizeTest : ArtifactTestCase() {
 
     @Test
     @TestId("ART-20")
-    fun aSaveThatAddsAndRemovesEverythingWritesEssentiallyTheSameFile() {
+    fun aHighlightAddedAndDeletedAgainLeavesNothingToSaveAndTheFileUntouched() {
         val source = fixture(ArtifactFixtures.MEDIUM)
-        val originalLength = source.length()
-        val recordedTexts = ProducedPdf.pageTexts(source)
+        val originalDigest = ArtifactBytes.sha256(source)
 
         openReader(source).use {
             reader.selectWordOnCurrentPage()
@@ -133,25 +133,11 @@ class SaveSizeTest : ArtifactTestCase() {
                     pageRect.top + pageRect.height() * ArtifactReader.DEFAULT_WORD_Y,
                 )
             )
-            reader.deleteActiveHighlight()
-            assertTrue("the document is still dirty after the net zero edit", reader.hasUnsavedEdits())
+            reader.deleteTheHighlightAddedInThisSession()
 
-            val produced = saveCopyAs(NET_ZERO_NAME)
-
-            assertTrue(
-                "a save with no net content change grew by ${produced.length() - originalLength} bytes",
-                produced.length() - originalLength <= NO_CHANGE_BUDGET,
-            )
-            assertEquals(
-                "the produced file carries no highlight annotation on any page",
-                emptyList<ProducedHighlight>(),
-                ProducedPdf.allHighlights(produced),
-            )
-            assertEquals(
-                "every page's text is unchanged",
-                recordedTexts,
-                ProducedPdf.pageTexts(produced),
-            )
+            assertFalse("a highlight added and deleted again leaves nothing to save", reader.hasUnsavedEdits())
+            assertFalse("the save button is not offered when nothing is left to save", reader.isSaveOffered())
+            assertEquals("the file on disk is untouched", originalDigest, ArtifactBytes.sha256(source))
         }
     }
 
@@ -437,7 +423,6 @@ class SaveSizeTest : ArtifactTestCase() {
         const val DECRYPT_RATIO = 1.20
         const val SECOND_WORD_Y = 0.19f
         const val PADDED_FLOOR = 20L * 1024 * 1024
-        const val NET_ZERO_NAME = "net-zero.pdf"
         const val IN_PLACE_NAME = "in-place-size.pdf"
         const val REPEAT_TARGET_NAME = "target.pdf"
         const val VERY_LARGE_NAME = "very-large-save.pdf"

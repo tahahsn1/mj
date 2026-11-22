@@ -10,6 +10,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
+import com.gitlab.mudlej.MjPdfReader.data.annotation.PendingAnnotationChanges
 import com.gitlab.mudlej.MjPdfReader.data.annotation.SourceKey
 import com.gitlab.mudlej.MjPdfReader.pdf.ReadingDirection
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyHandoff
@@ -45,7 +46,12 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
     var loadedAnnotationDocumentUri: Uri? = null
     var annotationSaveDestinationUri: Uri? = null
     var annotationSaveDestinationDurable = false
+    val pendingAnnotationChanges = PendingAnnotationChanges()
     var hasUnsavedAnnotations = false
+        set(value) {
+            field = value
+            if (!value) pendingAnnotationChanges.reset()
+        }
     var hasRecoverableUnsavedAnnotations = false
     var hasUnrecoverableUnsavedAnnotations = false
     var isSavingAnnotations = false
@@ -240,6 +246,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         if (saved.getBoolean(PDF.hasUnsavedAnnotationsKey, false)) {
             hasUnsavedAnnotations = true
             hasRecoverableUnsavedAnnotations = true
+            pendingAnnotationChanges.markUnknown()
             doc.uri?.let { sessionOwnedAnnotationKeys.add(SourceKey.of(it)) }
         }
         if (saved.getBoolean(KEY_SIGNATURE_PENDING, false)) {

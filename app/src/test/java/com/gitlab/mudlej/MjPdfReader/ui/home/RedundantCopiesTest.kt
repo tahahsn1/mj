@@ -96,14 +96,14 @@ class RedundantCopiesTest {
     }
 
     @Test fun noHashesAreDeclinedByDefault() {
-        assertEquals("a first offer has no remembered refusals", emptySet<String>(), memory.declinedHashes())
+        assertEquals("a first offer has no remembered refusals", emptySet<String>(), memory.keptHashes())
     }
 
     @Test fun decliningCopiesStoresTheirHashes() {
-        memory.decline(listOf("one", "two"))
+        memory.keep(listOf("one", "two"))
         assertEquals(
             "the choice survives a new memory instance",
-            setOf("one", "two"), CopyCleanupMemory(preferences).declinedHashes(),
+            setOf("one", "two"), CopyCleanupMemory(preferences).keptHashes(),
         )
         assertEquals(
             "the choice uses its dedicated string set preference",
@@ -112,11 +112,11 @@ class RedundantCopiesTest {
     }
 
     @Test fun decliningAgainMergesWithEarlierChoices() {
-        memory.decline(listOf("one", "two"))
-        memory.decline(listOf("two", "three"))
+        memory.keep(listOf("one", "two"))
+        memory.keep(listOf("two", "three"))
         assertEquals(
             "later choices retain earlier hashes and collapse duplicates",
-            setOf("one", "two", "three"), memory.declinedHashes(),
+            setOf("one", "two", "three"), memory.keptHashes(),
         )
     }
 
