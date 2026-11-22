@@ -750,7 +750,7 @@
     <string name="home_empty_message">PDFهایی که روی این دستگاه باز می‌کنید اینجا نمایش داده می‌شوند.</string>
     <string name="home_empty_status_title">هنوز چیزی اینجا نیست</string>
     <string name="home_empty_status_message">برای تعیین وضعیت خواندن PDFها، آن‌ها را فشار طولانی دهید.</string>
-    <string name="home_empty_not_started_message">همه PDFهای کتابخانه‌تان را باز کرده‌اید.</string>
+    <string name="home_empty_not_started_message">PDFهایی که هنوز باز نکرده‌اید اینجا نمایش داده می‌شوند.</string>
     <string name="home_empty_bookmarked_message">هنگام خواندن صفحه‌ای را نشانه‌گذاری کنید تا کتاب اینجا نمایش داده شود.</string>
     <string name="home_empty_notes_message">PDFهای دارای یادداشت یا برجسته‌سازی با یادداشت اینجا نمایش داده می‌شوند.</string>
     <string name="home_empty_all_title">هیچ PDFی پیدا نشد</string>

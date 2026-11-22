@@ -587,6 +587,57 @@ class LibraryNotesFinderTest {
         assertTrue(guard.open.isEmpty())
     }
 
+    @Test fun aFileThatCrashedTheScanWorkerAfterItChangedKeepsItsStoredAnswerAndIsNotProbed() {
+        val book = scanned("book")
+        val probed = mutableListOf<String>()
+        val finder = finder(probe = { item, _ ->
+            probed += item.title
+            NotesProbe.Result(true, 1)
+        })
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        assertEquals(listOf("book"), probed)
+
+        val crashing = book.copy(
+            lastModified = 9_000,
+            metadataState = ScannedPdfMetadataState.FAILED, metadataFailure = ScannedPdfMetadataFailure.WORKER_CRASH,
+        )
+        finder.recheck()
+        presentation.plan(emptyList(), index(crashing), emptyList())
+        val plan = presentation.plan(emptyList(), index(crashing), emptyList())
+
+        assertEquals(listOf("book"), probed)
+        assertEquals(listOf("book"), titles(plan))
+    }
+
+    @Test fun aProbeCutShortByAStopIsNotCountedAsChecked() {
+        val book = scanned("book")
+        var probes = 0
+        val queued = Queued()
+        lateinit var finder: LibraryNotesFinder
+        finder = finder(probe = { _, _ ->
+            probes++
+            if (probes == 1) {
+                finder.stop()
+                null
+            } else {
+                NotesProbe.Result(true, 1)
+            }
+        }, io = queued)
+        pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+        assertEquals(1, probes)
+
+        presentation.plan(emptyList(), index(book), emptyList())
+        queued.runAll()
+
+        assertEquals(2, probes)
+        assertEquals(listOf("book"), titles(presentation.plan(emptyList(), index(book), emptyList())))
+    }
+
     @Test fun aFileThatCrashedTheScanWorkerIsNotProbed() {
         val crashing = scanned("crashing").copy(
             metadataState = ScannedPdfMetadataState.FAILED, metadataFailure = ScannedPdfMetadataFailure.WORKER_CRASH,

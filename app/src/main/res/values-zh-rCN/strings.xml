@@ -750,7 +750,7 @@
     <string name="home_empty_message">您在此设备上打开的 PDF 将显示在这里。</string>
     <string name="home_empty_status_title">此处暂无内容</string>
     <string name="home_empty_status_message">长按 PDF 以设置其阅读状态。</string>
-    <string name="home_empty_not_started_message">您已打开资料库中的所有 PDF。</string>
+    <string name="home_empty_not_started_message">尚未打开的 PDF 会显示在这里。</string>
     <string name="home_empty_bookmarked_message">阅读时为页面添加书签，书籍就会显示在这里。</string>
     <string name="home_empty_notes_message">包含笔记或带笔记高亮的 PDF 会显示在这里。</string>
     <string name="home_empty_all_title">未找到 PDF</string>

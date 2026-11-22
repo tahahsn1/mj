@@ -22,10 +22,13 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
@@ -36,6 +39,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.resume
 
 @RunWith(AndroidJUnit4::class)
@@ -51,6 +56,7 @@ class LibraryListReplaceTest {
         override fun onItemLongClicked(item: HomeItem) = true
         override fun onItemOptionsClicked(item: HomeItem) = Unit
     }
+    private val compute = Gate()
     private val changes = mutableListOf<String>()
     private val observer = object : RecyclerView.AdapterDataObserver() {
         override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
@@ -81,7 +87,7 @@ class LibraryListReplaceTest {
             setHomeViewMode(HomeViewMode.LIST)
             setListFilter(ListFilter.ALL)
         }
-        adapter = LibraryAdapter(CoverCache.getInstance(context), scope, functions, pref).apply {
+        adapter = LibraryAdapter(CoverCache.getInstance(context), scope, functions, pref, compute = compute).apply {
             viewMode = HomeViewMode.LIST
         }
         manager = LinearLayoutManager(context)
@@ -110,6 +116,42 @@ class LibraryListReplaceTest {
         assertEquals(listOf("removed 0 $ROWS", "inserted 0 $ROWS"), changes)
         layout(view)
         assertEquals(top, manager.findViewByPosition(1 + reversed.indexOf(shown))!!.top)
+    }
+
+    @Test fun aReplacedListKeepsAScrollMadeWhileItWasPrepared() = runBlocking(Dispatchers.Main) {
+        manager.scrollToPositionWithOffset(1 + 700, -11)
+        layout(view)
+        val shown = adapter.currentList[700]
+        val top = manager.findViewByPosition(1 + 700)!!.top
+        val reversed = adapter.currentList.reversed()
+        compute.hold()
+
+        val submitted = scope.launch { submit(reversed) }
+        compute.held.await()
+        view.scrollBy(0, SCROLLED_MEANWHILE)
+        assertEquals(top - SCROLLED_MEANWHILE, manager.findViewByPosition(1 + 700)!!.top)
+        compute.release()
+        submitted.join()
+
+        assertEquals(reversed, adapter.currentList)
+        layout(view)
+        assertEquals(top - SCROLLED_MEANWHILE, manager.findViewByPosition(1 + reversed.indexOf(shown))!!.top)
+    }
+
+    @Test fun aReplacementNoLongerWantedLeavesTheRowsAlone() = runBlocking(Dispatchers.Main) {
+        manager.scrollToPositionWithOffset(1 + 700, -11)
+        layout(view)
+        val before = adapter.currentList
+        val reversed = before.reversed()
+        var reported = false
+
+        adapter.submitChangeInPlace(
+            reversed, ListChange.between(before, reversed), committed = { reported = true }, isCurrent = { false },
+        )
+
+        assertSame(before, adapter.currentList)
+        assertEquals(emptyList<String>(), changes)
+        assertTrue(reported)
     }
 
     @Test fun aReplacedListFollowsTheNextShownRowWhenTheFirstIsGone() = runBlocking(Dispatchers.Main) {
@@ -253,6 +295,31 @@ class LibraryListReplaceTest {
         view.layout(0, 0, 480, 640)
     }
 
+    private class Gate : CoroutineDispatcher() {
+        private val waiting = ArrayList<Runnable>()
+        private var holding = false
+        var held = CompletableDeferred<Unit>()
+            private set
+
+        fun hold() = synchronized(waiting) {
+            holding = true
+            held = CompletableDeferred()
+        }
+
+        fun release() {
+            val blocks = synchronized(waiting) {
+                holding = false
+                waiting.toList().also { waiting.clear() }
+            }
+            blocks.forEach { Dispatchers.Default.dispatch(EmptyCoroutineContext, it) }
+        }
+
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            val queued = synchronized(waiting) { if (holding) waiting.add(block) else false }
+            if (queued) held.complete(Unit) else Dispatchers.Default.dispatch(context, block)
+        }
+    }
+
     private class Header : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = 1
 
@@ -268,5 +335,6 @@ class LibraryListReplaceTest {
 
     private companion object {
         const val ROWS = 1_400
+        const val SCROLLED_MEANWHILE = 40
     }
 }

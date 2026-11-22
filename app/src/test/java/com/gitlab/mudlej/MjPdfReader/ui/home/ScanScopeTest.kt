@@ -25,14 +25,20 @@ class ScanScopeTest {
         assertFalse(ScanScope.contains(listOf("/books"), "/bookshelf/x.pdf"))
     }
 
-    @Test fun matcherAgreesWithContainsForEveryScope() {
+    @Test fun aMatcherAnswersEveryScopeAndPath() {
         val paths = listOf("/books", "/books/x.pdf", "/bookshelf/x.pdf", "/other/a/b.pdf", "/", "/books/../etc/x.pdf")
-        val scopes = listOf(null, emptyList(), listOf("/books"), listOf("/books/"), listOf("/"), listOf("/other", "/books"))
-        for (roots in scopes) {
+        val expected = listOf(
+            null to listOf(true, true, true, true, true, true),
+            emptyList<String>() to listOf(false, false, false, false, false, false),
+            listOf("/books") to listOf(true, true, false, false, false, true),
+            listOf("/books/") to listOf(false, true, false, false, false, true),
+            listOf("/") to listOf(true, true, true, true, true, true),
+            listOf("/other", "/books") to listOf(true, true, false, true, false, true),
+        )
+        for ((roots, answers) in expected) {
             val inScope = ScanScope.matcher(roots)
-            for (path in paths) {
-                assertEquals("$roots $path", ScanScope.contains(roots, path), inScope(path))
-            }
+            assertEquals("$roots", answers, paths.map(inScope))
+            assertEquals("$roots", answers, paths.map { ScanScope.contains(roots, it) })
         }
     }
 

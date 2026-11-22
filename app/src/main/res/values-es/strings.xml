@@ -750,7 +750,7 @@
     <string name="home_empty_message">Los PDF que abra en este dispositivo aparecerán aquí.</string>
     <string name="home_empty_status_title">Nada aquí todavía</string>
     <string name="home_empty_status_message">Mantenga presionados los PDF para establecer su estado de lectura.</string>
-    <string name="home_empty_not_started_message">Ya abrió todos los PDF de su biblioteca.</string>
+    <string name="home_empty_not_started_message">Aquí aparecen los PDF que aún no ha abierto.</string>
     <string name="home_empty_bookmarked_message">Agregue un marcador mientras lee y el libro aparecerá aquí.</string>
     <string name="home_empty_notes_message">Aquí aparecen los PDF con notas o resaltados con notas.</string>
     <string name="home_empty_all_title">No se encontraron PDF</string>

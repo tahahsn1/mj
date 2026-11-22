@@ -750,7 +750,7 @@
     <string name="home_empty_message">PDF\'s die je op dit apparaat opent, verschijnen hier.</string>
     <string name="home_empty_status_title">Hier nog niets</string>
     <string name="home_empty_status_message">Houd PDF\'s ingedrukt om hun leesstatus in te stellen.</string>
-    <string name="home_empty_not_started_message">Je hebt elke PDF in je bibliotheek geopend.</string>
+    <string name="home_empty_not_started_message">PDF\'s die je nog niet hebt geopend, verschijnen hier.</string>
     <string name="home_empty_bookmarked_message">Zet tijdens het lezen een bladwijzer en het boek verschijnt hier.</string>
     <string name="home_empty_notes_message">PDF\'s met notities of markeringen met een notitie verschijnen hier.</string>
     <string name="home_empty_all_title">Geen PDF\'s gevonden</string>

@@ -139,6 +139,30 @@ class HomeSortTest {
         assertEquals(listOf("Fresh A", "Fresh B", "Half", "Done"), titles(HomeSortOrder.PROGRESS, true, items))
     }
 
+    @Test fun anOpenedBookWithNoPageCountHasUnknownProgressAndSortsLast() {
+        val items = listOf(
+            item("No Count", openedDay = 2), item("Fresh"), item("Half", pages = 4, page = 1, openedDay = 1),
+            item("Done", pages = 10, page = 9, openedDay = 1),
+        )
+        assertEquals(listOf("Done", "Half", "Fresh", "No Count"), titles(HomeSortOrder.PROGRESS, false, items))
+        assertEquals(listOf("Fresh", "Half", "Done", "No Count"), titles(HomeSortOrder.PROGRESS, true, items))
+    }
+
+    @Test fun namesKeepTheirLettersForTheLanguageInUse() {
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr"))
+            val items = listOf(item("Jale"), item("ibis"), item("Istanbul"), item("Hasan"), item("Report.PDF"))
+            assertEquals(
+                listOf("Hasan", "Istanbul", "ibis", "Jale", "Report.PDF"),
+                titles(HomeSortOrder.NAME, false, items),
+            )
+            assertEquals("Report", items.last().sortKey)
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
+
     @Test fun equalValuesFallBackToNaturalNameOrder() {
         val items = listOf(item("Part 10", size = 5), item("Part 9", size = 5), item("Part 1", size = 5))
         assertEquals(listOf("Part 1", "Part 9", "Part 10"), titles(HomeSortOrder.SIZE, false, items))

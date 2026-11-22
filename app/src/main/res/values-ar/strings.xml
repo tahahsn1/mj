@@ -750,7 +750,7 @@
     <string name="home_empty_message">ستظهر هنا ملفات PDF التي تفتحها على هذا الجهاز.</string>
     <string name="home_empty_status_title">لا شيء هنا بعد</string>
     <string name="home_empty_status_message">اضغط مطولاً على ملفات PDF لتعيين حالة قراءتها.</string>
-    <string name="home_empty_not_started_message">لقد فتحت كل ملفات PDF في مكتبتك.</string>
+    <string name="home_empty_not_started_message">تظهر هنا ملفات PDF التي لم تفتحها بعد.</string>
     <string name="home_empty_bookmarked_message">ضع علامة على صفحة أثناء القراءة وسيظهر الكتاب هنا.</string>
     <string name="home_empty_notes_message">تظهر هنا ملفات PDF التي تحتوي على ملاحظات أو تظليلات عليها ملاحظات.</string>
     <string name="home_empty_all_title">لم يُعثر على ملفات PDF</string>

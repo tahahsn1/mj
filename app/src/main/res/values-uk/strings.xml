@@ -750,7 +750,7 @@
     <string name="home_empty_message">PDF-файли, які ви відкриваєте на цьому пристрої, з’являтимуться тут.</string>
     <string name="home_empty_status_title">Тут ще нічого немає</string>
     <string name="home_empty_status_message">Затисніть PDF-файли, щоб вказати їхній стан прочитання.</string>
-    <string name="home_empty_not_started_message">Ви відкрили всі PDF у своїй бібліотеці.</string>
+    <string name="home_empty_not_started_message">Тут з\'являються PDF, які ви ще не відкривали.</string>
     <string name="home_empty_bookmarked_message">Додайте закладку під час читання, і книга з\'явиться тут.</string>
     <string name="home_empty_notes_message">Тут з\'являються PDF із нотатками або виділеннями з нотатками.</string>
     <string name="home_empty_all_title">PDF-файлів не знайдено</string>

@@ -4,12 +4,21 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
+import java.util.Locale
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NameCollationTest {
+    private val deviceLocale = Locale.getDefault()
+
+    @Before fun useEnglishOrder() = Locale.setDefault(Locale.ENGLISH)
+
+    @After fun restoreTheDeviceLocale() = Locale.setDefault(deviceLocale)
+
     private fun sorted(vararg names: String, reversed: Boolean = false): List<String> {
         val items = names.map { HomeItem.fromScan(ScannedPdfEntry("/storage/emulated/0/Books/$it.pdf", 1, 1, null)) }
         return items.sortedWith(HomeSort(HomeSortOrder.NAME, reversed).comparator).map { it.title }
@@ -23,6 +32,14 @@ class NameCollationTest {
         assertEquals(
             listOf("Zola", "Fox", "Eyre", "Étude", "Eagle", "Ärger"),
             sorted("Zola", "Étude", "Eagle", "Fox", "Ärger", "Eyre", reversed = true),
+        )
+    }
+
+    @Test fun turkishPutsTheDotlessIBeforeTheDottedOne() {
+        Locale.setDefault(Locale.forLanguageTag("tr"))
+        assertEquals(
+            listOf("Hasan", "Irmak", "ırmak 2", "Istanbul", "ibis", "İzmir", "Jale"),
+            sorted("Jale", "İzmir", "ibis", "Istanbul", "ırmak 2", "Irmak", "Hasan"),
         )
     }
 

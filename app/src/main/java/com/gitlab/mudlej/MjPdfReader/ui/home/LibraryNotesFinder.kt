@@ -159,9 +159,10 @@ internal class LibraryNotesFinder(
         for (item in candidates) {
             val key = item.stableKey
             val known = results[key]
+            val unsafe = unsafePaths.isNotEmpty() && item.uri.path in unsafePaths
             if (known == null) {
                 when {
-                    unsafePaths.isNotEmpty() && item.uri.path in unsafePaths -> checked++
+                    unsafe -> checked++
                     item.isScanOnly -> neverOpened += item
                     else -> unchecked += item
                 }
@@ -169,7 +170,7 @@ internal class LibraryNotesFinder(
             }
             checked++
             if (known.hasNotes) withNotes += key
-            if (rows[key] != rowOf(item)) queue += item
+            if (!unsafe && rows[key] != rowOf(item)) queue += item
         }
         val unconfirmed = queue.size
         queue += unchecked
@@ -292,6 +293,7 @@ internal class LibraryNotesFinder(
     private suspend fun settle(check: Check, run: Run, slot: Int) {
         val stamp = check.stamp
         val result = probed(check.item, stamp, slot)
+        if (result == null) coroutineContext.ensureActive()
         val found = result?.hasNotes == true
         val crashes = if (result == null && check.known?.stamp == stamp) check.known.crashes else 0
         results[check.key] = Known(stamp, found, failed = result == null, crashes = crashes)

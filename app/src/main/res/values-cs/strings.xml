@@ -867,7 +867,7 @@
     <string name="home_empty_message">Zde se zobrazí dokumenty PDF, které v tomto zařízení otevřete.</string>
     <string name="home_empty_status_title">Zatím tu nic není</string>
     <string name="home_empty_status_message">Podržením dokumentů PDF nastavíte jejich stav čtení.</string>
-    <string name="home_empty_not_started_message">Otevřeli jste už všechny PDF ve své knihovně.</string>
+    <string name="home_empty_not_started_message">Zde se zobrazí PDF, které jste ještě neotevřeli.</string>
     <string name="home_empty_bookmarked_message">Při čtení přidejte na stránku záložku a kniha se zobrazí zde.</string>
     <string name="home_empty_notes_message">Zde se zobrazí PDF s poznámkami nebo se zvýrazněním s poznámkou.</string>
     <string name="home_empty_all_title">Nebyly nalezeny žádné dokumenty PDF</string>

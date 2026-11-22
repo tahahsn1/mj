@@ -750,7 +750,7 @@
     <string name="home_empty_message">Pliki PDF otwierane na tym urządzeniu pojawią się tutaj.</string>
     <string name="home_empty_status_title">Nic tu jeszcze nie ma</string>
     <string name="home_empty_status_message">Przytrzymaj pliki PDF, aby ustawić ich status czytania.</string>
-    <string name="home_empty_not_started_message">Wszystkie pliki PDF w bibliotece zostały już otwarte.</string>
+    <string name="home_empty_not_started_message">Tutaj pojawiają się pliki PDF, które nie zostały jeszcze otwarte.</string>
     <string name="home_empty_bookmarked_message">Dodaj zakładkę podczas czytania, a książka pojawi się tutaj.</string>
     <string name="home_empty_notes_message">Tutaj pojawiają się pliki PDF z notatkami lub zakreśleniami z notatką.</string>
     <string name="home_empty_all_title">Nie znaleziono plików PDF</string>

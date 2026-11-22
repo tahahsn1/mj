@@ -46,6 +46,12 @@ class LibraryAdapter(
     private var host: RecyclerView? = null
     private var muted = false
     private var submissions = 0L
+    private var scrolledBy = 0L
+    private val scrollListener = object : RecyclerView.OnScrollListener() {
+        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+            scrolledBy += dy
+        }
+    }
     private val updates = AdapterListUpdateCallback(this)
     private val differ = AsyncListDiffer(
         object : ListUpdateCallback {
@@ -103,11 +109,13 @@ class LibraryAdapter(
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         recyclerView.itemAnimator = null
+        recyclerView.addOnScrollListener(scrollListener)
         host = recyclerView
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         super.onDetachedFromRecyclerView(recyclerView)
+        recyclerView.removeOnScrollListener(scrollListener)
         if (host === recyclerView) host = null
     }
 
@@ -131,7 +139,12 @@ class LibraryAdapter(
         }
     }
 
-    internal suspend fun submitChangeInPlace(items: List<HomeItem>, change: ListChange, committed: Runnable? = null) {
+    internal suspend fun submitChangeInPlace(
+        items: List<HomeItem>,
+        change: ListChange,
+        committed: Runnable? = null,
+        isCurrent: () -> Boolean = { true },
+    ) {
         val submission = ++submissions
         while (true) {
             val rows = differ.currentList
@@ -141,15 +154,17 @@ class LibraryAdapter(
             }
             val span = change.span(rows, items)
             val shown = shownRows(rows, span)
+            val scrollAtCapture = scrolledBy
             val row = shown?.let { withContext(compute) { it.rowIn(items, span) } }
-            if (submission != submissions) {
+            if (submission != submissions || !isCurrent()) {
                 committed?.run()
                 return
             }
             if (differ.currentList !== rows) continue
             replace(items, span)
             if (shown != null && row != null) {
-                shown.manager.scrollToPositionWithOffset(shown.before + row, shown.tops.getValue(items[row].stableKey))
+                val top = shown.tops.getValue(items[row].stableKey) - (scrolledBy - scrollAtCapture).toInt()
+                shown.manager.scrollToPositionWithOffset(shown.before + row, top)
             }
             committed?.run()
             return

@@ -876,7 +876,7 @@
     <string name="home_empty_message">PDFs you open on this device will show up here.</string>
     <string name="home_empty_status_title">Nothing here yet</string>
     <string name="home_empty_status_message">Long-press PDFs to set their reading status.</string>
-    <string name="home_empty_not_started_message">You have opened every PDF in your library.</string>
+    <string name="home_empty_not_started_message">PDFs you have not opened yet show up here.</string>
     <string name="home_empty_bookmarked_message">Bookmark a page while reading and the book shows up here.</string>
     <string name="home_empty_notes_message">PDFs with notes or noted highlights show up here.</string>
     <string name="home_empty_all_title">No PDFs found</string>
