@@ -54,6 +54,7 @@ class FoldersTabController(
     private var lastIndex = LibraryIndex()
     private var renderRequest = 0L
     private var presentedSort: HomeSort? = null
+    private var returnToTop = false
     private var list: RecyclerView? = null
 
     private data class Contents(
@@ -147,14 +148,15 @@ class FoldersTabController(
 
         breadcrumbAdapter.submit(contents.crumbs)
         folderAdapter.submitList(contents.folders)
-        val resorted = presentedSort.let { it != null && it != sort }
+        if (presentedSort.let { it != null && it != sort }) returnToTop = true
+        presentedSort = sort
         filesAdapter.submitChangeInPlace(rendered.fileItems, rendered.change, committed = {
-            if (resorted && request == renderRequest) {
+            if (returnToTop && request == renderRequest) {
+                returnToTop = false
                 (list?.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(0, 0)
             }
         })
         if (request != renderRequest) return
-        presentedSort = sort
         if (BuildConfig.DEBUG) {
             HomeDebugState.noteRendered(HomeTab.FOLDERS, contents.folders.size + rendered.fileItems.size)
         }
