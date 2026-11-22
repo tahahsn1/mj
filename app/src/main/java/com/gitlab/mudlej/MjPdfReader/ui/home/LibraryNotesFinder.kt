@@ -35,8 +35,16 @@ internal interface NotesResultStore {
 }
 
 internal data class FileStamp(val size: Long, val lastModified: Long, val token: String = "") {
-    fun isOf(current: FileStamp): Boolean =
-        size == current.size && lastModified == current.lastModified && (token.isEmpty() || token == current.token)
+    companion object {
+        private const val FNV_OFFSET = -3750763034362895579L
+        private const val FNV_PRIME = 1099511628211L
+
+        fun ofHash(size: Long, hash: String): FileStamp {
+            var mixed = FNV_OFFSET
+            for (char in hash) mixed = (mixed xor char.code.toLong()) * FNV_PRIME
+            return FileStamp(size, -1L - (mixed and Long.MAX_VALUE))
+        }
+    }
 }
 
 internal class LibraryNotesFinder(
@@ -279,7 +287,7 @@ internal class LibraryNotesFinder(
         val known = results[key]
         if (known != null && rows[key] == row) return
         val stamp = stampOf(item)
-        if (known != null && known.stamp.isOf(stamp) && known.settled) {
+        if (known != null && known.stamp == stamp && known.settled) {
             rows[key] = row
             run.unchanged.incrementAndGet()
             reportProgress(run)
@@ -298,7 +306,7 @@ internal class LibraryNotesFinder(
         val result = probed(check.item, stamp, slot)
         if (result == null) coroutineContext.ensureActive()
         val found = result?.hasNotes == true
-        val crashes = if (result == null && check.known?.stamp?.isOf(stamp) == true) check.known.crashes else 0
+        val crashes = if (result == null && check.known?.stamp == stamp) check.known.crashes else 0
         results[check.key] = Known(stamp, found, failed = result == null, crashes = crashes)
         check.rows[check.key] = check.row
         if (result?.ruledOut == true) run.ruledOut.incrementAndGet() else run.probed.incrementAndGet()

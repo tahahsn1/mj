@@ -506,10 +506,12 @@ class LibraryNotesFinderTest {
         assertEquals(listOf("book", "plain"), titles(presentation.plan(emptyList(), index(changed, plain), emptyList())))
     }
 
-    @Test fun theDeathLimitHoldsForABookWhoseStampCarriesItsHash() {
+    @Test fun theDeathLimitHoldsForABookStampedByItsHashUntilTheHashChanges() {
         val book = scanned("book")
         val plain = scanned("plain")
-        val once = stored(book, false).copy(crashes = 1)
+        val key = HomeItem.fromScan(book).stableKey
+        val stamp = FileStamp.ofHash(book.size, book.hash!!)
+        val once = NotesProbeEntry(key, stamp.size, stamp.lastModified, hasNotes = false, crashes = 1)
         val store = FakeStore(once)
         val probed = mutableListOf<String>()
         val finder = finder(
@@ -517,18 +519,25 @@ class LibraryNotesFinderTest {
                 probed += item.title
                 NotesProbe.Result(true, 1)
             },
-            store = store, guard = FakeGuard(once.uri to FileStamp(once.size, once.lastModified)),
-            stampOf = { FileStamp(it.sizeBytes, it.lastModified, it.hash) },
+            store = store, guard = FakeGuard(key to stamp),
+            stampOf = { FileStamp.ofHash(it.sizeBytes, it.hash) },
         )
 
         assertEquals(listOf("plain"), hasNotesTitles(finder, book, plain))
         assertEquals(listOf("plain"), probed)
-        assertEquals(2, store.rows.getValue(once.uri).crashes)
+        assertEquals(2, store.rows.getValue(key).crashes)
+        assertEquals(stamp.lastModified, store.rows.getValue(key).lastModified)
+
+        val replaced = book.copy(hash = "hash-of-the-replaced-book")
+        finder.recheck()
+        val presentation = presentation(finder)
+        presentation.plan(emptyList(), index(replaced, plain), emptyList())
+        assertEquals(listOf("book", "plain"), titles(presentation.plan(emptyList(), index(replaced, plain), emptyList())))
+        assertEquals(listOf("plain", "book"), probed)
     }
 
-    @Test fun aBookWhoseStampCarriesItsHashIsProbedOnceMoreAfterOneDeath() {
+    @Test fun aBookStampedByItsHashIsProbedOnceMoreAfterOneDeath() {
         val book = scanned("book")
-        val store = FakeStore()
         val key = HomeItem.fromScan(book).stableKey
         val probed = mutableListOf<String>()
         val finder = finder(
@@ -536,12 +545,20 @@ class LibraryNotesFinderTest {
                 probed += item.title
                 NotesProbe.Result(true, 1)
             },
-            store = store, guard = FakeGuard(key to FileStamp(book.size, book.lastModified)),
-            stampOf = { FileStamp(it.sizeBytes, it.lastModified, it.hash) },
+            store = FakeStore(), guard = FakeGuard(key to FileStamp.ofHash(book.size, book.hash!!)),
+            stampOf = { FileStamp.ofHash(it.sizeBytes, it.hash) },
         )
 
         assertEquals(listOf("book"), hasNotesTitles(finder, book))
         assertEquals(listOf("book"), probed)
+    }
+
+    @Test fun aStampMadeFromAHashIsNeverAModifiedTimeAndDiffersByHash() {
+        val first = FileStamp.ofHash(0, "h2aaaa")
+        assertTrue(first.lastModified < 0)
+        assertEquals(first, FileStamp.ofHash(0, "h2aaaa"))
+        assertTrue(first != FileStamp.ofHash(0, "h2aaab"))
+        assertTrue(FileStamp.ofHash(0, "").lastModified < 0)
     }
 
     @Test fun aPausedSearchProbesNothingUntilItIsResumed() {
