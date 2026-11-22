@@ -27,6 +27,16 @@ class FolderIndexTest {
         assertEquals(listOf("$primary/z.pdf"), withRootFile.filesIn(primary).map { it.path })
     }
 
+    @Test fun foldersSortByNumberValueAndBesideTheirBaseLetter() {
+        val folders = index(
+            "$primary/Zola/a.pdf", "$primary/Étude/a.pdf", "$primary/Eagle/a.pdf",
+            "$primary/Part 10/a.pdf", "$primary/Part 2/a.pdf",
+        )
+        val expected = listOf("Eagle", "Étude", "Part 2", "Part 10", "Zola")
+        assertEquals(expected, folders.foldersIn(primary).map { it.name })
+        assertEquals(expected, folders.flatFolders().map { it.name })
+    }
+
     @Test fun volumeRootsUseThePrimaryLabelAndSecondaryVolumeName() {
         val folders = index("$primary/a.pdf", "$secondary/Books/x.pdf")
         assertEquals(listOf(secondary, primary), folders.roots)

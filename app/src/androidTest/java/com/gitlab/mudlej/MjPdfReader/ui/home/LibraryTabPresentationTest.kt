@@ -19,6 +19,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.coroutines.CoroutineContext
 
 @RunWith(AndroidJUnit4::class)
 class LibraryTabPresentationTest {
@@ -45,6 +47,7 @@ class LibraryTabPresentationTest {
     private var selectedKeys = emptySet<String>()
     private var invalidations = 0
     private var downTime = 0L
+    private val planning = GatedDispatcher()
 
     @Before fun setUp() = runBlocking(Dispatchers.Main) {
         val context = ContextThemeWrapper(
@@ -67,7 +70,8 @@ class LibraryTabPresentationTest {
             selection = { selectedKeys },
             libraryController = HomeLibraryController(PdfRepository(database), pref, HistoryPolicy(pref)),
             hasFullAccess = { true }, onGrantAccessClicked = {}, showScanSetup = { false },
-            onScanSetupClicked = {}, onFilterChanged = {}, onPresentationInvalidated = { invalidations++ },
+            onScanSetupClicked = {}, onFilterChanged = {}, compute = planning,
+            onPresentationInvalidated = { invalidations++ },
         )
         view = RecyclerView(context)
         tab.attach(view)
@@ -142,6 +146,27 @@ class LibraryTabPresentationTest {
         assertEquals(listOf("a", "b", "z"), tab.currentGridItems().map { it.title })
     }
 
+    @Test fun touchDownWhilePlanningPlansAgainAndDefersReorderingUntilUp() = runBlocking(Dispatchers.Main) {
+        tab.render(emptyList(), index(a, z))
+        val terminal = index(a, z, phase = ScanPhase.IDLE)
+        planning.hold()
+        val pending = async(start = CoroutineStart.UNDISPATCHED) {
+            tab.render(emptyList(), terminal)
+        }
+
+        dispatchTouch(MotionEvent.ACTION_DOWN)
+        planning.release()
+        pending.await()
+
+        assertEquals(0, invalidations)
+        assertEquals(listOf("z", "a"), tab.currentGridItems().map { it.title })
+
+        dispatchTouch(MotionEvent.ACTION_UP)
+        assertEquals(1, invalidations)
+        tab.render(emptyList(), terminal)
+        assertEquals(listOf("a", "z"), tab.currentGridItems().map { it.title })
+    }
+
     @Test fun liftingOnePointerKeepsTheOtherPointerBlockedUntilCancel() = runBlocking(Dispatchers.Main) {
         tab.render(emptyList(), index(a, z))
         val terminal = index(a, z, phase = ScanPhase.IDLE)
@@ -211,4 +236,22 @@ class LibraryTabPresentationTest {
     private fun index(vararg entries: ScannedPdfEntry, phase: ScanPhase = ScanPhase.FINDING) = LibraryIndex(
         entries = entries.toList(), loaded = true, phase = phase, scopeRoots = listOf("/books"), revision = 5L,
     )
+}
+
+private class GatedDispatcher : CoroutineDispatcher() {
+    private val held = ArrayDeque<Runnable>()
+    private var open = true
+
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+        if (open) block.run() else held += block
+    }
+
+    fun hold() {
+        open = false
+    }
+
+    fun release() {
+        open = true
+        while (held.isNotEmpty()) held.removeFirst().run()
+    }
 }

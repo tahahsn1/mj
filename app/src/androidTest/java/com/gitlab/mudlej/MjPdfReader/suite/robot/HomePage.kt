@@ -24,6 +24,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSection
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSectionsAdapter
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryAdapter
+import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryFilter
 
 class HomePage(val tab: HomeTab) {
 
@@ -35,6 +36,14 @@ class HomePage(val tab: HomeTab) {
 
     fun itemCount(): Int = items().size
     data class VisibleAnchor(val stableKey: String, val pixelOffset: Int)
+
+    fun scrollToIndex(index: Int) {
+        TestEnvironment.onMainThread {
+            val recycler = recycler()
+            val sectionCount = sectionAdapters(recycler).sumOf { it.itemCount }
+            (recycler.layoutManager as GridLayoutManager).scrollToPositionWithOffset(sectionCount + index, 0)
+        }
+    }
 
     fun scrollToStableKey(stableKey: String, pixelOffset: Int = 0) {
         TestEnvironment.onMainThread {
@@ -82,6 +91,16 @@ class HomePage(val tab: HomeTab) {
     fun hasScanSetupCard(): Boolean = sections().any { it is HomeSection.ScanSetupCard }
 
     fun hasChipRow(): Boolean = sections().any { it is HomeSection.Chips }
+
+    fun activeFilter(): LibraryFilter? =
+        sections().filterIsInstance<HomeSection.ActiveFilter>().firstOrNull()?.filter
+
+    fun activeFilterLabel(): String? = TestEnvironment.onMainThread {
+        val recycler = recycler()
+        (0 until recycler.childCount).firstNotNullOfOrNull {
+            recycler.getChildAt(it).findViewById<TextView>(R.id.activeFilterLabel)?.takeIf { label -> label.isShown }
+        }?.text?.toString()
+    }
 
     fun scanProgress(): HomeSection.ScanProgressRow? =
         sections().filterIsInstance<HomeSection.ScanProgressRow>().firstOrNull()

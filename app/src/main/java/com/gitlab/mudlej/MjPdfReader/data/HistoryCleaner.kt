@@ -22,6 +22,7 @@ class HistoryCleaner(
             pdfRepository.findAllAnnotationSaveDestinations().map { it.destinationUri }
         pdfRepository.removeAllAnnotationSaveDestinations()
         coverCache.clearAll()
+        pdfRepository.clearNotesProbes()
         val removed = pdfRepository.removeAllRecords()
         PersistedGrantKeeper.releaseUnused(context, pdfRepository, forgottenUris)
         return removed
@@ -51,6 +52,7 @@ class HistoryCleaner(
             annotationJournal.delete(record.uri)
             pdfRepository.removeAnnotationSaveDestinationBySourceKey(SourceKey.of(record.uri))
             pdfRepository.removeRecords(listOf(fileHash))
+            pdfRepository.deleteNotesProbes(listOf(record.uri.normalizeScheme().toString()))
         }
         coverCache.invalidate(fileHash)
         PersistedGrantKeeper.releaseUnused(context, pdfRepository, forgottenUris)

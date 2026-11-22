@@ -60,6 +60,10 @@
     {
       "file": "missing-glyph-fallback.patch",
       "sha256": "01b99db6f074c5affe4160442cc970c2279defc67d8f5e70810dcb667960b2d3"
+    },
+    {
+      "file": "page-without-content.patch",
+      "sha256": "bab7d0e727008ca9d715bf9810b7ffb7bd2201bf6961ad0b611b32ee833b7531"
     }
   ]
 }

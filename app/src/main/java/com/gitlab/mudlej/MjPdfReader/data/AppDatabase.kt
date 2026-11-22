@@ -4,6 +4,8 @@ package com.gitlab.mudlej.MjPdfReader.data
 
 import android.content.Context
 import androidx.room.AutoMigration
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntryDao
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfAnnotationSaveDestination
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfAnnotationSaveDestinationDao
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
@@ -21,8 +23,11 @@ import androidx.room.migration.AutoMigrationSpec
 import java.io.File
 
 @Database(
-    entities = [PdfRecord::class, PdfAnnotationSaveDestination::class, ScannedPdfEntry::class, UserBookmark::class],
-    version = 15,
+    entities = [
+        PdfRecord::class, PdfAnnotationSaveDestination::class, ScannedPdfEntry::class, UserBookmark::class,
+        NotesProbeEntry::class,
+    ],
+    version = 16,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.MyAutoMigration::class),
@@ -37,6 +42,7 @@ import java.io.File
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
+        AutoMigration(from = 15, to = 16),
     ]
 )
 @TypeConverters(DataConverter::class)
@@ -45,6 +51,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun pdfAnnotationSaveDestinationDao(): PdfAnnotationSaveDestinationDao
     abstract fun scannedPdfEntryDao(): ScannedPdfEntryDao
     abstract fun userBookmarkDao(): UserBookmarkDao
+    abstract fun notesProbeEntryDao(): NotesProbeEntryDao
 
     companion object {
         @Volatile

@@ -15,12 +15,14 @@ import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.core.Toasts
 import com.gitlab.mudlej.MjPdfReader.suite.data.Records
+import com.gitlab.mudlej.MjPdfReader.suite.home.HomeLibrary
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.Assert.assertEquals
@@ -51,6 +53,8 @@ class ClearDataTest {
         HistoryRecords.seedSaveDestination(alpha.uri, DESTINATION_URI, alphaHash)
         HistoryRecords.seedCover(alphaHash)
         HistoryRecords.awaitRowCount(2)
+        HomeLibrary.insertNotesResult(NotesProbeEntry(alpha.uri.normalizeScheme().toString(), 811, 9_000, hasNotes = true))
+        HomeLibrary.insertNotesResult(NotesProbeEntry("file:///storage/emulated/0/elsewhere.pdf", 5, 7_000, hasNotes = false))
 
         ReadingHistoryScreen.openHistoryAndPrivacy()
         ReadingHistoryScreen.tapSettingsRow(string(R.string.clear_reading_history_title))
@@ -63,6 +67,7 @@ class ClearDataTest {
         HistoryRecords.awaitEmpty()
         HistoryRecords.awaitNoSaveDestinations()
         HistoryRecords.awaitCoverDirectoryEmpty()
+        Await.until("the stored notes results are gone") { HomeLibrary.notesResults().isEmpty() }
 
         ReadingHistoryScreen.open().awaitEmptyState()
         assertTrue("clearing history must not touch the files", HistoryFixtures.file(HistoryFixtures.ALPHA).isFile)

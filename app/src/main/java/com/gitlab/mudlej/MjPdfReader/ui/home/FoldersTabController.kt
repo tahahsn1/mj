@@ -13,19 +13,24 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class FoldersTabController(
     private val context: Context,
     private val pref: Preferences,
     coverCache: CoverCache,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     functions: HomeItemFunctions,
     onGrantAccessClicked: () -> Unit,
     private val hasFullAccess: () -> Boolean,
     private val libraryController: HomeLibraryController,
     private val onNavigationChanged: () -> Unit,
     selection: () -> Set<String> = { emptySet() },
+    private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) {
 
     private val topSections = HomeSectionsAdapter(
@@ -43,15 +48,19 @@ class FoldersTabController(
     private val bottomSections = HomeSectionsAdapter(coverCache, scope, functions)
 
     private var index: FolderIndex? = null
+    private var indexedEntries: List<ScannedPdfEntry> = emptyList()
     private var currentDir: String? = null
     private var lastItems: List<HomeItem> = emptyList()
     private var lastIndex = LibraryIndex()
+    private var renderRequest = 0L
 
     private data class Contents(
         val folders: List<FolderNode> = emptyList(),
         val files: List<ScannedPdfEntry> = emptyList(),
         val crumbs: List<Crumb> = emptyList(),
     )
+
+    private class Rendered(val contents: Contents, val fileItems: List<HomeItem>, val change: ListChange)
 
     fun attach(recyclerView: RecyclerView) {
         recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
@@ -60,17 +69,21 @@ class FoldersTabController(
         )
     }
 
-    fun render(allItems: List<HomeItem>, scanIndex: LibraryIndex) {
-        index = FolderIndex(scanIndex.entries, context.getString(R.string.home_folder_storage))
+    suspend fun render(allItems: List<HomeItem>, scanIndex: LibraryIndex) {
+        val storageLabel = context.getString(R.string.home_folder_storage)
+        val entries = scanIndex.entries
+        val built = index
+        val builtFrom = indexedEntries
+        index = withContext(compute) {
+            if (built != null && entries == builtFrom) built else FolderIndex(entries, storageLabel)
+        }
+        indexedEntries = entries
         lastItems = allItems
         lastIndex = scanIndex
         renderCurrent()
     }
 
-    fun onModeChanged() {
-        currentDir = null
-        renderCurrent()
-    }
+    fun onModeChanged() = navigateTo(null)
 
     fun canGoBack(): Boolean = currentDir != null
 
@@ -82,12 +95,13 @@ class FoldersTabController(
 
     fun goBack(): Boolean {
         val dir = currentDir ?: return false
-        currentDir = if (pref.getHomeFolderFlat()) {
-            null
-        } else {
-            index?.parentOf(dir)
-        }
-        renderCurrent()
+        navigateTo(
+            if (pref.getHomeFolderFlat()) {
+                null
+            } else {
+                index?.parentOf(dir)
+            }
+        )
         return true
     }
 
@@ -98,32 +112,49 @@ class FoldersTabController(
 
     private fun navigateTo(path: String?) {
         currentDir = path
-        renderCurrent()
+        onNavigationChanged()
+        scope.launch { renderCurrent() }
     }
 
-    private fun renderCurrent() {
+    private suspend fun renderCurrent() {
         val folderIndex = index ?: return
-        val contents = contentsFor(folderIndex)
+        val request = ++renderRequest
+        val dir = currentDir
+        val flat = pref.getHomeFolderFlat()
+        val sort = libraryController.folderSort()
+        val items = lastItems
+        val scanIndex = lastIndex
+        val shown = filesAdapter.currentList
+        val rendered = withContext(compute) {
+            val contents = contentsFor(folderIndex, dir, flat).let {
+                if (sort.order == HomeSortOrder.NAME && sort.reversed) it.copy(folders = it.folders.asReversed()) else it
+            }
+            val fileItems = libraryController.sorted(
+                if (scanIndex.phase == ScanPhase.IDLE || scanIndex.phase == ScanPhase.INCOMPLETE) {
+                    libraryController.reconcileWithScan(items, contents.files)
+                } else {
+                    libraryController.mergeDuringDiscovery(items, contents.files)
+                },
+                sort,
+            )
+            Rendered(contents, fileItems, ListChange.between(shown, fileItems))
+        }
+        if (request != renderRequest) return
+        val contents = rendered.contents
 
         breadcrumbAdapter.submit(contents.crumbs)
         folderAdapter.submitList(contents.folders)
-        val fileItems = if (lastIndex.phase == ScanPhase.IDLE || lastIndex.phase == ScanPhase.INCOMPLETE) {
-            libraryController.reconcileWithScan(lastItems, contents.files)
-        } else {
-            libraryController.mergeDuringDiscovery(lastItems, contents.files)
-        }
-        filesAdapter.submitList(fileItems)
+        filesAdapter.submitChangeInPlace(rendered.fileItems, rendered.change)
+        if (request != renderRequest) return
         if (BuildConfig.DEBUG) {
-            HomeDebugState.noteRendered(HomeTab.FOLDERS, contents.folders.size + fileItems.size)
+            HomeDebugState.noteRendered(HomeTab.FOLDERS, contents.folders.size + rendered.fileItems.size)
         }
         topSections.submitList(buildTopSections())
         bottomSections.submitList(buildBottomSections(contents))
         onNavigationChanged()
     }
 
-    private fun contentsFor(folderIndex: FolderIndex): Contents {
-        val flat = pref.getHomeFolderFlat()
-        val dir = currentDir
+    private fun contentsFor(folderIndex: FolderIndex, dir: String?, flat: Boolean): Contents {
         return when {
             dir != null -> Contents(
                 folders = if (flat) emptyList() else folderIndex.foldersIn(dir),

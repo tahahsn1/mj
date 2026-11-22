@@ -81,8 +81,15 @@ internal class HomeRendering(
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     libraryScanner.index.collect { index ->
+                        var state: HomeRecordCache.IndexState
+                        var diff: HomeRecordCache.IndexDiff?
+                        do {
+                            val captured = recordCache.indexState()
+                            diff = withContext(Dispatchers.Default) { HomeRecordCache.diffIndex(captured, index) }
+                            state = captured
+                        } while (recordCache.identities() !== state.identities)
                         desiredIndex = index
-                        val recordsInvalidated = recordCache.onLibraryIndex(index)
+                        val recordsInvalidated = diff?.let(recordCache::applyIndex) ?: false
                         refresh()
                         if (recordsInvalidated || index.loaded && !index.active) recordRequests.trySend(Unit)
                     }
@@ -94,12 +101,19 @@ internal class HomeRendering(
                         delay(1_000)
                         true
                     }.collect { updated ->
-                        val copiedRecords = updated.map { it.copy() }
+                        val previous = recordCache.identities()
+                        val (copiedRecords, diff) = withContext(Dispatchers.Default) {
+                            val copies = updated.map { it.copy() }
+                            copies to HomeRecordCache.diffRecords(
+                                previous,
+                                copies.filter { it.fileName.isNotEmpty() }.map {
+                                    HomeRecordCache.Identity(it.hash, it.uri.toString(), it.sourceUri)
+                                },
+                            )
+                        }
                         records = copiedRecords
                         recordRevision++
-                        recordCache.updateRecords(copiedRecords.filter { it.fileName.isNotEmpty() }.map {
-                            HomeRecordCache.Identity(it.hash, it.uri.toString(), it.sourceUri)
-                        })
+                        diff?.let(recordCache::applyRecords)
                         refresh()
                         recordRequests.trySend(Unit)
                     }
@@ -188,11 +202,13 @@ internal class HomeRendering(
         val revision = metadata.revision
         val access = metadata.access
         val probe = AvailabilityProbe(activity.applicationContext, access.hasAccess)
-        val availability = recordCache.resolve { uri ->
-            withContext(Dispatchers.IO) { probe.availabilityOf(Uri.parse(uri)) }
+        val availability = recordCache.resolve(Dispatchers.IO) { uri ->
+            probe.availabilityOf(Uri.parse(uri))
         } ?: return
         if (recordSnapshot?.revision != revision || recordSnapshot?.epoch != availability.epoch) {
-            val items = metadata.items.map { it.copy(availability = availability.availability.getValue(it.uri.toString())) }
+            val items = withContext(Dispatchers.Default) {
+                metadata.items.map { it.copy(availability = availability.availability.getValue(it.uri.toString())) }
+            }
             if (revision != recordRevision || availability.epoch != recordCache.epoch ||
                 !isStorageAccessCurrent(access)
             ) return
@@ -258,9 +274,11 @@ internal class HomeRendering(
             it.revision == recordRevision && it.epoch == recordCache.epoch && it.access == access
         }
         val recordItems = snapshot?.items ?: metadata.items
-        val displayIndex = libraryController.excludeMissingRecordFiles(recordItems, scanIndex)
-        val visibleItems = libraryController.sort(recordItems)
-            .filter { it.availability != Availability.MISSING }
+        val sort = libraryController.librarySort()
+        val (displayIndex, visibleItems) = withContext(Dispatchers.Default) {
+            libraryController.excludeMissingRecordFiles(recordItems, scanIndex) to
+                libraryController.sorted(recordItems, sort).filter { it.availability != Availability.MISSING }
+        }
         libraryTab.render(visibleItems, displayIndex)
         if (!isStorageAccessCurrent(access)) return false
         foldersTab.render(visibleItems, displayIndex)
@@ -315,19 +333,27 @@ internal class HomeRendering(
         refresh()
     }
 
-    private fun submitSearchResults(items: List<HomeItem>, scanIndex: LibraryIndex) {
+    private suspend fun submitSearchResults(items: List<HomeItem>, scanIndex: LibraryIndex) {
         val query = binding.searchView.editText.text?.toString().orEmpty()
-        searchResultsAdapter.submitList(
-            libraryController.searchAll(items, libraryScanner.libraryEntries(scanIndex), query)
-        )
+        val sort = libraryController.librarySort()
+        val shown = searchResultsAdapter.currentList
+        val (results, change) = withContext(Dispatchers.Default) {
+            val results = libraryController.searchAll(items, libraryScanner.libraryEntries(scanIndex), query, sort)
+            results to ListChange.between(shown, results)
+        }
+        if (query != binding.searchView.editText.text?.toString().orEmpty()) return
+        searchResultsAdapter.submitChangeInPlace(results, change)
     }
 
     fun showStats() {
-        showLibraryStatsDialog(
-            activity,
-            allItems,
-            libraryScanner.libraryEntries(lastPresentedScanIndex),
-        )
+        val items = allItems
+        val scanIndex = lastPresentedScanIndex
+        activity.lifecycleScope.launch {
+            val stats = withContext(Dispatchers.Default) {
+                LibraryStats.of(items, libraryScanner.libraryEntries(scanIndex))
+            }
+            showLibraryStatsDialog(activity, stats)
+        }
     }
 
     fun republishDebugState() {

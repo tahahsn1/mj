@@ -4,11 +4,13 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
 import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfMetadataState
@@ -18,6 +20,8 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeRelinkTestHooks
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
 import java.io.File
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -33,6 +37,9 @@ class HomeLibraryController(
     private val pref: Preferences,
     private val historyPolicy: HistoryPolicy,
 ) {
+    private val scanItems = Collections.synchronizedMap(WeakHashMap<ScannedPdfEntry, HomeItem>())
+    private val names = NameOrder()
+
     fun observeRecords(): Flow<List<PdfRecord>> = pdfRepository.observeRecords()
 
     internal fun redundantCopies(
@@ -69,7 +76,8 @@ class HomeLibraryController(
                     )
                 }
         }
-        return sort(items)
+        val sort = librarySort()
+        return withContext(Dispatchers.Default) { sorted(items, sort) }
     }
 
     internal suspend fun relinkCompletedIndex(
@@ -87,12 +95,14 @@ class HomeLibraryController(
         HomeRelinkTestHooks.noteStarted()
         try {
             HomeRelinkTestHooks.awaitRelease()
-            val candidates = scanIndex.entries.filter {
-                it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
-                    ScanScope.contains(scanIndex.scopeRoots, it.path)
-            }.groupBy { it.hash }
-            for (record in records) {
-                if (availability[record.uri.toString()] != Availability.MISSING) continue
+            val (candidates, missing) = withContext(Dispatchers.Default) {
+                scanIndex.entries.filter {
+                    it.hash != null && it.metadataState == ScannedPdfMetadataState.COMPLETE &&
+                        ScanScope.contains(scanIndex.scopeRoots, it.path)
+                }.groupBy { it.hash } to
+                    records.filter { availability[it.uri.toString()] == Availability.MISSING }
+            }
+            for (record in missing) {
                 if (!historyPolicy.canRecord() || !isCurrent()) return relinked
                 val recordCandidates = candidates[record.hash] ?: continue
                 val stillMissing = withContext(Dispatchers.IO) {
@@ -125,16 +135,32 @@ class HomeLibraryController(
         PersistedGrantKeeper.releaseUnused(context, pdfRepository, uris)
     }
 
-    fun sort(items: List<HomeItem>): List<HomeItem> {
-        return when (pref.getHomeSort()) {
-            HomeSortOrder.LAST_OPENED -> items.sortedWith(
-                compareByDescending<HomeItem> { it.lastOpened }
-                    .thenBy { it.sortKey }
-                    .thenBy { it.uri.toString() }
-            )
-            HomeSortOrder.NAME -> items.sortedWith(
-                compareBy<HomeItem> { it.sortKey }.thenBy { it.uri.toString() }
-            )
+    fun librarySort() = pref.getTabSort(HomeTab.LIBRARY)
+
+    fun folderSort() = pref.getTabSort(HomeTab.FOLDERS)
+
+    fun sorted(items: List<HomeItem>, sort: HomeSort, remember: Boolean = false): List<HomeItem> =
+        names.sort(items, sort, remember)
+
+    suspend fun bookmarkedHashes(): Set<String> = pdfRepository.findBookmarkedHashes()
+
+    suspend fun passwordFor(hash: String): String? = pdfRepository.findPdfPassword(hash)
+
+    internal val notesResults = object : NotesResultStore {
+        override suspend fun load(): List<NotesProbeEntry> {
+            pdfRepository.deleteNotesProbesOfOtherRules(NotesProbe.RULES_VERSION)
+            return pdfRepository.findNotesProbes(NotesProbe.RULES_VERSION)
+        }
+
+        override suspend fun save(entries: List<NotesProbeEntry>) =
+            pdfRepository.saveNotesProbes(entries.map { it.copy(rulesVersion = NotesProbe.RULES_VERSION) })
+
+        override suspend fun delete(uris: List<String>) = pdfRepository.deleteNotesProbes(uris)
+
+        override fun exists(uri: String): Boolean {
+            val parsed = Uri.parse(uri)
+            val file = parsed.path?.takeIf { parsed.scheme == "file" }?.let { File(it) } ?: return true
+            return file.exists() || Environment.getExternalStorageState(file) != Environment.MEDIA_MOUNTED
         }
     }
 
@@ -155,8 +181,9 @@ class HomeLibraryController(
             val match = recordsByPath[entry.path]
             match?.copy(
                 sizeBytes = if (match.sizeBytes > 0) match.sizeBytes else entry.size,
+                lastModified = if (match.lastModified > 0) match.lastModified else entry.lastModified,
                 length = if (match.length > 0) match.length else entry.completedPageCount,
-            ) ?: HomeItem.fromScan(entry)
+            ) ?: scanItem(entry)
         }.distinctBy { it.stableKey }
     }
 
@@ -171,11 +198,15 @@ class HomeLibraryController(
                 val match = recordsByPath[entry.path] ?: entry.hash?.let { recordsByHash[it] }
                 match?.copy(
                     sizeBytes = if (match.sizeBytes > 0) match.sizeBytes else entry.size,
+                    lastModified = if (match.lastModified > 0) match.lastModified else entry.lastModified,
                     length = if (match.length > 0) match.length else entry.completedPageCount,
-                ) ?: HomeItem.fromScan(entry)
+                ) ?: scanItem(entry)
             }
             .distinctBy { it.uri }
     }
+
+    private fun scanItem(entry: ScannedPdfEntry): HomeItem =
+        scanItems[entry] ?: HomeItem.fromScan(entry).also { scanItems[entry] = it }
 
     private val ScannedPdfEntry.completedPageCount: Int
         get() = pageCount.takeIf { metadataState == ScannedPdfMetadataState.COMPLETE } ?: 0
@@ -219,6 +250,7 @@ class HomeLibraryController(
         records: List<HomeItem>,
         entries: List<ScannedPdfEntry>,
         query: String,
+        sort: HomeSort = librarySort(),
     ): List<HomeItem> {
         if (query.isBlank()) {
             return records
@@ -226,7 +258,7 @@ class HomeLibraryController(
         val recordMatches = filterByQuery(records, query)
         val scanMatches = reconcileWithScan(records, entries)
             .filter { it.isScanOnly && it.title.contains(query, ignoreCase = true) }
-        return sort(recordMatches + scanMatches)
+        return sorted(recordMatches + scanMatches, sort)
     }
 
     companion object {

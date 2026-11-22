@@ -25,6 +25,17 @@ class ScanScopeTest {
         assertFalse(ScanScope.contains(listOf("/books"), "/bookshelf/x.pdf"))
     }
 
+    @Test fun matcherAgreesWithContainsForEveryScope() {
+        val paths = listOf("/books", "/books/x.pdf", "/bookshelf/x.pdf", "/other/a/b.pdf", "/", "/books/../etc/x.pdf")
+        val scopes = listOf(null, emptyList(), listOf("/books"), listOf("/books/"), listOf("/"), listOf("/other", "/books"))
+        for (roots in scopes) {
+            val inScope = ScanScope.matcher(roots)
+            for (path in paths) {
+                assertEquals("$roots $path", ScanScope.contains(roots, path), inScope(path))
+            }
+        }
+    }
+
     @Test fun displayRootsUsesTheConfiguredModeAndNormalizesSelectedLocations() {
         val locations = setOf("/books/", "/books/a", "/other")
         assertNull(ScanScope.displayRoots(ScanMode.WHOLE_DEVICE, locations))
