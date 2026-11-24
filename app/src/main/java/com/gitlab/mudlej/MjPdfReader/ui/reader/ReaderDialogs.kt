@@ -110,7 +110,6 @@ fun showAskForPasswordDialog(
 ) {
     val alert = MaterialAlertDialogBuilder(context)
         .setTitle(R.string.protected_pdf)
-        .setMessage(R.string.enter_password)
         .setView(dialogBinding.root)
         .setIcon(R.drawable.lock_icon)
         .setPositiveButton(R.string.ok) { _, _ ->

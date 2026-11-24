@@ -207,7 +207,7 @@ class SelectionContextTest : SelectionTestCase() {
 
     private companion object {
         const val TARGET_ZOOM = 3f
-        const val ZOOMED_TARGET_Y_FRACTION = 0.4f
+        const val ZOOMED_TARGET_Y_FRACTION = 0.35f
         const val ZOOM_LOWER = 2.8f
         const val ZOOM_UPPER = 3.2f
         const val ZOOM_AFTER_SELECTION = 2.5f

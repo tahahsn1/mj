@@ -52,6 +52,8 @@
         <item name="android:background">@drawable/bg_dialog_choice</item>
         <item name="android:minHeight">@dimen/row_min_height</item>
         <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingLeft">@dimen/dialog_choice_padding_start</item>
+        <item name="android:paddingRight">@dimen/dialog_choice_padding_start</item>
         <item name="android:paddingStart">@dimen/dialog_choice_padding_start</item>
         <item name="android:paddingEnd">@dimen/dialog_choice_padding_start</item>
         <item name="android:paddingTop">@dimen/spacing_medium</item>
@@ -63,11 +65,13 @@
     </style>
 
     <style name="Widget.App.DialogChoice.Single">
-        <item name="drawableStartCompat">?android:attr/listChoiceIndicatorSingle</item>
+        <item name="android:drawableLeft">?android:attr/listChoiceIndicatorSingle</item>
+        <item name="android:drawableStart">?android:attr/listChoiceIndicatorSingle</item>
     </style>
 
     <style name="Widget.App.DialogChoice.Multiple">
-        <item name="drawableStartCompat">?android:attr/listChoiceIndicatorMultiple</item>
+        <item name="android:drawableLeft">?android:attr/listChoiceIndicatorMultiple</item>
+        <item name="android:drawableStart">?android:attr/listChoiceIndicatorMultiple</item>
     </style>
 
     <style name="Widget.App.DialogChoice.Radio" parent="Widget.App.DialogChoice.Single">

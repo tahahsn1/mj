@@ -5,9 +5,13 @@ package com.gitlab.mudlej.MjPdfReader.ui.usernotes
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Paint
+import android.graphics.PorterDuff
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -57,7 +61,7 @@ class UserNoteAdapter(
             val context = binding.root.context
             binding.colorStrip.backgroundTintList = ColorStateList.valueOf(item.color)
 
-            val quoted = item.quotedText.trim().let { if (it.isBlank()) "" else "“$it”" }
+            val quoted = reflowQuote(item.quotedText).let { if (it.isEmpty()) "" else "“$it”" }
             val note = item.note.trim()
             val primary = if (notesMode) note else quoted
             val secondary = if (notesMode) quoted else note
@@ -76,6 +80,8 @@ class UserNoteAdapter(
             )
             quoteView.paintFlags = underlineFlags(quoteView.paintFlags, item.underline)
             noteView.paintFlags = underlineFlags(noteView.paintFlags, false)
+            showAsQuoteBlock(quoteView, if (quoted.isEmpty()) null else item.color)
+            showAsQuoteBlock(noteView, null)
 
             binding.primaryText.text = primary
             binding.primaryText.maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_LINES
@@ -112,6 +118,25 @@ class UserNoteAdapter(
         }
     }
 
+    private fun showAsQuoteBlock(view: TextView, color: Int?) {
+        if (color == null) {
+            view.background = null
+            view.setPaddingRelative(0, 0, 0, 0)
+            return
+        }
+        val resources = view.resources
+        val padding = resources.getDimensionPixelSize(R.dimen.list_screen_quote_padding)
+        view.background = AppCompatResources.getDrawable(view.context, R.drawable.bg_list_quote_block)?.mutate()
+        ViewCompat.setBackgroundTintList(view, ColorStateList.valueOf(color))
+        ViewCompat.setBackgroundTintMode(view, PorterDuff.Mode.MULTIPLY)
+        view.setPaddingRelative(
+            resources.getDimensionPixelSize(R.dimen.list_screen_quote_padding_start),
+            padding,
+            padding,
+            padding,
+        )
+    }
+
     private fun underlineFlags(flags: Int, underline: Boolean): Int =
         if (underline) flags or Paint.UNDERLINE_TEXT_FLAG else flags and Paint.UNDERLINE_TEXT_FLAG.inv()
 
@@ -133,6 +158,6 @@ class UserNoteAdapter(
     }
 
     private companion object {
-        const val COLLAPSED_LINES = 2
+        const val COLLAPSED_LINES = 3
     }
 }

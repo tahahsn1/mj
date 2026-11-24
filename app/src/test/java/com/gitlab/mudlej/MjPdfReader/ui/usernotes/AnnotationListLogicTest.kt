@@ -19,6 +19,15 @@ class AnnotationListLogicTest {
         sectionStart = { "--- $it Start" }, sectionEnd = { "--- $it End" }, color = { "Color $it" },
     )
 
+    @Test fun reflowingAQuoteJoinsItsPdfLinesWithSingleSpaces() {
+        assertEquals(
+            "the gaps between them close, and the address",
+            reflowQuote("  the gaps\nbetween them close,  \r\n  and the address \n"),
+        )
+        assertEquals("one line stays as it is", reflowQuote("one line stays as it is"))
+        assertEquals("", reflowQuote(" \n "))
+    }
+
     @Test fun filteringCombinesColorWithCaseInsensitiveNoteOrQuoteMatches() {
         val quote = item("quote", quote = "A Needle", color = 1)
         val note = item("note", note = "NEEDLE in a note", color = 1)

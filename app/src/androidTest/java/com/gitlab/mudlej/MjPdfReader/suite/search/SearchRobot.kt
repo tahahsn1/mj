@@ -11,7 +11,6 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.uiautomator.By
@@ -22,7 +21,6 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
-import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.Matcher
 
 class SearchRobot(private val reader: ReaderRobot = ReaderRobot()) {
@@ -53,7 +51,7 @@ class SearchRobot(private val reader: ReaderRobot = ReaderRobot()) {
 
     fun tapReaderTile(label: String) {
         Await.until("the reader actions dialog offers a \"$label\" tile") { hasTile(label) }
-        onView(allOf(withContentDescription(label), isDisplayed())).inRoot(isDialog())
+        onView(withContentDescription(label)).inRoot(isDialog())
             .perform(scrollTo(), click())
         TestEnvironment.waitForIdleSync()
     }

@@ -133,12 +133,36 @@
     </style>
 
     <style name="Widget.App.ListScreen.ColorMarker" parent="">
-        <item name="android:layout_width">@dimen/list_screen_color_marker_width</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_marginTop">@dimen/spacing_medium</item>
-        <item name="android:layout_marginBottom">@dimen/spacing_medium</item>
-        <item name="android:background">@drawable/bg_list_color_marker</item>
+        <item name="android:layout_width">@dimen/list_screen_color_marker_size</item>
+        <item name="android:layout_height">@dimen/list_screen_color_marker_size</item>
+        <item name="android:background">@drawable/bg_list_color_dot</item>
         <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.App.ListScreen.PageTile" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/list_screen_page_tile_size</item>
+        <item name="android:minWidth">@dimen/list_screen_page_tile_size</item>
+        <item name="android:paddingStart">@dimen/list_screen_page_tile_padding</item>
+        <item name="android:paddingEnd">@dimen/list_screen_page_tile_padding</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:background">@drawable/bg_list_page_tile</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Widget.App.ListScreen.NoteRow" parent="Widget.App.ListGroup">
+        <item name="android:layout_marginBottom">@dimen/card_gap</item>
+    </style>
+
+    <style name="Widget.App.ListScreen.NoteCard" parent="Widget.App.ListScreen.RowCard">
+        <item name="shapeAppearance">@style/ShapeAppearance.App.Row</item>
+        <item name="contentPaddingLeft">@dimen/spacing_extra_small</item>
+        <item name="contentPaddingRight">@dimen/spacing_extra_small</item>
+        <item name="contentPaddingTop">@dimen/spacing_extra_small</item>
+        <item name="contentPaddingBottom">@dimen/card_padding</item>
     </style>
 
     <style name="Widget.App.ListScreen.ColorChip" parent="Widget.App.Chip.Filter">

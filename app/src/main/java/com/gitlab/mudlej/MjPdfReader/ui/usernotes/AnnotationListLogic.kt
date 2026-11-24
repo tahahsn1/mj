@@ -10,6 +10,10 @@ import java.util.Locale
 internal val annotationComparator = compareBy<SweptHighlight> { it.creationDate == null }
     .thenByDescending { it.creationDate ?: "" }
 
+private val lineBreakRun = Regex("""\s*\R\s*""")
+
+internal fun reflowQuote(text: String): String = text.trim().replace(lineBreakRun, " ")
+
 internal fun filterAnnotations(items: List<SweptHighlight>, query: String, color: Int?): List<SweptHighlight> {
     var displayed = items
     color?.let { selected -> displayed = displayed.filter { it.color == selected } }

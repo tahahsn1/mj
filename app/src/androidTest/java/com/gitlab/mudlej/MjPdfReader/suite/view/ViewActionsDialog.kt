@@ -4,18 +4,16 @@ package com.gitlab.mudlej.MjPdfReader.suite.view
 
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.uiautomator.UiObject2
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 
 object ViewActionsDialog {
-
-    const val MAX_SEARCH_SWIPES = 8
 
     fun open() {
         onView(withId(R.id.readerActionsOption)).perform(ViewActions.click())
@@ -89,10 +87,8 @@ object ViewActionsDialog {
     }
 
     private fun scrollToward(label: String) {
-        runCatching {
-            val list = UiScrollable(UiSelector().scrollable(true))
-            list.setMaxSearchSwipes(MAX_SEARCH_SWIPES)
-            list.scrollIntoView(UiSelector().descriptionContains(label))
+        if (Dialogs.menuHoldsActionTile(label)) {
+            onView(withContentDescription(label)).inRoot(isDialog()).perform(ViewActions.scrollTo())
         }
         TestEnvironment.uiDevice.waitForIdle()
     }

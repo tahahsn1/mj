@@ -14,11 +14,15 @@ data class RichGroup(
     val createdAt: String?,
 ) {
     val pagePill: String get() = "Page ${pageIndex + 1}"
-    val rowQuote: String get() = "“${quote.trim()}”"
+    val rowQuote: String get() = "“${ListsFixtures.reflow(quote)}”"
     val rowDate: String? get() = createdAt?.let { ListsFixtures.readableDate(it) }
 }
 
 object ListsFixtures {
+
+    private val lineBreakRun = Regex("""\s*\R\s*""")
+
+    fun reflow(text: String): String = text.trim().replace(lineBreakRun, " ")
 
     const val RICH = "highlights-rich.pdf"
     const val RICH_MIXED_DATES = "highlights-rich-mixed-dates.pdf"

@@ -13,6 +13,7 @@ import androidx.test.uiautomator.By
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.navigation.NavigationSnackbar
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -142,9 +143,10 @@ class SearchIntegrationTest : SearchTestCase() {
             Screens.awaitTopIs(MainActivity::class.java)
             robot.awaitReaderResumed()
             robot.openReaderActionsDialog()
+            Dialogs.expandReaderMenu()
             assertTrue(
                 "the reader must still be in incognito after returning from the results list",
-                TestEnvironment.uiDevice.hasObject(By.desc(robot.string(R.string.incognito_exit))),
+                Dialogs.menuHoldsActionTile(robot.string(R.string.incognito_exit)),
             )
             TestEnvironment.uiDevice.pressBack()
         }

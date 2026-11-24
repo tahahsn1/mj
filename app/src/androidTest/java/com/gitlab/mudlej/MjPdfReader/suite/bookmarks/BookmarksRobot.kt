@@ -8,14 +8,17 @@ import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import androidx.annotation.IdRes
+import androidx.annotation.StringRes
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.gitlab.mudlej.MjPdfReader.R
 import org.hamcrest.CoreMatchers.allOf
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationDialogs
@@ -76,11 +79,11 @@ class BookmarksRobot {
 
     fun rowSubtitle(position: Int): String? = visibleRowText(position, R.id.userBookmarkSubtitle)
 
-    fun rowPageInfo(position: Int): String? = visibleRowText(position, R.id.userBookmarkPageInfo)
+    fun rowPage(position: Int): String? = TestEnvironment.onMainThread {
+        rowChild<TextView>(position, R.id.userBookmarkPage)?.contentDescription?.toString()
+    }
 
-    fun rowTopPage(position: Int): String? = visibleRowText(position, R.id.userBookmarkTopPage)
-
-    fun rowTopTime(position: Int): String? = visibleRowText(position, R.id.userBookmarkTopTime)
+    fun rowTime(position: Int): String? = visibleRowText(position, R.id.userBookmarkTime)
 
     fun rowTitles(): List<String> = (0 until rowCount()).map { position ->
         BookmarksRows.scrollTo(activity(), R.id.userBookmarksRecyclerView, position)
@@ -111,13 +114,21 @@ class BookmarksRobot {
     }
 
     fun tapRename(position: Int) {
-        tapRowChild(position, R.id.userBookmarkRename)
+        chooseFromRowMenu(position, R.string.home_rename)
         awaitRenameDialog()
     }
 
     fun tapDelete(position: Int) {
-        tapRowChild(position, R.id.userBookmarkDelete)
+        chooseFromRowMenu(position, R.string.delete)
         awaitConfirmDialog()
+    }
+
+    private fun chooseFromRowMenu(position: Int, @StringRes labelRes: Int) {
+        tapRowChild(position, R.id.userBookmarkMore)
+        onView(withText(TestEnvironment.targetContext.getString(labelRes)))
+            .inRoot(isPlatformPopup())
+            .perform(click())
+        TestEnvironment.waitForIdleSync()
     }
 
     fun longPressRow(position: Int) {
