@@ -3,7 +3,6 @@
 package com.gitlab.mudlej.MjPdfReader.ui.settings
 
 import com.gitlab.mudlej.MjPdfReader.R
-import com.gitlab.mudlej.MjPdfReader.core.ui.SegmentedButtonStyler
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.google.android.material.button.MaterialButtonToggleGroup
 
@@ -16,10 +15,8 @@ object ThemeChoiceStrip {
     ) {
         group.clearOnButtonCheckedListeners()
         group.check(selectedMode.toButtonId())
-        SegmentedButtonStyler.style(group)
         group.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
-            SegmentedButtonStyler.style(group)
             onModeSelected(checkedId.toThemeMode())
         }
     }

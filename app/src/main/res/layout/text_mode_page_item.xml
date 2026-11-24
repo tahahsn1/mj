@@ -12,7 +12,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingVertical="18dp"
+        android:paddingTop="@dimen/text_mode_page_gap"
+        android:paddingBottom="@dimen/text_mode_page_gap"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,30 +22,27 @@
 
         <TextView
             android:id="@+id/pageLabel"
+            style="@style/Widget.App.TextMode.PageLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="14dp"
-            android:background="@drawable/expressive_page_label"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="6dp"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:layout_marginBottom="@dimen/spacing_large"
             tools:text="Page 12" />
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/pageProgressBar"
+            style="@style/Widget.App.TextMode.PageProgress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/spacing_large"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/pageMessage"
+            style="@style/Widget.App.TextMode.PageMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="20dp"
-            android:textSize="16sp"
             android:visibility="gone"
             tools:text="No extractable text on this page" />
 

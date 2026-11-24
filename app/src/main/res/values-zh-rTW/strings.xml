@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">每份文件都會分別記住：\n閱讀位置與縮放比例。\n閱讀方向與隱藏邊距。\n自動捲動速度。\n文字模式選項。</string>
     <string name="features_custom_languages_title">語言</string>
     <string name="features_custom_languages_body">介面支援 15 種語言。</string>
-    <string name="done">DONE</string>
     <string name="results">搜索結果</string>
     <string name="search_no_results">未找到結果</string>
     <string name="ok">確認</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">變更已儲存</string>
     <string name="highlight_failed">無法新增醒目標示</string>
     <string name="search_results">搜尋結果</string>
-    <string name="search_result_page_label">頁\n%1$d</string>
+    <string name="search_result_page_label">頁 %1$d</string>
     <string name="copy">複製</string>
     <string name="copy_all">全部複製</string>
     <string name="highlight_update_failed">無法更新醒目標示</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">未開始</string>
     <string name="home_filter_bookmarked">有書籤</string>
     <string name="home_filter_has_notes">有筆記</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">正在尋找 PDF… 已找到 %1$d 個</string>
     <string name="home_scan_reading_details">正在讀取 PDF 詳細資料… %1$d/%2$d</string>
     <string name="home_scan_incomplete">掃描未完成… 已找到 %1$d 個 PDF</string>
@@ -1058,4 +1056,11 @@
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>
+    <string name="rounded_page_corners">圓角頁面</string>
+    <string name="rounded_page_corners_summary">隱藏頁面邊距時自動關閉</string>
+    <string name="auto_scroll_reverse">反轉方向</string>
+    <string name="auto_scroll_slower">減速</string>
+    <string name="auto_scroll_faster">加速</string>
+    <string name="auto_scroll_play">開始自動捲動</string>
+    <string name="auto_scroll_pause">暫停自動捲動</string>
 </resources>

@@ -138,8 +138,9 @@ class LibraryGridTest {
                 pageNumber = 4,
                 pages = 10,
                 reading = ReadingStatus.READING,
-                lastOpened = daysAgo(0),
+                lastOpened = daysAgo(0).minusMinutes(1),
             ),
+            BookSeed(HomeFixtures.BETA, pages = 1, lastOpened = daysAgo(0)),
         )
 
         home.launchFromLauncher()
@@ -300,8 +301,9 @@ class LibraryGridTest {
                 pageNumber = 4,
                 pages = 10,
                 reading = ReadingStatus.READING,
-                lastOpened = daysAgo(0),
+                lastOpened = daysAgo(0).minusMinutes(1),
             ),
+            BookSeed(HomeFixtures.BETA, pages = 1, lastOpened = daysAgo(0)),
         )
 
         home.launchFromLauncher()

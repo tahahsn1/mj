@@ -10,7 +10,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
-import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
+import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 import com.gitlab.mudlej.MjPdfReader.ui.settings.ThemeChoiceStrip
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -19,12 +19,11 @@ class PdfThemeController(
     private val activity: AppCompatActivity,
     private val binding: ActivityMainBinding,
     private val pref: Preferences,
+    private val isFullscreen: () -> Boolean,
 ) {
 
     fun configureTheme() {
-        ColorUtil.colorize(activity, activity.window, activity.supportActionBar)
-        val color = ColorUtil.getBarColor(activity)
-        binding.secondBarScrollView.setBackgroundColor(color)
+        colorizeUnlessFullscreen()
 
         applyPdfThemeToView(effectivePdfDarkTheme(), reloadPages = false)
 
@@ -62,6 +61,24 @@ class PdfThemeController(
             .show()
     }
 
+    private fun colorizeUnlessFullscreen() {
+        if (isFullscreen() || activity.supportActionBar?.isShowing == false) {
+            return
+        }
+        WindowChrome.show(activity, activity.window, activity.supportActionBar, pageBackgroundColor(activity, pref))
+    }
+
+    fun applyPageCorners() {
+        val radius = if (pref.getRoundedPageCorners()) activity.resources.getDimension(R.dimen.corner_small) else 0f
+        binding.pdfView.setPageCornerRadius(radius)
+    }
+
+    private fun applyPageToneColors(darkPages: Boolean) {
+        val colors = PageToneColors.of(activity, darkPages)
+        binding.pdfView.setEditHandleColors(colors.accent, colors.onAccent)
+        binding.pdfView.setTextSelectionColor(colors.accent)
+    }
+
     private fun setPdfThemeMode(mode: String) {
         if (pref.getPdfPagesTheme() == mode) {
             return
@@ -73,7 +90,12 @@ class PdfThemeController(
     private fun applyPdfThemeToView(darkTheme: Boolean, reloadPages: Boolean) {
         binding.pdfView.setKeepImageColorsInNightMode(pref.getKeepImageColorsInDarkTheme())
         binding.pdfView.setNightMode(darkTheme)
-        binding.pdfView.setBackgroundColor(pageBackgroundColor(activity, pref))
+        val desk = pageBackgroundColor(activity, pref)
+        binding.pdfView.setBackgroundColor(desk)
+        binding.root.setBackgroundColor(desk)
+        applyPageCorners()
+        applyPageToneColors(darkTheme)
+        colorizeUnlessFullscreen()
         if (reloadPages) {
             binding.pdfView.invalidate()
         }

@@ -3,11 +3,11 @@
 <resources>
     <color name="md_theme_primary">#E6E6E6</color>
     <color name="md_theme_onPrimary">#00363D</color>
-    <color name="md_theme_primaryContainer">#004F58</color>
-    <color name="md_theme_onPrimaryContainer">#F1F1F1</color>
+    <color name="md_theme_primaryContainer">#2E4847</color>
+    <color name="md_theme_onPrimaryContainer">#CFE6E3</color>
     <color name="md_theme_secondary">#B1CBD0</color>
     <color name="md_theme_onSecondary">#1C3438</color>
-    <color name="md_theme_secondaryContainer">#334B4F</color>
+    <color name="md_theme_secondaryContainer">#354E4D</color>
     <color name="md_theme_onSecondaryContainer">#CDE7EC</color>
     <color name="md_theme_tertiary">#BAC6EA</color>
     <color name="md_theme_onTertiary">#24304D</color>
@@ -17,7 +17,6 @@
     <color name="md_theme_errorContainer">#93000A</color>
     <color name="md_theme_onError">#690005</color>
     <color name="md_theme_onErrorContainer">#FFDAD6</color>
-    <color name="md_theme_background">#191C1D</color>
     <color name="md_theme_onBackground">#E1E3E3</color>
     <color name="md_theme_surface">#191C1D</color>
     <color name="md_theme_onSurface">#E1E3E3</color>

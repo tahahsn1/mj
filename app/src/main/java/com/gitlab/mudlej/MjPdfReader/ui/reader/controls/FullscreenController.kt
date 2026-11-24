@@ -8,12 +8,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.ui.reader.showHowToExitFullscreenDialog
-import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
+import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 
 class FullscreenController(
     private val activity: AppCompatActivity,
@@ -30,16 +31,19 @@ class FullscreenController(
     private var searchBarTopBottomInWindow = 0
 
     init {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { view, insets ->
             applyOverlayColumnInsets()
+            if (vm.isFullScreenToggled && insets.isVisible(WindowInsetsCompat.Type.statusBars())) {
+                view.post(::rehideSystemBars)
+            }
             insets
         }
     }
 
     fun toggleFullscreen() {
         if (!vm.isFullScreenToggled) {
-            hideSystemUi()
             vm.isFullScreenToggled = true
+            hideSystemUi()
             fullScreenOptionsManager.hideAll()
 
             if (pref.getShowExitFullscreenTip()) {
@@ -91,18 +95,28 @@ class FullscreenController(
 
     fun refreshOnWindowFocus(hasFocus: Boolean) {
         if (hasFocus && vm.isFullScreenToggled) {
-            ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
+            WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
+        }
+    }
+
+    private fun rehideSystemBars() {
+        if (vm.isFullScreenToggled && activity.hasWindowFocus()) {
+            WindowInsetsControllerCompat(activity.window, activity.window.decorView)
+                .hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 
     private fun showSystemUi() {
-        ColorUtil.colorize(activity, activity.window, activity.supportActionBar)
+        WindowChrome.show(
+            activity, activity.window, activity.supportActionBar, PdfThemeController.pageBackgroundColor(activity, pref),
+        )
         activity.supportActionBar?.show()
         binding.appBarBottomShadow.visibility = View.VISIBLE
         if (pref.getSecondBarEnabled()) {
             updateShortcutBarVisibility()
         }
         binding.pdfView.scrollHandle?.setTopReachLimit(0)
+        applyDeskMargin(activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin))
         applyOverlayColumnInsets()
     }
 
@@ -110,9 +124,20 @@ class FullscreenController(
         activity.supportActionBar?.hide()
         binding.appBarBottomShadow.visibility = View.GONE
         binding.secondBarScrollView.visibility = View.GONE
-        ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
+        WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
+        applyDeskMargin(0)
         applyOverlayColumnInsets()
+    }
+
+    private fun applyDeskMargin(margin: Int) {
+        val params = binding.pdfView.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (params.leftMargin == margin && params.rightMargin == margin) {
+            return
+        }
+        params.leftMargin = margin
+        params.rightMargin = margin
+        binding.pdfView.layoutParams = params
     }
 
     private fun statusBarInset(): Int {
@@ -126,8 +151,8 @@ class FullscreenController(
     }
 
     private fun applyOverlayColumnInsets() {
-        val base = activity.resources.getDimensionPixelSize(R.dimen.fs_panel_margin)
-        val topBase = activity.resources.getDimensionPixelSize(R.dimen.fs_panel_margin_top)
+        val base = activity.resources.getDimensionPixelSize(R.dimen.reader_overlay_margin)
+        val topBase = activity.resources.getDimensionPixelSize(R.dimen.reader_overlay_panel_margin_top)
         val cutout = if (vm.isFullScreenToggled) overlayCutoutInsets() else Insets.NONE
         val isRtl = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val startInset = if (isRtl) cutout.right else cutout.left

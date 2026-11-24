@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Mémorisé séparément pour chaque document :\nPosition de lecture et zoom.\nSens de lecture et marges masquées.\nVitesse de défilement automatique.\nOptions du mode texte.</string>
     <string name="features_custom_languages_title">Langues</string>
     <string name="features_custom_languages_body">L\'interface est disponible en 15 langues.</string>
-    <string name="done">TERMINÉ</string>
     <string name="results">RÉSULTATS DE RECHERCHE</string>
     <string name="search_no_results">Aucun résultat trouvé</string>
     <string name="ok">OK</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Modifications enregistrées</string>
     <string name="highlight_failed">Impossible d\'ajouter le surlignage</string>
     <string name="search_results">Résultats de la recherche</string>
-    <string name="search_result_page_label">PAGE\n%1$d</string>
+    <string name="search_result_page_label">Page %1$d</string>
     <string name="copy">Copier</string>
     <string name="copy_all">Tout copier</string>
     <string name="highlight_update_failed">Impossible de mettre à jour le surlignage</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Non commencés</string>
     <string name="home_filter_bookmarked">Avec marque-pages</string>
     <string name="home_filter_has_notes">Avec notes</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Recherche des PDF… %1$d trouvés</string>
     <string name="home_scan_reading_details">Lecture des détails PDF… %1$d sur %2$d</string>
     <string name="home_scan_incomplete">Analyse incomplète… %1$d PDF trouvés</string>
@@ -1077,4 +1075,11 @@
         <item quantity="many">%d secondes</item>
         <item quantity="other">%d secondes</item>
     </plurals>
+    <string name="rounded_page_corners">Arrondir les coins des pages</string>
+    <string name="rounded_page_corners_summary">Désactivé automatiquement lorsque les marges sont masquées</string>
+    <string name="auto_scroll_reverse">Inverser le sens</string>
+    <string name="auto_scroll_slower">Plus lent</string>
+    <string name="auto_scroll_faster">Plus rapide</string>
+    <string name="auto_scroll_play">Démarrer le défilement automatique</string>
+    <string name="auto_scroll_pause">Mettre en pause le défilement automatique</string>
 </resources>

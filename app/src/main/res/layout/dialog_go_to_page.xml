@@ -8,11 +8,9 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/inputLayout"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        style="@style/Widget.App.TextInputLayout.DialogField"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="16dp"
         app:startIconDrawable="@drawable/ic_numbers">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -29,8 +27,8 @@
         android:id="@+id/thumbnailStrip"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="4dp"
-        android:clipToPadding="true"
-        android:paddingHorizontal="20dp" />
+        android:layout_marginTop="@dimen/spacing_large"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/page_thumbnail_strip_inset"
+        android:paddingEnd="@dimen/page_thumbnail_strip_inset" />
 </LinearLayout>

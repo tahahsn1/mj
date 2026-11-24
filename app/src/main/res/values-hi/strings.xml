@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">हर दस्तावेज़ के लिए अलग से याद रखा जाता है:\nपढ़ने की स्थिति और ज़ूम।\nपढ़ने की दिशा और छुपे हुए मार्जिन।\nऑटो स्क्रॉल गति।\nटेक्स्ट मोड विकल्प।</string>
     <string name="features_custom_languages_title">भाषाएं</string>
     <string name="features_custom_languages_body">इंटरफ़ेस 15 भाषाओं में उपलब्ध है।</string>
-    <string name="done">हो गया</string>
     <string name="results">खोज परिणाम</string>
     <string name="search_no_results">कोई परिणाम नहीं मिला</string>
     <string name="ok">ठीक</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">बदलाव सहेजे गए</string>
     <string name="highlight_failed">हाइलाइट जोड़ नहीं सका</string>
     <string name="search_results">खोज परिणाम</string>
-    <string name="search_result_page_label">पेज\n%1$d</string>
+    <string name="search_result_page_label">पेज %1$d</string>
     <string name="copy">कॉपी करें</string>
     <string name="copy_all">सभी कॉपी करें</string>
     <string name="highlight_update_failed">हाइलाइट अपडेट नहीं कर सका</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">शुरू नहीं किया</string>
     <string name="home_filter_bookmarked">बुकमार्क वाले</string>
     <string name="home_filter_has_notes">नोट्स वाले</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDF खोजी जा रही हैं… %1$d मिलीं</string>
     <string name="home_scan_reading_details">PDF विवरण पढ़े जा रहे हैं… %2$d में से %1$d</string>
     <string name="home_scan_incomplete">स्कैन अधूरा है… %1$d PDF मिलीं</string>
@@ -1068,4 +1066,11 @@
         <item quantity="one">%d सेकंड</item>
         <item quantity="other">%d सेकंड</item>
     </plurals>
+    <string name="rounded_page_corners">पृष्ठ के कोने गोल करें</string>
+    <string name="rounded_page_corners_summary">मार्जिन छुपे होने पर अपने आप बंद हो जाता है</string>
+    <string name="auto_scroll_reverse">दिशा उलटें</string>
+    <string name="auto_scroll_slower">धीमा</string>
+    <string name="auto_scroll_faster">तेज़</string>
+    <string name="auto_scroll_play">स्वचालित स्क्रॉल शुरू करें</string>
+    <string name="auto_scroll_pause">स्वचालित स्क्रॉल रोकें</string>
 </resources>

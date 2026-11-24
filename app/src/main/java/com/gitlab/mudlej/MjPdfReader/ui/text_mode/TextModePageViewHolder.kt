@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.text.Selection
 import android.view.ActionMode
@@ -13,6 +14,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.annotation.MainThread
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
@@ -29,17 +31,20 @@ class TextModePageViewHolder(
 
     fun bind(state: TextModePageState, settings: TextModeSettings) {
         val context = binding.root.context
-        val colors = settings.theme.colors(binding.root)
+        val colors = settings.theme.colors(context)
         val horizontalPadding = dp(settings.horizontalMargin)
 
         binding.root.setBackgroundColor(colors.background)
         applyPlaceholderHeight(state)
-        binding.pageContainer.setPadding(horizontalPadding, dp(18), horizontalPadding, dp(18))
+        binding.pageContainer.setPaddingRelative(
+            horizontalPadding,
+            binding.pageContainer.paddingTop,
+            horizontalPadding,
+            binding.pageContainer.paddingBottom,
+        )
         applyReadableLineLength(settings)
+        applyThemeColors(colors)
         binding.pageLabel.text = context.getString(R.string.text_mode_page_label, state.pageIndex + 1)
-        binding.pageLabel.setTextColor(colors.label)
-        binding.pageMessage.setTextColor(colors.label)
-        binding.pageText.setTextColor(colors.text)
         binding.pageText.textSize = settings.fontSize
         binding.pageText.typeface = settings.fontFamily.typeface()
         binding.pageText.setLineSpacing(0f, settings.lineSpacing)
@@ -49,6 +54,8 @@ class TextModePageViewHolder(
         binding.pageMessage.visibility = View.GONE
         binding.pageText.visibility = View.GONE
         binding.pageMessage.setOnClickListener(null)
+        binding.pageMessage.isClickable = false
+        TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(binding.pageMessage, 0, 0, 0, 0)
 
         when (state) {
             is TextModePageState.NotLoaded,
@@ -70,15 +77,26 @@ class TextModePageViewHolder(
                 binding.pageMessage.text = context.getString(
                     R.string.text_mode_failed_page,
                 ) + " " + context.getString(R.string.text_mode_retry)
+                TextViewCompat.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    binding.pageMessage, 0, R.drawable.ic_refresh, 0, 0,
+                )
                 binding.pageMessage.setOnClickListener { onRetry(state.pageIndex) }
             }
             is TextModePageState.TooLarge -> {
                 binding.pageMessage.visibility = View.VISIBLE
                 binding.pageMessage.text = context.getString(R.string.page_text_too_large)
-                binding.pageMessage.setOnClickListener(null)
-                binding.pageMessage.isClickable = false
             }
         }
+    }
+
+    private fun applyThemeColors(colors: ReaderThemeColors) {
+        val labelColor = ColorStateList.valueOf(colors.label)
+        binding.pageLabel.backgroundTintList = ColorStateList.valueOf(colors.pill)
+        binding.pageLabel.setTextColor(labelColor)
+        binding.pageMessage.setTextColor(labelColor)
+        TextViewCompat.setCompoundDrawableTintList(binding.pageMessage, labelColor)
+        binding.pageProgressBar.setIndicatorColor(colors.label)
+        binding.pageText.setTextColor(colors.text)
     }
 
     @MainThread
@@ -156,7 +174,11 @@ class TextModePageViewHolder(
         val isPlaceholder = state is TextModePageState.NotLoaded || state is TextModePageState.Loading
         val minHeight = if (isPlaceholder) {
             val height = (viewportHeight() * PLACEHOLDER_VIEWPORT_FRACTION).toInt()
-            if (height > 0) height else dp(PLACEHOLDER_FALLBACK_HEIGHT_DP)
+            if (height > 0) {
+                height
+            } else {
+                binding.root.resources.getDimensionPixelSize(R.dimen.text_mode_placeholder_fallback_height)
+            }
         } else {
             0
         }
@@ -186,6 +208,5 @@ class TextModePageViewHolder(
         const val SHARE_SELECTION_ID = 1001
         const val SEARCH_WEB_SELECTION_ID = 1002
         const val PLACEHOLDER_VIEWPORT_FRACTION = 0.65f
-        const val PLACEHOLDER_FALLBACK_HEIGHT_DP = 420
     }
 }

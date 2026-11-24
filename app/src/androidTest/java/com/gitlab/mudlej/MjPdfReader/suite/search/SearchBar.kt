@@ -53,7 +53,7 @@ object SearchBar {
 
     fun failedToHighlightLabel(): String = string(R.string.failed_to_highlight_search_result)
 
-    fun doneLabel(): String = string(R.string.done)
+    fun doneLabel(): String = string(R.string.cleared_done)
 
     fun awaitResultsLabel(timeoutMs: Long = Await.LONG_TIMEOUT_MS) = awaitLabel(resultsLabel(), timeoutMs)
 

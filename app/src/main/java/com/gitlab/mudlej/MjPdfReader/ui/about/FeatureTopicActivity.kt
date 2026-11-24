@@ -8,7 +8,9 @@ import android.text.SpannableStringBuilder
 import android.text.style.BulletSpan
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityFeatureTopicBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.FeatureRowItemBinding
 
@@ -29,6 +31,8 @@ class FeatureTopicActivity : AppCompatActivity() {
             return
         }
         setTitle(topic.titleRes)
+        binding.topicIcon.setImageResource(topic.iconRes)
+        binding.topicSubtitle.setText(topic.subtitleRes)
         bindEntries(topic)
     }
 
@@ -38,13 +42,14 @@ class FeatureTopicActivity : AppCompatActivity() {
             row.rowTitle.setText(entry.titleRes)
             row.rowBody.text = formatBody(getString(entry.bodyRes))
         }
+        binding.entriesContainer.updateListGroupPositions()
     }
 
     private fun formatBody(body: String): CharSequence {
         if (!body.contains('\n')) {
             return body
         }
-        val gapWidth = (8 * resources.displayMetrics.density).toInt()
+        val gapWidth = resources.getDimensionPixelSize(R.dimen.spacing_small)
         val builder = SpannableStringBuilder()
         val lines = body.split('\n')
         for ((index, line) in lines.withIndex()) {

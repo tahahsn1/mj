@@ -136,6 +136,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val shortcutBarActionOrderKey = "shortcutBarActionOrder"
         const val screenOnKey = "screenOn"
         const val spaceBetweenPagesKey = "spaceBetweenPages"
+        const val roundedPageCornersKey = "roundedPageCorners"
         const val hideDelayKey = "hideDelay"
         const val partSizeKey = "partSize"
         const val maxZoomKey = "maxZoom"
@@ -244,6 +245,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val annotationRenderingDefault = true
         const val screenOnDefault = false
         const val spaceBetweenPagesDefault = true
+        const val roundedPageCornersDefault = true
         const val hideDelayDefault = 3000
         const val spacingDefault = 10           // in dp
         const val minZoomDefault = 0.5f         //0.5f
@@ -320,8 +322,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
 
         // Colors
-        const val pdfDarkBackgroundColor = -0x313132          // -0x313132 = 0xffcecece
-        const val pdfLightBackgroundColor = -0xcdcdce         // 0xff323232 = -0xcdcdce
+        const val pdfDarkBackgroundColor = -0x1c1718          // 0xffe3e8e8
+        const val pdfLightBackgroundColor = -0xeeebeb         // 0xff111415
 
         // Constants
         const val highlightColorsCount = 6
@@ -345,7 +347,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 pageFlingKey, browserScrollModeKey, singlePageModeKey, turnPageByMouseButtonsKey, pdfDarkThemeKey,
                 keepImageColorsInDarkThemeKey,
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
-                spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
+                spaceBetweenPagesKey, roundedPageCornersKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
                 turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
                 alwaysHideMarginsKey, secondBarEnabledKey, hideButtonsLabelsKey,
@@ -439,6 +441,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getPageBackgroundColor() = safeGetInt(pageBackgroundColorKey, pageBackgroundColorDefault)
     fun getScreenOn() = safeGetBoolean(screenOnKey, screenOnDefault)
     fun getSpaceBetweenPages() = safeGetBoolean(spaceBetweenPagesKey, spaceBetweenPagesDefault)
+    fun getRoundedPageCorners() = safeGetBoolean(roundedPageCornersKey, roundedPageCornersDefault)
     fun getHideDelay() = safeGetInt(hideDelayKey, hideDelayDefault)
     fun getPartSize() = safeGetFloat(partSizeKey, partSizeDefault)
 

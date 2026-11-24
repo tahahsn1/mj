@@ -6,36 +6,25 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader
 import android.app.Activity
 import android.content.Context
 import android.content.DialogInterface
-import android.graphics.Typeface
 import android.net.Uri
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
-import androidx.core.text.isDigitsOnly
-import com.gitlab.mudlej.MjPdfReader.R
-import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
-import com.gitlab.mudlej.MjPdfReader.core.ui.SelectableTextView
-import com.gitlab.mudlej.MjPdfReader.core.ui.toast
-import com.gitlab.mudlej.MjPdfReader.pdf.PDF
-import com.gitlab.mudlej.MjPdfReader.data.Preferences
-import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
-import com.gitlab.mudlej.MjPdfReader.databinding.PasswordDialogBinding
-import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
-import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
-import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
-import com.gitlab.mudlej.MjPdfReader.core.io.sizeInMb
 import androidx.preference.PreferenceManager
-import com.google.android.material.checkbox.MaterialCheckBox
+import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
+import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
+import com.gitlab.mudlej.MjPdfReader.core.ui.toast
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogFilePropertiesBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogPageTextBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogReaderSearchBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.ItemFilePropertyBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.PasswordDialogBinding
+import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
-import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.TextInputLayout
 import com.shockwave.pdfium.PdfDocument
-import java.io.File
 import java.util.Locale
 
 private const val TAG = "ReaderDialogs"
@@ -75,67 +64,40 @@ private fun createMetadataView(
     fonts: String?,
     filePath: String?,
 ): View {
-    val content = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(context, 24), dp(context, 8), dp(context, 24), 0)
+    val inflater = LayoutInflater.from(context)
+    val binding = DialogFilePropertiesBinding.inflate(inflater)
+    val rows = listOf(
+        R.string.pdf_file_name to fileName,
+        R.string.pdf_file_path to filePath,
+        R.string.pdf_title to meta.title,
+        R.string.pdf_author to meta.author,
+        R.string.pdf_pages to String.format(Locale.getDefault(), "%d", meta.totalPages),
+        R.string.pdf_page_size to pageSize,
+        R.string.pdf_subject to meta.subject,
+        R.string.pdf_keywords to meta.keywords,
+        R.string.pdf_created to (convertDateString(meta.creationDate) ?: meta.creationDate),
+        R.string.pdf_modified to (convertDateString(meta.modDate) ?: meta.modDate),
+        R.string.pdf_created_by to meta.creator,
+        R.string.pdf_produced_by to meta.producer,
+        R.string.pdf_fonts to fonts,
+        R.string.pdf_file_size to (fileSizeBytes?.let { String.format(Locale.US, "%.2f MB", it / (1024.0 * 1024.0)) } ?: "--"),
+    )
+    rows.filterNot { (_, value) -> value.isNullOrBlank() }.forEach { (labelRes, value) ->
+        val row = ItemFilePropertyBinding.inflate(inflater, binding.filePropertiesList, true)
+        row.propertyLabel.setText(labelRes)
+        row.propertyValue.text = value
     }
-
-    addMetadataRow(content, R.string.pdf_file_name, fileName)
-    addMetadataRow(content, R.string.pdf_file_path, filePath)
-    addMetadataRow(content, R.string.pdf_title, meta.title)
-    addMetadataRow(content, R.string.pdf_author, meta.author)
-    addMetadataRow(content, R.string.pdf_pages, String.format(Locale.getDefault(), "%d", meta.totalPages))
-    addMetadataRow(content, R.string.pdf_page_size, pageSize)
-    addMetadataRow(content, R.string.pdf_subject, meta.subject)
-    addMetadataRow(content, R.string.pdf_keywords, meta.keywords)
-    addMetadataRow(content, R.string.pdf_created, convertDateString(meta.creationDate) ?: meta.creationDate)
-    addMetadataRow(content, R.string.pdf_modified, convertDateString(meta.modDate) ?: meta.modDate)
-    addMetadataRow(content, R.string.pdf_created_by, meta.creator)
-    addMetadataRow(content, R.string.pdf_produced_by, meta.producer)
-    addMetadataRow(content, R.string.pdf_fonts, fonts)
-    addMetadataRow(
-        content,
-        R.string.pdf_file_size,
-        fileSizeBytes?.let { String.format(Locale.US, "%.2f MB", it / (1024.0 * 1024.0)) } ?: "--"
-    )
-
-    return ScrollView(context).apply { addView(content) }
-}
-
-private fun addMetadataRow(parent: LinearLayout, labelRes: Int, value: String?) {
-    if (value.isNullOrBlank()) return
-
-    val context = parent.context
-    parent.addView(
-        TextView(context).apply {
-            text = context.getString(labelRes)
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(context, 10), 0, 0)
-        }
-    )
-    parent.addView(
-        SelectableTextView(context).apply {
-            text = value
-            setTextIsSelectable(true)
-            setPadding(0, dp(context, 2), 0, 0)
-        }
-    )
-}
-
-private fun dp(context: Context, value: Int): Int {
-    return (value * context.resources.displayMetrics.density).toInt()
+    return binding.root
 }
 
 fun showHowToExitFullscreenDialog(context: Context, pref: Preferences) {
-    MaterialAlertDialogBuilder(context)
+    MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_App_MaterialAlertDialog_NegativeMain)
         .setTitle(context.getString(R.string.exit_fullscreen_title))
         .setMessage(context.getString(R.string.exit_fullscreen_message))
         .setPositiveButton(context.getString(R.string.exit_fullscreen_positive)) { _, _ ->
             pref.setShowExitFullscreenTip(false)
         }
-        .setNegativeButton(context.getString(R.string.ok)) {
-                dialog: DialogInterface, _ -> dialog.dismiss()
-        }
+        .setNegativeButton(context.getString(R.string.ok)) { dialog: DialogInterface, _ -> dialog.dismiss() }
         .create()
         .show()
 }
@@ -148,6 +110,7 @@ fun showAskForPasswordDialog(
 ) {
     val alert = MaterialAlertDialogBuilder(context)
         .setTitle(R.string.protected_pdf)
+        .setMessage(R.string.enter_password)
         .setView(dialogBinding.root)
         .setIcon(R.drawable.lock_icon)
         .setPositiveButton(R.string.ok) { _, _ ->
@@ -162,22 +125,13 @@ fun showAskForPasswordDialog(
 
 fun showCopyPageTextDialog(
     activity: MainActivity,
-    binding: ActivityMainBinding,
     pageNumber: Int,
     pageText: String,
 ) {
-    // create a custom view to make the text selectable
-    val pageTextView = SelectableTextView(activity)
-    pageTextView.setPadding(30, 20, 30, 0)
-    pageTextView.setTextIsSelectable(true)
-    pageTextView.textSize = 18f
-    pageTextView.text = pageText
-
-    val scrollView = ScrollView(activity)
-    scrollView.addView(pageTextView)
-
+    val view = DialogPageTextBinding.inflate(activity.layoutInflater)
+    view.pageText.text = pageText
     MaterialAlertDialogBuilder(activity)
-        .setView(scrollView)
+        .setView(view.root)
         .setTitle("${activity.getString(R.string.selectable_text)} #${pageNumber + 1}")
         .setNegativeButton(activity.getString(R.string.close)) { dialog, _ -> dialog.dismiss() }
         .setPositiveButton(activity.getString(R.string.copy_all)) { dialog, _ ->
@@ -190,31 +144,16 @@ fun showCopyPageTextDialog(
 
 fun showSearchDialog(activity: Activity, pdf: DocumentState, onQueryConfirmed: (query: String, ignoreAccents: Boolean) -> Unit) {
     val pref = Preferences(PreferenceManager.getDefaultSharedPreferences(activity))
-    val searchLayout = LayoutInflater.from(activity).inflate(R.layout.input_layout, null) as TextInputLayout
-    val ignoreAccentsCheckBox = MaterialCheckBox(activity).apply {
-        text = activity.getString(R.string.search_ignore_accents_title)
-        isChecked = pref.getSearchIgnoreAccents()
-        setOnCheckedChangeListener { _, isChecked -> pref.setSearchIgnoreAccents(isChecked) }
-    }
-    val checkBoxParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
-    ).apply {
-        marginStart = dp(activity, 24)
-        marginEnd = dp(activity, 24)
-        topMargin = dp(activity, 4)
-    }
-    val dialogContent = LinearLayout(activity).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(searchLayout)
-        addView(ignoreAccentsCheckBox, checkBoxParams)
-    }
+    val content = DialogReaderSearchBinding.inflate(LayoutInflater.from(activity))
+    val ignoreAccentsCheckBox = content.searchIgnoreAccents
+    ignoreAccentsCheckBox.isChecked = pref.getSearchIgnoreAccents()
+    ignoreAccentsCheckBox.setOnCheckedChangeListener { _, isChecked -> pref.setSearchIgnoreAccents(isChecked) }
     MaterialAlertDialogBuilder(activity)
         .setTitle(activity.getString(R.string.search))
         .setMessage(activity.getString(R.string.search_dialog_message))
-        .setView(dialogContent)
+        .setView(content.root)
         .setPositiveButton(activity.getText(R.string.search)) { searchDialog, _ ->
-            val query = searchLayout.editText?.text ?: return@setPositiveButton
+            val query = content.editText.text ?: return@setPositiveButton
             val queryText = query.toString().trim()
             fun confirmSearch() {
                 pdf.lastQuery = queryText

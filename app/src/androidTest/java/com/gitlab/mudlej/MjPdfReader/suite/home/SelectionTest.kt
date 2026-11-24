@@ -78,8 +78,8 @@ class SelectionTest {
         home.launchFromLauncher()
 
         val recent = home.selectTab(HomeTab.RECENT)
-        recent.awaitContains("alpha")
-        recent.cell("alpha").longPress()
+        recent.awaitContains("beta")
+        recent.cell("beta").longPress()
         home.awaitSelectionStarted()
         assertEquals(
             "Recent offers status and remove from recent",

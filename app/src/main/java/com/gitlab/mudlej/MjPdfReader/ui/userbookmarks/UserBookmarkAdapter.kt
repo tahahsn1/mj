@@ -10,9 +10,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
-import com.gitlab.mudlej.MjPdfReader.databinding.RowUserBookmarkBinding
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupPlace
 import com.gitlab.mudlej.MjPdfReader.data.entity.UserBookmark
+import com.gitlab.mudlej.MjPdfReader.databinding.RowUserBookmarkBinding
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
+import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.setTableOfContentsPath
+import com.google.android.material.listitem.ListItemViewHolder
 import java.time.ZoneId
 
 class UserBookmarkAdapter(
@@ -38,6 +41,19 @@ class UserBookmarkAdapter(
 
     override fun onBindViewHolder(holder: UserBookmarkViewHolder, position: Int) {
         holder.bind(bookmarks[position])
+        holder.bind(position, itemCount)
+    }
+
+    override fun onBindViewHolder(holder: UserBookmarkViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it === ListGroupPlace.Changed }) {
+            holder.bind(position, itemCount)
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
+    fun refreshGroupPlaces() {
+        notifyItemRangeChanged(0, itemCount, ListGroupPlace.Changed)
     }
 
     override fun getItemCount() = bookmarks.size
@@ -61,7 +77,7 @@ class UserBookmarkAdapter(
 
     inner class UserBookmarkViewHolder(
         private val binding: RowUserBookmarkBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    ) : ListItemViewHolder(binding.root) {
 
         @SuppressLint("ClickableViewAccessibility")
         fun bind(bookmark: UserBookmark) {
@@ -76,6 +92,7 @@ class UserBookmarkAdapter(
             )
             val pageInfo = "$pageLabel · $relativeTime"
             binding.userBookmarkTopRow.visibility = View.GONE
+            binding.userBookmarkTopPage.visibility = View.GONE
             binding.userBookmarkSubtitle.visibility = View.VISIBLE
             binding.userBookmarkPageInfo.visibility = View.GONE
             binding.userBookmarkPageInfo.text = pageInfo
@@ -84,7 +101,7 @@ class UserBookmarkAdapter(
             when {
                 customLabel != null && tableOfContentsPath != null -> {
                     binding.userBookmarkTitle.text = customLabel
-                    binding.userBookmarkSubtitle.text = tableOfContentsPath
+                    binding.userBookmarkSubtitle.setTableOfContentsPath(tableOfContentsPath)
                     binding.userBookmarkPageInfo.visibility = View.VISIBLE
                 }
                 customLabel != null -> {
@@ -93,9 +110,10 @@ class UserBookmarkAdapter(
                 }
                 tableOfContentsPath != null -> {
                     binding.userBookmarkTopRow.visibility = View.VISIBLE
+                    binding.userBookmarkTopPage.visibility = View.VISIBLE
                     binding.userBookmarkTopPage.text = pageLabel
                     binding.userBookmarkTopTime.text = relativeTime
-                    binding.userBookmarkTitle.text = tableOfContentsPath
+                    binding.userBookmarkTitle.setTableOfContentsPath(tableOfContentsPath)
                     binding.userBookmarkSubtitle.visibility = View.GONE
                 }
                 else -> {
@@ -103,8 +121,8 @@ class UserBookmarkAdapter(
                     binding.userBookmarkSubtitle.text = relativeTime
                 }
             }
-            binding.root.setOnClickListener { onClick(bookmark) }
-            binding.root.setOnLongClickListener {
+            binding.userBookmarkCard.setOnClickListener { onClick(bookmark) }
+            binding.userBookmarkCard.setOnLongClickListener {
                 onRename(bookmark)
                 true
             }

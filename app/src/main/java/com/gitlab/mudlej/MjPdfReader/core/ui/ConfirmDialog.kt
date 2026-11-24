@@ -12,12 +12,19 @@ fun confirmDialog(
     @StringRes titleRes: Int,
     message: CharSequence,
     @StringRes confirmRes: Int,
+    destructive: Boolean = false,
     onConfirm: () -> Unit,
 ) {
-    MaterialAlertDialogBuilder(context)
+    destructiveAwareDialogBuilder(context, destructive)
         .setTitle(titleRes)
         .setMessage(message)
         .setPositiveButton(confirmRes) { _, _ -> onConfirm() }
         .setNegativeButton(R.string.cancel, null)
         .show()
 }
+
+fun destructiveDialogBuilder(context: Context): MaterialAlertDialogBuilder =
+    MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_App_MaterialAlertDialog_Destructive)
+
+private fun destructiveAwareDialogBuilder(context: Context, destructive: Boolean): MaterialAlertDialogBuilder =
+    if (destructive) destructiveDialogBuilder(context) else MaterialAlertDialogBuilder(context)

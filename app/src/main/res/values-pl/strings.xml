@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Zapamiętywane osobno dla każdego dokumentu:\nPozycja czytania i powiększenie.\nKierunek czytania i ukryte marginesy.\nPrędkość automatycznego przewijania.\nOpcje trybu tekstowego.</string>
     <string name="features_custom_languages_title">Języki</string>
     <string name="features_custom_languages_body">Interfejs jest dostępny w 15 językach.</string>
-    <string name="done">GOTOWE</string>
     <string name="results">WYNIKI WYSZUKIWANIA</string>
     <string name="search_no_results">Nie znaleziono wyników</string>
     <string name="ok">OK</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Zmiany zapisane</string>
     <string name="highlight_failed">Nie udało się dodać zaznaczenia</string>
     <string name="search_results">Wyniki wyszukiwania</string>
-    <string name="search_result_page_label">STRONA\n%1$d</string>
+    <string name="search_result_page_label">Strona %1$d</string>
     <string name="copy">Kopiuj</string>
     <string name="copy_all">Kopiuj wszystko</string>
     <string name="highlight_update_failed">Nie udało się zaktualizować zaznaczenia</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Nierozpoczęte</string>
     <string name="home_filter_bookmarked">Z zakładkami</string>
     <string name="home_filter_has_notes">Z notatkami</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Wyszukiwanie plików PDF… znaleziono %1$d</string>
     <string name="home_scan_reading_details">Odczytywanie szczegółów PDF… %1$d z %2$d</string>
     <string name="home_scan_incomplete">Skanowanie niepełne… znaleziono %1$d plików PDF</string>
@@ -1088,4 +1086,11 @@
         <item quantity="many">%d sekund</item>
         <item quantity="other">%d sekundy</item>
     </plurals>
+    <string name="rounded_page_corners">Zaokrąglaj rogi stron</string>
+    <string name="rounded_page_corners_summary">Wyłączane automatycznie, gdy marginesy są ukryte</string>
+    <string name="auto_scroll_reverse">Odwróć kierunek</string>
+    <string name="auto_scroll_slower">Wolniej</string>
+    <string name="auto_scroll_faster">Szybciej</string>
+    <string name="auto_scroll_play">Włącz automatyczne przewijanie</string>
+    <string name="auto_scroll_pause">Wstrzymaj automatyczne przewijanie</string>
 </resources>

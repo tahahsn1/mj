@@ -11,7 +11,6 @@ import android.widget.Checkable
 import android.widget.EditText
 import android.widget.ListView
 import android.widget.ProgressBar
-import android.widget.SeekBar
 import android.widget.TextView
 import com.google.android.material.textfield.TextInputLayout
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,6 +26,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.google.android.material.slider.Slider
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.hasToString
 import org.hamcrest.Matchers.instanceOf
@@ -239,14 +239,14 @@ object SettingsDialog {
     }
 
     fun sliderValueLabel(): String = readRoot { root ->
-        findSeekBarSibling(root)?.text?.toString()
+        findSliderSibling(root)?.text?.toString()
             ?: throw ConditionTimeoutException("The dialog carries no slider value label")
     }
 
     fun sliderValue(): Int = sliderValueLabel().trim().toInt()
 
     fun sliderBounds(): Rect = readRoot { root ->
-        val bar = Dialogs.firstDescendant(root, SeekBar::class.java) ?: throw ConditionTimeoutException("The dialog carries no slider")
+        val bar = Dialogs.firstDescendant(root, Slider::class.java) ?: throw ConditionTimeoutException("The dialog carries no slider")
         boundsOf(bar)
     }
 
@@ -473,8 +473,8 @@ object SettingsDialog {
     private fun findTaggedText(view: View, tag: String): String? =
         view.findViewWithTag<TextView>(tag)?.text?.toString()
 
-    private fun findSeekBarSibling(root: View): TextView? {
-        val bar = Dialogs.firstDescendant(root, SeekBar::class.java) ?: return null
+    private fun findSliderSibling(root: View): TextView? {
+        val bar = Dialogs.firstDescendant(root, Slider::class.java) ?: return null
         val parent = bar.parent as? ViewGroup ?: return null
         for (index in 0 until parent.childCount) {
             val child = parent.getChildAt(index)

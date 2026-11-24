@@ -4,12 +4,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/homeFilterOption"
-        android:icon="@drawable/ic_filter"
-        android:title="@string/home_filter_title"
-        app:showAsAction="always" />
-
-    <item
         android:id="@+id/homeMenuOption"
         android:icon="@drawable/ic_more_vert"
         android:title="@string/home_menu_title"

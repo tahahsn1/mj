@@ -5,6 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader
 import android.app.Activity
 import android.view.View
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.keepBelowStatusBar
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryEntry
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
 import com.gitlab.mudlej.MjPdfReader.databinding.DictionaryDefinitionSheetBinding
@@ -40,6 +42,7 @@ class DictionaryDefinitionController(
         val dialog = BottomSheetDialog(activity)
         val sheetBinding = DictionaryDefinitionSheetBinding.inflate(activity.layoutInflater)
         dialog.setContentView(sheetBinding.root)
+        dialog.keepBelowStatusBar(activity)
 
         sheetBinding.dictionaryWordTitle.text = entry.lemma
         val senseCounts = mutableMapOf<String, Int>()
@@ -58,6 +61,7 @@ class DictionaryDefinitionController(
                 row.senseSynonyms.visibility = View.VISIBLE
             }
         }
+        sheetBinding.sensesContainer.updateListGroupPositions()
         sheetBinding.translateInsteadButton.setOnClickListener {
             dialog.dismiss()
             onTranslateInstead()

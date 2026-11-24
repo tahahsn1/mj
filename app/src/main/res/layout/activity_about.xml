@@ -5,197 +5,165 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     tools:context=".ui.about.AboutActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="@dimen/screen_margin_card_list"
+        android:paddingEnd="@dimen/screen_margin_card_list"
+        android:paddingBottom="@dimen/section_gap">
 
         <ImageView
-            android:layout_width="80dp"
-            android:layout_height="80dp"
+            style="@style/Widget.App.About.HeaderLogo"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="24dp"
-            android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ic_logo" />
+            android:layout_marginTop="@dimen/spacing_extra_large"
+            android:src="@drawable/ic_logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/spacing_large"
             android:text="@string/mj_app_name"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textAppearance="?attr/textAppearanceHeadlineLarge"
             android:textColor="?attr/colorOnSurface" />
 
-        <TextView
+        <com.google.android.material.chip.Chip
             android:id="@+id/versionChip"
+            style="@style/Widget.App.About.VersionChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/version_chip_background"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="6dp"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorOnSecondaryContainer" />
+            android:layout_marginTop="@dimen/spacing_small" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/featuredCard"
+            style="@style/Widget.App.Card.Emphasis"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/section_gap"
             android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="?attr/colorSecondaryContainer"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:focusable="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="20dp">
+                android:orientation="horizontal">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_web"
-                    app:tint="?attr/colorOnSecondaryContainer" />
+                    style="@style/Widget.App.About.FeaturedIconTile"
+                    android:src="@drawable/ic_web" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="20dp"
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_medium"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/about_official_site_title"
+                        android:textAlignment="viewStart"
                         android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="?attr/colorOnSecondaryContainer" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_hairline"
                         android:text="@string/about_official_site_subtitle"
+                        android:textAlignment="viewStart"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSecondaryContainer" />
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    style="@style/Widget.App.Settings.Chevron"
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
                     app:tint="?attr/colorOnSecondaryContainer" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/app_info"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorPrimary" />
-
-        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.About.GroupLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:text="@string/app_info" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/appInfoRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-                <include
-                    android:id="@+id/whatsNewRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/whatsNewRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/appFeaturesRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/appFeaturesRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/replayIntroRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/replayIntroRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/privacyRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/privacyRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/licenseRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/licenseRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/sourceCodeRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/sourceCodeRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/reportIssueRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/reportIssueRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/librariesRow"
-                    layout="@layout/about_row_item" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <include
+                android:id="@+id/librariesRow"
+                layout="@layout/about_row_item" />
+        </LinearLayout>
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/author_info"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorPrimary" />
-
-        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.App.About.GroupLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:text="@string/author_info" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/authorInfoRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-                <include
-                    android:id="@+id/websiteRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/websiteRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/emailRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/emailRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/gitlabRow"
-                    layout="@layout/about_row_item" />
+            <include
+                android:id="@+id/gitlabRow"
+                layout="@layout/about_row_item" />
 
-                <include
-                    android:id="@+id/githubRow"
-                    layout="@layout/about_row_item" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            <include
+                android:id="@+id/githubRow"
+                layout="@layout/about_row_item" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

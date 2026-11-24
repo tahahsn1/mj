@@ -28,7 +28,7 @@ class TextModeDebugViewIsolationTest {
     @Test
     fun unboundNewViewDoesNotReadRetainedOldPage() = TestEnvironment.onMainThread {
         assertTrue("This regression requires a debug build", BuildConfig.DEBUG)
-        val context = ContextThemeWrapper(TestEnvironment.targetContext, R.style.HomeTheme)
+        val context = ContextThemeWrapper(TestEnvironment.targetContext, R.style.Theme_App_Home)
         val oldPages = RecyclerView(context)
         val otherPages = RecyclerView(context)
         try {

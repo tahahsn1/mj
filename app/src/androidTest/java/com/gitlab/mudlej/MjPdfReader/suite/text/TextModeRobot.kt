@@ -25,6 +25,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -366,8 +367,15 @@ class TextModeRobot {
 
     fun tapVisibleSheetControl(@IdRes viewId: Int) {
         val entryName = TestEnvironment.targetContext.resources.getResourceEntryName(viewId)
+        val selector = By.res(TestEnvironment.targetPackage, entryName)
+        if (TestEnvironment.uiDevice.findObject(selector) == null) {
+            val themeGrid = TestEnvironment.targetContext.resources.getResourceEntryName(R.id.themeGrid)
+            TestEnvironment.uiDevice
+                .findObject(By.scrollable(true).hasDescendant(By.res(TestEnvironment.targetPackage, themeGrid)))
+                ?.scrollUntil(Direction.DOWN, Until.findObject(selector))
+        }
         val control = TestEnvironment.uiDevice.wait(
-            Until.findObject(By.res(TestEnvironment.targetPackage, entryName)),
+            Until.findObject(selector),
             Await.DEFAULT_TIMEOUT_MS,
         ) ?: throw ConditionTimeoutException(
             "The visible typography sheet has no control named $entryName"

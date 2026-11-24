@@ -236,13 +236,14 @@ class AnnotationSaveController(
                 isSharedContentUri(sourceUri) -> R.string.update_existing_file_pick
             else -> R.string.update_existing_file
         }
-        val options = arrayOf(
-            activity.getString(updateLabel),
-            activity.getString(R.string.save_as_new_copy),
+        val builder = MaterialAlertDialogBuilder(activity)
+        val options = listOf(
+            SaveDestinationOption(activity.getString(updateLabel), R.drawable.ic_save),
+            SaveDestinationOption(activity.getString(R.string.save_as_new_copy), R.drawable.ic_copy),
         )
-        MaterialAlertDialogBuilder(activity)
+        builder
             .setTitle(R.string.save_highlights)
-            .setItems(options) { _, which ->
+            .setAdapter(SaveDestinationAdapter(builder.context, options)) { _, which ->
                 if (which == 0) {
                     when {
                         directDestination != null ->

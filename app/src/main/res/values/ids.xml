@@ -4,4 +4,5 @@
     <item name="note_dialog_text" type="id" />
     <item name="note_dialog_details" type="id" />
     <item name="note_dialog_details_button" type="id" />
+    <item name="top_bar_title_fit" type="id" />
 </resources>

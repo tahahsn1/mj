@@ -58,7 +58,7 @@ class AutoScrollManager(
     }
 
     fun stop() {
-        binding.toggleAutoScrollButton.setIconResource(R.drawable.ic_play_arrow)
+        showPlayButton(playing = false)
         cancelFrame()
         state.stop()
         val wasScrolling = vm.isAutoScrolling
@@ -134,8 +134,16 @@ class AutoScrollManager(
             return
         }
 
-        binding.toggleAutoScrollButton.setIconResource(R.drawable.ic_pause)
+        showPlayButton(playing = true)
         start()
+    }
+
+    private fun showPlayButton(playing: Boolean) {
+        val button = binding.toggleAutoScrollButton
+        button.setIconResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)
+        button.contentDescription = button.context.getString(
+            if (playing) R.string.auto_scroll_pause else R.string.auto_scroll_play
+        )
     }
 
     private fun start() {

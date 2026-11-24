@@ -261,7 +261,7 @@ class ReaderComposition(
         FullScreenOptionsManager(binding, vm, pref)
     val zoomSwipeLockController = ZoomSwipeLockController(binding, vm, ::drawableOf, ::refreshActions)
     val brightnessController = BrightnessController(activity, binding, vm)
-    val pdfThemeController = PdfThemeController(activity, binding, pref)
+    val pdfThemeController = PdfThemeController(activity, binding, pref) { vm.isFullScreenToggled }
     val volumeKeyPager = VolumeKeyPager(binding, doc, pref)
     val mousePager = MousePager(binding, doc, pref)
     val pageKeyPager = PageKeyPager(binding, doc)
@@ -993,7 +993,7 @@ class ReaderComposition(
                 R.string.bookmark_incognito_blocked_title,
                 activity.getString(R.string.edit_incognito_blocked_message),
                 R.string.incognito_exit,
-                ::toggleIncognito,
+                onConfirm = ::toggleIncognito,
             )
             DocumentEditBlock.SAVING -> AppSnackbar.make(
                 binding.root,

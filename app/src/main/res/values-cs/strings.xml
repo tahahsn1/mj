@@ -239,7 +239,6 @@
     <string name="features_custom_per_document_body">Pro každý dokument se samostatně pamatuje:\nPozice čtení a přiblížení.\nSměr čtení a skryté okraje.\nRychlost automatického posouvání.\nMožnosti textového režimu.</string>
     <string name="features_custom_languages_title">Jazyky</string>
     <string name="features_custom_languages_body">Rozhraní je dostupné v 15 jazycích.</string>
-    <string name="done">HOTOVO</string>
     <string name="results">Všechny výsledky</string>
     <string name="search_no_results">Nebyly nalezeny žádné výsledky</string>
     <string name="ok">OK</string>
@@ -642,7 +641,7 @@
     <string name="annotation_save_different_file_message">%1$s není soubor, který právě čtete. Jeho obsah bude nahrazen tímto dokumentem a nebude jej možné obnovit.</string>
     <string name="annotation_save_overwrite_action">Přepsat</string>
     <string name="search_results">Výsledky hledání</string>
-    <string name="search_result_page_label">STRANA\n%1$d</string>
+    <string name="search_result_page_label">Strana %1$d</string>
     <string name="copy">Kopírovat</string>
     <string name="copy_all">Kopírovat vše</string>
     <string name="highlight_update_failed">Zvýraznění se nepodařilo upravit</string>
@@ -887,7 +886,6 @@
     <string name="home_filter_not_started">Nezahájené</string>
     <string name="home_filter_bookmarked">Se záložkami</string>
     <string name="home_filter_has_notes">S poznámkami</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Hledání dokumentů PDF… Nalezeno: %1$d</string>
     <string name="home_scan_reading_details">Načítání údajů o dokumentech PDF… %1$d z %2$d</string>
     <string name="home_scan_incomplete">Prohledávání není dokončeno… Nalezeno dokumentů PDF: %1$d</string>
@@ -1096,4 +1094,15 @@
         <item quantity="few">%d sekundy</item>
         <item quantity="other">%d sekund</item>
     </plurals>
+    <string name="rounded_page_corners">Zaoblit rohy stránek</string>
+    <string name="rounded_page_corners_summary">Automaticky vypnuto, když jsou okraje skryté</string>
+    <string name="auto_scroll_reverse">Obrátit směr</string>
+    <string name="auto_scroll_slower">Pomaleji</string>
+    <string name="auto_scroll_faster">Rychleji</string>
+    <string name="auto_scroll_play">Spustit automatické posouvání</string>
+    <string name="auto_scroll_pause">Pozastavit automatické posouvání</string>
+    <string name="translation_app_title">Překladová aplikace</string>
+    <string name="translation_app_ask">Zeptat se pokaždé</string>
+    <string name="translation_app_always">Vždy použít tuto aplikaci</string>
+    <string name="rotation_refused_by_screen">Otočení na této obrazovce nemá žádný účinek, protože systém jí v otáčení brání. Zapněte automatické otáčení a otočte místo toho zařízením.</string>
 </resources>

@@ -4,14 +4,12 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 
 import android.app.Activity
 import android.text.InputType
-import android.util.TypedValue
 import android.view.MotionEvent
-import android.widget.EditText
-import android.widget.FrameLayout
 import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationEdit
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogFormFieldBinding
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -43,10 +41,18 @@ class FormFieldController(
     }
 
     private fun showTextFieldDialog(field: PDFView.FormField) {
-        val input = createFieldInput(field)
-        MaterialAlertDialogBuilder(activity)
+        val builder = MaterialAlertDialogBuilder(activity)
+        val dialogBinding = DialogFormFieldBinding.inflate(activity.layoutInflater.cloneInContext(builder.context))
+        val input = dialogBinding.formFieldInput
+        if (field.multiline) {
+            input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            input.minLines = MULTILINE_MIN_LINES
+        }
+        input.setText(field.value)
+        input.setSelection(field.value.length)
+        builder
             .setTitle(fieldTitle(field))
-            .setView(createDialogContainer(input))
+            .setView(dialogBinding.root)
             .setPositiveButton(R.string.ok) { _, _ -> applyText(field, input.text.toString()) }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -57,30 +63,6 @@ class FormFieldController(
         field.alternateName.trim().takeIf { it.isNotEmpty() }?.let { return it }
         val leaf = field.name.substringAfterLast('.').replace(FIELD_INDEX_REGEX, "").trim()
         return leaf.ifBlank { activity.getString(R.string.form_field) }
-    }
-
-    private fun createFieldInput(field: PDFView.FormField): EditText {
-        val input = EditText(activity)
-        input.inputType = if (field.multiline) {
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        } else {
-            InputType.TYPE_CLASS_TEXT
-        }
-        input.setText(field.value)
-        input.setSelection(field.value.length)
-        return input
-    }
-
-    private fun createDialogContainer(input: EditText): FrameLayout {
-        val container = FrameLayout(activity)
-        val padding = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            DIALOG_PADDING_DP,
-            activity.resources.displayMetrics,
-        ).toInt()
-        container.setPadding(padding, padding / 2, padding, 0)
-        container.addView(input)
-        return container
     }
 
     private fun applyText(field: PDFView.FormField, text: String) {
@@ -117,7 +99,7 @@ class FormFieldController(
     }
 
     private companion object {
-        const val DIALOG_PADDING_DP = 24f
+        const val MULTILINE_MIN_LINES = 3
         val FIELD_INDEX_REGEX = Regex("\\[[^]]*]")
     }
 }

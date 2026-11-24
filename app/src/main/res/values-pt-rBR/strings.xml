@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Lembrado separadamente para cada documento:\nPosição de leitura e zoom.\nDireção de leitura e margens ocultas.\nVelocidade de rolagem automática.\nOpções do Modo Texto.</string>
     <string name="features_custom_languages_title">Idiomas</string>
     <string name="features_custom_languages_body">A interface está disponível em 15 idiomas.</string>
-    <string name="done">CONCLUÍDO</string>
     <string name="results">RESULTADOS DA PESQUISA</string>
     <string name="search_no_results">Nenhum resultado encontrado</string>
     <string name="ok">OK</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Alterações salvas</string>
     <string name="highlight_failed">Não foi possível adicionar o destaque</string>
     <string name="search_results">Resultados da Busca</string>
-    <string name="search_result_page_label">PÁGINA\n%1$d</string>
+    <string name="search_result_page_label">Página %1$d</string>
     <string name="copy">Copiar</string>
     <string name="copy_all">Copiar Tudo</string>
     <string name="highlight_update_failed">Não foi possível atualizar o destaque</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Não Iniciados</string>
     <string name="home_filter_bookmarked">Com Favoritos</string>
     <string name="home_filter_has_notes">Com Notas</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Buscando PDFs… %1$d encontrados</string>
     <string name="home_scan_reading_details">Lendo detalhes dos PDFs… %1$d de %2$d</string>
     <string name="home_scan_incomplete">Busca incompleta… %1$d PDFs encontrados</string>
@@ -1077,4 +1075,11 @@
         <item quantity="many">%d segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="rounded_page_corners">Arredondar Cantos da Página</string>
+    <string name="rounded_page_corners_summary">Desativado automaticamente enquanto as margens estão ocultas</string>
+    <string name="auto_scroll_reverse">Inverter Direção</string>
+    <string name="auto_scroll_slower">Mais Lento</string>
+    <string name="auto_scroll_faster">Mais Rápido</string>
+    <string name="auto_scroll_play">Iniciar Rolagem Automática</string>
+    <string name="auto_scroll_pause">Pausar Rolagem Automática</string>
 </resources>

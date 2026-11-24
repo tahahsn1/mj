@@ -4,31 +4,24 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/heroInnerCard"
+    style="@style/Widget.App.Home.HeroCard"
     android:layout_width="match_parent"
-    android:layout_height="132dp"
-    android:layout_marginHorizontal="6dp"
-    android:layout_marginVertical="2dp"
+    android:layout_height="wrap_content"
     android:clickable="true"
-    android:focusable="true"
-    app:cardBackgroundColor="?attr/colorSurfaceContainer"
-    app:cardCornerRadius="28dp"
-    app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="@dimen/home_hero_min_height"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:padding="@dimen/spacing_medium">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="78dp"
-            android:layout_height="match_parent"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="2dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            style="@style/Widget.App.Home.HeroCover"
+            android:layout_width="@dimen/home_hero_cover_width"
+            android:layout_height="@dimen/home_hero_cover_height">
 
             <ImageView
                 android:id="@+id/cover"
@@ -42,69 +35,69 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="@dimen/spacing_large"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/title"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:fontFamily="serif"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textAppearance="@style/TextAppearance.App.Home.HeroTitle"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
                 tools:text="Title of the PDF File" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:orientation="horizontal">
 
-                <TextView
+                <include
                     android:id="@+id/progressLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="42% · 120 pages" />
+                    layout="@layout/home_meta_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
 
-                <TextView
-                    android:id="@+id/lastOpenedLabel"
+                <include
+                    android:id="@+id/pageCountLabel"
+                    layout="@layout/home_meta_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    tools:text="Today" />
+                    android:layout_marginStart="@dimen/card_gap_dense" />
+
+                <include
+                    android:id="@+id/lastOpenedLabel"
+                    layout="@layout/home_meta_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/card_gap_dense" />
             </LinearLayout>
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/spacing_medium"
                 app:indicatorTrackGapSize="0dp"
                 app:trackColor="?attr/colorSurfaceContainerHighest"
-                app:trackCornerRadius="4dp"
+                app:trackCornerRadius="@dimen/home_hero_progress_corner"
                 app:trackStopIndicatorSize="0dp"
-                app:trackThickness="8dp"
+                app:trackThickness="@dimen/home_hero_progress_thickness"
                 tools:progress="42" />
         </LinearLayout>
 
         <ImageView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="14dp"
-            android:background="@drawable/expressive_play_circle"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="@dimen/spacing_medium"
+            android:background="@drawable/bg_icon_medallion"
             android:importantForAccessibility="no"
-            android:padding="12dp"
+            android:padding="@dimen/icon_tile_padding"
             android:src="@drawable/ic_play_arrow"
-            app:tint="?attr/colorOnPrimary" />
+            app:tint="?attr/colorOnSecondaryContainer" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

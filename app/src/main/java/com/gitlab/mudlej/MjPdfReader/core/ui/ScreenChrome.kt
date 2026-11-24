@@ -9,7 +9,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 
 fun AppCompatActivity.setupScreenChrome() {
-    ColorUtil.colorize(this, window, supportActionBar)
+    WindowChrome.show(this, window, supportActionBar)
     supportActionBar?.setDisplayHomeAsUpEnabled(true)
 }
 
@@ -22,7 +22,7 @@ fun AppCompatActivity.clearIncognitoNightMode() {
 }
 
 fun AppCompatActivity.applyIncognitoOverlay() {
-    theme.applyStyle(R.style.IncognitoThemeOverlay, true)
+    theme.applyStyle(R.style.ThemeOverlay_App_Incognito, true)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         setRecentsScreenshotEnabled(false)
     }

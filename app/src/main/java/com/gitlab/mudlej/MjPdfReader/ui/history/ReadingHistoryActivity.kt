@@ -4,7 +4,6 @@ package com.gitlab.mudlej.MjPdfReader.ui.history
 
 import android.os.Bundle
 import android.view.MenuItem
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,6 +18,7 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.data.signature.SignatureStore
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityReadingHistoryBinding
 import com.gitlab.mudlej.MjPdfReader.ui.home.CoverCache
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import java.time.LocalDateTime
 import kotlinx.coroutines.launch
 
@@ -37,11 +37,14 @@ class ReadingHistoryActivity : AppCompatActivity() {
     }
     private val historyAdapter = ReadingHistoryAdapter(::confirmDeleteRecord)
     private var records: List<PdfRecord> = listOf()
+    private lateinit var listState: ListStateView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityReadingHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        listState = ListStateView(binding.listState)
+        listState.hide()
         setupScreenChrome()
         title = getString(R.string.reading_history)
 
@@ -73,7 +76,7 @@ class ReadingHistoryActivity : AppCompatActivity() {
     private fun showRecords(loadedRecords: List<PdfRecord>) {
         records = loadedRecords
         historyAdapter.submitList(records)
-        binding.message.visibility = if (records.isEmpty()) View.VISIBLE else View.GONE
+        if (records.isEmpty()) listState.showEmpty(R.drawable.ic_history, R.string.reading_history_empty) else listState.hide()
     }
 
     private fun confirmDeleteRecord(record: PdfRecord) {
@@ -82,6 +85,7 @@ class ReadingHistoryActivity : AppCompatActivity() {
             R.string.delete_dialog_title,
             getString(R.string.reading_history_delete_message, ReadingHistoryAdapter.displayNameOf(record)),
             R.string.delete,
+            destructive = true,
         ) { deleteRecord(record) }
     }
 

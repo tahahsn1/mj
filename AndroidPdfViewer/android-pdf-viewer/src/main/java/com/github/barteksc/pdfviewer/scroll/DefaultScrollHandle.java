@@ -2,7 +2,6 @@ package com.github.barteksc.pdfviewer.scroll;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
 import android.util.TypedValue;
@@ -82,10 +81,9 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
 
     private void setCustomColorForText(Context context) {
         TypedValue typedValue = new TypedValue();
-        boolean found = context.getTheme().resolveAttribute(R.attr.colorOnSurface, typedValue, true);
+        boolean found = context.getTheme().resolveAttribute(R.attr.colorOnSecondaryContainer, typedValue, true);
         if (found) {
-            int colorOnSurface = typedValue.data;
-            setTextColor(colorOnSurface);
+            setTextColor(typedValue.data);
         }
     }
 
@@ -93,38 +91,35 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
     @Override
     public void setupLayout(PDFView pdfView) {
         int align, width, height;
-        Drawable background;
+        int edgeMargin = getResources().getDimensionPixelSize(R.dimen.scrollHandleEdgeMargin);
+        int left = 0, top = 0, right = 0, bottom = 0;
         // determine handler position, default is right (when scrolling vertically) or bottom (when scrolling horizontally)
         if (pdfView.isSwipeVertical()) {
             width = HANDLE_LONG;
             height = HANDLE_SHORT;
             if (inverted) { // left
                 align = ALIGN_PARENT_LEFT;
-                background = ContextCompat.getDrawable(context, R.drawable.default_scroll_handle_left);
+                left = edgeMargin;
             } else { // right
                 align = ALIGN_PARENT_RIGHT;
-                background = ContextCompat.getDrawable(context, R.drawable.default_scroll_handle_right);
+                right = edgeMargin;
             }
         } else {
             width = HANDLE_SHORT;
             height = HANDLE_LONG;
             if (inverted) { // top
                 align = ALIGN_PARENT_TOP;
-                background = ContextCompat.getDrawable(context, R.drawable.default_scroll_handle_top);
+                top = edgeMargin;
             } else { // bottom
                 align = ALIGN_PARENT_BOTTOM;
-                background = ContextCompat.getDrawable(context, R.drawable.default_scroll_handle_bottom);
+                bottom = edgeMargin;
             }
         }
 
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.JELLY_BEAN) {
-            setBackgroundDrawable(background);
-        } else  {
-            setBackground(background);
-        }
+        setBackground(ContextCompat.getDrawable(context, R.drawable.default_scroll_handle));
 
         LayoutParams lp = new LayoutParams(Util.getDP(context, width), Util.getDP(context, height));
-        lp.setMargins(0, 0, 0, 0);
+        lp.setMargins(left, top, right, bottom);
 
         LayoutParams tvlp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tvlp.addRule(RelativeLayout.CENTER_IN_PARENT, RelativeLayout.TRUE);

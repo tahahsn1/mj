@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.gotopage
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemPageThumbnailStripBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.PageThumbnailCache
 import kotlinx.coroutines.Job
@@ -31,9 +32,9 @@ class PageThumbnailStripAdapter(
         holder.renderJob?.cancel()
         val binding = holder.binding
         binding.pageNumber.text = (position + 1).toString()
-        applyCurrentPageStroke(binding.pageCard, position == currentPageIndex)
+        markCurrentPage(binding.root, binding.pageCard, position == currentPageIndex)
         binding.pageCard.setOnClickListener { onPageClicked(holder.bindingAdapterPosition) }
-        val cellWidthPx = binding.pageCard.layoutParams.width
+        val cellWidthPx = binding.pageCard.resources.getDimensionPixelSize(R.dimen.page_thumbnail_strip_width)
         holder.renderJob = cache.bind(binding.pageImage, position, cellWidthPx)
     }
 

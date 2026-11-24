@@ -4,37 +4,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/listCard"
+    style="@style/Widget.App.Home.BookRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="2dp"
-    android:layout_marginVertical="2dp"
+    android:layout_marginBottom="@dimen/card_gap_dense"
     android:checkable="true"
     android:clickable="true"
-    android:focusable="true"
-    app:checkedIcon="@drawable/ic_home_selection_check"
-    app:checkedIconTint="@null"
-    app:checkedIconGravity="TOP_START"
-    app:cardForegroundColor="@color/home_card_checked_foreground"
-    app:cardBackgroundColor="@color/home_list_row_background"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    android:focusable="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="10dp">
+    <LinearLayout style="@style/Widget.App.Home.BookRow.Content">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="56dp"
-            android:layout_height="76dp"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            style="@style/Widget.App.Card.Cover"
+            android:layout_width="@dimen/home_list_cover_width"
+            android:layout_height="@dimen/home_list_cover_height">
 
             <ImageView
                 android:id="@+id/cover"
@@ -48,40 +31,37 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
+            android:layout_marginStart="@dimen/spacing_large"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <com.gitlab.mudlej.MjPdfReader.ui.home.FilenameTextView
                 android:id="@+id/title"
+                android:textAlignment="viewStart"
+                style="@style/Widget.App.RowTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurface"
                 tools:text="Title of the PDF File" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/metaBadges"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="@dimen/spacing_small"
                 android:visibility="gone"
-                app:chipSpacingHorizontal="6dp"
-                app:chipSpacingVertical="4dp"
+                app:chipSpacingHorizontal="@dimen/card_gap_dense"
+                app:chipSpacingVertical="@dimen/spacing_extra_small"
                 tools:visibility="visible" />
         </LinearLayout>
 
-        <ImageButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/optionsButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/home_menu_title"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_more_vert"
-            app:tint="?attr/colorOnSurfaceVariant" />
+            style="@style/Widget.App.Home.OptionsButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_extra_small"
+            android:contentDescription="@string/home_menu_title" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

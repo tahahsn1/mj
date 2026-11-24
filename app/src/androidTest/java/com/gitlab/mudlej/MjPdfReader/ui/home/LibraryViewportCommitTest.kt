@@ -54,11 +54,11 @@ class LibraryViewportCommitTest {
     private val rows = listOf("z", "a").map {
         HomeItem.fromScan(ScannedPdfEntry("/books/$it.pdf", 100, 1_000, null))
     }
-    private val progress = listOf(HomeSection.Chips, HomeSection.ScanProgressRow(ScanProgress.Finding(2)))
+    private val progress = listOf(HomeSection.ScanProgressRow(ScanProgress.Finding(2)))
 
     @Before fun setUp() = runBlocking(Dispatchers.Main) {
         context = ContextThemeWrapper(
-            InstrumentationRegistry.getInstrumentation().targetContext, R.style.HomeTheme,
+            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_App_Home,
         )
         val storage = context.getSharedPreferences("viewport-commit-test", Context.MODE_PRIVATE)
         storage.edit().clear().commit()
@@ -91,7 +91,7 @@ class LibraryViewportCommitTest {
 
     @Test fun aNewUiBlockerCancelsCanonicalRowsAndAllowsLatestAppend() = runBlocking(Dispatchers.Main) {
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
-            submit(rows.reversed(), listOf(HomeSection.Chips), canonical = true)
+            submit(rows.reversed(), emptyList<HomeSection>(), canonical = true)
         }
 
         assertTrue(viewport.onInteractionBlocked())
@@ -100,28 +100,28 @@ class LibraryViewportCommitTest {
         assertEquals(progress, sections.currentList)
 
         val latest = rows + HomeItem.fromScan(ScannedPdfEntry("/books/b.pdf", 100, 1_000, null))
-        assertTrue(submit(latest, listOf(HomeSection.Chips), canonical = false))
+        assertTrue(submit(latest, emptyList<HomeSection>(), canonical = false))
         assertEquals(latest, adapter.currentList)
-        assertEquals(listOf(HomeSection.Chips), sections.currentList)
+        assertEquals(emptyList<HomeSection>(), sections.currentList)
         assertFalse(viewport.onInteractionBlocked())
     }
 
     @Test fun reattachmentRejectsObsoleteRowCallbacksBeforeSubmittingSections() = runBlocking(Dispatchers.Main) {
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
-            submit(rows.reversed(), listOf(HomeSection.Chips), canonical = true)
+            submit(rows.reversed(), emptyList<HomeSection>(), canonical = true)
         }
         viewport.attach(RecyclerView(context))
 
         assertFalse(pending.await())
         assertEquals(progress, sections.currentList)
-        assertTrue(submit(rows, listOf(HomeSection.Chips), canonical = false))
+        assertTrue(submit(rows, emptyList<HomeSection>(), canonical = false))
         assertEquals(rows, adapter.currentList)
-        assertEquals(listOf(HomeSection.Chips), sections.currentList)
+        assertEquals(emptyList<HomeSection>(), sections.currentList)
     }
 
     @Test fun stoppingDuringSectionCommitRejectsTheAttemptAndRestartCanCatchUp() = runBlocking(Dispatchers.Main) {
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
-            submit(rows, listOf(HomeSection.Chips), canonical = false)
+            submit(rows, emptyList<HomeSection>(), canonical = false)
         }
         viewport.onHostStopped()
 
@@ -242,7 +242,7 @@ class LibraryViewportCommitTest {
                 gate.drain()
                 layout(view)
                 assertEquals("aaa", tab.currentGridItems().first().title)
-                assertEquals(listOf(HomeSection.Chips), sections.currentList)
+                assertEquals(emptyList<HomeSection>(), sections.currentList)
                 val anchorIndex = tab.currentGridItems().indexOfFirst { it.stableKey == anchorKey }
                 assertEquals(anchorTop, manager.findViewByPosition(sections.itemCount + anchorIndex)!!.top)
                 assertEquals(revision + 2, uiRevision(view, settled))

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Written by Mudlej. License is GPLv3. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <size android:height="4dp" />
-    <corners android:bottomLeftRadius="4dp" android:bottomRightRadius="4dp" />
-    <solid android:color="#000" />
-</shape>

@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.provider.DocumentsContract
 import android.text.format.Formatter
-import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -42,11 +41,11 @@ import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationJournal
 import com.gitlab.mudlej.MjPdfReader.data.signature.SignatureStore
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryInstaller
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
+import com.gitlab.mudlej.MjPdfReader.databinding.SettingsDialogProgressBinding
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
+import com.gitlab.mudlej.MjPdfReader.core.ui.destructiveDialogBuilder
 import com.gitlab.mudlej.MjPdfReader.ui.home.CoverCache
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.CancellationException
@@ -215,8 +214,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private fun buildRootScreen(screen: PreferenceScreen, layout: ReadingLayout) {
         val query = searchQuery.trim()
         if (query.isBlank()) {
-            SettingsPage.values().forEach { page ->
-                screen.addPreference(preferenceFactory.navigationPreference(page, ::selectPage))
+            SettingsPage.entries.groupBy { it.group }.values.forEachIndexed { index, pages ->
+                val target = if (index == 0) screen else untitledSection(screen)
+                pages.forEach { page -> target.addPreference(preferenceFactory.navigationPreference(page, ::selectPage)) }
             }
             return
         }
@@ -260,6 +260,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 applyReadingLayoutOverride(preference, layout)
                 target.addPreference(preference)
             }
+        }
+    }
+
+    private fun untitledSection(screen: PreferenceScreen): PreferenceGroup {
+        return PreferenceCategory(requireContext()).apply {
+            isIconSpaceReserved = false
+            screen.addPreference(this)
         }
     }
 
@@ -375,45 +382,25 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     fun startClearReadingHistory() {
-        confirmDialog(
-            requireContext(),
-            R.string.clear_reading_history_title,
-            getString(R.string.clear_reading_history_message),
-            R.string.delete,
-        ) {
+        confirmDeletion(R.string.clear_reading_history_title, R.string.clear_reading_history_message) {
             runClearAction { historyCleaner.clearReadingHistory() }
         }
     }
 
     fun startClearSavedPasswords() {
-        confirmDialog(
-            requireContext(),
-            R.string.clear_saved_passwords_title,
-            getString(R.string.clear_saved_passwords_message),
-            R.string.delete,
-        ) {
+        confirmDeletion(R.string.clear_saved_passwords_title, R.string.clear_saved_passwords_message) {
             runClearAction { historyCleaner.clearSavedPasswords() }
         }
     }
 
     fun startClearBookmarks() {
-        confirmDialog(
-            requireContext(),
-            R.string.clear_bookmarks_title,
-            getString(R.string.clear_bookmarks_message),
-            R.string.delete,
-        ) {
+        confirmDeletion(R.string.clear_bookmarks_title, R.string.clear_bookmarks_message) {
             runClearAction { historyCleaner.clearBookmarks() }
         }
     }
 
     fun startClearAnnotationJournals() {
-        confirmDialog(
-            requireContext(),
-            R.string.clear_annotation_journals_title,
-            getString(R.string.clear_annotation_journals_message),
-            R.string.delete,
-        ) {
+        confirmDeletion(R.string.clear_annotation_journals_title, R.string.clear_annotation_journals_message) {
             runClearAction {
                 historyCleaner.clearAnnotationJournalsAndSignature()
                 null
@@ -437,12 +424,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     fun startDictionaryDelete() {
-        confirmDialog(
-            requireContext(),
-            R.string.dictionary_delete_title,
-            getString(R.string.dictionary_delete_message),
-            R.string.delete,
-        ) {
+        confirmDeletion(R.string.dictionary_delete_title, R.string.dictionary_delete_message) {
             val appContext = requireContext().applicationContext
             viewLifecycleOwner.lifecycleScope.launch {
                 withContext(Dispatchers.IO) { DictionaryStore.delete(appContext) }
@@ -453,22 +435,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
+    private fun confirmDeletion(titleRes: Int, messageRes: Int, onConfirm: () -> Unit) {
+        confirmDialog(requireContext(), titleRes, getString(messageRes), R.string.delete, destructive = true, onConfirm = onConfirm)
+    }
+
     private fun runDictionaryDownload() {
-        val density = resources.displayMetrics.density
-        val progressIndicator = LinearProgressIndicator(requireContext()).apply {
-            isIndeterminate = true
-        }
-        val container = FrameLayout(requireContext()).apply {
-            setPadding((24 * density).toInt(), (24 * density).toInt(), (24 * density).toInt(), 0)
-            addView(
-                progressIndicator,
-                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT),
-            )
-        }
+        val progressBinding = SettingsDialogProgressBinding.inflate(layoutInflater)
+        val progressIndicator = progressBinding.settingsProgress
         var job: Job? = null
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.dictionary_downloading)
-            .setView(container)
+            .setView(progressBinding.root)
             .setNegativeButton(R.string.cancel, null)
             .setCancelable(false)
             .create()
@@ -633,7 +610,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun showImportWipeWarning(onConfirm: () -> Unit) {
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = destructiveDialogBuilder(requireContext())
             .setTitle(R.string.backup_import_title)
             .setMessage(R.string.backup_import_wipe_warning)
             .setPositiveButton(R.string.backup_import_wipe_action) { _, _ -> onConfirm() }
@@ -641,7 +618,6 @@ class SettingsFragment : PreferenceFragmentCompat() {
             .create()
         dialog.setOnShowListener {
             val confirmButton = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-            confirmButton.setTextColor(MaterialColors.getColor(confirmButton, androidx.appcompat.R.attr.colorError))
             confirmButton.isEnabled = false
             val label = getString(R.string.backup_import_wipe_action)
             if (BuildConfig.DEBUG) {
@@ -673,20 +649,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun runImportPipeline(data: BackupData, createSafety: Boolean) {
-        val density = resources.displayMetrics.density
-        val progressIndicator = LinearProgressIndicator(requireContext()).apply {
-            isIndeterminate = true
-        }
-        val container = FrameLayout(requireContext()).apply {
-            setPadding((24 * density).toInt(), (24 * density).toInt(), (24 * density).toInt(), 0)
-            addView(
-                progressIndicator,
-                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT),
-            )
-        }
+        val progressBinding = SettingsDialogProgressBinding.inflate(layoutInflater)
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.backup_import_running)
-            .setView(container)
+            .setView(progressBinding.root)
             .setCancelable(false)
             .create()
         val dialogLifecycle = viewLifecycleOwner.lifecycle

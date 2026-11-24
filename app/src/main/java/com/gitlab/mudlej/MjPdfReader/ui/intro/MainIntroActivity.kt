@@ -5,7 +5,6 @@ package com.gitlab.mudlej.MjPdfReader.ui.intro
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
@@ -13,6 +12,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityIntroBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.IntroDotItemBinding
 
 class MainIntroActivity : AppCompatActivity() {
 
@@ -57,27 +57,16 @@ class MainIntroActivity : AppCompatActivity() {
     }
 
     private fun createDots() {
-        val margin = resources.getDimensionPixelSize(R.dimen.intro_dot_margin)
         repeat(pages.size) {
-            val dot = ImageView(this)
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            )
-            params.marginStart = margin
-            params.marginEnd = margin
-            binding.dotsLayout.addView(dot, params)
-            dots.add(dot)
+            dots.add(IntroDotItemBinding.inflate(layoutInflater, binding.dotsLayout, true).root)
         }
         updateControls(0)
     }
 
     private fun updateControls(position: Int) {
         dots.forEachIndexed { index, dot ->
-            dot.setImageResource(
-                if (index == position) R.drawable.intro_dot_active
-                else R.drawable.intro_dot_inactive
-            )
+            dot.isSelected = index == position
+            dot.requestLayout()
         }
         val isLastPage = position == pages.lastIndex
         binding.skipButton.visibility = if (isLastPage) View.INVISIBLE else View.VISIBLE

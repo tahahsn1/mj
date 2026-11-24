@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Запоминается отдельно для каждого документа:\nПозиция чтения и масштаб.\nНаправление чтения и скрытые поля.\nСкорость автопрокрутки.\nПараметры текстового режима.</string>
     <string name="features_custom_languages_title">Языки</string>
     <string name="features_custom_languages_body">Интерфейс доступен на 15 языках.</string>
-    <string name="done">ГОТОВО</string>
     <string name="results">РЕЗУЛЬТАТЫ ПОИСКА</string>
     <string name="search_no_results">Результаты не найдены</string>
     <string name="ok">ОК</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Изменения сохранены</string>
     <string name="highlight_failed">Не удалось добавить подсветку</string>
     <string name="search_results">Результаты поиска</string>
-    <string name="search_result_page_label">СТРАНИЦА\n%1$d</string>
+    <string name="search_result_page_label">Страница %1$d</string>
     <string name="copy">Копировать</string>
     <string name="copy_all">Копировать все</string>
     <string name="highlight_update_failed">Не удалось обновить подсветку</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Не начатые</string>
     <string name="home_filter_bookmarked">С закладками</string>
     <string name="home_filter_has_notes">С заметками</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Поиск PDF… найдено: %1$d</string>
     <string name="home_scan_reading_details">Чтение сведений PDF… %1$d из %2$d</string>
     <string name="home_scan_incomplete">Сканирование не завершено… найдено PDF: %1$d</string>
@@ -1088,4 +1086,11 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунды</item>
     </plurals>
+    <string name="rounded_page_corners">Скруглять углы страниц</string>
+    <string name="rounded_page_corners_summary">Отключается автоматически, пока поля скрыты</string>
+    <string name="auto_scroll_reverse">Изменить направление</string>
+    <string name="auto_scroll_slower">Медленнее</string>
+    <string name="auto_scroll_faster">Быстрее</string>
+    <string name="auto_scroll_play">Запустить автопрокрутку</string>
+    <string name="auto_scroll_pause">Приостановить автопрокрутку</string>
 </resources>

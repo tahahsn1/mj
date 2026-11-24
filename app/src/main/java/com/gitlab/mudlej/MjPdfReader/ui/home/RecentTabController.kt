@@ -48,6 +48,13 @@ class RecentTabController(
 
     private data class Rendered<T>(val value: T, val transaction: RenderTransaction)
 
+    private class RecentRender(
+        val rows: List<HomeItem>,
+        val sections: List<HomeSection>,
+        val change: ListChange,
+        val openedCount: Int,
+    )
+
     fun attach(recyclerView: RecyclerView) {
         layout.attach(recyclerView)
         recyclerView.layoutManager = LinearLayoutManager(recyclerView.context)
@@ -60,33 +67,35 @@ class RecentTabController(
 
         suspend fun submit(allItems: List<HomeItem>) {
             val shown = rowsAdapter.currentList
-            val (rows, sections, change) = withContext(compute) {
+            val render = withContext(compute) {
                 val visibleItems = allItems.filter { !it.hidden }
                 val heroItems = libraryController.continueReading(
                     visibleItems.filter { it.availability == Availability.AVAILABLE }
                 )
-                val rows = visibleItems
+                val opened = visibleItems
                     .filter { it.hasBeenOpened }
                     .sortedByDescending { it.lastOpened }
-                Triple(rows, buildSections(rows, heroItems), ListChange.between(shown, rows))
+                val shownHeroHash = heroItems.firstOrNull()?.hash
+                val rows = opened.filter { it.hash != shownHeroHash }
+                RecentRender(rows, buildSections(opened, heroItems), ListChange.between(shown, rows), opened.size)
             }
 
-            awaitSubmissions(rows, sections, change)
-            renderedRows = rows.size
+            awaitSubmissions(render.rows, render.sections, render.change)
+            renderedRows = render.openedCount
         }
     }
 
     private fun buildSections(
-        rows: List<HomeItem>,
+        opened: List<HomeItem>,
         heroItems: List<HomeItem>,
     ): List<HomeSection> = buildList {
-        if (rows.any { it.availability == Availability.ACCESS_UNKNOWN }) {
+        if (opened.any { it.availability == Availability.ACCESS_UNKNOWN }) {
             add(HomeSection.PermissionCard(R.string.home_recent_permission_message))
         }
         if (heroItems.isNotEmpty()) {
             add(HomeSection.Hero(heroItems))
         }
-        if (rows.isEmpty()) {
+        if (opened.isEmpty()) {
             add(
                 HomeSection.EmptyState(
                     R.string.home_empty_recent_title, R.string.home_empty_recent_message

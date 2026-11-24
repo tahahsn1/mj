@@ -32,7 +32,7 @@ class HomeSelectionIdentityTest {
 
     @Before @UiThreadTest fun setUp() {
         val context = ContextThemeWrapper(
-            InstrumentationRegistry.getInstrumentation().targetContext, R.style.HomeTheme,
+            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_App_Home,
         )
         val activity = object : AppCompatActivity() {
             override fun getResources(): Resources = context.resources

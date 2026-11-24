@@ -228,7 +228,6 @@
     <string name="features_custom_per_document_body">次の項目は文書ごとに記憶されます。\n読んでいる位置とズーム倍率。\n読む方向と余白の非表示設定。\n自動スクロールの速度。\nテキストモードの設定。</string>
     <string name="features_custom_languages_title">言語</string>
     <string name="features_custom_languages_body">アプリの表示は15言語に対応しています。</string>
-    <string name="done">完了</string>
     <string name="results">すべての検索結果</string>
     <string name="search_no_results">検索結果がありません</string>
     <string name="ok">OK</string>
@@ -627,7 +626,7 @@
     <string name="annotation_save_different_file_message">%1$s は現在読んでいるファイルではありません。この文書の内容で置き換えられ、元の内容は復元できなくなります。</string>
     <string name="annotation_save_overwrite_action">上書き</string>
     <string name="search_results">検索結果</string>
-    <string name="search_result_page_label">ページ\n%1$d</string>
+    <string name="search_result_page_label">ページ %1$d</string>
     <string name="copy">コピー</string>
     <string name="copy_all">すべてコピー</string>
     <string name="highlight_update_failed">ハイライトを更新できませんでした</string>
@@ -871,7 +870,6 @@
     <string name="home_filter_not_started">未読</string>
     <string name="home_filter_bookmarked">しおりあり</string>
     <string name="home_filter_has_notes">メモあり</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDFを検索中… %1$d件見つかりました</string>
     <string name="home_scan_reading_details">PDFの詳細を読み込み中… %1$d/%2$d</string>
     <string name="home_scan_incomplete">スキャン未完了… %1$d件のPDFが見つかりました</string>
@@ -1057,4 +1055,11 @@
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d秒</item>
     </plurals>
+    <string name="rounded_page_corners">ページの角を丸くする</string>
+    <string name="rounded_page_corners_summary">余白を非表示にしている間は自動的にオフになります</string>
+    <string name="auto_scroll_reverse">方向を反転</string>
+    <string name="auto_scroll_slower">遅くする</string>
+    <string name="auto_scroll_faster">速くする</string>
+    <string name="auto_scroll_play">自動スクロールを開始</string>
+    <string name="auto_scroll_pause">自動スクロールを一時停止</string>
 </resources>

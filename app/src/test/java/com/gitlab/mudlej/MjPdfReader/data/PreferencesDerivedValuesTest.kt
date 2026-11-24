@@ -11,6 +11,14 @@ import org.junit.Ignore
 import org.junit.Test
 
 class PreferencesDerivedValuesTest {
+    @Test fun roundedPageCornersDefaultsToOnAndFollowsTheStoredValue() {
+        assertTrue(Preferences(InMemorySharedPreferences(emptyMap())).getRoundedPageCorners())
+
+        val stored = InMemorySharedPreferences(mapOf(Preferences.roundedPageCornersKey to false))
+
+        assertEquals(false, Preferences(stored).getRoundedPageCorners())
+    }
+
     @Test fun pageThemeFallbackPrefersSystemThenDarkThenLight() {
         for ((flags, expected) in mapOf(
             (true to true) to "system",

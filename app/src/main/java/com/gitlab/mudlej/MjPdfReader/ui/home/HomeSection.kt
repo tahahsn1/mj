@@ -15,8 +15,6 @@ sealed class HomeSection {
 
     data class Hero(val items: List<HomeItem>) : HomeSection()
 
-    data object Chips : HomeSection()
-
     data class ActiveFilter(val filter: LibraryFilter) : HomeSection()
 
     data class EmptyState(

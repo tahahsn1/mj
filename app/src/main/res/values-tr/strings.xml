@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Her belge için ayrı ayrı hatırlanır:\nOkuma konumu ve yakınlaştırma.\nOkuma yönü ve gizli kenar boşlukları.\nOtomatik kaydırma hızı.\nMetin Modu seçenekleri.</string>
     <string name="features_custom_languages_title">Diller</string>
     <string name="features_custom_languages_body">Arayüz 15 dilde kullanılabilir.</string>
-    <string name="done">TAMAMLANDI</string>
     <string name="results">ARAMA SONUÇLARI</string>
     <string name="search_no_results">Sonuç bulunamadı</string>
     <string name="ok">TAMAM</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Değişiklikler kaydedildi</string>
     <string name="highlight_failed">Vurgu eklenemedi</string>
     <string name="search_results">Arama Sonuçları</string>
-    <string name="search_result_page_label">SAYFA\n%1$d</string>
+    <string name="search_result_page_label">Sayfa %1$d</string>
     <string name="copy">Kopyala</string>
     <string name="copy_all">Hepsini Kopyala</string>
     <string name="highlight_update_failed">Vurgu güncellenemedi</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Başlanmamış</string>
     <string name="home_filter_bookmarked">Yer İşaretli</string>
     <string name="home_filter_has_notes">Notlu</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDF\'ler bulunuyor… %1$d bulundu</string>
     <string name="home_scan_reading_details">PDF ayrıntıları okunuyor… %1$d / %2$d</string>
     <string name="home_scan_incomplete">Tarama tamamlanmadı… %1$d PDF bulundu</string>
@@ -1068,4 +1066,11 @@
         <item quantity="one">%d saniye</item>
         <item quantity="other">%d saniye</item>
     </plurals>
+    <string name="rounded_page_corners">Sayfa Köşelerini Yuvarla</string>
+    <string name="rounded_page_corners_summary">Kenar boşlukları gizliyken otomatik olarak kapanır</string>
+    <string name="auto_scroll_reverse">Yönü ters çevir</string>
+    <string name="auto_scroll_slower">Daha yavaş</string>
+    <string name="auto_scroll_faster">Daha hızlı</string>
+    <string name="auto_scroll_play">Otomatik kaydırmayı başlat</string>
+    <string name="auto_scroll_pause">Otomatik kaydırmayı duraklat</string>
 </resources>

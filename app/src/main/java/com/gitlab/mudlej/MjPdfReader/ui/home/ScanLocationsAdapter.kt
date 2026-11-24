@@ -7,8 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import com.gitlab.mudlej.MjPdfReader.R
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupAdapter
+import com.google.android.material.listitem.ListItemViewHolder
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemScanLocationRowBinding
 
 data class ScanLocationRow(
@@ -22,20 +22,20 @@ data class ScanLocationRow(
 class ScanLocationsAdapter(
     private val onRowClicked: (ScanLocationRow) -> Unit,
     private val onCheckToggled: (ScanLocationRow) -> Unit,
-) : ListAdapter<ScanLocationRow, ScanLocationsAdapter.ScanLocationViewHolder>(diffCallback) {
+) : ListGroupAdapter<ScanLocationRow, ScanLocationsAdapter.ScanLocationViewHolder>(diffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ScanLocationViewHolder {
         val binding = ItemScanLocationRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ScanLocationViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: ScanLocationViewHolder, position: Int) {
-        holder.bind(getItem(position))
+    override fun bindRow(holder: ScanLocationViewHolder, item: ScanLocationRow) {
+        holder.bind(item)
     }
 
     inner class ScanLocationViewHolder(
         private val binding: ItemScanLocationRowBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    ) : ListItemViewHolder(binding.root) {
 
         fun bind(row: ScanLocationRow) {
             binding.locationName.text = row.name
@@ -47,7 +47,7 @@ class ScanLocationsAdapter(
             binding.locationCheckBox.checkedState = row.checkedState
             binding.locationCheckBox.isEnabled = row.checkboxEnabled
             binding.locationCheckBox.setOnClickListener { onCheckToggled(row) }
-            binding.root.setOnClickListener { onRowClicked(row) }
+            binding.locationCard.setOnClickListener { onRowClicked(row) }
         }
     }
 

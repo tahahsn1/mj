@@ -3,9 +3,10 @@
 <HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="6dp"
+    android:layout_marginTop="@dimen/spacing_extra_small"
+    android:layout_marginBottom="@dimen/spacing_small"
+    android:clipToPadding="false"
+    android:paddingEnd="@dimen/spacing_small"
     android:scrollbars="none">
 
     <LinearLayout

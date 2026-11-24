@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">برای هر سند جداگانه به خاطر سپرده می‌شود:\nموقعیت خواندن و بزرگنمایی.\nجهت خواندن و حاشیه‌های پنهان.\nسرعت پیمایش خودکار.\nگزینه‌های حالت متنی.</string>
     <string name="features_custom_languages_title">زبان‌ها</string>
     <string name="features_custom_languages_body">رابط کاربری به ۱۵ زبان موجود است.</string>
-    <string name="done">انجام شد</string>
     <string name="results">یافته‌های جستجو</string>
     <string name="search_no_results">نتیجه‌ای یافت نشد</string>
     <string name="ok">تایید</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">تغییرات ذخیره شدند</string>
     <string name="highlight_failed">افزودن هایلایت ناموفق بود</string>
     <string name="search_results">نتایج جستجو</string>
-    <string name="search_result_page_label">صفحه\n%1$d</string>
+    <string name="search_result_page_label">صفحه %1$d</string>
     <string name="copy">رونویسی</string>
     <string name="copy_all">رونویسی همه</string>
     <string name="highlight_update_failed">به‌روزرسانی هایلایت ناموفق بود</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">شروع‌نشده</string>
     <string name="home_filter_bookmarked">نشانه‌دار</string>
     <string name="home_filter_has_notes">دارای یادداشت</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">در حال یافتن PDFها… %1$d پیدا شد</string>
     <string name="home_scan_reading_details">در حال خواندن جزئیات PDF… %1$d از %2$d</string>
     <string name="home_scan_incomplete">پویش ناقص است… %1$d PDF پیدا شد</string>
@@ -1068,4 +1066,11 @@
         <item quantity="one">%d ثانیه</item>
         <item quantity="other">%d ثانیه</item>
     </plurals>
+    <string name="rounded_page_corners">گرد کردن گوشه‌های صفحه</string>
+    <string name="rounded_page_corners_summary">وقتی حاشیه‌ها پنهان هستند به‌طور خودکار خاموش می‌شود</string>
+    <string name="auto_scroll_reverse">وارونه کردن جهت</string>
+    <string name="auto_scroll_slower">کندتر</string>
+    <string name="auto_scroll_faster">سریع‌تر</string>
+    <string name="auto_scroll_play">شروع پیمایش خودکار</string>
+    <string name="auto_scroll_pause">توقف موقت پیمایش خودکار</string>
 </resources>

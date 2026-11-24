@@ -4,10 +4,8 @@ package com.gitlab.mudlej.MjPdfReader.suite.lists
 
 import android.app.Activity
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.view.Menu
 import android.view.View
-import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.annotation.IdRes
@@ -137,20 +135,15 @@ abstract class AnnotationListRobot(
     fun rowDateVisible(position: Int): Boolean = rowChildVisible(position, R.id.noteDate)
 
     fun rowExpandArrowVisibility(position: Int): Int = TestEnvironment.onMainThread {
-        requireRowChild<ImageView>(position, R.id.expandArrow).visibility
+        requireRowChild<View>(position, R.id.expandArrow).visibility
     }
 
     fun rowColorStrip(position: Int): Int = TestEnvironment.onMainThread {
         val strip = requireRowChild<View>(position, R.id.colorStrip)
-        val background = strip.background
-            ?: throw ConditionTimeoutException("Row $position has no colour strip background")
-        val drawable = background as? GradientDrawable
-            ?: throw ConditionTimeoutException(
-                "Row $position paints its colour strip with a ${background::class.java.simpleName}, " +
-                    "not the GradientDrawable UserNoteAdapter.bind builds"
-            )
-        drawable.color?.defaultColor
-            ?: throw ConditionTimeoutException("Row $position has a colour strip with no fill colour")
+        strip.background ?: throw ConditionTimeoutException("Row $position draws no colour strip")
+        val tint = strip.backgroundTintList
+            ?: throw ConditionTimeoutException("Row $position has no colour strip tint")
+        tint.defaultColor
     }
 
     fun allPagePills(): List<String> = eachRow { rowPagePill(it) }

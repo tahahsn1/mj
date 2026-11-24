@@ -78,7 +78,7 @@ class LibraryListReplaceTest {
 
     @Before fun setUp() = runBlocking(Dispatchers.Main) {
         context = ContextThemeWrapper(
-            InstrumentationRegistry.getInstrumentation().targetContext, R.style.HomeTheme,
+            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_App_Home,
         )
         val storage = context.getSharedPreferences("library-list-replace-test", Context.MODE_PRIVATE)
         storage.edit().clear().commit()

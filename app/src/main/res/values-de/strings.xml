@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Für jedes Dokument getrennt gemerkt:\nLeseposition und Zoom.\nLeserichtung und ausgeblendete Ränder.\nGeschwindigkeit des automatischen Scrollens.\nTextmodus-Optionen.</string>
     <string name="features_custom_languages_title">Sprachen</string>
     <string name="features_custom_languages_body">Die Benutzeroberfläche ist in 15 Sprachen verfügbar.</string>
-    <string name="done">FERTIG</string>
     <string name="results">SUCHERGEBNISSE</string>
     <string name="search_no_results">Keine Ergebnisse gefunden</string>
     <string name="ok">OK</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Änderungen gespeichert</string>
     <string name="highlight_failed">Hervorhebung konnte nicht hinzugefügt werden</string>
     <string name="search_results">Suchergebnisse</string>
-    <string name="search_result_page_label">SEITE\n%1$d</string>
+    <string name="search_result_page_label">Seite %1$d</string>
     <string name="copy">Kopieren</string>
     <string name="copy_all">Alles kopieren</string>
     <string name="highlight_update_failed">Hervorhebung konnte nicht aktualisiert werden</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Nicht begonnen</string>
     <string name="home_filter_bookmarked">Mit Lesezeichen</string>
     <string name="home_filter_has_notes">Mit Notizen</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDFs werden gesucht… %1$d gefunden</string>
     <string name="home_scan_reading_details">PDF-Details werden gelesen… %1$d von %2$d</string>
     <string name="home_scan_incomplete">Scan unvollständig… %1$d PDFs gefunden</string>
@@ -1068,4 +1066,11 @@
         <item quantity="one">%d Sekunde</item>
         <item quantity="other">%d Sekunden</item>
     </plurals>
+    <string name="rounded_page_corners">Seitenecken abrunden</string>
+    <string name="rounded_page_corners_summary">Wird automatisch deaktiviert, solange Ränder ausgeblendet sind</string>
+    <string name="auto_scroll_reverse">Richtung umkehren</string>
+    <string name="auto_scroll_slower">Langsamer</string>
+    <string name="auto_scroll_faster">Schneller</string>
+    <string name="auto_scroll_play">Automatisches Scrollen starten</string>
+    <string name="auto_scroll_pause">Automatisches Scrollen pausieren</string>
 </resources>

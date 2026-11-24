@@ -113,15 +113,15 @@ class BulkActionsTest {
     fun bulkRemoveFromRecentResetsLastOpenedWithoutTouchingTheFile() {
         val library = HomeBaselines.scopedLibrary(
             rules.testDirectory.directory(),
-            BookSeed(HomeFixtures.ALPHA, pageNumber = 4, pages = 10, lastOpened = daysAgo(0)),
-            BookSeed(HomeFixtures.BETA, pages = 10, lastOpened = daysAgo(1)),
-            BookSeed(HomeFixtures.GAMMA, pages = 10, lastOpened = daysAgo(2)),
+            BookSeed(HomeFixtures.ALPHA, pageNumber = 4, pages = 10, lastOpened = daysAgo(1)),
+            BookSeed(HomeFixtures.BETA, pages = 10, lastOpened = daysAgo(2)),
+            BookSeed(HomeFixtures.GAMMA, pages = 10, lastOpened = daysAgo(0)),
         )
 
         home.launchFromLauncher()
 
         val recent = home.selectTab(HomeTab.RECENT)
-        recent.awaitTitles(listOf("alpha", "beta", "gamma"))
+        recent.awaitTitles(listOf("gamma", "alpha", "beta"))
 
         recent.cell("alpha").performLongClickForSetupAndAwaitChecked()
         home.awaitSelectionStarted()

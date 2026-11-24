@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.ui.tableofcontents
 
 import com.gitlab.mudlej.MjPdfReader.pdf.TableOfContentsEntry
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupPlace
 
 data class TableOfContentsRow(
     val entry: TableOfContentsEntry,
@@ -40,4 +41,19 @@ internal class TableOfContentsSections(private val rows: List<TableOfContentsRow
     }
 
     fun ends(position: Int): Boolean = position >= rows.lastIndex || starts(position + 1)
+
+    private val places: List<ListGroupPlace> by lazy {
+        val result = ArrayList<ListGroupPlace>(rows.size)
+        var start = 0
+        for (position in rows.indices) {
+            if (ends(position)) {
+                val size = position - start + 1
+                for (member in start..position) result.add(ListGroupPlace(member - start, size))
+                start = position + 1
+            }
+        }
+        result
+    }
+
+    fun place(position: Int): ListGroupPlace = places.getOrElse(position) { ListGroupPlace.SINGLE }
 }

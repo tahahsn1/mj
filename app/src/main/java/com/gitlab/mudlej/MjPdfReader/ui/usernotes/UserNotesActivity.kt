@@ -25,7 +25,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
-import com.gitlab.mudlej.MjPdfReader.core.ui.tintIconsForChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.showOptionalIcons
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityUserNotesBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.ExtractorScreen
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
@@ -33,6 +33,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
 import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageHighlights
 import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageNotes
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfDocument
@@ -45,6 +46,7 @@ import java.time.LocalDateTime
 class UserNotesActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityUserNotesBinding
+    private lateinit var listState: ListStateView
     private lateinit var pdfExtractor: PdfExtractor
     private val extractorScreen = ExtractorScreen(this)
     private val noteAdapter = UserNoteAdapter(::onNoteClicked, notesMode = true)
@@ -67,6 +69,8 @@ class UserNotesActivity : AppCompatActivity() {
         applyIncognitoOverlayFromIntent()
         binding = ActivityUserNotesBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        listState = ListStateView(binding.listState)
+        listState.showLoading()
         DebugRootDescription.attachLayoutDirection(binding.root)
         setupScreenChrome()
         title = getString(R.string.user_notes_title)
@@ -129,7 +133,6 @@ class UserNotesActivity : AppCompatActivity() {
                     val snapshot = collected.toList()
                     withContext(Dispatchers.Main) {
                         notes = snapshot
-                        binding.message.visibility = View.GONE
                         refreshDisplayedNotes()
                         refreshMenu()
                     }
@@ -141,8 +144,6 @@ class UserNotesActivity : AppCompatActivity() {
                 binding.scanProgressBar.visibility = View.GONE
                 refreshDisplayedNotes()
                 refreshMenu()
-                binding.message.text = getString(R.string.no_user_notes)
-                binding.message.visibility = if (notes.isEmpty()) View.VISIBLE else View.GONE
             }
         }
     }
@@ -153,7 +154,17 @@ class UserNotesActivity : AppCompatActivity() {
             displayed = displayed.sortedWith(annotationComparator)
         }
         noteAdapter.submitList(displayed)
+        showListState(displayed.isEmpty())
         return displayed.size
+    }
+
+    private fun showListState(nothingDisplayed: Boolean) {
+        when {
+            !nothingDisplayed -> listState.hide()
+            binding.scanProgressBar.visibility == View.VISIBLE -> listState.showLoading()
+            notes.isEmpty() -> listState.showEmpty(R.drawable.ic_comment, R.string.no_user_notes)
+            else -> listState.showNoResults()
+        }
     }
 
     private fun refreshMenu() {
@@ -168,7 +179,7 @@ class UserNotesActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.annotation_list_menu, menu)
-        menu.tintIconsForChrome(this)
+        menu.showOptionalIcons(this)
         actionBarMenu = menu
         refreshMenu()
         return true

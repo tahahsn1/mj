@@ -2,11 +2,15 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.keepBelowStatusBar
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.TextModeTypographySheetBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 
 class ReflowControls(
@@ -30,6 +34,7 @@ class TextModeTypographyController(
         val dialog = BottomSheetDialog(activity)
         val sheetBinding = TextModeTypographySheetBinding.inflate(activity.layoutInflater)
         dialog.setContentView(sheetBinding.root)
+        dialog.keepBelowStatusBar(activity)
 
         syncSheet(sheetBinding)
 
@@ -71,6 +76,11 @@ class TextModeTypographyController(
                 reflowControls.onCodeBlocksChanged(isChecked)
             }
         }
+        bindSwitchRow(sheetBinding.readableLineLengthRow, sheetBinding.readableLineLengthSwitch)
+        bindSwitchRow(sheetBinding.joinParagraphsRow, sheetBinding.joinParagraphsSwitch)
+        bindSwitchRow(sheetBinding.detectHeadingsRow, sheetBinding.detectHeadingsSwitch)
+        bindSwitchRow(sheetBinding.codeBlocksRow, sheetBinding.codeBlocksSwitch)
+        sheetBinding.reflowGroup.updateListGroupPositions()
         configureThemeButton(sheetBinding.systemThemeButton, sheetBinding, ReaderTheme.SYSTEM)
         configureThemeButton(sheetBinding.lightThemeButton, sheetBinding, ReaderTheme.LIGHT)
         configureThemeButton(sheetBinding.sepiaThemeButton, sheetBinding, ReaderTheme.SEPIA)
@@ -116,19 +126,14 @@ class TextModeTypographyController(
             sheetBinding.blackThemeButton,
             sheetBinding.draculaThemeButton,
         ).forEach { button ->
-            button.setCheckable(true)
             button.isChecked = button.id == checkedThemeButtonId
         }
 
-        val checkedFontButtonId = fontButtonId(settings.fontFamily)
-        listOf(
-            sheetBinding.sansFontButton,
-            sheetBinding.serifFontButton,
-            sheetBinding.monoFontButton,
-        ).forEach { button ->
-            button.setCheckable(true)
-            button.isChecked = button.id == checkedFontButtonId
-        }
+        sheetBinding.fontGrid.check(fontButtonId(settings.fontFamily))
+    }
+
+    private fun bindSwitchRow(row: View, switch: MaterialSwitch) {
+        row.setOnClickListener { switch.toggle() }
     }
 
     private fun configureThemeButton(

@@ -3,7 +3,6 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.navigation
 
 import android.view.View
-import android.widget.TextView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.google.android.material.snackbar.Snackbar
@@ -31,12 +30,11 @@ class JumpBackSnackbar(private val root: View) {
                 }
             }
         })
-        snackbar.setAction(root.context.getString(R.string.done)) {
+        snackbar.setAction(root.context.getString(R.string.cleared_done)) {
             onDone?.invoke()
             snackbar.dismiss()
         }
-        val textView = snackbar.view.findViewById<View>(com.google.android.material.R.id.snackbar_text) as TextView
-        textView.setOnClickListener {
+        snackbar.actionMessage {
             if (dismissOnTap) {
                 snackbar.dismiss()
             }

@@ -8,10 +8,6 @@ import android.net.Uri
 import android.text.InputFilter
 import android.text.InputType
 import android.text.format.Formatter
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.SeekBar
-import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.preference.Preference
@@ -34,6 +30,8 @@ import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationEngine
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationLanguages
+import com.gitlab.mudlej.MjPdfReader.databinding.SettingsDialogSliderBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.SettingsDialogTextFieldBinding
 import com.gitlab.mudlej.MjPdfReader.ui.history.ReadingHistoryActivity
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeProgressStyle
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTitleEllipsize
@@ -41,7 +39,6 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.textfield.TextInputLayout
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -76,7 +73,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun navigationPreference(page: SettingsPage, onSelected: (SettingsPage) -> Unit): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(page.titleRes)
             summary = getString(page.summaryRes)
             setIcon(page.iconRes)
@@ -91,6 +88,7 @@ internal class SettingsPreferenceFactory(
 
     fun noSearchResultsPreference(): Preference {
         return Preference(context).apply {
+            layoutResource = R.layout.preference_empty_state
             title = getString(R.string.settings_search_no_results)
             isSelectable = false
             isIconSpaceReserved = false
@@ -131,7 +129,7 @@ internal class SettingsPreferenceFactory(
     fun homeProgressStylePreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val styles = HomeProgressStyle.entries
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.home_progress_style_title)
             key = Preferences.homeProgressStyleKey
             summary = formatSummary(breadcrumb, progressStyleLabel(appPreferences.getHomeProgressStyle()))
@@ -157,7 +155,7 @@ internal class SettingsPreferenceFactory(
     fun homeTitleEllipsizePreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val options = HomeTitleEllipsize.entries
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.home_title_ellipsize_title)
             key = Preferences.homeTitleEllipsizeKey
             summary = formatSummary(breadcrumb, getString(appPreferences.getHomeTitleEllipsize().labelRes))
@@ -208,7 +206,7 @@ internal class SettingsPreferenceFactory(
             context.resources.getQuantityString(R.plurals.hide_delay_seconds, it / 1000, it / 1000)
         }
         val currentValue = appPreferences.getHideDelay()
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.hide_delay_title)
             this.key = Preferences.hideDelayKey
             summary = formatSummary(breadcrumb, optionLabel(hideDelayOptions, labels, currentValue).second)
@@ -243,7 +241,7 @@ internal class SettingsPreferenceFactory(
         val labels = titleLineOptions.map {
             context.resources.getQuantityString(R.plurals.home_title_lines, it, it)
         }
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(titleRes)
             this.key = key
             summary = formatSummary(breadcrumb, optionLabel(titleLineOptions, labels, currentValue).second)
@@ -269,7 +267,7 @@ internal class SettingsPreferenceFactory(
     fun readingModePreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val options = ReadingMode.entries
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.reading_mode_title)
             key = readingModePreferenceKey
             summary = formatSummary(breadcrumb, appPreferences.getReadingMode().let {
@@ -297,7 +295,7 @@ internal class SettingsPreferenceFactory(
     fun pageFitPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val options = PageFitPolicy.entries
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.page_fit_title)
             key = Preferences.pageFitPolicyKey
             summary = formatSummary(breadcrumb, getString(appPreferences.getPageFitPolicy().labelRes))
@@ -323,7 +321,7 @@ internal class SettingsPreferenceFactory(
     fun tapToTurnPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val options = TapToTurnZones.entries
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.tap_to_turn_title)
             key = Preferences.tapToTurnKey
             summary = formatSummary(breadcrumb, getString(appPreferences.getTapToTurnZones().labelRes))
@@ -354,7 +352,7 @@ internal class SettingsPreferenceFactory(
         @StringRes summaryRes: Int?,
         breadcrumb: String?,
     ): SwitchPreferenceCompat {
-        return UnstoredDefaultSwitchPreference(context).apply {
+        return SettingsSwitchPreference(context).apply {
             title = getString(titleRes)
             this.key = key
             setDefaultValue(defaultValue)
@@ -397,7 +395,7 @@ internal class SettingsPreferenceFactory(
         val (resetActionId, initialActionId) = resolveActionIds(defaultValue, currentValue, actions.map { it.id })
         var selectedActionId = initialActionId
 
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(titleRes)
             this.key = key
             updateActionSummary(selectedActionId, breadcrumb)
@@ -419,7 +417,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun fullScreenButtonsPreference(breadcrumb: String?): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.fullscreen_buttons)
             key = Preferences.fullScreenOverlayActionsKey
             summary = formatSummary(breadcrumb, getString(R.string.fullscreen_buttons_summary))
@@ -432,7 +430,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun listCardBadgesPreference(breadcrumb: String?): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.home_list_badges_title)
             key = Preferences.homeBadgePagesKey
             summary = formatSummary(breadcrumb, getString(R.string.home_list_badges_summary))
@@ -445,7 +443,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun scrollingInfoCardPreference(breadcrumb: String?): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.scrolling_info_card)
             key = Preferences.fullScreenInfoShowPageNumberKey
             summary = formatSummary(breadcrumb, getString(R.string.scrolling_info_card_summary))
@@ -458,7 +456,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun shortcutBarButtonsPreference(breadcrumb: String?): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.shortcut_bar_buttons)
             key = Preferences.shortcutBarActionsKey
             summary = formatSummary(breadcrumb, getString(R.string.shortcut_bar_buttons_summary))
@@ -473,7 +471,7 @@ internal class SettingsPreferenceFactory(
     fun sharedCopyModePreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
         val options = SharedCopyMode.entries
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.keep_shared_copies_title)
             key = Preferences.sharedCopyModeKey
             summary = formatSummary(breadcrumb, appPreferences.getSharedCopyMode().let {
@@ -499,10 +497,11 @@ internal class SettingsPreferenceFactory(
     }
 
     fun readingHistoryPreference(breadcrumb: String?): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.reading_history)
             key = "readingHistory"
             summary = formatSummary(breadcrumb, getString(R.string.reading_history_row_summary))
+            widgetLayoutResource = R.layout.preference_widget_chevron
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
                 context.startActivity(Intent(context, ReadingHistoryActivity::class.java))
@@ -555,11 +554,12 @@ internal class SettingsPreferenceFactory(
         onClicked: (SettingsFragment) -> Unit,
     ): Preference {
         val host = fragment as? SettingsFragment
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(titleRes)
             key = preferenceKey
             summary = formatSummary(breadcrumb, getString(summaryRes))
-            isIconSpaceReserved = false
+            layoutResource = R.layout.preference_row_destructive
+            setIcon(R.drawable.ic_delete)
             setOnPreferenceClickListener {
                 host?.let(onClicked)
                 true
@@ -572,7 +572,7 @@ internal class SettingsPreferenceFactory(
         val detail = BackupFolder.describe(appPreferences.getBackupFolderTreeUri())
             ?.let { fragment.getString(R.string.backup_folder_summary_set, it) }
             ?: getString(R.string.backup_folder_summary_unset)
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.backup_folder_title)
             key = "backupFolder"
             summary = formatSummary(breadcrumb, detail)
@@ -586,7 +586,7 @@ internal class SettingsPreferenceFactory(
 
     fun autoBackupSwitchPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
-        return UnstoredDefaultSwitchPreference(context).apply {
+        return SettingsSwitchPreference(context).apply {
             title = getString(R.string.auto_backup_title)
             key = Preferences.autoBackupEnabledKey
             setDefaultValue(Preferences.autoBackupEnabledDefault)
@@ -619,7 +619,7 @@ internal class SettingsPreferenceFactory(
                 )
             }
         }.joinToString("\n")
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.auto_backup_time_title)
             key = "autoBackupTime"
             summary = formatSummary(breadcrumb, detail)
@@ -633,7 +633,7 @@ internal class SettingsPreferenceFactory(
 
     fun backupExportPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.backup_export_title)
             key = "backupExport"
             summary = formatSummary(breadcrumb, getString(R.string.backup_export_summary))
@@ -647,7 +647,7 @@ internal class SettingsPreferenceFactory(
 
     fun backupImportPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.backup_import_title)
             key = "backupImport"
             summary = formatSummary(breadcrumb, getString(R.string.backup_import_summary))
@@ -670,7 +670,7 @@ internal class SettingsPreferenceFactory(
                     .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)),
             )
         }
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.backup_restore_snapshot_title)
             key = "backupRestoreSnapshot"
             summary = formatSummary(breadcrumb, detail)
@@ -693,7 +693,7 @@ internal class SettingsPreferenceFactory(
                 formatHexColor(appPreferences.getPageBackgroundColor()),
             )
         }
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.page_background_title)
             key = Preferences.pageBackgroundModeKey
             summary = formatSummary(breadcrumb, detail)
@@ -709,7 +709,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun highlightColorsPreference(breadcrumb: String?): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.highlight_colors)
             key = Preferences.highlightColorsKey
             summary = formatSummary(breadcrumb, getString(R.string.highlight_colors_summary))
@@ -723,7 +723,7 @@ internal class SettingsPreferenceFactory(
 
     fun highlightAuthorPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.highlight_author_title)
             key = Preferences.highlightAuthorKey
             summary = formatSummary(breadcrumb, appPreferences.getHighlightAuthor())
@@ -744,7 +744,7 @@ internal class SettingsPreferenceFactory(
         val currentMode = appPreferences.getTranslationMode()
         val detailRes = modes.firstOrNull { it.first == currentMode }?.second
             ?: R.string.translation_mode_installed_apps
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.translate_with_title)
             key = Preferences.translationModeKey
             summary = formatSummary(breadcrumb, getString(detailRes))
@@ -778,7 +778,7 @@ internal class SettingsPreferenceFactory(
             chosen != null -> chosen.label
             else -> askLabel
         }
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.translation_app_title)
             key = Preferences.translationAppKey
             summary = formatSummary(breadcrumb, detail)
@@ -827,7 +827,7 @@ internal class SettingsPreferenceFactory(
                 }
             }
         }
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.translation_engine_title)
             key = Preferences.translationEngineKey
             summary = formatSummary(breadcrumb, detail)
@@ -865,7 +865,7 @@ internal class SettingsPreferenceFactory(
             TranslationLanguages.displayName(TranslationLanguages.deviceLanguage()),
         )
         val detail = if (stored.isBlank()) deviceLabel else TranslationLanguages.displayName(stored)
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.translation_target_language_title)
             key = Preferences.translationTargetLanguageKey
             summary = formatSummary(breadcrumb, detail)
@@ -904,7 +904,7 @@ internal class SettingsPreferenceFactory(
                 Formatter.formatShortFileSize(context, DictionaryInstaller.downloadSizeBytes),
             )
         }
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(R.string.dictionary_title)
             key = "offlineDictionary"
             summary = formatSummary(breadcrumb, detail)
@@ -921,7 +921,7 @@ internal class SettingsPreferenceFactory(
     }
 
     fun dictionaryDefineWordsPreference(breadcrumb: String?): Preference {
-        return UnstoredDefaultSwitchPreference(context).apply {
+        return SettingsSwitchPreference(context).apply {
             title = getString(R.string.dictionary_define_words_title)
             key = Preferences.dictionaryDefineWordsKey
             setDefaultValue(Preferences.dictionaryDefineWordsDefault)
@@ -958,23 +958,24 @@ internal class SettingsPreferenceFactory(
     }
 
     private fun showHighlightAuthorDialog(host: SettingsFragment?) {
-        val inputLayout = fragment.layoutInflater.inflate(R.layout.input_layout, null) as TextInputLayout
-        inputLayout.hint = getString(R.string.highlight_author_title)
-        inputLayout.helperText = getString(R.string.highlight_author_summary)
-        inputLayout.setStartIconDrawable(R.drawable.ic_edit)
-        inputLayout.editText?.apply {
+        val binding = SettingsDialogTextFieldBinding.inflate(fragment.layoutInflater)
+        binding.settingsTextFieldLayout.apply {
+            hint = getString(R.string.highlight_author_title)
+            helperText = getString(R.string.highlight_author_summary)
+            setStartIconDrawable(R.drawable.ic_edit)
+        }
+        binding.editText.apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             filters = arrayOf(InputFilter.LengthFilter(Preferences.highlightAuthorMaxLength))
-            setSingleLine(true)
             setText(appPreferences.getHighlightAuthor())
             setSelection(text?.length ?: 0)
         }
 
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.highlight_author_title)
-            .setView(inputLayout)
+            .setView(binding.root)
             .setPositiveButton(R.string.save) { _, _ ->
-                appPreferences.setHighlightAuthor(inputLayout.editText?.text?.toString().orEmpty())
+                appPreferences.setHighlightAuthor(binding.editText.text?.toString().orEmpty())
                 host?.refreshPreferences()
             }
             .setNegativeButton(R.string.cancel, null)
@@ -987,26 +988,26 @@ internal class SettingsPreferenceFactory(
     }
 
     private fun showCustomTranslationUrlDialog(host: SettingsFragment?) {
-        val inputLayout = fragment.layoutInflater.inflate(R.layout.input_layout, null) as TextInputLayout
+        val binding = SettingsDialogTextFieldBinding.inflate(fragment.layoutInflater)
+        val inputLayout = binding.settingsTextFieldLayout
         inputLayout.hint = getString(R.string.translation_custom_url_hint)
         inputLayout.setStartIconDrawable(R.drawable.ic_link)
-        inputLayout.editText?.apply {
+        binding.editText.apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setSingleLine(true)
             setText(appPreferences.getTranslationCustomUrl())
             setSelection(text?.length ?: 0)
         }
 
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.translation_engine_custom)
-            .setView(inputLayout)
+            .setView(binding.root)
             .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel, null)
             .create()
 
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                val value = inputLayout.editText?.text?.toString()?.trim().orEmpty()
+                val value = binding.editText.text?.toString()?.trim().orEmpty()
                 if (!isValidCustomTranslationUrl(value)) {
                     inputLayout.error = getString(R.string.translation_custom_url_invalid)
                     return@setOnClickListener
@@ -1031,7 +1032,7 @@ internal class SettingsPreferenceFactory(
         breadcrumb: String?,
         onValueSelected: (Float) -> Unit,
     ): Preference {
-        return Preference(context).apply {
+        return SettingsRowPreference(context).apply {
             title = getString(titleRes)
             this.key = key
             updateFloatPreferenceSummary(
@@ -1097,55 +1098,20 @@ internal class SettingsPreferenceFactory(
         maxValue: Float,
         onValueSelected: (Float) -> Unit,
     ) {
+        val binding = SettingsDialogSliderBinding.inflate(fragment.layoutInflater)
+        val (range, position) = sliderRange(minValue, maxValue, currentValue)
         val min = minValue.roundToInt()
-        val (seekMax, position) = sliderRange(minValue, maxValue, currentValue)
-        val valueText = TextView(context).apply {
-            textAlignment = TextView.TEXT_ALIGNMENT_CENTER
+        binding.settingsSlider.apply {
+            valueFrom = min.toFloat()
+            valueTo = (min + range).toFloat()
+            value = (min + position).toFloat()
+            addOnChangeListener { _, value, _ -> binding.settingsSliderValue.text = value.roundToInt().toString() }
         }
-        val seekBar = SeekBar(context).apply {
-            this.max = seekMax
-            progress = position
-        }
-
-        fun selectedValue() = min + seekBar.progress
-
-        fun updateValueText() {
-            valueText.text = selectedValue().toString()
-        }
-
-        updateValueText()
-        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                updateValueText()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
-        })
-
-        val layout = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(16), dp(24), 0)
-            addView(
-                valueText,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-            addView(
-                seekBar,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-        }
+        binding.settingsSliderValue.text = (min + position).toString()
 
         val dialog = MaterialAlertDialogBuilder(context)
             .setTitle(titleRes)
-            .setView(layout)
+            .setView(binding.root)
             .setPositiveButton(R.string.apply, null)
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.reset, null)
@@ -1153,7 +1119,7 @@ internal class SettingsPreferenceFactory(
 
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-                onValueSelected(selectedValue().toFloat())
+                onValueSelected(binding.settingsSlider.value.roundToInt().toFloat())
                 dialog.dismiss()
             }
             dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
@@ -1192,33 +1158,12 @@ internal class SettingsPreferenceFactory(
         summary = formatSummary(breadcrumb = breadcrumb, detail = detail)
     }
 
-    private fun dp(value: Int): Int {
-        return (value * fragment.resources.displayMetrics.density).roundToInt()
-    }
-
-    private class UnstoredDefaultSwitchPreference(context: android.content.Context) : SwitchPreferenceCompat(context) {
-        private var settingInitialValue = false
-
-        override fun onSetInitialValue(defaultValue: Any?) {
-            settingInitialValue = true
-            try {
-                super.onSetInitialValue(defaultValue)
-            } finally {
-                settingInitialValue = false
-            }
-        }
-
-        override fun persistBoolean(value: Boolean): Boolean {
-            return !settingInitialValue && super.persistBoolean(value)
-        }
-    }
-
     private class ThemeChoicePreference(
         context: android.content.Context,
-        private val titleText: String,
+        titleText: String,
         initialSelectedMode: String,
         private val onModeSelected: (String) -> Unit,
-    ) : Preference(context) {
+    ) : SettingsRowPreference(context) {
         private var selectedMode = initialSelectedMode
 
         init {
@@ -1230,8 +1175,6 @@ internal class SettingsPreferenceFactory(
 
         override fun onBindViewHolder(holder: PreferenceViewHolder) {
             super.onBindViewHolder(holder)
-            (holder.findViewById(R.id.theme_choice_title) as TextView).text = titleText
-
             val group = holder.findViewById(R.id.theme_choice_group) as MaterialButtonToggleGroup
             ThemeChoiceStrip.bind(group, selectedMode) { mode ->
                 selectedMode = mode

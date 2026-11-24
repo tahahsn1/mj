@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">以下内容会为每份文档单独记住：\n阅读位置和缩放。\n阅读方向和隐藏的页边距。\n自动滚动速度。\n文字模式选项。</string>
     <string name="features_custom_languages_title">语言</string>
     <string name="features_custom_languages_body">界面支持 15 种语言。</string>
-    <string name="done">完成</string>
     <string name="results">搜索结果</string>
     <string name="search_no_results">未找到结果</string>
     <string name="ok">确认</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">更改已保存</string>
     <string name="highlight_failed">无法添加高亮</string>
     <string name="search_results">搜索结果</string>
-    <string name="search_result_page_label">页\n%1$d</string>
+    <string name="search_result_page_label">页 %1$d</string>
     <string name="copy">复制</string>
     <string name="copy_all">全部复制</string>
     <string name="highlight_update_failed">无法更新高亮</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">未开始</string>
     <string name="home_filter_bookmarked">有书签</string>
     <string name="home_filter_has_notes">有笔记</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">正在查找 PDF… 已找到 %1$d 个</string>
     <string name="home_scan_reading_details">正在读取 PDF 详情… %1$d/%2$d</string>
     <string name="home_scan_incomplete">扫描未完成… 已找到 %1$d 个 PDF</string>
@@ -1058,4 +1056,11 @@
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>
+    <string name="rounded_page_corners">圆角页面</string>
+    <string name="rounded_page_corners_summary">隐藏页边距时自动关闭</string>
+    <string name="auto_scroll_reverse">反转方向</string>
+    <string name="auto_scroll_slower">减速</string>
+    <string name="auto_scroll_faster">加速</string>
+    <string name="auto_scroll_play">开始自动滚动</string>
+    <string name="auto_scroll_pause">暂停自动滚动</string>
 </resources>

@@ -13,6 +13,8 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
@@ -21,6 +23,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.destructiveDialogBuilder
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
@@ -39,7 +42,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPin
 import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.core.debug.DebugRootDescription
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
-import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
+import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.ui.about.WhatsNewActivity
 import com.gitlab.mudlej.MjPdfReader.ui.about.WhatsNewRelease
@@ -50,7 +53,6 @@ import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentRemover
 import com.gitlab.mudlej.MjPdfReader.core.io.PersistedGrantKeeper
-import com.gitlab.mudlej.MjPdfReader.core.text.StringUtil.formatEnumToTitle
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanRefreshReason
 import com.google.android.material.color.MaterialColors
@@ -235,12 +237,15 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     }
 
     private fun setupWindowChrome() {
-        ColorUtil.applySystemBarIconColors(this, window)
+        WindowChrome.matchSystemBarIcons(this, window)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val bottomInset = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            if (view.paddingBottom != bottomInset) {
-                view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, bottomInset)
-            }
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+            val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            binding.appBarLayout.updatePadding(top = topInset)
+            binding.homeStatusBarScrim.updateLayoutParams { height = topInset }
             insets
         }
     }
@@ -404,22 +409,10 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             if (menuItem.itemId == R.id.homeMenuOption) {
                 menuDialog.show()
                 true
-            } else if (menuItem.itemId == R.id.homeFilterOption) {
-                showHomeFilterSheet(this, libraryTab.currentFilter()) { filter ->
-                    libraryTab.selectFilter(filter)
-                    updateFilterOption()
-                }
-                true
             } else {
                 false
             }
         }
-    }
-
-    private fun updateFilterOption() {
-        val item = binding.searchBar.menu.findItem(R.id.homeFilterOption) ?: return
-        item.isVisible = false
-        item.setIcon(if (libraryTab.currentFilter() == ListFilter.ALL) R.drawable.ic_filter else R.drawable.ic_filter_active)
     }
 
     private fun setupOpenFab() {
@@ -445,13 +438,13 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     }
 
     private fun setupPager() {
-        binding.homePager.adapter = HomeTabsAdapter { tab, recyclerView, swipeRefresh ->
+        binding.homePager.adapter = HomeTabsAdapter { tab, page ->
             when (tab) {
-                HomeTab.RECENT -> recentTab.attach(recyclerView)
-                HomeTab.LIBRARY -> libraryTab.attach(recyclerView)
-                HomeTab.FOLDERS -> foldersTab.attach(recyclerView)
+                HomeTab.RECENT -> recentTab.attach(page.recyclerView)
+                HomeTab.LIBRARY -> libraryTab.attach(page.recyclerView, page.chipRow)
+                HomeTab.FOLDERS -> foldersTab.attach(page.recyclerView)
             }
-            setupPullToRefresh(swipeRefresh)
+            setupPullToRefresh(page.swipeRefresh)
         }
         binding.homePager.offscreenPageLimit = HomeTab.entries.size - 1
 
@@ -474,13 +467,11 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         binding.homeTabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
                 binding.homeHeadline.text = tab.text
-                updateFilterOption()
             }
             override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
         })
         binding.homeHeadline.text = binding.homeTabs.getTabAt(binding.homeTabs.selectedTabPosition)?.text
-        binding.homeTabs.post { updateFilterOption() }
 
         binding.homePager.setCurrentItem(pref.getHomeTab().ordinal, false)
         binding.homePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -727,7 +718,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
 
     private fun statusBatch(items: List<HomeItem>) {
         val labels = ReadingStatus.entries
-            .map { it.name.formatEnumToTitle() }
+            .map { getString(it.labelRes) }
             .toTypedArray()
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.home_set_status)
@@ -769,7 +760,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     }
 
     private fun deleteBatch(items: List<HomeItem>) {
-        MaterialAlertDialogBuilder(this)
+        destructiveDialogBuilder(this)
             .setTitle(R.string.delete_dialog_title)
             .setMessage(
                 resources.getQuantityString(

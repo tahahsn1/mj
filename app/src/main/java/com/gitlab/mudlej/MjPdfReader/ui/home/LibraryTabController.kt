@@ -10,6 +10,7 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeTiming
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeChipRowBinding
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
@@ -50,11 +51,6 @@ class LibraryTabController(
         functions = functions,
         onGrantAccessClicked = onGrantAccessClicked,
         onScanSetupClicked = onScanSetupClicked,
-        selectedFilter = ::currentFilter,
-        onChipSelected = { filter ->
-            pref.setListFilter(filter)
-            onFilterChanged()
-        },
         onActiveFilterClicked = onActiveFilterClicked,
         onActiveFilterCleared = {
             pref.setLibraryFilter(LibraryFilter.NONE)
@@ -86,7 +82,17 @@ class LibraryTabController(
         onPresentationInvalidated = { if (!hostStopped) onPresentationInvalidated() },
     )
 
-    fun attach(recyclerView: RecyclerView) = viewport.attach(recyclerView)
+    private var chipRow: LibraryChipRow? = null
+
+    fun attach(recyclerView: RecyclerView, chips: ItemHomeChipRowBinding? = null) {
+        viewport.attach(recyclerView)
+        chipRow = chips?.let {
+            LibraryChipRow(it) { filter ->
+                pref.setListFilter(filter)
+                onFilterChanged()
+            }.also { row -> row.show(currentFilter()) }
+        }
+    }
 
     fun onHostStopped() {
         hostStopped = true
@@ -103,12 +109,7 @@ class LibraryTabController(
         onPresentationInvalidated()
     }
 
-    fun currentFilter(): ListFilter = presentation.currentFilter()
-
-    fun selectFilter(filter: ListFilter) {
-        pref.setListFilter(filter)
-        onFilterChanged()
-    }
+    private fun currentFilter(): ListFilter = presentation.currentFilter()
 
     suspend fun render(allItems: List<HomeItem>, index: LibraryIndex) {
         renderMutex.withLock {
@@ -143,6 +144,7 @@ class LibraryTabController(
                 val fromTop = presentedOrder != null && presentedOrder != order
                 if (!viewport.submit(plan, planned.change, fromTop)) return@withContext
                 presentedOrder = order
+                chipRow?.show(plan.filter)
                 val changed = presentation.commit(planned)
                 if (BuildConfig.DEBUG) {
                     HomeDebugState.noteRendered(HomeTab.LIBRARY, plan.items.size)

@@ -2,21 +2,20 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.links
 
-import androidx.recyclerview.widget.RecyclerView
-import com.gitlab.mudlej.MjPdfReader.pdf.Link
 import com.gitlab.mudlej.MjPdfReader.databinding.LinkItemBinding
+import com.gitlab.mudlej.MjPdfReader.pdf.Link
+import com.google.android.material.listitem.ListItemViewHolder
 
 class LinkViewHolder(
     private val binding: LinkItemBinding,
     private val linkFunctions: LinkFunctions,
-    private val activity: LinksActivity
-) : RecyclerView.ViewHolder(binding.root) {
+) : ListItemViewHolder(binding.root) {
+
     fun bind(link: Link) {
-        //binding.linkText.text = link.text     // not extracted yet
         binding.linkUri.text = link.url
         binding.linkPageNumber.text = link.pageNumber.toString()
 
-        binding.linkTextsLayout.setOnClickListener {
+        binding.linkCard.setOnClickListener {
             linkFunctions.onLinkClicked(link)
         }
         binding.linkPageNumber.setOnClickListener {

@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 import android.net.Uri
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -345,6 +346,9 @@ internal class HomeRendering(
         val typed = { binding.searchView.editText.text?.toString().orEmpty() }
         if (query != typed()) return
         searchResultsAdapter.submitChangeInPlace(results, change, isCurrent = { query == typed() })
+        if (query == typed()) {
+            binding.searchEmptyState.isVisible = query.isNotBlank() && results.isEmpty()
+        }
     }
 
     fun showStats() {

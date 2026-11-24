@@ -3,12 +3,11 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 
 import android.content.Context
-import android.view.ContextThemeWrapper
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.LinearLayout
-import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.ItemReaderOverlayButtonBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.AutoScrollManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullScreenOptionsManager
 import com.google.android.material.button.MaterialButton
@@ -92,24 +91,10 @@ class FullScreenButtonController(
     }
 
     private fun createActionButton(action: ConfigurableAction): MaterialButton {
-        val button = MaterialButton(ContextThemeWrapper(context, R.style.ThemeOverlay_FullScreenOverlayButton)).apply {
-            val margin = resources.getDimensionPixelSize(R.dimen.fs_button_vertical_margin)
-            val padding = resources.getDimensionPixelSize(R.dimen.fs_button_padding)
-            val paddingEnd = resources.getDimensionPixelSize(R.dimen.fs_button_padding_end)
-
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply {
-                setMargins(0, margin, 0, margin)
-            }
-            iconGravity = MaterialButton.ICON_GRAVITY_START
-            iconSize = resources.getDimensionPixelSize(R.dimen.fs_button_size)
-            isToggleCheckedStateOnClick = false
-            setPaddingRelative(padding, padding, paddingEnd, padding)
-            setOnClickListener { actionResolver.perform(action.id) }
-        }
-        binding.fullScreenButtonsList.addView(button)
+        val button = ItemReaderOverlayButtonBinding.inflate(
+            LayoutInflater.from(context), binding.fullScreenButtonsList, true,
+        ).root
+        button.setOnClickListener { actionResolver.perform(action.id) }
         fullScreenOptionsManager.registerFullScreenButton(button, context.getString(action.titleRes))
         return button
     }

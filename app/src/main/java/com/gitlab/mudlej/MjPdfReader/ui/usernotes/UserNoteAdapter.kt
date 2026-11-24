@@ -3,25 +3,28 @@
 package com.gitlab.mudlej.MjPdfReader.ui.usernotes
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.graphics.Paint
-import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
 import com.gitlab.mudlej.MjPdfReader.core.io.localizeDate
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupAdapter
 import com.gitlab.mudlej.MjPdfReader.databinding.RowUserNoteBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
+import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.setTableOfContentsPath
+import com.google.android.material.listitem.ListItemViewHolder
 
 class UserNoteAdapter(
     private val onClick: (SweptHighlight) -> Unit,
     private val notesMode: Boolean,
-) : ListAdapter<SweptHighlight, UserNoteAdapter.UserNoteViewHolder>(SweptHighlightComparator) {
+) : ListGroupAdapter<SweptHighlight, UserNoteAdapter.UserNoteViewHolder>(SweptHighlightComparator) {
 
     private val expandedKeys = mutableSetOf<String>()
 
@@ -37,8 +40,8 @@ class UserNoteAdapter(
         return UserNoteViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: UserNoteViewHolder, position: Int) {
-        holder.bind(getItem(position))
+    override fun bindRow(holder: UserNoteViewHolder, item: SweptHighlight) {
+        holder.bind(item)
     }
 
     private fun keyOf(item: SweptHighlight): String {
@@ -48,14 +51,11 @@ class UserNoteAdapter(
 
     inner class UserNoteViewHolder(
         private val binding: RowUserNoteBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    ) : ListItemViewHolder(binding.root) {
 
         fun bind(item: SweptHighlight) {
             val context = binding.root.context
-            binding.colorStrip.background = GradientDrawable().apply {
-                cornerRadius = 3f * context.resources.displayMetrics.density
-                setColor(item.color)
-            }
+            binding.colorStrip.backgroundTintList = ColorStateList.valueOf(item.color)
 
             val quoted = item.quotedText.trim().let { if (it.isBlank()) "" else "“$it”" }
             val note = item.note.trim()
@@ -64,32 +64,40 @@ class UserNoteAdapter(
 
             val expanded = keyOf(item) in expandedKeys
 
+            val quoteView = if (notesMode) binding.secondaryText else binding.primaryText
+            val noteView = if (notesMode) binding.primaryText else binding.secondaryText
+            TextViewCompat.setTextAppearance(
+                binding.primaryText,
+                if (notesMode) R.style.TextAppearance_App_ListScreen_Note else R.style.TextAppearance_App_ListScreen_Quote,
+            )
+            TextViewCompat.setTextAppearance(
+                binding.secondaryText,
+                if (notesMode) R.style.TextAppearance_App_ListScreen_Quote_Supporting else R.style.TextAppearance_App_ListScreen_Note_Supporting,
+            )
+            quoteView.paintFlags = underlineFlags(quoteView.paintFlags, item.underline)
+            noteView.paintFlags = underlineFlags(noteView.paintFlags, false)
+
             binding.primaryText.text = primary
-            binding.primaryText.maxLines = if (expanded) Int.MAX_VALUE else 2
+            binding.primaryText.maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_LINES
             binding.primaryText.setTextIsSelectable(false)
 
             val hasSecondary = secondary.isNotBlank()
-            binding.secondaryText.visibility = if (expanded && hasSecondary) View.VISIBLE else View.GONE
+            binding.secondaryText.isVisible = expanded && hasSecondary
             binding.secondaryText.text = secondary
-            binding.secondaryText.setTypeface(null, if (notesMode) android.graphics.Typeface.ITALIC else android.graphics.Typeface.NORMAL)
-            val quoteView = if (notesMode) binding.secondaryText else binding.primaryText
-            val otherView = if (notesMode) binding.primaryText else binding.secondaryText
-            quoteView.paintFlags = underlineFlags(quoteView.paintFlags, item.underline)
-            otherView.paintFlags = underlineFlags(otherView.paintFlags, false)
 
             binding.notePagePill.text = context.getString(R.string.bookmark_page_label, item.pageIndex + 1)
 
             val tocPath = tableOfContentsPathResolver.resolve(item.pageIndex)
-            binding.noteLocationPill.visibility = if (expanded && tocPath != null) View.VISIBLE else View.GONE
-            binding.noteLocationPill.text = tocPath
+            binding.noteLocationPill.isVisible = expanded && tocPath != null
+            binding.noteLocationPill.setTableOfContentsPath(tocPath)
 
             val date = convertDateString(item.creationDate)?.let { localizeDate(it, context.resources.configuration) }
-            binding.noteDate.visibility = if (expanded && date != null) View.VISIBLE else View.GONE
+            binding.noteDate.isVisible = expanded && date != null
             binding.noteDate.text = date
 
             val canExpand = hasSecondary || tocPath != null || date != null
             binding.expandArrow.visibility = if (canExpand) View.VISIBLE else View.INVISIBLE
-            binding.expandArrow.setImageResource(
+            binding.expandArrow.setIconResource(
                 if (expanded) R.drawable.ic_small_arrow_up else R.drawable.ic_small_arrow_down
             )
             binding.expandArrow.contentDescription =
@@ -100,7 +108,7 @@ class UserNoteAdapter(
                 notifyItemChanged(bindingAdapterPosition)
             }
 
-            binding.root.setOnClickListener { onClick(item) }
+            binding.userNoteCard.setOnClickListener { onClick(item) }
         }
     }
 
@@ -122,5 +130,9 @@ class UserNoteAdapter(
         override fun areContentsTheSame(oldItem: SweptHighlight, newItem: SweptHighlight): Boolean {
             return oldItem == newItem
         }
+    }
+
+    private companion object {
+        const val COLLAPSED_LINES = 2
     }
 }

@@ -32,7 +32,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.gotopage.GoToPageActivity
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.showGoToPageDialog
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsState
-import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
+import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
 import com.google.android.material.slider.Slider
@@ -119,12 +119,12 @@ class TextModeActivity : AppCompatActivity() {
     }
 
     private fun setupWindowChrome() {
-        ColorUtil.colorize(this, window, supportActionBar)
-        ColorUtil.enterFullscreen(window)
+        WindowChrome.show(this, window, supportActionBar)
+        WindowChrome.enterFullscreen(window)
         ViewCompat.setOnApplyWindowInsetsListener(binding.readerControlsCard) { view, insets ->
             val bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             val params = view.layoutParams as ViewGroup.MarginLayoutParams
-            val margin = (12 * resources.displayMetrics.density).toInt() + bottomInset
+            val margin = resources.getDimensionPixelSize(R.dimen.spacing_medium) + bottomInset
             if (params.bottomMargin != margin) {
                 params.bottomMargin = margin
                 view.layoutParams = params
@@ -151,6 +151,7 @@ class TextModeActivity : AppCompatActivity() {
     }
 
     private fun startDocumentSetup() {
+        applyReaderTheme()
         setupJob = lifecycleScope.launch {
             showLoading()
             if (!contentLoader.open(pdfUri, pdfPassword)) {
@@ -365,10 +366,12 @@ class TextModeActivity : AppCompatActivity() {
     }
 
     private fun applyReaderTheme() {
-        val colors = settings.theme.colors(binding.root)
+        val colors = settings.theme.colors(this)
+        window.decorView.setBackgroundColor(colors.background)
         binding.textModeRoot.setBackgroundColor(colors.background)
         binding.textPagesRecyclerView.setBackgroundColor(colors.background)
         binding.message.setTextColor(colors.label)
+        binding.progressBar.setIndicatorColor(colors.label)
     }
 
     private fun scrollToPage(pageIndex: Int) {
@@ -488,7 +491,7 @@ class TextModeActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            ColorUtil.enterFullscreen(window)
+            WindowChrome.enterFullscreen(window)
         }
     }
 
@@ -520,11 +523,12 @@ class TextModeActivity : AppCompatActivity() {
 
     private fun showLoading() {
         binding.progressBar.visibility = View.VISIBLE
-        binding.message.visibility = View.GONE
+        binding.message.visibility = View.VISIBLE
     }
 
     private fun hideLoading() {
         binding.progressBar.visibility = View.GONE
+        binding.message.visibility = View.GONE
     }
 
     private fun badFileExit() {

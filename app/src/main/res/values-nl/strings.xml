@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Voor elk document apart onthouden:\nLeespositie en zoom.\nLeesrichting en verborgen marges.\nSnelheid van automatisch bladeren.\nOpties van Tekstmodus.</string>
     <string name="features_custom_languages_title">Talen</string>
     <string name="features_custom_languages_body">De interface is beschikbaar in 15 talen.</string>
-    <string name="done">KLAAR</string>
     <string name="results">ZOEKRESULTATEN</string>
     <string name="search_no_results">Geen resultaten gevonden</string>
     <string name="ok">OK</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Wijzigingen opgeslagen</string>
     <string name="highlight_failed">Kon markering niet toevoegen</string>
     <string name="search_results">Zoekresultaten</string>
-    <string name="search_result_page_label">PAGINA\n%1$d</string>
+    <string name="search_result_page_label">Pagina %1$d</string>
     <string name="copy">Kopiëren</string>
     <string name="copy_all">Alles kopiëren</string>
     <string name="highlight_update_failed">Kon markering niet bijwerken</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Niet begonnen</string>
     <string name="home_filter_bookmarked">Met bladwijzers</string>
     <string name="home_filter_has_notes">Met notities</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDF\'s zoeken… %1$d gevonden</string>
     <string name="home_scan_reading_details">PDF-details lezen… %1$d van %2$d</string>
     <string name="home_scan_incomplete">Scan onvolledig… %1$d PDF\'s gevonden</string>
@@ -1068,4 +1066,11 @@
         <item quantity="one">%d seconde</item>
         <item quantity="other">%d seconden</item>
     </plurals>
+    <string name="rounded_page_corners">Paginahoeken afronden</string>
+    <string name="rounded_page_corners_summary">Wordt automatisch uitgeschakeld terwijl marges verborgen zijn</string>
+    <string name="auto_scroll_reverse">Richting omkeren</string>
+    <string name="auto_scroll_slower">Langzamer</string>
+    <string name="auto_scroll_faster">Sneller</string>
+    <string name="auto_scroll_play">Automatisch bladeren starten</string>
+    <string name="auto_scroll_pause">Automatisch bladeren pauzeren</string>
 </resources>

@@ -50,32 +50,35 @@ class HeroCarouselAdapter(
         fun bind(item: HomeItem) {
             binding.title.text = item.title
 
+            val context = binding.root.context
             if (item.length > 0) {
-                binding.progressLabel.visibility = View.VISIBLE
-                binding.progressLabel.text = binding.root.context.getString(
-                    R.string.home_hero_progress_template,
-                    item.progressPercent,
-                    item.pageNumber + 1,
-                    item.length,
-                )
+                binding.progressLabel.root.visibility = View.VISIBLE
+                binding.pageCountLabel.root.visibility = View.VISIBLE
+                binding.progressLabel.root.text = context.getString(R.string.home_hero_percent_template, item.progressPercent)
+                binding.pageCountLabel.root.text =
+                    context.getString(R.string.home_hero_page_count_template, item.pageNumber + 1, item.length)
             } else {
-                binding.progressLabel.visibility = View.GONE
+                binding.progressLabel.root.visibility = View.GONE
+                binding.pageCountLabel.root.visibility = View.GONE
             }
             binding.progress.progress = item.progressPercent
 
             if (item.hasBeenOpened) {
-                binding.lastOpenedLabel.visibility = View.VISIBLE
-                binding.lastOpenedLabel.text =
+                binding.lastOpenedLabel.root.visibility = View.VISIBLE
+                binding.lastOpenedLabel.root.text =
                     formatRelativeDate(binding.root.context, item.lastOpened)
             } else {
-                binding.lastOpenedLabel.visibility = View.GONE
+                binding.lastOpenedLabel.root.visibility = View.GONE
             }
 
             val coverWidthPx = (COVER_WIDTH_DP * binding.root.resources.displayMetrics.density).toInt()
             coverCache.bind(binding.cover, item.coverKey, item.uri, coverWidthPx, scope)
 
             binding.heroInnerCard.setOnClickListener { functions.onItemClicked(item) }
-            binding.heroInnerCard.setOnLongClickListener { functions.onItemLongClicked(item) }
+            binding.heroInnerCard.setOnLongClickListener {
+                functions.onItemOptionsClicked(item)
+                true
+            }
         }
     }
 

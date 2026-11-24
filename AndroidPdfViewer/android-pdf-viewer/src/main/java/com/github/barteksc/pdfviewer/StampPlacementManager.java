@@ -13,7 +13,6 @@ import com.shockwave.pdfium.util.SizeF;
 
 final class StampPlacementManager {
 
-    private static final int ACCENT_COLOR = 0xFF3F51B5;
     private static final float HANDLE_RADIUS_DP = 6f;
     private static final float HANDLE_TOUCH_RADIUS_DP = 22f;
     private static final float DISCARD_RADIUS_DP = 9f;
@@ -66,17 +65,20 @@ final class StampPlacementManager {
         strokePaint.setStrokeJoin(Paint.Join.ROUND);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(BORDER_STROKE_WIDTH_DP * density);
-        borderPaint.setColor(ACCENT_COLOR);
         borderPaint.setPathEffect(new DashPathEffect(
                 new float[]{BORDER_DASH_LENGTH_DP * density, BORDER_GAP_LENGTH_DP * density}, 0));
         handlePaint.setStyle(Paint.Style.FILL);
-        handlePaint.setColor(ACCENT_COLOR);
         discardFillPaint.setStyle(Paint.Style.FILL);
-        discardFillPaint.setColor(ACCENT_COLOR);
         discardGlyphPaint.setStyle(Paint.Style.STROKE);
-        discardGlyphPaint.setColor(Color.WHITE);
         discardGlyphPaint.setStrokeCap(Paint.Cap.ROUND);
         discardGlyphPaint.setStrokeWidth(DISCARD_GLYPH_STROKE_DP * density);
+    }
+
+    void setAccentColors(int accentColor, int onAccentColor) {
+        borderPaint.setColor(accentColor);
+        handlePaint.setColor(accentColor);
+        discardFillPaint.setColor(accentColor);
+        discardGlyphPaint.setColor(onAccentColor);
     }
 
     void start(int pageIndex, RectF rect, float[][] strokes, int color, float normalizedStrokeWidth) {

@@ -41,6 +41,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.AsyncTask;
@@ -95,6 +96,7 @@ import com.github.barteksc.pdfviewer.util.FitPolicy;
 import com.github.barteksc.pdfviewer.util.MathUtils;
 import com.github.barteksc.pdfviewer.util.SnapEdge;
 import com.github.barteksc.pdfviewer.util.Util;
+import com.google.android.material.color.MaterialColors;
 import com.shockwave.pdfium.PdfDocument;
 import com.shockwave.pdfium.PdfiumCore;
 import com.shockwave.pdfium.util.Size;
@@ -1015,6 +1017,9 @@ public class PDFView extends RelativeLayout {
         textSelectionManager = new TextSelectionManager(this);
         stampPlacementManager = new StampPlacementManager(this);
         noteFrameManager = new NoteFrameManager(this);
+        setEditHandleColors(
+                MaterialColors.getColor(this, R.attr.colorPrimary, Color.BLACK),
+                MaterialColors.getColor(this, R.attr.colorOnPrimary, Color.WHITE));
         dragPinchManager = new DragPinchManager(this, animationManager);
         pagesLoader = new PagesLoader(this);
 
@@ -1730,6 +1735,7 @@ public class PDFView extends RelativeLayout {
         drawNightModeNotes(canvas, visiblePages);
         drawSearchMatches(canvas, visiblePages);
         drawSelectedHighlightAnnotation(canvas);
+        drawPageCornerMasks(canvas, visiblePages);
 
         if (textSelectionManager != null) {
             textSelectionManager.draw(canvas);
@@ -1745,6 +1751,61 @@ public class PDFView extends RelativeLayout {
 
         canvas.translate(-currentXOffset, -currentYOffset);
     }
+
+    public void setEditHandleColors(int accentColor, int onAccentColor) {
+        if (stampPlacementManager != null) {
+            stampPlacementManager.setAccentColors(accentColor, onAccentColor);
+        }
+        if (noteFrameManager != null) {
+            noteFrameManager.setAccentColor(accentColor);
+        }
+        invalidate();
+    }
+
+    public void setPageCornerRadius(float radiusPx) {
+        pageCornerRadius = Math.max(0f, radiusPx);
+        invalidate();
+    }
+
+    private void drawPageCornerMasks(Canvas canvas, Set<Integer> pages) {
+        if (pageCornerRadius <= 0f || cropMargins || pdfFile == null || !pagesAreSeparated()) {
+            return;
+        }
+        Drawable bg = getBackground();
+        int color = bg instanceof ColorDrawable
+            ? ((ColorDrawable) bg).getColor()
+            : (nightMode ? Color.BLACK : Color.WHITE);
+        pageCornerPaint.setColor(color);
+        for (Integer page : pages) {
+            if (page == null || page < 0 || page >= pdfFile.getPagesCount()) {
+                continue;
+            }
+            float left, top;
+            if (swipeVertical) {
+                left = pdfFile.getSecondaryPageOffset(page, zoom);
+                top = pdfFile.getPageOffset(page, zoom);
+            } else {
+                top = pdfFile.getSecondaryPageOffset(page, zoom);
+                left = pdfFile.getPageOffset(page, zoom);
+            }
+            SizeF size = pdfFile.getPageSize(page);
+            float right = left + toCurrentScale(size.getWidth());
+            float bottom = top + toCurrentScale(size.getHeight());
+            pageCornerPath.rewind();
+            pageCornerPath.setFillType(Path.FillType.EVEN_ODD);
+            pageCornerPath.addRect(left - 1f, top - 1f, right + 1f, bottom + 1f, Path.Direction.CW);
+            pageCornerPath.addRoundRect(left, top, right, bottom, pageCornerRadius, pageCornerRadius, Path.Direction.CW);
+            canvas.drawPath(pageCornerPath, pageCornerPaint);
+        }
+    }
+
+    private boolean pagesAreSeparated() {
+        return spacingPx > 0 || autoSpacing;
+    }
+
+    private float pageCornerRadius = 0f;
+    private final Paint pageCornerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path pageCornerPath = new Path();
 
     private void drawFormFieldIndicators(Canvas canvas, Set<Integer> pages) {
         if (pdfFile == null || pages == null || pages.isEmpty()) {
@@ -3193,6 +3254,19 @@ public class PDFView extends RelativeLayout {
         PdfDocument.HighlightAnnotation first = HighlightHitTesting.findHighlightAnnotationMatching(
                 annotations, request.pdfRects);
         return first == null ? null : toHighlightAnnotation(page, annotations, first);
+    }
+
+    public Integer getHighlightAnnotationColor(HighlightAnnotation annotation) {
+        if (pdfFile == null || annotation == null) {
+            return null;
+        }
+        List<PdfDocument.HighlightAnnotation> annotations = pdfFile.peekHighlightAnnotations(annotation.pageIndex);
+        if (annotations == null || annotations.isEmpty()) {
+            return null;
+        }
+        PdfDocument.HighlightAnnotation hit = HighlightHitTesting.findHighlightAnnotation(
+                annotations, annotation.groupKey, annotation.annotationIndex);
+        return hit == null ? null : hit.getColor();
     }
 
     public boolean setHighlightAnnotationColor(HighlightAnnotation annotation, int color) {

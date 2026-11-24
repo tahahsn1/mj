@@ -6,26 +6,19 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="6dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="14dp">
+    android:paddingStart="@dimen/spacing_extra_small"
+    android:paddingTop="@dimen/spacing_small"
+    android:paddingEnd="@dimen/spacing_extra_small"
+    android:paddingBottom="@dimen/home_grid_cell_padding_bottom">
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/coverCard"
+        style="@style/Widget.App.Home.GridCover"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checkable="true"
         android:clickable="true"
-        android:focusable="true"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
-        app:cardCornerRadius="18dp"
-        app:cardElevation="3dp"
-        app:cardForegroundColor="@color/home_card_checked_foreground"
-        app:checkedIcon="@drawable/ic_home_selection_check"
-        app:checkedIconGravity="TOP_START"
-        app:checkedIconTint="@null"
-        app:strokeColor="?attr/colorOutlineVariant"
-        app:strokeWidth="1dp">
+        android:focusable="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -53,18 +46,18 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:trackStopIndicatorSize="0dp"
-                app:trackThickness="6dp"
+                app:trackThickness="@dimen/home_grid_progress_thickness"
                 tools:progress="40"
                 tools:visibility="visible" />
 
             <FrameLayout
                 android:id="@+id/progressBadge"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="8dp"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/home_grid_badge_background"
-                android:elevation="2dp"
+                android:layout_width="@dimen/home_progress_ring_badge"
+                android:layout_height="@dimen/home_progress_ring_badge"
+                android:layout_marginEnd="@dimen/spacing_small"
+                android:layout_marginBottom="@dimen/spacing_small"
+                android:background="@drawable/bg_home_progress_ring"
+                android:elevation="@dimen/elevation_level1"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/cover"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -76,18 +69,17 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     app:indicatorColor="?attr/colorPrimary"
-                    app:indicatorSize="34dp"
+                    app:indicatorSize="@dimen/home_progress_ring_size"
                     app:trackColor="?attr/colorPrimaryContainer"
-                    app:trackThickness="4dp" />
+                    app:trackThickness="@dimen/home_progress_ring_thickness" />
 
                 <TextView
                     android:id="@+id/progressPercent"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:fontFamily="sans-serif-medium"
+                    android:textAppearance="@style/TextAppearance.App.Home.ProgressRing"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="10sp"
                     tools:text="42" />
             </FrameLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -96,7 +88,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="@dimen/spacing_medium"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -104,10 +96,11 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingStart="2dp">
+            android:paddingStart="@dimen/spacing_hairline">
 
             <com.gitlab.mudlej.MjPdfReader.ui.home.FilenameTextView
                 android:id="@+id/title"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -118,9 +111,10 @@
 
             <TextView
                 android:id="@+id/lastOpenedLabel"
+                android:textAlignment="viewStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="@dimen/spacing_hairline"
                 android:maxLines="1"
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
@@ -131,8 +125,10 @@
 
         <ImageButton
             android:id="@+id/optionsButton"
-            android:layout_width="22dp"
-            android:layout_height="28dp"
+            android:layout_width="@dimen/home_grid_options_width"
+            android:layout_height="@dimen/home_grid_options_height"
+            android:layout_marginTop="@dimen/home_grid_options_offset_top"
+            android:layout_marginEnd="@dimen/home_grid_options_offset_end"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/home_menu_title"
             android:src="@drawable/ic_more_vert"

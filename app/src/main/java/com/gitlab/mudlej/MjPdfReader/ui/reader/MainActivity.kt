@@ -16,6 +16,7 @@ import android.os.Bundle
 import android.os.StrictMode
 import android.util.Log
 import android.util.Patterns
+import android.util.TypedValue
 import android.view.Display
 import android.view.KeyEvent
 import android.view.Menu
@@ -29,9 +30,11 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.annotation.MainThread
+import androidx.appcompat.app.ActionBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
@@ -51,7 +54,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.pdfShareIntent
 import com.gitlab.mudlej.MjPdfReader.core.io.plainTextShareIntent
 import com.gitlab.mudlej.MjPdfReader.core.io.publicDownloadsCopy
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
-import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
+import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightMode
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlay
 import com.gitlab.mudlej.MjPdfReader.core.ui.clearIncognitoNightMode
@@ -68,6 +71,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfPasswordException
 import java.io.File
 import java.io.FileNotFoundException
+import kotlin.math.roundToInt
 import kotlin.system.exitProcess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -157,7 +161,11 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setCustomActionBar()
-        ColorUtil.colorize(this, window, supportActionBar)
+        if (vm.isFullScreenToggled) {
+            WindowChrome.enterFullscreen(window, drawUnderCutout = true)
+        } else {
+            WindowChrome.show(this, window, supportActionBar)
+        }
 
         // To avoid FileUriExposedException, (https://stackoverflow.com/questions/38200282/)
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().build())
@@ -302,6 +310,13 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         val customView: View = layoutInflater.inflate(R.layout.actionbar_title, null)
         appTitlePageNumber = customView.findViewById(R.id.actionbarPageNumber)
         appTitle = customView.findViewById(R.id.actionbarTitle)
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            appTitle,
+            resources.getDimensionPixelSize(R.dimen.top_bar_title_min_text_size),
+            appTitle.textSize.roundToInt(),
+            1,
+            TypedValue.COMPLEX_UNIT_PX,
+        )
         appTitleIncognitoIcon = customView.findViewById(R.id.actionbarIncognitoIcon)
         appTitleIncognitoIcon.visibility = if (vm.incognito) View.VISIBLE else View.GONE
 
@@ -315,7 +330,10 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         appTitlePageNumber.setOnClickListener { titleClickListener() }
 
         // Apply the custom view
-        actionBar?.customView = customView
+        actionBar?.setCustomView(
+            customView,
+            ActionBar.LayoutParams(ActionBar.LayoutParams.MATCH_PARENT, ActionBar.LayoutParams.MATCH_PARENT),
+        )
     }
 
     private fun updateHomeUpIndicator() {
@@ -390,6 +408,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
             R.string.discard_unsaved_highlights_title,
             getString(R.string.discard_unsaved_highlights_message),
             R.string.discard,
+            destructive = true,
         ) {
             clearUnsavedAnnotationState()
             reloadPdf()
@@ -515,10 +534,10 @@ class MainActivity : AppCompatActivity(), ReaderUi {
 
     override fun updateDirtyUiPosition() {
         val params = binding.saveAnnotationsFab.layoutParams as ConstraintLayout.LayoutParams
-        val defaultBottomMargin = (24 * resources.displayMetrics.density).toInt()
+        val defaultBottomMargin = resources.getDimensionPixelSize(R.dimen.section_gap)
         val cardAtBottom = reader.inlineAnnotationActionController.isCardAtBottom()
         val bottomMargin = if (cardAtBottom && binding.textSelectionActionCard.height > 0) {
-            binding.textSelectionActionCard.height + (32 * resources.displayMetrics.density).toInt()
+            binding.textSelectionActionCard.height + resources.getDimensionPixelSize(R.dimen.spacing_huge)
         } else {
             defaultBottomMargin
         }
@@ -606,6 +625,9 @@ class MainActivity : AppCompatActivity(), ReaderUi {
 
     public override fun onResume() {
         super.onResume()
+        if (::reader.isInitialized) {
+            reader.pdfThemeController.applyPageCorners()
+        }
         closeOtherReaderWindows()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (pref.getScreenOn()) {
@@ -633,11 +655,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
 
     private fun updatePickFileButtonVisibility() {
         val noDocument = pdf.uri == null || documentLoader.state is LoadState.Failed
-        binding.pickFileButton.visibility = if (noDocument && onlinePdfController.downloadingUrl == null) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
+        binding.showPickFileState(noDocument && onlinePdfController.downloadingUrl == null)
     }
 
     private fun closeOtherReaderWindows() {

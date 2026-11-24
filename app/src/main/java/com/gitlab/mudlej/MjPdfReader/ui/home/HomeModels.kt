@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 import android.text.TextUtils
 import androidx.annotation.StringRes
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 
 enum class HomeTab { RECENT, LIBRARY, FOLDERS }
 
@@ -43,3 +44,14 @@ enum class LibraryFilter(@StringRes val labelRes: Int) {
 }
 
 enum class ScanMode { NOT_CONFIGURED, WHOLE_DEVICE, SELECTED_LOCATIONS }
+
+@get:StringRes
+val ReadingStatus.labelRes: Int
+    get() = when (this) {
+        ReadingStatus.UNSET -> R.string.none
+        ReadingStatus.TO_READ -> R.string.home_chip_to_read
+        ReadingStatus.READING -> R.string.home_chip_reading
+        ReadingStatus.ON_HOLD -> R.string.home_chip_on_hold
+        ReadingStatus.COMPLETED -> R.string.home_chip_completed
+        ReadingStatus.ABANDONED -> R.string.home_chip_abandoned
+    }

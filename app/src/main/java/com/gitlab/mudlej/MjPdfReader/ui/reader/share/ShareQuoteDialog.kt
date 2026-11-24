@@ -80,7 +80,7 @@ fun showShareQuoteDialog(
     binding.reflowSwitch.setOnCheckedChangeListener { _, _ -> refreshPreview() }
     refreshPreview()
 
-    MaterialAlertDialogBuilder(activity, R.style.CompactMaterialAlertDialog)
+    MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_App_MaterialAlertDialog_Compact)
         .setTitle(R.string.share_quote)
         .setView(binding.root)
         .setPositiveButton(R.string.share) { _, _ ->

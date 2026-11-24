@@ -64,7 +64,7 @@ class PageTextCopier(
                     showNoTextInPageMessage()
                 }
                 else {
-                    showCopyPageTextDialog(activity, binding, pageNumber, pageText)
+                    showCopyPageTextDialog(activity, pageNumber, pageText)
                 }
             }
         }

@@ -20,7 +20,6 @@ import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeListRowBinding
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
 import com.gitlab.mudlej.MjPdfReader.core.io.formatRelativeDate
-import com.gitlab.mudlej.MjPdfReader.core.text.StringUtil.formatEnumToTitle
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -260,14 +259,16 @@ class LibraryAdapter(
 
         fun bind(item: HomeItem) {
             binding.title.text = item.title
-            binding.title.applyTitleLines(pref.getHomeGridTitleLines())
+            val titleLines = pref.getHomeGridTitleLines()
+            binding.title.applyTitleLines(titleLines)
+            binding.title.minLines = titleLines
 
             if (item.hasBeenOpened) {
                 binding.lastOpenedLabel.visibility = View.VISIBLE
                 binding.lastOpenedLabel.text =
                     formatRelativeDate(binding.root.context, item.lastOpened)
             } else {
-                binding.lastOpenedLabel.visibility = View.GONE
+                binding.lastOpenedLabel.visibility = View.INVISIBLE
             }
 
             val showBar = item.progressPercent > 0 && progressStyle == HomeProgressStyle.BAR
@@ -331,7 +332,7 @@ class LibraryAdapter(
 
             val inflater = LayoutInflater.from(container.context)
             parts.forEach { (text, accent) ->
-                val layout = if (accent) R.layout.home_meta_badge_accent else R.layout.home_meta_badge
+                val layout = if (accent) R.layout.home_meta_badge_status else R.layout.home_meta_badge
                 val badge = inflater.inflate(layout, container, false) as TextView
                 badge.text = text
                 container.addView(badge)
@@ -355,7 +356,7 @@ class LibraryAdapter(
                     pages = { context.resources.getQuantityString(R.plurals.home_pages, it, it) },
                     size = { Formatter.formatShortFileSize(context, it) },
                     lastOpened = { formatRelativeDate(context, item.lastOpened) },
-                    status = { it.name.formatEnumToTitle() },
+                    status = { context.getString(it.labelRes) },
                 ),
             )
         }

@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Se recuerda por separado para cada documento:\nPosición de lectura y zoom.\nDirección de lectura y márgenes ocultos.\nVelocidad de desplazamiento automático.\nOpciones de Modo Texto.</string>
     <string name="features_custom_languages_title">Idiomas</string>
     <string name="features_custom_languages_body">La interfaz está disponible en 15 idiomas.</string>
-    <string name="done">HECHO</string>
     <string name="results">RESULTADOS DE BÚSQUEDA</string>
     <string name="search_no_results">No se encontraron resultados</string>
     <string name="ok">OK</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Cambios guardados</string>
     <string name="highlight_failed">No se pudo agregar el resaltado</string>
     <string name="search_results">Resultados de Búsqueda</string>
-    <string name="search_result_page_label">PÁGINA\n%1$d</string>
+    <string name="search_result_page_label">Página %1$d</string>
     <string name="copy">Copiar</string>
     <string name="copy_all">Copiar Todo</string>
     <string name="highlight_update_failed">No se pudo actualizar el resaltado</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">No Empezados</string>
     <string name="home_filter_bookmarked">Con Marcadores</string>
     <string name="home_filter_has_notes">Con Notas</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Buscando PDF… %1$d encontrados</string>
     <string name="home_scan_reading_details">Leyendo detalles de PDF… %1$d de %2$d</string>
     <string name="home_scan_incomplete">Escaneo incompleto… %1$d PDF encontrados</string>
@@ -1070,4 +1068,11 @@
         <item quantity="one">%d segundo</item>
         <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="rounded_page_corners">Redondear Esquinas de Página</string>
+    <string name="rounded_page_corners_summary">Se desactiva automáticamente mientras los márgenes están ocultos</string>
+    <string name="auto_scroll_reverse">Invertir Dirección</string>
+    <string name="auto_scroll_slower">Más Lento</string>
+    <string name="auto_scroll_faster">Más Rápido</string>
+    <string name="auto_scroll_play">Iniciar Desplazamiento Automático</string>
+    <string name="auto_scroll_pause">Pausar Desplazamiento Automático</string>
 </resources>

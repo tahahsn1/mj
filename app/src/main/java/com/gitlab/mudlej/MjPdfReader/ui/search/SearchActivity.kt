@@ -9,6 +9,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -26,7 +27,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.ExtractorScreen
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
 import com.gitlab.mudlej.MjPdfReader.core.text.containsAccentInsensitive
-import com.gitlab.mudlej.MjPdfReader.core.ui.tintIconsForChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.tintIcons
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
@@ -55,6 +56,7 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
     private var pendingResultClick: SearchResult? = null
     private var ignoreAccents = false
     private var coordinatorListener: SearchCoordinator.Listener? = null
+    private var searchFinished = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         applyIncognitoNightModeFromIntent()
@@ -69,7 +71,7 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
         ignoreAccents = pref.getSearchIgnoreAccents()
         searchResultAdapter.ignoreAccents = ignoreAccents
 
-        extractorScreen.open("Failed to read text! (file move or deleted?)") { extractor ->
+        extractorScreen.open(getString(R.string.file_opening_error)) { extractor ->
             pdfExtractor = extractor
             initUi()
             initSearchResults()
@@ -158,7 +160,8 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
             binding.searchProgressBar.visibility = View.GONE
             searchResults = cachedSearchResults(cachedSession.hits)
             searchResultAdapter.nestedQuery = restoredNestedQuery
-            searchResultAdapter.submitList(visibleResultRows()) { restorePositionInList() }
+            searchFinished = true
+            submitRows(visibleResultRows()) { restorePositionInList() }
             postSearch()
             if (!restoredNestedQuery.isNullOrBlank()) {
                 invalidateOptionsMenu()
@@ -177,7 +180,8 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
 
             override fun onResults(results: List<SearchResult>, finished: Boolean) {
                 searchResults = results.toMutableList()
-                searchResultAdapter.submitList(visibleResultRows()) { restorePositionInList() }
+                searchFinished = finished
+                submitRows(visibleResultRows()) { restorePositionInList() }
                 title = "${"%,d".format(results.size)} ${getString(R.string.search_results)}"
                 if (finished) {
                     hideProgressBar()
@@ -233,12 +237,10 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
         if (::actionBarMenu.isInitialized) {
             configureSearchIcon(actionBarMenu, searchResults.isNotEmpty())
         }
-        // set up the title in the App Bar
         title = "${"%,d".format(searchResults.size)} ${getString(R.string.search_results)}"
 
-        // show too many results message
         if (searchResults.size > PDF.TOO_MANY_RESULTS) {
-            AppSnackbar.make(binding.root,getString(R.string.too_many_results_may_be_slow), Snackbar.LENGTH_INDEFINITE).also {
+            AppSnackbar.make(binding.root, getString(R.string.too_many_results_may_be_slow), Snackbar.LENGTH_INDEFINITE).also {
                 it.setAction(getText(R.string.ok)) { }
                 it.show()
             }
@@ -247,7 +249,7 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.search_menu, menu)
-        menu.tintIconsForChrome(this)
+        menu.tintIcons(this)
         actionBarMenu = menu
         configureSearchIcon(menu, searchResults.isNotEmpty())
         return true
@@ -271,7 +273,7 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
                     searchResultAdapter.nestedQuery = query
                     showProgressBar()
                     val rows = withContext(Dispatchers.Default) { visibleResultRows() }
-                    searchResultAdapter.submitList(rows)
+                    submitRows(rows)
                     AppSnackbar.make(
                         binding.root,
                         getString(R.string.number_of_filtered_results).format(rows.size),
@@ -283,7 +285,7 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
             onClosed = {
                 nestedQueryJob?.cancel()
                 searchResultAdapter.nestedQuery = null
-                searchResultAdapter.submitList(visibleResultRows())
+                submitRows(visibleResultRows())
                 true
             },
         )
@@ -344,7 +346,14 @@ class SearchActivity : AppCompatActivity(), SearchResultFunctions {
                 inputStart = newSearchResult.inputStart,
                 inputEnd = newSearchResult.inputEnd,
             )
-            searchResultAdapter.submitList(visibleResultRows())
+            submitRows(visibleResultRows())
+        }
+    }
+
+    private fun submitRows(rows: List<SearchResultRow>, onCommitted: () -> Unit = {}) {
+        searchResultAdapter.submitList(rows) {
+            binding.emptyState.isVisible = searchFinished && searchResultAdapter.itemCount == 0
+            onCommitted()
         }
     }
 

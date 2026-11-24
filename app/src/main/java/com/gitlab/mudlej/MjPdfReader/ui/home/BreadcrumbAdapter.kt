@@ -2,19 +2,12 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
-import android.content.res.ColorStateList
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.view.setPadding
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeBreadcrumbBinding
-import com.google.android.material.color.MaterialColors
 
 class BreadcrumbAdapter(
     private val onCrumbClicked: (String?) -> Unit,
@@ -46,63 +39,21 @@ class BreadcrumbAdapter(
 
         fun bind(crumbs: List<Crumb>) {
             val container = binding.breadcrumbContainer
+            val inflater = LayoutInflater.from(container.context)
             container.removeAllViews()
-            val context = container.context
-            val onSurface = MaterialColors.getColor(
-                container, com.google.android.material.R.attr.colorOnSurface
-            )
-            val onSurfaceVariant = MaterialColors.getColor(
-                container, com.google.android.material.R.attr.colorOnSurfaceVariant
-            )
-
             crumbs.forEachIndexed { index, crumb ->
-                val isLast = index == crumbs.lastIndex
-
                 if (index > 0) {
-                    container.addView(ImageView(context).apply {
-                        setImageResource(R.drawable.ic_chevron_right)
-                        imageTintList = ColorStateList.valueOf(onSurfaceVariant)
-                        layoutParams = LinearLayout.LayoutParams(
-                            dp(context, 18),
-                            dp(context, 18),
-                        ).apply {
-                            gravity = Gravity.CENTER_VERTICAL
-                            marginStart = dp(context, 2)
-                            marginEnd = dp(context, 2)
-                        }
-                    })
+                    inflater.inflate(R.layout.item_home_crumb_separator, container, true)
                 }
-
-                container.addView(TextView(context).apply {
-                    text = crumb.label
-                    maxLines = 1
-                    setTextColor(if (isLast) onSurface else onSurfaceVariant)
-                    setTextAppearance(R.style.TextAppearance_Material3_BodyLarge)
-                    if (isLast) {
-                        setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    } else {
-                        val pad = dp(context, 4)
-                        setPadding(pad, pad, pad, pad)
-                        val outValue = TypedValue()
-                        context.theme.resolveAttribute(
-                            android.R.attr.selectableItemBackgroundBorderless, outValue, true
-                        )
-                        setBackgroundResource(outValue.resourceId)
-                        isClickable = true
-                        isFocusable = true
-                        setOnClickListener { onCrumbClicked(crumb.path) }
-                    }
-                    gravity = Gravity.CENTER_VERTICAL
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                    )
-                })
+                val current = index == crumbs.lastIndex
+                val layout = if (current) R.layout.item_home_crumb_current else R.layout.item_home_crumb
+                val label = inflater.inflate(layout, container, false) as TextView
+                label.text = crumb.label
+                if (!current) {
+                    label.setOnClickListener { onCrumbClicked(crumb.path) }
+                }
+                container.addView(label)
             }
-        }
-
-        private fun dp(context: android.content.Context, value: Int): Int {
-            return (value * context.resources.displayMetrics.density).toInt()
         }
     }
 }

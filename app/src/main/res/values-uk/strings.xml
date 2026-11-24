@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Запам\'ятовується окремо для кожного документа:\nПозиція читання й масштаб.\nНапрямок читання й приховані поля.\nШвидкість автопрокручування.\nПараметри текстового режиму.</string>
     <string name="features_custom_languages_title">Мови</string>
     <string name="features_custom_languages_body">Інтерфейс доступний 15 мовами.</string>
-    <string name="done">ГОТОВО</string>
     <string name="results">РЕЗУЛЬТАТИ ПОШУКУ</string>
     <string name="search_no_results">Результатів не знайдено</string>
     <string name="ok">ГАРАЗД</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">Зміни збережено</string>
     <string name="highlight_failed">Не вдалося додати виділення</string>
     <string name="search_results">Результати пошуків</string>
-    <string name="search_result_page_label">СТОРІНКА\n%1$d</string>
+    <string name="search_result_page_label">Сторінка %1$d</string>
     <string name="copy">Скопіювати</string>
     <string name="copy_all">Скопіювати все</string>
     <string name="highlight_update_failed">Не вдалося оновити виділення</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">Не розпочаті</string>
     <string name="home_filter_bookmarked">Із закладками</string>
     <string name="home_filter_has_notes">Із нотатками</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Пошук PDF… знайдено: %1$d</string>
     <string name="home_scan_reading_details">Читання відомостей PDF… %1$d з %2$d</string>
     <string name="home_scan_incomplete">Сканування не завершено… знайдено PDF: %1$d</string>
@@ -1088,4 +1086,11 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунди</item>
     </plurals>
+    <string name="rounded_page_corners">Заокруглювати кути сторінок</string>
+    <string name="rounded_page_corners_summary">Вимикається автоматично, поки поля приховано</string>
+    <string name="auto_scroll_reverse">Змінити напрямок</string>
+    <string name="auto_scroll_slower">Повільніше</string>
+    <string name="auto_scroll_faster">Швидше</string>
+    <string name="auto_scroll_play">Запустити автогортання</string>
+    <string name="auto_scroll_pause">Призупинити автогортання</string>
 </resources>

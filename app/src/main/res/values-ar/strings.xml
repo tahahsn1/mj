@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">تُحفَظ بشكل منفصل لكل مستند:\nموضع القراءة والتكبير.\nاتجاه القراءة والهوامش المخفية.\nسرعة التصفح التلقائي.\nخيارات وضع النص.</string>
     <string name="features_custom_languages_title">اللغات</string>
     <string name="features_custom_languages_body">الواجهة متوفرة بـ 15 لغة.</string>
-    <string name="done">تم</string>
     <string name="results">نتائج البحث</string>
     <string name="search_no_results">لم يتم العثور على نتائج</string>
     <string name="ok">موافق</string>
@@ -528,7 +527,7 @@
     <string name="highlights_saved">تم حفظ التغييرات</string>
     <string name="highlight_failed">تعذر إضافة التظليل</string>
     <string name="search_results">نتائج البحث</string>
-    <string name="search_result_page_label">الصفحة\n%1$d</string>
+    <string name="search_result_page_label">الصفحة %1$d</string>
     <string name="copy">نسخ</string>
     <string name="copy_all">نسخ الكل</string>
     <string name="highlight_update_failed">تعذر تحديث التظليل</string>
@@ -770,7 +769,6 @@
     <string name="home_filter_not_started">لم تبدأ</string>
     <string name="home_filter_bookmarked">بها علامات</string>
     <string name="home_filter_has_notes">بها ملاحظات</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">جارٍ البحث عن ملفات PDF… تم العثور على %1$d</string>
     <string name="home_scan_reading_details">جارٍ قراءة تفاصيل PDF… %1$d من %2$d</string>
     <string name="home_scan_incomplete">الفحص غير مكتمل… تم العثور على %1$d ملف PDF</string>
@@ -1108,4 +1106,11 @@
         <item quantity="many">%d ثانية</item>
         <item quantity="other">%d ثانية</item>
     </plurals>
+    <string name="rounded_page_corners">تدوير زوايا الصفحة</string>
+    <string name="rounded_page_corners_summary">يتوقف تلقائيًا أثناء إخفاء الهوامش</string>
+    <string name="auto_scroll_reverse">عكس الاتجاه</string>
+    <string name="auto_scroll_slower">أبطأ</string>
+    <string name="auto_scroll_faster">أسرع</string>
+    <string name="auto_scroll_play">بدء التصفح التلقائي</string>
+    <string name="auto_scroll_pause">إيقاف التصفح التلقائي مؤقتًا</string>
 </resources>

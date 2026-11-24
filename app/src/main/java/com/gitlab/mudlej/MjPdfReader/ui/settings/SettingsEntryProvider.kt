@@ -142,6 +142,15 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ),
             switchEntry(
                 page = SettingsPage.APPEARANCE,
+                titleRes = R.string.rounded_page_corners,
+                key = Preferences.roundedPageCornersKey,
+                defaultValue = Preferences.roundedPageCornersDefault,
+                summaryRes = R.string.rounded_page_corners_summary,
+                keywords = listOf("round", "corners", "sheet"),
+                sectionRes = R.string.appearance_section_page,
+            ),
+            switchEntry(
+                page = SettingsPage.APPEARANCE,
                 titleRes = R.string.always_hide_margins,
                 key = Preferences.alwaysHideMarginsKey,
                 defaultValue = Preferences.alwaysHideMarginsDefault,
