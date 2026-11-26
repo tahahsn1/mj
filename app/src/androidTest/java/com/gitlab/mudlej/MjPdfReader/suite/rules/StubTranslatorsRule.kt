@@ -5,11 +5,12 @@ package com.gitlab.mudlej.MjPdfReader.suite.rules
 import android.Manifest
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
-import com.gitlab.mudlej.MjPdfReader.suite.core.Shell
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.suite.fixtures.StubTranslatorSwitch
 import org.junit.rules.ExternalResource
 
 class StubTranslatorsRule : ExternalResource() {
@@ -45,6 +46,7 @@ class StubTranslatorsRule : ExternalResource() {
         } else {
             PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
         }
+        if (enable) enabled.add(component)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val automation = TestEnvironment.instrumentation.uiAutomation
             automation.adoptShellPermissionIdentity(Manifest.permission.CHANGE_COMPONENT_ENABLED_STATE)
@@ -55,10 +57,15 @@ class StubTranslatorsRule : ExternalResource() {
                 automation.dropShellPermissionIdentity()
             }
         } else {
-            val verb = if (enable) "enable" else "default-state"
-            Shell.execute("pm $verb ${component.flattenToString()}")
+            val testPackage = TestEnvironment.testContext.packageName
+            TestEnvironment.targetContext.contentResolver.call(
+                Uri.parse("content://${StubTranslatorSwitch.authority(testPackage)}"),
+                if (enable) StubTranslatorSwitch.ENABLE else StubTranslatorSwitch.RESET,
+                component.flattenToString(),
+                null,
+            )
         }
-        if (enable) enabled.add(component) else enabled.remove(component)
+        if (!enable) enabled.remove(component)
     }
 
     private fun component(alias: String): ComponentName =

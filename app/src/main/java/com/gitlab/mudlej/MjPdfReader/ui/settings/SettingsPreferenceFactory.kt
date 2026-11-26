@@ -3,6 +3,8 @@
 package com.gitlab.mudlej.MjPdfReader.ui.settings
 
 import android.content.DialogInterface
+import android.graphics.drawable.Drawable
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.text.InputFilter
@@ -15,6 +17,7 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.ColorThemes
 import com.gitlab.mudlej.MjPdfReader.data.BackupFolder
 import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.PageFitPolicy
@@ -107,6 +110,19 @@ internal class SettingsPreferenceFactory(
         }
     }
 
+    fun colorThemePreference(breadcrumb: String?): Preference {
+        return SettingsRowPreference(context).apply {
+            title = getString(R.string.color_theme_title)
+            key = Preferences.colorThemeKey
+            summary = formatSummary(breadcrumb, getString(ColorThemes.labelRes(ColorThemes.current(context))))
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                ColorThemeDialogFragment().show(this@SettingsPreferenceFactory.fragment.parentFragmentManager, ColorThemeDialogFragment.TAG)
+                true
+            }
+        }
+    }
+
     fun pdfPagesThemePreference(breadcrumb: String?): Preference {
         return ThemeChoicePreference(
             context = context,
@@ -186,6 +202,7 @@ internal class SettingsPreferenceFactory(
             currentValue = appPreferences.getHomeGridTitleLines(),
             defaultValue = Preferences.homeGridTitleLinesDefault,
             breadcrumb = breadcrumb,
+            grid = true,
             onSelected = appPreferences::setHomeGridTitleLines,
         )
     }
@@ -197,6 +214,7 @@ internal class SettingsPreferenceFactory(
             currentValue = appPreferences.getHomeListTitleLines(),
             defaultValue = Preferences.homeListTitleLinesDefault,
             breadcrumb = breadcrumb,
+            grid = false,
             onSelected = appPreferences::setHomeListTitleLines,
         )
     }
@@ -236,6 +254,7 @@ internal class SettingsPreferenceFactory(
         currentValue: Int,
         defaultValue: Int,
         breadcrumb: String?,
+        grid: Boolean,
         onSelected: (Int) -> Unit,
     ): Preference {
         val host = fragment as? SettingsFragment
@@ -256,6 +275,7 @@ internal class SettingsPreferenceFactory(
                         onSelected(defaultValue)
                         host?.refreshPreferences()
                     },
+                    previewOf = { themed, index -> TitleLinesPreviewDrawable(themed, titleLineOptions[index], grid) },
                 ) { index ->
                     onSelected(titleLineOptions[index])
                     host?.refreshPreferences()
@@ -451,6 +471,19 @@ internal class SettingsPreferenceFactory(
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
                 showScrollingInfoCardPreferenceDialog(context, appPreferences)
+                true
+            }
+        }
+    }
+
+    fun shortMenuActionsPreference(breadcrumb: String?): Preference {
+        return SettingsRowPreference(context).apply {
+            title = getString(R.string.reader_menu_actions)
+            key = Preferences.readerMenuQuickActionsKey
+            summary = formatSummary(breadcrumb, getString(R.string.reader_menu_actions_summary))
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                showReaderMenuQuickActionsPreferenceDialog(context, appPreferences) {}
                 true
             }
         }
@@ -1011,14 +1044,20 @@ internal class SettingsPreferenceFactory(
         items: List<String>,
         checkedIndex: Int,
         onReset: () -> Unit,
+        previewOf: ((Context, Int) -> Drawable)? = null,
         onSelected: (Int) -> Unit,
     ) {
-        val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(title)
-            .setSingleChoiceItems(items.toTypedArray(), checkedIndex) { dialog, which ->
-                onSelected(which)
-                dialog.dismiss()
-            }
+        val builder = MaterialAlertDialogBuilder(context).setTitle(title)
+        val onChosen = DialogInterface.OnClickListener { dialog, which ->
+            onSelected(which)
+            dialog.dismiss()
+        }
+        if (previewOf == null) {
+            builder.setSingleChoiceItems(items.toTypedArray(), checkedIndex, onChosen)
+        } else {
+            builder.setSingleChoiceItems(ChoicePreviewAdapter(builder.context, items, previewOf), checkedIndex, onChosen)
+        }
+        val dialog = builder
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.reset, null)
             .create()

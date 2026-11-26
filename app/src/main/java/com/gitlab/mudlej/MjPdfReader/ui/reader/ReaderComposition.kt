@@ -465,7 +465,11 @@ class ReaderComposition(
         autoScrollManager,
         zoomSwipeLockController,
         brightnessController,
-    ) { shortcutBarController.updateVisibility() }
+        updateShortcutBarVisibility = { shortcutBarController.updateVisibility() },
+        applyPageCorners = { pdfThemeController.applyPageCorners() },
+        lockOrientation = activity::lockOrientation,
+        setAsideJumpBackPopups = readerNavigationController::setAsideJumpBackPopups,
+    )
 
 
     val tapDispatcher = TapDispatcher(listOf(

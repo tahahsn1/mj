@@ -32,6 +32,7 @@ class RecentTabController(
         scope = scope,
         functions = functions,
         onGrantAccessClicked = onGrantAccessClicked,
+        selection = selection,
     )
     private val rowsAdapter = LibraryAdapter(
         coverCache = coverCache,
@@ -138,11 +139,14 @@ class RecentTabController(
         done.await()
     }
 
-    fun currentItems(): List<HomeItem> = rowsAdapter.currentList
+    fun currentItems(): List<HomeItem> = sectionsAdapter.heroItems() + rowsAdapter.currentList
 
     fun applyTitleStyle() = rowsAdapter.applyTitleStyle()
 
-    fun notifySelectionChanged() = rowsAdapter.notifySelectionChanged()
+    fun notifySelectionChanged() {
+        sectionsAdapter.notifySelectionChanged()
+        rowsAdapter.notifySelectionChanged()
+    }
 
     fun onCoversChanged() {
         sectionsAdapter.rebindCovers()

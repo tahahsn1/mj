@@ -260,6 +260,7 @@ class BackupArtifactTest {
     @TestId("ART-36")
     fun sectionOnlyBackupsOmitTheOtherSectionsMembersEntirely() {
         val tree = tree()
+        SettingsSeeder.seedAll(ORIGINAL_SETTINGS)
         BackupSeed.seedRecords(THREE_RECORDS)
         BackupSeed.bookmark(RECORD_PREFIX + 1, pageIndex = 1)
         BackupSeed.bookmark(RECORD_PREFIX + 2, pageIndex = 2)

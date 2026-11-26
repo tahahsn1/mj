@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">اختر إجراءات شريط الأدوات وشريط الاختصارات</string>
     <string name="intro_custom_direction">قراءة أفقية أو عمودية أو من اليمين إلى اليسار</string>
     <string name="intro_custom_controls">السطوع، قفل التكبير، وعناصر تحكم الشاشة الكاملة</string>
-    <string name="intro_custom_colors">ألوان ديناميكية تناسب جهازك</string>
+    <string name="intro_custom_colors">سمات ألوان، أو ألوان ديناميكية تناسب جهازك</string>
     <string name="intro_skip">تخطي</string>
     <string name="intro_next">التالي</string>
     <string name="intro_get_started">ابدأ الآن</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">التخصيص</string>
     <string name="features_topic_custom_subtitle">الثيمات، الأزرار، والذاكرة الخاصة بكل مستند</string>
     <string name="features_custom_colors_title">الثيمات والألوان الديناميكية</string>
-    <string name="features_custom_colors_body">فاتح أو داكن أو حسب النظام، مع ألوان ديناميكية مأخوذة من جهازك على Android 12 وما بعده.</string>
+    <string name="features_custom_colors_body">فاتح أو داكن أو حسب النظام. استخدم ألوانًا ديناميكية مأخوذة من جهازك على Android 12 وما بعده، أو احتفظ بألوان MJ PDF، أو اختر أحد 12 من سمات الألوان الجاهزة.</string>
     <string name="features_custom_toolbar_title">أزرار شريط الأدوات</string>
     <string name="features_custom_toolbar_body">اختر الإجراءين اللذين يظهران في شريط أدوات القارئ عبر الزر الأساسي والزر الثانوي في شريط الأدوات.\nيمكن لأي إجراء أن يكون هناك، من لقطة الشاشة إلى الوضع الخفي.</string>
     <string name="features_custom_shortcut_title">شريط الاختصارات</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">القراءة</string>
     <string name="settings_reading_summary">التمرير، الإيماءات، حركة الصفحة، وسلوك الشاشة</string>
     <string name="customize_controls">تخصيص عناصر التحكم</string>
-    <string name="customize_controls_summary">شريط الأدوات، الاختصارات، أزرار الشاشة الكاملة، ومعلومات الشاشة الكاملة</string>
+    <string name="customize_controls_summary">شريط الأدوات، القائمة، الاختصارات، أزرار الشاشة الكاملة، ومعلومات الشاشة الكاملة</string>
     <string name="settings_text">النص</string>
     <string name="settings_text_summary">وضع النص، تحديد النص، وسلوك النسخ</string>
     <string name="settings_highlighting">التظليل</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">المزيد</string>
     <string name="open_full_menu">فتح القائمة الكاملة دائمًا</string>
     <string name="open_full_menu_summary">عرض كل الإجراءات عند فتح القائمة، بدلًا من الأكثر استخدامًا مع زر المزيد.</string>
+    <string name="reader_menu_actions">إجراءات قائمة القراءة</string>
+    <string name="reader_menu_actions_summary">اختر الإجراءات التي تظهر عند فتح القائمة، قبل زر المزيد.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">رابط</string>
     <string name="history_origin_bookmark">علامة</string>
@@ -680,6 +682,12 @@
     <string name="scrolling_info_reading_percentage">نسبة القراءة</string>
     <string name="auto_full_screen">الشاشة الكاملة تلقائيًا</string>
     <string name="auto_full_screen_summary">عند فتح ملف، يتم تفعيل وضع الشاشة الكاملة بشكل تلقائي.</string>
+    <string name="remember_fullscreen_settings">تذكّر إعدادات الشاشة الكاملة</string>
+    <string name="remember_fullscreen_settings_summary">عرض استعادة آخر أقفال وسطوع للشاشة الكاملة عند الدخول إلى وضع الشاشة الكاملة.</string>
+    <string name="fullscreen_memory_restore_prompt">استعادة %1$s؟</string>
+    <string name="fullscreen_memory_item_separator">"، "</string>
+    <string name="fullscreen_memory_rotation_lock">قفل التدوير</string>
+    <string name="fullscreen_memory_start_fresh">البدء من جديد</string>
     <string name="always_horizontal">دائمًا في الوضع الأفقي</string>
     <string name="always_horizontal_summary">استخدام الوضع الأفقي دائمًا بدلاً من الوضع العمودي.</string>
     <string name="dark_theme_for_app">واجهة المستخدم تتبع ثيم النظام</string>
@@ -729,6 +737,9 @@
     <string name="pdf_page_size">حجم الصفحة</string>
     <string name="pdf_page_size_mixed">مختلط</string>
     <string name="pdf_fonts">الخطوط</string>
+    <string name="file_properties_section_document">المستند</string>
+    <string name="file_properties_section_dates">التواريخ</string>
+    <string name="file_properties_section_technical">التقنية</string>
     <string name="font_embedded">مضمن</string>
     <string name="font_not_embedded">غير مضمن</string>
     <string name="reload_pdf">زر إعادة تحميل الملف</string>
@@ -1000,6 +1011,20 @@
     <string name="reading_section_layout">التخطيط والاتجاه</string>
     <string name="reading_section_session">الجلسة</string>
     <string name="appearance_section_theme">الثيم</string>
+    <string name="color_theme_title">سمة الألوان</string>
+    <string name="color_theme_dynamic">ديناميكي</string>
+    <string name="color_theme_ruby">ياقوتي</string>
+    <string name="color_theme_sunset">الغروب</string>
+    <string name="color_theme_sand">رملي</string>
+    <string name="color_theme_olive">زيتوني</string>
+    <string name="color_theme_forest">الغابة</string>
+    <string name="color_theme_mint">نعناعي</string>
+    <string name="color_theme_lagoon">بحيرة</string>
+    <string name="color_theme_ocean">المحيط</string>
+    <string name="color_theme_indigo">نيلي</string>
+    <string name="color_theme_lavender">لافندر</string>
+    <string name="color_theme_rose">وردي</string>
+    <string name="color_theme_graphite">جرافيت</string>
     <string name="appearance_section_rendering">التصيير</string>
     <string name="appearance_section_page">عرض الصفحة</string>
     <string name="privacy_section_privacy">الخصوصية</string>
@@ -1116,7 +1141,7 @@
         <item quantity="other">%d ثانية</item>
     </plurals>
     <string name="rounded_page_corners">تدوير زوايا الصفحة</string>
-    <string name="rounded_page_corners_summary">يتوقف تلقائيًا أثناء إخفاء الهوامش</string>
+    <string name="rounded_page_corners_summary">يتوقف تلقائيًا في الشاشة الكاملة وأثناء إخفاء الهوامش</string>
     <string name="auto_scroll_reverse">عكس الاتجاه</string>
     <string name="auto_scroll_slower">أبطأ</string>
     <string name="auto_scroll_faster">أسرع</string>

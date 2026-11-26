@@ -4300,6 +4300,7 @@ public class PDFView extends RelativeLayout {
         debugPut(out, "fitPolicy", pageFitPolicy.name());
         debugPut(out, "rtl", isHorizontalReadingDirectionRtl());
         debugPut(out, "spacing", spacingPx);
+        debugPut(out, "cornerRadius", debugFloat(pageCornerRadius));
         debugPut(out, "rowFirst", getRowFirstPage(currentPage));
         debugPut(out, "rowLast", getRowLastPage(currentPage));
         debugPut(out, "zoomLocked", zoomDisabled);

@@ -41,9 +41,8 @@ object MetadataDialog {
     }
 
     private fun dialogRoot(): View {
-        if (!Dialogs.isAnyShowing()) {
-            throw ConditionTimeoutException("No file properties dialog is on screen to read rows from")
+        return runCatching { Dialogs.dialogRoot() }.getOrElse {
+            throw ConditionTimeoutException("No file properties sheet is on screen to read rows from")
         }
-        return Dialogs.dialogRoot()
     }
 }

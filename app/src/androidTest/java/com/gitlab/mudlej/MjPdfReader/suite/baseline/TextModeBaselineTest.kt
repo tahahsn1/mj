@@ -224,7 +224,7 @@ class TextModeBaselineTest : BaselineTestCase() {
     }
 
     private fun resolvedColoursOf(theme: ReaderTheme): ReaderThemeColors = TestEnvironment.onMainThread {
-        theme.colors(textMode.activity().findViewById<View>(R.id.textModeRoot).context)
+        theme.colors(textMode.activity())
     }
 
     private fun assertControlsCardGone() {

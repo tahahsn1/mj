@@ -551,20 +551,32 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     // Once the user taps rotate, the app owns rotation for this document.
     // The button toggles landscape and portrait only, with no automatic option.
     // The lock clears when another document is opened, and when the app closes.
-    // It is deliberately not saved across app restarts.
+    // It is deliberately not reapplied after an app restart; only Restore on the fullscreen bar brings it back.
     @SuppressLint("SourceLockedOrientationActivity")
     internal fun rotateScreen() {
+        val showingLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        lockOrientation(
+            if (showingLandscape) {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+        )
+    }
+
+    @SuppressLint("SourceLockedOrientationActivity")
+    internal fun lockOrientation(lock: Int) {
         if (!canControlOrientation()) {
             AppSnackbar.make(binding.root, R.string.rotation_not_available, Snackbar.LENGTH_LONG).show()
             return
         }
         val showingLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val lock = if (showingLandscape) {
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        val wantsLandscape = lock == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        pendingRotateCheck = if (showingLandscape != wantsLandscape) {
+            PendingRotateCheck(lock, displayRotation(), showingLandscape)
         } else {
-            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            null
         }
-        pendingRotateCheck = PendingRotateCheck(lock, displayRotation(), showingLandscape)
         requestedOrientation = lock
         vm.userOrientationLock = lock
     }
@@ -907,6 +919,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         if (::reader.isInitialized) {
             reader.autoScrollManager.stop()
             reader.autoScrollSpeedStore.flushPendingSave()
+            reader.fullscreenController.rememberWhileLeavingReader()
         }
         super.onStop()
     }

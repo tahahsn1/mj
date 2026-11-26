@@ -1,6 +1,6 @@
 {
-  "approvalBasis": "The maintainer approved the original 60 reviewed images, including the scanned-image captures, then VIS-56 and VIS-57 on 2026-09-17, then twelve edge-only changes on 2026-10-01, then eight text mode changes after the M3 restyle on 2026-11-26.",
-  "approvalDate": "2026-11-26",
+  "approvalBasis": "The maintainer approved the original 60 reviewed images, including the scanned-image captures, then VIS-56 and VIS-57 on 2026-09-17, then twelve edge-only changes on 2026-10-01.",
+  "approvalDate": "2026-10-01",
   "approvalStatus": "approved",
   "capture": {
     "applicationApkSha256": "e249f1e8e26d47ad38221828cb4bf59b4830b0fd9c36d535a98dc20557372ea4",
@@ -58,16 +58,59 @@
       },
       {
         "approvalDate": "2026-11-26",
-        "approvalBasis": "Maintainer approved the text mode captures after the M3 restyle of the page label and background.",
-        "change": "Text mode page label drawn as a filled pill and new page background colors; page text unchanged.",
+        "approvalBasis": "The maintainer asked on 2026-11-26 for the goldens to be re-recorded after accepting the Material 3 Expressive look. Every image was compared with its prior golden by the recording agent. The maintainer's own review of the images is pending.",
+        "change": "Material 3 Expressive redesign: the color around and between pages, restyled reader buttons, thumbnail grid and Text Mode page label. VIS-57 follows the Background Around Pages default of matching the interface theme. VIS-56 is captured with Keep Image Colors in Dark Pages off. VIS-20 is captured with Background Around Pages set to match the PDF pages theme.",
         "runIds": [
-          "20261126-170637-867278"
+          "20261126-103558-099864",
+          "20261126-113738-043404",
+          "20261126-114930-032998",
+          "20261126-130046-709770"
         ],
-        "applicationApkSha256": "9518dfd777dee4692930cfd70ab67e52fe8bea3720d3222d19cef8a034052d3c",
-        "instrumentationApkSha256": "f007eec5202ce5a9df51c78898401a3e8a88067c067ef79c5995cff180437897",
-        "gitHead": "8b11e878",
-        "workingTreeChange": "Text mode round 3 and the TextModeBaselineTest theme colors context fix",
+        "gitHead": "c86f94fa08250f0b649fbe801500f27915aec8de",
+        "workingTreeChange": "uncommitted redesign work on proto/m3-expressive",
         "images": [
+          "VIS-01-tlcl-page41.png",
+          "VIS-02-tlcl-page61.png",
+          "VIS-03-arabic-page1.png",
+          "VIS-04-arabic-page9.png",
+          "VIS-05-scanned-page1.png",
+          "VIS-06-scanned-page7.png",
+          "VIS-07-forms-indicators.png",
+          "VIS-08-links-page1.png",
+          "VIS-09-tlcl-cover.png",
+          "VIS-10-tlcl-page250.png",
+          "VIS-11-fit-width.png",
+          "VIS-12-fit-page.png",
+          "VIS-13-fit-height.png",
+          "VIS-14-zoom-2.5.png",
+          "VIS-15-zoom-3-panned.png",
+          "VIS-16-double-tap-mid-zoom.png",
+          "VIS-17-night-mode.png",
+          "VIS-18-pdf-theme-light.png",
+          "VIS-19-pdf-theme-system-dark.png",
+          "VIS-20-pdf-theme-system-light.png",
+          "VIS-21-crop-margins-on.png",
+          "VIS-22-crop-margins-off.png",
+          "VIS-23-crop-and-night.png",
+          "VIS-24-high-quality.png",
+          "VIS-25-antialiasing-off.png",
+          "VIS-26-horizontal-ltr-page42.png",
+          "VIS-27-horizontal-rtl-page2.png",
+          "VIS-28-rtl-overridden-to-ltr.png",
+          "VIS-29-single-page-mode.png",
+          "VIS-30-dual-page.png",
+          "VIS-31-dual-page-first-alone.png",
+          "VIS-32-no-page-spacing.png",
+          "VIS-33-palette-all-six.png",
+          "VIS-34-highlight-created.png",
+          "VIS-35-highlight-multiline.png",
+          "VIS-36-highlight-night-mode.png",
+          "VIS-37-signature-stamp.png",
+          "VIS-38-form-values.png",
+          "VIS-39-search-tlcl.png",
+          "VIS-41-search-ligature.png",
+          "VIS-47-thumbnail-grid-light.png",
+          "VIS-48-thumbnail-grid-dark.png",
           "VIS-49-text-mode-default.png",
           "VIS-50-text-mode-black.png",
           "VIS-50-text-mode-dark.png",
@@ -75,7 +118,10 @@
           "VIS-50-text-mode-light.png",
           "VIS-50-text-mode-sepia.png",
           "VIS-50-text-mode-system.png",
-          "VIS-51-text-mode-max-typography.png"
+          "VIS-51-text-mode-max-typography.png",
+          "VIS-52-landscape-page41.png",
+          "VIS-56-scanned-night-mode.png",
+          "VIS-57-reader-chrome-dark.png"
         ]
       }
     ]
@@ -85,241 +131,241 @@
     {
       "filename": "VIS-01-tlcl-page41.png",
       "height": 2400,
-      "sha256": "9e659dc840d7d1b9ae033b9158552a085e9133f19ff37eea18ff43c16be197bc",
+      "sha256": "b7a79371a2ad00b43fa35161935281e30f1ae49a3498e9d47b52cb292481fa05",
       "width": 1080
     },
     {
       "filename": "VIS-02-tlcl-page61.png",
       "height": 2400,
-      "sha256": "89bbbbda448046e61b582ede34313a6063c6d049ccdaf52631e2aaffa96bf2b1",
+      "sha256": "5128fba1452a70a5ab3675496da159737eb1ab201c9653c7da6ceeaa7f4a2d99",
       "width": 1080
     },
     {
       "filename": "VIS-03-arabic-page1.png",
       "height": 2400,
-      "sha256": "0789222d0e160e1557b84c9ea89c3d2f322b8d66cd508382ba3d3411b851122c",
+      "sha256": "df5b01026fd63a91e2e9940fa9996dd67924e389d10f8a6c813c8c4a1ab54132",
       "width": 1080
     },
     {
       "filename": "VIS-04-arabic-page9.png",
       "height": 2400,
-      "sha256": "7dd377af49b68892fb00b5aca9df9847524f5ce49a9c290274e7497b92af82e7",
+      "sha256": "4423b91238987a16a1144ae1c3419b2f111cd13730fb46769c302c6afc212ed4",
       "width": 1080
     },
     {
       "filename": "VIS-05-scanned-page1.png",
       "height": 2400,
-      "sha256": "c496bc3dc9828d6d85cc238538f98d13fbc811e73e1a0d44ed3dd03ef8a2b5ab",
+      "sha256": "201ad63d214d4ed86206668c2edc3589d0a1d07c37a67acc76c8b0795b412bb6",
       "width": 1080
     },
     {
       "filename": "VIS-06-scanned-page7.png",
       "height": 2400,
-      "sha256": "3e0fc4cfc8ef80ca78c8a8c66696133ba88070ed08341179d3c8d9ff3065662b",
+      "sha256": "a7dbcb8b27776d9ee99888ca0229d8e1751d7c3d41d4d3c368106ab67dfea9d8",
       "width": 1080
     },
     {
       "filename": "VIS-07-forms-indicators.png",
       "height": 2400,
-      "sha256": "f3a84a479990ba8a8ab545a56b76f13307ba9bac7cd8a9a00a8ec62f5730088d",
+      "sha256": "196c9726bab3222ef457e6204f80e475c04579885c1e87dbd40ec2902dd29018",
       "width": 1080
     },
     {
       "filename": "VIS-08-links-page1.png",
       "height": 2400,
-      "sha256": "2c10c43e139b51f22f91e908f8f5ab80a8a2e15bd5b035a5e812c96f544288e2",
+      "sha256": "5cbc236ba78b664223dab9be0ec800adb8b55e7a2c1df5c0364f946b00831d46",
       "width": 1080
     },
     {
       "filename": "VIS-09-tlcl-cover.png",
       "height": 2400,
-      "sha256": "6f03c24db66a4c2135c7e799a608073ce3cc929b13d42089dba6356b296807aa",
+      "sha256": "37cbcb6e5e458fb78038079bc9f494c647f02f930b73a7140ba8c70782e97ccc",
       "width": 1080
     },
     {
       "filename": "VIS-10-tlcl-page250.png",
       "height": 2400,
-      "sha256": "b9472c90d9123420ba3e7465c2797f04a4b23c8ba9b6fbc6d7d96243a3e43531",
+      "sha256": "2f05dce01a8fbe94bc7227615d05c0103de87a7a1a1a1e1b04eb51eafdd0fb06",
       "width": 1080
     },
     {
       "filename": "VIS-11-fit-width.png",
       "height": 2400,
-      "sha256": "9e659dc840d7d1b9ae033b9158552a085e9133f19ff37eea18ff43c16be197bc",
+      "sha256": "b7a79371a2ad00b43fa35161935281e30f1ae49a3498e9d47b52cb292481fa05",
       "width": 1080
     },
     {
       "filename": "VIS-12-fit-page.png",
       "height": 2400,
-      "sha256": "9e659dc840d7d1b9ae033b9158552a085e9133f19ff37eea18ff43c16be197bc",
+      "sha256": "b7a79371a2ad00b43fa35161935281e30f1ae49a3498e9d47b52cb292481fa05",
       "width": 1080
     },
     {
       "filename": "VIS-13-fit-height.png",
       "height": 2400,
-      "sha256": "660d1d2e5a619123078e5f45d140e65828c442a84c097a962fc8ce3a857ec503",
+      "sha256": "a4228960e0b94e7abe8579b1925e2d2e0d0a14bcd37e96187ab7139fd291b1da",
       "width": 1080
     },
     {
       "filename": "VIS-14-zoom-2.5.png",
       "height": 2400,
-      "sha256": "edd20ea8ce502a7a7384cc849a77b3f6992ea5564a72085a940c5e7cd65054cf",
+      "sha256": "0f3a876c21853d765db708bcc472eea7c3cf31aec7c4967a3e80c90f34db104a",
       "width": 1080
     },
     {
       "filename": "VIS-15-zoom-3-panned.png",
       "height": 2400,
-      "sha256": "81f8c04d70ad627822bd03683ceb2259fc87c4744ebeae7da01349c63e0a1f0f",
+      "sha256": "390d07ed7e959f480d59d491f181c405502ba8664e12e443b07575c24dd08ec4",
       "width": 1080
     },
     {
       "filename": "VIS-16-double-tap-mid-zoom.png",
       "height": 2400,
-      "sha256": "99160023dcc76610955575ca4f9affefb36ece2ce3963fcff0480ce1c497f3fa",
+      "sha256": "3cc5256ccbec1fe18816a2b9b5c28630f83bd90b04e38c845c90497c8d797346",
       "width": 1080
     },
     {
       "filename": "VIS-17-night-mode.png",
       "height": 2400,
-      "sha256": "0f30b6d38bb0094dcf73a0ea448246ba252c7f70d11ae27f4ba157633071e56b",
+      "sha256": "6e750fc0d8d8f3245e182deca733057615549a154a6e53c0ecf4260e518cb80a",
       "width": 1080
     },
     {
       "filename": "VIS-18-pdf-theme-light.png",
       "height": 2400,
-      "sha256": "9e659dc840d7d1b9ae033b9158552a085e9133f19ff37eea18ff43c16be197bc",
+      "sha256": "b7a79371a2ad00b43fa35161935281e30f1ae49a3498e9d47b52cb292481fa05",
       "width": 1080
     },
     {
       "filename": "VIS-19-pdf-theme-system-dark.png",
       "height": 2400,
-      "sha256": "0f30b6d38bb0094dcf73a0ea448246ba252c7f70d11ae27f4ba157633071e56b",
+      "sha256": "6e750fc0d8d8f3245e182deca733057615549a154a6e53c0ecf4260e518cb80a",
       "width": 1080
     },
     {
       "filename": "VIS-20-pdf-theme-system-light.png",
       "height": 2400,
-      "sha256": "9e659dc840d7d1b9ae033b9158552a085e9133f19ff37eea18ff43c16be197bc",
+      "sha256": "b7a79371a2ad00b43fa35161935281e30f1ae49a3498e9d47b52cb292481fa05",
       "width": 1080
     },
     {
       "filename": "VIS-21-crop-margins-on.png",
       "height": 2400,
-      "sha256": "334651926fda61fcf2c14f55922cdc73c757b2f5a6b57f6ec7a58fa130f0f05a",
+      "sha256": "4f70ebd451a06a1268e4cab5f5c35fe73f5fd8aeb8fe3bb64d2a8d334a372f16",
       "width": 1080
     },
     {
       "filename": "VIS-22-crop-margins-off.png",
       "height": 2400,
-      "sha256": "a3b4a523b34af8148500d8f842d26e3b02812b2ecc7e622bba2a109200468813",
+      "sha256": "9fa2e3c2fd4a0633ad7d90b423c7fbbaf9bb1098273a71e529114f5467310169",
       "width": 1080
     },
     {
       "filename": "VIS-23-crop-and-night.png",
       "height": 2400,
-      "sha256": "db5e697ddcea9a0fdbe1e3cfd155bf80167f6d6b15331c34084820ca747fadb1",
+      "sha256": "3670dba81a915f774753cab83a5ce8c03edd09562efbda1bafa436626367c4a7",
       "width": 1080
     },
     {
       "filename": "VIS-24-high-quality.png",
       "height": 2400,
-      "sha256": "10cf0cb67c28f760ece29e5188f58875a7347bae7b195ba6bdbec517f15826b3",
+      "sha256": "8be519ec09bc3b73290ab0a3c26dc9aac3e7872e39ffa7caf78b4a146124cc30",
       "width": 1080
     },
     {
       "filename": "VIS-25-antialiasing-off.png",
       "height": 2400,
-      "sha256": "9e659dc840d7d1b9ae033b9158552a085e9133f19ff37eea18ff43c16be197bc",
+      "sha256": "b7a79371a2ad00b43fa35161935281e30f1ae49a3498e9d47b52cb292481fa05",
       "width": 1080
     },
     {
       "filename": "VIS-26-horizontal-ltr-page42.png",
       "height": 2400,
-      "sha256": "4b1d99aa734bb57b695cdb5c8c3aab43e39fc123a936901eea93f9e1743a8c3d",
+      "sha256": "456dfc7f6c45a3e1567382be7af602bbdd5379993a9962f843caf00083524407",
       "width": 1080
     },
     {
       "filename": "VIS-27-horizontal-rtl-page2.png",
       "height": 2400,
-      "sha256": "7e461eea99bcfac81a894e608093424966c644addebb646a170c8e0d7f5129be",
+      "sha256": "03ddd433eefbaf9ad8a2d09718c46bf4320258f62737734619844c543a2b3326",
       "width": 1080
     },
     {
       "filename": "VIS-28-rtl-overridden-to-ltr.png",
       "height": 2400,
-      "sha256": "512969c94c14c1a34a2b5e24885e0c05a4314618f7cc3827ebe0e31f5b14b6ce",
+      "sha256": "467ffd8672da05158b917134804dcf93f7a74e62683fd342044819b5dbac87dd",
       "width": 1080
     },
     {
       "filename": "VIS-29-single-page-mode.png",
       "height": 2400,
-      "sha256": "0b6985687cead41951d684830f5f347f0f12f2c340c56e6911365c0dfd3dc41a",
+      "sha256": "440dd5c8f64d7d6f2067afea4a03ca31ecb07f755ac5bb15add4adb582e4ebd5",
       "width": 1080
     },
     {
       "filename": "VIS-30-dual-page.png",
       "height": 2400,
-      "sha256": "1dfa62aa0c10607832908000bf30ea5a6f324b4aaf652a528e32f92133587f18",
+      "sha256": "dce28e553ec53716b209a19ba1ec5969cc0e4187dfb251a6552f0096530d902b",
       "width": 1080
     },
     {
       "filename": "VIS-31-dual-page-first-alone.png",
       "height": 2400,
-      "sha256": "facee0005d98b5ee71f85b14d8c6cd55ff5f7d459e31e2acc19846168da4f118",
+      "sha256": "eaac149ba8ef2314581d0c6141350e9cf2969af645332e3455fd40c61d975f87",
       "width": 1080
     },
     {
       "filename": "VIS-32-no-page-spacing.png",
       "height": 2400,
-      "sha256": "720313266d6dfb5ef2c4c4d823e92b1fb200d8a5605584bef5a7b4cb93b06fd6",
+      "sha256": "aaaf1ae20a9dc87a91e5d3c702be97ada6e21539043beba33773e5418f3fcbf9",
       "width": 1080
     },
     {
       "filename": "VIS-33-palette-all-six.png",
       "height": 2400,
-      "sha256": "37c1903dcb8fe46f13072b8e6fe3c63027a320a60db4964371e6314dd3a6f8d2",
+      "sha256": "a3a76f4a1a03e7fd6a3fb6b0e5699e8251add2c3ffbbe452b2721ba20af0b9f7",
       "width": 1080
     },
     {
       "filename": "VIS-34-highlight-created.png",
       "height": 2400,
-      "sha256": "f40eb1c678d9fd041c43a063c06aa1aca04bbb630f036c9c1f56652fca5223ba",
+      "sha256": "42098ddac5fd451ee737c6419358c25722494ee5823392ff3701c6e593c9f3f9",
       "width": 1080
     },
     {
       "filename": "VIS-35-highlight-multiline.png",
       "height": 2400,
-      "sha256": "29693d0a13bf33226e9c7893bb2d14c0bab1533cada7077ac3b6e6d08d414148",
+      "sha256": "44dc00e079ec5a9d2f136eb56b8657a87487cc6b5d95f0c816a9715a197a667a",
       "width": 1080
     },
     {
       "filename": "VIS-36-highlight-night-mode.png",
       "height": 2400,
-      "sha256": "ede04e80b1b198d5718de8df003fdb0360b5b1917a76e0de057aa5ee86870d2d",
+      "sha256": "d290d4fca07620bda80fd9a14f68bdc0ad319bda19423917b8edeec3f9c155c0",
       "width": 1080
     },
     {
       "filename": "VIS-37-signature-stamp.png",
       "height": 2400,
-      "sha256": "60ff97de764862ccfa7e8ccefb816acac10bbd22a0c995fbfe56438e28ec65ab",
+      "sha256": "292272e153988f47e8698f355fd7dfe3417f862af6d3cb561d3e8a44445ef44a",
       "width": 1080
     },
     {
       "filename": "VIS-38-form-values.png",
       "height": 2400,
-      "sha256": "65582dbb1d6d5ef5479e34c881c25340074631d67994816c59655d114a62d5df",
+      "sha256": "dbdd16a35a8bdc7f09681b8319b7b972de3579347c080f4552d912ee4841d4c6",
       "width": 1080
     },
     {
       "filename": "VIS-39-search-tlcl.png",
-      "height": 2076,
-      "sha256": "80c3179c9c018145b0a4d695b547a9976737eea64ac86f8c9e66276a61120f9e",
+      "height": 2075,
+      "sha256": "5ded378aeec9203fbceb03fac1a82528f14fccbbf6338e209e432d3e40bcd6f1",
       "width": 1080
     },
     {
       "filename": "VIS-41-search-ligature.png",
-      "height": 2076,
-      "sha256": "cac604ce86ab00b0810a0a6e048b9e91719eaf4aed8188d6574884e31826d837",
+      "height": 2075,
+      "sha256": "ad984e95623f9dd282fe2de6a275536c1e0213421fbde8c535f1011850ceaa7b",
       "width": 1080
     },
     {
@@ -379,13 +425,13 @@
     {
       "filename": "VIS-47-thumbnail-grid-light.png",
       "height": 2268,
-      "sha256": "14b5c65da061ba02adad87ae9fd70d4c1b16e462b7ae11c9fd8f1244047d4ff3",
+      "sha256": "2eae3dbd11ab50e7bb683421372ffb3ec296a3d296d0e3572fef9df9bc609265",
       "width": 1080
     },
     {
       "filename": "VIS-48-thumbnail-grid-dark.png",
       "height": 2268,
-      "sha256": "e17eabf9ab6e27506c7fd63e1f9236f88ab0fb5ef25a6d9634278eb2a1d5cdf1",
+      "sha256": "517516a1bb688185e379394cfcd95509957cbc102d0107e9fd77a7b4e35ace41",
       "width": 1080
     },
     {
@@ -439,19 +485,19 @@
     {
       "filename": "VIS-52-landscape-page41.png",
       "height": 1080,
-      "sha256": "45986b2d680c9a54759976462c0833da83a554991b9386dc2c575308066ec07b",
+      "sha256": "e1ddf7f356a0b9448b0e0984b97564cf96aaf2296f9dbe631aa948e2dc24210a",
       "width": 2400
     },
     {
       "filename": "VIS-56-scanned-night-mode.png",
       "height": 2400,
-      "sha256": "ff062fba1de37305c77921a5e73e04a04302184652354975981b340c97be5a20",
+      "sha256": "5a22018d5cc067af5f83fed894c15ce6361f355d04aeb0d7e85eb56729a5b3e1",
       "width": 1080
     },
     {
       "filename": "VIS-57-reader-chrome-dark.png",
       "height": 2268,
-      "sha256": "4256ed6b5f80d20882c72e743af705b5e9e731c4dd2b8d48e6c5bb94cf32d973",
+      "sha256": "cca9fb0d8de650643b54e73b2f1f7e4212022ff83b43f4e8303c6ed6fe667c87",
       "width": 1080
     }
   ],

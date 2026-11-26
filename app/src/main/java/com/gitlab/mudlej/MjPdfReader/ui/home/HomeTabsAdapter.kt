@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeChipRowBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.PageHomeFoldersBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.PageHomeLibraryBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.PageHomeRecentBinding
@@ -20,7 +19,6 @@ class HomeTabsAdapter(
         root: View,
         val swipeRefresh: SwipeRefreshLayout,
         val recyclerView: RecyclerView,
-        val chipRow: ItemHomeChipRowBinding? = null,
     ) : RecyclerView.ViewHolder(root)
 
     override fun getItemCount() = HomeTab.entries.size
@@ -34,7 +32,7 @@ class HomeTabsAdapter(
                 PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView)
             }
             HomeTab.LIBRARY -> PageHomeLibraryBinding.inflate(inflater, parent, false).let {
-                PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView, it.libraryChipRow)
+                PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView)
             }
             HomeTab.FOLDERS -> PageHomeFoldersBinding.inflate(inflater, parent, false).let {
                 PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView)

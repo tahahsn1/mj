@@ -19,6 +19,7 @@ internal class LibraryViewport(
     private val pref: Preferences,
     private val libraryAdapter: LibraryAdapter,
     private val sectionsAdapter: HomeSectionsAdapter,
+    private val chipRow: LibraryChipRow,
     private val onInteractionChanged: (Boolean) -> Unit,
     private val onPresentationInvalidated: () -> Unit,
     private val compute: CoroutineDispatcher = Dispatchers.Default,
@@ -85,14 +86,14 @@ internal class LibraryViewport(
         val layoutManager = GridLayoutManager(context, spanCount)
         layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int =
-                if (position < sectionsAdapter.itemCount || libraryAdapter.viewMode == HomeViewMode.LIST) {
+                if (position < headerCount() || libraryAdapter.viewMode == HomeViewMode.LIST) {
                     spanCount
                 } else 1
         }
         gridLayoutManager = layoutManager
         this.recyclerView = recyclerView
         recyclerView.layoutManager = layoutManager
-        recyclerView.adapter = ConcatAdapter(sectionsAdapter, libraryAdapter)
+        recyclerView.adapter = ConcatAdapter(chipRow, sectionsAdapter, libraryAdapter)
         recyclerView.addOnScrollListener(scrollListener)
         recyclerView.addOnItemTouchListener(touchListener)
         recyclerView.addOnAttachStateChangeListener(attachListener)
@@ -170,7 +171,7 @@ internal class LibraryViewport(
                     manager?.scrollToPositionWithOffset(0, 0)
                 } else if (anchor != null && anchorRow != null && manager != null && view?.isAttachedToWindow == true) {
                     manager.scrollToPositionWithOffset(
-                        sectionsAdapter.itemCount + anchorRow,
+                        headerCount() + anchorRow,
                         anchor.top - (scrolledBy - scrollAtCapture).toInt(),
                     )
                 }
@@ -217,6 +218,8 @@ internal class LibraryViewport(
         }
         return null
     }
+
+    private fun headerCount(): Int = chipRow.itemCount + sectionsAdapter.itemCount
 
     private fun computeSpanCount(): Int =
         (context.resources.configuration.screenWidthDp / pref.getHomeGridSize().targetCellDp).coerceAtLeast(2)

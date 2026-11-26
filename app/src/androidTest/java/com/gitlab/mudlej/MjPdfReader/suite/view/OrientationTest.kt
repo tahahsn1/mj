@@ -11,10 +11,11 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -77,14 +78,32 @@ class OrientationTest : ViewTestCase() {
                 ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED,
                 "the rotation lock is not restored after an app restart",
             )
+
+            enterFullscreen()
+            Snackbars.awaitText(
+                ViewUi.string(
+                    R.string.fullscreen_memory_restore_prompt,
+                    ViewUi.string(R.string.fullscreen_memory_rotation_lock),
+                )
+            )
+            Await.assertThroughout(
+                condition = "the rotation lock stays off in fullscreen until Restore is tapped",
+                windowMs = DIALOG_ABSENCE_WINDOW_MS,
+            ) { ViewUi.requestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+            tapFullscreenMemoryButton(R.id.fullscreen_memory_restore)
+            awaitRequestedOrientation(
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                "Restore brings the saved rotation lock back",
+            )
             finishReader()
         }
-        val offenders = SettingsSeeder.preferences.all.keys.filter {
+        val orientationKeys = SettingsSeeder.preferences.all.keys.filter {
             it.contains("orient", ignoreCase = true) || it.contains("rotat", ignoreCase = true)
         }
-        assertTrue(
-            "no SharedPreferences key may hold an orientation lock, but the store holds $offenders",
-            offenders.isEmpty(),
+        assertEquals(
+            "the only key holding an orientation lock is the saved fullscreen configuration",
+            listOf(Preferences.savedFullscreenRotationLockKey),
+            orientationKeys,
         )
     }
 

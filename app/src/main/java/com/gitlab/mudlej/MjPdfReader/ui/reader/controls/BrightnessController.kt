@@ -87,6 +87,14 @@ class BrightnessController(
         activity.window.attributes = activity.window.attributes // apply it
     }
 
+    fun brightnessOverride(): Float? = activity.window.attributes.screenBrightness.takeIf { it >= 0f }
+
+    fun applyBrightnessOverride(linear: Float) {
+        activity.window.attributes.screenBrightness = linear.coerceIn(0f, 1f)
+        activity.window.attributes = activity.window.attributes
+        syncSliderWithCurrentBrightness()
+    }
+
     companion object {
         internal fun linearToPercent(linear: Float): Int {
             val normalized = linear.coerceIn(0f, 1f) * 12f

@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Scegli le azioni della barra degli strumenti e della barra delle scorciatoie</string>
     <string name="intro_custom_direction">Lettura orizzontale, verticale o da destra a sinistra</string>
     <string name="intro_custom_controls">Luminosità, blocco dello zoom e controlli a schermo intero</string>
-    <string name="intro_custom_colors">Colori dinamici in abbinamento al tuo dispositivo</string>
+    <string name="intro_custom_colors">Temi di colore, o colori dinamici in abbinamento al tuo dispositivo</string>
     <string name="intro_skip">Salta</string>
     <string name="intro_next">Avanti</string>
     <string name="intro_get_started">Inizia</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personalizzazione</string>
     <string name="features_topic_custom_subtitle">Temi, pulsanti e memoria per singolo documento</string>
     <string name="features_custom_colors_title">Temi e colori dinamici</string>
-    <string name="features_custom_colors_body">Chiaro, scuro o segui il sistema, con colori dinamici presi dal tuo dispositivo su Android 12 e versioni successive.</string>
+    <string name="features_custom_colors_body">Chiaro, scuro o segui il sistema. Usa i colori dinamici presi dal tuo dispositivo su Android 12 e versioni successive, mantieni i colori di MJ PDF oppure scegli uno dei 12 temi di colore predefiniti.</string>
     <string name="features_custom_toolbar_title">Pulsanti della barra degli strumenti</string>
     <string name="features_custom_toolbar_body">Scegli le due azioni nella barra degli strumenti del lettore con Pulsante principale e Pulsante secondario barra strumenti.\nQualsiasi azione può andare lì, da Screenshot a Incognito.</string>
     <string name="features_custom_shortcut_title">Barra delle scorciatoie</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Lettura</string>
     <string name="settings_reading_summary">Scorrimento, gesti, movimento pagina e comportamento dello schermo</string>
     <string name="customize_controls">Personalizza controlli</string>
-    <string name="customize_controls_summary">Barra degli strumenti, scorciatoie, pulsanti a schermo intero e informazioni a schermo intero</string>
+    <string name="customize_controls_summary">Barra degli strumenti, menu, scorciatoie, pulsanti a schermo intero e informazioni a schermo intero</string>
     <string name="settings_text">Testo</string>
     <string name="settings_text_summary">Modalità testo, selezione testo e comportamento di copia</string>
     <string name="settings_highlighting">Evidenziazione</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Altro</string>
     <string name="open_full_menu">Apri sempre il menu completo</string>
     <string name="open_full_menu_summary">Mostra tutte le azioni all\'apertura del menu, invece delle più usate e di un pulsante Altro.</string>
+    <string name="reader_menu_actions">Azioni menu lettore</string>
+    <string name="reader_menu_actions_summary">Scegli quali azioni appaiono all\'apertura del menu, prima di Altro.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Segnalibro</string>
@@ -680,6 +682,12 @@
     <string name="scrolling_info_reading_percentage">Percentuale di lettura</string>
     <string name="auto_full_screen">Schermo intero automatico</string>
     <string name="auto_full_screen_summary">Quando si apre un documento, attiva automaticamente la modalità a schermo intero.</string>
+    <string name="remember_fullscreen_settings">Ricorda le impostazioni a schermo intero</string>
+    <string name="remember_fullscreen_settings_summary">Quando si passa a schermo intero, offri di ripristinare gli ultimi blocchi e la luminosità.</string>
+    <string name="fullscreen_memory_restore_prompt">Ripristinare %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Blocco della rotazione</string>
+    <string name="fullscreen_memory_start_fresh">Ricomincia</string>
     <string name="always_horizontal">Sempre in modalità orizzontale</string>
     <string name="always_horizontal_summary">Usa sempre la modalità orizzontale anziché quella verticale.</string>
     <string name="dark_theme_for_app">L\'interfaccia utente segue il tema del sistema</string>
@@ -729,6 +737,9 @@
     <string name="pdf_page_size">Dimensione pagina</string>
     <string name="pdf_page_size_mixed">Misto</string>
     <string name="pdf_fonts">Font</string>
+    <string name="file_properties_section_document">Documento</string>
+    <string name="file_properties_section_dates">Date</string>
+    <string name="file_properties_section_technical">Tecnico</string>
     <string name="font_embedded">incorporato</string>
     <string name="font_not_embedded">non incorporato</string>
     <string name="reload_pdf">Ricarica PDF</string>
@@ -966,6 +977,20 @@
     <string name="reading_section_layout">Layout e orientamento</string>
     <string name="reading_section_session">Sessione</string>
     <string name="appearance_section_theme">Tema</string>
+    <string name="color_theme_title">Tema colore</string>
+    <string name="color_theme_dynamic">Dinamico</string>
+    <string name="color_theme_ruby">Rubino</string>
+    <string name="color_theme_sunset">Tramonto</string>
+    <string name="color_theme_sand">Sabbia</string>
+    <string name="color_theme_olive">Oliva</string>
+    <string name="color_theme_forest">Foresta</string>
+    <string name="color_theme_mint">Menta</string>
+    <string name="color_theme_lagoon">Laguna</string>
+    <string name="color_theme_ocean">Oceano</string>
+    <string name="color_theme_indigo">Indaco</string>
+    <string name="color_theme_lavender">Lavanda</string>
+    <string name="color_theme_rose">Rosa</string>
+    <string name="color_theme_graphite">Grafite</string>
     <string name="appearance_section_rendering">Rendering</string>
     <string name="appearance_section_page">Visualizzazione pagina</string>
     <string name="privacy_section_privacy">Privacy</string>
@@ -1078,7 +1103,7 @@
         <item quantity="other">%d secondi</item>
     </plurals>
     <string name="rounded_page_corners">Arrotonda gli angoli delle pagine</string>
-    <string name="rounded_page_corners_summary">Disattivato automaticamente mentre i margini sono nascosti</string>
+    <string name="rounded_page_corners_summary">Disattivato automaticamente a schermo intero e mentre i margini sono nascosti</string>
     <string name="auto_scroll_reverse">Inverti direzione</string>
     <string name="auto_scroll_slower">Più lento</string>
     <string name="auto_scroll_faster">Più veloce</string>

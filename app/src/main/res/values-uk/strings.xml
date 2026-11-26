@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Оберіть дії панелі інструментів і панелі швидкого доступу</string>
     <string name="intro_custom_direction">Горизонтальне, вертикальне читання або справа наліво</string>
     <string name="intro_custom_controls">Яскравість, блокування масштабу й повноекранні елементи керування</string>
-    <string name="intro_custom_colors">Динамічні кольори, що відповідають вашому пристрою</string>
+    <string name="intro_custom_colors">Кольорові теми або динамічні кольори, що відповідають вашому пристрою</string>
     <string name="intro_skip">Пропустити</string>
     <string name="intro_next">Далі</string>
     <string name="intro_get_started">Почати</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Налаштовуваність</string>
     <string name="features_topic_custom_subtitle">Теми, кнопки та пам\'ять для кожного документа</string>
     <string name="features_custom_colors_title">Теми та динамічні кольори</string>
-    <string name="features_custom_colors_body">Світла, темна або за системою, з динамічними кольорами, взятими з вашого пристрою на Android 12 і новіших.</string>
+    <string name="features_custom_colors_body">Світла, темна або за системою. Використовуйте динамічні кольори з вашого пристрою на Android 12 і новіших, залиште кольори MJ PDF або виберіть одну з 12 готових кольорових тем.</string>
     <string name="features_custom_toolbar_title">Кнопки панелі інструментів</string>
     <string name="features_custom_toolbar_body">Оберіть дві дії, що розміщуються на панелі інструментів читалки, за допомогою «Основна» та «Додаткова кнопка панелі інструментів».\nБудь-яка дія може бути там, від знімка екрана до інкогніто.</string>
     <string name="features_custom_shortcut_title">Панель швидкого доступу</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Читання</string>
     <string name="settings_reading_summary">Гортання, жести, переміщення сторінок та поведінка екрана.</string>
     <string name="customize_controls">Налаштування керування</string>
-    <string name="customize_controls_summary">Панель інструментів, комбінації клавіш, кнопки повноекранного режиму та інформація про повноекранний режим.</string>
+    <string name="customize_controls_summary">Панель інструментів, меню, комбінації клавіш, кнопки повноекранного режиму та інформація про повноекранний режим.</string>
     <string name="settings_text">Текст</string>
     <string name="settings_text_summary">Текстовий режим, виділення тексту та поведінка копіювання.</string>
     <string name="settings_highlighting">Виділення</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Більше</string>
     <string name="open_full_menu">Завжди відкривати повне меню</string>
     <string name="open_full_menu_summary">Показувати всі дії під час відкриття меню замість найуживаніших і кнопки «Більше».</string>
+    <string name="reader_menu_actions">Дії меню читання</string>
+    <string name="reader_menu_actions_summary">Оберіть дії, що з’являтимуться під час відкриття меню перед кнопкою «Більше».</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Посилання</string>
     <string name="history_origin_bookmark">Закладка</string>
@@ -680,6 +682,12 @@
     <string name="scrolling_info_reading_percentage">Відсоток прочитаного</string>
     <string name="auto_full_screen">Відкрити в повноекранному режимі</string>
     <string name="auto_full_screen_summary">При відкритті документа автоматично вмикає повноекранний режим.</string>
+    <string name="remember_fullscreen_settings">Пам\'ятати налаштування повноекранного режиму</string>
+    <string name="remember_fullscreen_settings_summary">Під час входу в повноекранний режим пропонувати відновити останні блокування та яскравість.</string>
+    <string name="fullscreen_memory_restore_prompt">Відновити: %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Блокування повороту</string>
+    <string name="fullscreen_memory_start_fresh">Почати заново</string>
     <string name="always_horizontal">Завжди в горизонтальному режимі</string>
     <string name="always_horizontal_summary">При відкритті PDF-файлів типово повертає екран у горизонтальну орієнтацію.</string>
     <string name="dark_theme_for_app">Тема інтерфейсу</string>
@@ -729,6 +737,9 @@
     <string name="pdf_page_size">Розмір сторінки</string>
     <string name="pdf_page_size_mixed">Змішаний</string>
     <string name="pdf_fonts">Шрифти</string>
+    <string name="file_properties_section_document">Документ</string>
+    <string name="file_properties_section_dates">Дати</string>
+    <string name="file_properties_section_technical">Технічні дані</string>
     <string name="font_embedded">вбудований</string>
     <string name="font_not_embedded">не вбудований</string>
     <string name="reload_pdf">Перезавантажити PDF</string>
@@ -982,6 +993,20 @@
     <string name="reading_section_layout">Компонування та орієнтація</string>
     <string name="reading_section_session">Сеанс</string>
     <string name="appearance_section_theme">Тема</string>
+    <string name="color_theme_title">Кольорова тема</string>
+    <string name="color_theme_dynamic">Динамічна</string>
+    <string name="color_theme_ruby">Рубін</string>
+    <string name="color_theme_sunset">Захід</string>
+    <string name="color_theme_sand">Пісок</string>
+    <string name="color_theme_olive">Оливка</string>
+    <string name="color_theme_forest">Ліс</string>
+    <string name="color_theme_mint">М\'ята</string>
+    <string name="color_theme_lagoon">Лагуна</string>
+    <string name="color_theme_ocean">Океан</string>
+    <string name="color_theme_indigo">Індиго</string>
+    <string name="color_theme_lavender">Лаванда</string>
+    <string name="color_theme_rose">Троянда</string>
+    <string name="color_theme_graphite">Графіт</string>
     <string name="appearance_section_rendering">Рендеринг</string>
     <string name="appearance_section_page">Відображення сторінки</string>
     <string name="privacy_section_privacy">Приватність</string>
@@ -1096,7 +1121,7 @@
         <item quantity="other">%d секунди</item>
     </plurals>
     <string name="rounded_page_corners">Заокруглювати кути сторінок</string>
-    <string name="rounded_page_corners_summary">Вимикається автоматично, поки поля приховано</string>
+    <string name="rounded_page_corners_summary">Вимикається автоматично на повному екрані й поки поля приховано</string>
     <string name="auto_scroll_reverse">Змінити напрямок</string>
     <string name="auto_scroll_slower">Повільніше</string>
     <string name="auto_scroll_faster">Швидше</string>

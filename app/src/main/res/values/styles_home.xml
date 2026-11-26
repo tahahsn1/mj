@@ -23,8 +23,6 @@
     </style>
 
     <style name="Widget.App.Home.ChipRow" parent="">
-        <item name="android:paddingStart">@dimen/screen_margin_card_list</item>
-        <item name="android:paddingEnd">@dimen/screen_margin_card_list</item>
         <item name="android:paddingTop">@dimen/spacing_small</item>
         <item name="android:paddingBottom">@dimen/spacing_medium</item>
     </style>
@@ -77,7 +75,11 @@
     </style>
 
     <style name="Widget.App.Home.HeroCard" parent="Widget.App.Card">
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="cardBackgroundColor">@color/list_group_row_background</item>
+        <item name="cardForegroundColor">@android:color/transparent</item>
+        <item name="checkedIcon">@drawable/ic_home_selection_check</item>
+        <item name="checkedIconGravity">TOP_START</item>
+        <item name="checkedIconTint">@null</item>
         <item name="shapeAppearance">@style/ShapeAppearance.App.SectionCard</item>
         <item name="android:layout_marginStart">@dimen/spacing_extra_small</item>
         <item name="android:layout_marginEnd">@dimen/spacing_extra_small</item>

@@ -5,20 +5,25 @@ package com.gitlab.mudlej.MjPdfReader.suite.history
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import android.view.View
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
-import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.StackingButtonRow
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsActivity
+import org.hamcrest.CoreMatchers.allOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -148,38 +153,80 @@ class JumpBackSnackbarTest {
 
     @Test
     @TestId("HIST-50")
-    fun thePopupButtonsStackWhenTheyDoNotFitSideBySide() {
-        open(HistoryFixtures.TOC) {
-            val unbounded = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-            val measured = TestEnvironment.onMainThread {
+    @TestDuration(DurationCategory.NORMAL)
+    fun theHideOptionIsAnIconInTheSameRowAndSilencesThePopup() {
+        open(HistoryFixtures.TOC) { _ ->
+            TableOfContentsRoute.openFromReader(hist)
+            TableOfContentsRoute.tapEntry(HistoryFixtures.TOC_RESULTS_TITLE)
+            Screens.awaitGone(TableOfContentsActivity::class.java)
+            JumpBackSnackbars.awaitText(JumpBackSnackbars.backToTableOfContents())
+            JumpBackSnackbars.tapMessage()
+            TableOfContentsRoute.awaitResumed()
+            TableOfContentsRoute.tapEntry(HistoryFixtures.TOC_RESULTS_TITLE)
+            Screens.awaitGone(TableOfContentsActivity::class.java)
+            JumpBackSnackbars.awaitText(JumpBackSnackbars.backToTableOfContents())
+
+            val row = TestEnvironment.onMainThread {
                 val activity = checkNotNull(TestEnvironment.resumedActivity())
-                val row = StackingButtonRow(activity)
-                val buttons = List(2) { TextView(activity).apply { text = BUTTON_LABEL } }
-                buttons.forEach(row::addView)
-                row.measure(unbounded, unbounded)
-                val sideBySideWidth = row.measuredWidth
-                row.measure(View.MeasureSpec.makeMeasureSpec(sideBySideWidth, View.MeasureSpec.AT_MOST), unbounded)
-                val fitting = row.orientation
-                val narrowWidth = sideBySideWidth - 1
-                row.measure(View.MeasureSpec.makeMeasureSpec(narrowWidth, View.MeasureSpec.AT_MOST), unbounded)
-                StackedRow(fitting, row.orientation, narrowWidth, buttons.maxOf { it.measuredWidth })
+                val hide = activity.findViewById<View>(R.id.jump_back_hide_for_session)
+                val message = activity.findViewById<TextView>(JumpBackSnackbars.MESSAGE_ID)
+                val done = activity.findViewById<TextView>(com.google.android.material.R.id.snackbar_action)
+                PopupRow(
+                    hideShown = hide?.isShown == true,
+                    hideDescription = hide?.contentDescription?.toString(),
+                    hideCentre = hide?.let(::centreY),
+                    doneCentre = centreY(done),
+                    messageTop = screenTop(message),
+                    messageBottom = screenTop(message) + message.height,
+                    doneEllipsized = done.layout?.let { layout -> (0 until layout.lineCount).any { layout.getEllipsisCount(it) > 0 } } == true,
+                )
             }
 
-            assertEquals("buttons that fit stay side by side", LinearLayout.HORIZONTAL, measured.fittingOrientation)
-            assertEquals("buttons that do not fit stack", LinearLayout.VERTICAL, measured.narrowOrientation)
-            assertTrue(
-                "a stacked button keeps its whole label inside the row",
-                measured.widestButton <= measured.narrowWidth,
+            assertTrue("the second popup offers Hide for this session", row.hideShown)
+            assertEquals(
+                "the hide icon is described by the hide string",
+                TestEnvironment.targetContext.getString(R.string.jump_back_hide_for_session),
+                row.hideDescription,
             )
+            assertTrue(
+                "the hide icon sits in the message row, read ${row.hideCentre} against ${row.messageTop}..${row.messageBottom}",
+                row.hideCentre != null && row.hideCentre in row.messageTop..row.messageBottom,
+            )
+            assertTrue(
+                "Done sits in the message row, read ${row.doneCentre} against ${row.messageTop}..${row.messageBottom}",
+                row.doneCentre in row.messageTop..row.messageBottom,
+            )
+            assertTrue("Done keeps its whole label", !row.doneEllipsized)
+
+            onView(allOf(withId(R.id.jump_back_hide_for_session), isDisplayed())).perform(click())
+            JumpBackSnackbars.awaitGone()
+            TableOfContentsRoute.openFromReader(hist)
+            TableOfContentsRoute.tapEntry(HistoryFixtures.TOC_RESULTS_TITLE)
+            Screens.awaitGone(TableOfContentsActivity::class.java)
+            Await.assertThroughout(
+                condition = "a hidden popup does not come back in the same session",
+                windowMs = OBSERVATION_WINDOW_MS / 5,
+            ) { JumpBackSnackbars.texts().isEmpty() }
         }
     }
 
-    private class StackedRow(
-        val fittingOrientation: Int,
-        val narrowOrientation: Int,
-        val narrowWidth: Int,
-        val widestButton: Int,
+    private class PopupRow(
+        val hideShown: Boolean,
+        val hideDescription: String?,
+        val hideCentre: Int?,
+        val doneCentre: Int,
+        val messageTop: Int,
+        val messageBottom: Int,
+        val doneEllipsized: Boolean,
     )
+
+    private fun screenTop(view: View): Int {
+        val location = IntArray(2)
+        view.getLocationOnScreen(location)
+        return location[1]
+    }
+
+    private fun centreY(view: View): Int = screenTop(view) + view.height / 2
 
     private fun open(name: String, block: (ActivityScenario<MainActivity>) -> Unit) {
         ActivityScenario.launch<MainActivity>(HistoryReader.viewIntent(name)).use { scenario ->
@@ -191,7 +238,6 @@ class JumpBackSnackbarTest {
 
     private companion object {
         const val PAGE_TURNS = 3
-        const val BUTTON_LABEL = "Hide for this session"
         const val OBSERVATION_WINDOW_MS = 10_000L
     }
 }

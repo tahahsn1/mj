@@ -36,7 +36,7 @@ internal class ActionPickerAdapter(
     }
 }
 
-private fun Context.singleChoiceItemLayout(): Int {
+internal fun Context.singleChoiceItemLayout(): Int {
     val attributes = obtainStyledAttributes(
         null,
         androidx.appcompat.R.styleable.AlertDialog,

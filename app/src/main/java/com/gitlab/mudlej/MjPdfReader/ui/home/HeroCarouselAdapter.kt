@@ -15,6 +15,7 @@ class HeroCarouselAdapter(
     private val coverCache: CoverCache,
     private val scope: CoroutineScope,
     private val functions: HomeItemFunctions,
+    private val selection: () -> Set<String>,
 ) : RecyclerView.Adapter<HeroCarouselAdapter.HeroViewHolder>() {
 
     private var items: List<HomeItem> = emptyList()
@@ -39,6 +40,18 @@ class HeroCarouselAdapter(
 
     override fun onBindViewHolder(holder: HeroViewHolder, position: Int) {
         holder.bind(items[position])
+    }
+
+    override fun onBindViewHolder(holder: HeroViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == SELECTION_PAYLOAD }) {
+            holder.applySelection(items[position])
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
+    fun notifySelectionChanged() {
+        notifyItemRangeChanged(0, itemCount, SELECTION_PAYLOAD)
     }
 
     override fun getItemCount(): Int = items.size
@@ -74,15 +87,21 @@ class HeroCarouselAdapter(
             val coverWidthPx = (COVER_WIDTH_DP * binding.root.resources.displayMetrics.density).toInt()
             coverCache.bind(binding.cover, item.coverKey, item.uri, coverWidthPx, scope)
 
+            applySelection(item)
             binding.heroInnerCard.setOnClickListener { functions.onItemClicked(item) }
             binding.heroInnerCard.setOnLongClickListener {
                 functions.onItemOptionsClicked(item)
                 true
             }
         }
+
+        fun applySelection(item: HomeItem) {
+            binding.heroInnerCard.isChecked = item.stableKey in selection()
+        }
     }
 
     companion object {
         private const val COVER_WIDTH_DP = 150
+        private const val SELECTION_PAYLOAD = "selection"
     }
 }

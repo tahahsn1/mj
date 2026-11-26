@@ -29,6 +29,7 @@ class HomeSectionsAdapter(
     private val onScanSetupClicked: () -> Unit = {},
     private val onActiveFilterClicked: () -> Unit = {},
     private val onActiveFilterCleared: () -> Unit = {},
+    private val selection: () -> Set<String> = { emptySet() },
 ) : ListAdapter<HomeSection, RecyclerView.ViewHolder>(SectionComparator()) {
 
     private var coverEpoch = 0
@@ -36,6 +37,12 @@ class HomeSectionsAdapter(
     fun rebindCovers() {
         coverEpoch++
         notifyDataSetChanged()
+    }
+
+    fun heroItems(): List<HomeItem> = currentList.filterIsInstance<HomeSection.Hero>().flatMap { it.items }
+
+    fun notifySelectionChanged() {
+        notifyItemRangeChanged(0, itemCount, SELECTION_PAYLOAD)
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -73,6 +80,14 @@ class HomeSectionsAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == SELECTION_PAYLOAD }) {
+            (holder as? HeroSectionViewHolder)?.applySelection()
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val section = getItem(position)) {
             is HomeSection.PermissionCard -> (holder as PermissionCardViewHolder).bind(section)
@@ -107,7 +122,7 @@ class HomeSectionsAdapter(
         binding: ItemHomeHeroSectionBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        private val heroAdapter = HeroCarouselAdapter(coverCache, scope, functions)
+        private val heroAdapter = HeroCarouselAdapter(coverCache, scope, functions, selection)
         private val heroRecyclerView = binding.heroRecyclerView
         private var boundCoverEpoch = -1
 
@@ -130,6 +145,8 @@ class HomeSectionsAdapter(
                 heroAdapter.notifyDataSetChanged()
             }
         }
+
+        fun applySelection() = heroAdapter.notifySelectionChanged()
     }
 
     inner class ActiveFilterViewHolder(
@@ -223,5 +240,6 @@ class HomeSectionsAdapter(
         private const val TYPE_SCAN_PROGRESS = 4
         private const val TYPE_SCAN_SETUP = 5
         private const val TYPE_ACTIVE_FILTER = 6
+        private const val SELECTION_PAYLOAD = "selection"
     }
 }

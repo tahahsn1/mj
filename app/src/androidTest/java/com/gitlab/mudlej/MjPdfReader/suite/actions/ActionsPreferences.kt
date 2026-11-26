@@ -67,6 +67,20 @@ object ActionsPreferences {
         )
     }
 
+    fun seedReaderMenuQuickActions(
+        selected: List<ConfigurableAction>,
+        order: List<ConfigurableAction> = selected,
+    ) {
+        SettingsSeeder.seedAll(
+            mapOf(
+                Preferences.readerMenuQuickActionsKey to selected.map { it.id }.toSet(),
+                Preferences.readerMenuQuickActionOrderKey to order.joinToString(SEPARATOR) { it.id },
+            )
+        )
+    }
+
+    fun readerMenuQuickActionIds(): Set<String>? = stringSet(Preferences.readerMenuQuickActionsKey)
+
     fun primaryActionId(): String? = string(Preferences.primaryButtonActionKey)
 
     fun shortcutBarActionIds(): Set<String>? = stringSet(Preferences.shortcutBarActionsKey)

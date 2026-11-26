@@ -26,9 +26,14 @@ class FullscreenController(
     private val zoomSwipeLockController: ZoomSwipeLockController,
     private val brightnessController: BrightnessController,
     private val updateShortcutBarVisibility: () -> Unit,
+    private val applyPageCorners: () -> Unit,
+    private val lockOrientation: (Int) -> Unit,
+    private val setAsideJumpBackPopups: () -> () -> Unit,
 ) {
 
     private var searchBarTopBottomInWindow = 0
+    private val memory = FullscreenMemory(PreferencesFullscreenSettingsStore(pref), vm.fullscreenMemoryEntry)
+    private val memoryBar = FullscreenMemoryBar(binding.root)
 
     init {
         ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { view, insets ->
@@ -42,20 +47,67 @@ class FullscreenController(
 
     fun toggleFullscreen() {
         if (!vm.isFullScreenToggled) {
-            vm.isFullScreenToggled = true
-            hideSystemUi()
-            fullScreenOptionsManager.hideAll()
-
-            if (pref.getShowExitFullscreenTip()) {
-                showHowToExitFullscreenDialog(activity, pref)
-            }
+            enterFullscreen(offerRestore = true)
         }
         else {
+            memoryBar.dismiss()
+            memory.onLeave(currentSettings())
             vm.isFullScreenToggled = false
             showSystemUi()
             fullScreenOptionsManager.showAllTemporarilyOrHide()
         }
     }
+
+    fun rememberWhileLeavingReader() {
+        if (vm.isFullScreenToggled) {
+            memory.remember(currentSettings())
+        }
+    }
+
+    private fun enterFullscreen(offerRestore: Boolean) {
+        vm.isFullScreenToggled = true
+        hideSystemUi()
+        fullScreenOptionsManager.hideAll()
+
+        val offer = if (offerRestore) memory.offerOnEntry(currentSettings()) else emptyList()
+        if (pref.getShowExitFullscreenTip()) {
+            showHowToExitFullscreenDialog(activity, pref) { showRestoreOffer(offer) }
+        } else {
+            showRestoreOffer(offer)
+        }
+    }
+
+    private fun showRestoreOffer(settings: List<FullscreenSetting>) {
+        if (settings.isEmpty() || !vm.isFullScreenToggled || activity.isFinishing || activity.isDestroyed) {
+            return
+        }
+        val bringBackJumpBackPopups = setAsideJumpBackPopups()
+        memoryBar.show(
+            settings,
+            onRestore = { applySettings(memory.restore()) },
+            onStartFresh = memory::startFresh,
+            onHideForSession = memory::hideForSession,
+            onGone = bringBackJumpBackPopups,
+        )
+    }
+
+    private fun applySettings(settings: FullscreenSettings) {
+        if (settings.zoomLock) {
+            zoomSwipeLockController.disableZooming()
+        }
+        if (settings.horizontalLock) {
+            zoomSwipeLockController.disableHorizontalSwiping()
+        }
+        settings.rotationLock?.let { lockOrientation(it.orientation) }
+        settings.brightness?.let(brightnessController::applyBrightnessOverride)
+    }
+
+    private fun currentSettings() = FullscreenSettings(
+        zoomLock = vm.zoomLocked,
+        horizontalLock = vm.horizontalSwipeLocked,
+        rotationLock = RotationLock.of(vm.userOrientationLock),
+        brightness = brightnessController.brightnessOverride(),
+    )
 
     fun exitFullscreen() {
         toggleFullscreen()
@@ -82,14 +134,13 @@ class FullscreenController(
 
     fun checkAutoFullScreen() {
         if (pref.getAutoFullScreen() && !vm.isFullScreenToggled) {
-            toggleFullscreen()
+            enterFullscreen(offerRestore = true)
         }
     }
 
     fun restoreFullScreenIfNeeded() {
         if (vm.isFullScreenToggled) {
-            vm.isFullScreenToggled = false
-            toggleFullscreen()
+            enterFullscreen(offerRestore = false)
         }
     }
 
@@ -117,6 +168,7 @@ class FullscreenController(
         }
         binding.pdfView.scrollHandle?.setTopReachLimit(0)
         applyDeskMargin(activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin))
+        applyPageCorners()
         applyOverlayColumnInsets()
     }
 
@@ -127,6 +179,7 @@ class FullscreenController(
         WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
         applyDeskMargin(0)
+        applyPageCorners()
         applyOverlayColumnInsets()
     }
 

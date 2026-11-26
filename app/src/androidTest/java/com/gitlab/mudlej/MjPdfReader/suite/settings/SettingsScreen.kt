@@ -28,6 +28,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TouchActions
+import com.gitlab.mudlej.MjPdfReader.ui.settings.ColorThemeDialogFragment
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import com.google.android.material.button.MaterialButtonToggleGroup
@@ -237,6 +238,76 @@ object SettingsScreen {
             timeoutMs,
             read = { runCatching { checkedThemeSegment(rowTitle) }.getOrNull() },
         ) { it == segmentId }
+    }
+
+    fun openColorThemeDialog(rowTitle: String) {
+        tapRow(rowTitle)
+        Await.until("the Color Theme dialog shows its grid") { colorThemeGridOrNull() != null }
+    }
+
+    fun awaitColorThemeDialogGone(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
+        Await.until("the Color Theme dialog is gone", timeoutMs) { colorThemeGridOrNull() == null }
+    }
+
+    fun closeColorThemeDialog() {
+        TestEnvironment.onMainThread {
+            (colorThemeDialog()?.dialog as? androidx.appcompat.app.AlertDialog)
+                ?.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                ?.performClick()
+                ?: throw ConditionTimeoutException("The Color Theme dialog shows no Close button")
+        }
+        awaitColorThemeDialogGone()
+    }
+
+    fun colorThemeTiles(): List<String> = TestEnvironment.onMainThread {
+        val adapter = colorThemeGrid().adapter ?: return@onMainThread emptyList()
+        (0 until adapter.itemCount).map { position -> boundColorThemeTile(position).tag as String }
+    }
+
+    fun selectedColorThemeTiles(): List<String> = TestEnvironment.onMainThread {
+        val adapter = colorThemeGrid().adapter ?: return@onMainThread emptyList()
+        (0 until adapter.itemCount).map(::boundColorThemeTile).filter { it.isSelected }.map { it.tag as String }
+    }
+
+    fun tapColorThemeTile(name: String) {
+        TestEnvironment.onMainThread {
+            val grid = colorThemeGrid()
+            val position = (0 until grid.adapter!!.itemCount).first { boundColorThemeTile(it).tag == name }
+            grid.scrollToPosition(position)
+        }
+        TestEnvironment.waitForIdleSync()
+        val bounds = Await.untilNotNull("the $name tile is laid out in the Color Theme dialog") {
+            TestEnvironment.onMainThread {
+                colorThemeGrid().findViewWithTag<View>(name)?.takeIf { it.isShown && it.height > 0 }?.let(::boundsOf)
+            }
+        }
+        TestEnvironment.uiDevice.click(bounds.centerX(), bounds.centerY())
+        TestEnvironment.waitForIdleSync()
+    }
+
+    fun themeColorOfActivity(attr: Int): Int = TestEnvironment.onMainThread {
+        com.google.android.material.color.MaterialColors.getColor(activity(), attr, 0)
+    }
+
+    private fun colorThemeDialog(): androidx.fragment.app.DialogFragment? =
+        activityOrNull()?.let { it as? AppCompatActivity }
+            ?.supportFragmentManager
+            ?.findFragmentByTag(ColorThemeDialogFragment.TAG) as? androidx.fragment.app.DialogFragment
+
+    private fun colorThemeGridOrNull(): RecyclerView? = TestEnvironment.onMainThread {
+        colorThemeDialog()?.dialog?.takeIf { it.isShowing }?.findViewById(R.id.colorThemeGrid)
+    }
+
+    private fun colorThemeGrid(): RecyclerView =
+        colorThemeDialog()?.dialog?.findViewById(R.id.colorThemeGrid)
+            ?: throw ConditionTimeoutException("The Color Theme dialog is not showing")
+
+    private fun boundColorThemeTile(position: Int): View {
+        val grid = colorThemeGrid()
+        val adapter = grid.adapter!!
+        val holder = adapter.createViewHolder(grid, adapter.getItemViewType(position))
+        adapter.bindViewHolder(holder, position)
+        return holder.itemView
     }
 
     fun nightModeOfActivity(): Int = TestEnvironment.onMainThread {

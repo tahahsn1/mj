@@ -38,6 +38,7 @@ object ReaderStateFields {
     const val FLINGING = "flinging"
     const val SNAP_ALIGNED = "snapAligned"
     const val SNAP_DELTA = "snapDelta"
+    const val CORNER_RADIUS = "cornerRadius"
 
     const val SWIPE_VERTICAL = "swipeVertical"
     const val PAGES_PER_ROW = "pagesPerRow"

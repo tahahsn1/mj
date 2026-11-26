@@ -57,10 +57,18 @@ class HomeLibraryControllerSortTest {
         assertEquals(listOf(alphaA, alphaB, beta), controller.sorted(listOf(beta, alphaB, alphaA), controller.librarySort()))
     }
 
-    @Test fun continueReadingExcludesUnopenedItemsAndKeepsTheSixMostRecent() {
+    @Test fun continueReadingExcludesUnopenedItemsAndKeepsOnlyTheMostRecent() {
         val opened = (1..8).map { item("$it.pdf", "Book $it", it) }
         val unopened = homeRecordItem(files.newFile("unopened.pdf"), "Unopened")
-        assertEquals(opened.reversed().take(6), controller.continueReading(listOf(unopened) + opened))
+        assertEquals(opened.reversed().take(1), controller.continueReading(listOf(unopened) + opened))
+    }
+
+    @Test fun continueReadingIsTheLastOpenedBookWhateverItsReadingStatus() {
+        ReadingStatus.values().forEach { status ->
+            val older = item("older-$status.pdf", "Older", 1).copy(readingStatus = ReadingStatus.READING)
+            val lastOpened = item("last-$status.pdf", "Last", 2).copy(readingStatus = status)
+            assertEquals(status.name, listOf(lastOpened), controller.continueReading(listOf(older, lastOpened)))
+        }
     }
 
     @Test fun recentsExcludesHashesAcrossUrisAndCapsAtTwelveOpenedItems() {

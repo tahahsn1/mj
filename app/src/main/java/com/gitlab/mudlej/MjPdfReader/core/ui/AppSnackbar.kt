@@ -2,10 +2,13 @@
 
 package com.gitlab.mudlej.MjPdfReader.core.ui
 
+import android.content.Context
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.StringRes
+import androidx.annotation.StyleRes
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -23,7 +26,15 @@ object AppSnackbar {
     }
 
     fun make(view: View, text: CharSequence, duration: Int): Snackbar {
-        return Snackbar.make(view.context, view, text, duration).also {
+        return make(view.context, view, text, duration)
+    }
+
+    fun make(view: View, text: CharSequence, duration: Int, @StyleRes themeOverlay: Int): Snackbar {
+        return make(ContextThemeWrapper(view.context, themeOverlay), view, text, duration)
+    }
+
+    private fun make(context: Context, view: View, text: CharSequence, duration: Int): Snackbar {
+        return Snackbar.make(context, view, text, duration).also {
             placeAboveSystemBars(it, view)
             bringBackReturningBarAfter(it, view)
         }

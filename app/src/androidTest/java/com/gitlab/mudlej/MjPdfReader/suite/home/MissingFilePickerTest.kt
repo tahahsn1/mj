@@ -39,7 +39,7 @@ class MissingFilePickerTest {
     private val home = HomeRobot()
 
     @Test
-    @TestId("HOME-104")
+    @TestId("HOME-105")
     fun theOpenButtonOnADeviceWithNoFilePickerShowsANoticeAndHomeStaysOpen() {
         val since = CrashGate.timestampNow()
         packages.disableHandlersOf(pickerProbe())
