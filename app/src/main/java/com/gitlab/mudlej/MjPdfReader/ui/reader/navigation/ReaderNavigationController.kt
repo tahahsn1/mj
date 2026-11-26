@@ -174,6 +174,12 @@ class ReaderNavigationController(
         searchNavigationController.startQuery(query, ignoreAccents)
     }
 
+    fun dismissJumpBackPopupsIfDisabled() {
+        if (pref.getShowJumpBackPopup()) return
+        tableOfContentsSnackbar.dismiss()
+        linkJumpSnackbar.dismiss()
+    }
+
     fun resetTableOfContentsState() {
         tableOfContentsSnackbar.dismiss()
         tableOfContentsState = TableOfContentsState()
@@ -414,7 +420,10 @@ class ReaderNavigationController(
     private fun showJumpBack(snackbar: JumpBackSnackbar, message: String, onTap: () -> Unit) {
         val session = JumpBackPopupSession.current
         val show = session.nextShow(pref.getShowJumpBackPopup())
-        if (show == JumpBackPopupShow.NONE) return
+        if (show == JumpBackPopupShow.NONE) {
+            snackbar.dismiss()
+            return
+        }
         val onHide = if (show == JumpBackPopupShow.WITH_HIDE) session::hideForSession else null
         snackbar.show(message, onHideForSession = onHide, onTap = onTap)
     }

@@ -119,8 +119,7 @@ class JumpBackSnackbar(private val root: View) {
             }
         }
 
-        val buttons = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
+        val buttons = StackingButtonRow(context).apply {
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             setPaddingRelative(0, 0, stockContent.paddingEnd + (stockActionMargins?.marginEnd ?: 0), 0)
             addView(actionButton(R.string.jump_back_hide_for_session, R.id.jump_back_hide_for_session, onHide))
