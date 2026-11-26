@@ -59,6 +59,7 @@ final class TextSelectionManager {
     private final float handleHitTolerancePx;
 
     private int selectionColor;
+    private float[] selectionPathEdges = new float[0];
     private boolean enabled;
     private TextSelection selection;
     private int selectionCharCount;
@@ -104,19 +105,73 @@ final class TextSelectionManager {
         handleOutlinePaint.setColor(outlineShade(opaque));
     }
 
-    static void joinLineGaps(List<RectF> lines) {
-        for (int i = 0; i + 1 < lines.size(); i++) {
-            RectF upper = lines.get(i);
-            RectF lower = lines.get(i + 1);
-            float gap = lower.top - upper.bottom;
-            float lineHeight = Math.min(upper.bottom - upper.top, lower.bottom - lower.top);
-            boolean overlapsHorizontally = Math.min(upper.right, lower.right) > Math.max(upper.left, lower.left);
-            if (overlapsHorizontally && gap > 0f && gap <= lineHeight * LINE_JOIN_GAP_FACTOR) {
-                float middle = upper.bottom + gap / 2f;
-                upper.bottom = middle;
-                lower.top = middle;
+    static void joinLineGaps(List<RectF> runs) {
+        int upperStart = 0;
+        int upperEnd = lineEnd(runs, upperStart);
+        while (upperEnd < runs.size()) {
+            int lowerEnd = lineEnd(runs, upperEnd);
+            joinNeighboringLines(runs.subList(upperStart, upperEnd), runs.subList(upperEnd, lowerEnd));
+            upperStart = upperEnd;
+            upperEnd = lowerEnd;
+        }
+    }
+
+    private static int lineEnd(List<RectF> runs, int start) {
+        if (start >= runs.size()) {
+            return start;
+        }
+        RectF first = runs.get(start);
+        int end = start + 1;
+        while (end < runs.size()
+                && Math.min(first.bottom, runs.get(end).bottom) > Math.max(first.top, runs.get(end).top)) {
+            end++;
+        }
+        return end;
+    }
+
+    private static void joinNeighboringLines(List<RectF> upperLine, List<RectF> lowerLine) {
+        float upperBottom = upperLine.get(0).bottom;
+        float lowerTop = lowerLine.get(0).top;
+        float gap = lowerTop - upperBottom;
+        float lineHeight = Math.min(upperBottom - upperLine.get(0).top, lowerLine.get(0).bottom - lowerTop);
+        if (gap <= 0f || gap > lineHeight * LINE_JOIN_GAP_FACTOR) {
+            return;
+        }
+        float middle = upperBottom + gap / 2f;
+        for (RectF upper : upperLine) {
+            for (RectF lower : lowerLine) {
+                if (Math.min(upper.right, lower.right) > Math.max(upper.left, lower.left)) {
+                    upper.bottom = middle;
+                    lower.top = middle;
+                }
             }
         }
+    }
+
+    static boolean matchesEdges(List<RectF> rects, float[] edges) {
+        if (edges.length != rects.size() * 4) {
+            return false;
+        }
+        for (int i = 0; i < rects.size(); i++) {
+            RectF rect = rects.get(i);
+            if (rect.left != edges[i * 4] || rect.top != edges[i * 4 + 1]
+                    || rect.right != edges[i * 4 + 2] || rect.bottom != edges[i * 4 + 3]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static float[] edgesOf(List<RectF> rects) {
+        float[] edges = new float[rects.size() * 4];
+        for (int i = 0; i < rects.size(); i++) {
+            RectF rect = rects.get(i);
+            edges[i * 4] = rect.left;
+            edges[i * 4 + 1] = rect.top;
+            edges[i * 4 + 2] = rect.right;
+            edges[i * 4 + 3] = rect.bottom;
+        }
+        return edges;
     }
 
     static int selectionFill(int color, boolean darkPage) {
@@ -392,7 +447,6 @@ final class TextSelectionManager {
         }
 
         float zoom = pdfView.getZoom();
-        selectionPath.rewind();
         selectionDocRects.clear();
         for (RectF pdfRect : pdfRunRects) {
             RectF docRect = pdfView.pdfFile.pdfRectToDocument(
@@ -408,10 +462,14 @@ final class TextSelectionManager {
             }
         }
         joinLineGaps(selectionDocRects);
-        for (RectF docRect : selectionDocRects) {
-            runPath.rewind();
-            runPath.addRect(docRect, Path.Direction.CW);
-            selectionPath.op(runPath, Path.Op.UNION);
+        if (!matchesEdges(selectionDocRects, selectionPathEdges)) {
+            selectionPath.rewind();
+            for (RectF docRect : selectionDocRects) {
+                runPath.rewind();
+                runPath.addRect(docRect, Path.Direction.CW);
+                selectionPath.op(runPath, Path.Op.UNION);
+            }
+            selectionPathEdges = edgesOf(selectionDocRects);
         }
         if (!selectionDocRects.isEmpty()) {
             selectionPaint.setColor(selectionFill(selectionColor, pdfView.isNightModeEnabled()));

@@ -1,6 +1,8 @@
 package com.github.barteksc.pdfviewer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.graphics.RectF;
 
@@ -54,6 +56,50 @@ public class TextSelectionAppearanceTest {
         assertEquals(40f, farBelow.top, 0f);
         assertEquals(60f, farBelow.bottom, 0f);
         assertEquals(62f, beside.top, 0f);
+    }
+
+    @Test
+    public void everyRunOfASplitLineJoinsTheRunBelowIt() {
+        RectF upperLeft = rect(0f, 0f, 40f, 20f);
+        RectF upperRight = rect(80f, 0f, 120f, 20f);
+        RectF lowerLeft = rect(0f, 24f, 40f, 44f);
+        RectF lowerRight = rect(80f, 24f, 120f, 44f);
+        TextSelectionManager.joinLineGaps(Arrays.asList(upperLeft, upperRight, lowerLeft, lowerRight));
+        assertEquals(22f, upperLeft.bottom, 0f);
+        assertEquals(22f, lowerLeft.top, 0f);
+        assertEquals(22f, upperRight.bottom, 0f);
+        assertEquals(22f, lowerRight.top, 0f);
+    }
+
+    @Test
+    public void aRunWithNothingBelowItKeepsItsEdge() {
+        RectF upperLeft = rect(0f, 0f, 40f, 20f);
+        RectF upperRight = rect(80f, 0f, 120f, 20f);
+        RectF lowerLeft = rect(0f, 24f, 40f, 44f);
+        RectF third = rect(0f, 48f, 40f, 68f);
+        TextSelectionManager.joinLineGaps(Arrays.asList(upperLeft, upperRight, lowerLeft, third));
+        assertEquals(22f, upperLeft.bottom, 0f);
+        assertEquals(20f, upperRight.bottom, 0f);
+        assertEquals(22f, lowerLeft.top, 0f);
+        assertEquals(46f, lowerLeft.bottom, 0f);
+        assertEquals(46f, third.top, 0f);
+    }
+
+    @Test
+    public void unchangedRectsMatchTheirStoredEdges() {
+        List<RectF> rects = Arrays.asList(rect(0f, 0f, 40f, 20f), rect(0f, 24f, 40f, 44f));
+        float[] edges = TextSelectionManager.edgesOf(rects);
+        assertTrue(TextSelectionManager.matchesEdges(rects, edges));
+    }
+
+    @Test
+    public void movedOrAddedRectsDoNotMatchTheStoredEdges() {
+        RectF moving = rect(0f, 0f, 40f, 20f);
+        float[] edges = TextSelectionManager.edgesOf(Arrays.asList(moving));
+        moving.top = 5f;
+        assertFalse(TextSelectionManager.matchesEdges(Arrays.asList(moving), edges));
+        assertFalse(TextSelectionManager.matchesEdges(Arrays.asList(moving, rect(0f, 24f, 40f, 44f)), edges));
+        assertFalse(TextSelectionManager.matchesEdges(Arrays.asList(moving), new float[0]));
     }
 
     private static RectF rect(float left, float top, float right, float bottom) {
