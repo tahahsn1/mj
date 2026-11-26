@@ -34,7 +34,7 @@ object LocaleActions {
 
     fun openActionsDialog() {
         tapToolbarItem(R.id.readerActionsOption)
-        Dialogs.awaitActionsDialog(Await.LONG_TIMEOUT_MS)
+        Dialogs.expandReaderMenu(Await.LONG_TIMEOUT_MS)
     }
 
     fun tapDialogEntry(label: String) {

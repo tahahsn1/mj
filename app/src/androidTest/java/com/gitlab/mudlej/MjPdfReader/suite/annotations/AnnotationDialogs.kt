@@ -19,6 +19,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
@@ -66,6 +67,8 @@ object AnnotationDialogs {
         onView(withText(text)).inRoot(isDialog()).check(matches(isDisplayed()))
     }
 
+    fun hasButton(viewId: Int): Boolean = capture(withId(viewId)) { it.visibility == View.VISIBLE }
+
     fun isPositiveEnabled(): Boolean = capture(withId(android.R.id.button1)) { (it as Button).isEnabled }
 
     fun awaitPositiveEnabled(enabled: Boolean, timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
@@ -101,6 +104,19 @@ object AnnotationDialogs {
     fun typeIntoEditor(text: String) {
         onView(editorMatcher()).inRoot(isDialog()).perform(ViewActions.replaceText(text))
         TestEnvironment.waitForIdleSync()
+    }
+
+    fun noteText(): String = capture(withId(R.id.note_dialog_text)) { (it as TextView).text.toString() }
+
+    fun areNoteDetailsShown(): Boolean = capture(withId(R.id.note_dialog_details)) { it.visibility == View.VISIBLE }
+
+    fun openNoteDetails(): String {
+        onView(withId(R.id.note_dialog_details_button)).inRoot(isDialog()).perform(ViewActions.click())
+        TestEnvironment.waitForIdleSync()
+        return capture(withId(R.id.note_dialog_details)) { view ->
+            check(view.visibility == View.VISIBLE) { "The note details stayed hidden after the details button was tapped" }
+            (view as TextView).text.toString()
+        }
     }
 
     fun <T> capture(matcher: Matcher<View>, read: (View) -> T): T {

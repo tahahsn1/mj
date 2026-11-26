@@ -64,7 +64,7 @@ class HomeRecordRelinkTest {
                 probes++
                 probe.availabilityOf(Uri.parse(uri))
             }
-            assertEquals(Availability.AVAILABLE, cache.resolve(probeUri)?.availability?.get(record.uri.toString()))
+            assertEquals(Availability.AVAILABLE, cache.resolve(probe = probeUri)?.availability?.get(record.uri.toString()))
 
             val moved = File(directory, "moved.pdf")
             assertTrue(original.renameTo(moved))
@@ -72,7 +72,7 @@ class HomeRecordRelinkTest {
                 generation = 2, entries = initial.entries.map { it.copy(path = moved.path) },
             )
             assertTrue(cache.onLibraryIndex(completed))
-            val validated = requireNotNull(cache.resolve(probeUri))
+            val validated = requireNotNull(cache.resolve(probe = probeUri))
             assertEquals(2, probes)
             assertEquals(Availability.MISSING, validated.availability[record.uri.toString()])
             val newerRead = record.lastOpened.plusDays(1)
@@ -91,7 +91,7 @@ class HomeRecordRelinkTest {
             assertFalse(cache.onLibraryIndex(completed.copy(
                 revision = 10, entries = completed.entries.map { it.copy(pageCount = 21) },
             )))
-            cache.resolve(probeUri)
+            cache.resolve(probe = probeUri)
             assertEquals(2, probes)
         } finally {
             database.close()
@@ -100,3 +100,10 @@ class HomeRecordRelinkTest {
         }
     }
 }
+
+private fun HomeRecordCache.updateRecords(records: List<HomeRecordCache.Identity>) {
+    HomeRecordCache.diffRecords(identities(), records)?.let(::applyRecords)
+}
+
+private fun HomeRecordCache.onLibraryIndex(index: LibraryIndex): Boolean =
+    HomeRecordCache.diffIndex(indexState(), index)?.let(::applyIndex) ?: false

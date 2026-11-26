@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
@@ -73,7 +74,10 @@ class RelocateController(
             .setMessage(activity.getString(R.string.home_relocate_message, record.fileName))
             .setPositiveButton(R.string.home_relocate_action) { _, _ ->
                 vm.pendingRelocateHash = record.hash
-                relocatePicker.launch(arrayOf(PDF.FILE_TYPE))
+                relocatePicker.launchPicker(arrayOf(PDF.FILE_TYPE)) {
+                    vm.pendingRelocateHash = null
+                    toast(activity, R.string.toast_pick_file_error, Toast.LENGTH_LONG)
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

@@ -18,6 +18,7 @@ package com.github.barteksc.pdfviewer;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.MAXIMUM_ZOOM;
 import static com.github.barteksc.pdfviewer.util.Constants.Pinch.MINIMUM_ZOOM;
 
+import android.animation.ValueAnimator;
 import android.app.ActivityManager;
 import android.content.ComponentCallbacks2;
 import android.content.Context;
@@ -30,6 +31,7 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.DashPathEffect;
 import android.graphics.DrawFilter;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Paint.Style;
 import android.graphics.PaintFlagsDrawFilter;
@@ -44,12 +46,14 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.ViewConfiguration;
+import android.view.animation.AnimationUtils;
 import android.widget.RelativeLayout;
 
 import com.github.barteksc.pdfviewer.exception.PageRenderingException;
@@ -146,11 +150,19 @@ public class PDFView extends RelativeLayout {
     private static final float NOTE_UNDERLINE_DOT_DP = 1.5f;
     private static final float NOTE_UNDERLINE_SPACING_DP = 3.5f;
 
+    private static final int SEARCH_MATCH_COLOR = 0xFFFFE57F;
+    private static final int CURRENT_SEARCH_MATCH_COLOR = 0xFFFF9632;
+    private static final int NIGHT_SEARCH_MATCH_ALPHA = 0x55;
+    private static final int NIGHT_CURRENT_SEARCH_MATCH_ALPHA = 0x99;
+    private static final float SEARCH_MATCH_PADDING = 2f;
+    private static final float SEARCH_MATCH_BOTTOM_PADDING = 3f;
     private static final int FORM_FIELD_FILL_COLOR = 0x282196F3; // 16% Material blue tint
 
     private static final int FORM_FIELD_STROKE_COLOR = 0x662196F3; // 40% Material blue hairline
 
     private static final float FORM_FIELD_TOUCH_TOLERANCE_DP = 12f;
+    private static final float NOTE_MIN_TOUCH_TARGET_DP = 48f;
+    private static final float NIGHT_NOTE_OUTSET_PX = 1f;
 
     private static final long WHEEL_SETTLE_DELAY_MS = 250;
 
@@ -216,6 +228,80 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    public static final class PageNote {
+        public final int pageIndex;
+        public final int annotationIndex;
+        public final String groupKey;
+        public final RectF pdfBounds;
+        public final RectF viewBounds;
+        public final int color;
+        public final String text;
+        public final String author;
+        public final String date;
+        public final boolean editable;
+        public final boolean appDrawn;
+
+        public PageNote(int pageIndex, int annotationIndex, String groupKey, RectF pdfBounds, RectF viewBounds,
+                        int color, String text, String author, String date, boolean editable) {
+            this(pageIndex, annotationIndex, groupKey, pdfBounds, viewBounds, color, text, author, date, editable,
+                    false);
+        }
+
+        public PageNote(int pageIndex, int annotationIndex, String groupKey, RectF pdfBounds, RectF viewBounds,
+                        int color, String text, String author, String date, boolean editable, boolean appDrawn) {
+            this.pageIndex = pageIndex;
+            this.annotationIndex = annotationIndex;
+            this.groupKey = groupKey == null ? "" : groupKey;
+            this.pdfBounds = pdfBounds == null ? null : new RectF(pdfBounds);
+            this.viewBounds = viewBounds == null ? null : new RectF(viewBounds);
+            this.color = color;
+            this.text = text == null ? "" : text;
+            this.author = author == null ? "" : author;
+            this.date = date == null ? "" : date;
+            this.editable = editable;
+            this.appDrawn = appDrawn;
+        }
+
+        public PageNote withBounds(RectF bounds) {
+            return new PageNote(pageIndex, annotationIndex, groupKey, bounds, null, color, text, author, date,
+                    editable, appDrawn);
+        }
+
+        public PageNote withColor(int newColor) {
+            return new PageNote(pageIndex, annotationIndex, groupKey, pdfBounds, viewBounds, newColor, text, author,
+                    date, editable, true);
+        }
+
+        public PageNote withText(String newText, String newDate) {
+            return new PageNote(pageIndex, annotationIndex, groupKey, pdfBounds, viewBounds, color, newText, author,
+                    newDate, editable, appDrawn);
+        }
+
+        boolean isSameAs(int page, PdfDocument.PageNote other) {
+            if (other == null || page != pageIndex) {
+                return false;
+            }
+            if (!groupKey.isEmpty() || !other.getGroupKey().isEmpty()) {
+                return groupKey.equals(other.getGroupKey());
+            }
+            return annotationIndex == other.getAnnotationIndex();
+        }
+
+        public boolean sameAnnotation(PageNote other) {
+            if (other == null || other.pageIndex != pageIndex) {
+                return false;
+            }
+            if (!groupKey.isEmpty() || !other.groupKey.isEmpty()) {
+                return groupKey.equals(other.groupKey);
+            }
+            return annotationIndex == other.annotationIndex;
+        }
+    }
+
+    public interface OnNoteFrameChangeListener {
+        boolean onNoteFrameChanged(PageNote note, RectF pdfRect);
+    }
+
     public static final class HighlightAnnotation {
         public final int pageIndex;
         public final int annotationIndex;
@@ -224,6 +310,7 @@ public class PDFView extends RelativeLayout {
         public final RectF pdfBounds;
         public final String quote;
         public final String note;
+        public final boolean underline;
 
         public HighlightAnnotation(int pageIndex, int annotationIndex, String groupKey,
                                    RectF viewBounds, String quote) {
@@ -237,6 +324,12 @@ public class PDFView extends RelativeLayout {
 
         public HighlightAnnotation(int pageIndex, int annotationIndex, String groupKey,
                                    RectF viewBounds, RectF pdfBounds, String quote, String note) {
+            this(pageIndex, annotationIndex, groupKey, viewBounds, pdfBounds, quote, note, false);
+        }
+
+        public HighlightAnnotation(int pageIndex, int annotationIndex, String groupKey,
+                                   RectF viewBounds, RectF pdfBounds, String quote, String note,
+                                   boolean underline) {
             this.pageIndex = pageIndex;
             this.annotationIndex = annotationIndex;
             this.groupKey = groupKey == null ? "" : groupKey;
@@ -244,6 +337,7 @@ public class PDFView extends RelativeLayout {
             this.pdfBounds = pdfBounds == null ? null : new RectF(pdfBounds);
             this.quote = quote == null ? "" : quote;
             this.note = note == null ? "" : note;
+            this.underline = underline;
         }
     }
 
@@ -280,6 +374,8 @@ public class PDFView extends RelativeLayout {
         cacheManager.invalidatePageParts(page);
         pdfFile.invalidateHighlightAnnotationCache(page);
         pdfFile.invalidateFormFieldRectCache(page);
+        pdfFile.invalidateImageRegionCache(page);
+        imageColorShapes.remove(page);
         PreviewStore<Bitmap> store = previewStore;
         if (store != null) {
             store.invalidatePage(page);
@@ -625,6 +721,12 @@ public class PDFView extends RelativeLayout {
 
     private StampPlacementManager stampPlacementManager;
 
+    private NoteFrameManager noteFrameManager;
+    private final NoteIcon noteIcon = new NoteIcon();
+    private final Map<Integer, List<PdfDocument.PageNote>> lastDrawnNotes = new HashMap<>();
+
+    private OnNoteFrameChangeListener onNoteFrameChangeListener;
+
     private Runnable onStampPlacementDiscardListener;
 
     PdfFile pdfFile;
@@ -682,6 +784,24 @@ public class PDFView extends RelativeLayout {
 
     private final Set<Integer> searchMarkerPages = new LinkedHashSet<>();
 
+    public interface SearchMatchSource {
+        Rect[] peekSearchMatches(int pageIndex);
+    }
+
+    private SearchMatchSource searchMatchSource;
+
+    private int currentSearchMatchPage = -1;
+
+    private Rect[] currentSearchMatchRects;
+
+    private Paint searchMatchPaint;
+
+    private Paint currentSearchMatchPaint;
+
+    private final PorterDuffXfermode multiplyMode = new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY);
+
+    private final Path searchMatchPath = new Path();
+
     private static volatile Boolean previewLowTierCache;
 
     private volatile PreviewStore<Bitmap> previewStore;
@@ -728,6 +848,15 @@ public class PDFView extends RelativeLayout {
 
     private Paint noteUnderlinePaint;
 
+    private Paint underlinePaint;
+
+    private Paint underlineWavePaint;
+
+    private final Path underlineWavePath = new Path();
+    private final float[] underlineStart = new float[2];
+    private final float[] underlineEnd = new float[2];
+    private final float[] underlineAbove = new float[2];
+
     private final List<RectF> noteUnderlineRects = new ArrayList<>();
 
     private Paint formFieldFillPaint;
@@ -767,6 +896,23 @@ public class PDFView extends RelativeLayout {
     private boolean doubleTapEnabled = true;
 
     private boolean nightMode = false;
+
+    private boolean keepImageColorsInNightMode = true;
+
+    private final Paint imageColorPaint = new Paint();
+
+    private final Path imageColorClip = new Path();
+
+    private final Matrix imageColorMatrix = new Matrix();
+
+    private final Map<Integer, ImageColorShape> imageColorShapes = new LinkedHashMap<Integer, ImageColorShape>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, ImageColorShape> eldest) {
+            return size() > MAX_IMAGE_COLOR_SHAPES;
+        }
+    };
+
+    private static final int MAX_IMAGE_COLOR_SHAPES = 32;
 
     private boolean pageSnap = true;
 
@@ -868,6 +1014,7 @@ public class PDFView extends RelativeLayout {
         animationManager = new AnimationManager(this);
         textSelectionManager = new TextSelectionManager(this);
         stampPlacementManager = new StampPlacementManager(this);
+        noteFrameManager = new NoteFrameManager(this);
         dragPinchManager = new DragPinchManager(this, animationManager);
         pagesLoader = new PagesLoader(this);
 
@@ -884,6 +1031,10 @@ public class PDFView extends RelativeLayout {
         highlightAnnotationMultiplyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         highlightAnnotationMultiplyPaint.setStyle(Style.FILL);
         highlightAnnotationMultiplyPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
+        searchMatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        searchMatchPaint.setStyle(Style.FILL);
+        currentSearchMatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        currentSearchMatchPaint.setStyle(Style.FILL);
         float density = getResources().getDisplayMetrics().density;
         noteUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         noteUnderlinePaint.setStyle(Style.STROKE);
@@ -891,6 +1042,12 @@ public class PDFView extends RelativeLayout {
         noteUnderlinePaint.setStrokeCap(Paint.Cap.ROUND);
         noteUnderlinePaint.setPathEffect(new DashPathEffect(
                 new float[]{0.01f, NOTE_UNDERLINE_SPACING_DP * density}, 0f));
+        underlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        underlinePaint.setStyle(Style.FILL);
+        underlineWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        underlineWavePaint.setStyle(Style.STROKE);
+        underlineWavePaint.setStrokeCap(Paint.Cap.ROUND);
+        underlineWavePaint.setStrokeJoin(Paint.Join.ROUND);
         formFieldFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         formFieldFillPaint.setStyle(Style.FILL);
         formFieldFillPaint.setColor(FORM_FIELD_FILL_COLOR);
@@ -1024,6 +1181,23 @@ public class PDFView extends RelativeLayout {
         setPositionOffset(progress, true);
     }
 
+    public float getPageStepFraction() {
+        if (pdfFile == null) return 0;
+        return ViewportMath.pageStepFraction(pdfFile, getWidth(), getHeight(), zoom, swipeVertical, currentXOffset, currentYOffset);
+    }
+
+    public void setPageStepPositionOffset(float progress, float fraction, boolean moveHandle) {
+        if (pdfFile == null) return;
+
+        float offset = ViewportMath.pageStepOffset(pdfFile, getWidth(), getHeight(), zoom, swipeVertical, progress, fraction);
+        if (swipeVertical) {
+            moveTo(currentXOffset, offset, moveHandle);
+        } else {
+            moveTo(offset, currentYOffset, moveHandle);
+        }
+        loadPageByOffset();
+    }
+
     public ViewState captureViewState() {
         if (state != State.SHOWN || pdfFile == null || pdfFile.getPagesCount() == 0 || getWidth() <= 0 || getHeight() <= 0) {
             return null;
@@ -1039,7 +1213,7 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean isAnimating() {
-        return animationManager != null && animationManager.isAnimating();
+        return wheelScroll.isActive() || (animationManager != null && animationManager.isAnimating());
     }
 
     public boolean isFlinging() {
@@ -1083,6 +1257,14 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    public void setKeepImageColorsInNightMode(boolean keepImageColors) {
+        this.keepImageColorsInNightMode = keepImageColors;
+    }
+
+    boolean isKeepingImageColors() {
+        return nightMode && keepImageColorsInNightMode;
+    }
+
     void enableDoubleTap(boolean enableDoubleTap) {
         this.doubleTapEnabled = enableDoubleTap;
     }
@@ -1101,6 +1283,7 @@ public class PDFView extends RelativeLayout {
         waitingDocumentConfigurator = null;
 
         animationManager.stopAll();
+        stopWheelScroll();
         dragPinchManager.disable();
 
         // Stop tasks
@@ -1113,6 +1296,8 @@ public class PDFView extends RelativeLayout {
 
         // Clear caches
         cacheManager.recycle();
+        imageColorShapes.clear();
+        lastDrawnNotes.clear();
 
         if (scrollHandle != null && isScrollHandleInit) {
             scrollHandle.destroyLayout();
@@ -1123,6 +1308,9 @@ public class PDFView extends RelativeLayout {
         }
         if (stampPlacementManager != null) {
             stampPlacementManager.recycle();
+        }
+        if (noteFrameManager != null) {
+            noteFrameManager.recycle();
         }
         selectedHighlightAnnotation = null;
 
@@ -1142,6 +1330,9 @@ public class PDFView extends RelativeLayout {
         synchronized (searchMarkerPages) {
             searchMarkerPages.clear();
         }
+        searchMatchSource = null;
+        currentSearchMatchPage = -1;
+        currentSearchMatchRects = null;
 
         PreviewStore<Bitmap> store = previewStore;
         previewStore = null;
@@ -1205,6 +1396,7 @@ public class PDFView extends RelativeLayout {
             if (zoomDisabled) {
                 return true;
             }
+            stopWheelScroll();
             float dr = (float) Math.pow(1.15f, vScroll);
             float wantedZoom = zoom * dr;
             float minWheelZoom = Math.min(MINIMUM_ZOOM, getMinZoom());
@@ -1231,11 +1423,88 @@ public class PDFView extends RelativeLayout {
             dx = isHorizontalReadingDirectionRtl() ? -vScroll * factor : vScroll * factor;
             dy = hScroll * factor;
         }
-        moveRelativeTo(dx, dy);
-        loadPageByOffset();
+        startWheelScroll(dx, dy);
         scheduleWheelSettle(true);
         return true;
     }
+
+    private final WheelScrollMotion wheelScroll = new WheelScrollMotion();
+    private long wheelScrollFrameTime;
+    private float wheelScrollLastX;
+    private float wheelScrollLastY;
+    private int moveCount;
+
+    private void startWheelScroll(float dx, float dy) {
+        if (animationManager.isAnimating()) {
+            animationManager.stopAll();
+        }
+        if (!animatorsEnabled()) {
+            moveRelativeTo(dx, dy);
+            loadPageByOffset();
+            return;
+        }
+        boolean running = wheelScroll.isActive() && !wheelScrollMovedElsewhere();
+        if (!running) {
+            stopWheelScroll();
+            wheelScrollLastX = currentXOffset;
+            wheelScrollLastY = currentYOffset;
+            wheelScrollFrameTime = AnimationUtils.currentAnimationTimeMillis();
+        }
+        wheelScroll.add(dx, dy);
+        if (!running && wheelScroll.isActive()) {
+            postOnAnimation(wheelScrollFrame);
+        }
+    }
+
+    void stopWheelScroll() {
+        removeCallbacks(wheelScrollFrame);
+        wheelScroll.cancel();
+    }
+
+    private boolean wheelScrollMovedElsewhere() {
+        return currentXOffset != wheelScrollLastX || currentYOffset != wheelScrollLastY;
+    }
+
+    private boolean animatorsEnabled() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return ValueAnimator.areAnimatorsEnabled();
+        }
+        return Settings.Global.getFloat(getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
+    }
+
+    private final Runnable wheelScrollFrame = new Runnable() {
+        @Override
+        public void run() {
+            if (pdfFile == null || recycled || wheelScrollMovedElsewhere()) {
+                wheelScroll.cancel();
+                publishDebugState();
+                return;
+            }
+            long now = AnimationUtils.currentAnimationTimeMillis();
+            wheelScroll.step(now - wheelScrollFrameTime);
+            wheelScrollFrameTime = now;
+            float startX = currentXOffset;
+            float startY = currentYOffset;
+            int movesBefore = moveCount;
+            moveRelativeTo(wheelScroll.stepX(), wheelScroll.stepY());
+            float landedX = currentXOffset;
+            float landedY = currentYOffset;
+            loadPageByOffset();
+            if (moveCount != movesBefore + 1) {
+                wheelScroll.cancel();
+                publishDebugState();
+                return;
+            }
+            wheelScroll.applied(startX, landedX, startY, landedY);
+            wheelScrollLastX = currentXOffset;
+            wheelScrollLastY = currentYOffset;
+            if (wheelScroll.isActive()) {
+                postOnAnimation(this);
+            } else {
+                publishDebugState();
+            }
+        }
+    };
 
     private float wheelScrollFactor() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1258,6 +1527,10 @@ public class PDFView extends RelativeLayout {
             if (pdfFile == null || recycled) {
                 return;
             }
+            if (wheelScroll.isActive()) {
+                postDelayed(this, WHEEL_SETTLE_DELAY_MS);
+                return;
+            }
             loadPages();
             if (wheelSettleSnap) {
                 performPageSnap();
@@ -1268,6 +1541,7 @@ public class PDFView extends RelativeLayout {
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(wheelSettleRunnable);
+        stopWheelScroll();
         if (autoReleasingWhenDetachedFromWindow) {
             release();
         }
@@ -1452,6 +1726,9 @@ public class PDFView extends RelativeLayout {
 
         drawFormFieldIndicators(canvas, visiblePages);
         drawHighlightAnnotationOverlays(canvas, visiblePages);
+        collectVisiblePages(visiblePages);
+        drawNightModeNotes(canvas, visiblePages);
+        drawSearchMatches(canvas, visiblePages);
         drawSelectedHighlightAnnotation(canvas);
 
         if (textSelectionManager != null) {
@@ -1460,6 +1737,10 @@ public class PDFView extends RelativeLayout {
 
         if (stampPlacementManager != null) {
             stampPlacementManager.draw(canvas);
+        }
+
+        if (noteFrameManager != null) {
+            noteFrameManager.draw(canvas);
         }
 
         canvas.translate(-currentXOffset, -currentYOffset);
@@ -1496,6 +1777,67 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    private void drawSearchMatches(Canvas canvas, Set<Integer> pages) {
+        if (pdfFile == null) {
+            return;
+        }
+        SearchMatchSource source = searchMatchSource;
+        if (source != null && pages != null) {
+            prepareSearchMatchPaint(searchMatchPaint, SEARCH_MATCH_COLOR, NIGHT_SEARCH_MATCH_ALPHA);
+            for (Integer page : pages) {
+                if (page == null || page < 0 || page >= pdfFile.getPagesCount()) {
+                    continue;
+                }
+                drawSearchMatchRects(canvas, page, source.peekSearchMatches(page), searchMatchPaint);
+            }
+        }
+        int currentPage = currentSearchMatchPage;
+        if (currentPage >= 0 && currentPage < pdfFile.getPagesCount()) {
+            prepareSearchMatchPaint(currentSearchMatchPaint, CURRENT_SEARCH_MATCH_COLOR,
+                    NIGHT_CURRENT_SEARCH_MATCH_ALPHA);
+            drawSearchMatchRects(canvas, currentPage, currentSearchMatchRects, currentSearchMatchPaint);
+        }
+    }
+
+    private void prepareSearchMatchPaint(Paint paint, int color, int nightAlpha) {
+        if (nightMode) {
+            paint.setXfermode(null);
+            paint.setColor((nightAlpha << 24) | (color & 0x00FFFFFF));
+        } else {
+            paint.setXfermode(multiplyMode);
+            paint.setColor(color);
+        }
+    }
+
+    private void drawSearchMatchRects(Canvas canvas, int page, Rect[] rects, Paint paint) {
+        if (rects == null || rects.length == 0) {
+            return;
+        }
+        searchMatchPath.rewind();
+        boolean hasRect = false;
+        for (Rect rect : rects) {
+            if (rect == null) {
+                continue;
+            }
+            RectF docRect = pdfFile.pdfRectToDocument(
+                    page,
+                    zoom,
+                    rect.left - SEARCH_MATCH_PADDING,
+                    rect.bottom - SEARCH_MATCH_BOTTOM_PADDING,
+                    rect.right + SEARCH_MATCH_PADDING,
+                    rect.top + SEARCH_MATCH_PADDING
+            );
+            if (docRect == null) {
+                continue;
+            }
+            searchMatchPath.addRect(docRect, Path.Direction.CW);
+            hasRect = true;
+        }
+        if (hasRect) {
+            canvas.drawPath(searchMatchPath, paint);
+        }
+    }
+
     private void drawSelectedHighlightAnnotation(Canvas canvas) {
         if (selectedHighlightAnnotation == null || selectedHighlightAnnotation.pdfBounds == null
                 || pdfFile == null) {
@@ -1517,6 +1859,61 @@ public class PDFView extends RelativeLayout {
         canvas.drawRect(docRect, selectedHighlightStrokePaint);
     }
 
+    private void drawNightModeNotes(Canvas canvas, Set<Integer> pages) {
+        if (!nightMode || !annotationRendering || pdfFile == null || pages == null || pages.isEmpty()) {
+            return;
+        }
+        PageNote selected = getSelectedNote();
+        for (Integer page : pages) {
+            if (page == null || page < 0 || page >= pdfFile.getPagesCount()) {
+                continue;
+            }
+            List<PdfDocument.PageNote> notes = pdfFile.peekPageNotes(page);
+            if (notes == null) {
+                requestPrewarm(page);
+                notes = lastDrawnNotes.get(page);
+                if (notes == null) {
+                    continue;
+                }
+            } else {
+                lastDrawnNotes.put(page, notes);
+            }
+            int saved = -1;
+            for (PdfDocument.PageNote note : notes) {
+                if (!note.isAppDrawn() || note.getBounds() == null
+                        || (selected != null && selected.isSameAs(page, note))) {
+                    continue;
+                }
+                if (saved < 0) {
+                    saved = canvas.save();
+                    clipToPage(canvas, page);
+                }
+                noteIcon.draw(canvas, pdfFile, page, zoom, note.getBounds(), note.getColor(),
+                        NIGHT_NOTE_OUTSET_PX);
+            }
+            if (saved >= 0) {
+                canvas.restoreToCount(saved);
+            }
+        }
+    }
+
+    private void clipToPage(Canvas canvas, int page) {
+        SizeF size = pdfFile.getPageSize(page);
+        float along = pdfFile.getPageOffset(page, zoom);
+        float across = pdfFile.getSecondaryPageOffset(page, zoom);
+        float left = swipeVertical ? across : along;
+        float top = swipeVertical ? along : across;
+        canvas.clipRect(left, top, left + toCurrentScale(size.getWidth()), top + toCurrentScale(size.getHeight()));
+    }
+
+    float noteOutsetPx() {
+        return nightMode ? NIGHT_NOTE_OUTSET_PX : 0f;
+    }
+
+    NoteIcon getNoteIcon() {
+        return noteIcon;
+    }
+
     private void drawHighlightAnnotationOverlays(Canvas canvas, Set<Integer> pages) {
         if (!annotationRendering || pdfFile == null || pages == null || pages.isEmpty()) {
             return;
@@ -1533,6 +1930,10 @@ public class PDFView extends RelativeLayout {
             Map<String, List<PdfDocument.HighlightAnnotation>> groups =
                     pdfFile.peekHighlightAnnotationGroups(page, annotations);
             for (List<PdfDocument.HighlightAnnotation> members : groups.values()) {
+                if (members.get(0).isUnderline()) {
+                    drawUnderlineGroup(canvas, page, members);
+                    continue;
+                }
                 Paint overlayPaint = highlightOverlayPaint(members.get(0));
                 boolean hasNote = HighlightNoteMarker.groupHasNote(members);
                 if (overlayPaint == null && !hasNote) {
@@ -1565,6 +1966,46 @@ public class PDFView extends RelativeLayout {
                     drawNoteUnderlines(canvas, members.get(0).getColor());
                 }
             }
+        }
+    }
+
+    private void drawUnderlineGroup(Canvas canvas, int page, List<PdfDocument.HighlightAnnotation> members) {
+        boolean hasNote = HighlightNoteMarker.groupHasNote(members);
+        underlinePaint.setColor(UnderlineMarker.color(members.get(0).getColor(), nightMode));
+        float density = getResources().getDisplayMetrics().density;
+        for (PdfDocument.HighlightAnnotation annotation : members) {
+            RectF bounds = annotation.getBounds();
+            if (bounds == null
+                    || !pdfFile.pdfPointToDocument(page, zoom, bounds.left, bounds.bottom, underlineStart)
+                    || !pdfFile.pdfPointToDocument(page, zoom, bounds.right, bounds.bottom, underlineEnd)
+                    || !pdfFile.pdfPointToDocument(page, zoom, bounds.left, bounds.top, underlineAbove)) {
+                continue;
+            }
+            float[] frame = UnderlineMarker.frame(underlineStart[0], underlineStart[1],
+                    underlineEnd[0], underlineEnd[1], underlineAbove[0], underlineAbove[1]);
+            if (frame == null) {
+                continue;
+            }
+            float length = frame[0];
+            float width = UnderlineMarker.width(frame[2], density);
+            canvas.save();
+            canvas.translate(underlineStart[0], underlineStart[1]);
+            canvas.rotate(frame[1]);
+            if (!hasNote) {
+                canvas.drawRect(0f, -width, length, 0f, underlinePaint);
+            } else {
+                float centerY = width / 2f;
+                float[] segments = UnderlineMarker.waveSegments(0f, length, centerY, width);
+                underlineWavePath.rewind();
+                underlineWavePath.moveTo(0f, centerY);
+                for (int i = 0; i + 3 < segments.length; i += 4) {
+                    underlineWavePath.quadTo(segments[i], segments[i + 1], segments[i + 2], segments[i + 3]);
+                }
+                underlineWavePaint.setColor(underlinePaint.getColor());
+                underlineWavePaint.setStrokeWidth(width);
+                canvas.drawPath(underlineWavePath, underlineWavePaint);
+            }
+            canvas.restore();
         }
     }
 
@@ -1703,6 +2144,7 @@ public class PDFView extends RelativeLayout {
             Rect srcRect = new Rect(srcLeft, srcTop, srcRight, srcBottom);
             dstRect.offset(PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY));
             drawPageBitmap(canvas, bitmap, srcRect, dstRect);
+            drawImageColors(canvas, page, bitmap, srcRect, dstRect, dstRect.left, dstRect.top, width, height);
 
             canvas.translate(-localTranslationX, -localTranslationY);
         }
@@ -1755,6 +2197,9 @@ public class PDFView extends RelativeLayout {
             }
 
             drawPageBitmap(canvas, renderedBitmap, srcRect, dstRect);
+            drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect,
+                    PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY),
+                    size.getWidth() * zoom, size.getHeight() * zoom);
 
             if (Constants.DEBUG_MODE) {
                 debugPaint.setColor(part.getPage() % 2 == 0 ? Color.RED : Color.BLUE);
@@ -1763,6 +2208,58 @@ public class PDFView extends RelativeLayout {
 
             // Restore the canvas position
             canvas.translate(-localTranslationX, -localTranslationY);
+        }
+    }
+
+    private void drawImageColors(Canvas canvas, int page, Bitmap bitmap, Rect source, RectF destination,
+                                 float pageLeft, float pageTop, float pageWidth, float pageHeight) {
+        if (!isKeepingImageColors()) {
+            return;
+        }
+        float[] regions = pdfFile.peekImageRegions(page);
+        if (regions == null) {
+            requestPrewarm(page);
+            return;
+        }
+        if (regions.length == 0) {
+            return;
+        }
+        CropBounds crop = pdfFile.getPageCropBounds(page);
+        if (crop.getWidth() <= 0 || crop.getHeight() <= 0) {
+            return;
+        }
+        ImageColorShape shape = imageColorShapes.get(page);
+        if (shape == null || shape.regions != regions) {
+            shape = new ImageColorShape(regions, NightModeImageRegions.toPath(regions));
+            imageColorShapes.put(page, shape);
+        }
+        float scaleX = pageWidth / crop.getWidth();
+        float scaleY = pageHeight / crop.getHeight();
+        imageColorMatrix.setScale(scaleX, scaleY);
+        imageColorMatrix.postTranslate(pageLeft - crop.getLeft() * scaleX, pageTop - crop.getTop() * scaleY);
+        shape.path.transform(imageColorMatrix, imageColorClip);
+        int saved = canvas.save();
+        DrawFilter previousFilter = canvas.getDrawFilter();
+        if (enableAntialiasing) {
+            canvas.setDrawFilter(pageBitmapDrawFilter);
+        }
+        try {
+            canvas.clipRect(destination);
+            canvas.clipPath(imageColorClip);
+            canvas.drawBitmap(bitmap, source, destination, imageColorPaint);
+        } finally {
+            canvas.setDrawFilter(previousFilter);
+            canvas.restoreToCount(saved);
+        }
+    }
+
+    private static final class ImageColorShape {
+        final float[] regions;
+        final Path path;
+
+        ImageColorShape(float[] regions, Path path) {
+            this.regions = regions;
+            this.path = path;
         }
     }
 
@@ -1826,6 +2323,9 @@ public class PDFView extends RelativeLayout {
         if (pdfFile == null) {
             Log.e(TAG, "loadComplete: pdfFile is nul!!");
             return;
+        }
+        if (pdfFile.needsLayoutFor(getWidth(), getHeight())) {
+            pdfFile.recalculatePageSizes(new Size(getWidth(), getHeight()));
         }
 
         pageGenerations = new AtomicIntegerArray(pdfFile.getPagesCount());
@@ -1990,6 +2490,7 @@ public class PDFView extends RelativeLayout {
 
         currentXOffset = offsetX;
         currentYOffset = offsetY;
+        moveCount++;
         float positionOffset = getPositionOffset();
 
         if (moveHandle && scrollHandle != null && !documentFitsView()) {
@@ -2263,6 +2764,10 @@ public class PDFView extends RelativeLayout {
         return textSelectionManager;
     }
 
+    NoteFrameManager getNoteFrameManager() {
+        return noteFrameManager;
+    }
+
     StampPlacementManager getStampPlacementManager() {
         return stampPlacementManager;
     }
@@ -2332,30 +2837,43 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean addHighlight(HighlightRequest request, int color, String groupKey) {
-        return addHighlight(request, color, groupKey, null);
+        return addHighlight(request, color, groupKey, null, null);
     }
 
-    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate) {
+    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate,
+                                String author) {
+        return addHighlight(request, color, groupKey, creationDate, author, false);
+    }
+
+    public boolean addHighlight(HighlightRequest request, int color, String groupKey, String creationDate,
+                                String author, boolean underline) {
         if (request == null) {
             return false;
         }
         return addHighlightAnnotation(request.pageIndex, request.pdfRects, color, request.selectedText,
-                groupKey, creationDate);
+                groupKey, creationDate, author, underline);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
                                           String contents, String groupKey) {
-        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, null);
+        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, null, null);
     }
 
     public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
-                                          String contents, String groupKey, String creationDate) {
+                                          String contents, String groupKey, String creationDate,
+                                          String author) {
+        return addHighlightAnnotation(pageIndex, pdfRects, color, contents, groupKey, creationDate, author, false);
+    }
+
+    public boolean addHighlightAnnotation(int pageIndex, List<RectF> pdfRects, int color,
+                                          String contents, String groupKey, String creationDate,
+                                          String author, boolean underline) {
         if (pdfFile == null || pdfRects == null || pdfRects.isEmpty()) {
             return false;
         }
         try {
-            boolean created = pdfFile.createHighlightAnnotation(pageIndex, pdfRects, color, contents,
-                    groupKey, creationDate);
+            boolean created = pdfFile.createHighlightAnnotation(pageIndex, pdfRects, color, underline, contents,
+                    groupKey, creationDate, author);
             if (created) {
                 overlayContentChanged(pageIndex);
             }
@@ -2553,7 +3071,7 @@ public class PDFView extends RelativeLayout {
         float[] union = HighlightHitTesting.unionGroupBounds(annotations, hit.getGroupKey(), hit.getBounds());
         RectF pdfBounds = union == null ? null : new RectF(union[0], union[1], union[2], union[3]);
         return new HighlightAnnotation(pageIndex, hit.getAnnotationIndex(), hit.getGroupKey(), null, pdfBounds,
-                hit.getQuote(), hit.getNote());
+                hit.getQuote(), hit.getNote(), hit.isUnderline());
     }
 
     private HighlightAnnotation toHighlightAnnotation(int page, List<PdfDocument.HighlightAnnotation> annotations,
@@ -2582,7 +3100,8 @@ public class PDFView extends RelativeLayout {
                 viewBounds,
                 pdfBounds,
                 hit.getQuote(),
-                hit.getNote()
+                hit.getNote(),
+                hit.isUnderline()
         );
     }
 
@@ -2599,6 +3118,22 @@ public class PDFView extends RelativeLayout {
             return annotations == null ? Collections.<PdfDocument.HighlightAnnotation>emptyList() : annotations;
         } catch (Throwable throwable) {
             Log.e(TAG, "debugPageHighlights: failed to read highlights", throwable);
+            return Collections.emptyList();
+        }
+    }
+
+    public List<PdfDocument.PageNote> debugPageNotes(int pageIndex) {
+        if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+            return Collections.emptyList();
+        }
+        try {
+            if (!pdfFile.refillPageCaches(pageIndex)) {
+                return Collections.emptyList();
+            }
+            List<PdfDocument.PageNote> notes = pdfFile.peekPageNotes(pageIndex);
+            return notes == null ? Collections.<PdfDocument.PageNote>emptyList() : notes;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "debugPageNotes: failed to read notes", throwable);
             return Collections.emptyList();
         }
     }
@@ -2703,6 +3238,22 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    public boolean setHighlightAnnotationStyle(HighlightAnnotation annotation, boolean underline) {
+        if (pdfFile == null || annotation == null || annotation.groupKey.isEmpty()) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setHighlightAnnotationStyle(annotation.pageIndex, annotation.groupKey, underline);
+            if (updated) {
+                overlayContentChanged(annotation.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setHighlightAnnotationStyle: failed to update highlight", throwable);
+            return false;
+        }
+    }
+
     private void highlightContentChanged(HighlightAnnotation annotation) {
         if (annotation.groupKey.isEmpty()) {
             pageContentChanged(annotation.pageIndex);
@@ -2729,6 +3280,270 @@ public class PDFView extends RelativeLayout {
             Log.e(TAG, "removeHighlightAnnotation: failed to remove highlight", throwable);
             return false;
         }
+    }
+
+    public PageNote findNoteAt(float viewX, float viewY) {
+        if (pdfFile == null) {
+            return null;
+        }
+        float docX = -getCurrentXOffset() + viewX;
+        float docY = -getCurrentYOffset() + viewY;
+        int page = pdfFile.getPageAtOffset(isSwipeVertical() ? docY : docX,
+                isSwipeVertical() ? docX : docY, getZoom());
+        if (page < 0 || page >= pdfFile.getPagesCount()) {
+            return null;
+        }
+        List<PdfDocument.PageNote> notes;
+        try {
+            notes = pdfFile.getPageNotes(page);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "findNoteAt: failed to read notes", throwable);
+            return null;
+        }
+        if (notes == null || notes.isEmpty()) {
+            return null;
+        }
+        float minTarget = NOTE_MIN_TOUCH_TARGET_DP * getResources().getDisplayMetrics().density;
+        PdfDocument.PageNote best = null;
+        RectF bestRect = null;
+        float bestArea = Float.MAX_VALUE;
+        for (PdfDocument.PageNote note : notes) {
+            RectF bounds = note.getBounds();
+            if (bounds == null) {
+                continue;
+            }
+            RectF docRect = pdfFile.pdfRectToDocument(page, getZoom(), bounds.left, bounds.bottom,
+                    bounds.right, bounds.top, false);
+            if (docRect == null) {
+                continue;
+            }
+            RectF target = new RectF(docRect);
+            if (target.width() < minTarget) {
+                target.inset((target.width() - minTarget) / 2f, 0f);
+            }
+            if (target.height() < minTarget) {
+                target.inset(0f, (target.height() - minTarget) / 2f);
+            }
+            if (!target.contains(docX, docY)) {
+                continue;
+            }
+            float area = docRect.width() * docRect.height();
+            boolean better = best == null
+                    || (note.isEditable() && !best.isEditable())
+                    || (note.isEditable() == best.isEditable() && area <= bestArea);
+            if (better) {
+                best = note;
+                bestRect = docRect;
+                bestArea = area;
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        RectF viewBounds = new RectF(bestRect);
+        viewBounds.offset(getCurrentXOffset(), getCurrentYOffset());
+        return toPageNote(page, best, viewBounds);
+    }
+
+    public List<PageNote> getPageNotes(int pageIndex) {
+        if (pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+            return Collections.emptyList();
+        }
+        List<PdfDocument.PageNote> notes;
+        try {
+            notes = pdfFile.getPageNotes(pageIndex);
+        } catch (Throwable throwable) {
+            Log.e(TAG, "getPageNotes: failed to read notes", throwable);
+            return Collections.emptyList();
+        }
+        List<PageNote> result = new ArrayList<>();
+        if (notes != null) {
+            for (PdfDocument.PageNote note : notes) {
+                result.add(toPageNote(pageIndex, note, null));
+            }
+        }
+        return result;
+    }
+
+    private static PageNote toPageNote(int page, PdfDocument.PageNote note, RectF viewBounds) {
+        return new PageNote(page, note.getAnnotationIndex(), note.getGroupKey(), note.getBounds(), viewBounds,
+                note.getColor(), note.getText(), note.getAuthor(), note.getDate(), note.isEditable(),
+                note.isAppDrawn());
+    }
+
+    public RectF noteRectAtViewCenter(int[] pageOut, float sizeFraction, float minSize, float maxSize) {
+        if (pdfFile == null || pageOut == null || pageOut.length < 1) {
+            return null;
+        }
+        float docX = -currentXOffset + getWidth() / 2f;
+        float docY = -currentYOffset + getHeight() / 2f;
+        int page = pdfFile.getPageAtOffset(isSwipeVertical() ? docY : docX,
+                isSwipeVertical() ? docX : docY, zoom);
+        if (page < 0 || page >= pdfFile.getPagesCount()) {
+            return null;
+        }
+        pdfFile.ensurePageGeometry(page);
+        PointF center = pdfFile.documentToPdf(page, zoom, docX, docY);
+        SizeF frameSize = pdfFile.getPageFrameSize(page);
+        float frameWidth = frameSize.getWidth();
+        float frameHeight = frameSize.getHeight();
+        if (center == null || frameWidth <= 0 || frameHeight <= 0) {
+            return null;
+        }
+        float size = Math.max(minSize, Math.min(maxSize, sizeFraction * frameWidth));
+        size = Math.min(size, Math.min(frameWidth, frameHeight));
+        PointF frameCenter = pdfFile.userToFrame(page, center.x, center.y);
+        float left = Math.max(0f, Math.min(frameCenter.x - size / 2f, frameWidth - size));
+        float top = Math.max(0f, Math.min(frameCenter.y - size / 2f, frameHeight - size));
+        pageOut[0] = page;
+        return pdfFile.frameRectToUser(page, left, top, left + size, top + size);
+    }
+
+    public boolean addNote(int pageIndex, RectF pdfRect, int color, String text, String groupKey,
+                           String creationDate) {
+        if (pdfFile == null) {
+            return false;
+        }
+        try {
+            boolean created = pdfFile.createNoteAnnotation(pageIndex, pdfRect, color, text, groupKey,
+                    creationDate);
+            if (created) {
+                pageContentChanged(pageIndex);
+            }
+            return created;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "addNote: failed to add note", throwable);
+            return false;
+        }
+    }
+
+    public boolean setNoteRect(PageNote note, RectF pdfRect) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationRect(note.pageIndex, note.annotationIndex, note.groupKey,
+                    pdfRect);
+            if (updated) {
+                replaceSelectedNote(note, note.withBounds(pdfRect));
+                pageContentChanged(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteRect: failed to move note", throwable);
+            return false;
+        }
+    }
+
+    boolean setNoteHidden(PageNote note, boolean hidden) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationHidden(note.pageIndex, note.annotationIndex, note.groupKey,
+                    hidden);
+            if (updated) {
+                pageContentChanged(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteHidden: failed to change the note", throwable);
+            return false;
+        }
+    }
+
+    public boolean setNoteColor(PageNote note, int color) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationColor(note.pageIndex, note.annotationIndex, note.groupKey,
+                    color);
+            if (updated) {
+                replaceSelectedNote(note, note.withColor(color));
+                pageContentChanged(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteColor: failed to recolor note", throwable);
+            return false;
+        }
+    }
+
+    public boolean setNoteText(PageNote note, String text, String modifiedDate) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean updated = pdfFile.setNoteAnnotationText(note.pageIndex, note.annotationIndex, note.groupKey,
+                    text, modifiedDate);
+            if (updated) {
+                replaceSelectedNote(note, note.withText(text, modifiedDate));
+                pdfFile.invalidateHighlightAnnotationCache(note.pageIndex);
+            }
+            return updated;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "setNoteText: failed to update note", throwable);
+            return false;
+        }
+    }
+
+    public boolean removeNote(PageNote note) {
+        if (pdfFile == null || note == null) {
+            return false;
+        }
+        try {
+            boolean removed = pdfFile.removeNoteAnnotation(note.pageIndex, note.annotationIndex, note.groupKey);
+            if (removed) {
+                PageNote selected = getSelectedNote();
+                if (selected != null && selected.sameAnnotation(note)) {
+                    clearSelectedNote();
+                }
+                pageContentChanged(note.pageIndex);
+            }
+            return removed;
+        } catch (Throwable throwable) {
+            Log.e(TAG, "removeNote: failed to remove note", throwable);
+            return false;
+        }
+    }
+
+    public boolean selectNote(PageNote note) {
+        if (noteFrameManager == null) {
+            return false;
+        }
+        boolean selected = noteFrameManager.select(note);
+        invalidate();
+        return selected;
+    }
+
+    public void clearSelectedNote() {
+        if (noteFrameManager == null) {
+            return;
+        }
+        noteFrameManager.clear();
+        invalidate();
+    }
+
+    public PageNote getSelectedNote() {
+        return noteFrameManager == null ? null : noteFrameManager.getNote();
+    }
+
+    private void replaceSelectedNote(PageNote previous, PageNote updated) {
+        PageNote selected = getSelectedNote();
+        if (selected != null && selected.sameAnnotation(previous)) {
+            noteFrameManager.select(updated);
+            invalidate();
+        }
+    }
+
+    public void setOnNoteFrameChangeListener(OnNoteFrameChangeListener listener) {
+        this.onNoteFrameChangeListener = listener;
+    }
+
+    boolean notifyNoteFrameChanged(PageNote note, RectF pdfRect) {
+        OnNoteFrameChangeListener listener = onNoteFrameChangeListener;
+        return listener != null && listener.onNoteFrameChanged(note, pdfRect);
     }
 
     public FormField findFormFieldAt(float viewX, float viewY) {
@@ -3172,51 +3987,48 @@ public class PDFView extends RelativeLayout {
         return pdfFile.getPageRawText(pageNumber - 1);
     }
 
-    public Rect[] createHighlightText(int pageNumber, int start, int end, Boolean padding) {
-        Rect[] emptyArray = new Rect[0];
-        if (pdfFile == null) {
-            return emptyArray;
+    public Rect[][] getPageTextBounds(int pageNumber, int[] starts, int[] counts) {
+        PdfFile file = pdfFile;
+        if (file == null) {
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
         try {
-            int pageIndex = pageNumber - 1;
-            Rect[] result = pdfFile.createHighlightText(pageIndex, start, end, padding);
-            if (result != null && result.length > 0) {
-                synchronized (searchMarkerPages) {
-                    searchMarkerPages.add(pageIndex);
-                }
-                pageContentChanged(pageIndex);
-            }
-            recordDebugSearchHighlight(pageIndex, result);
-            return result == null ? emptyArray : result;
+            return file.getPageTextBounds(pageNumber - 1, starts, counts);
         } catch (Throwable throwable) {
-            Log.e(TAG, "createHighlightText: An error occurred while highlight search result", throwable);
-            recordDebugSearchHighlight(pageNumber - 1, emptyArray);
-            return emptyArray;
+            Log.e(TAG, "getPageTextBounds: An error occurred while reading the text bounds", throwable);
+            return PdfiumCore.emptyTextBounds(starts.length);
         }
     }
 
-    public void clearSearchResultsHighlight(int pageNumber) {
-        if (pdfFile == null) {
-            return;
-        }
-        List<Integer> pages;
+    public void setSearchMatchSource(SearchMatchSource source) {
+        searchMatchSource = source;
+        invalidate();
+    }
+
+    public void showCurrentSearchMatch(int pageNumber, Rect[] rects) {
+        int pageIndex = pageNumber - 1;
+        Rect[] matchRects = rects == null ? new Rect[0] : rects;
+        boolean shown = matchRects.length > 0 && pageIndex >= 0;
+        currentSearchMatchPage = shown ? pageIndex : -1;
+        currentSearchMatchRects = shown ? matchRects : null;
         synchronized (searchMarkerPages) {
-            if (pageNumber - 1 >= 0) {
-                searchMarkerPages.add(pageNumber - 1);
+            searchMarkerPages.clear();
+            if (shown) {
+                searchMarkerPages.add(pageIndex);
             }
-            if (searchMarkerPages.isEmpty()) {
-                return;
-            }
-            pages = new ArrayList<>(searchMarkerPages);
         }
-        for (Integer page : pages) {
-            pdfFile.clearSearchResultsAnnot(page);
-            invalidatePageContent(page);
-        }
+        recordDebugSearchHighlight(pageIndex, matchRects);
+        invalidate();
+    }
+
+    public void clearSearchMatches() {
+        searchMatchSource = null;
+        currentSearchMatchPage = -1;
+        currentSearchMatchRects = null;
         synchronized (searchMarkerPages) {
-            searchMarkerPages.removeAll(pages);
+            searchMarkerPages.clear();
         }
-        loadPages();
+        invalidate();
     }
 
     /**
@@ -3885,6 +4697,8 @@ public class PDFView extends RelativeLayout {
 
         private boolean nightMode = false;
 
+        private boolean keepImageColorsInNightMode = true;
+
         private boolean textSelectionEnabled = false;
 
         private int textSelectionColor = 0xFF3F51B5;
@@ -4116,6 +4930,11 @@ public class PDFView extends RelativeLayout {
             return this;
         }
 
+        public Configurator keepImageColorsInNightMode(boolean keepImageColors) {
+            this.keepImageColorsInNightMode = keepImageColors;
+            return this;
+        }
+
         public Configurator debugChecks(boolean debugChecks) {
             this.debugChecks = debugChecks;
             return this;
@@ -4158,6 +4977,7 @@ public class PDFView extends RelativeLayout {
             PDFView.this.setHorizontalSwipeDisabled(horizontalSwipeDisabled);
             PDFView.this.setZoomDisabled(zoomDisabled);
             PDFView.this.setNightMode(nightMode);
+            PDFView.this.setKeepImageColorsInNightMode(keepImageColorsInNightMode);
             PDFView.this.enableDoubleTap(enableDoubleTap);
             PDFView.this.setDefaultPage(defaultPage);
             PDFView.this.setDefaultViewState(defaultViewState);

@@ -20,13 +20,24 @@ class UriCanonicalizerIdsTest {
         assertNull(UriCanonicalizer.pathForExternalStorageDocId("primary", primary))
     }
 
-    @Test fun downloadsPrefixesResolveToNumericIds() {
-        for (id in listOf("msf:42", "msd:42", "42")) {
+    @Test fun onlyMediaStorePrefixedDownloadsIdsResolveToMediaStoreIds() {
+        for (id in listOf("msf:42", "msd:42")) {
             assertEquals(id, 42L, UriCanonicalizer.downloadsDocumentId(id))
         }
-        for (id in listOf("abc", "", "msf:", "9223372036854775808", "raw:/storage/emulated/0/Download/a.pdf")) {
+        for (id in listOf("42", "abc", "", "msf:", "9223372036854775808", "raw:/storage/emulated/0/Download/a.pdf")) {
             assertNull(id, UriCanonicalizer.downloadsDocumentId(id))
         }
+    }
+
+    @Test fun onlyDeviceFilesAndSystemStorageProvidersCountAsDeviceStorage() {
+        assertTrue(UriCanonicalizer.isDeviceStorage("file", null))
+        for (authority in listOf("com.android.externalstorage.documents", "com.android.providers.downloads.documents", "media")) {
+            assertTrue(authority, UriCanonicalizer.isDeviceStorage("content", authority))
+        }
+        for (authority in listOf("com.example.fileprovider", "com.google.android.apps.docs.storage", null)) {
+            assertFalse(authority, UriCanonicalizer.isDeviceStorage("content", authority))
+        }
+        assertFalse(UriCanonicalizer.isDeviceStorage("https", "media"))
     }
 
     @Ignore("Pending ruling: home maps under /storage/home, expected the primary Documents folder")

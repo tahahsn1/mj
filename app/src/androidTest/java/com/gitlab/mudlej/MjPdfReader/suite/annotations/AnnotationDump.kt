@@ -17,6 +17,7 @@ data class HighlightGroup(
     val note: String,
     val index: Int,
     val rects: Int,
+    val underline: Boolean = false,
 )
 
 data class FormFieldSnapshot(
@@ -32,6 +33,18 @@ data class FormFieldSnapshot(
     val isCheckbox: Boolean get() = type == PdfDocument.FormField.TYPE_CHECKBOX
     val isRadioButton: Boolean get() = type == PdfDocument.FormField.TYPE_RADIO_BUTTON
 }
+
+data class PageNoteSnapshot(
+    val index: Int,
+    val subtype: Int,
+    val group: String,
+    val color: Int,
+    val text: String,
+    val author: String,
+    val rect: PdfRect,
+)
+
+data class SelectedNote(val page: Int, val index: Int, val group: String, val editable: Boolean, val rect: PdfRect)
 
 data class PendingStamp(
     val page: Int,
@@ -55,6 +68,7 @@ object AnnotationDump {
                 note = entry.optString("note"),
                 index = entry.getInt("index"),
                 rects = entry.getInt("rects"),
+                underline = entry.optBoolean("underline"),
             )
         }
     }
@@ -125,6 +139,55 @@ object AnnotationDump {
 
     fun radioControls(pageIndex: Int, name: String): List<FormFieldSnapshot> =
         formFields(pageIndex).filter { it.name == name }
+
+    fun notes(pageIndex: Int): List<PageNoteSnapshot> {
+        val array = JSONArray(readerDebug().dumpPageNotes(pageIndex))
+        return (0 until array.length()).map { position ->
+            val entry = array.getJSONObject(position)
+            PageNoteSnapshot(
+                index = entry.getInt("index"),
+                subtype = entry.getInt("subtype"),
+                group = entry.getString("group"),
+                color = entry.getInt("color"),
+                text = entry.optString("text"),
+                author = entry.optString("author"),
+                rect = pdfRectOf(entry.getJSONArray("rect")),
+            )
+        }
+    }
+
+    fun awaitNote(
+        pageIndex: Int,
+        description: String,
+        timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS,
+        predicate: (PageNoteSnapshot) -> Boolean,
+    ): PageNoteSnapshot = Await.untilNotNull(description, timeoutMs) { notes(pageIndex).firstOrNull(predicate) }
+
+    fun selectedNote(): SelectedNote? {
+        val json = JSONObject(TestEnvironment.onMainThread { readerDebug().dumpSelectedNote() })
+        if (!json.has("page")) return null
+        return SelectedNote(
+            page = json.getInt("page"),
+            index = json.getInt("index"),
+            group = json.getString("group"),
+            editable = json.getBoolean("editable"),
+            rect = pdfRectOf(json.getJSONArray("rect")),
+        )
+    }
+
+    fun awaitSelectedNote(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS): SelectedNote =
+        Await.untilNotNull("a note is selected in the frame", timeoutMs) { selectedNote() }
+
+    fun awaitNoSelectedNote(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
+        Await.until("no note is selected", timeoutMs) { selectedNote() == null }
+    }
+
+    private fun pdfRectOf(rect: JSONArray): PdfRect = PdfRect(
+        left = rect.getDouble(0).toFloat(),
+        bottom = rect.getDouble(3).toFloat(),
+        right = rect.getDouble(2).toFloat(),
+        top = rect.getDouble(1).toFloat(),
+    )
 
     fun pendingStamp(): PendingStamp? {
         val json = JSONObject(TestEnvironment.onMainThread { readerDebug().dumpPendingStamp() })

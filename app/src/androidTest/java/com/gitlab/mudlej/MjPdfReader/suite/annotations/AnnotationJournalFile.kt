@@ -25,6 +25,7 @@ class JournalLine(val raw: String, private val json: JSONObject) {
     val fieldName: String? get() = if (json.has("fieldName")) json.getString("fieldName") else null
     val text: String? get() = if (json.has("text")) json.getString("text") else null
     val checked: Boolean? get() = if (json.has("checked")) json.getBoolean("checked") else null
+    val underline: Boolean? get() = if (json.has("underline")) json.getBoolean("underline") else null
     val index: Int? get() = if (json.has("index")) json.getInt("index") else null
     val strokeWidth: Float? get() = if (json.has("strokeWidth")) json.getDouble("strokeWidth").toFloat() else null
 
@@ -56,9 +57,15 @@ object AnnotationJournalFile {
     const val OP_RECOLOR = "recolor"
     const val OP_SET_NOTE = "setNote"
     const val OP_DELETE = "delete"
+    const val OP_SET_STYLE = "setStyle"
     const val OP_SET_FIELD_TEXT = "setFieldText"
     const val OP_SET_FIELD_CHECKED = "setFieldChecked"
     const val OP_ADD_SIGNATURE = "addSignature"
+    const val OP_ADD_PAGE_NOTE = "addPageNote"
+    const val OP_MOVE_PAGE_NOTE = "movePageNote"
+    const val OP_RECOLOR_PAGE_NOTE = "recolorPageNote"
+    const val OP_SET_PAGE_NOTE_TEXT = "setPageNoteText"
+    const val OP_DELETE_PAGE_NOTE = "deletePageNote"
 
     const val STABLE_WINDOW_MS = 1_500L
 

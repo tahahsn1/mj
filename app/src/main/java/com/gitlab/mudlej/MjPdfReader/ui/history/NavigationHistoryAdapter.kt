@@ -45,7 +45,7 @@ class NavigationHistoryAdapter(
                     binding.root.isClickable = false
                 }
                 else -> {
-                    val icon = if (entry.kind == NavigationHistoryRow.Kind.FORWARD) R.drawable.ic_nav_forward else R.drawable.ic_history
+                    val icon = if (entry.kind == NavigationHistoryRow.Kind.FORWARD) R.drawable.ic_jump_forward else R.drawable.ic_history
                     binding.navigationHistoryIcon.setImageResource(icon)
                     binding.navigationHistoryTitle.setTypeface(null, Typeface.NORMAL)
                     binding.navigationHistorySubtitle.text = context.getString(

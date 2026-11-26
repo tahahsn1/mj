@@ -33,7 +33,6 @@ import com.gitlab.mudlej.MjPdfReader.suite.robot.SelectionRobot
 import com.gitlab.mudlej.MjPdfReader.suite.robot.Taps
 import com.gitlab.mudlej.MjPdfReader.suite.state.ReaderState
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
-import org.hamcrest.CoreMatchers.allOf
 
 class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
 
@@ -88,6 +87,7 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
         Await.untilNoThrow("the reader actions toolbar item accepts a tap") {
             onView(withId(R.id.readerActionsOption)).perform(click())
         }
+        Dialogs.expandReaderMenu()
         awaitTile(string(R.string.go_to_page))
     }
 
@@ -96,7 +96,7 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
         tile(label).check(matches(isDisplayed()))
     }
 
-    fun isTilePresent(label: String): Boolean = Dialogs.hasActionTile(label)
+    fun isTilePresent(label: String): Boolean = Dialogs.menuHoldsActionTile(label)
 
     fun tapTile(label: String) {
         tile(label).perform(scrollTo(), click())
@@ -213,7 +213,8 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
                 val activity = TestEnvironment.resumedActivityOfType(MainActivity::class.java)
                     ?: return@onMainThread null
                 val flow = activity.findViewById<Flow>(R.id.textSelectionSwatchFlow) ?: return@onMainThread null
-                flow.referencedIds.firstOrNull()?.let { activity.findViewById<View>(it) }
+                flow.referencedIds.firstOrNull { it != R.id.textSelectionStyleButton }
+                    ?.let { activity.findViewById<View>(it) }
                     ?.takeIf { it.isShown && it.width > 0 && it.height > 0 }
             }
         }
@@ -437,7 +438,7 @@ class PrivacyReader(val reader: ReaderRobot = ReaderRobot()) {
     }
 
     private fun tile(label: String) =
-        onView(allOf(withContentDescription(label), isDisplayed())).inRoot(isDialog())
+        onView(withContentDescription(label)).inRoot(isDialog())
 
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 

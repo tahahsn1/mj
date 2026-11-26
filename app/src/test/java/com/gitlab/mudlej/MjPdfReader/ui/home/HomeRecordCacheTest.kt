@@ -44,14 +44,14 @@ class HomeRecordCacheTest {
             probes[uri] = probes.getOrDefault(uri, 0) + 1
             if (uri == contentUri || File(URI(uri)).canRead()) Availability.AVAILABLE else Availability.MISSING
         }
-        assertEquals(Availability.AVAILABLE, cache.resolve(probe)?.availability?.get(oldUri))
+        assertEquals(Availability.AVAILABLE, cache.resolve(probe = probe)?.availability?.get(oldUri))
 
         val moved = File(files.root, "moved.pdf")
         assertTrue(original.renameTo(moved))
         assertFalse(cache.onLibraryIndex(initial.copy(generation = 2, phase = ScanPhase.FINDING)))
         val completed = initial.copy(generation = 2, entries = listOf(originalEntry.copy(path = moved.path), unrelatedEntry))
         assertTrue(cache.onLibraryIndex(completed))
-        assertEquals(Availability.MISSING, cache.resolve(probe)?.availability?.get(oldUri))
+        assertEquals(Availability.MISSING, cache.resolve(probe = probe)?.availability?.get(oldUri))
         assertEquals(mapOf(oldUri to 2, unrelatedUri to 1, contentUri to 2), probes)
 
         val metadataOnly = completed.copy(revision = 10, entries = completed.entries.map {
@@ -59,7 +59,7 @@ class HomeRecordCacheTest {
         })
         assertFalse(cache.onLibraryIndex(metadataOnly))
         assertFalse(cache.onLibraryIndex(metadataOnly.copy(generation = 3)))
-        cache.resolve(probe)
+        cache.resolve(probe = probe)
         assertEquals(mapOf(oldUri to 2, unrelatedUri to 1, contentUri to 2), probes)
     }
 
@@ -226,3 +226,10 @@ class HomeRecordCacheTest {
         assertEquals(mapOf("content://books/1" to Availability.AVAILABLE), first?.availability)
     }
 }
+
+private fun HomeRecordCache.updateRecords(records: List<HomeRecordCache.Identity>) {
+    HomeRecordCache.diffRecords(identities(), records)?.let(::applyRecords)
+}
+
+private fun HomeRecordCache.onLibraryIndex(index: LibraryIndex): Boolean =
+    HomeRecordCache.diffIndex(indexState(), index)?.let(::applyIndex) ?: false

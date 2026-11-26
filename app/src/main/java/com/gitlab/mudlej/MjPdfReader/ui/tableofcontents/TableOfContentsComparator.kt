@@ -15,4 +15,5 @@ class TableOfContentsComparator : DiffUtil.ItemCallback<TableOfContentsRow>() {
             && oldItem.entry.pageIdx == newItem.entry.pageIdx
             && oldItem.expandable == newItem.expandable
             && oldItem.expanded == newItem.expanded
+            && oldItem.query == newItem.query
 }

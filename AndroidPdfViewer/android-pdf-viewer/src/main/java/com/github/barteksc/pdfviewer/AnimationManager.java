@@ -223,6 +223,7 @@ class AnimationManager {
         private final float centerY;
         private final float targetZoom;
         private final PointF endOffsets;
+        private boolean cancelled;
 
         public ZoomAnimation(float centerX, float centerY, float targetZoom, PointF endOffsets) {
             this.centerX = centerX;
@@ -239,6 +240,7 @@ class AnimationManager {
 
         @Override
         public void onAnimationCancel(Animator animation) {
+            cancelled = true;
             pdfView.loadPages();
             hideHandle();
             pdfView.publishDebugState();
@@ -252,7 +254,9 @@ class AnimationManager {
                 pdfView.loadPages();
             } else {
                 pdfView.loadPages();
-                pdfView.performPageSnap();
+                if (!cancelled) {
+                    pdfView.performPageSnap();
+                }
             }
             hideHandle();
             pdfView.publishDebugState();

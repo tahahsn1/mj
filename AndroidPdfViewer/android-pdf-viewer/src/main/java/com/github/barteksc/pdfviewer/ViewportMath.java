@@ -162,6 +162,42 @@ final class ViewportMath {
         return layout.getPageAtOffset(layout.getDocLen(zoom) * positionOffset, zoom);
     }
 
+    static float pageStepFraction(Layout layout, int width, int height, float zoom, boolean swipeVertical, float currentXOffset, float currentYOffset) {
+        float center = -(swipeVertical ? currentYOffset : currentXOffset) + (swipeVertical ? height : width) / 2f;
+        int index = layout.getRowLayoutIndexAtOffset(center, zoom);
+        float start = rowSlotStart(layout, index, zoom);
+        float length = rowSlotEnd(layout, index, zoom) - start;
+        if (length <= 0) {
+            return 0;
+        }
+        return MathUtils.limit((center - start) / length, 0, 1);
+    }
+
+    static float pageStepOffset(Layout layout, int width, int height, float zoom, boolean swipeVertical, float progress, float fraction) {
+        int viewSize = swipeVertical ? height : width;
+        float target = positionOffset(layout.getDocLen(zoom), viewSize, progress);
+        if (progress <= 0 || progress >= 1) {
+            return target;
+        }
+        int index = layout.getRowLayoutIndexAtOffset(-target + viewSize / 2f, zoom);
+        float start = rowSlotStart(layout, index, zoom);
+        float center = start + fraction * (rowSlotEnd(layout, index, zoom) - start);
+        return -(center - viewSize / 2f);
+    }
+
+    private static float rowSlotStart(Layout layout, int index, float zoom) {
+        int row = layout.getRowAtLayoutIndex(index);
+        return layout.getRowOffset(row, zoom) - layout.getRowSpacing(row, zoom) / 2f;
+    }
+
+    private static float rowSlotEnd(Layout layout, int index, float zoom) {
+        if (index + 1 < layout.getRowCount()) {
+            return rowSlotStart(layout, index + 1, zoom);
+        }
+        int row = layout.getRowAtLayoutIndex(index);
+        return layout.getRowOffset(row, zoom) + layout.getRowLength(row, zoom) + layout.getRowSpacing(row, zoom) / 2f;
+    }
+
     static float[] moveTo(Layout layout, int width, int height, float zoom, boolean swipeVertical, float offsetX, float offsetY) {
         if (swipeVertical) {
             float scaledPageWidth = layout.getMaxPageWidth() * zoom;

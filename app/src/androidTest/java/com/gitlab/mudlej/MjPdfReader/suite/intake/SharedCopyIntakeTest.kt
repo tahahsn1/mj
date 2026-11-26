@@ -22,6 +22,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.filters.SdkSuppress
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -60,6 +61,7 @@ class SharedCopyIntakeTest {
 
     private val reader = ReaderRobot()
     private val picker = DocumentPickerRobot()
+    private var sharedSizeBytes = 0L
 
     @After
     fun clearStagedShares() {
@@ -132,8 +134,8 @@ class SharedCopyIntakeTest {
     fun aTemporarilySharedFileIsCopiedAndTheRecordRepointed() {
         StubSharer.requireInstalled()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
-        val sharedBytes = stagedSize(ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
+        val sharedBytes = sharedSizeBytes
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -169,8 +171,8 @@ class SharedCopyIntakeTest {
         StubSharer.requireInstalled()
         Fixtures.simulateNoAllFilesAccess()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
-        val sharedBytes = stagedSize(ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
+        val sharedBytes = sharedSizeBytes
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -216,7 +218,7 @@ class SharedCopyIntakeTest {
     fun askModeKeepACopySavesTheFileAndRepointsTheRecord() {
         StubSharer.requireInstalled()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -251,6 +253,11 @@ class SharedCopyIntakeTest {
             huge.length() > LARGE_FILE_BYTES,
         )
         val shared = StubSharer.register(HUGE_NAME, huge)
+        Fixtures.simulateNoAllFilesAccess()
+        assertFalse(
+            "the original sits on the device, so the copy question is only reached without file access",
+            PermissionManager.hasFullAccess(TestEnvironment.targetContext),
+        )
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.VERY_LONG_TIMEOUT_MS)
@@ -276,7 +283,7 @@ class SharedCopyIntakeTest {
             PermissionManager.hasFullAccess(TestEnvironment.targetContext),
         )
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
 
         try {
             ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
@@ -339,7 +346,7 @@ class SharedCopyIntakeTest {
         StubSharer.requireInstalled()
         SettingsSeeder.remove(Preferences.sharedCopyModeKey)
         SettingsSeeder.seed(Preferences.keepSharedCopiesKey, false)
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -366,7 +373,7 @@ class SharedCopyIntakeTest {
         StubSharer.requireInstalled()
         assertFalse("a clean install has no explicit copy mode", SettingsSeeder.preferences.contains(Preferences.sharedCopyModeKey))
         assertFalse("a clean install has no legacy copy choice", SettingsSeeder.preferences.contains(Preferences.keepSharedCopiesKey))
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -384,7 +391,7 @@ class SharedCopyIntakeTest {
     fun rememberingJustReadSkipsTheNextSharedCopyAndDialog() {
         StubSharer.requireInstalled()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-        val first = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val first = shareADocumentFoundNowhereElse()
         val second = publishAnotherDocument()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(first)).use {
@@ -408,7 +415,7 @@ class SharedCopyIntakeTest {
     fun rememberingKeepACopyCopiesTheNextShareWithoutADialog() {
         StubSharer.requireInstalled()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-        val first = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val first = shareADocumentFoundNowhereElse()
         val second = publishAnotherDocument()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(first)).use {
@@ -433,7 +440,7 @@ class SharedCopyIntakeTest {
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
         Fixtures.simulateNoAllFilesAccess()
         assertFalse("the copy must be made while file access is absent", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -455,7 +462,7 @@ class SharedCopyIntakeTest {
         StubSharer.requireInstalled()
         assertTrue("the suite baseline grants file access", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
-        val shared = StubSharer.publishAsset(SHARED_NAME, ASSET_NAME)
+        val shared = shareADocumentFoundNowhereElse()
 
         ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
             reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
@@ -469,6 +476,82 @@ class SharedCopyIntakeTest {
         }
     }
 
+    @Test
+    @TestId("INTAKE-63")
+    fun aSharedFileWhoseOriginalIsOnTheDeviceIsLinkedToItWithoutAsking() {
+        StubSharer.requireInstalled()
+        assertTrue("the suite baseline grants file access", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
+        val bytes = Fixtures.asDocumentFoundNowhereElse(
+            TestEnvironment.testContext.assets.open(ASSET_NAME).use { it.readBytes() }
+        )
+        val original = Fixtures.pushBytes(bytes, suite.testDirectory.fileNamed("kept-by-another-app.pdf"))
+        Fixtures.scanAndWait(original)
+        val shared = StubSharer.publish(SHARED_NAME, bytes)
+
+        ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
+            reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
+            val hash = reader.awaitFileHashResolved()
+
+            val record = IntakeDb.awaitRecordUri(hash, Uri.fromFile(original).toString(), Await.LONG_TIMEOUT_MS)
+            assertEquals("the record remembers which link it was opened from", shared.toString(), record.sourceUri)
+            IntakeDialogs.holdAbsent(IntakeDialogs.string(R.string.copy_consent_title))
+            IntakeReader.holdNoDurableCopy()
+        }
+    }
+
+    @Test
+    @TestId("INTAKE-65")
+    fun aScannedFileThatChangedSinceItWasIndexedIsNotLinkedToAShare() {
+        StubSharer.requireInstalled()
+        assertTrue("the suite baseline grants file access", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
+        val asset = TestEnvironment.testContext.assets.open(ASSET_NAME).use { it.readBytes() }
+        val bytes = Fixtures.asDocumentFoundNowhereElse(asset)
+        val changed = Fixtures.pushBytes(
+            Fixtures.asDocumentFoundNowhereElse(asset), suite.testDirectory.fileNamed("changed-since-the-scan.pdf"),
+        )
+        val identity = DocumentIdentity.fromForwardRead(bytes.inputStream())!!.identity
+        IntakeDb.insertScannedEntry(changed.absolutePath, identity, changed)
+        val shared = StubSharer.publish(SHARED_NAME, bytes)
+
+        ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
+            reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
+            val hash = reader.awaitFileHashResolved()
+            assertEquals("the scan row names the shared document", identity, hash)
+
+            IntakeDialogs.awaitShowing(IntakeDialogs.string(R.string.copy_consent_title), Await.LONG_TIMEOUT_MS)
+            assertEquals(
+                "the record still points at the share", shared.toString(), IntakeDb.record(hash)?.uri?.toString(),
+            )
+            IntakeDialogs.tap(IntakeDialogs.string(R.string.copy_consent_just_open))
+        }
+    }
+
+    @Test
+    @TestId("INTAKE-64")
+    fun aCopyKeptWithFileAccessIsNotOfferedForRemovalLater() {
+        StubSharer.requireInstalled()
+        assertTrue("the suite baseline grants file access", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
+        SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ASK.name)
+        SettingsSeeder.remove(KEPT_COPIES_KEY)
+        val shared = shareADocumentFoundNowhereElse()
+
+        ActivityScenario.launch<MainActivity>(StubSharer.sharedViewIntent(shared)).use {
+            reader.awaitLoaded(Await.LONG_TIMEOUT_MS)
+            val hash = reader.awaitFileHashResolved()
+            IntakeDialogs.awaitShowing(IntakeDialogs.string(R.string.copy_consent_title), Await.LONG_TIMEOUT_MS)
+            IntakeDialogs.tap(IntakeDialogs.string(R.string.copy_consent_copy))
+
+            assertCopiedRecord(shared, SHARED_NAME)
+            Await.untilValue(
+                "the kept copy is remembered as one to keep",
+                read = { SettingsSeeder.preferences.getStringSet(KEPT_COPIES_KEY, emptySet()) },
+            ) { it == setOf(hash) }
+        }
+        SettingsSeeder.remove(KEPT_COPIES_KEY)
+    }
+
     private fun rememberChoice() {
         IntakeDialogs.awaitShowing(IntakeDialogs.string(R.string.copy_consent_title), Await.LONG_TIMEOUT_MS)
         assertFalse("remember starts unchecked for each prompt", rememberChoiceIsChecked())
@@ -480,7 +563,10 @@ class SharedCopyIntakeTest {
         IntakeDialogs.awaitShowing(IntakeDialogs.string(R.string.copy_consent_remember)).isChecked
 
     private fun publishAnotherDocument(): Uri =
-        StubSharer.publish(SECOND_SHARED_NAME, IntakeFixtures.seeded(IntakeFixtures.SHARED_PREFIX_A).readBytes())
+        StubSharer.publish(
+            SECOND_SHARED_NAME,
+            Fixtures.asDocumentFoundNowhereElse(IntakeFixtures.seeded(IntakeFixtures.SHARED_PREFIX_A).readBytes()),
+        )
 
     private fun assertSharedRecordWasNotCopied(shared: Uri) {
         val hash = reader.awaitFileHashResolved()
@@ -505,8 +591,13 @@ class SharedCopyIntakeTest {
         assertEquals("Recent points at the durable copy", copy.uri, record.uri)
     }
 
-    private fun stagedSize(assetName: String): Long =
-        TestEnvironment.testContext.assets.open(assetName).use { it.readBytes().size.toLong() }
+    private fun shareADocumentFoundNowhereElse(): Uri {
+        val bytes = Fixtures.asDocumentFoundNowhereElse(
+            TestEnvironment.testContext.assets.open(ASSET_NAME).use { it.readBytes() }
+        )
+        sharedSizeBytes = bytes.size.toLong()
+        return StubSharer.publish(SHARED_NAME, bytes)
+    }
 
     private companion object {
         const val SHARED_NAME = "normal.pdf"
@@ -514,5 +605,6 @@ class SharedCopyIntakeTest {
         const val SECOND_SHARED_NAME = "second-shared.pdf"
         const val HUGE_NAME = "huge.pdf"
         const val LARGE_FILE_BYTES = 250L * 1024 * 1024
+        const val KEPT_COPIES_KEY = "copyCleanupDeclinedHashes"
     }
 }

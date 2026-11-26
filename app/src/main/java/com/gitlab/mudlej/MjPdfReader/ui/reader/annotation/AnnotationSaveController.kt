@@ -30,6 +30,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks
 import com.gitlab.mudlej.MjPdfReader.core.debug.AnnotationTestHooks.SaveFault
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.canWriteToDownloadFolder
@@ -145,7 +146,7 @@ class AnnotationSaveController(
             vm.pendingPostSaveActionUri = null
             return
         }
-        val sameDocument = resolvesToSameDocument(destinationUri, sourceUri)
+        val sameDocument = resolvesToSameDocument(activity, destinationUri, sourceUri)
         val routing = saveRouting(isCopyRequest, sameDocument)
         if (routing == SaveRouting.SameFileDialog) {
             vm.pendingPostSaveAction = null
@@ -153,7 +154,7 @@ class AnnotationSaveController(
             MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.annotation_save_same_file_title)
                 .setMessage(R.string.annotation_save_same_file_message)
-                .setPositiveButton(R.string.annotation_save_copy_action) { _, _ -> launchCreateDestinationPicker() }
+                .setPositiveButton(R.string.save_copy) { _, _ -> launchCreateDestinationPicker() }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
             return
@@ -193,25 +194,6 @@ class AnnotationSaveController(
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
-    }
-
-    private fun resolvesToSameDocument(first: Uri, second: Uri): Boolean {
-        if (first == second) {
-            return true
-        }
-        val firstFile = runCatching { UriCanonicalizer.canonicalize(activity, first)?.canonicalFile }.getOrNull()
-        val secondFile = runCatching { UriCanonicalizer.canonicalize(activity, second)?.canonicalFile }.getOrNull()
-        if (firstFile != null && secondFile != null) {
-            return firstFile == secondFile
-        }
-        if (first.authority != null && first.authority == second.authority) {
-            val firstId = runCatching { DocumentsContract.getDocumentId(first) }.getOrNull()
-            val secondId = runCatching { DocumentsContract.getDocumentId(second) }.getOrNull()
-            if (firstId != null && secondId != null) {
-                return firstId == secondId
-            }
-        }
-        return false
     }
 
     private fun showSaveDestinationSheet() {
@@ -326,7 +308,12 @@ class AnnotationSaveController(
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             .addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, sourceUri)
-        updateDestinationLauncher.launch(intent)
+        updateDestinationLauncher.launchPicker(intent, ::onDestinationPickerMissing)
+    }
+
+    private fun onDestinationPickerMissing() {
+        clearPendingRequests()
+        AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
     }
 
     private fun launchCreateDestinationPicker() {
@@ -341,7 +328,7 @@ class AnnotationSaveController(
             .addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
             .putExtra(Intent.EXTRA_TITLE, suggestedAnnotatedFileName(pdf.name))
         intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, sourceUri)
-        createDestinationLauncher.launch(intent)
+        createDestinationLauncher.launchPicker(intent, ::onDestinationPickerMissing)
     }
 
     @SuppressLint("WrongConstant")
@@ -365,7 +352,7 @@ class AnnotationSaveController(
         updateDirtyUi()
         val loadToken = vm.currentLoadToken
         val oldHash = pdf.fileHash
-        val overwritesSource = resolvesToSameDocument(destinationUri, sourceUri)
+        val overwritesSource = resolvesToSameDocument(activity, destinationUri, sourceUri)
 
         backgroundSaveScope.launch {
             var outcome: SaveOutcome =
@@ -639,7 +626,7 @@ class AnnotationSaveController(
         MaterialAlertDialogBuilder(activity)
             .setTitle(titleRes)
             .setMessage(message)
-            .setPositiveButton(R.string.annotation_save_copy_action) { _, _ -> launchCreateDestinationPicker() }
+            .setPositiveButton(R.string.save_copy) { _, _ -> launchCreateDestinationPicker() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
@@ -647,6 +634,25 @@ class AnnotationSaveController(
     private companion object {
         const val TAG = "AnnotationSaveController"
     }
+}
+
+internal fun resolvesToSameDocument(context: Context, first: Uri, second: Uri): Boolean {
+    if (first == second) {
+        return true
+    }
+    val firstFile = runCatching { UriCanonicalizer.canonicalize(context, first)?.canonicalFile }.getOrNull()
+    val secondFile = runCatching { UriCanonicalizer.canonicalize(context, second)?.canonicalFile }.getOrNull()
+    if (firstFile != null && secondFile != null) {
+        return firstFile == secondFile
+    }
+    if (first.authority != null && first.authority == second.authority) {
+        val firstId = runCatching { DocumentsContract.getDocumentId(first) }.getOrNull()
+        val secondId = runCatching { DocumentsContract.getDocumentId(second) }.getOrNull()
+        if (firstId != null && secondId != null) {
+            return firstId == secondId
+        }
+    }
+    return false
 }
 
 internal interface ContentSink {

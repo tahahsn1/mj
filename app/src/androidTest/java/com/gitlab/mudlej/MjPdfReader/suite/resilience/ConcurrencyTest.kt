@@ -157,8 +157,8 @@ class ConcurrencyTest : ResilienceTestCase() {
     @TestDuration(DurationCategory.SHORT)
     fun twoImportsOfOneNameDoNotCorruptEachOther() {
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
-        val first = fixture(ResilienceFixtures.NORMAL)
-        val second = fixture(ResilienceFixtures.SCANNED)
+        val first = Fixtures.asDocumentFoundNowhereElse(fixture(ResilienceFixtures.NORMAL).readBytes())
+        val second = Fixtures.asDocumentFoundNowhereElse(fixture(ResilienceFixtures.SCANNED).readBytes())
         val firstDigest = ArtifactBytes.sha256(first)
         val secondDigest = ArtifactBytes.sha256(second)
         assertFalse(
@@ -166,8 +166,8 @@ class ConcurrencyTest : ResilienceTestCase() {
             firstDigest == secondDigest,
         )
 
-        val firstUri = StubSharerProvider.publish(FIRST_KEY, first.readBytes())
-        val secondUri = StubSharerProvider.publish(SECOND_KEY, second.readBytes())
+        val firstUri = StubSharerProvider.publish(FIRST_KEY, first)
+        val secondUri = StubSharerProvider.publish(SECOND_KEY, second)
         StubSharerProvider.setDisplayName(FIRST_KEY, SHARED_NAME)
         StubSharerProvider.setDisplayName(SECOND_KEY, SHARED_NAME)
         val before = durableFiles().map { it.name }.toSet()

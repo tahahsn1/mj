@@ -17,10 +17,27 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale
 
+class LibraryStats(
+    val onDevice: Int,
+    val storageBytes: Long,
+    val inLibrary: Int,
+    val pagesRead: Int,
+    val byStatus: Map<ReadingStatus, Int>,
+) {
+    companion object {
+        fun of(items: List<HomeItem>, scanEntries: List<ScannedPdfEntry>) = LibraryStats(
+            onDevice = scanEntries.size,
+            storageBytes = scanEntries.sumOf { it.size },
+            inLibrary = items.size,
+            pagesRead = items.sumOf { if (it.pageNumber > 0) it.pageNumber + 1 else 0 },
+            byStatus = items.groupingBy { it.readingStatus }.eachCount(),
+        )
+    }
+}
+
 fun showLibraryStatsDialog(
     activity: Activity,
-    items: List<HomeItem>,
-    scanEntries: List<ScannedPdfEntry>,
+    stats: LibraryStats,
 ) {
     val density = activity.resources.displayMetrics.density
     fun dp(value: Int) = (value * density).toInt()
@@ -65,17 +82,15 @@ fun showLibraryStatsDialog(
     }
 
     fun formatCount(count: Int) = String.format(Locale.US, "%,d", count)
-    fun statusCount(status: ReadingStatus) = items.count { it.readingStatus == status }
-
-    val pagesRead = items.sumOf { if (it.pageNumber > 0) it.pageNumber + 1 else 0 }
+    fun statusCount(status: ReadingStatus) = stats.byStatus[status] ?: 0
 
     addHeader(R.string.home_stats_section_device, 8)
-    addRow(R.string.home_stats_on_device, formatCount(scanEntries.size))
-    addRow(R.string.home_stats_storage, Formatter.formatShortFileSize(activity, scanEntries.sumOf { it.size }))
+    addRow(R.string.home_stats_on_device, formatCount(stats.onDevice))
+    addRow(R.string.home_stats_storage, Formatter.formatShortFileSize(activity, stats.storageBytes))
 
     addHeader(R.string.home_stats_section_library, 16)
-    addRow(R.string.home_stats_in_library, formatCount(items.size))
-    addRow(R.string.home_stats_pages_read, formatCount(pagesRead))
+    addRow(R.string.home_stats_in_library, formatCount(stats.inLibrary))
+    addRow(R.string.home_stats_pages_read, formatCount(stats.pagesRead))
 
     addHeader(R.string.home_stats_section_status, 16)
     addRow(R.string.home_chip_to_read, formatCount(statusCount(ReadingStatus.TO_READ)))

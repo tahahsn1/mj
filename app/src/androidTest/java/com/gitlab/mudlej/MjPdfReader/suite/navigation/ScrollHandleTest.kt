@@ -78,6 +78,41 @@ class ScrollHandleTest {
     }
 
     @Test
+    @TestId("NAV-55")
+    fun draggingTheScrollHandleCanMoveByWholePages() {
+        SettingsSeeder.seedAll(
+            mapOf(
+                Preferences.scrollHandlePageStepsKey to true,
+                Preferences.hideDelayKey to LONG_HIDE_DELAY_MS,
+            )
+        )
+
+        launch(NavigationFixtures.LARGE).use {
+            navigation.awaitReady()
+            navigation.swipeForwardWithinPage()
+            val before = reader.awaitMotionSettled()
+            val startPage = before.page ?: throw AssertionError("The reader reports no page index")
+            val startRatio = before.pageOffsetRatio ?: throw AssertionError("The reader reports no page offset ratio")
+
+            navigation.showReaderChrome()
+            navigation.awaitScrollHandleVisible()
+
+            navigation.dragScrollHandleToFraction(MIDDLE)
+            val settled = reader.awaitMotionSettled()
+            val page = settled.page ?: throw AssertionError("The reader reports no page index")
+            val ratio = settled.pageOffsetRatio ?: throw AssertionError("The reader reports no page offset ratio")
+
+            assertTrue("the handle drag must move to a later page, read $page from $startPage", page > startPage)
+            assertEquals("the handle drag must keep the same spot on the page", startRatio, ratio, RATIO_TOLERANCE)
+
+            navigation.dragScrollHandleToFraction(0f)
+            val top = reader.awaitMotionSettled()
+            assertEquals("the top of the handle track must reach the first page", 0 as Int?, top.page)
+            assertEquals("the top of the handle track must reach the document start", 0f, top.offsetY ?: Float.NaN, 0.5f)
+        }
+    }
+
+    @Test
     @TestId("NAV-34")
     fun tappingTheScrollHandleOpensGoToPage() {
         SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
@@ -178,5 +213,6 @@ class ScrollHandleTest {
         const val MIDDLE_LOWER = 0.4f
         const val MIDDLE_UPPER = 0.6f
         const val LONG_HIDE_DELAY_MS = 120_000
+        const val RATIO_TOLERANCE = 0.002f
     }
 }
