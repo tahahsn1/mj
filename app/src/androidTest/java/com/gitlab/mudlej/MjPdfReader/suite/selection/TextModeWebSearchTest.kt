@@ -9,10 +9,12 @@ import android.graphics.PointF
 import android.net.Uri
 import android.view.View
 import android.view.ViewConfiguration
+import androidx.test.espresso.intent.rule.IntentsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
@@ -20,7 +22,9 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
 import com.gitlab.mudlej.MjPdfReader.suite.rules.PackageDisableRule
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.suite.text.TextModeRobot
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import org.junit.Assert.assertEquals
@@ -37,6 +41,9 @@ class TextModeWebSearchTest : SelectionTestCase() {
 
     @get:Rule
     val packages = PackageDisableRule()
+
+    @get:Rule
+    val intents = IntentsRule()
 
     private val text = TextModeRobot()
 
@@ -71,6 +78,38 @@ class TextModeWebSearchTest : SelectionTestCase() {
                 "the action mode closes after Search Web even when no app can handle it",
                 isActionModeItemShown(copyLabel()) || isActionModeItemShown(text.string(R.string.search_web)),
             )
+        }
+    }
+
+    @Test
+    @TestId("SEL-74")
+    fun textModeWebSearchUsesTheChosenSearchEngine() {
+        SettingsSeeder.seedAll(mapOf(Preferences.webSearchEngineKey to "bing"))
+        IntentStubs.stubOkFor(Intent.ACTION_VIEW)
+
+        openReader(SelectionFixtures.LATIN) { _, _ ->
+            text.openFromReaderMenu()
+            val pageText = text.pageText(0)
+            assertTrue("page one must have extracted some text to select", pageText.isNotBlank())
+
+            longPressPageTextCentre()
+            Await.until("the platform selection action mode is showing") { isActionModeItemShown(copyLabel()) }
+            val intentMark = SelectionIntents.mark()
+
+            text.tapActionModeItem(text.string(R.string.search_web))
+
+            val launched = SelectionIntents.awaitSingleSince(Intent.ACTION_VIEW, intentMark)
+            val url = SelectionIntents.dataString(launched)
+            assertTrue(
+                "the chosen engine must receive the search, the url reads $url",
+                url.startsWith("https://www.bing.com/search?q="),
+            )
+            val query = SelectionIntents.decodedQuery(launched, "q").orEmpty()
+            assertTrue(
+                "the search must carry the selected text of page one, the query reads $query",
+                query.isNotBlank() && pageText.contains(query),
+            )
+            SelectionIntents.assertNoneSince(Intent.ACTION_WEB_SEARCH, intentMark)
         }
     }
 

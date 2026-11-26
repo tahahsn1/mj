@@ -480,6 +480,9 @@
     <string name="bookmarks">العلامات</string>
     <string name="search">بحث</string>
     <string name="search_web">البحث في الويب</string>
+    <string name="web_search_engine_title">محرك البحث على الويب</string>
+    <string name="web_search_engine_summary">يُستخدم عند البحث في الويب عن النص المحدد</string>
+    <string name="web_search_engine_system">الافتراضي في الهاتف</string>
     <string name="copy_consent_title">لا يستطيع MJ PDF العثور على هذا الملف مجددًا</string>
     <string name="copy_consent_message">شارك تطبيق آخر هذا الملف مع MJ PDF. يمكن لـ MJ PDF قراءته الآن، لكنه لن يستطيع العثور عليه بنفسه لاحقًا دون الوصول إلى الملفات. حجم الملف %1$s.</string>
     <string name="copy_consent_message_unknown_size">شارك تطبيق آخر هذا الملف مع MJ PDF. يمكن لـ MJ PDF قراءته الآن، لكنه لن يستطيع العثور عليه بنفسه لاحقًا دون الوصول إلى الملفات.</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">يحاول هذا التطبيق استخراج النص من ملف PDF، لذلك قد لا يكون دقيقًا أو صحيحًا</string>
     <string name="back_to_table_of_contents">العودة إلى جدول المحتويات</string>
     <string name="back_to_page">العودة إلى الصفحة %1$d</string>
+    <string name="jump_back_hide_for_session">إخفاء لهذه الجلسة</string>
+    <string name="show_jump_back_popup_title">نافذة الرجوع</string>
+    <string name="show_jump_back_popup_summary">بعد الانتقال من الفهرس أو من رابط، اعرض نافذة للرجوع.</string>
     <string name="page_x_of_y">الصفحة %1$d من %2$d</string>
     <string name="pages_x_to_y_of_z">الصفحات %1$d إلى %2$d من %3$d</string>
     <string name="selectable_text">نص قابل للتحديد من الصفحة</string>

@@ -22,6 +22,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.ReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.data.TapToTurnZones
+import com.gitlab.mudlej.MjPdfReader.data.WebSearchEngine
 import com.gitlab.mudlej.MjPdfReader.data.getReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.readingModePreferenceKey
 import com.gitlab.mudlej.MjPdfReader.data.setReadingMode
@@ -854,6 +855,80 @@ internal class SettingsPreferenceFactory(
                 true
             }
         }
+    }
+
+    fun webSearchEnginePreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        val engines = WebSearchEngine.entries
+        val currentEngine = WebSearchEngine.fromId(appPreferences.getWebSearchEngine())
+        val detail = buildString {
+            append(getString(currentEngine.titleRes))
+            if (currentEngine == WebSearchEngine.CUSTOM) {
+                val templateHost = Uri.parse(appPreferences.getWebSearchCustomUrl()).host
+                if (!templateHost.isNullOrBlank()) {
+                    append(" (").append(templateHost).append(")")
+                }
+            }
+        }
+        return Preference(context).apply {
+            title = getString(R.string.web_search_engine_title)
+            key = Preferences.webSearchEngineKey
+            summary = formatSummary(breadcrumb, detail)
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                showSingleChoiceDialog(
+                    title = getString(R.string.web_search_engine_title),
+                    items = engines.map { getString(it.titleRes) },
+                    checkedIndex = engines.indexOf(WebSearchEngine.fromId(appPreferences.getWebSearchEngine())),
+                    onReset = {
+                        appPreferences.setWebSearchEngine(Preferences.webSearchEngineDefault)
+                        host?.refreshPreferences()
+                    },
+                ) { index ->
+                    val engine = engines[index]
+                    if (engine == WebSearchEngine.CUSTOM) {
+                        showCustomWebSearchUrlDialog(host)
+                    } else {
+                        appPreferences.setWebSearchEngine(engine.id)
+                        host?.refreshPreferences()
+                    }
+                }
+                true
+            }
+        }
+    }
+
+    private fun showCustomWebSearchUrlDialog(host: SettingsFragment?) {
+        val binding = SettingsDialogTextFieldBinding.inflate(fragment.layoutInflater)
+        val inputLayout = binding.settingsTextFieldLayout
+        inputLayout.hint = getString(R.string.web_search_custom_url_hint)
+        inputLayout.setStartIconDrawable(R.drawable.ic_link)
+        binding.editText.apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setText(appPreferences.getWebSearchCustomUrl())
+            setSelection(text?.length ?: 0)
+        }
+
+        val dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.translation_engine_custom)
+            .setView(binding.root)
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val value = binding.editText.text?.toString()?.trim().orEmpty()
+                if (!isValidCustomTranslationUrl(value)) {
+                    inputLayout.error = getString(R.string.translation_custom_url_invalid)
+                    return@setOnClickListener
+                }
+                appPreferences.setWebSearchCustomEngine(value)
+                dialog.dismiss()
+                host?.refreshPreferences()
+            }
+        }
+        dialog.show()
     }
 
     fun translationTargetLanguagePreference(breadcrumb: String?): Preference {

@@ -480,6 +480,9 @@
     <string name="bookmarks">书签</string>
     <string name="search">搜索</string>
     <string name="search_web">搜索网页</string>
+    <string name="web_search_engine_title">网页搜索引擎</string>
+    <string name="web_search_engine_summary">用于在网页上搜索所选文本</string>
+    <string name="web_search_engine_system">手机默认</string>
     <string name="copy_consent_title">MJ PDF 无法再次找到此文件</string>
     <string name="copy_consent_message">其他应用将此文件分享给了 MJ PDF。MJ PDF 现在可以读取它，但没有文件访问权限，以后无法自行找到此文件。文件大小为 %1$s。</string>
     <string name="copy_consent_message_unknown_size">其他应用将此文件分享给了 MJ PDF。MJ PDF 现在可以读取它，但没有文件访问权限，以后无法自行找到此文件。</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">此应用尝试从 PDF 文档中提取文字，因此可能不完全精准或正确</string>
     <string name="back_to_table_of_contents">返回目录</string>
     <string name="back_to_page">返回第 %1$d 页</string>
+    <string name="jump_back_hide_for_session">本次会话中隐藏</string>
+    <string name="show_jump_back_popup_title">返回弹窗</string>
+    <string name="show_jump_back_popup_summary">从目录或链接跳转后，显示一个返回弹窗。</string>
     <string name="page_x_of_y">第 %1$d 页，共 %2$d 页</string>
     <string name="pages_x_to_y_of_z">第 %1$d 至 %2$d 页，共 %3$d 页</string>
     <string name="selectable_text">可选择的页面文字</string>

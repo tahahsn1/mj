@@ -249,6 +249,107 @@ class TranslationAndWebTest : SelectionTestCase() {
     }
 
     @Test
+    @TestId("SEL-71")
+    @TestDuration(DurationCategory.NORMAL)
+    fun aChosenSearchEngineReceivesTheSelectionInItsOwnUrl() {
+        SettingsSeeder.seedAll(mapOf(Preferences.webSearchEngineKey to "duckduckgo"))
+        IntentStubs.stubOkFor(Intent.ACTION_VIEW)
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "quick")
+            SelectionCard.awaitShown()
+            val projection = driver.projection(page.pageIndex)
+            driver.dragCaretTo(
+                SelectionHandle.END,
+                SelectionTargets.caretJustAfter(page, page.rangeOf("fox"), projection),
+            )
+            val intentMark = SelectionIntents.mark()
+
+            SelectionCard.tap(R.id.textSelectionSearchWebButton)
+
+            val launched = SelectionIntents.awaitSingleSince(Intent.ACTION_VIEW, intentMark)
+            val url = SelectionIntents.dataString(launched)
+            assertTrue(
+                "the chosen engine must receive the search, the url reads $url",
+                url.startsWith("https://duckduckgo.com/?q="),
+            )
+            assertEquals(
+                "the search must carry exactly the selected words",
+                "quick brown fox",
+                SelectionIntents.decodedQuery(launched, "q"),
+            )
+            SelectionIntents.assertNoneSince(Intent.ACTION_WEB_SEARCH, intentMark)
+            SelectionCard.awaitGone()
+        }
+    }
+
+    @Test
+    @TestId("SEL-72")
+    fun aCustomSearchUrlReceivesTheSelectionWhereTheTextPlaceholderIs() {
+        SettingsSeeder.seedAll(
+            mapOf(
+                Preferences.webSearchEngineKey to "custom",
+                Preferences.webSearchCustomUrlKey to CUSTOM_SEARCH_TEMPLATE,
+            )
+        )
+        IntentStubs.stubOkFor(Intent.ACTION_VIEW)
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+            val intentMark = SelectionIntents.mark()
+
+            SelectionCard.tap(R.id.textSelectionSearchWebButton)
+
+            val launched = SelectionIntents.awaitSingleSince(Intent.ACTION_VIEW, intentMark)
+            assertEquals(
+                "the custom address must be opened with the selected word in place of the placeholder",
+                "https://search.example.test/find?term=brown&lang=en",
+                SelectionIntents.dataString(launched),
+            )
+            SelectionIntents.assertNoneSince(Intent.ACTION_WEB_SEARCH, intentMark)
+            SelectionCard.awaitGone()
+        }
+    }
+
+    @Test
+    @TestId("SEL-73")
+    fun aChosenEngineThatCannotOpenFallsBackToThePhoneSearch() {
+        SettingsSeeder.seedAll(mapOf(Preferences.webSearchEngineKey to "duckduckgo"))
+        val engineProbe = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://duckduckgo.com/?q=probe"))
+        packages.disableHandlersOf(engineProbe)
+        assertTrue(
+            "a browser is still enabled, so the chosen engine would open",
+            packages.handlerPackagesOf(engineProbe).isEmpty(),
+        )
+        IntentStubs.stubOkFor(Intent.ACTION_WEB_SEARCH)
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+            val intentMark = SelectionIntents.mark()
+
+            SelectionCard.tap(R.id.textSelectionSearchWebButton)
+
+            val search = SelectionIntents.awaitSingleSince(Intent.ACTION_WEB_SEARCH, intentMark)
+            assertEquals(
+                "the phone search must receive the selected word",
+                "brown",
+                search.getStringExtra(SearchManager.QUERY),
+            )
+            val attempts = SelectionIntents.recorded().drop(intentMark)
+                .filter { it.action == Intent.ACTION_VIEW || it.action == Intent.ACTION_WEB_SEARCH }
+                .map { it.data?.toString() ?: it.action }
+            assertEquals(
+                "the chosen engine must be tried first, then the phone search, and Google is not reached",
+                listOf("https://duckduckgo.com/?q=brown", Intent.ACTION_WEB_SEARCH),
+                attempts,
+            )
+            SelectionCard.awaitGone()
+        }
+    }
+
+    @Test
     @TestId("SEL-45")
     @TestDuration(DurationCategory.NORMAL)
     fun aUrlInTheSelectionTurnsTheButtonIntoOpenLink() {
@@ -354,6 +455,7 @@ class TranslationAndWebTest : SelectionTestCase() {
     private fun processTextProbe(): Intent = Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain")
 
     private companion object {
+        const val CUSTOM_SEARCH_TEMPLATE = "https://search.example.test/find?term={text}&lang=en"
         const val CUSTOM_TEMPLATE_WITHOUT_TEXT = "https://example.com/translate"
         const val HOST_WORD_LENGTH = 3
     }

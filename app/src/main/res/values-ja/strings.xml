@@ -554,6 +554,9 @@
     <string name="bookmarks">自分のしおり</string>
     <string name="search">検索</string>
     <string name="search_web">ウェブで検索</string>
+    <string name="web_search_engine_title">ウェブ検索エンジン</string>
+    <string name="web_search_engine_summary">選択したテキストのウェブ検索に使用します</string>
+    <string name="web_search_engine_system">端末のデフォルト</string>
     <string name="copy_consent_title">MJ PDFはこのファイルを再び見つけることができません</string>
     <string name="copy_consent_message">他のアプリからこのファイルがMJ PDFに共有されました。MJ PDFは今は読み込めますが、ファイルへのアクセスがないと、後で自動的に見つけることはできません。ファイルのサイズは %1$s です。</string>
     <string name="copy_consent_message_unknown_size">他のアプリからこのファイルがMJ PDFに共有されました。MJ PDFは今は読み込めますが、ファイルへのアクセスがないと、後で自動的に見つけることはできません。</string>
@@ -651,6 +654,9 @@
     <string name="search_dialog_message">PDFからテキストを抽出するため、結果が正確でない場合があります</string>
     <string name="back_to_table_of_contents">目次に戻る</string>
     <string name="back_to_page">%1$dページに戻る</string>
+    <string name="jump_back_hide_for_session">このセッションでは非表示</string>
+    <string name="show_jump_back_popup_title">戻るポップアップ</string>
+    <string name="show_jump_back_popup_summary">目次やリンクから移動した後、戻るためのポップアップを表示します。</string>
     <string name="page_x_of_y">%1$dページ / 全%2$dページ</string>
     <string name="pages_x_to_y_of_z">%1$d～%2$dページ / 全%3$dページ</string>
     <string name="selectable_text">ページ内の選択可能なテキスト</string>

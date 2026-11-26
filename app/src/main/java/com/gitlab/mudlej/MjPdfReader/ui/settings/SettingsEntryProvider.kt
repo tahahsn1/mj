@@ -287,6 +287,15 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 keywords = listOf("landscape", "orientation", "rotate"),
                 sectionRes = R.string.reading_section_session,
             ),
+            switchEntry(
+                page = SettingsPage.READING,
+                titleRes = R.string.show_jump_back_popup_title,
+                key = Preferences.showJumpBackPopupKey,
+                defaultValue = Preferences.showJumpBackPopupDefault,
+                summaryRes = R.string.show_jump_back_popup_summary,
+                keywords = listOf("back", "jump", "popup", "snackbar", "table of contents", "link", "return"),
+                sectionRes = R.string.reading_section_session,
+            ),
         )
     }
 
@@ -391,6 +400,17 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 summaryRes = R.string.search_zoom_to_result_summary,
                 keywords = listOf("search", "zoom", "result", "navigate"),
             ),
+            SettingEntry(
+                page = SettingsPage.TEXT,
+                titleRes = R.string.web_search_engine_title,
+                summaryRes = R.string.web_search_engine_summary,
+                keywords = listOf(
+                    "web", "search", "engine", "google", "duckduckgo", "bing",
+                    "startpage", "brave", "browser", "custom", "url",
+                ),
+            ) { breadcrumb ->
+                webSearchEnginePreference(breadcrumb)
+            },
         )
     }
 

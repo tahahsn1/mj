@@ -480,6 +480,9 @@
     <string name="bookmarks">Закладки</string>
     <string name="search">Знайти</string>
     <string name="search_web">Знайти в мережі</string>
+    <string name="web_search_engine_title">Пошукова система</string>
+    <string name="web_search_engine_summary">Використовується для пошуку виділеного тексту в інтернеті</string>
+    <string name="web_search_engine_system">Типова на телефоні</string>
     <string name="copy_consent_title">MJ PDF не може знову знайти цей файл</string>
     <string name="copy_consent_message">Інший застосунок поділився цим файлом із MJ PDF. MJ PDF може прочитати його зараз, але без доступу до файлів не зможе згодом знайти його самостійно. Розмір файлу: %1$s.</string>
     <string name="copy_consent_message_unknown_size">Інший застосунок поділився цим файлом із MJ PDF. MJ PDF може прочитати його зараз, але без доступу до файлів не зможе згодом знайти його самостійно.</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">Застосунок намагається витягти текст із PDF, через що дані можуть бути некоректними.</string>
     <string name="back_to_table_of_contents">Назад до змісту</string>
     <string name="back_to_page">Повернутися до сторінки %1$d</string>
+    <string name="jump_back_hide_for_session">Сховати до кінця сеансу</string>
+    <string name="show_jump_back_popup_title">Вікно повернення</string>
+    <string name="show_jump_back_popup_summary">Після переходу зі змісту або за посиланням показувати вікно для повернення.</string>
     <string name="page_x_of_y">Сторінка %1$d з %2$d</string>
     <string name="pages_x_to_y_of_z">Сторінки %1$d–%2$d з %3$d</string>
     <string name="selectable_text">Текст на сторінці, що виділяється</string>

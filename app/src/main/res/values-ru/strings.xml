@@ -480,6 +480,9 @@
     <string name="bookmarks">Закладки</string>
     <string name="search">Поиск</string>
     <string name="search_web">Поиск в интернете</string>
+    <string name="web_search_engine_title">Поисковая система</string>
+    <string name="web_search_engine_summary">Используется для поиска выделенного текста в интернете</string>
+    <string name="web_search_engine_system">По умолчанию на телефоне</string>
     <string name="copy_consent_title">MJ PDF не может снова найти этот файл</string>
     <string name="copy_consent_message">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но без доступа к файлам не сможет позже найти его самостоятельно. Размер файла: %1$s.</string>
     <string name="copy_consent_message_unknown_size">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но без доступа к файлам не сможет позже найти его самостоятельно.</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">Это приложение пытается извлечь текст из PDF, поэтому результат может быть неточным или неверным</string>
     <string name="back_to_table_of_contents">Вернуться к оглавлению</string>
     <string name="back_to_page">Вернуться к странице %1$d</string>
+    <string name="jump_back_hide_for_session">Скрыть до конца сеанса</string>
+    <string name="show_jump_back_popup_title">Окно возврата</string>
+    <string name="show_jump_back_popup_summary">После перехода из оглавления или по ссылке показывать окно для возврата.</string>
     <string name="page_x_of_y">Страница %1$d из %2$d</string>
     <string name="pages_x_to_y_of_z">Страницы с %1$d по %2$d из %3$d</string>
     <string name="selectable_text">Выбираемый текст страницы</string>

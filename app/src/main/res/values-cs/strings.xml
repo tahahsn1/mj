@@ -570,6 +570,9 @@
     <string name="bookmarks">Moje záložky</string>
     <string name="search">Hledat</string>
     <string name="search_web">Hledat na webu</string>
+    <string name="web_search_engine_title">Webový vyhledávač</string>
+    <string name="web_search_engine_summary">Používá se při volbě Hledat na webu u vybraného textu</string>
+    <string name="web_search_engine_system">Výchozí v telefonu</string>
     <string name="open_link">Otevřít odkaz</string>
     <string name="hide_delay_title">Prodleva před skrytím ovládacích prvků</string>
     <string name="hide_delay_summary">Jak dlouho zůstane viditelná překryvná vrstva na celé obrazovce a ovládací prvky textového režimu, než se skryjí.</string>
@@ -666,6 +669,9 @@
     <string name="search_dialog_message">Aplikace se pokouší získat text z PDF, takže nemusí být přesný ani správný</string>
     <string name="back_to_table_of_contents">Zpět na obsah</string>
     <string name="back_to_page">Zpět na stránku %1$d</string>
+    <string name="jump_back_hide_for_session">Skrýt pro tuto relaci</string>
+    <string name="show_jump_back_popup_title">Vyskakovací okno Zpět na</string>
+    <string name="show_jump_back_popup_summary">Po skoku z obsahu nebo z odkazu zobrazit vyskakovací okno pro návrat zpět.</string>
     <string name="page_x_of_y">Stránka %1$d z %2$d</string>
     <string name="pages_x_to_y_of_z">Stránky %1$d až %2$d z %3$d</string>
     <string name="selectable_text">Text stránky k výběru</string>

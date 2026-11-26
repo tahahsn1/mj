@@ -480,6 +480,9 @@
     <string name="bookmarks">Yer İşaretleri</string>
     <string name="search">Ara</string>
     <string name="search_web">Web\'de ara</string>
+    <string name="web_search_engine_title">Web arama motoru</string>
+    <string name="web_search_engine_summary">Seçili metni web\'de aramak için kullanılır</string>
+    <string name="web_search_engine_system">Telefon varsayılanı</string>
     <string name="copy_consent_title">MJ PDF bu dosyayı yeniden bulamıyor</string>
     <string name="copy_consent_message">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak dosya erişimi olmadan daha sonra kendi başına bulamaz. Dosyanın boyutu %1$s.</string>
     <string name="copy_consent_message_unknown_size">Başka bir uygulama bu dosyayı MJ PDF ile paylaştı. MJ PDF dosyayı şu anda okuyabiliyor, ancak dosya erişimi olmadan daha sonra kendi başına bulamaz.</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">Bu uygulama PDF\'den metin çıkarmaya çalışır, bu nedenle doğru veya kesin olmayabilir</string>
     <string name="back_to_table_of_contents">İçindekiler tablosuna geri dön</string>
     <string name="back_to_page">Sayfa %1$d\'ye geri dön</string>
+    <string name="jump_back_hide_for_session">Bu oturumda gizle</string>
+    <string name="show_jump_back_popup_title">Geri dönme açılır penceresi</string>
+    <string name="show_jump_back_popup_summary">İçindekilerden veya bir bağlantıdan atladıktan sonra geri dönmek için bir açılır pencere göster.</string>
     <string name="page_x_of_y">Sayfa %1$d / %2$d</string>
     <string name="pages_x_to_y_of_z">Sayfa %1$d - %2$d / %3$d</string>
     <string name="selectable_text">Sayfadaki Seçilebilir Metin</string>

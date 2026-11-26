@@ -1,6 +1,7 @@
 package com.github.barteksc.pdfviewer;
 
 import android.graphics.Canvas;
+import android.graphics.CornerPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PointF;
@@ -21,6 +22,16 @@ import java.util.List;
 final class TextSelectionManager {
 
     private static final int DEFAULT_SELECTION_COLOR = 0x663F51B5;
+    private static final float SELECTION_CORNER_DP = 2f;
+    private static final float HANDLE_OUTLINE_DP = 1.5f;
+    private static final float HANDLE_SHADOW_RADIUS_DP = 2f;
+    private static final float HANDLE_SHADOW_OFFSET_DP = 1f;
+    private static final int HANDLE_SHADOW_COLOR = 0x47000000;
+    private static final float OUTLINE_SHADE_AMOUNT = 0.6f;
+    private static final int SELECTION_FILL_ALPHA = 0x66;
+    private static final float WASHED_OUT_BRIGHTNESS_GAP = 0.2f;
+    private static final int WASHED_OUT_FILL_ALPHA = 0x55;
+    private static final float LINE_JOIN_GAP_FACTOR = 0.6f;
     private static final float INITIAL_HIT_TOLERANCE_DP = 8f;
     private static final float HANDLE_HIT_TOLERANCE_DP = 12f;
     private static final float SCALE_PROBE_PX = 100f;
@@ -34,16 +45,21 @@ final class TextSelectionManager {
     private final PDFView pdfView;
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint handleOutlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path selectionPath = new Path();
+    private final Path runPath = new Path();
     private final Path handlePath = new Path();
     private final float[] boxScratch = new float[4];
     private final List<RectF> pdfRunRects = new ArrayList<>();
+    private final List<RectF> selectionDocRects = new ArrayList<>();
     private final float handleTouchRadius;
     private final float minHandleRadius;
     private final float maxHandleRadius;
     private final float initialHitTolerancePx;
     private final float handleHitTolerancePx;
 
+    private int selectionColor;
+    private float[] selectionPathEdges = new float[0];
     private boolean enabled;
     private TextSelection selection;
     private int selectionCharCount;
@@ -65,9 +81,14 @@ final class TextSelectionManager {
         initialHitTolerancePx = INITIAL_HIT_TOLERANCE_DP * density;
         handleHitTolerancePx = HANDLE_HIT_TOLERANCE_DP * density;
         selectionPaint.setStyle(Paint.Style.FILL);
-        selectionPaint.setColor(DEFAULT_SELECTION_COLOR);
+        selectionPaint.setPathEffect(new CornerPathEffect(SELECTION_CORNER_DP * density));
         handlePaint.setStyle(Paint.Style.FILL);
-        handlePaint.setColor(0xFF3F51B5);
+        handlePaint.setShadowLayer(
+                HANDLE_SHADOW_RADIUS_DP * density, 0f, HANDLE_SHADOW_OFFSET_DP * density, HANDLE_SHADOW_COLOR);
+        handleOutlinePaint.setStyle(Paint.Style.STROKE);
+        handleOutlinePaint.setStrokeWidth(HANDLE_OUTLINE_DP * density);
+        handleOutlinePaint.setStrokeJoin(Paint.Join.ROUND);
+        setSelectionColor(DEFAULT_SELECTION_COLOR);
     }
 
     void setEnabled(boolean enabled) {
@@ -78,8 +99,108 @@ final class TextSelectionManager {
     }
 
     void setSelectionColor(int color) {
-        selectionPaint.setColor((0x66 << 24) | (color & 0x00FFFFFF));
-        handlePaint.setColor((0xFF << 24) | (color & 0x00FFFFFF));
+        int opaque = 0xFF000000 | (color & 0x00FFFFFF);
+        selectionColor = opaque;
+        handlePaint.setColor(opaque);
+        handleOutlinePaint.setColor(outlineShade(opaque));
+    }
+
+    static void joinLineGaps(List<RectF> runs) {
+        int upperStart = 0;
+        int upperEnd = lineEnd(runs, upperStart);
+        while (upperEnd < runs.size()) {
+            int lowerEnd = lineEnd(runs, upperEnd);
+            joinNeighboringLines(runs.subList(upperStart, upperEnd), runs.subList(upperEnd, lowerEnd));
+            upperStart = upperEnd;
+            upperEnd = lowerEnd;
+        }
+    }
+
+    private static int lineEnd(List<RectF> runs, int start) {
+        if (start >= runs.size()) {
+            return start;
+        }
+        RectF first = runs.get(start);
+        int end = start + 1;
+        while (end < runs.size() && runs.get(end).top == first.top && runs.get(end).bottom == first.bottom) {
+            end++;
+        }
+        return end;
+    }
+
+    private static void joinNeighboringLines(List<RectF> upperLine, List<RectF> lowerLine) {
+        float upperBottom = upperLine.get(0).bottom;
+        float lowerTop = lowerLine.get(0).top;
+        float gap = lowerTop - upperBottom;
+        float lineHeight = Math.min(upperBottom - upperLine.get(0).top, lowerLine.get(0).bottom - lowerTop);
+        if (gap <= 0f || gap > lineHeight * LINE_JOIN_GAP_FACTOR) {
+            return;
+        }
+        float middle = upperBottom + gap / 2f;
+        for (RectF upper : upperLine) {
+            for (RectF lower : lowerLine) {
+                if (Math.min(upper.right, lower.right) > Math.max(upper.left, lower.left)) {
+                    upper.bottom = middle;
+                    lower.top = middle;
+                }
+            }
+        }
+    }
+
+    static boolean matchesEdges(List<RectF> rects, float[] edges) {
+        if (edges.length != rects.size() * 4) {
+            return false;
+        }
+        for (int i = 0; i < rects.size(); i++) {
+            RectF rect = rects.get(i);
+            if (rect.left != edges[i * 4] || rect.top != edges[i * 4 + 1]
+                    || rect.right != edges[i * 4 + 2] || rect.bottom != edges[i * 4 + 3]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static float[] edgesOf(List<RectF> rects) {
+        float[] edges = new float[rects.size() * 4];
+        for (int i = 0; i < rects.size(); i++) {
+            RectF rect = rects.get(i);
+            edges[i * 4] = rect.left;
+            edges[i * 4 + 1] = rect.top;
+            edges[i * 4 + 2] = rect.right;
+            edges[i * 4 + 3] = rect.bottom;
+        }
+        return edges;
+    }
+
+    static int selectionFill(int color, boolean darkPage) {
+        float pageBrightness = darkPage ? 0f : 1f;
+        if (Math.abs(brightness(color) - pageBrightness) < WASHED_OUT_BRIGHTNESS_GAP) {
+            return (WASHED_OUT_FILL_ALPHA << 24) | (outlineShade(color) & 0x00FFFFFF);
+        }
+        return (SELECTION_FILL_ALPHA << 24) | (color & 0x00FFFFFF);
+    }
+
+    static int outlineShade(int color) {
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        int target = brightness(color) > 0.5f ? 0 : 255;
+        return 0xFF000000
+                | (shadeChannel(red, target) << 16)
+                | (shadeChannel(green, target) << 8)
+                | shadeChannel(blue, target);
+    }
+
+    private static float brightness(int color) {
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        return (0.299f * red + 0.587f * green + 0.114f * blue) / 255f;
+    }
+
+    private static int shadeChannel(int channel, int target) {
+        return Math.round(channel + (target - channel) * OUTLINE_SHADE_AMOUNT);
     }
 
     boolean isEnabled() {
@@ -325,8 +446,7 @@ final class TextSelectionManager {
         }
 
         float zoom = pdfView.getZoom();
-        selectionPath.rewind();
-        boolean hasRect = false;
+        selectionDocRects.clear();
         for (RectF pdfRect : pdfRunRects) {
             RectF docRect = pdfView.pdfFile.pdfRectToDocument(
                     selection.pageIndex,
@@ -337,11 +457,21 @@ final class TextSelectionManager {
                     pdfRect.top
             );
             if (docRect != null) {
-                selectionPath.addRect(docRect, Path.Direction.CW);
-                hasRect = true;
+                selectionDocRects.add(docRect);
             }
         }
-        if (hasRect) {
+        joinLineGaps(selectionDocRects);
+        if (!matchesEdges(selectionDocRects, selectionPathEdges)) {
+            selectionPath.rewind();
+            for (RectF docRect : selectionDocRects) {
+                runPath.rewind();
+                runPath.addRect(docRect, Path.Direction.CW);
+                selectionPath.op(runPath, Path.Op.UNION);
+            }
+            selectionPathEdges = edgesOf(selectionDocRects);
+        }
+        if (!selectionDocRects.isEmpty()) {
+            selectionPaint.setColor(selectionFill(selectionColor, pdfView.isNightModeEnabled()));
             canvas.drawPath(selectionPath, selectionPaint);
         }
         drawHandles(canvas, zoom);
@@ -366,12 +496,15 @@ final class TextSelectionManager {
         float centerY = anchorY + radius;
         handlePath.rewind();
         handlePath.addCircle(centerX, centerY, radius, Path.Direction.CW);
+        runPath.rewind();
         if (bulgeRight) {
-            handlePath.addRect(anchorX, anchorY, centerX, centerY, Path.Direction.CW);
+            runPath.addRect(anchorX, anchorY, centerX, centerY, Path.Direction.CW);
         } else {
-            handlePath.addRect(centerX, anchorY, anchorX, centerY, Path.Direction.CW);
+            runPath.addRect(centerX, anchorY, anchorX, centerY, Path.Direction.CW);
         }
+        handlePath.op(runPath, Path.Op.UNION);
         canvas.drawPath(handlePath, handlePaint);
+        canvas.drawPath(handlePath, handleOutlinePaint);
     }
 
     private boolean handleBulgesRight(Handle handle) {

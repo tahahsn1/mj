@@ -582,6 +582,15 @@
     <string name="bookmarks">My Bookmarks</string>
     <string name="search">Search</string>
     <string name="search_web">Search web</string>
+    <string name="web_search_engine_title">Web Search Engine</string>
+    <string name="web_search_engine_summary">Used by Search web on selected text</string>
+    <string name="web_search_engine_system">Phone default</string>
+    <string name="web_search_engine_google" translatable="false">Google</string>
+    <string name="web_search_engine_duckduckgo" translatable="false">DuckDuckGo</string>
+    <string name="web_search_engine_bing" translatable="false">Bing</string>
+    <string name="web_search_engine_startpage" translatable="false">Startpage</string>
+    <string name="web_search_engine_brave" translatable="false">Brave Search</string>
+    <string name="web_search_custom_url_hint" translatable="false">https://example.com/search?q={text}</string>
     <string name="open_link">Open link</string>
     <string name="hide_delay_title">Controls Hide Delay</string>
     <string name="hide_delay_summary">How long the full screen overlay and the text mode controls stay visible before hiding.</string>
@@ -679,6 +688,9 @@
     <string name="search_dialog_message">This app tries to extract text from PDF, so it may not be accurate or correct</string>
     <string name="back_to_table_of_contents">Back to Table of Contents</string>
     <string name="back_to_page">Back to page %1$d</string>
+    <string name="jump_back_hide_for_session">Hide for this session</string>
+    <string name="show_jump_back_popup_title">Back To Popup</string>
+    <string name="show_jump_back_popup_summary">After a jump from the table of contents or a link, show a popup to go back.</string>
     <string name="page_x_of_y">Page %1$d of %2$d</string>
     <string name="pages_x_to_y_of_z">Pages %1$d to %2$d of %3$d</string>
     <string name="selectable_text">Selectable Text of Page</string>

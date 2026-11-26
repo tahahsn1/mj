@@ -2,11 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 
-import android.app.SearchManager
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.content.res.ColorStateList
-import android.net.Uri
 import android.text.Selection
 import android.view.ActionMode
 import android.view.Menu
@@ -21,6 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.databinding.TextModePageItemBinding
 import com.gitlab.mudlej.MjPdfReader.core.io.plainTextShareIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.WebSearch
 import com.google.android.material.snackbar.Snackbar
 
 class TextModePageViewHolder(
@@ -158,15 +155,8 @@ class TextModePageViewHolder(
 
     private fun searchWeb(text: String) {
         val context = binding.root.context
-        val searchIntent = Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, text)
-        try {
-            context.startActivity(searchIntent)
-        } catch (e: ActivityNotFoundException) {
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=${Uri.encode(text)}")))
-            } catch (browserError: ActivityNotFoundException) {
-                AppSnackbar.make(binding.root, context.getString(R.string.no_app_to_open_link), Snackbar.LENGTH_LONG).show()
-            }
+        if (!WebSearch.open(context, text)) {
+            AppSnackbar.make(binding.root, context.getString(R.string.no_app_to_open_link), Snackbar.LENGTH_LONG).show()
         }
     }
 

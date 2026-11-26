@@ -161,6 +161,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val fullScreenInfoShowPageNumberKey = "fullScreenInfoShowPageNumber"
         const val fullScreenInfoShowReadingPercentageKey = "fullScreenInfoShowReadingPercentage"
         const val doubleTapToExitEnabledKey = "doubleTapToExitEnabled"
+        const val showJumpBackPopupKey = "showJumpBackPopup"
         const val doubleTapThreeStepZoomKey = "doubleTapThreeStepZoom"
         const val openPdfsInSeparateWindowsKey = "openPdfsInSeparateWindows"
         const val openFullMenuKey = "openFullMenu"
@@ -210,6 +211,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineKey = "translationEngine"
         const val translationTargetLanguageKey = "translationTargetLanguage"
         const val translationCustomUrlKey = "translationCustomUrl"
+        const val webSearchEngineKey = "webSearchEngine"
+        const val webSearchCustomUrlKey = "webSearchCustomUrl"
         const val translationAppKey = "translationApp"
         const val dictionaryDefineWordsKey = "dictionaryDefineWords"
         const val textModeFontSizeKey = "textModeFontSize"
@@ -276,6 +279,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val fullScreenInfoShowPageNumberDefault = true
         const val fullScreenInfoShowReadingPercentageDefault = true
         const val doubleTapToExitEnabledDefault = false
+        const val showJumpBackPopupDefault = true
         const val doubleTapThreeStepZoomDefault = false
         const val openPdfsInSeparateWindowsDefault = true
         const val openFullMenuDefault = false
@@ -316,6 +320,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineDefault = "google"
         const val translationTargetLanguageDefault = ""
         const val translationCustomUrlDefault = ""
+        const val webSearchEngineDefault = "system"
+        const val webSearchCustomUrlDefault = ""
         const val translationAppDefault = ""
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
@@ -359,7 +365,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey, tableOfContentsBordersKey,
-                homeSortReversedKey, homeFolderSortReversedKey,
+                homeSortReversedKey, homeFolderSortReversedKey, showJumpBackPopupKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -379,6 +385,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, homeFolderSortKey, libraryFilterKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey, translationAppKey,
+                webSearchEngineKey, webSearchCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
                 sharedCopyModeKey, pageBackgroundModeKey, highlightAuthorKey,
             ).forEach { put(it, kindString) }
@@ -403,6 +410,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             textModeThemeKey to ReaderTheme.entries.map { it.name }.toSet(),
             textModeFontFamilyKey to ReaderFontFamily.entries.map { it.name }.toSet(),
             sharedCopyModeKey to SharedCopyMode.entries.map { it.name }.toSet(),
+            webSearchEngineKey to WebSearchEngine.entries.map { it.id }.toSet(),
             pageBackgroundModeKey to PageBackgroundMode.entries.map { it.name }.toSet(),
         )
     }
@@ -484,6 +492,9 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun getTranslationCustomUrl() = safeGetString(translationCustomUrlKey, translationCustomUrlDefault)
         ?: translationCustomUrlDefault
+    fun getWebSearchEngine() = safeGetString(webSearchEngineKey, webSearchEngineDefault) ?: webSearchEngineDefault
+    fun getWebSearchCustomUrl() = safeGetString(webSearchCustomUrlKey, webSearchCustomUrlDefault)
+        ?: webSearchCustomUrlDefault
 
     fun getTranslationApp() = safeGetString(translationAppKey, translationAppDefault) ?: translationAppDefault
 
@@ -530,6 +541,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getFullScreenInfoShowPageNumber() = safeGetBoolean(fullScreenInfoShowPageNumberKey, fullScreenInfoShowPageNumberDefault)
     fun getFullScreenInfoShowReadingPercentage() = safeGetBoolean(fullScreenInfoShowReadingPercentageKey, fullScreenInfoShowReadingPercentageDefault)
     fun getDoubleTapToExitEnabled() = safeGetBoolean(doubleTapToExitEnabledKey, doubleTapToExitEnabledDefault)
+    fun getShowJumpBackPopup() = safeGetBoolean(showJumpBackPopupKey, showJumpBackPopupDefault)
     fun getDoubleTapThreeStepZoom() = safeGetBoolean(doubleTapThreeStepZoomKey, doubleTapThreeStepZoomDefault)
     fun getOpenPdfsInSeparateWindows() = safeGetBoolean(openPdfsInSeparateWindowsKey, openPdfsInSeparateWindowsDefault)
     fun getOpenFullMenu() = safeGetBoolean(openFullMenuKey, openFullMenuDefault)
@@ -685,6 +697,11 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setTranslationTargetLanguage(value: String) = prefMan.edit().putString(translationTargetLanguageKey, value).apply()
 
     fun setTranslationCustomUrl(value: String) = prefMan.edit().putString(translationCustomUrlKey, value).apply()
+    fun setWebSearchEngine(value: String) = prefMan.edit().putString(webSearchEngineKey, value).apply()
+    fun setWebSearchCustomEngine(url: String) = prefMan.edit()
+        .putString(webSearchCustomUrlKey, url)
+        .putString(webSearchEngineKey, WebSearchEngine.CUSTOM.id)
+        .apply()
 
     fun setTranslationApp(value: String) = prefMan.edit().putString(translationAppKey, value).apply()
 

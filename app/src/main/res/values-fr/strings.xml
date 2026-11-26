@@ -480,6 +480,9 @@
     <string name="bookmarks">Marque-pages</string>
     <string name="search">Rechercher</string>
     <string name="search_web">Rechercher sur le web</string>
+    <string name="web_search_engine_title">Moteur de recherche web</string>
+    <string name="web_search_engine_summary">Utilisé pour rechercher sur le web le texte sélectionné</string>
+    <string name="web_search_engine_system">Par défaut du téléphone</string>
     <string name="copy_consent_title">MJ PDF ne peut pas retrouver ce fichier</string>
     <string name="copy_consent_message">Une autre application a partagé ce fichier avec MJ PDF. MJ PDF peut le lire maintenant, mais sans accès aux fichiers, il ne pourra pas le retrouver par lui-même plus tard. Le fichier fait %1$s.</string>
     <string name="copy_consent_message_unknown_size">Une autre application a partagé ce fichier avec MJ PDF. MJ PDF peut le lire maintenant, mais sans accès aux fichiers, il ne pourra pas le retrouver par lui-même plus tard.</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">Cette application essaie d\'extraire le texte du PDF ; il se peut que le résultat ne soit ni précis ni correct</string>
     <string name="back_to_table_of_contents">Retour à la table des matières</string>
     <string name="back_to_page">Retour à la page %1$d</string>
+    <string name="jump_back_hide_for_session">Masquer pour cette session</string>
+    <string name="show_jump_back_popup_title">Fenêtre de retour</string>
+    <string name="show_jump_back_popup_summary">Après un saut depuis la table des matières ou un lien, afficher une fenêtre pour revenir.</string>
     <string name="page_x_of_y">Page %1$d sur %2$d</string>
     <string name="pages_x_to_y_of_z">Pages %1$d à %2$d sur %3$d</string>
     <string name="selectable_text">Texte sélectionnable de la page</string>

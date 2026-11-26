@@ -9,8 +9,12 @@ import com.google.android.material.snackbar.Snackbar
 
 internal fun Snackbar.actionMessage(onClick: () -> Unit): TextView {
     val message = view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
-    TextViewCompat.setTextAppearance(message, R.style.TextAppearance_App_Reader_SnackbarAction)
-    message.setBackgroundResource(R.drawable.bg_reader_snackbar_action)
-    message.setOnClickListener { onClick() }
+    message.styleAsSnackbarAction(onClick)
     return message
+}
+
+internal fun TextView.styleAsSnackbarAction(onClick: () -> Unit) {
+    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_App_Reader_SnackbarAction)
+    setBackgroundResource(R.drawable.bg_reader_snackbar_action)
+    setOnClickListener { onClick() }
 }

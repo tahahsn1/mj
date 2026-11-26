@@ -480,6 +480,9 @@
     <string name="bookmarks">Marcadores</string>
     <string name="search">Buscar</string>
     <string name="search_web">Buscar en la web</string>
+    <string name="web_search_engine_title">Motor de búsqueda web</string>
+    <string name="web_search_engine_summary">Se usa al buscar en la web el texto seleccionado</string>
+    <string name="web_search_engine_system">Predeterminado del teléfono</string>
     <string name="copy_consent_title">MJ PDF no puede volver a encontrar este archivo</string>
     <string name="copy_consent_message">Otra aplicación compartió este archivo con MJ PDF. MJ PDF puede leerlo ahora, pero sin acceso a archivos no puede encontrarlo por sí solo más adelante. El archivo ocupa %1$s.</string>
     <string name="copy_consent_message_unknown_size">Otra aplicación compartió este archivo con MJ PDF. MJ PDF puede leerlo ahora, pero sin acceso a archivos no puede encontrarlo por sí solo más adelante.</string>
@@ -552,6 +555,9 @@
     <string name="search_dialog_message">Esta aplicación intenta extraer texto de PDF, por lo que puede no ser preciso o correcto</string>
     <string name="back_to_table_of_contents">Volver al índice</string>
     <string name="back_to_page">Volver a la página %1$d</string>
+    <string name="jump_back_hide_for_session">Ocultar en esta sesión</string>
+    <string name="show_jump_back_popup_title">Aviso para volver</string>
+    <string name="show_jump_back_popup_summary">Tras saltar desde el índice o un enlace, mostrar un aviso para volver.</string>
     <string name="page_x_of_y">Página %1$d de %2$d</string>
     <string name="pages_x_to_y_of_z">Páginas %1$d a %2$d de %3$d</string>
     <string name="selectable_text">Texto Seleccionable de la Página</string>
