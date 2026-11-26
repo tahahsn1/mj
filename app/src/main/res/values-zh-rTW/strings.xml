@@ -481,6 +481,9 @@
     <string name="bookmarks">書籤</string>
     <string name="search">搜索</string>
     <string name="search_web">搜尋網路</string>
+    <string name="web_search_engine_title">網頁搜尋引擎</string>
+    <string name="web_search_engine_summary">用於在網頁上搜尋所選文字</string>
+    <string name="web_search_engine_system">手機預設</string>
     <string name="copy_consent_title">MJ PDF 無法再次找到此檔案</string>
     <string name="copy_consent_message">其他應用程式將此檔案分享給了 MJ PDF。MJ PDF 目前可以讀取此檔案，但沒有檔案存取權限，之後無法自行找到此檔案。檔案大小為 %1$s。</string>
     <string name="copy_consent_message_unknown_size">其他應用程式將此檔案分享給了 MJ PDF。MJ PDF 目前可以讀取此檔案，但沒有檔案存取權限，之後無法自行找到此檔案。</string>

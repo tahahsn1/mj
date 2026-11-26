@@ -571,6 +571,9 @@
     <string name="bookmarks">Moje záložky</string>
     <string name="search">Hledat</string>
     <string name="search_web">Hledat na webu</string>
+    <string name="web_search_engine_title">Webový vyhledávač</string>
+    <string name="web_search_engine_summary">Používá se při volbě Hledat na webu u vybraného textu</string>
+    <string name="web_search_engine_system">Výchozí v telefonu</string>
     <string name="open_link">Otevřít odkaz</string>
     <string name="hide_delay_title">Prodleva před skrytím ovládacích prvků</string>
     <string name="hide_delay_summary">Jak dlouho zůstane viditelná překryvná vrstva na celé obrazovce a ovládací prvky textového režimu, než se skryjí.</string>

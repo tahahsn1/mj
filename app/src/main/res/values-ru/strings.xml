@@ -481,6 +481,9 @@
     <string name="bookmarks">Закладки</string>
     <string name="search">Поиск</string>
     <string name="search_web">Поиск в интернете</string>
+    <string name="web_search_engine_title">Поисковая система</string>
+    <string name="web_search_engine_summary">Используется для поиска выделенного текста в интернете</string>
+    <string name="web_search_engine_system">По умолчанию на телефоне</string>
     <string name="copy_consent_title">MJ PDF не может снова найти этот файл</string>
     <string name="copy_consent_message">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но без доступа к файлам не сможет позже найти его самостоятельно. Размер файла: %1$s.</string>
     <string name="copy_consent_message_unknown_size">Другое приложение передало этот файл в MJ PDF. Сейчас MJ PDF может его прочитать, но без доступа к файлам не сможет позже найти его самостоятельно.</string>

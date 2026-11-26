@@ -555,6 +555,9 @@
     <string name="bookmarks">自分のしおり</string>
     <string name="search">検索</string>
     <string name="search_web">ウェブで検索</string>
+    <string name="web_search_engine_title">ウェブ検索エンジン</string>
+    <string name="web_search_engine_summary">選択したテキストのウェブ検索に使用します</string>
+    <string name="web_search_engine_system">端末のデフォルト</string>
     <string name="copy_consent_title">MJ PDFはこのファイルを再び見つけることができません</string>
     <string name="copy_consent_message">他のアプリからこのファイルがMJ PDFに共有されました。MJ PDFは今は読み込めますが、ファイルへのアクセスがないと、後で自動的に見つけることはできません。ファイルのサイズは %1$s です。</string>
     <string name="copy_consent_message_unknown_size">他のアプリからこのファイルがMJ PDFに共有されました。MJ PDFは今は読み込めますが、ファイルへのアクセスがないと、後で自動的に見つけることはできません。</string>

@@ -481,6 +481,9 @@
     <string name="bookmarks">Marcadores</string>
     <string name="search">Buscar</string>
     <string name="search_web">Buscar en la web</string>
+    <string name="web_search_engine_title">Motor de búsqueda web</string>
+    <string name="web_search_engine_summary">Se usa al buscar en la web el texto seleccionado</string>
+    <string name="web_search_engine_system">Predeterminado del teléfono</string>
     <string name="copy_consent_title">MJ PDF no puede volver a encontrar este archivo</string>
     <string name="copy_consent_message">Otra aplicación compartió este archivo con MJ PDF. MJ PDF puede leerlo ahora, pero sin acceso a archivos no puede encontrarlo por sí solo más adelante. El archivo ocupa %1$s.</string>
     <string name="copy_consent_message_unknown_size">Otra aplicación compartió este archivo con MJ PDF. MJ PDF puede leerlo ahora, pero sin acceso a archivos no puede encontrarlo por sí solo más adelante.</string>

@@ -481,6 +481,9 @@
     <string name="bookmarks">बुकमार्क</string>
     <string name="search">खोज</string>
     <string name="search_web">वेब पर खोजें</string>
+    <string name="web_search_engine_title">वेब सर्च इंजन</string>
+    <string name="web_search_engine_summary">चुने गए टेक्स्ट को वेब पर खोजने के लिए इस्तेमाल होता है</string>
+    <string name="web_search_engine_system">फ़ोन का डिफ़ॉल्ट</string>
     <string name="copy_consent_title">MJ PDF यह फ़ाइल दोबारा नहीं ढूंढ सकता</string>
     <string name="copy_consent_message">किसी अन्य ऐप ने यह फ़ाइल MJ PDF के साथ साझा की है। MJ PDF इसे अभी पढ़ सकता है, लेकिन फ़ाइल एक्सेस के बिना इसे बाद में स्वयं नहीं ढूंढ सकता। फ़ाइल का आकार %1$s है।</string>
     <string name="copy_consent_message_unknown_size">किसी अन्य ऐप ने यह फ़ाइल MJ PDF के साथ साझा की है। MJ PDF इसे अभी पढ़ सकता है, लेकिन फ़ाइल एक्सेस के बिना इसे बाद में स्वयं नहीं ढूंढ सकता।</string>

@@ -382,6 +382,17 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 summaryRes = R.string.search_zoom_to_result_summary,
                 keywords = listOf("search", "zoom", "result", "navigate"),
             ),
+            SettingEntry(
+                page = SettingsPage.TEXT,
+                titleRes = R.string.web_search_engine_title,
+                summaryRes = R.string.web_search_engine_summary,
+                keywords = listOf(
+                    "web", "search", "engine", "google", "duckduckgo", "bing",
+                    "startpage", "brave", "browser", "custom", "url",
+                ),
+            ) { breadcrumb ->
+                webSearchEnginePreference(breadcrumb)
+            },
         )
     }
 

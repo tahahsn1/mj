@@ -481,6 +481,9 @@
     <string name="bookmarks">Lesezeichen</string>
     <string name="search">Suchen</string>
     <string name="search_web">Im Web suchen</string>
+    <string name="web_search_engine_title">Websuchmaschine</string>
+    <string name="web_search_engine_summary">Wird von „Im Web suchen“ für markierten Text verwendet</string>
+    <string name="web_search_engine_system">Standard des Telefons</string>
     <string name="copy_consent_title">MJ PDF kann diese Datei nicht wiederfinden</string>
     <string name="copy_consent_message">Eine andere App hat diese Datei mit MJ PDF geteilt. MJ PDF kann sie jetzt lesen, aber ohne Dateizugriff später nicht selbst wiederfinden. Die Datei ist %1$s groß.</string>
     <string name="copy_consent_message_unknown_size">Eine andere App hat diese Datei mit MJ PDF geteilt. MJ PDF kann sie jetzt lesen, aber ohne Dateizugriff später nicht selbst wiederfinden.</string>

@@ -209,6 +209,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineKey = "translationEngine"
         const val translationTargetLanguageKey = "translationTargetLanguage"
         const val translationCustomUrlKey = "translationCustomUrl"
+        const val webSearchEngineKey = "webSearchEngine"
+        const val webSearchCustomUrlKey = "webSearchCustomUrl"
         const val translationAppKey = "translationApp"
         const val dictionaryDefineWordsKey = "dictionaryDefineWords"
         const val textModeFontSizeKey = "textModeFontSize"
@@ -314,6 +316,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationEngineDefault = "google"
         const val translationTargetLanguageDefault = ""
         const val translationCustomUrlDefault = ""
+        const val webSearchEngineDefault = "system"
+        const val webSearchCustomUrlDefault = ""
         const val translationAppDefault = ""
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
@@ -377,6 +381,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, homeFolderSortKey, libraryFilterKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey, translationAppKey,
+                webSearchEngineKey, webSearchCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
                 sharedCopyModeKey, pageBackgroundModeKey, highlightAuthorKey,
             ).forEach { put(it, kindString) }
@@ -401,6 +406,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             textModeThemeKey to ReaderTheme.entries.map { it.name }.toSet(),
             textModeFontFamilyKey to ReaderFontFamily.entries.map { it.name }.toSet(),
             sharedCopyModeKey to SharedCopyMode.entries.map { it.name }.toSet(),
+            webSearchEngineKey to WebSearchEngine.entries.map { it.id }.toSet(),
             pageBackgroundModeKey to PageBackgroundMode.entries.map { it.name }.toSet(),
         )
     }
@@ -481,6 +487,9 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun getTranslationCustomUrl() = safeGetString(translationCustomUrlKey, translationCustomUrlDefault)
         ?: translationCustomUrlDefault
+    fun getWebSearchEngine() = safeGetString(webSearchEngineKey, webSearchEngineDefault) ?: webSearchEngineDefault
+    fun getWebSearchCustomUrl() = safeGetString(webSearchCustomUrlKey, webSearchCustomUrlDefault)
+        ?: webSearchCustomUrlDefault
 
     fun getTranslationApp() = safeGetString(translationAppKey, translationAppDefault) ?: translationAppDefault
 
@@ -682,6 +691,11 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setTranslationTargetLanguage(value: String) = prefMan.edit().putString(translationTargetLanguageKey, value).apply()
 
     fun setTranslationCustomUrl(value: String) = prefMan.edit().putString(translationCustomUrlKey, value).apply()
+    fun setWebSearchEngine(value: String) = prefMan.edit().putString(webSearchEngineKey, value).apply()
+    fun setWebSearchCustomEngine(url: String) = prefMan.edit()
+        .putString(webSearchCustomUrlKey, url)
+        .putString(webSearchEngineKey, WebSearchEngine.CUSTOM.id)
+        .apply()
 
     fun setTranslationApp(value: String) = prefMan.edit().putString(translationAppKey, value).apply()
 

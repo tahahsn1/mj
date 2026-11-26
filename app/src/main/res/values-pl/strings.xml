@@ -481,6 +481,9 @@
     <string name="bookmarks">Zakładki</string>
     <string name="search">Szukaj</string>
     <string name="search_web">Szukaj w sieci</string>
+    <string name="web_search_engine_title">Wyszukiwarka internetowa</string>
+    <string name="web_search_engine_summary">Używana do wyszukiwania zaznaczonego tekstu w sieci</string>
+    <string name="web_search_engine_system">Domyślna w telefonie</string>
     <string name="copy_consent_title">MJ PDF nie może ponownie znaleźć tego pliku</string>
     <string name="copy_consent_message">Inna aplikacja udostępniła ten plik aplikacji MJ PDF. MJ PDF może go teraz odczytać, ale bez dostępu do plików nie będzie mogła później samodzielnie go znaleźć. Plik zajmuje %1$s.</string>
     <string name="copy_consent_message_unknown_size">Inna aplikacja udostępniła ten plik aplikacji MJ PDF. MJ PDF może go teraz odczytać, ale bez dostępu do plików nie będzie mogła później samodzielnie go znaleźć.</string>
