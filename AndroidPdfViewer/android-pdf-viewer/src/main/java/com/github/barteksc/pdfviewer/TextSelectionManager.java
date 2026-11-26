@@ -122,8 +122,7 @@ final class TextSelectionManager {
         }
         RectF first = runs.get(start);
         int end = start + 1;
-        while (end < runs.size()
-                && Math.min(first.bottom, runs.get(end).bottom) > Math.max(first.top, runs.get(end).top)) {
+        while (end < runs.size() && runs.get(end).top == first.top && runs.get(end).bottom == first.bottom) {
             end++;
         }
         return end;

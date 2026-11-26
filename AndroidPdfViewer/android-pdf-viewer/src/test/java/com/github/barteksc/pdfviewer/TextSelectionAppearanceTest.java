@@ -86,6 +86,18 @@ public class TextSelectionAppearanceTest {
     }
 
     @Test
+    public void overlappingLinesStillJoinTheLineBelowThem() {
+        RectF first = rect(0f, 0f, 100f, 20f);
+        RectF second = rect(0f, 18f, 100f, 38f);
+        RectF third = rect(0f, 42f, 100f, 62f);
+        TextSelectionManager.joinLineGaps(Arrays.asList(first, second, third));
+        assertEquals(20f, first.bottom, 0f);
+        assertEquals(18f, second.top, 0f);
+        assertEquals(40f, second.bottom, 0f);
+        assertEquals(40f, third.top, 0f);
+    }
+
+    @Test
     public void unchangedRectsMatchTheirStoredEdges() {
         List<RectF> rects = Arrays.asList(rect(0f, 0f, 40f, 20f), rect(0f, 24f, 40f, 44f));
         float[] edges = TextSelectionManager.edgesOf(rects);
