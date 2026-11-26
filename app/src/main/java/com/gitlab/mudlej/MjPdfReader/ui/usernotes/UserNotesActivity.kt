@@ -21,6 +21,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.localizeDate
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.attachFilterSearchView
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
@@ -31,6 +32,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
 import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageHighlights
+import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageNotes
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfDocument
@@ -118,6 +120,7 @@ class UserNotesActivity : AppCompatActivity() {
             for (pageIndex in 0 until pageCount) {
                 yield()
                 collected.addAll(sweepPageHighlights(pdfExtractor, pageIndex).filter { it.note.isNotBlank() })
+                collected.addAll(sweepPageNotes(pdfExtractor, pageIndex).filter { it.note.isNotBlank() })
                 scannedPageLiveData.postValue(pageIndex + 1)
 
                 val isBatchBoundary = pageIndex % SCAN_BATCH_PAGES == 0 || pageIndex == pageCount - 1
@@ -195,7 +198,9 @@ class UserNotesActivity : AppCompatActivity() {
                 item.isChecked = sortByDate
                 refreshDisplayedNotes()
             }
-            R.id.export_list -> exportLauncher.launch(exportFileName())
+            R.id.export_list -> exportLauncher.launchPicker(exportFileName()) {
+                AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
+            }
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -207,6 +212,7 @@ class UserNotesActivity : AppCompatActivity() {
         resultIntent.putExtra(PDF.chosenHighlightGroupKey, item.groupKey)
         resultIntent.putExtra(PDF.chosenHighlightAnnotationIndexKey, item.annotationIndex)
         item.bounds?.let { resultIntent.putExtra(PDF.chosenHighlightBoundsKey, it) }
+        resultIntent.putExtra(PDF.chosenPageNoteKey, item.pageNote)
         setResult(PDF.TABLE_OF_CONTENTS_RESULT_OK, resultIntent)
         finish()
     }

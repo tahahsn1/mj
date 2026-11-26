@@ -95,6 +95,23 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ) { breadcrumb ->
                 pdfPagesThemePreference(breadcrumb = breadcrumb)
             },
+            switchEntry(
+                page = SettingsPage.APPEARANCE,
+                titleRes = R.string.keep_image_colors_title,
+                key = Preferences.keepImageColorsInDarkThemeKey,
+                defaultValue = Preferences.keepImageColorsInDarkThemeDefault,
+                summaryRes = R.string.keep_image_colors_summary,
+                keywords = listOf("image", "images", "picture", "photo", "color", "dark", "night", "invert"),
+                sectionRes = R.string.appearance_section_theme,
+            ),
+            SettingEntry(
+                page = SettingsPage.APPEARANCE,
+                titleRes = R.string.page_background_title,
+                keywords = listOf("background", "color", "black", "oled", "amoled", "gray", "theme"),
+                sectionRes = R.string.appearance_section_theme,
+            ) { breadcrumb ->
+                pageBackgroundPreference(breadcrumb)
+            },
 
             switchEntry(
                 page = SettingsPage.APPEARANCE,
@@ -224,6 +241,15 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 keywords = listOf("page", "scroll", "swipe"),
                 sectionRes = R.string.reading_section_scrolling,
             ),
+            switchEntry(
+                page = SettingsPage.READING,
+                titleRes = R.string.scroll_handle_page_steps_title,
+                key = Preferences.scrollHandlePageStepsKey,
+                defaultValue = Preferences.scrollHandlePageStepsDefault,
+                summaryRes = R.string.scroll_handle_page_steps_summary,
+                keywords = listOf("scroll", "handle", "page", "step", "drag"),
+                sectionRes = R.string.reading_section_scrolling,
+            ),
 
             switchEntry(
                 page = SettingsPage.READING,
@@ -276,6 +302,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 actions = ConfigurableAction.toolbarActions,
                 keywords = listOf("toolbar", "app bar", "button", "action"),
                 onActionSelected = preferences::setSecondaryButtonAction,
+            ),
+            switchEntry(
+                page = SettingsPage.CUSTOMIZE_CONTROLS,
+                titleRes = R.string.open_full_menu,
+                key = Preferences.openFullMenuKey,
+                defaultValue = Preferences.openFullMenuDefault,
+                summaryRes = R.string.open_full_menu_summary,
+                keywords = listOf("menu", "actions", "more", "full"),
             ),
             shortcutBarEntry(),
             fullScreenButtonsEntry(),
@@ -372,6 +406,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ) { breadcrumb ->
                 highlightColorsPreference(breadcrumb = breadcrumb)
             },
+            SettingEntry(
+                page = SettingsPage.HIGHLIGHTING,
+                titleRes = R.string.highlight_author_title,
+                summaryRes = R.string.highlight_author_summary,
+                keywords = listOf("author", "name", "highlight", "note", "annotation"),
+            ) { breadcrumb ->
+                highlightAuthorPreference(breadcrumb)
+            },
             switchEntry(
                 page = SettingsPage.HIGHLIGHTING,
                 titleRes = R.string.detect_existing_highlights_title,
@@ -393,6 +435,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 sectionRes = R.string.translation_section_translation,
             ) { breadcrumb ->
                 translationModePreference(breadcrumb)
+            },
+            SettingEntry(
+                page = SettingsPage.TRANSLATION,
+                titleRes = R.string.translation_app_title,
+                keywords = listOf("translate", "translation", "app", "apps", "default", "always", "ask"),
+                sectionRes = R.string.translation_section_translation,
+            ) { breadcrumb ->
+                translationAppPreference(breadcrumb)
             },
             SettingEntry(
                 page = SettingsPage.TRANSLATION,

@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.load
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.preference.PreferenceManager
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
@@ -17,6 +18,8 @@ import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
+import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
+import com.gitlab.mudlej.MjPdfReader.ui.home.CopyCleanupMemory
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -31,6 +34,8 @@ class TemporaryCopyImporter(
     private val onCopySaved: (String, Int, Boolean) -> Unit,
     private val onCopyNeedsConsent: (CopyConsentRequest) -> Unit,
 ) : DocumentListener {
+    private val originalFinder = DeviceOriginalFinder.onDevice(context)
+    private val cleanupMemory = CopyCleanupMemory(PreferenceManager.getDefaultSharedPreferences(context))
 
     override fun onRecordAvailable(fileHash: String) {
         if (!historyPolicy.canRecord()) {
@@ -64,18 +69,25 @@ class TemporaryCopyImporter(
             return
         }
         val record = pdfRepository.findRecord(fileHash) ?: return
-        val scannedFile = pdfRepository.findScannedPdfsByHash(fileHash)
-            .map { File(it.path) }
-            .firstOrNull { it.canRead() }
+        val openShared = { context.contentResolver.openInputStream(uri) }
+        val scannedFile = originalFinder.firstWithTheBytes(
+            pdfRepository.findScannedPdfsByHash(fileHash).map { File(it.path) }, openShared,
+        )
         if (scannedFile != null) {
-            pdfRepository.updateRecordIdentity(fileHash, Uri.fromFile(scannedFile), record.fileName, record.lastOpened)
-            pdfRepository.setRecordSourceUri(fileHash, uri.toString())
+            useOriginal(record, scannedFile, uri)
             return
         }
         if (record.uri != uri && isReadable(record.uri)) {
             return
         }
         val sizeBytes = DocumentSize.of(context, uri)
+        val original = if (PermissionManager.hasFullAccess(context)) {
+            originalFinder.find(fileHash, sizeBytes, openShared)
+        } else null
+        if (original != null) {
+            useOriginal(record, original, uri)
+            return
+        }
         val freeBytes = DocumentSize.availableBytes(context)
         when (sharedCopyDecision(pref.getSharedCopyMode(), sizeBytes, freeBytes)) {
             SharedCopyDecision.SKIP -> return
@@ -89,10 +101,16 @@ class TemporaryCopyImporter(
         }
     }
 
+    private suspend fun useOriginal(record: PdfRecord, original: File, sharedUri: Uri) {
+        pdfRepository.updateRecordIdentity(record.hash, Uri.fromFile(original), record.fileName, record.lastOpened)
+        pdfRepository.setRecordSourceUri(record.hash, sharedUri.toString())
+    }
+
     suspend fun performCopy(fileHash: String, uri: Uri, name: String) {
         val record = pdfRepository.findRecord(fileHash) ?: return
         val offerAccess = !PermissionManager.hasFullAccess(context)
         val copy = DurableCopyStore.saveCopy(context, uri, name, fileHash) ?: return
+        if (!offerAccess) cleanupMemory.keep(listOf(fileHash))
         pdfRepository.updateRecordIdentity(fileHash, copy.uri, record.fileName, record.lastOpened)
         pdfRepository.setRecordSourceUri(fileHash, uri.toString())
         val messageRes = when {

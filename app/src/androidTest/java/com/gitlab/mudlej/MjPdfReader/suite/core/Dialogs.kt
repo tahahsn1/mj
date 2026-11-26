@@ -13,10 +13,13 @@ import androidx.fragment.app.DialogFragment
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.platform.view.inspector.WindowInspectorCompat
@@ -233,27 +236,65 @@ object Dialogs {
 
     fun hasAnyActionTile(): Boolean = hasRenderedActionTile(null)
 
+    fun menuHoldsActionTile(label: String): Boolean {
+        val local = fromAppWindows { roots -> roots.any { containsActionTile(it, label, onScreenOnly = false) } }
+        return local?.value ?: TestEnvironment.uiDevice.hasObject(actionTileSelector(label))
+    }
+
     private fun hasRenderedActionTile(label: String?): Boolean = SuiteTiming.measure("dialog.actionQuery") {
-        val local = fromAppWindows { roots -> roots.any { containsVisibleActionTile(it, label) } }
+        val local = fromAppWindows { roots -> roots.any { containsActionTile(it, label, onScreenOnly = true) } }
         local?.value ?: TestEnvironment.uiDevice.hasObject(
             if (label != null) actionTileSelector(label) else
                 By.clazz(ACTION_TILE_CLASS).desc(ACTION_TILE_DESCRIPTION).pkg(TestEnvironment.targetPackage)
         )
     }
 
-    private fun containsVisibleActionTile(view: View, label: String?): Boolean {
+    private fun containsActionTile(view: View, label: String?, onScreenOnly: Boolean): Boolean {
         if (!view.isShown) return false
         val description = view.contentDescription?.toString()
         if (view.accessibilityClassName.toString() == ACTION_TILE_CLASS && description != null &&
             (if (label == null) ACTION_TILE_DESCRIPTION.matcher(description).matches() else description == label) &&
-            view.getGlobalVisibleRect(Rect())
+            (!onScreenOnly || view.getGlobalVisibleRect(Rect()))
         ) return true
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) {
-                if (containsVisibleActionTile(view.getChildAt(index), label)) return true
+                if (containsActionTile(view.getChildAt(index), label, onScreenOnly)) return true
             }
         }
         return false
+    }
+
+    private fun menuHoldsText(text: String): Boolean {
+        val local = fromAppWindows { roots -> roots.any { containsShownText(it, text) } }
+        return local?.value ?: TestEnvironment.uiDevice.hasObject(By.text(text).pkg(TestEnvironment.targetPackage))
+    }
+
+    private fun containsShownText(view: View, text: String): Boolean {
+        if (!view.isShown) return false
+        if (view is TextView && view.text?.toString() == text) return true
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                if (containsShownText(view.getChildAt(index), text)) return true
+            }
+        }
+        return false
+    }
+
+    fun expandReaderMenu(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
+        awaitActionsDialog(timeoutMs)
+        val more = TestEnvironment.appString(com.gitlab.mudlej.MjPdfReader.R.string.menu_more)
+        if (!menuHoldsText(more)) {
+            val lastSection = TestEnvironment.appString(com.gitlab.mudlej.MjPdfReader.R.string.menu_section_app)
+            if (!menuHoldsText(lastSection)) {
+                throw AssertionError(
+                    "The reader menu holds neither the More button nor the \"$lastSection\" section of the full menu"
+                )
+            }
+            return
+        }
+        onView(withText(more)).inRoot(isDialog()).perform(scrollTo(), click())
+        Await.until("the reader menu shows every action after More is tapped", timeoutMs) { !menuHoldsText(more) }
+        TestEnvironment.waitForIdleSync()
     }
 
     fun awaitActionsDialog(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {

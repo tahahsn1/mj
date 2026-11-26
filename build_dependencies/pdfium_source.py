@@ -416,7 +416,7 @@ def write_gn_args(out_dir, arch, config):
 
 
 def install_lib(out_dir, arch):
-    built_lib = Path(out_dir) / "libpdfium.so"
+    built_lib = Path(out_dir) / "lib.unstripped" / "libpdfium.so"
     if not built_lib.is_file():
         error(f"Build produced no library at {built_lib}")
     lib_path = (

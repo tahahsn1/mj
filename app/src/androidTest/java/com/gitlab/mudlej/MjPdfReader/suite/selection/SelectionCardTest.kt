@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.core.Toasts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -59,6 +60,24 @@ class SelectionCardTest : SelectionTestCase() {
                 "the swatch row must reference at least one swatch, it references ${SelectionCard.swatchCount()}",
                 SelectionCard.swatchCount() >= 1,
             )
+        }
+    }
+
+    @Test
+    @TestId("SEL-70")
+    fun theGrayedReadAloudButtonSaysWhenItIsComing() {
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+
+            assertTrue(
+                "the read aloud button is drawn grayed out",
+                SelectionCard.alphaOf(R.id.textSelectionReadAloudButton) < 1f,
+            )
+            SelectionCard.tap(R.id.textSelectionReadAloudButton)
+
+            Toasts.awaitText(SelectionViews.string(R.string.read_aloud_coming))
+            assertTrue("the card stays open after the notice", SelectionCard.isShown())
         }
     }
 

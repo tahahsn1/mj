@@ -8,6 +8,7 @@ import android.app.SearchManager
 import android.content.Intent
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.intent.rule.IntentsRule
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,10 +23,13 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
 import com.gitlab.mudlej.MjPdfReader.suite.rules.PackageDisableRule
+import com.gitlab.mudlej.MjPdfReader.suite.rules.StubTranslatorsRule
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
+import com.gitlab.mudlej.MjPdfReader.suite.settings.SettingsPrefs
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,6 +45,9 @@ class TranslationAndWebTest : SelectionTestCase() {
 
     @get:Rule
     val packages = PackageDisableRule()
+
+    @get:Rule
+    val translators = StubTranslatorsRule()
 
     @Test
     @TestId("SEL-39")
@@ -275,6 +282,72 @@ class TranslationAndWebTest : SelectionTestCase() {
                 SelectionIntents.dataString(launched),
             )
             SelectionIntents.assertNone(Intent.ACTION_WEB_SEARCH)
+        }
+    }
+
+    @Test
+    @TestId("SEL-67")
+    fun severalTranslationAppsShowThePickerAndAlwaysStoresThePickedApp() {
+        translators.enableBoth()
+        IntentStubs.stubOkFor(Intent.ACTION_PROCESS_TEXT)
+        val label = translators.labelOf(translators.one)
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+
+            SelectionCard.tap(R.id.textSelectionTranslateButton)
+
+            Dialogs.awaitDialogTitled(R.string.translate_with_title)
+            assertTrue("no app may start before one is picked", SelectionIntents.withAction(Intent.ACTION_PROCESS_TEXT).isEmpty())
+            onView(withId(R.id.translationAppAlways)).inRoot(isDialog()).perform(TouchActions.click())
+            onView(withText(label)).inRoot(isDialog()).perform(TouchActions.click())
+
+            val launched = SelectionIntents.awaitSingle(Intent.ACTION_PROCESS_TEXT)
+            assertEquals("the picked app must receive the text", translators.one, launched.component)
+            assertEquals("brown", launched.getStringExtra(Intent.EXTRA_PROCESS_TEXT))
+            SettingsPrefs.awaitString(Preferences.translationAppKey, translators.one.flattenToString())
+        }
+    }
+
+    @Test
+    @TestId("SEL-68")
+    fun theStoredTranslationAppOpensWithoutThePicker() {
+        translators.enableBoth()
+        SettingsSeeder.seed(Preferences.translationAppKey, translators.two.flattenToString())
+        IntentStubs.stubOkFor(Intent.ACTION_PROCESS_TEXT)
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+
+            SelectionCard.tap(R.id.textSelectionTranslateButton)
+
+            val launched = SelectionIntents.awaitSingle(Intent.ACTION_PROCESS_TEXT)
+            assertEquals("the stored app must receive the text", translators.two, launched.component)
+            assertFalse("the picker must not show", Dialogs.hasDialogTitled(R.string.translate_with_title))
+        }
+    }
+
+    @Test
+    @TestId("SEL-69")
+    fun pickingAnAppWithoutAlwaysStoresNothing() {
+        translators.enableBoth()
+        IntentStubs.stubOkFor(Intent.ACTION_PROCESS_TEXT)
+        val label = translators.labelOf(translators.two)
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+
+            SelectionCard.tap(R.id.textSelectionTranslateButton)
+
+            Dialogs.awaitDialogTitled(R.string.translate_with_title)
+            onView(withText(label)).inRoot(isDialog()).perform(TouchActions.click())
+
+            val launched = SelectionIntents.awaitSingle(Intent.ACTION_PROCESS_TEXT)
+            assertEquals("the picked app must receive the text", translators.two, launched.component)
+            SettingsPrefs.assertUnset(Preferences.translationAppKey)
         }
     }
 

@@ -26,7 +26,6 @@ enum class FeatureTopic(
             FeatureEntry(R.string.features_home_continue_title, R.string.features_home_continue_body),
             FeatureEntry(R.string.features_home_statuses_title, R.string.features_home_statuses_body),
             FeatureEntry(R.string.features_home_selection_title, R.string.features_home_selection_body),
-            FeatureEntry(R.string.features_home_favorites_title, R.string.features_home_favorites_body),
             FeatureEntry(R.string.features_home_views_title, R.string.features_home_views_body),
             FeatureEntry(R.string.features_home_options_title, R.string.features_home_options_body),
             FeatureEntry(R.string.features_home_folders_title, R.string.features_home_folders_body),

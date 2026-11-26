@@ -1,0 +1,7 @@
+<!-- Written by Mudlej. License is GPLv3. -->
+<resources>
+    <item name="app_snackbar_returning_bar" type="id" />
+    <item name="note_dialog_text" type="id" />
+    <item name="note_dialog_details" type="id" />
+    <item name="note_dialog_details_button" type="id" />
+</resources>

@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.actions
 
+import com.gitlab.mudlej.MjPdfReader.data.DualPageStep
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import android.os.Build
@@ -172,7 +173,7 @@ class ShortcutBarTest {
             ShortcutBar.awaitChildCount(2)
             ShortcutBar.awaitLabels(
                 listOf(
-                    ActionLabels.dualPage(enabled = false),
+                    ActionLabels.dualPage(DualPageStep.OFF),
                     ActionLabels.of(ConfigurableAction.SEARCH),
                 )
             )

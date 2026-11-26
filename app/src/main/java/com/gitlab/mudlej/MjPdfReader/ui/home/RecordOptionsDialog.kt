@@ -3,10 +3,13 @@
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.net.Uri
+import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogRecordOptionsBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogRenameRecordBinding
@@ -20,6 +23,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.core.io.appDateFormatter
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentRemover
+import com.gitlab.mudlej.MjPdfReader.core.io.isUnderCopyDirectory
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfShareIntent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.shockwave.pdfium.PdfDocument
@@ -39,10 +43,28 @@ class RecordOptionsDialog(
     private val libraryScanner: LibraryScanner,
     private val historyPolicy: HistoryPolicy,
     private val historyCleaner: HistoryCleaner,
+    private val permissionManager: PermissionManager,
     private val scope: CoroutineScope,
     private val onOpenIncognito: (HomeItem) -> Unit,
+    private val onAddToHomeScreen: (HomeItem) -> Unit,
     private val onChanged: () -> Unit,
 ) {
+
+    private var renameWaitingForAccess: RenameSubject? =
+        activity.savedStateRegistry.consumeRestoredStateForKey(SAVED_STATE_KEY)?.let(RenameSubject::restore)
+
+    init {
+        activity.savedStateRegistry.registerSavedStateProvider(SAVED_STATE_KEY) {
+            renameWaitingForAccess?.save() ?: Bundle()
+        }
+        permissionManager.registerFollowUp(RENAME_FOLLOW_UP_KEY) {
+            val waiting = renameWaitingForAccess
+            renameWaitingForAccess = null
+            if (waiting != null) {
+                scope.launch { startRename(waiting, pdfRepository.findRecord(waiting.hash)) }
+            }
+        }
+    }
 
     fun show(item: HomeItem) {
         scope.launch {
@@ -138,15 +160,24 @@ class RecordOptionsDialog(
             sharePdf(item, record)
         }
 
+        binding.addToHomeScreenRow.setOnClickListener {
+            dialog.dismiss()
+            onAddToHomeScreen(item)
+        }
+
         binding.optionsInfoButton.setOnClickListener { showFullProperties(item, record) }
 
-        if (item.uri.scheme == "file") {
-            binding.renameRow.setOnClickListener {
-                dialog.dismiss()
-                showRenameDialog(item, record)
+        val renamable = UriCanonicalizer.isDeviceStorage(item.uri.scheme, item.uri.authority)
+        if (!renamable) {
+            binding.renameRow.alpha = UNAVAILABLE_ROW_ALPHA
+        }
+        binding.renameRow.setOnClickListener {
+            dialog.dismiss()
+            if (renamable) {
+                startRename(RenameSubject(item.hash, item.uri, item.title), record)
+            } else {
+                explainRenameUnavailable()
             }
-        } else {
-            binding.renameRow.visibility = View.GONE
         }
 
         binding.deleteRow.setOnClickListener {
@@ -296,9 +327,48 @@ class RecordOptionsDialog(
         }
     }
 
-    private fun showRenameDialog(item: HomeItem, record: PdfRecord?) {
+    private fun startRename(item: RenameSubject, record: PdfRecord?) {
+        val path = item.uri.takeIf { it.scheme == "file" }?.path
+        if (path != null && isUnderCopyDirectory(path, listOf(activity.filesDir.path))) {
+            showRenameDialog(item, record, File(path))
+            return
+        }
+        if (!permissionManager.hasFullAccess()) {
+            renameWaitingForAccess = item
+            permissionManager.requestFullAccess(R.string.home_rename_needs_access, RENAME_FOLLOW_UP_KEY)
+            return
+        }
+        if (path != null) {
+            showRenameDialog(item, record, File(path))
+            return
+        }
+        scope.launch {
+            val file = withContext(Dispatchers.IO) {
+                runCatching { UriCanonicalizer.canonicalize(activity, item.uri) }
+                    .getOrNull()
+                    ?.takeIf { it.isFile }
+            }
+            if (file == null) {
+                explainRenameUnavailable()
+                return@launch
+            }
+            showRenameDialog(item, record, file)
+        }
+    }
+
+    private fun explainRenameUnavailable() {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.home_rename)
+            .setMessage(R.string.home_rename_unavailable)
+            .setPositiveButton(R.string.ok, null)
+            .show()
+    }
+
+    private fun showRenameDialog(item: RenameSubject, record: PdfRecord?, file: File) {
         val binding = DialogRenameRecordBinding.inflate(activity.layoutInflater)
-        binding.renameInput.setText(fileNameOf(item, record))
+        binding.renameInput.setText(
+            record?.fileName ?: item.uri.path?.let { File(it).nameWithoutExtension } ?: item.title
+        )
 
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.home_rename)
@@ -306,18 +376,16 @@ class RecordOptionsDialog(
             .setPositiveButton(R.string.ok) { _, _ ->
                 val newName = binding.renameInput.text?.toString()?.trim().orEmpty()
                 if (newName.isNotEmpty() && !newName.contains(File.separatorChar)) {
-                    performRename(item, record, newName)
+                    performRename(record, file, newName)
                 }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun performRename(item: HomeItem, record: PdfRecord?, newName: String) {
+    private fun performRename(record: PdfRecord?, oldFile: File, newName: String) {
         scope.launch {
-            val path = item.uri.path ?: return@launch
-            val oldFile = File(path)
-            val target = when (val decision = renameTarget(path, newName, File::exists)) {
+            val target = when (val decision = renameTarget(oldFile.path, newName, File::exists)) {
                 RenameDecision.Invalid -> return@launch
                 RenameDecision.Exists -> {
                     toast(activity, R.string.home_rename_exists, Toast.LENGTH_SHORT)
@@ -372,6 +440,26 @@ class RecordOptionsDialog(
 
     companion object {
         private const val COVER_WIDTH_PX = 256
+        private const val UNAVAILABLE_ROW_ALPHA = 0.38f
+        private const val RENAME_FOLLOW_UP_KEY = "rename"
+        private const val SAVED_STATE_KEY = "RecordOptionsDialog"
+    }
+}
+
+private data class RenameSubject(val hash: String, val uri: Uri, val title: String) {
+
+    fun save(): Bundle = bundleOf(HASH_KEY to hash, URI_KEY to uri.toString(), TITLE_KEY to title)
+
+    companion object {
+        private const val HASH_KEY = "renameHash"
+        private const val URI_KEY = "renameUri"
+        private const val TITLE_KEY = "renameTitle"
+
+        fun restore(bundle: Bundle): RenameSubject? {
+            val hash = bundle.getString(HASH_KEY) ?: return null
+            val uri = bundle.getString(URI_KEY)?.let(Uri::parse) ?: return null
+            return RenameSubject(hash, uri, bundle.getString(TITLE_KEY).orEmpty())
+        }
     }
 }
 

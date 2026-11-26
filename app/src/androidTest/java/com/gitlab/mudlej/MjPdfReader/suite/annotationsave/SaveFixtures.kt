@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.annotationsave
 
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import java.io.File
 
@@ -38,6 +39,17 @@ object SaveFixtures {
 
     fun placeInDownloads(fixtureName: String, targetName: String): File =
         Fixtures.copyDeviceFixture(fixtureName, downloads, targetName = targetName)
+
+    val keptByAnotherApp: File
+        get() = File(TestEnvironment.targetContext.cacheDir, "kept-by-another-app")
+
+    fun placeWhereOnlyTheSharerReaches(fixtureName: String, targetName: String): File {
+        val source = Fixtures.requireSeededFixture(fixtureName)
+        keptByAnotherApp.mkdirs()
+        return File(keptByAnotherApp, targetName).also {
+            it.writeBytes(Fixtures.asDocumentFoundNowhereElse(source.readBytes()))
+        }
+    }
 
     fun downloadsFilesWithPrefix(prefix: String): List<File> =
         downloads.listFiles()?.filter { it.name.startsWith(prefix) }.orEmpty()

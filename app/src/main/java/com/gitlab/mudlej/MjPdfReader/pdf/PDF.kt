@@ -12,8 +12,6 @@ object PDF {
     // constants
     const val FILE_TYPE = "application/pdf"
     const val HASH_SIZE = 1024 * 1024
-    const val TABLE_OF_CONTENTS_TEXT_SIZE = 24F
-    const val TABLE_OF_CONTENTS_TEXT_SIZE_DEC = 2F
     const val TABLE_OF_CONTENTS_RESULT_OK = 48645
     const val SEARCH_RESULT_OK = 48632
     const val LINK_RESULT_OK = 48032
@@ -52,6 +50,7 @@ object PDF {
     const val chosenHighlightGroupKey = "chosenHighlightGroupKey"
     const val chosenHighlightAnnotationIndexKey = "chosenHighlightAnnotationIndexKey"
     const val chosenHighlightBoundsKey = "chosenHighlightBoundsKey"
+    const val chosenPageNoteKey = "chosenPageNoteKey"
     const val tableOfContentsExpandedPathsKey = "tableOfContentsExpandedPathsKey"
     const val tableOfContentsScrollPositionKey = "tableOfContentsScrollPositionKey"
     const val tableOfContentsScrollOffsetKey = "tableOfContentsScrollOffsetKey"

@@ -36,8 +36,8 @@ internal class CopyCleanupController(
 
     fun offer(candidates: List<RedundantCopy>) {
         if (showing || removing || activity.isFinishing || activity.isDestroyed) return
-        val declined = memory.declinedHashes()
-        val offered = candidates.filterNot { it.record.hash in declined }
+        val kept = memory.keptHashes()
+        val offered = candidates.filterNot { it.record.hash in kept }
         if (offered.isEmpty()) return
         val names = offered.take(3).map { File(it.originalPath).name }.toMutableList()
         if (offered.size > 3) names += activity.getString(R.string.copy_cleanup_more, offered.size - 3)
@@ -48,7 +48,7 @@ internal class CopyCleanupController(
             .setTitle(R.string.copy_cleanup_title)
             .setMessage(message)
             .setPositiveButton(R.string.copy_cleanup_remove) { _, _ -> remove(offered) }
-            .setNegativeButton(R.string.copy_cleanup_keep) { _, _ -> memory.decline(offered.map { it.record.hash }) }
+            .setNegativeButton(R.string.copy_cleanup_keep) { _, _ -> memory.keep(offered.map { it.record.hash }) }
             .setOnDismissListener { showing = false }
             .show()
     }
@@ -60,7 +60,7 @@ internal class CopyCleanupController(
                 val outcomes = withContext(NonCancellable + Dispatchers.IO) {
                     val results = candidates.map { candidate -> candidate to removeOne(candidate) }
                     val different = results.filter { it.second == CopyRemoval.DIFFERENT }.map { it.first.record.hash }
-                    if (different.isNotEmpty()) memory.decline(different)
+                    if (different.isNotEmpty()) memory.keep(different)
                     libraryScanner.refresh(ScanRefreshReason.MANUAL)
                     results.map { it.second }
                 }

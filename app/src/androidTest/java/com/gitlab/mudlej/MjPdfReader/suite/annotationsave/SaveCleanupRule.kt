@@ -43,7 +43,7 @@ class SaveCleanupRule : TestWatcher() {
     private fun removeOwnedFiles() {
         runCatching { Fixtures.ensureAllFilesAccess() }
         SaveFixtures.downloadsFilesWithPrefix(prefix).forEach { remove(it) }
-        listOf(publicCopyDirectory(), File(TestEnvironment.targetContext.filesDir, "imported"))
+        listOf(publicCopyDirectory(), File(TestEnvironment.targetContext.filesDir, "imported"), SaveFixtures.keptByAnotherApp)
             .flatMap { it.listFiles()?.toList().orEmpty() }
             .filter { it.isFile && it.name.startsWith(prefix) }
             .forEach { remove(it) }

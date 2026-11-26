@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.suite.navigation.NavigationSnackbar
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -46,6 +47,8 @@ class SearchIntegrationTest : SearchTestCase() {
             }
 
             robot.runReaderAction(R.string.navigation_history)
+            NavigationSnackbar.awaitShown()
+            NavigationSnackbar.tapList()
             Screens.awaitResumed(NavigationHistoryActivity::class.java)
             assertTrue(
                 "the navigation history screen must show a back entry whose origin is the search jump",
@@ -60,7 +63,10 @@ class SearchIntegrationTest : SearchTestCase() {
             TestEnvironment.uiDevice.pressBack()
             Screens.awaitTopIs(MainActivity::class.java)
 
-            robot.runReaderAction(R.string.nav_back)
+            robot.runReaderAction(R.string.navigation_history)
+            NavigationSnackbar.awaitShown()
+            NavigationSnackbar.tapBack()
+            NavigationSnackbar.close()
             awaitSettledOnPage(originIndex)
             assertEquals("navigating back must return to the page the search left", originIndex, pageIndex())
         }

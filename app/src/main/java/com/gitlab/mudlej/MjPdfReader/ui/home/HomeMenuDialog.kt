@@ -21,6 +21,7 @@ class HomeMenuDialog(
     private val onViewModeChanged: () -> Unit,
     private val onGridSizeChanged: () -> Unit,
     private val onSortChanged: () -> Unit,
+    private val onLibraryFilterChanged: () -> Unit,
     private val onFolderModeChanged: () -> Unit,
     private val onShowStats: () -> Unit,
     private val hasFullAccess: () -> Boolean,
@@ -39,18 +40,22 @@ class HomeMenuDialog(
             if (tab == HomeTab.LIBRARY) View.VISIBLE else View.GONE
         binding.foldersSection.visibility =
             if (tab == HomeTab.FOLDERS) View.VISIBLE else View.GONE
+        binding.sortSection.visibility =
+            if (tab == HomeTab.RECENT) View.GONE else View.VISIBLE
+        binding.libraryFilterSection.visibility =
+            if (tab == HomeTab.LIBRARY) View.VISIBLE else View.GONE
         binding.menuDivider.visibility =
             if (tab == HomeTab.RECENT) View.GONE else View.VISIBLE
 
         bindViewMode(binding)
         bindGridSize(binding)
-        bindSort(binding)
+        bindSort(binding, tab)
+        bindLibraryFilter(binding)
         bindFoldersMode(binding)
         updateGridSizeVisibility(binding)
 
         SegmentedButtonStyler.attach(binding.viewModeGroup)
         SegmentedButtonStyler.attach(binding.gridSizeGroup)
-        SegmentedButtonStyler.attach(binding.sortGroup)
         SegmentedButtonStyler.attach(binding.foldersModeGroup)
 
         binding.settingsRow.setOnClickListener {
@@ -136,26 +141,44 @@ class HomeMenuDialog(
         }
     }
 
-    private fun bindSort(binding: DialogHomeMenuBinding) {
-        binding.sortGroup.check(
-            when (pref.getHomeSort()) {
-                HomeSortOrder.LAST_OPENED -> R.id.sortLastOpenedButton
-                HomeSortOrder.NAME -> R.id.sortNameButton
-            }
-        )
-        binding.sortGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) {
-                return@addOnButtonCheckedListener
-            }
-            val newSort = if (checkedId == R.id.sortNameButton) {
-                HomeSortOrder.NAME
-            } else {
-                HomeSortOrder.LAST_OPENED
-            }
-            if (newSort != pref.getHomeSort()) {
-                pref.setHomeSort(newSort)
-                onSortChanged()
-            }
+    private fun bindSort(binding: DialogHomeMenuBinding, tab: HomeTab) {
+        if (tab == HomeTab.RECENT) return
+        val orders = HomeSortOrder.entries
+        val labels = orders.map { activity.getString(it.labelRes) }
+        fun show(sort: HomeSort) {
+            binding.sortDropdown.setText(labels[orders.indexOf(sort.order)], false)
+            binding.sortDirectionButton.setText(
+                if (sort.reversed) sort.order.reversedDirectionRes else sort.order.directionRes
+            )
+        }
+        fun pick(sort: HomeSort) {
+            pref.setTabSort(tab, sort)
+            show(sort)
+            onSortChanged()
+        }
+
+        binding.sortDropdown.setSimpleItems(labels.toTypedArray())
+        show(pref.getTabSort(tab))
+        binding.sortDropdown.setOnItemClickListener { _, _, position, _ ->
+            val order = orders[position]
+            if (order != pref.getTabSort(tab).order) pick(HomeSort(order))
+        }
+        binding.sortDirectionButton.setOnClickListener {
+            val sort = pref.getTabSort(tab)
+            pick(sort.copy(reversed = !sort.reversed))
+        }
+    }
+
+    private fun bindLibraryFilter(binding: DialogHomeMenuBinding) {
+        val filters = LibraryFilter.entries
+        val labels = filters.map { activity.getString(it.labelRes) }
+        binding.libraryFilterDropdown.setSimpleItems(labels.toTypedArray())
+        binding.libraryFilterDropdown.setText(labels[filters.indexOf(pref.getLibraryFilter())], false)
+        binding.libraryFilterDropdown.setOnItemClickListener { _, _, position, _ ->
+            val filter = filters[position]
+            if (filter == pref.getLibraryFilter()) return@setOnItemClickListener
+            pref.setLibraryFilter(filter)
+            onLibraryFilterChanged()
         }
     }
 

@@ -34,6 +34,8 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
     protected Context context;
     private boolean inverted;
     private final boolean showPageCount;
+    private final boolean pageSteps;
+    private float pageStepFraction;
     private PDFView pdfView;
     private float currentPos;
 
@@ -60,10 +62,15 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
     }
 
     public DefaultScrollHandle(Context context, boolean inverted, boolean showPageCount) {
+        this(context, inverted, showPageCount, false);
+    }
+
+    public DefaultScrollHandle(Context context, boolean inverted, boolean showPageCount, boolean pageSteps) {
         super(context);
         this.context = context;
         this.inverted = inverted;
         this.showPageCount = showPageCount;
+        this.pageSteps = pageSteps;
         tapGestureDetector = new TapGestureDetector(context);
         textView = new TextView(context);
         setVisibility(INVISIBLE);
@@ -332,6 +339,9 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
                 pdfView.stopFling();
                 pdfView.setRenderInteractionActive(true);
                 handler.removeCallbacks(hidePageScrollerRunnable);
+                if (pageSteps) {
+                    pageStepFraction = pdfView.getPageStepFraction();
+                }
                 if (pdfView.isSwipeVertical()) {
                     currentPos = event.getRawY() - getY();
                 }
@@ -344,13 +354,20 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
                 } else {
                     setPosition(event.getRawX() - currentPos + relativeHandlerMiddle);
                 }
-                pdfView.setPositionOffset(computePositionOffset(), false);
+                if (pageSteps) {
+                    pdfView.setPageStepPositionOffset(computePositionOffset(), pageStepFraction, false);
+                } else {
+                    pdfView.setPositionOffset(computePositionOffset(), false);
+                }
                 return true;
             case MotionEvent.ACTION_CANCEL:
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_POINTER_UP:
                 dragging = false;
                 pdfView.setRenderInteractionActive(false);
+                if (pageSteps) {
+                    setScroll(pdfView.getPositionOffset());
+                }
                 pdfView.performPageSnap();
                 return true;
         }

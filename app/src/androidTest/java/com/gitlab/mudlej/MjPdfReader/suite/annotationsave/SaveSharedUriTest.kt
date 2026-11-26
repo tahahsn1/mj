@@ -243,7 +243,7 @@ class SaveSharedUriTest : SaveTestCase() {
     private fun keptCopyOfASharedFile(): KeptCopy {
         grantAllFilesAccess()
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
-        val source = place(SaveFixtures.NORMAL)
+        val source = placeWhereOnlyTheSharerReaches(SaveFixtures.NORMAL)
         val name = ownedName(SaveFixtures.NORMAL)
         val shared = StubSharerProvider.registerPath(name, source.absolutePath)
         val sourceBefore = SaveDigest.of(source)

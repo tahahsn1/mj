@@ -14,6 +14,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.data.Records
+import com.gitlab.mudlej.MjPdfReader.suite.navigation.NavigationSnackbar
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import org.junit.Assert.assertEquals
@@ -58,19 +59,10 @@ class TrailLifecycleTest {
                 hist.forwardStackPages().isEmpty(),
             )
 
-            hist.openActionsDialog()
-            assertFalse("Jump Back must be disabled after the document change", hist.tileIsEnabled(navBack()))
             assertFalse(
-                "Navigation History must be disabled after the document change",
-                hist.tileIsEnabled(navHistory()),
+                "Navigation History must be greyed out after the document change",
+                hist.isNavigationHistoryTileEnabled(),
             )
-            assertEquals(
-                "a disabled tile renders at the disabled alpha",
-                HistoryReader.DISABLED_ALPHA,
-                hist.tileAlpha(navBack()),
-                HistoryReader.ALPHA_TOLERANCE,
-            )
-            hist.dismissActionsDialog()
         } finally {
             runCatching {
                 TestEnvironment.onMainThread { hist.activity().finishAndRemoveTask() }
@@ -124,18 +116,37 @@ class TrailLifecycleTest {
             hist.reader.awaitPageIndex(9)
             hist.assertBackStackStaysEmpty()
 
-            hist.openActionsDialog()
-            assertFalse("a fresh session offers no Jump Back", hist.tileIsEnabled(navBack()))
-            assertFalse("a fresh session offers no Navigation History", hist.tileIsEnabled(navHistory()))
-            hist.dismissActionsDialog()
+            assertFalse("a fresh session greys out Navigation History", hist.isNavigationHistoryTileEnabled())
+        }
+    }
+
+    @Test
+    @TestId("HIST-47")
+    fun openingAnotherDocumentClosesTheNavigationHistorySnackbar() {
+        TestEnvironment.targetContext.startActivity(
+            HistoryReader.viewIntent(HistoryFixtures.ALPHA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        Screens.awaitResumed(MainActivity::class.java, Await.LONG_TIMEOUT_MS)
+        try {
+            hist.awaitReady()
+            hist.jumpToPage(10)
+            hist.openNavigationSnackbar()
+
+            hist.openInPlace(HistoryFixtures.uri(HistoryFixtures.BETA))
+            hist.reader.awaitState("the second document is loaded") {
+                it.pageCount == HistoryFixtures.BETA_PAGES
+            }
+
+            NavigationSnackbar.awaitGone()
+        } finally {
+            runCatching {
+                TestEnvironment.onMainThread { hist.activity().finishAndRemoveTask() }
+                Screens.awaitGone(MainActivity::class.java)
+            }
         }
     }
 
     private fun page(oneBasedPage: Int) = NavigationHistoryScreen.pageLabel(oneBasedPage)
-
-    private fun navBack(): String = string(R.string.nav_back)
-
-    private fun navHistory(): String = string(R.string.navigation_history)
 
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 }

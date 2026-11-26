@@ -73,8 +73,17 @@ class LibraryViewportCommitTest {
         sections = HomeSectionsAdapter(covers, scope, functions)
         viewport = LibraryViewport(context, pref, adapter, sections, {}, {})
         viewport.attach(RecyclerView(context))
-        assertTrue(viewport.submit(rows, progress, canonical = false))
+        assertTrue(submit(rows, progress, canonical = false))
     }
+
+    private suspend fun submit(items: List<HomeItem>, shown: List<HomeSection>, canonical: Boolean): Boolean =
+        viewport.submit(
+            LibraryPresentation.Plan(
+                LibraryPresentation.Order(ListFilter.ALL, LibraryFilter.NONE, HomeSort(HomeSortOrder.NAME)),
+                items, shown, canonical, generation = 0L, revision = 0L,
+            ),
+            ListChange.between(adapter.currentList, items), fromTop = false,
+        )
 
     @After fun tearDown() {
         scope.cancel()
@@ -82,7 +91,7 @@ class LibraryViewportCommitTest {
 
     @Test fun aNewUiBlockerCancelsCanonicalRowsAndAllowsLatestAppend() = runBlocking(Dispatchers.Main) {
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
-            viewport.submit(rows.reversed(), listOf(HomeSection.Chips), canonical = true)
+            submit(rows.reversed(), listOf(HomeSection.Chips), canonical = true)
         }
 
         assertTrue(viewport.onInteractionBlocked())
@@ -91,7 +100,7 @@ class LibraryViewportCommitTest {
         assertEquals(progress, sections.currentList)
 
         val latest = rows + HomeItem.fromScan(ScannedPdfEntry("/books/b.pdf", 100, 1_000, null))
-        assertTrue(viewport.submit(latest, listOf(HomeSection.Chips), canonical = false))
+        assertTrue(submit(latest, listOf(HomeSection.Chips), canonical = false))
         assertEquals(latest, adapter.currentList)
         assertEquals(listOf(HomeSection.Chips), sections.currentList)
         assertFalse(viewport.onInteractionBlocked())
@@ -99,27 +108,27 @@ class LibraryViewportCommitTest {
 
     @Test fun reattachmentRejectsObsoleteRowCallbacksBeforeSubmittingSections() = runBlocking(Dispatchers.Main) {
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
-            viewport.submit(rows.reversed(), listOf(HomeSection.Chips), canonical = true)
+            submit(rows.reversed(), listOf(HomeSection.Chips), canonical = true)
         }
         viewport.attach(RecyclerView(context))
 
         assertFalse(pending.await())
         assertEquals(progress, sections.currentList)
-        assertTrue(viewport.submit(rows, listOf(HomeSection.Chips), canonical = false))
+        assertTrue(submit(rows, listOf(HomeSection.Chips), canonical = false))
         assertEquals(rows, adapter.currentList)
         assertEquals(listOf(HomeSection.Chips), sections.currentList)
     }
 
     @Test fun stoppingDuringSectionCommitRejectsTheAttemptAndRestartCanCatchUp() = runBlocking(Dispatchers.Main) {
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
-            viewport.submit(rows, listOf(HomeSection.Chips), canonical = false)
+            submit(rows, listOf(HomeSection.Chips), canonical = false)
         }
         viewport.onHostStopped()
 
         assertFalse(pending.await())
-        assertFalse(viewport.submit(rows.reversed(), progress, canonical = true))
+        assertFalse(submit(rows.reversed(), progress, canonical = true))
         viewport.onHostStarted()
-        assertTrue(viewport.submit(rows.reversed(), progress, canonical = true))
+        assertTrue(submit(rows.reversed(), progress, canonical = true))
         assertEquals(rows.reversed(), adapter.currentList)
         assertEquals(progress, sections.currentList)
     }

@@ -23,6 +23,7 @@ import android.widget.Toast
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.BackupDebugHooks
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.ReadingLayout
@@ -69,6 +70,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var preferenceFactory: SettingsPreferenceFactory
     private lateinit var appPreferences: Preferences
     private var searchQuery = ""
+    private val rowBases = mutableMapOf<String, RowBase>()
+    private var appliedOverrides: Map<String, Int> = emptyMap()
     private var pendingExportToFolder = false
     private var pendingAutoBackupEnable = false
     private var exportOptions = BackupExportOptions(
@@ -96,12 +99,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         if (uri != null) {
             onBackupFolderPicked(uri)
         } else {
-            pendingExportToFolder = false
-            if (pendingAutoBackupEnable) {
-                pendingAutoBackupEnable = false
-                appPreferences.setAutoBackupEnabled(false)
-                rebuildPreferences()
-            }
+            onBackupFolderNotPicked()
         }
     }
     private val importBackupLauncher = registerForActivityResult(
@@ -152,6 +150,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
         super.onResume()
         (childFragmentManager.findFragmentByTag(AUTO_BACKUP_TIME_PICKER_TAG) as? MaterialTimePicker)
             ?.let(::bindAutoBackupTimePicker)
+        if (preferenceFactory.translationAppsChanged()) {
+            rebuildPreferences()
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -163,7 +164,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     fun setSearchQuery(query: String) {
         searchQuery = query
         if (isAdded && ::preferenceFactory.isInitialized && page == null) {
-            rebuildPreferences()
+            rebuildPreferences(keepScrollPosition = false)
         }
     }
 
@@ -172,21 +173,43 @@ class SettingsFragment : PreferenceFragmentCompat() {
     fun refreshPreferencesAfterChange() {
         listView.post {
             if (isAdded) {
-                rebuildPreferences()
+                refreshReadingLayoutOverrides()
             }
         }
     }
 
-    private fun rebuildPreferences() {
+    private fun refreshReadingLayoutOverrides() {
+        val overridden = resolveReadingLayout(appPreferences).overridden
+        (appliedOverrides.keys + overridden.keys).forEach { key ->
+            if (appliedOverrides[key] == overridden[key]) {
+                return@forEach
+            }
+            val preference = findPreference<Preference>(key) ?: return@forEach
+            val base = rowBases[key] ?: return@forEach
+            preference.isEnabled = base.enabled
+            preference.summary = base.summary
+            overridden[key]?.let { reasonRes -> markOverridden(preference, reasonRes) }
+        }
+        appliedOverrides = overridden
+    }
+
+    private fun rebuildPreferences(keepScrollPosition: Boolean = true) {
+        val list = view?.let { listView }
+        val scrollState = if (keepScrollPosition) list?.layoutManager?.onSaveInstanceState() else null
         val screen = preferenceManager.createPreferenceScreen(requireContext())
         val currentPage = page
         val layout = resolveReadingLayout(appPreferences)
+        rowBases.clear()
+        appliedOverrides = layout.overridden
         if (currentPage == null) {
             buildRootScreen(screen, layout)
         } else {
             buildPageScreen(screen, currentPage, layout)
         }
         preferenceScreen = screen
+        if (list != null && scrollState != null) {
+            list.post { list.layoutManager?.onRestoreInstanceState(scrollState) }
+        }
     }
 
     private fun buildRootScreen(screen: PreferenceScreen, layout: ReadingLayout) {
@@ -241,13 +264,17 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun applyReadingLayoutOverride(preference: Preference, layout: ReadingLayout) {
-        layout.overridden[preference.key]?.let { reasonRes ->
-            preference.isEnabled = false
-            val reason = getString(R.string.overridden_by, getString(reasonRes))
-            val summary = preference.summary
-            preference.summary = mergeOverrideSummary(summary, reason)
-        }
+        preference.key?.let { key -> rowBases.getOrPut(key) { RowBase(preference.isEnabled, preference.summary) } }
+        layout.overridden[preference.key]?.let { reasonRes -> markOverridden(preference, reasonRes) }
     }
+
+    private fun markOverridden(preference: Preference, reasonRes: Int) {
+        preference.isEnabled = false
+        val reason = getString(R.string.overridden_by, getString(reasonRes))
+        preference.summary = mergeOverrideSummary(preference.summary, reason)
+    }
+
+    private class RowBase(val enabled: Boolean, val summary: CharSequence?)
 
     private fun selectPage(page: SettingsPage) {
         navigation?.onSettingsPageSelected(page)
@@ -260,10 +287,23 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    fun startPickBackupFolder() {
+    fun startPickBackupFolder(): Boolean {
         val initialUri = DocumentsContract.buildDocumentUri(
             "com.android.externalstorage.documents", "primary:Documents")
-        backupFolderPickerLauncher.launch(initialUri)
+        return backupFolderPickerLauncher.launchPicker(initialUri) {
+            pendingExportToFolder = false
+            pendingAutoBackupEnable = false
+            toast(requireContext(), R.string.toast_pick_file_error, Toast.LENGTH_LONG)
+        }
+    }
+
+    private fun onBackupFolderNotPicked() {
+        pendingExportToFolder = false
+        if (pendingAutoBackupEnable) {
+            pendingAutoBackupEnable = false
+            appPreferences.setAutoBackupEnabled(false)
+            rebuildPreferences()
+        }
     }
 
     private fun onBackupFolderPicked(uri: android.net.Uri) {
@@ -281,18 +321,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    fun onAutoBackupToggled(enabled: Boolean) {
+    fun onAutoBackupToggled(enabled: Boolean): Boolean {
         if (!enabled) {
             pendingAutoBackupEnable = false
             AutoBackupScheduler.cancel(requireContext())
-            return
+            return true
         }
         if (appPreferences.getBackupFolderTreeUri() == null) {
             pendingAutoBackupEnable = true
-            startPickBackupFolder()
-        } else {
-            enableAutoBackup()
+            return startPickBackupFolder()
         }
+        enableAutoBackup()
+        return true
     }
 
     private fun enableAutoBackup() {
@@ -329,7 +369,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     fun startBackupImport() {
-        importBackupLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
+        importBackupLauncher.launchPicker(arrayOf("application/json", "application/octet-stream", "text/plain")) {
+            toast(requireContext(), R.string.toast_pick_file_error, Toast.LENGTH_LONG)
+        }
     }
 
     fun startClearReadingHistory() {

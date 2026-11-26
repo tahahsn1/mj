@@ -16,12 +16,20 @@
     <dimen name="fs_panel_fading_edge">24dp</dimen>
     <dimen name="fullscreen_info_max_width">280dp</dimen>
     <dimen name="text_mode_controls_max_width">560dp</dimen>
+    <dimen name="reader_menu_max_width">400dp</dimen>
     <dimen name="text_mode_content_max_width">640dp</dimen>
 
     <dimen name="properties_padding">5dp</dimen>
 
-    <dimen name="bookmark_indent_step">24dp</dimen>
-    <dimen name="bookmark_card_horizontal_margin">8dp</dimen>
+    <dimen name="bookmark_indent_step">20dp</dimen>
+    <dimen name="bookmark_card_horizontal_margin">4dp</dimen>
+    <dimen name="table_of_contents_row_corner_radius">24dp</dimen>
+    <dimen name="table_of_contents_row_min_height">48dp</dimen>
+    <dimen name="table_of_contents_section_corner_radius">28dp</dimen>
+    <dimen name="table_of_contents_section_inset">4dp</dimen>
+    <dimen name="table_of_contents_section_gap">8dp</dimen>
+    <dimen name="table_of_contents_section_stroke">1dp</dimen>
+    <dimen name="table_of_contents_guide_offset">24dp</dimen>
 
     <dimen name="intro_dot_margin">4dp</dimen>
 </resources>

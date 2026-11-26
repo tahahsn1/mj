@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.ui.usernotes
 
 import android.annotation.SuppressLint
+import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -71,6 +72,10 @@ class UserNoteAdapter(
             binding.secondaryText.visibility = if (expanded && hasSecondary) View.VISIBLE else View.GONE
             binding.secondaryText.text = secondary
             binding.secondaryText.setTypeface(null, if (notesMode) android.graphics.Typeface.ITALIC else android.graphics.Typeface.NORMAL)
+            val quoteView = if (notesMode) binding.secondaryText else binding.primaryText
+            val otherView = if (notesMode) binding.primaryText else binding.secondaryText
+            quoteView.paintFlags = underlineFlags(quoteView.paintFlags, item.underline)
+            otherView.paintFlags = underlineFlags(otherView.paintFlags, false)
 
             binding.notePagePill.text = context.getString(R.string.bookmark_page_label, item.pageIndex + 1)
 
@@ -98,6 +103,9 @@ class UserNoteAdapter(
             binding.root.setOnClickListener { onClick(item) }
         }
     }
+
+    private fun underlineFlags(flags: Int, underline: Boolean): Int =
+        if (underline) flags or Paint.UNDERLINE_TEXT_FLAG else flags and Paint.UNDERLINE_TEXT_FLAG.inv()
 
     private object SweptHighlightComparator : DiffUtil.ItemCallback<SweptHighlight>() {
         override fun areItemsTheSame(oldItem: SweptHighlight, newItem: SweptHighlight): Boolean {

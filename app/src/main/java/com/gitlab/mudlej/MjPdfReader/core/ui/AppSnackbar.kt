@@ -10,6 +10,7 @@ import androidx.annotation.StringRes
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.gitlab.mudlej.MjPdfReader.R
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -17,12 +18,34 @@ import com.google.android.material.snackbar.Snackbar
 
 object AppSnackbar {
 
+    fun interface ReturningBar {
+        fun bringBack()
+    }
+
     fun make(view: View, @StringRes resId: Int, duration: Int): Snackbar {
         return make(view, view.resources.getText(resId), duration)
     }
 
     fun make(view: View, text: CharSequence, duration: Int): Snackbar {
-        return Snackbar.make(view.context, view, text, duration).also { applyCardStyle(it, view) }
+        return Snackbar.make(view.context, view, text, duration).also {
+            applyCardStyle(it, view)
+            bringBackReturningBarAfter(it, view)
+        }
+    }
+
+    fun setReturningBar(anchor: View, bar: ReturningBar?) {
+        anchor.rootView.setTag(R.id.app_snackbar_returning_bar, bar)
+    }
+
+    private fun bringBackReturningBarAfter(snackbar: Snackbar, anchor: View) {
+        val bar = anchor.rootView.getTag(R.id.app_snackbar_returning_bar) as? ReturningBar ?: return
+        snackbar.addCallback(object : Snackbar.Callback() {
+            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                if (event != DISMISS_EVENT_CONSECUTIVE) {
+                    bar.bringBack()
+                }
+            }
+        })
     }
 
     private fun applyCardStyle(snackbar: Snackbar, anchor: View) {

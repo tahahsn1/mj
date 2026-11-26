@@ -6,14 +6,17 @@ import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.IdRes
+import androidx.annotation.StringRes
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import androidx.viewpager2.widget.ViewPager2
@@ -164,6 +167,16 @@ class HomeRobot : Robot() {
     }
 
     fun isMenuRowDisplayed(rowId: Int): Boolean = isDisplayed(rowId)
+
+    fun pickMenuOption(@IdRes dropdownId: Int, @StringRes optionRes: Int): HomeRobot {
+        tapMenuRow(dropdownId)
+        val label = TestEnvironment.appString(optionRes)
+        Await.untilNoThrow("the home menu dropdown offers $label") {
+            onView(withText(label)).inRoot(isPlatformPopup()).perform(ViewActions.click())
+        }
+        waitForIdle()
+        return this
+    }
 
     fun awaitMenuRowGone(rowId: Int): HomeRobot {
         awaitGone(rowId)
@@ -334,6 +347,12 @@ class HomeRobot : Robot() {
     fun clearSearchQuery(): HomeRobot = typeSearchQuery("")
 
     fun isSearchShowing(): Boolean = onMain { requireView<SearchView>(R.id.searchView).isShowing }
+
+    fun closeSearch(): HomeRobot {
+        onMain { requireView<SearchView>(R.id.searchView).hide() }
+        awaitSearchClosed()
+        return this
+    }
 
     fun awaitSearchClosed(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
         Await.until("the search view is closed and the search bar is back", timeoutMs) {

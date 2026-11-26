@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.content.ContentResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.os.Build
@@ -22,6 +21,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import java.util.UUID
 
 fun getFileName(context: Context, uri: Uri): String {
     var result: String? = null
@@ -130,24 +130,27 @@ internal fun String.takeUtf8Bytes(maxBytes: Int): String = buildString {
 
 @Throws(IOException::class)
 fun pdfShareUri(context: Context, sourceUri: Uri, displayName: String): Uri {
-    val sourceHasPdfName = sourceUri.scheme == ContentResolver.SCHEME_CONTENT &&
-        getFileName(context, sourceUri).endsWith(PDF_SUFFIX, ignoreCase = true)
-    if (sourceHasPdfName) {
-        return sourceUri
-    }
-
     val shareDir = File(context.cacheDir, SHARE_CACHE_DIR).apply { mkdirs() }
     val expiredBefore = System.currentTimeMillis() - SHARE_CACHE_MAX_AGE_MILLIS
-    shareDir.listFiles()?.forEach { file ->
-        if (file.name.endsWith(PDF_SUFFIX, ignoreCase = true) && file.lastModified() < expiredBefore) {
-            file.delete()
+    shareDir.listFiles()?.forEach { entry ->
+        if (entry.lastModified() < expiredBefore) {
+            entry.deleteRecursively()
         }
     }
 
-    val target = File(shareDir, ensurePdfFileName(displayName))
-    context.contentResolver.openInputStream(sourceUri).use { input ->
-        input ?: throw IOException("Unable to open source for sharing")
-        FileOutputStream(target).use { output -> input.copyTo(output) }
+    val copyDir = File(shareDir, UUID.randomUUID().toString())
+    if (!copyDir.mkdirs()) {
+        throw IOException("Unable to create a share folder")
+    }
+    val target = File(copyDir, ensurePdfFileName(displayName))
+    try {
+        context.contentResolver.openInputStream(sourceUri).use { input ->
+            input ?: throw IOException("Unable to open source for sharing")
+            FileOutputStream(target).use { output -> input.copyTo(output) }
+        }
+    } catch (e: Exception) {
+        copyDir.deleteRecursively()
+        throw e
     }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
 }

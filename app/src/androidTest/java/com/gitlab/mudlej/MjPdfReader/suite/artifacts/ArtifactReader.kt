@@ -164,6 +164,13 @@ class ArtifactReader {
         }
     }
 
+    fun deleteTheHighlightAddedInThisSession() {
+        tapActionButton(R.id.textSelectionDeleteHighlightButton)
+        Await.until("the reader has nothing left to save once the added highlight is deleted", Await.LONG_TIMEOUT_MS) {
+            reader.readStateOrNull()?.hasUnsavedAnnotations == false
+        }
+    }
+
     fun tapSave() {
         Await.until("the save button is offered", Await.LONG_TIMEOUT_MS) {
             visibility(R.id.saveAnnotationsFab) == View.VISIBLE
@@ -202,6 +209,8 @@ class ArtifactReader {
     }
 
     fun hasUnsavedEdits(): Boolean = reader.readStateOrNull()?.hasUnsavedAnnotations == true
+
+    fun isSaveOffered(): Boolean = visibility(R.id.saveAnnotationsFab) == View.VISIBLE
 
     fun clearCurrentSaveDestination() {
         TestEnvironment.onMainThread {

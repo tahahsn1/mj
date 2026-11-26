@@ -23,6 +23,7 @@ object SelectionCard {
         R.id.textSelectionSearchWebButton,
         R.id.textSelectionNoteButton,
         R.id.textSelectionTranslateButton,
+        R.id.textSelectionReadAloudButton,
         R.id.textSelectionDiscardButton,
     )
 
@@ -44,6 +45,8 @@ object SelectionCard {
             windowMs = windowMs,
         ) { visibility() == View.GONE }
     }
+
+    fun alphaOf(@IdRes viewId: Int): Float = TestEnvironment.onMainThread { requireView<View>(viewId).alpha }
 
     fun visibilityOf(@IdRes viewId: Int): Int = TestEnvironment.onMainThread {
         requireView<View>(viewId).visibility
@@ -68,7 +71,7 @@ object SelectionCard {
     }
 
     fun swatchCount(): Int = TestEnvironment.onMainThread {
-        requireView<Flow>(R.id.textSelectionSwatchFlow).referencedIds.size
+        requireView<Flow>(R.id.textSelectionSwatchFlow).referencedIds.count { it != R.id.textSelectionStyleButton }
     }
 
     fun tapSwatch(index: Int) {

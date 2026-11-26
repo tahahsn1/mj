@@ -45,6 +45,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
                 assertSwitch(R.string.dual_page_first_page_alone_title, false)
                 assertSwitch(R.string.snap, false)
                 assertSwitch(R.string.fling, false)
+                assertSwitch(R.string.scroll_handle_page_steps_title, false)
                 assertSwitch(R.string.keep_screen_on, false)
                 assertSwitch(R.string.always_open_first_page_title, false)
                 assertSwitch(R.string.always_horizontal, false)
@@ -58,6 +59,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             }
 
             openPageAndAssert(SettingsPage.CUSTOMIZE_CONTROLS) {
+                assertSwitch(R.string.open_full_menu, false)
                 assertSwitch(R.string.turn_page_by_volume_buttons_title, false)
                 assertSwitch(R.string.turn_page_by_mouse_buttons_title, true)
                 assertSwitch(R.string.auto_full_screen, false)
@@ -72,6 +74,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             }
 
             openPageAndAssert(SettingsPage.HIGHLIGHTING) {
+                assertSummary(R.string.highlight_author_title, "MJ PDF")
                 assertSwitch(R.string.detect_existing_highlights_title, true)
             }
 
@@ -171,6 +174,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.browserScrollModeKey,
             Preferences.pageSnapKey,
             Preferences.pageFlingKey,
+            Preferences.scrollHandlePageStepsKey,
             Preferences.screenOnKey,
             Preferences.alwaysOpenAtFirstPageKey,
             Preferences.alwaysHorizontalKey,
@@ -182,6 +186,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.searchIgnoreAccentsKey,
             Preferences.searchZoomToResultKey,
             Preferences.detectExistingHighlightsKey,
+            Preferences.highlightAuthorKey,
             Preferences.homeDisabledKey,
             Preferences.homeShowPdfTitleKey,
             Preferences.historyEnabledKey,
@@ -189,6 +194,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.doubleTapToExitEnabledKey,
             Preferences.doubleTapThreeStepZoomKey,
             Preferences.openPdfsInSeparateWindowsKey,
+            Preferences.openFullMenuKey,
             Preferences.autoBackupEnabledKey,
             Preferences.hideDelayKey,
             Preferences.pageFitPolicyKey,
@@ -202,6 +208,7 @@ class SettingsDefaultsTest : SettingsTestCase() {
             Preferences.sharedCopyModeKey,
             Preferences.translationModeKey,
             Preferences.translationTargetLanguageKey,
+            Preferences.translationAppKey,
         )
     }
 }

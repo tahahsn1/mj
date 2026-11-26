@@ -190,14 +190,14 @@ class ToolbarActionsTest {
     @TestId("ACT-07")
     @TestDuration(DurationCategory.NORMAL)
     fun theBackButtonAppearsOnlyOnceAJumpHasCreatedSomewhereToGoBackTo() {
-        ActionsPreferences.seedPrimaryAction(ConfigurableAction.NAV_BACK)
+        ActionsPreferences.seedPrimaryAction(ConfigurableAction.JUMP_BACK)
 
         ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(ActionsFixtures.uri(ActionsFixtures.TOC))).use {
             act.awaitReady()
             reader.awaitPageIndex(0)
 
             ToolbarItems.awaitLabel(ToolbarItems.actionsId, TestEnvironment.targetString(R.string.actions))
-            ToolbarItems.assertNoItemLabelled(label(ConfigurableAction.NAV_BACK))
+            ToolbarItems.assertNoItemLabelled(label(ConfigurableAction.JUMP_BACK))
 
             act.runFromActionsDialog(label(ConfigurableAction.TABLE_OF_CONTENTS))
             ActionsTableOfContents.tapEntry(ActionsFixtures.TOC_RESULTS_ENTRY)
@@ -206,7 +206,7 @@ class ToolbarActionsTest {
             reader.awaitPageIndex(ActionsFixtures.TOC_RESULTS_PAGE_INDEX)
             reader.awaitRenderIdle()
 
-            ToolbarItems.awaitLabel(ToolbarItems.primaryId, label(ConfigurableAction.NAV_BACK))
+            ToolbarItems.awaitLabel(ToolbarItems.primaryId, label(ConfigurableAction.JUMP_BACK))
             ToolbarItems.tapPrimary()
 
             val state = reader.awaitPageIndex(0)

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +22,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityHomeBinding
@@ -33,6 +35,8 @@ import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationJournal
 import com.gitlab.mudlej.MjPdfReader.data.signature.SignatureStore
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPin
+import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
 import com.gitlab.mudlej.MjPdfReader.core.debug.DebugRootDescription
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
@@ -71,6 +75,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     private lateinit var historyPolicy: HistoryPolicy
     private lateinit var historyCleaner: HistoryCleaner
     private lateinit var permissionManager: PermissionManager
+    private lateinit var homeScreenPinner: HomeScreenPinner
     private lateinit var coverCache: CoverCache
     private lateinit var libraryController: HomeLibraryController
     private lateinit var libraryScanner: LibraryScanner
@@ -252,6 +257,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             coverCache = coverCache,
         )
         permissionManager = PermissionManager(this) { rendering.onStorageAccessChanged(it) }
+        homeScreenPinner = HomeScreenPinner(this, permissionManager, lifecycleScope, binding.root)
         val initialAccess = permissionManager.hasFullAccess()
         libraryController = HomeLibraryController(pdfRepository, pref, historyPolicy)
         libraryScanner = LibraryScanner.getInstance(applicationContext)
@@ -298,6 +304,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             libraryScanner = libraryScanner,
             historyPolicy = historyPolicy,
             historyCleaner = historyCleaner,
+            permissionManager = permissionManager,
             scope = lifecycleScope,
             onOpenIncognito = { item ->
                 openInReader(
@@ -306,6 +313,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
                     incognito = true,
                 )
             },
+            onAddToHomeScreen = { item -> homeScreenPinner.pin(HomeScreenPin(item.uri, item.coverKey, item.title)) },
             onChanged = { rendering.refresh() },
         )
         recentTab = RecentTabController(
@@ -330,6 +338,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             showScanSetup = ::shouldShowScanSetup,
             onScanSetupClicked = { scanSetupDialog.show() },
             onFilterChanged = { rendering.refresh() },
+            onActiveFilterClicked = { menuDialog.show() },
             onPresentationInvalidated = { rendering.refresh() },
         )
         selectionController = HomeSelectionController(
@@ -379,6 +388,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             onViewModeChanged = { libraryTab.applyViewMode() },
             onGridSizeChanged = { libraryTab.applyGridSize() },
             onSortChanged = { rendering.refresh() },
+            onLibraryFilterChanged = { rendering.refresh() },
             onFolderModeChanged = { foldersTab.onModeChanged() },
             onShowStats = { rendering.showStats() },
             hasFullAccess = { permissionManager.hasFullAccess() },
@@ -401,11 +411,18 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     }
 
     private fun setupOpenFab() {
-        binding.openPdfFab.setOnClickListener { pdfPicker.launch(arrayOf(PDF.FILE_TYPE)) }
+        binding.openPdfFab.setOnClickListener { launchPdfPicker(pdfPicker) }
         binding.openPdfFab.setOnLongClickListener {
-            toast(this, R.string.open_in_incognito_hint, Toast.LENGTH_SHORT)
-            pdfPickerIncognito.launch(arrayOf(PDF.FILE_TYPE))
+            if (launchPdfPicker(pdfPickerIncognito)) {
+                toast(this, R.string.open_in_incognito_hint, Toast.LENGTH_SHORT)
+            }
             true
+        }
+    }
+
+    private fun launchPdfPicker(picker: ActivityResultLauncher<Array<String>>): Boolean {
+        return picker.launchPicker(arrayOf(PDF.FILE_TYPE)) {
+            AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
         }
     }
 

@@ -22,6 +22,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.localizeDate
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.attachFilterSearchView
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
+import com.gitlab.mudlej.MjPdfReader.core.ui.launchPicker
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
@@ -252,7 +253,9 @@ class UserHighlightsActivity : AppCompatActivity() {
                 item.isChecked = sortByDate
                 refreshDisplayedHighlights()
             }
-            R.id.export_list -> exportLauncher.launch(exportFileName())
+            R.id.export_list -> exportLauncher.launchPicker(exportFileName()) {
+                AppSnackbar.make(binding.root, R.string.toast_pick_file_error, Snackbar.LENGTH_LONG).show()
+            }
             else -> return super.onOptionsItemSelected(item)
         }
         return true

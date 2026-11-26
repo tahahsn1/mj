@@ -38,9 +38,54 @@ class ReaderAnnotationDebug(
                     .put("note", first.note)
                     .put("index", first.annotationIndex)
                     .put("rects", members.size)
+                    .put("underline", first.isUnderline)
             )
         }
         return out.toString()
+    }
+
+    @WorkerThread
+    fun dumpPageNotes(pageIndex: Int): String {
+        if (!BuildConfig.DEBUG) {
+            return "[]"
+        }
+        val out = JSONArray()
+        for (note in pdfView.debugPageNotes(pageIndex)) {
+            out.put(
+                JSONObject()
+                    .put("index", note.annotationIndex)
+                    .put("subtype", note.subtype)
+                    .put("group", note.groupKey)
+                    .put("color", note.color)
+                    .put("text", note.text)
+                    .put("author", note.author)
+                    .put("rect", rectJson(note.bounds))
+            )
+        }
+        return out.toString()
+    }
+
+    @MainThread
+    fun dumpSelectedNote(): String {
+        if (!BuildConfig.DEBUG) {
+            return "{}"
+        }
+        val note = pdfView.selectedNote ?: return "{}"
+        return JSONObject()
+            .put("page", note.pageIndex)
+            .put("index", note.annotationIndex)
+            .put("group", note.groupKey)
+            .put("editable", note.editable)
+            .put("rect", rectJson(note.pdfBounds))
+            .toString()
+    }
+
+    private fun rectJson(rect: android.graphics.RectF?): JSONArray {
+        val out = JSONArray()
+        if (rect != null) {
+            out.put(rect.left.toDouble()).put(rect.top.toDouble()).put(rect.right.toDouble()).put(rect.bottom.toDouble())
+        }
+        return out
     }
 
     @WorkerThread

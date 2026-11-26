@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.viewpager2.widget.ViewPager2
@@ -24,6 +25,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSection
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSectionsAdapter
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryAdapter
+import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryFilter
 
 class HomePage(val tab: HomeTab) {
 
@@ -36,21 +38,29 @@ class HomePage(val tab: HomeTab) {
     fun itemCount(): Int = items().size
     data class VisibleAnchor(val stableKey: String, val pixelOffset: Int)
 
+    fun scrollToIndex(index: Int) {
+        TestEnvironment.onMainThread {
+            val recycler = recycler()
+            val sectionCount = rowsBeforeTheItems(recycler)
+            (recycler.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(sectionCount + index, 0)
+        }
+    }
+
     fun scrollToStableKey(stableKey: String, pixelOffset: Int = 0) {
         TestEnvironment.onMainThread {
             val recycler = recycler()
             val index = libraryAdapter(recycler).currentList.indexOfFirst { it.stableKey == stableKey }
             require(index >= 0) { "No $tab item has stable key $stableKey" }
-            val sectionCount = sectionAdapters(recycler).sumOf { it.itemCount }
-            (recycler.layoutManager as GridLayoutManager)
+            val sectionCount = rowsBeforeTheItems(recycler)
+            (recycler.layoutManager as LinearLayoutManager)
                 .scrollToPositionWithOffset(sectionCount + index, pixelOffset)
         }
     }
 
     fun firstVisibleAnchor(): VisibleAnchor? = TestEnvironment.onMainThread {
         val recycler = recycler()
-        val manager = recycler.layoutManager as GridLayoutManager
-        val sectionCount = sectionAdapters(recycler).sumOf { it.itemCount }
+        val manager = recycler.layoutManager as LinearLayoutManager
+        val sectionCount = rowsBeforeTheItems(recycler)
         val first = manager.findFirstVisibleItemPosition()
         val last = manager.findLastVisibleItemPosition()
         if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) {
@@ -82,6 +92,16 @@ class HomePage(val tab: HomeTab) {
     fun hasScanSetupCard(): Boolean = sections().any { it is HomeSection.ScanSetupCard }
 
     fun hasChipRow(): Boolean = sections().any { it is HomeSection.Chips }
+
+    fun activeFilter(): LibraryFilter? =
+        sections().filterIsInstance<HomeSection.ActiveFilter>().firstOrNull()?.filter
+
+    fun activeFilterLabel(): String? = TestEnvironment.onMainThread {
+        val recycler = recycler()
+        (0 until recycler.childCount).firstNotNullOfOrNull {
+            recycler.getChildAt(it).findViewById<TextView>(R.id.activeFilterLabel)?.takeIf { label -> label.isShown }
+        }?.text?.toString()
+    }
 
     fun scanProgress(): HomeSection.ScanProgressRow? =
         sections().filterIsInstance<HomeSection.ScanProgressRow>().firstOrNull()
@@ -379,6 +399,9 @@ class HomePage(val tab: HomeTab) {
                 "The $tab page has no LibraryAdapter. Its adapters are: " +
                     subAdapters(recycler).joinToString { it::class.java.simpleName }
             )
+
+    private fun rowsBeforeTheItems(recycler: RecyclerView): Int =
+        subAdapters(recycler).takeWhile { it !is LibraryAdapter }.sumOf { it.itemCount }
 
     private fun sectionAdapters(recycler: RecyclerView): List<HomeSectionsAdapter> =
         subAdapters(recycler).filterIsInstance<HomeSectionsAdapter>()
