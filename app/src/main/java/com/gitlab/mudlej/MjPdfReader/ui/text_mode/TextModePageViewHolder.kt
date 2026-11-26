@@ -256,22 +256,23 @@ class TextModePageViewHolder(
     private fun selectionActionModeCallback(): ActionMode.Callback {
         return object : ActionMode.Callback {
             override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-                menu.add(0, SHARE_SELECTION_ID, 10, R.string.share)
                 menu.add(0, SEARCH_WEB_SELECTION_ID, 11, R.string.search_web)
                 binding.pageText.selectionMode = mode
                 return true
             }
 
-            override fun onPrepareActionMode(mode: ActionMode, menu: Menu) = false
+            override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+                if (!binding.pageText.selectionHasFigures()) return false
+                menu.removeGroup(android.R.id.textAssist)
+                menu.removeItem(android.R.id.textAssist)
+                return true
+            }
 
             override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-                if (item.itemId == android.R.id.shareText) return shareSelectionWithoutFigures(mode)
+                if (item.itemId == android.R.id.shareText) return shareSelection(mode)
                 if (item.intent?.action == Intent.ACTION_PROCESS_TEXT) return processSelectionWithoutFigures(mode, item)
                 val selectedText = selectedText().takeIf { it.isNotBlank() } ?: return false
                 when (item.itemId) {
-                    SHARE_SELECTION_ID -> binding.root.context.startActivity(
-                        plainTextShareIntent(binding.root.context.getString(R.string.share), selectedText)
-                    )
                     SEARCH_WEB_SELECTION_ID -> searchWeb(selectedText)
                     else -> return false
                 }
@@ -289,10 +290,8 @@ class TextModePageViewHolder(
 
     private fun rawSelectedText(): String = binding.pageText.selectedRawText()
 
-    private fun shareSelectionWithoutFigures(mode: ActionMode): Boolean {
-        val raw = rawSelectedText()
-        if (!raw.contains(StructuredBlock.Figure.OBJECT_REPLACEMENT)) return false
-        val stripped = TextModeFigureGeometry.stripFigures(raw)
+    private fun shareSelection(mode: ActionMode): Boolean {
+        val stripped = selectedText()
         if (stripped.isNotBlank()) {
             val context = binding.root.context
             runCatching { context.startActivity(plainTextShareIntent(context.getString(R.string.share), stripped)) }
@@ -358,7 +357,6 @@ class TextModePageViewHolder(
     }
 
     private companion object {
-        const val SHARE_SELECTION_ID = 1001
         const val SEARCH_WEB_SELECTION_ID = 1002
         const val PLACEHOLDER_VIEWPORT_FRACTION = 0.65f
     }

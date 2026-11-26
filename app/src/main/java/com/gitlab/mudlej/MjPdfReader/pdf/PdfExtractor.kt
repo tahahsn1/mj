@@ -13,12 +13,21 @@ import java.io.IOException
 private const val TAG = "PdfExtractor"
 private const val MAX_METRICS_CHARS = 20_000
 
+class PageTextInputs(
+    val metrics: PageCharMetrics?,
+    val objectRegions: PageObjectRegions?,
+    val metricsComplete: Boolean,
+    val hasObjectRegions: Boolean,
+)
+
 class PdfExtractor(
     private val pdfiumCore: PdfiumCore,
     private val pdfDocument: PdfDocument
 ) {
 
     private var debugCounted = false
+    @PublishedApi
+    internal val heldPages = HashSet<Int>()
 
     init {
         if (BuildConfig.DEBUG) {
@@ -54,12 +63,44 @@ class PdfExtractor(
         }
         finally {
             if (opened) {
-                pdfiumCore.closePage(pdfDocument, index)
+                releasePage(index)
             }
         }
     }
 
-    fun getPageCharMetrics(pageNumber: Int): PageCharMetrics? {
+    inline fun <T> holdingPage(pageNumber: Int, block: () -> T): T {
+        val index = pageNumber - 1
+        if (index < 0 || !heldPages.add(index)) return block()
+        try {
+            return block()
+        }
+        finally {
+            heldPages.remove(index)
+            closeHeldPage(index)
+        }
+    }
+
+    @PublishedApi
+    internal fun closeHeldPage(index: Int) {
+        try {
+            pdfiumCore.closePage(pdfDocument, index)
+        }
+        catch (throwable: Throwable) {
+            Log.e(TAG, "holdingPage: failed to close page ${index + 1}", throwable)
+        }
+    }
+
+    fun getPageTextInputs(pageNumber: Int, headingTags: Boolean, objectRegions: Boolean): PageTextInputs {
+        return holdingPage(pageNumber) {
+            val regions = if (objectRegions) getPageObjectRegions(pageNumber) else null
+            val metrics = getPageCharMetrics(pageNumber, headingTags)
+            PageTextInputs(metrics, regions, headingTags || metrics == null, objectRegions)
+        }
+    }
+
+    fun getPageCharMetrics(pageNumber: Int): PageCharMetrics? = getPageCharMetrics(pageNumber, true)
+
+    fun getPageCharMetrics(pageNumber: Int, headingTags: Boolean): PageCharMetrics? {
         val index = getIndex(pageNumber) ?: return null
         if (BuildConfig.DEBUG) {
             PdfExtractorDebug.onPageExtraction()
@@ -77,7 +118,7 @@ class PdfExtractor(
                 if (charCount <= 0 || charCount > MAX_METRICS_CHARS) {
                     return null
                 }
-                val raw = pdfiumCore.textCharMetricsWithFontNames(pdfDocument, index, 0, charCount)
+                val raw = pdfiumCore.textCharMetricsWithFontNames(pdfDocument, index, 0, charCount, headingTags)
                 val metrics = PageCharMetrics.fromRawWithHeadingTags(raw.values, raw.fontNames)
                 if (metrics == null && raw.values.isNotEmpty()) {
                     Log.e(TAG, "getPageCharMetrics: unexpected metrics size ${raw.values.size} for $charCount chars on page $pageNumber")
@@ -86,7 +127,7 @@ class PdfExtractor(
             }
             finally {
                 if (opened) {
-                    pdfiumCore.closePage(pdfDocument, index)
+                    releasePage(index)
                 }
             }
         }
@@ -109,7 +150,7 @@ class PdfExtractor(
             }
             finally {
                 if (opened) {
-                    pdfiumCore.closePage(pdfDocument, index)
+                    releasePage(index)
                 }
             }
         }
@@ -300,6 +341,12 @@ class PdfExtractor(
         if (BuildConfig.DEBUG && debugCounted) {
             debugCounted = false
             PdfExtractorDebug.onExtractorClosed()
+        }
+    }
+
+    private fun releasePage(index: Int) {
+        if (index !in heldPages) {
+            pdfiumCore.closePage(pdfDocument, index)
         }
     }
 

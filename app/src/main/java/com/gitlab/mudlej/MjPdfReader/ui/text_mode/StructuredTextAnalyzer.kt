@@ -53,6 +53,8 @@ object StructuredTextAnalyzer {
     private const val DETRACK_GAP_FACTOR = 1.6f
     private const val DROP_CAP_SIZE_RATIO = 1.8f
     private const val CELL_GAP_FACTOR = 1.5f
+    private const val PHRASE_CONTINUERS = ":,/&+"
+    private val WORD_TRAILING_PUNCTUATION = charArrayOf(',', '.', ';', ':', ')', '!', '?')
     private val NUMBERED_HEADING_START = Regex("^\\p{Nd}+(\\.\\p{Nd}+)*[.)]?\\s")
     private const val HEADING_END_DISQUALIFIERS = ",;،؛"
     private val DOT_LEADER = Regex("(\\.\\s?){4,}|…{2,}|(·\\s?){4,}")
@@ -207,20 +209,23 @@ object StructuredTextAnalyzer {
                 !detectHeadings || (detectCodeBlocks && line.isCode) -> 0
                 tagLevels[index] > 0 -> tagLevels[index]
                 outlineLevels[index] > 0 -> outlineLevels[index]
-                else -> headingLevel(line, headingBodySize, boldRule)
+                else -> headingLevel(line, headingBodySize, boldRule, isSplitTitle(lines, index))
             }
         }
-        var paragraphs = mergeParagraphs(lines, levels, stats, joinParagraphs, detectCodeBlocks)
-        var demoted = false
+        var paragraphs = mergeParagraphs(lines, levels, stats, joinParagraphs, detectCodeBlocks, null)
+        var demotedBlocks: IntArray? = null
         for (paragraph in paragraphs) {
             if (paragraph.level <= 0 || paragraph.isCode) continue
             val trusted = (paragraph.firstIndex..paragraph.lastIndex).all { tagLevels[it] > 0 || outlineLevels[it] > 0 }
             if (!qualifiesAsHeading(paragraph, trusted)) {
-                for (index in paragraph.firstIndex..paragraph.lastIndex) levels[index] = 0
-                demoted = true
+                val blocks = demotedBlocks ?: IntArray(lines.size) { -1 }.also { demotedBlocks = it }
+                for (index in paragraph.firstIndex..paragraph.lastIndex) {
+                    levels[index] = 0
+                    blocks[index] = paragraph.firstIndex
+                }
             }
         }
-        if (demoted) paragraphs = mergeParagraphs(lines, levels, stats, joinParagraphs, detectCodeBlocks)
+        if (demotedBlocks != null) paragraphs = mergeParagraphs(lines, levels, stats, joinParagraphs, detectCodeBlocks, demotedBlocks)
         val blocks = paragraphs.map(::toBlock)
         val placed = if (figureLayout != null && objectRegions != null) {
             FigureRegionFinder.place(blocks, FigureRegionFinder.figureBlocks(figureLayout.regions, objectRegions))
@@ -831,7 +836,7 @@ object StructuredTextAnalyzer {
         return levels
     }
 
-    private fun headingLevel(line: TextLine, bodySize: Float, boldRule: Boolean): Int {
+    private fun headingLevel(line: TextLine, bodySize: Float, boldRule: Boolean, splitTitle: Boolean): Int {
         if (bodySize <= 0f) return 0
         val ratio = line.fontSize / bodySize
         val level = when {
@@ -842,8 +847,25 @@ object StructuredTextAnalyzer {
             else -> 0
         }
         if (level == 0) return 0
-        if (line.gutter != null || DOT_LEADER.containsMatchIn(line.text)) return 0
+        if ((line.gutter != null && !(splitTitle && ratio >= H2_RATIO)) || DOT_LEADER.containsMatchIn(line.text)) return 0
         return level
+    }
+
+    private fun isSplitTitle(lines: List<TextLine>, index: Int): Boolean {
+        val line = lines[index]
+        val gutter = line.gutter ?: return false
+        if (line.cells.size != 2) return false
+        val previous = lines.getOrNull(index - 1) ?: return false
+        val next = lines.getOrNull(index + 1) ?: return false
+        if (previous.gutter != null || next.gutter != null) return false
+        if (next.fontSize * H3_RATIO > line.fontSize || abs(next.minX - line.minX) > line.fontSize) return false
+        val spaceBelow = line.baseline - next.baseline
+        if (spaceBelow <= 0f || previous.baseline - line.baseline <= spaceBelow) return false
+        return lines.none { other ->
+            val otherGutter = other.gutter
+            other !== line && otherGutter != null &&
+                otherGutter.start < gutter.endInclusive && gutter.start < otherGutter.endInclusive
+        }
     }
 
     private fun qualifiesAsHeading(paragraph: Paragraph, fromOutline: Boolean): Boolean {
@@ -911,6 +933,7 @@ object StructuredTextAnalyzer {
         stats: PageStats,
         joinParagraphs: Boolean,
         detectCodeBlocks: Boolean,
+        demotedBlocks: IntArray?,
     ): List<Paragraph> {
         val shortRun = markShortRuns(lines, stats.typicalWidth)
         val tableRows = BooleanArray(lines.size)
@@ -930,7 +953,7 @@ object StructuredTextAnalyzer {
             val line = lines[index]
             val current = paragraphs.lastOrNull()
             if (current != null && !tableRows[current.lastIndex] && !tableRows[index] &&
-                canMerge(current, line, index, levels, shortRun, stats, joinParagraphs, detectCodeBlocks)
+                canMerge(current, line, index, levels, shortRun, stats, joinParagraphs, detectCodeBlocks, demotedBlocks)
             ) {
                 current.lines.add(line)
                 current.lastIndex = index
@@ -985,6 +1008,7 @@ object StructuredTextAnalyzer {
         stats: PageStats,
         joinParagraphs: Boolean,
         detectCodeBlocks: Boolean,
+        demotedBlocks: IntArray?,
     ): Boolean {
         val last = current.lines.last()
         val nextIsCode = detectCodeBlocks && next.isCode
@@ -1007,12 +1031,15 @@ object StructuredTextAnalyzer {
         }
         if (current.level > 0) return true
         if (!joinParagraphs) return false
+        if (TextModeTextFormatter.isListStart(next.text)) return false
+        val sameDemotedBlock = demotedBlocks != null && demotedBlocks[current.lastIndex] >= 0 &&
+            demotedBlocks[current.lastIndex] == demotedBlocks[nextIndex]
+        if (sameDemotedBlock && isBoldLine(last) == isBoldLine(next) && continuesPhrase(last.text, next.text)) return true
         val lastWidth = last.maxX - last.minX
         val fullEnough = lastWidth >= FULL_WIDTH_FACTOR * stats.typicalWidth ||
             TextModeTextFormatter.endsHyphenAfterLetter(last.text) ||
             (lastWidth >= LOOSE_WIDTH_FACTOR * stats.typicalWidth && !TextModeTextFormatter.endsWithTerminal(last.text))
         if (!fullEnough) return false
-        if (TextModeTextFormatter.isListStart(next.text)) return false
         if (!TextModeTextFormatter.isListStart(last.text)) {
             val indentStep = stats.bodySize
             if (last.rtlDominant || next.rtlDominant) {
@@ -1027,6 +1054,19 @@ object StructuredTextAnalyzer {
         }
         if (shortRun[current.lastIndex] && shortRun[nextIndex]) return false
         return true
+    }
+
+    private fun isBoldLine(line: TextLine): Boolean = line.boldFraction >= BOLD_FRACTION_THRESHOLD
+
+    private fun continuesPhrase(last: String, next: String): Boolean {
+        if (last.isEmpty() || next.isEmpty() || !Character.isLetterOrDigit(next.codePointAt(0))) return false
+        if (last.last() in PHRASE_CONTINUERS || TextModeTextFormatter.endsHyphenAfterLetter(last)) return true
+        return isLowercaseWord(next.substringBefore(' '))
+    }
+
+    private fun isLowercaseWord(word: String): Boolean {
+        val letters = word.trimEnd(*WORD_TRAILING_PUNCTUATION)
+        return letters.isNotEmpty() && Character.isLowerCase(letters.codePointAt(0)) && letters.all { it.isLetter() }
     }
 
     private fun markShortRuns(lines: List<TextLine>, typicalWidth: Float): BooleanArray {

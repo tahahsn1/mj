@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 
 import com.gitlab.mudlej.MjPdfReader.pdf.PageCharMetrics
+import com.gitlab.mudlej.MjPdfReader.pdf.PageObjectRegions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,6 +96,58 @@ class DocumentTextProfileBuilderTest {
         assertEquals(listOf("Methods"), profile.outlineFor(3).map { it.title })
         assertEquals(emptyList<DocumentOutlineEntry>(), profile.outlineFor(2))
         assertEquals(setOf(0, 3), profile.outlineByPage.keys)
+    }
+
+    @Test
+    fun samplesTakenInAnyOrderAndAddedInPageOrderGiveTheSequentialProfile() {
+        val pages = (0 until 5).map { index ->
+            page(
+                "Journal of Things, page header" to 9f,
+                "body text on page $index with words" to 10f,
+                "a bold heading" to 14f,
+                "${index + 1}" to 9f,
+                weight = if (index == 2) 700 else 400,
+            )
+        }
+        val logo = PageObjectRegions(
+            floatArrayOf(40f), floatArrayOf(760f), floatArrayOf(120f), floatArrayOf(800f),
+            intArrayOf(PageObjectRegions.KIND_IMAGE), 612f, 792f,
+        )
+        val regions = pages.indices.map { index -> if (index == 3) null else logo }
+        val sequential = DocumentTextProfileBuilder { it }
+        pages.forEachIndexed { index, metrics -> sequential.addPage(index, metrics, regions[index]) }
+        sequential.addPageImages(5, logo)
+        val samples = (pages.indices.reversed().map { index -> DocumentTextProfileBuilder.sample(index, pages[index], regions[index]) { it } } +
+            DocumentTextProfileBuilder.sample(5, null, logo) { it }).sortedBy { it.pageIndex }
+        val merged = DocumentTextProfileBuilder { it }
+        samples.forEach(merged::add)
+
+        val expected = sequential.build(emptyList(), 40)
+        val actual = merged.build(emptyList(), 40)
+        assertEquals(expected.bodySize, actual.bodySize)
+        assertEquals(expected.bodyBold, actual.bodyBold)
+        assertEquals(expected.monoDominant, actual.monoDominant)
+        assertEquals(expected.sampledCharCount, actual.sampledCharCount)
+        assertEquals(expected.sampledPages.map { it.pageIndex }, actual.sampledPages.map { it.pageIndex })
+        assertEquals(expected.sampledPages.map { it.lines }, actual.sampledPages.map { it.lines })
+        assertEquals(expected.repeatingLines.signatures, actual.repeatingLines.signatures)
+        assertEquals(expected.repeatingImages.rectangles, actual.repeatingImages.rectangles)
+        assertFalse(actual.repeatingImages.isEmpty)
+        assertEquals(listOf(0, 1, 2, 3, 4), actual.sampledPages.map { it.pageIndex })
+    }
+
+    @Test
+    fun aSampleWithoutCharactersAddsOnlyItsImages() {
+        val logo = PageObjectRegions(
+            floatArrayOf(40f), floatArrayOf(760f), floatArrayOf(120f), floatArrayOf(800f),
+            intArrayOf(PageObjectRegions.KIND_IMAGE), 612f, 792f,
+        )
+        val builder = DocumentTextProfileBuilder { it }
+        for (index in 0 until 3) builder.add(DocumentTextProfileBuilder.sample(index, null, logo) { it })
+        val profile = builder.build(emptyList(), 3)
+        assertEquals(0, profile.sampledCharCount)
+        assertTrue(profile.sampledPages.isEmpty())
+        assertEquals(1, profile.repeatingImages.rectangles.size)
     }
 
     private companion object {

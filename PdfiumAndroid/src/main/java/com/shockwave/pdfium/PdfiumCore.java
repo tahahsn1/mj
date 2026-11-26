@@ -511,19 +511,24 @@ public class PdfiumCore {
     }
 
     public TextCharMetrics textCharMetricsWithFontNames(PdfDocument doc, int pageIndex, int start, int count) {
+        return textCharMetricsWithFontNames(doc, pageIndex, start, count, true);
+    }
+
+    public TextCharMetrics textCharMetricsWithFontNames(PdfDocument doc, int pageIndex, int start, int count,
+                                                        boolean withHeadingTags) {
         synchronized (lock) {
             Long textPagePtr = doc.mNativeTextPagesPtr.get(pageIndex);
             if (textPagePtr == null || textPagePtr == 0L || count <= 0) {
                 return TextCharMetrics.empty();
             }
-            Long pagePtr = doc.mNativePagesPtr.get(pageIndex);
+            Long pagePtr = withHeadingTags ? doc.mNativePagesPtr.get(pageIndex) : null;
             long safePagePtr = pagePtr == null ? 0L : pagePtr;
             return TextCharMetrics.fromNative(nativeTextCharMetrics(safePagePtr, textPagePtr, start, count));
         }
     }
 
     public double[] textCharMetrics(PdfDocument doc, int pageIndex, int start, int count) {
-        double[] values = textCharMetricsWithFontNames(doc, pageIndex, start, count).values;
+        double[] values = textCharMetricsWithFontNames(doc, pageIndex, start, count, false).values;
         int stride = TextCharMetrics.VALUES_PER_CHAR;
         int legacyStride = TextCharMetrics.LEGACY_VALUES_PER_CHAR;
         if (values.length == 0 || values.length % stride != 0) {

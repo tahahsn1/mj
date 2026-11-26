@@ -398,6 +398,79 @@ class StructuredTextAnalyzerRulesTest {
         assertEquals(listOf(StructuredMark(21, 25, StructuredMarkStyle.BOLD)), page.blocks[0].marks)
     }
 
+    private fun StructuredPageMetricsBuilder.headerCell(): StructuredPageMetricsBuilder {
+        textLine("Sanitation Standard Operating Procedure", 206f, 740f, size = 12f, weight = 700)
+        textLine("Guidance Document", 206f, 725.4f, size = 12f, weight = 700)
+        textLine("Effective Date:", 433f, 741.2f, size = 11f, weight = 700)
+        textLine("November 6, 2020", 433f, 727.8f, size = 11f, weight = 700)
+        textLine("Revision Date: <...>", 433f, 710.7f, size = 11f, weight = 700)
+        return body(640f, size = 11f)
+    }
+
+    @Test
+    fun boldCellLinesKeepTheirLabelAndValueTogetherAfterLosingTheHeadingLevel() {
+        val page = analyze(StructuredPageMetricsBuilder().headerCell().build(), profile(bodySize = 11f))
+        val texts = page.blocks.map { it.text }
+        assertTrue(texts.contains("Effective Date: November 6, 2020"))
+        assertTrue(texts.contains("Revision Date: <...>"))
+        assertTrue(page.blocks.none { it.text.startsWith("Effective Date") && it is StructuredBlock.Heading })
+    }
+
+    @Test
+    fun boldCellLinesStaySeparateWithJoiningOff() {
+        val page = analyze(StructuredPageMetricsBuilder().headerCell().build(), profile(bodySize = 11f), joinParagraphs = false)
+        val texts = page.blocks.map { it.text }
+        assertTrue(texts.contains("Effective Date:"))
+        assertTrue(texts.contains("November 6, 2020"))
+    }
+
+    @Test
+    fun boldShortLinesWithoutAContinuationStaySeparateAfterLosingTheHeadingLevel() {
+        val builder = StructuredPageMetricsBuilder()
+        listOf("County Administration Building", "301 West Jefferson, 10th Floor", "Phoenix, Arizona 85003").forEachIndexed { index, text ->
+            builder.textLine(text, 72f, 760f - index * LINE_GAP, weight = 700)
+        }
+        val page = analyze(builder.body(700f).build(), profile())
+        assertEquals(
+            listOf("County Administration Building", "301 West Jefferson, 10th Floor", "Phoenix, Arizona 85003"),
+            page.blocks.take(3).map { it.text },
+        )
+    }
+
+    private fun StructuredPageMetricsBuilder.newsletterSection(): StructuredPageMetricsBuilder {
+        textLine("May 2021 Newsletter", 210f, 491f, size = 18f, weight = 700)
+        line(104f, 277.6f, size = 16.5f, weight = 700) {
+            text("Presidents' Message ")
+            moveTo(392f)
+            text("May, 2021")
+        }
+        textLine("Dear TARWF Members:", 104f, 260.9f, size = 14.25f)
+        bodyLines.forEachIndexed { index, text -> textLine(text, 104f, 246.5f - index * 14.25f, size = 12f) }
+        return this
+    }
+
+    @Test
+    fun largeTitleWithADateSetApartAtTheRightIsAHeading() {
+        val page = analyze(StructuredPageMetricsBuilder().newsletterSection().build(), profile(bodySize = 12f))
+        assertTrue(headings(page).contains(StructuredBlock.Heading("Presidents' Message May, 2021", emptyList(), 1)))
+    }
+
+    @Test
+    fun repeatedLargeLinesWithAGapAreMenuEntriesNotHeadings() {
+        val builder = StructuredPageMetricsBuilder()
+        listOf("Original Daiquiri", "Strawberry Daiquiri").forEachIndexed { index, name ->
+            val baseline = 700f - index * 60f
+            builder.line(72f, baseline, size = 16f) {
+                text("$name ")
+                moveTo(400f)
+                text("7.95")
+            }
+            builder.textLine("rum, lime and sugar shaken over ice", 72f, baseline - 16f, size = 10f)
+        }
+        val page = analyze(builder.body(560f).build(), profile())
+        assertEquals(0, headings(page).size)
+    }
+
     private companion object {
         const val LINE_GAP = 12f
     }

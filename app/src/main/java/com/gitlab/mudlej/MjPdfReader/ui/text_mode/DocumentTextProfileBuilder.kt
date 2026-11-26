@@ -6,6 +6,16 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PageCharMetrics
 import com.gitlab.mudlej.MjPdfReader.pdf.PageObjectRegions
 import kotlin.math.roundToInt
 
+class DocumentTextProfileSample internal constructor(
+    val pageIndex: Int,
+    internal val lines: List<StructuredLineSummary>?,
+    internal val images: Set<RepeatingImageRectangle>?,
+    internal val charsBySize: Map<Float, Int>,
+    internal val boldCharsBySize: Map<Float, Int>,
+    internal val sampledChars: Int,
+    internal val monoChars: Int,
+)
+
 class DocumentTextProfileBuilder(private val mapPresentationForms: (String) -> String) {
 
     private val charsBySize = HashMap<Float, Int>()
@@ -16,28 +26,26 @@ class DocumentTextProfileBuilder(private val mapPresentationForms: (String) -> S
     private val sampledImages = HashMap<Int, Set<RepeatingImageRectangle>>()
 
     fun addPage(pageIndex: Int, metrics: PageCharMetrics, objectRegions: PageObjectRegions?) {
-        addPage(pageIndex, metrics)
-        if (objectRegions != null) addPageImages(pageIndex, objectRegions)
+        add(sample(pageIndex, metrics, objectRegions, mapPresentationForms))
     }
 
     fun addPageImages(pageIndex: Int, objectRegions: PageObjectRegions) {
-        sampledImages[pageIndex] = FigureRegionFinder.repeatableObjects(objectRegions).mapTo(HashSet(), RepeatingImageRectangle::of)
+        add(sample(pageIndex, null, objectRegions, mapPresentationForms))
     }
 
     fun addPage(pageIndex: Int, metrics: PageCharMetrics) {
-        val traits = StructuredFontTraits.forPage(metrics.fontNames)
-        for (i in 0 until metrics.count) {
-            if (!isSampledChar(metrics, i)) continue
-            val bucket = (metrics.effectiveFontSizeOrGlyphHeight(i) * 2).roundToInt() / 2f
-            if (bucket <= 0f) continue
-            charsBySize[bucket] = (charsBySize[bucket] ?: 0) + 1
-            if (metrics.fontWeight[i] >= StructuredFontTraits.BOLD_WEIGHT) {
-                boldCharsBySize[bucket] = (boldCharsBySize[bucket] ?: 0) + 1
-            }
-            sampledChars++
-            if (traits.isMono(metrics, i)) monoChars++
+        add(sample(pageIndex, metrics, null, mapPresentationForms))
+    }
+
+    fun add(sample: DocumentTextProfileSample) {
+        if (sample.lines != null) {
+            for ((size, chars) in sample.charsBySize) charsBySize[size] = (charsBySize[size] ?: 0) + chars
+            for ((size, chars) in sample.boldCharsBySize) boldCharsBySize[size] = (boldCharsBySize[size] ?: 0) + chars
+            sampledChars += sample.sampledChars
+            monoChars += sample.monoChars
+            sampledPages.add(DocumentSampledPage(sample.pageIndex, sample.lines))
         }
-        sampledPages.add(DocumentSampledPage(pageIndex, StructuredTextAnalyzer.lineSummaries(metrics, mapPresentationForms)))
+        if (sample.images != null) sampledImages[sample.pageIndex] = sample.images
     }
 
     fun build(outline: List<DocumentOutlineEntry>, pageCount: Int = sampledPages.size): DocumentTextProfile {
@@ -65,6 +73,36 @@ class DocumentTextProfileBuilder(private val mapPresentationForms: (String) -> S
     companion object {
         const val SAMPLE_PAGE_LIMIT = 12
         private const val MONO_DOMINANT_FRACTION = 0.9f
+
+        fun sample(
+            pageIndex: Int,
+            metrics: PageCharMetrics?,
+            objectRegions: PageObjectRegions?,
+            mapPresentationForms: (String) -> String,
+        ): DocumentTextProfileSample {
+            val images = objectRegions?.let { regions ->
+                FigureRegionFinder.repeatableObjects(regions).mapTo(HashSet(), RepeatingImageRectangle::of)
+            }
+            if (metrics == null) return DocumentTextProfileSample(pageIndex, null, images, emptyMap(), emptyMap(), 0, 0)
+            val charsBySize = HashMap<Float, Int>()
+            val boldCharsBySize = HashMap<Float, Int>()
+            var sampledChars = 0
+            var monoChars = 0
+            val traits = StructuredFontTraits.forPage(metrics.fontNames)
+            for (i in 0 until metrics.count) {
+                if (!isSampledChar(metrics, i)) continue
+                val bucket = (metrics.effectiveFontSizeOrGlyphHeight(i) * 2).roundToInt() / 2f
+                if (bucket <= 0f) continue
+                charsBySize[bucket] = (charsBySize[bucket] ?: 0) + 1
+                if (metrics.fontWeight[i] >= StructuredFontTraits.BOLD_WEIGHT) {
+                    boldCharsBySize[bucket] = (boldCharsBySize[bucket] ?: 0) + 1
+                }
+                sampledChars++
+                if (traits.isMono(metrics, i)) monoChars++
+            }
+            val lines = StructuredTextAnalyzer.lineSummaries(metrics, mapPresentationForms)
+            return DocumentTextProfileSample(pageIndex, lines, images, charsBySize, boldCharsBySize, sampledChars, monoChars)
+        }
 
         fun samplePageIndexes(pageCount: Int, limit: Int = SAMPLE_PAGE_LIMIT): List<Int> {
             if (pageCount <= 0 || limit <= 0) return emptyList()

@@ -1,6 +1,6 @@
 {
-  "approvalBasis": "The maintainer approved the original 60 reviewed images, including the scanned-image captures, then VIS-56 and VIS-57 on 2026-09-17, then twelve edge-only changes on 2026-10-01.",
-  "approvalDate": "2026-10-01",
+  "approvalBasis": "The maintainer approved the original 60 reviewed images, including the scanned-image captures, then VIS-56 and VIS-57 on 2026-09-17, then twelve edge-only changes on 2026-10-01, then eight text mode changes after the M3 restyle on 2026-11-26.",
+  "approvalDate": "2026-11-26",
   "approvalStatus": "approved",
   "capture": {
     "applicationApkSha256": "e249f1e8e26d47ad38221828cb4bf59b4830b0fd9c36d535a98dc20557372ea4",
@@ -54,6 +54,28 @@
           "VIS-36-highlight-night-mode.png",
           "VIS-41-search-ligature.png",
           "VIS-52-landscape-page41.png"
+        ]
+      },
+      {
+        "approvalDate": "2026-11-26",
+        "approvalBasis": "Maintainer approved the text mode captures after the M3 restyle of the page label and background.",
+        "change": "Text mode page label drawn as a filled pill and new page background colors; page text unchanged.",
+        "runIds": [
+          "20261126-170637-867278"
+        ],
+        "applicationApkSha256": "9518dfd777dee4692930cfd70ab67e52fe8bea3720d3222d19cef8a034052d3c",
+        "instrumentationApkSha256": "f007eec5202ce5a9df51c78898401a3e8a88067c067ef79c5995cff180437897",
+        "gitHead": "8b11e878",
+        "workingTreeChange": "Text mode round 3 and the TextModeBaselineTest theme colors context fix",
+        "images": [
+          "VIS-49-text-mode-default.png",
+          "VIS-50-text-mode-black.png",
+          "VIS-50-text-mode-dark.png",
+          "VIS-50-text-mode-dracula.png",
+          "VIS-50-text-mode-light.png",
+          "VIS-50-text-mode-sepia.png",
+          "VIS-50-text-mode-system.png",
+          "VIS-51-text-mode-max-typography.png"
         ]
       }
     ]
@@ -369,49 +391,49 @@
     {
       "filename": "VIS-49-text-mode-default.png",
       "height": 2400,
-      "sha256": "7733fc76e1b91288479989bcb8e9c4b4dfe114263f35fc23bf0fe73561852fda",
+      "sha256": "3df786045927b0ada921f3b64a403ce3cafdf55d32a63ae69b4438e48326abd2",
       "width": 1080
     },
     {
       "filename": "VIS-50-text-mode-black.png",
       "height": 2400,
-      "sha256": "98b54c09b66281406cb00b9284cf0d032958164e5a8344680b80896bb499febc",
+      "sha256": "36b5d836116c11f89287c10dd5332dce8d4c2b9c023d7614a6244e7dafb3a4c0",
       "width": 1080
     },
     {
       "filename": "VIS-50-text-mode-dark.png",
       "height": 2400,
-      "sha256": "f43bb294b808a94d649849d40b2d5f29756d03fbaaf6da8495bbc14ab1890e15",
+      "sha256": "80893bb66cff78654a836d5df1fd54df2d671bdbd4333fad5a0020146bd15a37",
       "width": 1080
     },
     {
       "filename": "VIS-50-text-mode-dracula.png",
       "height": 2400,
-      "sha256": "2a4f5f4e4893493b612c70583c06559f879299ce2945e80152fd918c2a0b2f59",
+      "sha256": "003a2164afb15c9652999888fa542293e2bc1eeef6a2cde8f2aed5fa955d5610",
       "width": 1080
     },
     {
       "filename": "VIS-50-text-mode-light.png",
       "height": 2400,
-      "sha256": "17819a5ef17b46714b59b5686d4ea6f7b9dc88d29e0b6865fcb30f3a8013d839",
+      "sha256": "3aa470255b34be75e7c81445fa85c47742baf313852b8a6b74b4e8f5a7da97cd",
       "width": 1080
     },
     {
       "filename": "VIS-50-text-mode-sepia.png",
       "height": 2400,
-      "sha256": "b161bafc6a86699e211c5a6a76dbaabc8c94def7054ce1c90386094ae79a29ce",
+      "sha256": "06efcc6a8997bac2c934eec6db12ec0517f963195b9952f14fabcb5cb3022066",
       "width": 1080
     },
     {
       "filename": "VIS-50-text-mode-system.png",
       "height": 2400,
-      "sha256": "7733fc76e1b91288479989bcb8e9c4b4dfe114263f35fc23bf0fe73561852fda",
+      "sha256": "3df786045927b0ada921f3b64a403ce3cafdf55d32a63ae69b4438e48326abd2",
       "width": 1080
     },
     {
       "filename": "VIS-51-text-mode-max-typography.png",
       "height": 2400,
-      "sha256": "781b4644cecd05458571ad9b7f633dee666b5924e77cdbef0b1e6799a0a24f3e",
+      "sha256": "de5584563e6e2b7b22239d9fb846cff8c3695ee56f22f61814ea1cf70e5132cb",
       "width": 1080
     },
     {

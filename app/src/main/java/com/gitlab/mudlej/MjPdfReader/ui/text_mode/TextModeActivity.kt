@@ -28,6 +28,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityTextModeBinding
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
+import com.gitlab.mudlej.MjPdfReader.data.entity.TextModeReflowOverride
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.GoToPageActivity
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.showGoToPageDialog
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsActivity
@@ -36,8 +37,10 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
 import com.google.android.material.slider.Slider
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class TextModeActivity : AppCompatActivity() {
 
@@ -161,36 +164,67 @@ class TextModeActivity : AppCompatActivity() {
 
     private fun startDocumentSetup() {
         applyReaderTheme()
+        val knownFileHash = fileHash
+        val requestedPageIndex = currentPageIndex
+        val savedSwitches = if (restoredReflowOverrides) currentSwitches() else null
         setupJob = lifecycleScope.launch {
             showLoading()
-            if (!contentLoader.open(pdfUri, pdfPassword)) {
+            val setup = withContext(Dispatchers.IO) {
+                if (!contentLoader.open(pdfUri, pdfPassword)) return@withContext null
+                val pages = contentLoader.pageCount
+                if (pages <= 0) return@withContext DocumentSetup(pages, knownFileHash, null)
+                val firstPageIndex = requestedPageIndex.coerceIn(0, pages - 1)
+                val guessedSwitches = savedSwitches ?: switchesFor(null)
+                contentLoader.prepareFirstPage(firstPageIndex, guessedSwitches)
+                val hash = knownFileHash ?: pdfRepository.resolveIdentity(this@TextModeActivity, pdfUri)
+                val override = if (savedSwitches == null) hash?.let { pdfRepository.findTextModeReflow(it) } else null
+                val switches = savedSwitches ?: switchesFor(override)
+                if (switches != guessedSwitches) contentLoader.prepareFirstPage(firstPageIndex, switches)
+                DocumentSetup(pages, hash, override)
+            }
+            if (setup == null) {
                 if (!contentLoader.closing) {
                     badFileExit()
                 }
                 return@launch
             }
-            pageCount = contentLoader.pageCount
+            pageCount = setup.pageCount
             if (pageCount <= 0) {
                 badFileExit()
                 return@launch
             }
-            if (fileHash == null) {
-                fileHash = pdfRepository.resolveIdentity(this@TextModeActivity, pdfUri)
-            }
-            fileHash?.takeUnless { restoredReflowOverrides }?.let { hash ->
-                pdfRepository.findTextModeReflow(hash)?.let { override ->
-                    joinParagraphsOverride = override.textModeJoinParagraphs
-                    detectHeadingsOverride = override.textModeDetectHeadings
-                    codeBlocksOverride = override.textModeCodeBlocks
-                    hidePageHeadersAndFootersOverride = override.textModeHidePageHeadersAndFooters
-                    showImagesOverride = override.textModeShowImages
-                }
+            fileHash = setup.fileHash
+            setup.override?.let { override ->
+                joinParagraphsOverride = override.textModeJoinParagraphs
+                detectHeadingsOverride = override.textModeDetectHeadings
+                codeBlocksOverride = override.textModeCodeBlocks
+                hidePageHeadersAndFootersOverride = override.textModeHidePageHeadersAndFooters
+                showImagesOverride = override.textModeShowImages
             }
             currentPageIndex = currentPageIndex.coerceIn(0, pageCount - 1)
+            contentLoader.awaitFirstPage(FIRST_PAGE_WAIT_MS)
             initReader()
             hideLoading()
         }
     }
+
+    private fun currentSwitches() = TextModeSwitches(
+        joinParagraphsEnabled,
+        detectHeadingsEnabled,
+        codeBlocksEnabled,
+        hidePageHeadersAndFootersEnabled,
+        showImagesEnabled,
+    )
+
+    private fun switchesFor(override: TextModeReflowOverride?) = TextModeSwitches(
+        override?.textModeJoinParagraphs ?: DEFAULT_JOIN_PARAGRAPHS,
+        override?.textModeDetectHeadings ?: DEFAULT_DETECT_HEADINGS,
+        override?.textModeCodeBlocks ?: DEFAULT_CODE_BLOCKS,
+        override?.textModeHidePageHeadersAndFooters ?: DEFAULT_HIDE_PAGE_HEADERS_AND_FOOTERS,
+        override?.textModeShowImages ?: DEFAULT_SHOW_IMAGES,
+    )
+
+    private class DocumentSetup(val pageCount: Int, val fileHash: String?, val override: TextModeReflowOverride?)
 
     private fun restoreState(savedInstanceState: Bundle?) {
         tableOfContentsState = savedInstanceState?.let { TableOfContentsState.from(it) } ?: TableOfContentsState.from(intent)
@@ -264,6 +298,7 @@ class TextModeActivity : AppCompatActivity() {
         )
 
         adapter.submitPageCount(pageCount)
+        contentLoader.showPreparedFirstPage(initialPageIndex)
         adapter.applySettings(settings)
         applyReaderTheme()
         initControls()
@@ -633,5 +668,6 @@ class TextModeActivity : AppCompatActivity() {
         private const val DEFAULT_HIDE_PAGE_HEADERS_AND_FOOTERS = true
         private const val DEFAULT_SHOW_IMAGES = true
         private const val MAX_HOLD_ATTEMPTS = 4
+        private const val FIRST_PAGE_WAIT_MS = 400L
     }
 }
