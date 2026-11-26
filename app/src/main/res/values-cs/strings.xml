@@ -43,7 +43,7 @@
     <string name="intro_custom_actions">Vyberte akce na panelu nástrojů a panelu zkratek</string>
     <string name="intro_custom_direction">Vodorovné či svislé čtení nebo čtení zprava doleva</string>
     <string name="intro_custom_controls">Jas, uzamčení přiblížení a ovládací prvky na celou obrazovku</string>
-    <string name="intro_custom_colors">Dynamické barvy sladěné s vaším zařízením</string>
+    <string name="intro_custom_colors">Barevné motivy nebo dynamické barvy sladěné s vaším zařízením</string>
     <string name="intro_skip">Přeskočit</string>
     <string name="intro_next">Další</string>
     <string name="intro_get_started">Začít</string>
@@ -228,7 +228,7 @@
     <string name="features_topic_custom">Přizpůsobení</string>
     <string name="features_topic_custom_subtitle">Motivy, tlačítka a zapamatování nastavení dokumentů</string>
     <string name="features_custom_colors_title">Motivy a dynamické barvy</string>
-    <string name="features_custom_colors_body">Světlý, tmavý nebo podle systému, s dynamickými barvami převzatými ze zařízení na Androidu 12 a novějším.</string>
+    <string name="features_custom_colors_body">Světlý, tmavý nebo podle systému. Použijte dynamické barvy převzaté ze zařízení na Androidu 12 a novějším, ponechte barvy MJ PDF, nebo vyberte některý z 12 přednastavených barevných motivů.</string>
     <string name="features_custom_toolbar_title">Tlačítka panelu nástrojů</string>
     <string name="features_custom_toolbar_body">Pomocí voleb Hlavní tlačítko panelu nástrojů a Druhé tlačítko panelu nástrojů vyberte dvě akce na panelu čtečky.\nMůže tam být libovolná akce od Snímku obrazovky po Inkognito.</string>
     <string name="features_custom_shortcut_title">Panel zkratek</string>
@@ -239,7 +239,6 @@
     <string name="features_custom_per_document_body">Pro každý dokument se samostatně pamatuje:\nPozice čtení a přiblížení.\nSměr čtení a skryté okraje.\nRychlost automatického posouvání.\nMožnosti textového režimu.</string>
     <string name="features_custom_languages_title">Jazyky</string>
     <string name="features_custom_languages_body">Rozhraní je dostupné v 15 jazycích.</string>
-    <string name="done">HOTOVO</string>
     <string name="results">Všechny výsledky</string>
     <string name="search_no_results">Nebyly nalezeny žádné výsledky</string>
     <string name="ok">OK</string>
@@ -278,7 +277,7 @@
     <string name="settings_reading">Čtení</string>
     <string name="settings_reading_summary">Posouvání, gesta, pohyb po stránkách a chování obrazovky</string>
     <string name="customize_controls">Přizpůsobení ovládacích prvků</string>
-    <string name="customize_controls_summary">Panel nástrojů, zkratky, tlačítka a informace na celé obrazovce</string>
+    <string name="customize_controls_summary">Panel nástrojů, menu, zkratky, tlačítka a informace na celé obrazovce</string>
     <string name="settings_text">Text a hledání</string>
     <string name="settings_text_summary">Textový režim, výběr, kopírování a hledání v dokumentu</string>
     <string name="settings_highlighting">Zvýrazňování</string>
@@ -384,6 +383,20 @@
     <string name="reading_mode_single_page">Jedna stránka</string>
     <string name="reading_section_session">Relace</string>
     <string name="appearance_section_theme">Motiv</string>
+    <string name="color_theme_title">Barevný motiv</string>
+    <string name="color_theme_dynamic">Dynamický</string>
+    <string name="color_theme_ruby">Rubín</string>
+    <string name="color_theme_sunset">Soumrak</string>
+    <string name="color_theme_sand">Písek</string>
+    <string name="color_theme_olive">Oliva</string>
+    <string name="color_theme_forest">Les</string>
+    <string name="color_theme_mint">Máta</string>
+    <string name="color_theme_lagoon">Laguna</string>
+    <string name="color_theme_ocean">Oceán</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_lavender">Levandule</string>
+    <string name="color_theme_rose">Růže</string>
+    <string name="color_theme_graphite">Grafit</string>
     <string name="appearance_section_rendering">Vykreslování</string>
     <string name="appearance_section_page">Zobrazení stránky</string>
     <string name="privacy_section_privacy">Soukromí</string>
@@ -439,6 +452,8 @@
     <string name="menu_more">Více</string>
     <string name="open_full_menu">Vždy otevírat celou nabídku</string>
     <string name="open_full_menu_summary">Po otevření nabídky zobrazit všechny akce místo nejpoužívanějších a tlačítka Více.</string>
+    <string name="reader_menu_actions">Akce nabídky čtečky</string>
+    <string name="reader_menu_actions_summary">Vyberte akce, které se zobrazí po otevření nabídky před tlačítkem Více.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Odkaz</string>
     <string name="history_origin_bookmark">Záložka</string>
@@ -645,7 +660,7 @@
     <string name="annotation_save_different_file_message">%1$s není soubor, který právě čtete. Jeho obsah bude nahrazen tímto dokumentem a nebude jej možné obnovit.</string>
     <string name="annotation_save_overwrite_action">Přepsat</string>
     <string name="search_results">Výsledky hledání</string>
-    <string name="search_result_page_label">STRANA\n%1$d</string>
+    <string name="search_result_page_label">Strana %1$d</string>
     <string name="copy">Kopírovat</string>
     <string name="copy_all">Kopírovat vše</string>
     <string name="highlight_update_failed">Zvýraznění se nepodařilo upravit</string>
@@ -792,6 +807,12 @@
     <string name="scrolling_info_reading_percentage">Procento přečtení</string>
     <string name="auto_full_screen">Otevírat na celé obrazovce</string>
     <string name="auto_full_screen_summary">Při otevření dokumentu automaticky přejít do režimu celé obrazovky.</string>
+    <string name="remember_fullscreen_settings">Pamatovat si nastavení celé obrazovky</string>
+    <string name="remember_fullscreen_settings_summary">Při přechodu na celou obrazovku nabídnout obnovení posledních zámků a jasu.</string>
+    <string name="fullscreen_memory_restore_prompt">Obnovit: %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Uzamčení otočení</string>
+    <string name="fullscreen_memory_start_fresh">Začít znovu</string>
     <string name="always_horizontal">Výchozí orientace na šířku</string>
     <string name="always_horizontal_summary">Při otevírání PDF ve výchozím stavu otočit obrazovku na šířku.</string>
     <string name="dark_theme_for_app">Motiv rozhraní</string>
@@ -842,6 +863,9 @@
     <string name="pdf_page_size">Velikost stránky</string>
     <string name="pdf_page_size_mixed">Různé</string>
     <string name="pdf_fonts">Písma</string>
+    <string name="file_properties_section_document">Dokument</string>
+    <string name="file_properties_section_dates">Data</string>
+    <string name="file_properties_section_technical">Technické</string>
     <string name="font_embedded">vložené</string>
     <string name="font_not_embedded">nevložené</string>
     <string name="reload_pdf">Znovu načíst PDF</string>
@@ -893,7 +917,6 @@
     <string name="home_filter_not_started">Nezahájené</string>
     <string name="home_filter_bookmarked">Se záložkami</string>
     <string name="home_filter_has_notes">S poznámkami</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Hledání dokumentů PDF… Nalezeno: %1$d</string>
     <string name="home_scan_reading_details">Načítání údajů o dokumentech PDF… %1$d z %2$d</string>
     <string name="home_scan_incomplete">Prohledávání není dokončeno… Nalezeno dokumentů PDF: %1$d</string>
@@ -1102,4 +1125,15 @@
         <item quantity="few">%d sekundy</item>
         <item quantity="other">%d sekund</item>
     </plurals>
+    <string name="rounded_page_corners">Zaoblit rohy stránek</string>
+    <string name="rounded_page_corners_summary">Automaticky vypnuto na celé obrazovce a když jsou okraje skryté</string>
+    <string name="auto_scroll_reverse">Obrátit směr</string>
+    <string name="auto_scroll_slower">Pomaleji</string>
+    <string name="auto_scroll_faster">Rychleji</string>
+    <string name="auto_scroll_play">Spustit automatické posouvání</string>
+    <string name="auto_scroll_pause">Pozastavit automatické posouvání</string>
+    <string name="translation_app_title">Překladová aplikace</string>
+    <string name="translation_app_ask">Zeptat se pokaždé</string>
+    <string name="translation_app_always">Vždy použít tuto aplikaci</string>
+    <string name="rotation_refused_by_screen">Otočení na této obrazovce nemá žádný účinek, protože systém jí v otáčení brání. Zapněte automatické otáčení a otočte místo toho zařízením.</string>
 </resources>

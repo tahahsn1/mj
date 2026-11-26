@@ -9,6 +9,7 @@ import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.emailIntent
@@ -17,6 +18,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.navIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.AboutRowItemBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityAboutBinding
 import com.gitlab.mudlej.MjPdfReader.ui.intro.MainIntroActivity
@@ -46,13 +48,13 @@ class AboutActivity : AppCompatActivity() {
     }
 
     private fun bindRows() {
-        bindRow(binding.whatsNewRow, R.drawable.log_icon, R.string.whats_new_title) {
+        bindRow(binding.whatsNewRow, R.drawable.log_icon, R.string.whats_new_title, opensPage = true) {
             startActivity(navIntent(applicationContext, WhatsNewActivity::class.java))
         }
-        bindRow(binding.appFeaturesRow, R.drawable.ic_awesome, R.string.features_title) {
+        bindRow(binding.appFeaturesRow, R.drawable.ic_awesome, R.string.features_title, opensPage = true) {
             startActivity(navIntent(applicationContext, AppFeaturesActivity::class.java))
         }
-        bindRow(binding.replayIntroRow, R.drawable.replay_icon, R.string.intro) {
+        bindRow(binding.replayIntroRow, R.drawable.replay_icon, R.string.intro, opensPage = true) {
             startActivity(navIntent(applicationContext, MainIntroActivity::class.java))
         }
         bindRow(binding.privacyRow, R.drawable.privacy_icon, R.string.privacy) {
@@ -82,6 +84,8 @@ class AboutActivity : AppCompatActivity() {
         bindRow(binding.githubRow, R.drawable.ic_github, R.string.github) {
             openLink(GITHUB_URL)
         }
+        binding.appInfoRows.updateListGroupPositions()
+        binding.authorInfoRows.updateListGroupPositions()
     }
 
     private fun bindRow(
@@ -89,6 +93,7 @@ class AboutActivity : AppCompatActivity() {
         @DrawableRes iconRes: Int,
         @StringRes titleRes: Int,
         subtitle: String? = null,
+        opensPage: Boolean = false,
         onClick: () -> Unit,
     ) {
         row.rowIcon.setImageResource(iconRes)
@@ -97,6 +102,7 @@ class AboutActivity : AppCompatActivity() {
             row.rowSubtitle.text = subtitle
             row.rowSubtitle.visibility = View.VISIBLE
         }
+        row.rowChevron.isVisible = opensPage
         row.root.setOnClickListener { onClick() }
     }
 

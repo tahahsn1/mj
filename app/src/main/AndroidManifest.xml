@@ -30,13 +30,13 @@
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
-        android:theme="@style/MJ_PDF_THEME"
+        android:theme="@style/Theme.App"
         android:usesCleartextTraffic="true">
         <activity
             android:name=".ui.home.HomeActivity"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/HomeTheme"
+            android:theme="@style/Theme.App.Home"
             android:windowSoftInputMode="adjustNothing" />
         <activity-alias
             android:name=".Launcher"
@@ -84,7 +84,7 @@
         <activity
             android:name=".ui.text_mode.TextModeActivity"
             android:exported="false"
-            android:theme="@style/TextModeTheme" />
+            android:theme="@style/Theme.App.NoActionBar" />
         <activity
             android:name=".ui.reader.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"

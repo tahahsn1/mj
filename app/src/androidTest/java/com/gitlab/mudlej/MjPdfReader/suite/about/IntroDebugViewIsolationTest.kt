@@ -27,7 +27,7 @@ class IntroDebugViewIsolationTest {
     @Test
     fun pagerStateAndSnapshotsStayWithTheSuppliedInstance() = TestEnvironment.onMainThread {
         assertTrue("this test requires a debug build", BuildConfig.DEBUG)
-        val context = ContextThemeWrapper(TestEnvironment.targetContext, R.style.HomeTheme)
+        val context = ContextThemeWrapper(TestEnvironment.targetContext, R.style.Theme_App_Home)
         val first = ViewPager2(context)
         val second = ViewPager2(context)
         try {

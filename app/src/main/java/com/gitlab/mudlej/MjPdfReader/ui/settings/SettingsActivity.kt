@@ -14,7 +14,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivitySettingsBinding
-import com.gitlab.mudlej.MjPdfReader.core.ui.tintIconsForChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.tintIcons
 
 
 class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
@@ -66,7 +66,7 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.settings_menu, menu)
-        menu.tintIconsForChrome(this)
+        menu.tintIcons(this)
         searchItem = menu.findItem(R.id.searchSettingsOption)
         configureSearch(searchItem)
         return true

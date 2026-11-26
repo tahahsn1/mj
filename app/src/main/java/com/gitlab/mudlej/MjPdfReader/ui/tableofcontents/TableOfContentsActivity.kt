@@ -25,7 +25,8 @@ import com.gitlab.mudlej.MjPdfReader.databinding.ActivityTableOfContentsBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.ExtractorScreen
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
-import com.gitlab.mudlej.MjPdfReader.core.ui.tintIconsForChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.showOptionalIcons
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -36,8 +37,8 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     private lateinit var pdfExtractor: PdfExtractor
     private val extractorScreen = ExtractorScreen(this)
     private val pref by lazy { Preferences(PreferenceManager.getDefaultSharedPreferences(this)) }
-    private val tableOfContentsAdapter by lazy { TableOfContentsAdapter(this, this) }
-    private lateinit var sectionDecoration: TableOfContentsSectionDecoration
+    private val tableOfContentsAdapter by lazy { TableOfContentsAdapter(this, pref.getTableOfContentsBorders()) }
+    private lateinit var listState: ListStateView
     private var entries: List<TableOfContentsEntry> = listOf()
     private lateinit var layoutManager: LinearLayoutManager
     private lateinit var actionBarMenu: Menu
@@ -46,6 +47,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     private var resultPrepared = false
     private var applyingSearchState = false
     private var currentPageIndex = -1
+    private var entriesLoaded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         applyIncognitoNightModeFromIntent()
@@ -53,6 +55,8 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         applyIncognitoOverlayFromIntent()
         binding = ActivityTableOfContentsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        listState = ListStateView(binding.listState)
+        listState.showLoading()
         DebugRootDescription.attachLayoutDirection(binding.root)
         setupScreenChrome()
         title = getString(R.string.loading)
@@ -60,7 +64,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         restoreTableOfContentsState(savedInstanceState)
 
         showProgressBar()
-        extractorScreen.open("Failed to read entries! (file move or deleted?)") { extractor ->
+        extractorScreen.open(getString(R.string.file_opening_error)) { extractor ->
             pdfExtractor = extractor
             initUi()
             initEntries()
@@ -90,6 +94,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
             }
 
             entries = loadedEntries
+            entriesLoaded = true
             tableOfContentsAdapter.currentEntryPath = findCurrentEntryPath()
             binding.progressBar.visibility = View.GONE
             submitVisibleEntries(restoreScroll = true)
@@ -98,12 +103,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     }
 
     private fun postGettingEntries() {
-        if (entries.isNotEmpty()) {
-            binding.message.visibility = View.GONE
-        }
-        else {
-            binding.message.text = getString(R.string.no_table_of_contents)
-        }
+        showListState()
 
         if (::actionBarMenu.isInitialized) {
             configureSearchIcon(actionBarMenu, entries.isNotEmpty())
@@ -130,9 +130,16 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
     private fun toggleBorders(item: MenuItem) {
         val show = !pref.getTableOfContentsBorders()
         pref.setTableOfContentsBorders(show)
-        sectionDecoration.showBorders = show
-        binding.bookmarksRecyclerView.invalidate()
+        tableOfContentsAdapter.showBorders = show
         item.isChecked = show
+    }
+
+    private fun showListState() {
+        when {
+            entries.isEmpty() -> listState.showEmpty(R.drawable.ic_view_list, R.string.no_table_of_contents)
+            tableOfContentsAdapter.itemCount == 0 && !activeQuery.isNullOrBlank() -> listState.showNoResults()
+            else -> listState.hide()
+        }
     }
 
     private fun configureLocateMeItem(menu: Menu) {
@@ -175,17 +182,17 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         binding.bookmarksRecyclerView.apply {
             adapter = tableOfContentsAdapter
             layoutManager = this@TableOfContentsActivity.layoutManager
-            sectionDecoration = TableOfContentsSectionDecoration(this, pref.getTableOfContentsBorders()) {
-                tableOfContentsAdapter.currentList
-            }
-            addItemDecoration(sectionDecoration)
-            tableOfContentsAdapter.onRowsChanged = ::invalidateItemDecorations
+            addItemDecoration(TableOfContentsSectionDecoration(this, tableOfContentsAdapter))
+        }
+        tableOfContentsAdapter.onRowsChanged = {
+            binding.bookmarksRecyclerView.invalidateItemDecorations()
+            if (entriesLoaded) showListState()
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.table_of_contents_menu, menu)
-        menu.tintIconsForChrome(this)
+        menu.showOptionalIcons(this)
         actionBarMenu = menu
         configureSearchIcon(menu, entries.isNotEmpty())
         configureExpandCollapseItems(menu)

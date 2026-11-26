@@ -7,7 +7,9 @@ import android.view.View
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import org.hamcrest.CoreMatchers.allOf
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
@@ -137,6 +139,13 @@ abstract class ViewTestCase {
             onView(withId(viewId)).perform(ViewActions.scrollTo())
         }
         onView(withId(viewId)).perform(com.gitlab.mudlej.MjPdfReader.suite.core.TouchActions.click())
+        TestEnvironment.waitForIdleSync()
+    }
+
+    protected fun tapFullscreenMemoryButton(viewId: Int) {
+        Await.untilNoThrow("the fullscreen memory bar button ${ViewUi.name(viewId)} accepts a tap") {
+            onView(allOf(withId(viewId), isDisplayed())).perform(ViewActions.click())
+        }
         TestEnvironment.waitForIdleSync()
     }
 

@@ -22,7 +22,7 @@ setup:
 build-native abi="all":
     @python3 {{ quote(root / "build_dependencies.py") }} --abi {{ quote(abi) }}
 
-# After editing mainJNILib.cpp: rebuilds only the JNI bridge on the native libraries already built.
+# After editing the JNI sources: rebuilds only the JNI bridge on the native libraries already built.
 build-jni:
     @python3 {{ quote(root / "build_dependencies.py") }} --native-only
 

@@ -43,7 +43,7 @@
     <string name="intro_custom_actions">Choose your toolbar and shortcut bar actions</string>
     <string name="intro_custom_direction">Horizontal, vertical or right to left reading</string>
     <string name="intro_custom_controls">Brightness, zoom lock and fullscreen controls</string>
-    <string name="intro_custom_colors">Dynamic colors that match your device</string>
+    <string name="intro_custom_colors">Color themes, or dynamic colors that match your device</string>
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
     <string name="intro_get_started">Get started</string>
@@ -228,7 +228,7 @@
     <string name="features_topic_custom">Customization</string>
     <string name="features_topic_custom_subtitle">Themes, buttons and per document memory</string>
     <string name="features_custom_colors_title">Themes and dynamic colors</string>
-    <string name="features_custom_colors_body">Light, dark or follow the system, with dynamic colors taken from your device on Android 12 and newer.</string>
+    <string name="features_custom_colors_body">Light, dark or follow the system. Use dynamic colors taken from your device on Android 12 and newer, keep the MJ PDF colors, or pick one of twelve preset color themes.</string>
     <string name="features_custom_toolbar_title">Toolbar buttons</string>
     <string name="features_custom_toolbar_body">Pick the two actions that sit in the reader toolbar with Primary and Secondary Toolbar Button.\nAny action can go there, from Screenshot to Incognito.</string>
     <string name="features_custom_shortcut_title">Shortcut bar</string>
@@ -239,7 +239,6 @@
     <string name="features_custom_per_document_body">Remembered separately for every document:\nReading position and zoom.\nReading direction and hidden margins.\nAuto scroll speed.\nText Mode options.</string>
     <string name="features_custom_languages_title">Languages</string>
     <string name="features_custom_languages_body">The interface is available in 15 languages.</string>
-    <string name="done">DONE</string>
     <string name="results">All Results</string>
     <string name="search_no_results">No results found</string>
     <string name="ok">OK</string>
@@ -278,7 +277,7 @@
     <string name="settings_reading">Reading</string>
     <string name="settings_reading_summary">Scrolling, gestures, page movement, and screen behavior</string>
     <string name="customize_controls">Customize Controls</string>
-    <string name="customize_controls_summary">Toolbar, shortcuts, fullscreen buttons, and fullscreen info</string>
+    <string name="customize_controls_summary">Toolbar, menu, shortcuts, fullscreen buttons, and fullscreen info</string>
     <string name="settings_text">Text and Search</string>
     <string name="settings_text_summary">Text Mode, selection, copying, and in-document search</string>
     <string name="settings_highlighting">Highlighting</string>
@@ -320,6 +319,8 @@
     <string name="translation_engine_title">Engine</string>
     <string name="translation_engine_google" translatable="false">Google Translate</string>
     <string name="translation_engine_deepl" translatable="false">DeepL</string>
+    <string name="home_hero_percent_template" translatable="false">%1$d%%</string>
+    <string name="home_hero_page_count_template" translatable="false">%1$d/%2$d</string>
     <string name="translation_engine_bing" translatable="false">Bing Translator</string>
     <string name="translation_engine_lingva" translatable="false">Lingva</string>
     <string name="translation_engine_libretranslate" translatable="false">LibreTranslate</string>
@@ -391,6 +392,21 @@
     <string name="reading_mode_single_page">Single Page</string>
     <string name="reading_section_session">Session</string>
     <string name="appearance_section_theme">Theme</string>
+    <string name="color_theme_title">Color Theme</string>
+    <string name="color_theme_mj_pdf" translatable="false">@string/mj_app_name</string>
+    <string name="color_theme_dynamic">Dynamic</string>
+    <string name="color_theme_ruby">Ruby</string>
+    <string name="color_theme_sunset">Sunset</string>
+    <string name="color_theme_sand">Sand</string>
+    <string name="color_theme_olive">Olive</string>
+    <string name="color_theme_forest">Forest</string>
+    <string name="color_theme_mint">Mint</string>
+    <string name="color_theme_lagoon">Lagoon</string>
+    <string name="color_theme_ocean">Ocean</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_lavender">Lavender</string>
+    <string name="color_theme_rose">Rose</string>
+    <string name="color_theme_graphite">Graphite</string>
     <string name="appearance_section_rendering">Rendering</string>
     <string name="appearance_section_page">Page Display</string>
     <string name="privacy_section_privacy">Privacy</string>
@@ -446,6 +462,8 @@
     <string name="menu_more">More</string>
     <string name="open_full_menu">Always Open the Full Menu</string>
     <string name="open_full_menu_summary">Show every action when the menu opens, instead of the most used ones and a More button.</string>
+    <string name="reader_menu_actions">Reader Menu Actions</string>
+    <string name="reader_menu_actions_summary">Choose which actions appear when the menu opens, before More.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Bookmark</string>
@@ -529,6 +547,8 @@
     <string name="keep_screen_on">Keep Screen On</string>
     <string name="keep_screen_on_summary">Prevent the screen from sleeping while reading.</string>
     <string name="space_between_pages">Show a Gap Between Pages</string>
+    <string name="rounded_page_corners">Round Page Corners</string>
+    <string name="rounded_page_corners_summary">Turned off automatically in fullscreen and while margins are hidden</string>
     <string name="privacy_info">Your PDFs and reading data stay on your device. MJ PDF has no ads or tracking of any kind.\n\nIf the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.\n\nPermissions:\n- Internet: open PDFs from links and send crash reports only if you approve\n- Storage / All files access: discover, open, rename, delete, and manage PDFs across device and removable storage</string>
     <string name="switch_theme">Toggle PDF Theme</string>
     <string name="switch_to_light_mode">Light Mode</string>
@@ -660,7 +680,7 @@
     <string name="annotation_save_different_file_message">%1$s is not the file you are reading. Its contents will be replaced with this document and cannot be recovered.</string>
     <string name="annotation_save_overwrite_action">Overwrite</string>
     <string name="search_results">Search Results</string>
-    <string name="search_result_page_label">PAGE\n%1$d</string>
+    <string name="search_result_page_label">Page %1$d</string>
     <string name="copy">Copy</string>
     <string name="copy_all">Copy All</string>
     <string name="highlight_update_failed">Couldn\'t update highlight</string>
@@ -807,6 +827,12 @@
     <string name="scrolling_info_reading_percentage">Reading percentage</string>
     <string name="auto_full_screen">Open in Fullscreen</string>
     <string name="auto_full_screen_summary">Enter fullscreen automatically when opening a document.</string>
+    <string name="remember_fullscreen_settings">Remember Fullscreen Settings</string>
+    <string name="remember_fullscreen_settings_summary">Offer to bring back your last fullscreen locks and brightness when entering fullscreen.</string>
+    <string name="fullscreen_memory_restore_prompt">Restore %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Rotation Lock</string>
+    <string name="fullscreen_memory_start_fresh">Start fresh</string>
     <string name="always_horizontal">Default to Landscape</string>
     <string name="always_horizontal_summary">Rotate the screen to landscape layout by default when opening PDFs.</string>
     <string name="dark_theme_for_app">Interface Theme</string>
@@ -857,6 +883,9 @@
     <string name="pdf_page_size">Page Size</string>
     <string name="pdf_page_size_mixed">Mixed</string>
     <string name="pdf_fonts">Fonts</string>
+    <string name="file_properties_section_document">Document</string>
+    <string name="file_properties_section_dates">Dates</string>
+    <string name="file_properties_section_technical">Technical</string>
     <string name="font_embedded">embedded</string>
     <string name="font_not_embedded">not embedded</string>
     <string name="reload_pdf">Reload PDF</string>
@@ -908,7 +937,6 @@
     <string name="home_filter_not_started">Not Started</string>
     <string name="home_filter_bookmarked">Bookmarked</string>
     <string name="home_filter_has_notes">Has Notes</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Finding PDFs… %1$d found</string>
     <string name="home_scan_reading_details">Reading PDF details… %1$d of %2$d</string>
     <string name="home_scan_incomplete">Scan incomplete… %1$d PDFs found</string>
@@ -1106,4 +1134,9 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <string name="auto_scroll_reverse">Reverse Direction</string>
+    <string name="auto_scroll_slower">Slower</string>
+    <string name="auto_scroll_faster">Faster</string>
+    <string name="auto_scroll_play">Start Auto Scroll</string>
+    <string name="auto_scroll_pause">Pause Auto Scroll</string>
 </resources>

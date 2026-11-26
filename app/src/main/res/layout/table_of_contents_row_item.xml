@@ -1,65 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by Mudlej. License is GPLv3. -->
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.listitem.ListItemLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/bookmarkCard"
-    style="@style/Widget.Material3.CardView.Filled"
+    style="@style/Widget.App.ListScreen.Row"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/bookmark_card_horizontal_margin"
-    app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="@dimen/table_of_contents_row_corner_radius"
-    app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    android:layout_height="wrap_content">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <com.google.android.material.listitem.ListItemCardView
+        android:id="@+id/bookmarkCard"
+        style="@style/Widget.App.ListScreen.RowCard"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/table_of_contents_row_min_height">
+        android:layout_height="wrap_content">
 
-        <ImageView
-            android:id="@+id/toggleButton"
-            android:layout_width="48dp"
-            android:layout_height="0dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/expand_or_collapse_bookmark"
-            android:scaleType="center"
-            android:src="@drawable/ic_small_arrow_right"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="?attr/colorOnSurfaceVariant" />
+        <LinearLayout style="@style/Widget.App.ListScreen.RowContent.LeadingAction">
 
-        <TextView
-            android:id="@+id/bookmarkText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="12dp"
-            android:paddingVertical="12dp"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurface"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/bookmarkPageNumber"
-            app:layout_constraintStart_toEndOf="@id/toggleButton"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_goneMarginStart="16dp"
-            tools:text="Part 1: Introduction" />
+            <Space
+                android:id="@+id/bookmarkIndent"
+                android:layout_width="0dp"
+                android:layout_height="0dp" />
 
-        <TextView
-            android:id="@+id/bookmarkPageNumber"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:fontFeatureSettings="tnum"
-            android:paddingVertical="12dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            app:layout_constraintBaseline_toBaselineOf="@id/bookmarkText"
-            app:layout_constraintEnd_toEndOf="parent"
-            tools:text="45" />
+            <ImageView
+                android:id="@+id/toggleButton"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/expand_or_collapse_bookmark"
+                android:scaleType="center"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-</com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:id="@+id/bookmarkText"
+                style="@style/Widget.App.ListScreen.Title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingTop="@dimen/spacing_small"
+                android:paddingBottom="@dimen/spacing_small"
+                tools:text="Part 1: Introduction" />
+
+            <TextView
+                android:id="@+id/bookmarkPageNumber"
+                style="@style/Widget.App.ListScreen.PagePill.Trailing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="45" />
+        </LinearLayout>
+    </com.google.android.material.listitem.ListItemCardView>
+</com.google.android.material.listitem.ListItemLayout>

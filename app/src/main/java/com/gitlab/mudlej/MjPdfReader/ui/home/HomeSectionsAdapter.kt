@@ -5,6 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -12,7 +14,6 @@ import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeActiveFilterBinding
-import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeChipRowBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeEmptyStateBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeHeroSectionBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomePermissionCardBinding
@@ -26,10 +27,9 @@ class HomeSectionsAdapter(
     private val functions: HomeItemFunctions,
     private val onGrantAccessClicked: () -> Unit = {},
     private val onScanSetupClicked: () -> Unit = {},
-    private val selectedFilter: () -> ListFilter = { ListFilter.ALL },
-    private val onChipSelected: (ListFilter) -> Unit = {},
     private val onActiveFilterClicked: () -> Unit = {},
     private val onActiveFilterCleared: () -> Unit = {},
+    private val selection: () -> Set<String> = { emptySet() },
 ) : ListAdapter<HomeSection, RecyclerView.ViewHolder>(SectionComparator()) {
 
     private var coverEpoch = 0
@@ -39,12 +39,17 @@ class HomeSectionsAdapter(
         notifyDataSetChanged()
     }
 
+    fun heroItems(): List<HomeItem> = currentList.filterIsInstance<HomeSection.Hero>().flatMap { it.items }
+
+    fun notifySelectionChanged() {
+        notifyItemRangeChanged(0, itemCount, SELECTION_PAYLOAD)
+    }
+
     override fun getItemViewType(position: Int): Int {
         return when (getItem(position)) {
             is HomeSection.PermissionCard -> TYPE_PERMISSION_CARD
             is HomeSection.ScanSetupCard -> TYPE_SCAN_SETUP
             is HomeSection.Hero -> TYPE_HERO
-            is HomeSection.Chips -> TYPE_CHIPS
             is HomeSection.ActiveFilter -> TYPE_ACTIVE_FILTER
             is HomeSection.EmptyState -> TYPE_EMPTY_STATE
             is HomeSection.ScanProgressRow -> TYPE_SCAN_PROGRESS
@@ -63,9 +68,6 @@ class HomeSectionsAdapter(
             TYPE_HERO -> HeroSectionViewHolder(
                 ItemHomeHeroSectionBinding.inflate(inflater, parent, false)
             )
-            TYPE_CHIPS -> ChipRowViewHolder(
-                ItemHomeChipRowBinding.inflate(inflater, parent, false)
-            )
             TYPE_ACTIVE_FILTER -> ActiveFilterViewHolder(
                 ItemHomeActiveFilterBinding.inflate(inflater, parent, false)
             )
@@ -78,12 +80,19 @@ class HomeSectionsAdapter(
         }
     }
 
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == SELECTION_PAYLOAD }) {
+            (holder as? HeroSectionViewHolder)?.applySelection()
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val section = getItem(position)) {
             is HomeSection.PermissionCard -> (holder as PermissionCardViewHolder).bind(section)
             is HomeSection.ScanSetupCard -> (holder as ScanSetupCardViewHolder).bind()
             is HomeSection.Hero -> (holder as HeroSectionViewHolder).bind(section)
-            is HomeSection.Chips -> (holder as ChipRowViewHolder).bind()
             is HomeSection.ActiveFilter -> (holder as ActiveFilterViewHolder).bind(section)
             is HomeSection.ScanProgressRow -> (holder as ScanProgressViewHolder).bind(section)
             is HomeSection.EmptyState -> (holder as EmptyStateViewHolder).bind(section)
@@ -113,7 +122,7 @@ class HomeSectionsAdapter(
         binding: ItemHomeHeroSectionBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        private val heroAdapter = HeroCarouselAdapter(coverCache, scope, functions)
+        private val heroAdapter = HeroCarouselAdapter(coverCache, scope, functions, selection)
         private val heroRecyclerView = binding.heroRecyclerView
         private var boundCoverEpoch = -1
 
@@ -136,6 +145,8 @@ class HomeSectionsAdapter(
                 heroAdapter.notifyDataSetChanged()
             }
         }
+
+        fun applySelection() = heroAdapter.notifySelectionChanged()
     }
 
     inner class ActiveFilterViewHolder(
@@ -148,31 +159,6 @@ class HomeSectionsAdapter(
                 context.getString(R.string.home_filter_active, context.getString(section.filter.labelRes))
             binding.activeFilterRow.setOnClickListener { onActiveFilterClicked() }
             binding.activeFilterClear.setOnClickListener { onActiveFilterCleared() }
-        }
-    }
-
-    inner class ChipRowViewHolder(
-        private val binding: ItemHomeChipRowBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
-
-        private val chips = listOf(
-            binding.chipAllFiles to ListFilter.ALL,
-            binding.chipToRead to ListFilter.TO_READ,
-            binding.chipReading to ListFilter.READING,
-            binding.chipOnHold to ListFilter.ON_HOLD,
-            binding.chipCompleted to ListFilter.COMPLETED,
-            binding.chipAbandoned to ListFilter.ABANDONED,
-        )
-
-        fun bind() {
-            val selected = selectedFilter()
-            chips.forEach { (chip, filter) ->
-                chip.isChecked = filter == selected
-                chip.setOnClickListener {
-                    chips.forEach { (other, _) -> other.isChecked = other == chip }
-                    onChipSelected(filter)
-                }
-            }
         }
     }
 
@@ -221,8 +207,18 @@ class HomeSectionsAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(section: HomeSection.EmptyState) {
+            binding.emptyIcon.setImageResource(emptyStateIcon(section.messageRes))
             binding.emptyTitle.setText(section.titleRes)
             binding.emptyMessage.setText(section.messageRes)
+        }
+
+        @DrawableRes
+        private fun emptyStateIcon(@StringRes messageRes: Int): Int = when (messageRes) {
+            R.string.home_empty_recent_message -> R.drawable.ic_history
+            R.string.home_empty_bookmarked_message -> R.drawable.ic_bookmarks
+            R.string.home_empty_notes_message -> R.drawable.ic_comment
+            R.string.home_empty_all_message -> R.drawable.ic_folder
+            else -> R.drawable.ic_book_bookmark
         }
     }
 
@@ -240,10 +236,10 @@ class HomeSectionsAdapter(
     companion object {
         private const val TYPE_PERMISSION_CARD = 0
         private const val TYPE_HERO = 1
-        private const val TYPE_CHIPS = 2
         private const val TYPE_EMPTY_STATE = 3
         private const val TYPE_SCAN_PROGRESS = 4
         private const val TYPE_SCAN_SETUP = 5
         private const val TYPE_ACTIVE_FILTER = 6
+        private const val SELECTION_PAYLOAD = "selection"
     }
 }

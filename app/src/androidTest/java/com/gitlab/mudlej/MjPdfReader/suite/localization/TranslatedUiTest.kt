@@ -57,7 +57,7 @@ class TranslatedUiTest : LocaleTestCase() {
             LocaleActions.openActionsDialog()
             awaitText(translated(R.string.search))
             awaitText(translated(R.string.bookmarks))
-            awaitText(translated(R.string.file_metadata))
+            LocaleActions.awaitDialogEntry(translated(R.string.file_metadata))
 
             LocaleActions.tapDialogEntry(translated(R.string.file_metadata))
 

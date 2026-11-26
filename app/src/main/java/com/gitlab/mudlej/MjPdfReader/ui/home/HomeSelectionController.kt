@@ -5,11 +5,8 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityHomeBinding
 
@@ -45,15 +42,6 @@ class HomeSelectionController(
         binding.selectionToolbar.inflateMenu(R.menu.home_action_mode)
         binding.selectionToolbar.setNavigationOnClickListener { finish() }
         binding.selectionToolbar.setOnMenuItemClickListener { item -> handleAction(item) }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.selectionToolbar) { view, insets ->
-            val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
-            val params = view.layoutParams as ViewGroup.MarginLayoutParams
-            if (params.topMargin != topInset) {
-                params.topMargin = topInset
-                view.layoutParams = params
-            }
-            insets
-        }
     }
 
     fun begin(item: HomeItem): Boolean {
@@ -96,7 +84,7 @@ class HomeSelectionController(
     private fun showSelectionToolbar() {
         applyContextVisibility(binding.selectionToolbar.menu)
         toolbarActive = true
-        binding.searchBar.visibility = View.GONE
+        binding.searchBar.visibility = View.INVISIBLE
         binding.selectionToolbar.visibility = View.VISIBLE
     }
 

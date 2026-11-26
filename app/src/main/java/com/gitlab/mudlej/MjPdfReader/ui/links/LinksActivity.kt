@@ -24,7 +24,8 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.core.ui.configureSearchIcon
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
-import com.gitlab.mudlej.MjPdfReader.core.ui.tintIconsForChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.showOptionalIcons
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +37,8 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
     private lateinit var binding: ActivityLinkBinding
     private lateinit var pdfExtractor: PdfExtractor
     private val extractorScreen = ExtractorScreen(this)
-    private val linkAdapter = LinkAdapter(this, this)
+    private val linkAdapter = LinkAdapter(this)
+    private lateinit var listState: ListStateView
     private var links: List<Link> = listOf()
     private var actionBarMenu: Menu? = null
     private val lastPageLiveData = MutableLiveData<Int>()
@@ -47,12 +49,14 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
         applyIncognitoOverlayFromIntent()
         binding = ActivityLinkBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        listState = ListStateView(binding.listState)
+        listState.showLoading()
         setupScreenChrome()
         title = getString(R.string.loading)
 
         showProgressBar()
 
-        extractorScreen.open("Failed to read links! (file move or deleted?)") { extractor ->
+        extractorScreen.open(getString(R.string.file_opening_error)) { extractor ->
             pdfExtractor = extractor
             initLinks()
             initUi()
@@ -100,7 +104,7 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
                     withContext(Dispatchers.Main) {
                         links = snapshot
                         linkAdapter.submitList(snapshot)
-                        binding.message.visibility = View.GONE
+                        listState.hide()
                         actionBarMenu?.let { configureSearchIcon(it, true) }
                     }
                 }
@@ -116,18 +120,11 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
     }
 
     private fun postGettingLinks() {
-        if (links.isNotEmpty()) {
-            binding.message.visibility = View.GONE
-        }
-        else {
-            binding.message.text = getString(R.string.no_links_put_in_pdf)
-        }
+        if (links.isEmpty()) listState.showEmpty(R.drawable.ic_links_in_file, R.string.no_links_put_in_pdf) else listState.hide()
         actionBarMenu?.let { configureSearchIcon(it, links.isNotEmpty()) }
 
-        // set up the title in the App Bar
         title = "${"%,d".format(links.size)} ${getString(R.string.links_in_document)}"
 
-        // show too many results message
         if (links.size > PDF.TOO_MANY_RESULTS) {
             AppSnackbar.make(binding.root,getString(R.string.too_many_results_may_be_slow), Snackbar.LENGTH_INDEFINITE).also {
                 it.setAction(getText(R.string.ok)) { }
@@ -139,7 +136,6 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
     private fun initUi() {
         title = getString(R.string.links_activity_title)
         linkAdapter.submitList(links)
-        linkAdapter.progressBar = binding.progressBar
         binding.linkRecyclerView.apply {
             adapter = linkAdapter
             layoutManager = LinearLayoutManager(this@LinksActivity)
@@ -147,8 +143,8 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.search_menu, menu)
-        menu.tintIconsForChrome(this)
+        menuInflater.inflate(R.menu.annotation_list_menu, menu)
+        menu.showOptionalIcons(this)
         actionBarMenu = menu
         configureSearchIcon(menu, links.isNotEmpty())
         return true
@@ -158,21 +154,29 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
         menu.attachFilterSearchView(
             binding.root,
             onQueryChanged = { query ->
-                linkAdapter.nestedQuery = query
                 binding.progressBar.visibility = View.VISIBLE
                 val filteredList = links.filter {
                     it.url.contains(query, true) || it.text.contains(query, true)
                 }
-                linkAdapter.submitList(filteredList)
-                linkAdapter.notifyDataSetChanged() // because the comparator doesn't see the difference in text style
+                showFiltered(filteredList)
                 filteredList.size
             },
             onClosed = {
-                linkAdapter.submitList(links)
+                showFiltered(links)
                 true
             },
         )
         return super.onPrepareOptionsMenu(menu)
+    }
+
+    private fun showFiltered(filteredList: List<Link>) {
+        linkAdapter.submitList(filteredList) {
+            binding.progressBar.visibility = View.GONE
+        }
+        when {
+            filteredList.isNotEmpty() -> listState.hide()
+            links.isNotEmpty() -> listState.showNoResults()
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

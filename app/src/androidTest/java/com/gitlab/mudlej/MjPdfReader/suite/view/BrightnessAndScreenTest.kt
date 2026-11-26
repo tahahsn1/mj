@@ -12,6 +12,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
+import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import org.junit.Assert.assertEquals
@@ -81,11 +82,25 @@ class BrightnessAndScreenTest : ViewTestCase() {
             ViewUi.screenBrightness(),
             BRIGHTNESS_TOLERANCE,
         )
-        val offenders = SettingsSeeder.preferences.all.keys.filter { it.contains("bright", ignoreCase = true) }
-        assertTrue(
-            "no SharedPreferences key may hold a brightness value, but the store holds $offenders",
-            offenders.isEmpty(),
+        val brightnessKeys = SettingsSeeder.preferences.all.keys.filter { it.contains("bright", ignoreCase = true) }
+        assertEquals(
+            "the only key holding a brightness value is the saved fullscreen configuration",
+            listOf(Preferences.savedFullscreenBrightnessKey),
+            brightnessKeys,
         )
+
+        enterFullscreen()
+        Snackbars.awaitText(
+            ViewUi.string(R.string.fullscreen_memory_restore_prompt, ViewUi.string(R.string.brightness))
+        )
+        Await.assertThroughout(
+            condition = "the brightness override stays absent in fullscreen until Restore is tapped",
+            windowMs = DIALOG_ABSENCE_WINDOW_MS,
+        ) { ViewUi.screenBrightness() == NO_OVERRIDE }
+        tapFullscreenMemoryButton(R.id.fullscreen_memory_restore)
+        Await.until("Restore brings the saved brightness back") {
+            Math.abs(ViewUi.screenBrightness() - applied) < BRIGHTNESS_TOLERANCE
+        }
     }
 
     @Test

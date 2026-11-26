@@ -131,6 +131,8 @@ class BackupSettingsRangeTest {
             Preferences.fullScreenOverlayActionOrderKey,
             Preferences.shortcutBarActionsKey,
             Preferences.shortcutBarActionOrderKey,
+            Preferences.readerMenuQuickActionsKey,
+            Preferences.readerMenuQuickActionOrderKey,
             Preferences.screenOnKey,
             Preferences.spaceBetweenPagesKey,
             Preferences.hideDelayKey,

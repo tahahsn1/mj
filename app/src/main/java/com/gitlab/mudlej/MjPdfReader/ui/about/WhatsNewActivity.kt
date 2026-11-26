@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityWhatsNewBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.WhatsNewRowItemBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.WhatsNewSectionBinding
@@ -68,6 +69,7 @@ class WhatsNewActivity : AppCompatActivity() {
                 rowBinding.rowTitle.setText(change.titleRes)
                 rowBinding.rowBody.setText(change.bodyRes)
             }
+            sectionBinding.sectionRows.updateListGroupPositions()
         }
     }
 

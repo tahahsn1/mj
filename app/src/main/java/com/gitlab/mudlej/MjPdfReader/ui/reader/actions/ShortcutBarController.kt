@@ -3,14 +3,13 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 
 import android.content.Context
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.appcompat.widget.AppCompatImageView
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.ItemReaderShortcutButtonBinding
 
 class ShortcutBarController(
     private val context: Context,
@@ -29,7 +28,7 @@ class ShortcutBarController(
             .forEach { action ->
                 val configuredAction = actionResolver.action(action) ?: return@forEach
                 if (configuredAction.visible) {
-                    binding.secondBarLayout.addView(createButton(action, configuredAction))
+                    addButton(action, configuredAction)
                 }
             }
         updateVisibility()
@@ -45,27 +44,16 @@ class ShortcutBarController(
         }
     }
 
-    private fun createButton(
-        action: ConfigurableAction,
-        configuredAction: ConfiguredAction,
-    ): ImageView {
-        val paddingHorizontal = context.dp(16)
-        val paddingVertical = context.dp(8)
-        return AppCompatImageView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(context.dp(56), context.dp(40))
-            setImageResource(configuredAction.iconRes)
-            contentDescription = context.getString(configuredAction.titleRes)
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical)
-            setOnClickListener { actionResolver.perform(action.id) }
-            setOnLongClickListener {
-                toast(context, configuredAction.titleRes, Toast.LENGTH_SHORT)
-                true
-            }
+    private fun addButton(action: ConfigurableAction, configuredAction: ConfiguredAction) {
+        val button = ItemReaderShortcutButtonBinding.inflate(
+            LayoutInflater.from(context), binding.secondBarLayout, true,
+        ).root
+        button.setIconResource(configuredAction.iconRes)
+        button.contentDescription = context.getString(configuredAction.titleRes)
+        button.setOnClickListener { actionResolver.perform(action.id) }
+        button.setOnLongClickListener {
+            toast(context, configuredAction.titleRes, Toast.LENGTH_SHORT)
+            true
         }
-    }
-
-    private fun Context.dp(value: Int): Int {
-        return (value * resources.displayMetrics.density).toInt()
     }
 }

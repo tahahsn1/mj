@@ -5,30 +5,30 @@ package com.gitlab.mudlej.MjPdfReader.ui.history
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.appDateFormatter
 import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.databinding.RowReadingHistoryBinding
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupAdapter
+import com.google.android.material.listitem.ListItemViewHolder
 import java.time.LocalDateTime
 
 class ReadingHistoryAdapter(
     private val onDeleteClicked: (PdfRecord) -> Unit,
-) : ListAdapter<PdfRecord, ReadingHistoryAdapter.ViewHolder>(RecordDiff) {
+) : ListGroupAdapter<PdfRecord, ReadingHistoryAdapter.ViewHolder>(RecordDiff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = RowReadingHistoryBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(getItem(position))
+    override fun bindRow(holder: ViewHolder, item: PdfRecord) {
+        holder.bind(item)
     }
 
     inner class ViewHolder(
         private val binding: RowReadingHistoryBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    ) : ListItemViewHolder(binding.root) {
 
         fun bind(record: PdfRecord) {
             val context = binding.root.context

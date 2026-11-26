@@ -88,10 +88,8 @@ class SliderSettingsTest : SettingsTestCase() {
     private fun openSlider(rowTitle: String) {
         SettingsScreen.tapRow(rowTitle)
         SettingsDialog.awaitShown()
-        Await.until("the slider dialog binds its seek bar") {
-            SettingsDialog.isShowing() &&
-                com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment.uiDevice
-                    .hasObject(androidx.test.uiautomator.By.clazz("android.widget.SeekBar"))
+        Await.until("the slider dialog binds its slider") {
+            SettingsDialog.isShowing() && runCatching { SettingsDialog.sliderBounds() }.isSuccess
         }
     }
 

@@ -51,11 +51,8 @@ class BookmarkListTest {
             ) { it?.label == "Proof of lemma 3" }
 
             bookmarks.awaitRowTitle(0, "Proof of lemma 3")
-            val subtitle = bookmarks.rowSubtitle(0).orEmpty()
-            assertTrue(
-                "the subtitle must start with the page label, it reads \"$subtitle\"",
-                subtitle.startsWith(bookmarks.pageLabel(10)),
-            )
+            assertEquals("the page tile names the bookmarked page", bookmarks.pageLabel(10), bookmarks.rowPage(0))
+            assertTrue("a labelled row still shows when it was saved", !bookmarks.rowTime(0).isNullOrBlank())
             assertEquals("the list still shows one row", 1, bookmarks.rowCount())
         }
     }
@@ -289,13 +286,13 @@ class BookmarkListTest {
             bookmarks.awaitRowTitle(0, TOC_TWO_LEVEL_PATH)
 
             assertEquals(
-                "an unlabelled row shows the page label in its top row",
+                "an unlabelled row names its page in the page tile",
                 bookmarks.pageLabel(TOC_TWO_LEVEL_PAGE_INDEX + 1),
-                bookmarks.rowTopPage(0),
+                bookmarks.rowPage(0),
             )
             assertTrue(
-                "an unlabelled row shows a relative time beside the page label",
-                !bookmarks.rowTopTime(0).isNullOrBlank(),
+                "an unlabelled row shows a relative time under the path",
+                !bookmarks.rowTime(0).isNullOrBlank(),
             )
         }
 
@@ -305,9 +302,14 @@ class BookmarkListTest {
             bookmarks.awaitRowCount(1)
             bookmarks.awaitRowTitle(0, "Named place")
             bookmarks.awaitRowSubtitle(0, TOC_TWO_LEVEL_PATH)
+            assertEquals(
+                "a labelled row with a path still names its page in the page tile",
+                bookmarks.pageLabel(TOC_TWO_LEVEL_PAGE_INDEX + 1),
+                bookmarks.rowPage(0),
+            )
             assertTrue(
-                "a labelled row with a path shows the page info line",
-                !bookmarks.rowPageInfo(0).isNullOrBlank(),
+                "a labelled row with a path shows a relative time",
+                !bookmarks.rowTime(0).isNullOrBlank(),
             )
         }
     }

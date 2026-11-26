@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateFormat
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -72,7 +73,6 @@ class FullScreenOptionsManager(
 
     init {
         setOnTouchListenerForAll()
-        binding.fullScreenButtonsLayout.background?.mutate()?.alpha = PANEL_BACKGROUND_ALPHA
         binding.fullScreenButtonsLayout.clipToOutline = true
         fixedButtonLabelRes().forEach { (button, labelRes) ->
             TooltipCompat.setTooltipText(button, button.context.getString(labelRes))
@@ -285,20 +285,21 @@ class FullScreenOptionsManager(
     }
 
     private fun makeButtonCircular(button: MaterialButton) {
-        val padding = button.resources.getDimensionPixelSize(R.dimen.fs_button_padding)
-        val iconSize = button.resources.getDimensionPixelSize(R.dimen.fs_button_size)
+        val padding = button.resources.getDimensionPixelSize(R.dimen.reader_overlay_button_padding)
+        button.gravity = Gravity.CENTER
         button.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
         button.iconPadding = 0
         button.setPaddingRelative(padding, button.paddingTop, padding, button.paddingBottom)
-        button.layoutParams.width = iconSize + 2 * padding
+        button.layoutParams.width = LinearLayout.LayoutParams.WRAP_CONTENT
         button.requestLayout()
     }
 
     private fun resetButtonShape(button: MaterialButton) {
-        val padding = button.resources.getDimensionPixelSize(R.dimen.fs_button_padding)
-        val paddingEnd = button.resources.getDimensionPixelSize(R.dimen.fs_button_padding_end)
+        val padding = button.resources.getDimensionPixelSize(R.dimen.reader_overlay_button_padding)
+        val paddingEnd = button.resources.getDimensionPixelSize(R.dimen.reader_overlay_button_padding_end)
+        button.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         button.iconGravity = MaterialButton.ICON_GRAVITY_START
-        button.iconPadding = button.resources.getDimensionPixelSize(R.dimen.fs_button_icon_padding)
+        button.iconPadding = button.resources.getDimensionPixelSize(R.dimen.reader_overlay_button_icon_padding)
         button.setPaddingRelative(padding, button.paddingTop, paddingEnd, button.paddingBottom)
         button.layoutParams.width = LinearLayout.LayoutParams.MATCH_PARENT
         button.requestLayout()
@@ -366,7 +367,7 @@ class FullScreenOptionsManager(
     }
 
     private fun slideOffset(): Float {
-        val offset = SLIDE_OFFSET_DP * binding.root.resources.displayMetrics.density
+        val offset = binding.root.resources.getDimension(R.dimen.spacing_large)
         return if (binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL) offset else -offset
     }
 
@@ -423,11 +424,9 @@ class FullScreenOptionsManager(
     }
 
     companion object {
-        private const val PANEL_BACKGROUND_ALPHA = 240
         private const val SHOW_ANIMATION_MILLIS = 180L
         private const val HIDE_ANIMATION_MILLIS = 150L
         private const val LABEL_ANIMATION_MILLIS = 150L
-        private const val SLIDE_OFFSET_DP = 16f
     }
 
     private data class FullScreenInfoSettings(

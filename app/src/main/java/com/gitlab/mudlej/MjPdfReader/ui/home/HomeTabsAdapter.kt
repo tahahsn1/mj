@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -11,13 +12,14 @@ import com.gitlab.mudlej.MjPdfReader.databinding.PageHomeLibraryBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.PageHomeRecentBinding
 
 class HomeTabsAdapter(
-    private val onPageAttached: (HomeTab, RecyclerView, SwipeRefreshLayout) -> Unit,
+    private val onPageAttached: (HomeTab, PageViewHolder) -> Unit,
 ) : RecyclerView.Adapter<HomeTabsAdapter.PageViewHolder>() {
 
     class PageViewHolder(
+        root: View,
         val swipeRefresh: SwipeRefreshLayout,
         val recyclerView: RecyclerView,
-    ) : RecyclerView.ViewHolder(swipeRefresh)
+    ) : RecyclerView.ViewHolder(root)
 
     override fun getItemCount() = HomeTab.entries.size
 
@@ -25,18 +27,20 @@ class HomeTabsAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        val swipeRefresh = when (HomeTab.entries[viewType]) {
-            HomeTab.RECENT -> PageHomeRecentBinding.inflate(inflater, parent, false).pageSwipeRefresh
-            HomeTab.LIBRARY -> PageHomeLibraryBinding.inflate(inflater, parent, false).pageSwipeRefresh
-            HomeTab.FOLDERS -> PageHomeFoldersBinding.inflate(inflater, parent, false).pageSwipeRefresh
+        return when (HomeTab.entries[viewType]) {
+            HomeTab.RECENT -> PageHomeRecentBinding.inflate(inflater, parent, false).let {
+                PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView)
+            }
+            HomeTab.LIBRARY -> PageHomeLibraryBinding.inflate(inflater, parent, false).let {
+                PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView)
+            }
+            HomeTab.FOLDERS -> PageHomeFoldersBinding.inflate(inflater, parent, false).let {
+                PageViewHolder(it.root, it.pageSwipeRefresh, it.pageRecyclerView)
+            }
         }
-        val recyclerView = swipeRefresh.findViewById<RecyclerView>(
-            com.gitlab.mudlej.MjPdfReader.R.id.pageRecyclerView
-        )
-        return PageViewHolder(swipeRefresh, recyclerView)
     }
 
     override fun onBindViewHolder(holder: PageViewHolder, position: Int) {
-        onPageAttached(HomeTab.entries[position], holder.recyclerView, holder.swipeRefresh)
+        onPageAttached(HomeTab.entries[position], holder)
     }
 }

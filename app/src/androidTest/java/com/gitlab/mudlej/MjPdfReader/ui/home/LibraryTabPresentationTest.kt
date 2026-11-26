@@ -51,7 +51,7 @@ class LibraryTabPresentationTest {
 
     @Before fun setUp() = runBlocking(Dispatchers.Main) {
         val context = ContextThemeWrapper(
-            InstrumentationRegistry.getInstrumentation().targetContext, R.style.HomeTheme,
+            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_App_Home,
         )
         val storage = context.getSharedPreferences("library-tab-presentation-test", Context.MODE_PRIVATE)
         storage.edit().clear().commit()

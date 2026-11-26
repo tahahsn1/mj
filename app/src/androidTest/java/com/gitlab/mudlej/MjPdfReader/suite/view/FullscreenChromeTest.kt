@@ -64,6 +64,36 @@ class FullscreenChromeTest : ViewTestCase() {
     }
 
     @Test
+    @TestId("VIEW-60")
+    fun pageCornersAreSquareInFullscreenAndRoundedAgainOnExit() {
+        openReader()
+        val rounded = TestEnvironment.targetContext.resources.getDimension(R.dimen.corner_small)
+        assertEquals("pages are rounded outside fullscreen by default", rounded, settledFullQuality().cornerRadius)
+
+        enterFullscreen()
+        Await.until("page corners are square in fullscreen") { state().cornerRadius == 0f }
+
+        revealOverlay()
+        tapOverlayButton(R.id.exitFullScreenButton)
+        ViewUi.awaitActionBar(showing = true)
+        Await.until("page corners are rounded again after leaving fullscreen") { state().cornerRadius == rounded }
+    }
+
+    @Test
+    @TestId("VIEW-61")
+    fun pageCornersStaySquareOutsideFullscreenWhenTheSettingIsOff() {
+        SettingsSeeder.seed(Preferences.roundedPageCornersKey, false)
+        openReader()
+        assertEquals("pages are square with the setting off", 0f, settledFullQuality().cornerRadius)
+
+        enterFullscreen()
+        revealOverlay()
+        tapOverlayButton(R.id.exitFullScreenButton)
+        ViewUi.awaitActionBar(showing = true)
+        assertEquals("leaving fullscreen does not round the pages", 0f, settledFullQuality().cornerRadius)
+    }
+
+    @Test
     @TestId("VIEW-06")
     fun aDisabledShortcutBarStaysHiddenAfterLeavingFullscreen() {
         openReader()

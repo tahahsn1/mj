@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Выберите действия для панели инструментов и панели ярлыков</string>
     <string name="intro_custom_direction">Горизонтальное, вертикальное чтение или справа налево</string>
     <string name="intro_custom_controls">Яркость, блокировка масштаба и элементы управления полноэкранным режимом</string>
-    <string name="intro_custom_colors">Динамические цвета, соответствующие вашему устройству</string>
+    <string name="intro_custom_colors">Цветовые темы или динамические цвета, соответствующие вашему устройству</string>
     <string name="intro_skip">Пропустить</string>
     <string name="intro_next">Далее</string>
     <string name="intro_get_started">Начать</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Настройка</string>
     <string name="features_topic_custom_subtitle">Темы, кнопки и память для каждого документа</string>
     <string name="features_custom_colors_title">Темы и динамические цвета</string>
-    <string name="features_custom_colors_body">Светлая, тёмная или системная тема с динамическими цветами вашего устройства на Android 12 и новее.</string>
+    <string name="features_custom_colors_body">Светлая, тёмная или системная тема. Используйте динамические цвета вашего устройства на Android 12 и новее, оставьте цвета MJ PDF или выберите одну из 12 готовых цветовых тем.</string>
     <string name="features_custom_toolbar_title">Кнопки панели инструментов</string>
     <string name="features_custom_toolbar_body">Выберите два действия для панели инструментов читалки с помощью «Основной кнопки панели инструментов» и «Вторичной кнопки панели инструментов».\nТуда можно поместить любое действие: от снимка экрана до инкогнито.</string>
     <string name="features_custom_shortcut_title">Панель ярлыков</string>
@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Запоминается отдельно для каждого документа:\nПозиция чтения и масштаб.\nНаправление чтения и скрытые поля.\nСкорость автопрокрутки.\nПараметры текстового режима.</string>
     <string name="features_custom_languages_title">Языки</string>
     <string name="features_custom_languages_body">Интерфейс доступен на 15 языках.</string>
-    <string name="done">ГОТОВО</string>
     <string name="results">РЕЗУЛЬТАТЫ ПОИСКА</string>
     <string name="search_no_results">Результаты не найдены</string>
     <string name="ok">ОК</string>
@@ -236,7 +235,7 @@
     <string name="settings_reading">Чтение</string>
     <string name="settings_reading_summary">Прокрутка, жесты, перемещение страниц и поведение экрана</string>
     <string name="customize_controls">Настроить элементы управления</string>
-    <string name="customize_controls_summary">Панель инструментов, ярлыки, кнопки полноэкранного режима и информацию в полноэкранном режиме</string>
+    <string name="customize_controls_summary">Панель инструментов, меню, ярлыки, кнопки полноэкранного режима и информацию в полноэкранном режиме</string>
     <string name="settings_text">Текст</string>
     <string name="settings_text_summary">Текстовый режим, выделение текста и поведение копирования</string>
     <string name="settings_highlighting">Подсветка</string>
@@ -382,6 +381,8 @@
     <string name="menu_more">Ещё</string>
     <string name="open_full_menu">Всегда открывать полное меню</string>
     <string name="open_full_menu_summary">Показывать все действия при открытии меню вместо самых частых и кнопки «Ещё».</string>
+    <string name="reader_menu_actions">Действия меню чтения</string>
+    <string name="reader_menu_actions_summary">Выберите, какие действия отображаются при открытии меню перед кнопкой «Ещё».</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Ссылка</string>
     <string name="history_origin_bookmark">Закладка</string>
@@ -531,7 +532,7 @@
     <string name="highlights_saved">Изменения сохранены</string>
     <string name="highlight_failed">Не удалось добавить подсветку</string>
     <string name="search_results">Результаты поиска</string>
-    <string name="search_result_page_label">СТРАНИЦА\n%1$d</string>
+    <string name="search_result_page_label">Страница %1$d</string>
     <string name="copy">Копировать</string>
     <string name="copy_all">Копировать все</string>
     <string name="highlight_update_failed">Не удалось обновить подсветку</string>
@@ -678,6 +679,12 @@
     <string name="scrolling_info_reading_percentage">Процент прочитанного</string>
     <string name="auto_full_screen">Автоматический полноэкранный режим</string>
     <string name="auto_full_screen_summary">При открытии документа автоматически включается полноэкранный режим.</string>
+    <string name="remember_fullscreen_settings">Запоминать настройки полноэкранного режима</string>
+    <string name="remember_fullscreen_settings_summary">При входе в полноэкранный режим предлагать восстановить последние блокировки и яркость.</string>
+    <string name="fullscreen_memory_restore_prompt">Восстановить: %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Блокировка поворота</string>
+    <string name="fullscreen_memory_start_fresh">Начать заново</string>
     <string name="always_horizontal">Всегда в горизонтальном режиме</string>
     <string name="always_horizontal_summary">Всегда использовать горизонтальный режим вместо портретного.</string>
     <string name="dark_theme_for_app">Темная тема интерфейса соответствует системной теме</string>
@@ -727,6 +734,9 @@
     <string name="pdf_page_size">Размер страницы</string>
     <string name="pdf_page_size_mixed">Смешанный</string>
     <string name="pdf_fonts">Шрифты</string>
+    <string name="file_properties_section_document">Документ</string>
+    <string name="file_properties_section_dates">Даты</string>
+    <string name="file_properties_section_technical">Технические данные</string>
     <string name="font_embedded">встроенный</string>
     <string name="font_not_embedded">не встроенный</string>
     <string name="reload_pdf">Перезагрузить PDF</string>
@@ -776,7 +786,6 @@
     <string name="home_filter_not_started">Не начатые</string>
     <string name="home_filter_bookmarked">С закладками</string>
     <string name="home_filter_has_notes">С заметками</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Поиск PDF… найдено: %1$d</string>
     <string name="home_scan_reading_details">Чтение сведений PDF… %1$d из %2$d</string>
     <string name="home_scan_incomplete">Сканирование не завершено… найдено PDF: %1$d</string>
@@ -981,6 +990,20 @@
     <string name="reading_section_layout">Макет и ориентация</string>
     <string name="reading_section_session">Сеанс</string>
     <string name="appearance_section_theme">Тема</string>
+    <string name="color_theme_title">Цветовая тема</string>
+    <string name="color_theme_dynamic">Динамика</string>
+    <string name="color_theme_ruby">Рубин</string>
+    <string name="color_theme_sunset">Закат</string>
+    <string name="color_theme_sand">Песок</string>
+    <string name="color_theme_olive">Олива</string>
+    <string name="color_theme_forest">Лес</string>
+    <string name="color_theme_mint">Мята</string>
+    <string name="color_theme_lagoon">Лагуна</string>
+    <string name="color_theme_ocean">Океан</string>
+    <string name="color_theme_indigo">Индиго</string>
+    <string name="color_theme_lavender">Лаванда</string>
+    <string name="color_theme_rose">Роза</string>
+    <string name="color_theme_graphite">Графит</string>
     <string name="appearance_section_rendering">Отрисовка</string>
     <string name="appearance_section_page">Отображение страницы</string>
     <string name="privacy_section_privacy">Конфиденциальность</string>
@@ -1094,4 +1117,11 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунды</item>
     </plurals>
+    <string name="rounded_page_corners">Скруглять углы страниц</string>
+    <string name="rounded_page_corners_summary">Отключается автоматически в полноэкранном режиме и пока поля скрыты</string>
+    <string name="auto_scroll_reverse">Изменить направление</string>
+    <string name="auto_scroll_slower">Медленнее</string>
+    <string name="auto_scroll_faster">Быстрее</string>
+    <string name="auto_scroll_play">Запустить автопрокрутку</string>
+    <string name="auto_scroll_pause">Приостановить автопрокрутку</string>
 </resources>

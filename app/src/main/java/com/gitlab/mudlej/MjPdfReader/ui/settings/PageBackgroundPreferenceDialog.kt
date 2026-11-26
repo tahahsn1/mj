@@ -3,14 +3,10 @@
 package com.gitlab.mudlej.MjPdfReader.ui.settings
 
 import android.app.Dialog
-import android.content.Context
 import android.content.DialogInterface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -21,7 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
-import com.google.android.material.color.MaterialColors
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
@@ -41,7 +37,7 @@ class PageBackgroundPreferenceDialog : DialogFragment() {
         view.isSaveFromParentEnabled = false
         modeGroup = view.findViewById(R.id.page_background_mode)
         val swatchRow = view.findViewById<LinearLayout>(R.id.page_background_swatches)
-        val preview = view.findViewById<View>(R.id.page_background_preview)
+        val preview = view.findViewById<MaterialCardView>(R.id.page_background_preview)
         val hexLayout = view.findViewById<TextInputLayout>(R.id.page_background_hex_layout)
         hexInput = view.findViewById(R.id.page_background_hex)
         val moreColors = view.findViewById<TextView>(R.id.page_background_more_colors)
@@ -52,34 +48,12 @@ class PageBackgroundPreferenceDialog : DialogFragment() {
         val lightnessSlider = view.findViewById<Slider>(R.id.page_background_lightness)
         sliders = listOf(hueSlider, saturationSlider, lightnessSlider)
 
-        val outlineColor = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOutline)
-        val selectedColor = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary)
-        val previewDrawable = GradientDrawable().apply {
-            cornerRadius = context.dp(8).toFloat()
-            setStroke(context.dp(1), outlineColor)
-        }
-        preview.background = previewDrawable
-
         var updatingText = false
-        val swatchViews = pageBackgroundSwatches.map { color ->
-            View(context).apply {
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(color)
-                }
-                layoutParams = FrameLayout.LayoutParams(context.dp(32), context.dp(32), Gravity.CENTER)
-            }
-        }
+        lateinit var swatchCells: List<View>
 
         fun showColor(color: Int?) {
-            previewDrawable.setColor(color ?: 0)
-            swatchViews.forEachIndexed { index, swatch ->
-                val selected = pageBackgroundSwatches[index] == color
-                (swatch.background as GradientDrawable).setStroke(
-                    context.dp(if (selected) 3 else 1),
-                    if (selected) selectedColor else outlineColor,
-                )
-            }
+            preview.showColorPreview(color)
+            swatchCells.forEachIndexed { index, cell -> cell.isSelected = pageBackgroundSwatches[index] == color }
         }
 
         var updatingSliders = false
@@ -117,17 +91,11 @@ class PageBackgroundPreferenceDialog : DialogFragment() {
             )
         }
 
-        swatchViews.forEachIndexed { index, swatch ->
-            val cell = FrameLayout(context).apply {
-                layoutParams = LinearLayout.LayoutParams(0, context.dp(40), 1f)
-                contentDescription = formatHexColor(pageBackgroundSwatches[index])
-                addView(swatch)
-                setOnClickListener {
-                    setHexText(pageBackgroundSwatches[index])
-                    setMode(PageBackgroundMode.CUSTOM)
-                }
+        swatchCells = pageBackgroundSwatches.map { color ->
+            swatchRow.addColorSwatch(color) {
+                setHexText(color)
+                setMode(PageBackgroundMode.CUSTOM)
             }
-            swatchRow.addView(cell)
         }
         hexInput.doAfterTextChanged { text ->
             if (updatingText) return@doAfterTextChanged
@@ -229,7 +197,3 @@ private val PAGE_BACKGROUND_MODE_BUTTONS = mapOf(
     PageBackgroundMode.PDF_THEME to R.id.page_background_follow_pdf,
     PageBackgroundMode.CUSTOM to R.id.page_background_custom,
 )
-
-private fun Context.dp(value: Int): Int {
-    return (value * resources.displayMetrics.density).toInt()
-}

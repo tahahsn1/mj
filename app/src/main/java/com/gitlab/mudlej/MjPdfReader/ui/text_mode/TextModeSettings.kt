@@ -4,9 +4,9 @@ package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.Color
 import android.graphics.Typeface
-import android.view.View
+import androidx.annotation.ColorRes
+import androidx.core.content.ContextCompat
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.google.android.material.color.MaterialColors
@@ -87,27 +87,38 @@ data class TextModeSettings(
     }
 }
 
-enum class ReaderTheme {
-    SYSTEM,
-    LIGHT,
-    SEPIA,
-    DARK,
-    BLACK,
-    DRACULA;
+enum class ReaderTheme(
+    @ColorRes private val background: Int,
+    @ColorRes private val text: Int,
+    @ColorRes private val label: Int,
+    @ColorRes private val pill: Int,
+) {
+    SYSTEM(0, 0, 0, 0),
+    LIGHT(R.color.text_mode_light_background, R.color.text_mode_light_text, R.color.text_mode_light_label, R.color.text_mode_light_pill),
+    SEPIA(R.color.text_mode_sepia_background, R.color.text_mode_sepia_text, R.color.text_mode_sepia_label, R.color.text_mode_sepia_pill),
+    DARK(R.color.text_mode_dark_background, R.color.text_mode_dark_text, R.color.text_mode_dark_label, R.color.text_mode_dark_pill),
+    BLACK(R.color.text_mode_black_background, R.color.text_mode_black_text, R.color.text_mode_black_label, R.color.text_mode_black_pill),
+    DRACULA(R.color.text_mode_dracula_background, R.color.text_mode_dracula_text, R.color.text_mode_dracula_label, R.color.text_mode_dracula_pill);
 
-    fun colors(view: View): ReaderThemeColors {
-        return when (this) {
-            SYSTEM -> ReaderThemeColors(
-                background = MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurface, Color.WHITE),
-                text = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface, Color.BLACK),
-                label = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.DKGRAY),
+    fun colors(context: Context): ReaderThemeColors {
+        if (this == SYSTEM) {
+            return ReaderThemeColors(
+                background = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, TAG),
+                text = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, TAG),
+                label = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, TAG),
+                pill = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, TAG),
             )
-            LIGHT -> ReaderThemeColors(Color.rgb(250, 250, 247), Color.rgb(28, 28, 28), Color.rgb(94, 94, 94))
-            SEPIA -> ReaderThemeColors(Color.rgb(244, 236, 216), Color.rgb(43, 33, 24), Color.rgb(105, 82, 58))
-            DARK -> ReaderThemeColors(Color.rgb(30, 31, 34), Color.rgb(232, 234, 237), Color.rgb(176, 180, 186))
-            BLACK -> ReaderThemeColors(Color.BLACK, Color.rgb(238, 238, 238), Color.rgb(180, 180, 180))
-            DRACULA -> ReaderThemeColors(Color.rgb(40, 42, 54), Color.rgb(248, 248, 242), Color.rgb(98, 114, 164))
         }
+        return ReaderThemeColors(
+            background = ContextCompat.getColor(context, background),
+            text = ContextCompat.getColor(context, text),
+            label = ContextCompat.getColor(context, label),
+            pill = ContextCompat.getColor(context, pill),
+        )
+    }
+
+    private companion object {
+        const val TAG = "ReaderTheme"
     }
 }
 
@@ -115,6 +126,7 @@ data class ReaderThemeColors(
     val background: Int,
     val text: Int,
     val label: Int,
+    val pill: Int,
 )
 
 enum class ReaderFontFamily {
@@ -127,14 +139,6 @@ enum class ReaderFontFamily {
             SANS -> Typeface.SANS_SERIF
             SERIF -> Typeface.SERIF
             MONO -> Typeface.MONOSPACE
-        }
-    }
-
-    fun label(context: Context): String {
-        return when (this) {
-            SANS -> context.getString(R.string.text_mode_font_sans)
-            SERIF -> context.getString(R.string.text_mode_font_serif)
-            MONO -> context.getString(R.string.text_mode_font_mono)
         }
     }
 }

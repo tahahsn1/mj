@@ -8,12 +8,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.ui.reader.showHowToExitFullscreenDialog
-import com.gitlab.mudlej.MjPdfReader.core.ui.ColorUtil
+import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 
 class FullscreenController(
     private val activity: AppCompatActivity,
@@ -25,33 +26,88 @@ class FullscreenController(
     private val zoomSwipeLockController: ZoomSwipeLockController,
     private val brightnessController: BrightnessController,
     private val updateShortcutBarVisibility: () -> Unit,
+    private val applyPageCorners: () -> Unit,
+    private val lockOrientation: (Int) -> Unit,
+    private val setAsideJumpBackPopups: () -> () -> Unit,
 ) {
 
     private var searchBarTopBottomInWindow = 0
+    private val memory = FullscreenMemory(PreferencesFullscreenSettingsStore(pref), vm.fullscreenMemoryEntry)
+    private val memoryBar = FullscreenMemoryBar(binding.root)
 
     init {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { view, insets ->
             applyOverlayColumnInsets()
+            if (vm.isFullScreenToggled && insets.isVisible(WindowInsetsCompat.Type.statusBars())) {
+                view.post(::rehideSystemBars)
+            }
             insets
         }
     }
 
     fun toggleFullscreen() {
         if (!vm.isFullScreenToggled) {
-            hideSystemUi()
-            vm.isFullScreenToggled = true
-            fullScreenOptionsManager.hideAll()
-
-            if (pref.getShowExitFullscreenTip()) {
-                showHowToExitFullscreenDialog(activity, pref)
-            }
+            enterFullscreen(offerRestore = true)
         }
         else {
+            memoryBar.dismiss()
+            memory.onLeave(currentSettings())
             vm.isFullScreenToggled = false
             showSystemUi()
             fullScreenOptionsManager.showAllTemporarilyOrHide()
         }
     }
+
+    fun rememberWhileLeavingReader() {
+        if (vm.isFullScreenToggled) {
+            memory.remember(currentSettings())
+        }
+    }
+
+    private fun enterFullscreen(offerRestore: Boolean) {
+        vm.isFullScreenToggled = true
+        hideSystemUi()
+        fullScreenOptionsManager.hideAll()
+
+        val offer = if (offerRestore) memory.offerOnEntry(currentSettings()) else emptyList()
+        if (pref.getShowExitFullscreenTip()) {
+            showHowToExitFullscreenDialog(activity, pref) { showRestoreOffer(offer) }
+        } else {
+            showRestoreOffer(offer)
+        }
+    }
+
+    private fun showRestoreOffer(settings: List<FullscreenSetting>) {
+        if (settings.isEmpty() || !vm.isFullScreenToggled || activity.isFinishing || activity.isDestroyed) {
+            return
+        }
+        val bringBackJumpBackPopups = setAsideJumpBackPopups()
+        memoryBar.show(
+            settings,
+            onRestore = { applySettings(memory.restore()) },
+            onStartFresh = memory::startFresh,
+            onHideForSession = memory::hideForSession,
+            onGone = bringBackJumpBackPopups,
+        )
+    }
+
+    private fun applySettings(settings: FullscreenSettings) {
+        if (settings.zoomLock) {
+            zoomSwipeLockController.disableZooming()
+        }
+        if (settings.horizontalLock) {
+            zoomSwipeLockController.disableHorizontalSwiping()
+        }
+        settings.rotationLock?.let { lockOrientation(it.orientation) }
+        settings.brightness?.let(brightnessController::applyBrightnessOverride)
+    }
+
+    private fun currentSettings() = FullscreenSettings(
+        zoomLock = vm.zoomLocked,
+        horizontalLock = vm.horizontalSwipeLocked,
+        rotationLock = RotationLock.of(vm.userOrientationLock),
+        brightness = brightnessController.brightnessOverride(),
+    )
 
     fun exitFullscreen() {
         toggleFullscreen()
@@ -78,31 +134,41 @@ class FullscreenController(
 
     fun checkAutoFullScreen() {
         if (pref.getAutoFullScreen() && !vm.isFullScreenToggled) {
-            toggleFullscreen()
+            enterFullscreen(offerRestore = true)
         }
     }
 
     fun restoreFullScreenIfNeeded() {
         if (vm.isFullScreenToggled) {
-            vm.isFullScreenToggled = false
-            toggleFullscreen()
+            enterFullscreen(offerRestore = false)
         }
     }
 
     fun refreshOnWindowFocus(hasFocus: Boolean) {
         if (hasFocus && vm.isFullScreenToggled) {
-            ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
+            WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
+        }
+    }
+
+    private fun rehideSystemBars() {
+        if (vm.isFullScreenToggled && activity.hasWindowFocus()) {
+            WindowInsetsControllerCompat(activity.window, activity.window.decorView)
+                .hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 
     private fun showSystemUi() {
-        ColorUtil.colorize(activity, activity.window, activity.supportActionBar)
+        WindowChrome.show(
+            activity, activity.window, activity.supportActionBar, PdfThemeController.pageBackgroundColor(activity, pref),
+        )
         activity.supportActionBar?.show()
         binding.appBarBottomShadow.visibility = View.VISIBLE
         if (pref.getSecondBarEnabled()) {
             updateShortcutBarVisibility()
         }
         binding.pdfView.scrollHandle?.setTopReachLimit(0)
+        applyDeskMargin(activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin))
+        applyPageCorners()
         applyOverlayColumnInsets()
     }
 
@@ -110,9 +176,21 @@ class FullscreenController(
         activity.supportActionBar?.hide()
         binding.appBarBottomShadow.visibility = View.GONE
         binding.secondBarScrollView.visibility = View.GONE
-        ColorUtil.enterFullscreen(activity.window, drawUnderCutout = true)
+        WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
+        applyDeskMargin(0)
+        applyPageCorners()
         applyOverlayColumnInsets()
+    }
+
+    private fun applyDeskMargin(margin: Int) {
+        val params = binding.pdfView.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (params.leftMargin == margin && params.rightMargin == margin) {
+            return
+        }
+        params.leftMargin = margin
+        params.rightMargin = margin
+        binding.pdfView.layoutParams = params
     }
 
     private fun statusBarInset(): Int {
@@ -126,8 +204,8 @@ class FullscreenController(
     }
 
     private fun applyOverlayColumnInsets() {
-        val base = activity.resources.getDimensionPixelSize(R.dimen.fs_panel_margin)
-        val topBase = activity.resources.getDimensionPixelSize(R.dimen.fs_panel_margin_top)
+        val base = activity.resources.getDimensionPixelSize(R.dimen.reader_overlay_margin)
+        val topBase = activity.resources.getDimensionPixelSize(R.dimen.reader_overlay_panel_margin_top)
         val cutout = if (vm.isFullScreenToggled) overlayCutoutInsets() else Insets.NONE
         val isRtl = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val startInset = if (isRtl) cutout.right else cutout.left

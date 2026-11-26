@@ -32,7 +32,7 @@ class PageThumbnailGridAdapter(
         holder.renderJob?.cancel()
         val binding = holder.binding
         binding.pageNumber.text = (position + 1).toString()
-        applyCurrentPageStroke(binding.pageCard, position == currentPageIndex)
+        markCurrentPage(binding.root, binding.pageCard, position == currentPageIndex)
         binding.pageCard.setOnClickListener { onPageClicked(holder.bindingAdapterPosition) }
         holder.renderJob = cache.bind(binding.pageImage, position, cellWidthPx)
     }

@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">ツールバーとショートカットバーの操作を選択</string>
     <string name="intro_custom_direction">横方向、縦方向、右から左への読書に対応</string>
     <string name="intro_custom_controls">明るさ、拡大率の固定、全画面表示を操作</string>
-    <string name="intro_custom_colors">端末の配色に合わせたダイナミックカラー</string>
+    <string name="intro_custom_colors">カラーテーマ、または端末の配色に合わせたダイナミックカラー</string>
     <string name="intro_skip">スキップ</string>
     <string name="intro_next">次へ</string>
     <string name="intro_get_started">使い始める</string>
@@ -217,7 +217,7 @@
     <string name="features_topic_custom">カスタマイズ</string>
     <string name="features_topic_custom_subtitle">テーマ、ボタン、文書ごとの設定の記憶</string>
     <string name="features_custom_colors_title">テーマとダイナミックカラー</string>
-    <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では、端末の配色を使うダイナミックカラーにも対応しています。</string>
+    <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では端末の配色を使うダイナミックカラーを選ぶか、MJ PDFの配色のまま使うか、用意された12種類のカラーテーマから選べます。</string>
     <string name="features_custom_toolbar_title">ツールバーのボタン</string>
     <string name="features_custom_toolbar_body">「ツールバーのメインボタン」と「ツールバーのサブボタン」で、読書画面のツールバーに置く2つの操作を選べます。\nスクリーンショットからシークレットモードまで、どの操作でも配置できます。</string>
     <string name="features_custom_shortcut_title">ショートカットバー</string>
@@ -228,7 +228,6 @@
     <string name="features_custom_per_document_body">次の項目は文書ごとに記憶されます。\n読んでいる位置とズーム倍率。\n読む方向と余白の非表示設定。\n自動スクロールの速度。\nテキストモードの設定。</string>
     <string name="features_custom_languages_title">言語</string>
     <string name="features_custom_languages_body">アプリの表示は15言語に対応しています。</string>
-    <string name="done">完了</string>
     <string name="results">すべての検索結果</string>
     <string name="search_no_results">検索結果がありません</string>
     <string name="ok">OK</string>
@@ -264,7 +263,7 @@
     <string name="settings_reading">読書</string>
     <string name="settings_reading_summary">スクロール、ジェスチャー、ページ移動、画面の動作</string>
     <string name="customize_controls">操作をカスタマイズ</string>
-    <string name="customize_controls_summary">ツールバー、ショートカット、全画面表示時のボタンと情報</string>
+    <string name="customize_controls_summary">ツールバー、メニュー、ショートカット、全画面表示時のボタンと情報</string>
     <string name="settings_text">テキストと検索</string>
     <string name="settings_text_summary">テキストモード、選択、コピー、文書内検索</string>
     <string name="settings_highlighting">ハイライト</string>
@@ -372,6 +371,20 @@
     <string name="reading_mode_single_page">単ページ</string>
     <string name="reading_section_session">読書中の動作</string>
     <string name="appearance_section_theme">テーマ</string>
+    <string name="color_theme_title">カラーテーマ</string>
+    <string name="color_theme_dynamic">ダイナミック</string>
+    <string name="color_theme_ruby">ルビー</string>
+    <string name="color_theme_sunset">サンセット</string>
+    <string name="color_theme_sand">サンド</string>
+    <string name="color_theme_olive">オリーブ</string>
+    <string name="color_theme_forest">フォレスト</string>
+    <string name="color_theme_mint">ミント</string>
+    <string name="color_theme_lagoon">ラグーン</string>
+    <string name="color_theme_ocean">オーシャン</string>
+    <string name="color_theme_indigo">インディゴ</string>
+    <string name="color_theme_lavender">ラベンダー</string>
+    <string name="color_theme_rose">ローズ</string>
+    <string name="color_theme_graphite">グラファイト</string>
     <string name="appearance_section_rendering">描画</string>
     <string name="appearance_section_page">ページ表示</string>
     <string name="privacy_section_privacy">プライバシー</string>
@@ -427,6 +440,8 @@
     <string name="menu_more">その他</string>
     <string name="open_full_menu">常にすべてのメニューを開く</string>
     <string name="open_full_menu_summary">メニューを開いたとき、よく使う項目と「その他」ボタンではなく、すべての操作を表示します。</string>
+    <string name="reader_menu_actions">リーダーメニューの操作</string>
+    <string name="reader_menu_actions_summary">メニューを開いたとき、「その他」の前に表示する操作を選びます。</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">リンク</string>
     <string name="history_origin_bookmark">しおり</string>
@@ -630,7 +645,7 @@
     <string name="annotation_save_different_file_message">%1$s は現在読んでいるファイルではありません。この文書の内容で置き換えられ、元の内容は復元できなくなります。</string>
     <string name="annotation_save_overwrite_action">上書き</string>
     <string name="search_results">検索結果</string>
-    <string name="search_result_page_label">ページ\n%1$d</string>
+    <string name="search_result_page_label">ページ %1$d</string>
     <string name="copy">コピー</string>
     <string name="copy_all">すべてコピー</string>
     <string name="highlight_update_failed">ハイライトを更新できませんでした</string>
@@ -777,6 +792,12 @@
     <string name="scrolling_info_reading_percentage">読書の進捗率</string>
     <string name="auto_full_screen">全画面表示で開く</string>
     <string name="auto_full_screen_summary">文書を開くと自動で全画面表示にします。</string>
+    <string name="remember_fullscreen_settings">全画面表示の設定を記憶</string>
+    <string name="remember_fullscreen_settings_summary">全画面表示にするときに、前回のロックと明るさを復元するか確認します。</string>
+    <string name="fullscreen_memory_restore_prompt">「%1$s」を復元しますか？</string>
+    <string name="fullscreen_memory_item_separator">"、"</string>
+    <string name="fullscreen_memory_rotation_lock">回転を固定</string>
+    <string name="fullscreen_memory_start_fresh">初期状態で開始</string>
     <string name="always_horizontal">常に横向きで開く</string>
     <string name="always_horizontal_summary">PDFを開くと画面を横向きにします。</string>
     <string name="dark_theme_for_app">アプリのテーマ</string>
@@ -827,6 +848,9 @@
     <string name="pdf_page_size">ページサイズ</string>
     <string name="pdf_page_size_mixed">複数のサイズが混在</string>
     <string name="pdf_fonts">フォント</string>
+    <string name="file_properties_section_document">ドキュメント</string>
+    <string name="file_properties_section_dates">日付</string>
+    <string name="file_properties_section_technical">技術情報</string>
     <string name="font_embedded">埋め込み済み</string>
     <string name="font_not_embedded">埋め込みなし</string>
     <string name="reload_pdf">PDFを再読み込み</string>
@@ -877,7 +901,6 @@
     <string name="home_filter_not_started">未読</string>
     <string name="home_filter_bookmarked">しおりあり</string>
     <string name="home_filter_has_notes">メモあり</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDFを検索中… %1$d件見つかりました</string>
     <string name="home_scan_reading_details">PDFの詳細を読み込み中… %1$d/%2$d</string>
     <string name="home_scan_incomplete">スキャン未完了… %1$d件のPDFが見つかりました</string>
@@ -1063,4 +1086,11 @@
     <plurals name="hide_delay_seconds">
         <item quantity="other">%d秒</item>
     </plurals>
+    <string name="rounded_page_corners">ページの角を丸くする</string>
+    <string name="rounded_page_corners_summary">全画面表示中と余白を非表示にしている間は自動的にオフになります</string>
+    <string name="auto_scroll_reverse">方向を反転</string>
+    <string name="auto_scroll_slower">遅くする</string>
+    <string name="auto_scroll_faster">速くする</string>
+    <string name="auto_scroll_play">自動スクロールを開始</string>
+    <string name="auto_scroll_pause">自動スクロールを一時停止</string>
 </resources>

@@ -16,6 +16,8 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.suite.privacy.PrivacyReader
+import com.gitlab.mudlej.MjPdfReader.suite.privacy.PrivacyStores
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.robot.SelectionRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
@@ -30,6 +32,7 @@ class ArtifactReader {
     private val reader = ReaderRobot()
     private val selection = SelectionRobot()
     private val selectionDriver = SelectionDriver(reader, selection)
+    private val privacy = PrivacyReader(reader)
 
     fun state(): ReaderState = reader.readState()
 
@@ -97,6 +100,20 @@ class ArtifactReader {
     ) {
         selectWordOnCurrentPage(horizontalFraction, verticalFraction)
         highlightSelection(colour)
+    }
+
+    fun carryHighlightIntoIncognito() {
+        val documentUri = privacy.documentUri()
+        highlightWordOnCurrentPage()
+        privacy.awaitDirtyFab(visible = true)
+        PrivacyStores.drainJournalWriter(documentUri)
+        privacy.toggleIncognito()
+        privacy.awaitIncognitoIcon(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
+        awaitReady()
+        Await.until("the highlight made before incognito is still unsaved", Await.LONG_TIMEOUT_MS) {
+            reader.readStateOrNull()?.hasUnsavedAnnotations == true
+        }
+        privacy.awaitDirtyFab(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
     }
 
     fun highlightExtractedRangeOnCurrentPage(

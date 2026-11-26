@@ -4,17 +4,14 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.navigation
 
 import android.app.Activity
 import android.content.Intent
-import android.content.res.ColorStateList
-import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
-import android.widget.ImageButton
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -28,15 +25,13 @@ import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.pdf.SearchResult
 import com.gitlab.mudlej.MjPdfReader.pdf.grantPdfReadAccess
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.SnackbarSearchControlsBinding
 import com.gitlab.mudlej.MjPdfReader.ui.search.SearchActivity
 import com.gitlab.mudlej.MjPdfReader.ui.search.SearchCoordinator
 import com.gitlab.mudlej.MjPdfReader.ui.search.SearchSessionCache
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.text.NormalizedTextMapper
 import com.github.barteksc.pdfviewer.PDFView
-import com.google.android.material.color.MaterialColors
-import com.google.android.material.shape.MaterialShapeDrawable
-import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,8 +64,8 @@ class SearchNavigationController(
     private var counterView: TextView? = null
     private var messageView: TextView? = null
     private var pendingLabelRestore: Runnable? = null
-    private var previousButton: ImageButton? = null
-    private var nextButton: ImageButton? = null
+    private var previousButton: View? = null
+    private var nextButton: View? = null
     private var showHitJob: Job? = null
     private var rawTextCachePage = -1
     private var rawTextCache: String? = null
@@ -306,7 +301,7 @@ class SearchNavigationController(
             return
         }
         val bar = AppSnackbar.make(binding.root, activity.getString(R.string.results), Snackbar.LENGTH_INDEFINITE)
-        bar.setAction(activity.getString(R.string.done)) {
+        bar.setAction(activity.getString(R.string.cleared_done)) {
             SearchCoordinator.cancel(pdf.fileHash, query, ignoreAccents)
             unsubscribeFromActiveSearch()
             clearHighlight()
@@ -346,70 +341,19 @@ class SearchNavigationController(
                 view.viewTreeObserver.removeOnGlobalLayoutListener(marginRefresher)
             }
         })
-        val textView = bar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
-        textView.paintFlags = textView.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-        textView.setOnClickListener { openResultsList() }
+        val textView = bar.actionMessage { openResultsList() }
         messageView = textView
-        val density = activity.resources.displayMetrics.density
-        val onSurface = MaterialColors.getColor(binding.root, com.google.android.material.R.attr.colorOnSurface)
-        val highlight = ColorStateList.valueOf(
-            MaterialColors.getColor(binding.root, android.R.attr.colorControlHighlight)
-        )
-
-        fun borderlessRipple(cornerSize: Float): RippleDrawable {
-            val shape = ShapeAppearanceModel.builder().setAllCornerSizes(cornerSize).build()
-            return RippleDrawable(highlight, null, MaterialShapeDrawable(shape))
-        }
-
-        (textView.parent as? LinearLayout)?.let { content ->
-            val buttonSize = (40 * density).toInt()
-
-            fun navigationButton(
-                iconRes: Int,
-                descriptionRes: Int,
-                marginStartDp: Int,
-                marginEndDp: Int,
-                onClick: () -> Unit,
-            ): ImageButton {
-                return ImageButton(activity).apply {
-                    layoutParams = LinearLayout.LayoutParams(buttonSize, buttonSize).apply {
-                        gravity = Gravity.CENTER_VERTICAL
-                        marginStart = (marginStartDp * density).toInt()
-                        marginEnd = (marginEndDp * density).toInt()
-                    }
-                    setImageResource(iconRes)
-                    imageTintList = ColorStateList.valueOf(onSurface)
-                    background = borderlessRipple(buttonSize / 2f)
-                    contentDescription = activity.getString(descriptionRes)
-                    setOnClickListener { onClick() }
-                }
+        (textView.parent as? ViewGroup)?.let { content ->
+            val controls = SnackbarSearchControlsBinding.inflate(LayoutInflater.from(content.context), content)
+            content.findViewById<View>(com.google.android.material.R.id.snackbar_action)?.let { action ->
+                content.removeView(action)
+                content.addView(action)
             }
-
-            val previous = navigationButton(R.drawable.ic_chevron_left, R.string.previous_search_result, 12, 10, ::showPrevious)
-            val counter = TextView(activity).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply {
-                    gravity = Gravity.CENTER_VERTICAL
-                    marginStart = (4 * density).toInt()
-                    marginEnd = (4 * density).toInt()
-                }
-                minWidth = (48 * density).toInt()
-                setPadding((8 * density).toInt(), 0, (8 * density).toInt(), 0)
-                gravity = Gravity.CENTER
-                setTextColor(onSurface)
-                textSize = 14f
-            }
-            val next = navigationButton(R.drawable.ic_chevron_right, R.string.next_search_result, 10, 12, ::showNext)
-
-            val insertIndex = content.indexOfChild(textView) + 1
-            content.addView(previous, insertIndex)
-            content.addView(counter, insertIndex + 1)
-            content.addView(next, insertIndex + 2)
-            previousButton = previous
-            counterView = counter
-            nextButton = next
+            controls.searchPreviousButton.setOnClickListener { showPrevious() }
+            controls.searchNextButton.setOnClickListener { showNext() }
+            previousButton = controls.searchPreviousButton
+            counterView = controls.searchCounter
+            nextButton = controls.searchNextButton
         }
         snackbar = bar
         bar.show()
@@ -605,7 +549,7 @@ class SearchNavigationController(
         setButtonEnabled(nextButton, cursor.hits.size > 1)
     }
 
-    private fun setButtonEnabled(button: ImageButton?, enabled: Boolean) {
+    private fun setButtonEnabled(button: View?, enabled: Boolean) {
         button?.isEnabled = enabled
         button?.alpha = if (enabled) 1f else 0.35f
     }
@@ -613,9 +557,9 @@ class SearchNavigationController(
     private fun enterNoResultsState() {
         val label = messageView ?: return
         label.text = activity.getString(R.string.search_no_results)
-        label.paintFlags = label.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
         label.setOnClickListener(null)
         label.isClickable = false
+        label.isEnabled = false
     }
 
     private fun openResultsList() {

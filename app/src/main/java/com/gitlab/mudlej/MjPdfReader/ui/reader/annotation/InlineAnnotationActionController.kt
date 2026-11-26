@@ -8,12 +8,10 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.RectF
 import android.util.Patterns
-import android.util.TypedValue
-import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.github.barteksc.pdfviewer.PDFView
@@ -31,6 +29,7 @@ import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationSettings
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationUrlBuilder
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.ItemColorSwatchBinding
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.WebSearch
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
@@ -39,8 +38,6 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.ui.reader.share.showShareQuoteDialog
 import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
-import com.google.android.material.card.MaterialCardView
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import java.util.UUID
@@ -122,38 +119,35 @@ class InlineAnnotationActionController(
 
     fun rebuildHighlightSwatches() {
         val container = binding.textSelectionActionContent
-        val density = container.resources.displayMetrics.density
+        val inflater = LayoutInflater.from(container.context)
         swatchIds.forEach { id -> container.findViewById<View>(id)?.let(container::removeView) }
         swatchIds.clear()
         swatchColors.clear()
         getHighlightColors().forEach { color ->
-            val swatchButton = FrameLayout(container.context).apply {
-                id = View.generateViewId()
-                layoutParams = ConstraintLayout.LayoutParams((40 * density).toInt(), (40 * density).toInt())
-                val backgroundValue = TypedValue()
-                context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, backgroundValue, true)
-                setBackgroundResource(backgroundValue.resourceId)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { applyHighlightColor(color) }
-            }
-            val swatchCard = MaterialCardView(container.context).apply {
-                layoutParams = FrameLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt(), Gravity.CENTER)
-                radius = 18 * density
-                cardElevation = 0f
-                setCardBackgroundColor(color)
-                strokeColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutline)
-                strokeWidth = density.toInt().coerceAtLeast(1)
-            }
-            swatchButton.addView(swatchCard)
-            container.addView(swatchButton)
-            swatchIds.add(swatchButton.id)
-            swatchColors[swatchButton.id] = color
+            val swatch = ItemColorSwatchBinding.inflate(inflater, container, false)
+            swatch.root.id = View.generateViewId()
+            swatch.swatchColor.setCardBackgroundColor(color)
+            swatch.root.setOnClickListener { applyHighlightColor(color) }
+            container.addView(swatch.root)
+            swatchIds.add(swatch.root.id)
+            swatchColors[swatch.root.id] = color
         }
         binding.textSelectionSwatchFlow.referencedIds =
             (listOf(binding.textSelectionStyleButton.id) + swatchIds).toIntArray()
         applyStyleState(activeHighlightAnnotation?.underline ?: getUnderlineStyle())
         activeNote?.let { setSwatchesVisible(it.editable) }
+        markActiveSwatch()
+    }
+
+    private fun markActiveSwatch() {
+        val active = activeNote?.color
+            ?: activeHighlightAnnotation?.let { binding.pdfView.getHighlightAnnotationColor(it) }
+        val container = binding.textSelectionActionContent
+        swatchIds.forEach { id ->
+            val swatch = container.findViewById<View>(id) ?: return@forEach
+            val color = swatchColors[id]
+            swatch.isSelected = active != null && color != null && color and RGB_MASK == active and RGB_MASK
+        }
     }
 
     private fun applyStyleState(underline: Boolean) {
@@ -336,6 +330,7 @@ class InlineAnnotationActionController(
             R.string.delete_note_title,
             activity.getString(R.string.delete_page_note_message),
             R.string.delete,
+            destructive = true,
         ) {
             if (noteController.delete(note)) {
                 hideActions()
@@ -437,6 +432,7 @@ class InlineAnnotationActionController(
         params.verticalBias = if (selectionNearBottom) 0f else 1f
         card.layoutParams = params
         card.visibility = View.VISIBLE
+        markActiveSwatch()
         applySearchWebButtonState()
         refreshCardRendering()
     }
@@ -479,6 +475,7 @@ class InlineAnnotationActionController(
         val note = activeNote
         if (note != null) {
             noteController.recolor(note, color)?.let { activeNote = it }
+            markActiveSwatch()
             return
         }
         val annotation = activeHighlightAnnotation
@@ -569,6 +566,7 @@ class InlineAnnotationActionController(
             R.string.delete_note_title,
             activity.getString(R.string.delete_note_message),
             R.string.delete,
+            destructive = true,
         ) {
             applyNoteToAnnotation(annotation, "")
         }
@@ -792,6 +790,8 @@ class InlineAnnotationActionController(
         }
     }
 }
+
+private const val RGB_MASK = 0xFFFFFF
 
 internal fun dictionaryCandidate(text: String): String? {
     val word = text.trim { !it.isLetterOrDigit() }

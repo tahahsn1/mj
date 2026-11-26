@@ -46,7 +46,7 @@ object SaveActions {
         val label = AnnotationDialogs.string(labelRes)
         openActionsDialog()
         Dialogs.expandReaderMenu()
-        AnnotationDialogs.awaitTextShown(label)
+        Await.until("the reader menu holds a \"$label\" tile") { Dialogs.menuHoldsActionTile(label) }
         onView(withContentDescription(label)).inRoot(isDialog())
             .perform(ViewActions.scrollTo(), ViewActions.click())
         TestEnvironment.waitForIdleSync()

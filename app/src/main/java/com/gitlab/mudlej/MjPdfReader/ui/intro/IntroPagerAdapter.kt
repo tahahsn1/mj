@@ -2,8 +2,6 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.intro
 
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.text.Spanned
 import android.text.method.LinkMovementMethod
 import android.text.style.URLSpan
@@ -15,12 +13,13 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.MainThread
 import androidx.annotation.StringRes
 import androidx.core.text.HtmlCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.IntroFeatureRowItemBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.IntroPageItemBinding
-import com.google.android.material.color.MaterialColors
 
 class IntroPage(
     @DrawableRes val iconRes: Int,
@@ -99,26 +98,10 @@ class IntroPagerAdapter(
     }
 
     private fun bindIcon(binding: IntroPageItemBinding, page: IntroPage) {
-        val icon = binding.pageIcon
-        val card = binding.iconCard
-        icon.setImageResource(page.iconRes)
-        val iconSize: Int
-        if (page.isLogo) {
-            card.setCardBackgroundColor(Color.TRANSPARENT)
-            icon.imageTintList = null
-            iconSize = card.layoutParams.width
-        } else {
-            card.setCardBackgroundColor(
-                MaterialColors.getColor(card, com.google.android.material.R.attr.colorSecondaryContainer)
-            )
-            icon.imageTintList = ColorStateList.valueOf(
-                MaterialColors.getColor(icon, com.google.android.material.R.attr.colorOnSecondaryContainer)
-            )
-            iconSize = card.layoutParams.width / 2
-        }
-        icon.layoutParams = icon.layoutParams.apply {
-            width = iconSize
-            height = iconSize
+        binding.pageLogo.isVisible = page.isLogo
+        binding.pageIcon.isVisible = !page.isLogo
+        if (!page.isLogo) {
+            binding.pageIcon.setImageResource(page.iconRes)
         }
     }
 
@@ -131,6 +114,7 @@ class IntroPagerAdapter(
             row.featureText.setText(feature.textRes)
             row.featureIcon.setImageResource(feature.iconRes)
         }
+        featuresLayout.updateListGroupPositions()
     }
 
     private fun bindAction(binding: IntroPageItemBinding, page: IntroPage) {

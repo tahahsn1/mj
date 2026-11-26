@@ -308,6 +308,10 @@ class BackupManager(
             Preferences.autoBackupErrorAcknowledgedRunKey,
             Preferences.autoBackupEnabledAtKey,
             Preferences.importResultPendingKey,
+            Preferences.savedFullscreenZoomLockKey,
+            Preferences.savedFullscreenHorizontalLockKey,
+            Preferences.savedFullscreenRotationLockKey,
+            Preferences.savedFullscreenBrightnessKey,
         )
 
         internal fun validateSchemaVersion(schemaVersion: Int) {

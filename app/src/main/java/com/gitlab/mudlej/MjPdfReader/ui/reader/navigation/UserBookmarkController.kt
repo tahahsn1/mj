@@ -64,7 +64,7 @@ class UserBookmarkController(
                 R.string.bookmark_incognito_blocked_title,
                 context.getString(R.string.bookmark_incognito_blocked_message),
                 R.string.incognito_exit,
-                onExitIncognito,
+                onConfirm = onExitIncognito,
             )
             return
         }

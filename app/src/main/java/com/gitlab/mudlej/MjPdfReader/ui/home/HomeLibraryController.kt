@@ -263,7 +263,7 @@ class HomeLibraryController(
     }
 
     companion object {
-        private const val HERO_COUNT = 6
+        private const val HERO_COUNT = 1
         private const val RECENTS_COUNT = 12
     }
 }

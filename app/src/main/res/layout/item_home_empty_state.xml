@@ -1,47 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by Mudlej. License is GPLv3. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.App.EmptyState"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:paddingHorizontal="32dp"
-    android:paddingVertical="48dp">
+    android:paddingTop="@dimen/home_empty_state_padding_top">
 
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-        app:cardCornerRadius="28dp"
-        app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
-        app:strokeWidth="1dp">
-
-        <ImageView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/home_empty_title"
-            android:src="@drawable/ic_elevated_pdf" />
-    </com.google.android.material.card.MaterialCardView>
+    <ImageView
+        android:id="@+id/emptyIcon"
+        style="@style/Widget.App.EmptyState.Medallion"
+        android:contentDescription="@string/home_empty_title"
+        android:src="@drawable/ic_elevated_pdf" />
 
     <TextView
         android:id="@+id/emptyTitle"
+        style="@style/Widget.App.EmptyState.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/home_empty_title"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
-        android:textColor="?attr/colorOnSurface" />
+        android:text="@string/home_empty_title" />
 
     <TextView
         android:id="@+id/emptyMessage"
+        style="@style/Widget.App.EmptyState.Body"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center"
-        android:text="@string/home_empty_message"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:text="@string/home_empty_message" />
 </LinearLayout>

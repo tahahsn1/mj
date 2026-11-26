@@ -60,7 +60,7 @@ class ListRoundTripTest : ListsTestCase() {
             assertEquals(
                 "the highlight the card opened on carries a different quote from the row that reached it",
                 rowQuote.removeSurrounding(ListExport.OPEN_QUOTE, ListExport.CLOSE_QUOTE),
-                tapped.quote,
+                ListsFixtures.reflow(tapped.quote),
             )
 
             AnnotationCard.awaitButtonShown(R.id.textSelectionShareButton)
@@ -111,7 +111,7 @@ class ListRoundTripTest : ListsTestCase() {
             Await.untilValue(
                 condition = "the clipboard carries the quote of the row the reader came from",
                 read = { IntentStubs.clipboardText() },
-            ) { it == expected }
+            ) { it != null && ListsFixtures.reflow(it) == expected }
 
             assertEquals(
                 "the clip label",

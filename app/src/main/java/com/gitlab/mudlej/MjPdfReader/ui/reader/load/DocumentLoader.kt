@@ -23,7 +23,8 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.readingdirection.ReadingDirectionResolver
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
-import com.google.android.material.color.MaterialColors
+import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PageToneColors
+import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
 import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfPasswordException
 import kotlinx.coroutines.CoroutineScope
@@ -431,7 +432,7 @@ class DocumentLoader(
             .pageFling(layout.pageFling)
             .freeScrollMode(layout.freeScroll)
             .enableTextSelection(pref.getInlineTextSelection())
-            .textSelectionColor(MaterialColors.getColor(binding.root, R.attr.colorPrimary))
+            .textSelectionColor(PageToneColors.of(context, PdfThemeController.effectivePdfDarkTheme(context, pref)).accent)
             .cropMargins(vm.cropMarginsEnabled)
             .cachedCropMargins(cachedCropMargins)
             .onLoad { pageCount ->

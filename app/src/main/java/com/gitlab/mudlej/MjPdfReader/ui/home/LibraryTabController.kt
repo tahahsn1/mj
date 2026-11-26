@@ -32,7 +32,7 @@ class LibraryTabController(
     onGrantAccessClicked: () -> Unit,
     showScanSetup: () -> Boolean,
     onScanSetupClicked: () -> Unit,
-    onFilterChanged: () -> Unit,
+    private val onFilterChanged: () -> Unit,
     onActiveFilterClicked: () -> Unit = {},
     private val compute: CoroutineDispatcher = Dispatchers.Default,
     private val onPresentationInvalidated: () -> Unit,
@@ -50,11 +50,6 @@ class LibraryTabController(
         functions = functions,
         onGrantAccessClicked = onGrantAccessClicked,
         onScanSetupClicked = onScanSetupClicked,
-        selectedFilter = ::currentFilter,
-        onChipSelected = { filter ->
-            pref.setListFilter(filter)
-            onFilterChanged()
-        },
         onActiveFilterClicked = onActiveFilterClicked,
         onActiveFilterCleared = {
             pref.setLibraryFilter(LibraryFilter.NONE)
@@ -80,13 +75,20 @@ class LibraryTabController(
     private val renderMutex = Mutex()
     private var presentedOrder: LibraryPresentation.Order? = null
     private var hostStopped = false
+    private val chipRow = LibraryChipRow(presentation.currentFilter()) { filter ->
+        pref.setListFilter(filter)
+        onFilterChanged()
+    }
     private val viewport = LibraryViewport(
-        context, pref, libraryAdapter, sectionsAdapter,
+        context, pref, libraryAdapter, sectionsAdapter, chipRow,
         onInteractionChanged = ::onViewportInteractionChanged,
         onPresentationInvalidated = { if (!hostStopped) onPresentationInvalidated() },
     )
 
-    fun attach(recyclerView: RecyclerView) = viewport.attach(recyclerView)
+    fun attach(recyclerView: RecyclerView) {
+        viewport.attach(recyclerView)
+        chipRow.show(currentFilter())
+    }
 
     fun onHostStopped() {
         hostStopped = true
@@ -103,7 +105,7 @@ class LibraryTabController(
         onPresentationInvalidated()
     }
 
-    fun currentFilter(): ListFilter = presentation.currentFilter()
+    private fun currentFilter(): ListFilter = presentation.currentFilter()
 
     suspend fun render(allItems: List<HomeItem>, index: LibraryIndex) {
         renderMutex.withLock {
@@ -138,6 +140,7 @@ class LibraryTabController(
                 val fromTop = presentedOrder != null && presentedOrder != order
                 if (!viewport.submit(plan, planned.change, fromTop)) return@withContext
                 presentedOrder = order
+                chipRow.show(plan.filter)
                 val changed = presentation.commit(planned)
                 if (BuildConfig.DEBUG) {
                     HomeDebugState.noteRendered(HomeTab.LIBRARY, plan.items.size)

@@ -126,6 +126,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val pdfPagesThemeKey = "pdfPagesTheme"
         const val keepImageColorsInDarkThemeKey = "keepImageColorsInDarkTheme"
         const val pageBackgroundModeKey = "pageBackgroundMode"
+        const val colorThemeKey = "colorTheme"
         const val pageBackgroundColorKey = "pageBackgroundColor"
         const val enableReloadButtonKey = "enableReloadButton"
         const val primaryButtonActionKey = "primaryButtonAction"
@@ -134,8 +135,11 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val fullScreenOverlayActionOrderKey = "fullScreenOverlayActionOrder"
         const val shortcutBarActionsKey = "shortcutBarActions"
         const val shortcutBarActionOrderKey = "shortcutBarActionOrder"
+        const val readerMenuQuickActionsKey = "readerMenuQuickActions"
+        const val readerMenuQuickActionOrderKey = "readerMenuQuickActionOrder"
         const val screenOnKey = "screenOn"
         const val spaceBetweenPagesKey = "spaceBetweenPages"
+        const val roundedPageCornersKey = "roundedPageCorners"
         const val hideDelayKey = "hideDelay"
         const val partSizeKey = "partSize"
         const val maxZoomKey = "maxZoom"
@@ -166,6 +170,11 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val openFullMenuKey = "openFullMenu"
         const val alwaysOpenAtFirstPageKey = "alwaysOpenAtFirstPage"
         const val autoFullScreenKey = "autoFullScreenSwitch"
+        const val rememberFullscreenSettingsKey = "rememberFullscreenSettings"
+        const val savedFullscreenZoomLockKey = "savedFullscreenZoomLock"
+        const val savedFullscreenHorizontalLockKey = "savedFullscreenHorizontalLock"
+        const val savedFullscreenRotationLockKey = "savedFullscreenRotationLock"
+        const val savedFullscreenBrightnessKey = "savedFullscreenBrightness"
         const val alwaysHorizontalKey = "alwaysHorizontal"
         const val scrollSpeedKey = "scrollSpeed"
         const val listFilterKey = "listFilter"
@@ -247,6 +256,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val annotationRenderingDefault = true
         const val screenOnDefault = false
         const val spaceBetweenPagesDefault = true
+        const val roundedPageCornersDefault = true
         const val hideDelayDefault = 3000
         const val spacingDefault = 10           // in dp
         const val minZoomDefault = 0.5f         //0.5f
@@ -283,6 +293,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val openFullMenuDefault = false
         const val alwaysOpenAtFirstPageDefault = false
         const val autoFullScreenDefault = false
+        const val rememberFullscreenSettingsDefault = true
         const val alwaysHorizontalDefault = false
         const val scrollSpeedDefault = 3
         const val listFilterDefault = "RECENT"  // ListFilter.RECENT.name
@@ -306,6 +317,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val keepSharedCopiesDefault = true
         const val sharedCopyModeDefault = "ASK"
         const val pageBackgroundModeDefault = "APP_THEME"
+        const val colorThemeDefault = "DYNAMIC"
         const val pageBackgroundColorDefault = -0x1000000     // 0xff000000
         const val scanModeDefault = "NOT_CONFIGURED"
         val scanLocationsDefault: Set<String> = emptySet()
@@ -324,10 +336,11 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
         val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
+        val readerMenuQuickActionsDefault = ConfigurableAction.defaultReaderMenuQuickActionIds
 
         // Colors
-        const val pdfDarkBackgroundColor = -0x313132          // -0x313132 = 0xffcecece
-        const val pdfLightBackgroundColor = -0xcdcdce         // 0xff323232 = -0xcdcdce
+        const val pdfDarkBackgroundColor = -0x1c1718          // 0xffe3e8e8
+        const val pdfLightBackgroundColor = -0xeeebeb         // 0xff111415
 
         // Constants
         const val highlightColorsCount = 6
@@ -351,7 +364,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 pageFlingKey, browserScrollModeKey, singlePageModeKey, turnPageByMouseButtonsKey, pdfDarkThemeKey,
                 keepImageColorsInDarkThemeKey,
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
-                spaceBetweenPagesKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
+                spaceBetweenPagesKey, roundedPageCornersKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
                 turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
                 alwaysHideMarginsKey, secondBarEnabledKey, hideButtonsLabelsKey,
@@ -364,6 +377,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey, tableOfContentsBordersKey,
                 homeSortReversedKey, homeFolderSortReversedKey, showJumpBackPopupKey,
+                rememberFullscreenSettingsKey, savedFullscreenZoomLockKey, savedFullscreenHorizontalLockKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -375,20 +389,23 @@ class Preferences(private val prefMan: SharedPreferences) {
             ).forEach { put(it, kindLong) }
             listOf(
                 partSizeKey, maxZoomKey, textModeFontSizeKey, textModeLineSpacingKey,
+                savedFullscreenBrightnessKey,
             ).forEach { put(it, kindFloat) }
             listOf(
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
                 secondaryButtonActionKey, fullScreenOverlayActionOrderKey, shortcutBarActionOrderKey,
+                readerMenuQuickActionOrderKey,
                 highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, homeFolderSortKey, libraryFilterKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
                 translationEngineKey, translationTargetLanguageKey, translationCustomUrlKey, translationAppKey,
                 webSearchEngineKey, webSearchCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
-                sharedCopyModeKey, pageBackgroundModeKey, highlightAuthorKey,
+                sharedCopyModeKey, pageBackgroundModeKey, colorThemeKey, highlightAuthorKey,
+                savedFullscreenRotationLockKey,
             ).forEach { put(it, kindString) }
             listOf(
-                fullScreenOverlayActionsKey, shortcutBarActionsKey, scanLocationsKey,
+                fullScreenOverlayActionsKey, shortcutBarActionsKey, readerMenuQuickActionsKey, scanLocationsKey,
             ).forEach { put(it, kindStringSet) }
         }
 
@@ -410,6 +427,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             sharedCopyModeKey to SharedCopyMode.entries.map { it.name }.toSet(),
             webSearchEngineKey to WebSearchEngine.entries.map { it.id }.toSet(),
             pageBackgroundModeKey to PageBackgroundMode.entries.map { it.name }.toSet(),
+            colorThemeKey to ColorTheme.entries.map { it.name }.toSet(),
         )
     }
 
@@ -444,9 +462,11 @@ class Preferences(private val prefMan: SharedPreferences) {
             ?: if (getPdfFollowSystemTheme()) themeSystem else if (getPdfDarkTheme()) themeDark else themeLight
     }
     fun getPageBackgroundMode() = safeGetEnum<PageBackgroundMode>(pageBackgroundModeKey, pageBackgroundModeDefault)
+    fun getColorTheme() = safeGetEnum<ColorTheme>(colorThemeKey, colorThemeDefault)
     fun getPageBackgroundColor() = safeGetInt(pageBackgroundColorKey, pageBackgroundColorDefault)
     fun getScreenOn() = safeGetBoolean(screenOnKey, screenOnDefault)
     fun getSpaceBetweenPages() = safeGetBoolean(spaceBetweenPagesKey, spaceBetweenPagesDefault)
+    fun getRoundedPageCorners() = safeGetBoolean(roundedPageCornersKey, roundedPageCornersDefault)
     fun getHideDelay() = safeGetInt(hideDelayKey, hideDelayDefault)
     fun getPartSize() = safeGetFloat(partSizeKey, partSizeDefault)
 
@@ -545,6 +565,13 @@ class Preferences(private val prefMan: SharedPreferences) {
 
     fun getAlwaysOpenAtFirstPage() = safeGetBoolean(alwaysOpenAtFirstPageKey, alwaysOpenAtFirstPageDefault)
     fun getAutoFullScreen() = safeGetBoolean(autoFullScreenKey, autoFullScreenDefault)
+    fun getRememberFullscreenSettings() =
+        safeGetBoolean(rememberFullscreenSettingsKey, rememberFullscreenSettingsDefault)
+    fun getSavedFullscreenZoomLock() = safeGetBoolean(savedFullscreenZoomLockKey, false)
+    fun getSavedFullscreenHorizontalLock() = safeGetBoolean(savedFullscreenHorizontalLockKey, false)
+    fun getSavedFullscreenRotationLock() = safeGetString(savedFullscreenRotationLockKey, null)
+    fun getSavedFullscreenBrightness(): Float? =
+        safeGetFloat(savedFullscreenBrightnessKey, -1f).takeIf { prefMan.contains(savedFullscreenBrightnessKey) }
     fun getAlwaysHorizontal() = safeGetBoolean(alwaysHorizontalKey, alwaysHorizontalDefault)
     fun getEnableReloadButton() = safeGetBoolean(enableReloadButtonKey, enableReloadButtonDefault)
     fun getPrimaryButtonAction() = safeGetString(
@@ -576,6 +603,16 @@ class Preferences(private val prefMan: SharedPreferences) {
             ?.split(",")
             ?.filter { it.isNotBlank() }
             ?: ConfigurableAction.defaultShortcutBarOrder.map { it.id }
+    }
+    fun getReaderMenuQuickActions(): Set<String> {
+        return safeGetStringSet(readerMenuQuickActionsKey, readerMenuQuickActionsDefault)?.toSet()
+            ?: readerMenuQuickActionsDefault
+    }
+    fun getReaderMenuQuickActionOrder(): List<String> {
+        return safeGetString(readerMenuQuickActionOrderKey, null)
+            ?.split(",")
+            ?.filter { it.isNotBlank() }
+            ?: ConfigurableAction.defaultReaderMenuQuickOrder.map { it.id }
     }
     fun getScrollSpeed() = safeGetInt(scrollSpeedKey, scrollSpeedDefault)
     fun getListFilter() = safeGetEnum<ListFilter>(listFilterKey, listFilterDefault)
@@ -648,6 +685,9 @@ class Preferences(private val prefMan: SharedPreferences) {
         .putString(pdfPagesThemeKey, value)
         .putBoolean(pdfFollowSystemThemeKey, value == themeSystem)
         .putBoolean(pdfDarkThemeKey, value == themeDark)
+        .apply()
+    fun setColorTheme(theme: ColorTheme) = prefMan.edit()
+        .putString(colorThemeKey, theme.name)
         .apply()
     fun setPageBackground(mode: PageBackgroundMode, color: Int) = prefMan.edit()
         .putString(pageBackgroundModeKey, mode.name)
@@ -733,6 +773,46 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setOpenPdfsInSeparateWindows(value: Boolean) = prefMan.edit().putBoolean(openPdfsInSeparateWindowsKey, value).apply()
     fun setOpenFullMenu(value: Boolean) = prefMan.edit().putBoolean(openFullMenuKey, value).apply()
     fun setAutoFullScreen(value: Boolean) = prefMan.edit().putBoolean(autoFullScreenKey, value).apply()
+    fun setRememberFullscreenSettings(value: Boolean) {
+        prefMan.edit().putBoolean(rememberFullscreenSettingsKey, value).apply()
+        if (!value) {
+            clearSavedFullscreenSettings()
+        }
+    }
+
+    fun setSavedFullscreenSettings(zoomLock: Boolean, horizontalLock: Boolean, rotationLock: String?, brightness: Float?) {
+        val editor = prefMan.edit()
+        if (zoomLock) {
+            editor.putBoolean(savedFullscreenZoomLockKey, true)
+        } else {
+            editor.remove(savedFullscreenZoomLockKey)
+        }
+        if (horizontalLock) {
+            editor.putBoolean(savedFullscreenHorizontalLockKey, true)
+        } else {
+            editor.remove(savedFullscreenHorizontalLockKey)
+        }
+        if (rotationLock != null) {
+            editor.putString(savedFullscreenRotationLockKey, rotationLock)
+        } else {
+            editor.remove(savedFullscreenRotationLockKey)
+        }
+        if (brightness != null) {
+            editor.putFloat(savedFullscreenBrightnessKey, brightness)
+        } else {
+            editor.remove(savedFullscreenBrightnessKey)
+        }
+        editor.apply()
+    }
+
+    fun clearSavedFullscreenSettings() {
+        prefMan.edit()
+            .remove(savedFullscreenZoomLockKey)
+            .remove(savedFullscreenHorizontalLockKey)
+            .remove(savedFullscreenRotationLockKey)
+            .remove(savedFullscreenBrightnessKey)
+            .apply()
+    }
     fun setAlwaysHorizontal(value: Boolean) = prefMan.edit().putBoolean(alwaysHorizontalKey, value).apply()
     fun setHideButtonsLabels(value: Boolean) = prefMan.edit().putBoolean(hideButtonsLabelsKey, value).apply()
     fun setFullScreenInfoShowTime(value: Boolean) = prefMan.edit().putBoolean(fullScreenInfoShowTimeKey, value).apply()
@@ -749,6 +829,10 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setShortcutBarActions(value: Set<String>) = prefMan.edit().putStringSet(shortcutBarActionsKey, value).apply()
     fun setShortcutBarActionOrder(value: List<String>) = prefMan.edit()
         .putString(shortcutBarActionOrderKey, value.joinToString(","))
+        .apply()
+    fun setReaderMenuQuickActions(value: Set<String>) = prefMan.edit().putStringSet(readerMenuQuickActionsKey, value).apply()
+    fun setReaderMenuQuickActionOrder(value: List<String>) = prefMan.edit()
+        .putString(readerMenuQuickActionOrderKey, value.joinToString(","))
         .apply()
     fun setScrollSpeed(value: Int) = prefMan.edit().putInt(scrollSpeedKey, value).apply()
     fun setListFilter(value: ListFilter) = prefMan.edit().putString(listFilterKey, value.name).apply()

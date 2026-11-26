@@ -151,7 +151,7 @@ class LibraryPresentationCommitTest {
         render(index(z, a, a.copy(path = "/elsewhere/b.pdf"), phase = ScanPhase.IDLE))
 
         assertEquals(listOf("a", "z"), rows.map { it.title })
-        assertEquals(listOf(HomeSection.Chips), sections)
+        assertEquals(emptyList<HomeSection>(), sections)
     }
 
     @Test fun planningWithoutCommitDoesNotReplaceCommittedPresentation() {

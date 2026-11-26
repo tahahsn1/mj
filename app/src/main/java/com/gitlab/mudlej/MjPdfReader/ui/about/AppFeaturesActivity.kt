@@ -8,6 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.AboutRowItemBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityAppFeaturesBinding
 
@@ -30,6 +31,7 @@ class AppFeaturesActivity : AppCompatActivity() {
             row.rowTitle.setText(topic.titleRes)
             row.rowSubtitle.setText(topic.subtitleRes)
             row.rowSubtitle.visibility = View.VISIBLE
+            row.rowChevron.visibility = View.VISIBLE
             row.root.setOnClickListener {
                 startActivity(
                     Intent(this, FeatureTopicActivity::class.java)
@@ -37,6 +39,7 @@ class AppFeaturesActivity : AppCompatActivity() {
                 )
             }
         }
+        binding.topicsContainer.updateListGroupPositions()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

@@ -5,9 +5,6 @@ package com.gitlab.mudlej.MjPdfReader.ui.userbookmarks
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
-import android.view.View
-import android.widget.EditText
-import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -17,6 +14,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.DebugRootDescription
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityUserBookmarksBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogRenameBookmarkBinding
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
@@ -24,6 +22,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.entity.UserBookmark
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -31,6 +30,7 @@ import kotlinx.coroutines.launch
 class UserBookmarksActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityUserBookmarksBinding
+    private lateinit var listState: ListStateView
     private val pdfRepository by lazy { PdfRepository(AppDatabase.getInstance(applicationContext)) }
     private val bookmarkAdapter = UserBookmarkAdapter(
         ::onBookmarkClicked,
@@ -46,6 +46,8 @@ class UserBookmarksActivity : AppCompatActivity() {
         applyIncognitoOverlayFromIntent()
         binding = ActivityUserBookmarksBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        listState = ListStateView(binding.listState)
+        listState.hide()
         DebugRootDescription.attachLayoutDirection(binding.root)
         setupScreenChrome()
         title = getString(R.string.bookmarks)
@@ -97,7 +99,7 @@ class UserBookmarksActivity : AppCompatActivity() {
     private fun showBookmarks(loadedBookmarks: List<UserBookmark>) {
         bookmarks = loadedBookmarks
         bookmarkAdapter.submitList(bookmarks)
-        binding.message.visibility = if (bookmarks.isEmpty()) View.VISIBLE else View.GONE
+        if (bookmarks.isEmpty()) listState.showEmpty(R.drawable.ic_bookmarks, R.string.no_user_bookmarks) else listState.hide()
     }
 
     private fun onBookmarkClicked(bookmark: UserBookmark) {
@@ -115,6 +117,7 @@ class UserBookmarksActivity : AppCompatActivity() {
             R.string.remove_bookmark,
             getString(R.string.delete_bookmark_confirm_message, label),
             R.string.delete,
+            destructive = true,
         ) { deleteBookmark(bookmark) }
     }
 
@@ -133,21 +136,17 @@ class UserBookmarksActivity : AppCompatActivity() {
     }
 
     private fun showRenameDialog(bookmark: UserBookmark) {
-        val editText = EditText(this).apply {
+        val dialogBinding = DialogRenameBookmarkBinding.inflate(layoutInflater)
+        dialogBinding.renameBookmarkLayout.hint = getString(R.string.bookmark_page_label, bookmark.pageIndex + 1)
+        dialogBinding.renameBookmarkInput.apply {
             setText(bookmark.label.orEmpty())
-            hint = getString(R.string.bookmark_page_label, bookmark.pageIndex + 1)
-            setSelection(text.length)
-        }
-        val container = FrameLayout(this).apply {
-            val horizontalPadding = (20 * resources.displayMetrics.density).toInt()
-            setPadding(horizontalPadding, 0, horizontalPadding, 0)
-            addView(editText)
+            setSelection(text?.length ?: 0)
         }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.rename_bookmark)
-            .setView(container)
+            .setView(dialogBinding.root)
             .setPositiveButton(R.string.apply) { _, _ ->
-                val label = editText.text.toString().trim().takeUnless { it.isBlank() }
+                val label = dialogBinding.renameBookmarkInput.text.toString().trim().takeUnless { it.isBlank() }
                 lifecycleScope.launch {
                     pdfRepository.setUserBookmarkLabel(bookmark.fileHash, bookmark.pageIndex, label)
                     showBookmarks(
@@ -186,6 +185,7 @@ class UserBookmarksActivity : AppCompatActivity() {
             super.clearView(recyclerView, viewHolder)
             if (moved) {
                 moved = false
+                recyclerView.post(adapter::refreshGroupPlaces)
                 onOrderChanged(adapter.currentBookmarks())
             }
         }

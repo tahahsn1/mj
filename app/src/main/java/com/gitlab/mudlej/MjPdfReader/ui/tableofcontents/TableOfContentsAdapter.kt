@@ -2,17 +2,18 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.tableofcontents
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.recyclerview.widget.ListAdapter
-import com.gitlab.mudlej.MjPdfReader.pdf.TableOfContentsEntry
 import com.gitlab.mudlej.MjPdfReader.databinding.TableOfContentsRowItemBinding
-
+import com.gitlab.mudlej.MjPdfReader.pdf.TableOfContentsEntry
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupAdapter
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupPlace
 
 class TableOfContentsAdapter(
     val bookmarkFunctions: TableOfContentsFunctions,
-    val activity: TableOfContentsActivity,
-) : ListAdapter<TableOfContentsRow, TableOfContentsViewHolder>(TableOfContentsComparator()) {
+    showBorders: Boolean,
+) : ListGroupAdapter<TableOfContentsRow, TableOfContentsViewHolder>(TableOfContentsComparator()) {
 
     private val tree = TableOfContentsTree()
 
@@ -23,13 +24,29 @@ class TableOfContentsAdapter(
     var hasNestedEntries = false
         private set
     var onRowsChanged: (() -> Unit)? = null
+    internal var sections = TableOfContentsSections(emptyList())
+        private set
+
+    @SuppressLint("NotifyDataSetChanged")
+    var showBorders: Boolean = showBorders
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyDataSetChanged()
+            onRowsChanged?.invoke()
+        }
 
     override fun onCurrentListChanged(
         previousList: MutableList<TableOfContentsRow>,
         currentList: MutableList<TableOfContentsRow>,
     ) {
+        sections = TableOfContentsSections(currentList)
+        super.onCurrentListChanged(previousList, currentList)
         onRowsChanged?.invoke()
     }
+
+    override fun groupPlace(position: Int): ListGroupPlace =
+        if (showBorders) sections.place(position) else ListGroupPlace.SINGLE
 
     fun placeOf(row: TableOfContentsRow): TableOfContentsPlace = tableOfContentsPlace(row, currentEntryPath)
 
@@ -76,8 +93,7 @@ class TableOfContentsAdapter(
         )
     }
 
-    override fun onBindViewHolder(holder: TableOfContentsViewHolder, i: Int) {
-        getItem(i)?.let { holder.bind(it) }
+    override fun bindRow(holder: TableOfContentsViewHolder, item: TableOfContentsRow) {
+        holder.bind(item)
     }
-
 }

@@ -105,8 +105,13 @@ class HomeCell internal constructor(
 
     fun tapOptions() {
         val accepted = read { cell ->
-            val button = cell.requireView<View>(R.id.optionsButton)
-            button.isShown && button.isEnabled && button.performClick()
+            val button = cell.findViewById<View>(R.id.optionsButton)
+            if (button == null) {
+                val continueReadingCard = cell.requireView<View>(R.id.heroInnerCard)
+                continueReadingCard.isShown && continueReadingCard.performLongClick()
+            } else {
+                button.isShown && button.isEnabled && button.performClick()
+            }
         }
         if (!accepted) {
             throw ConditionTimeoutException(
@@ -138,9 +143,10 @@ class HomeCell internal constructor(
     private fun card(view: View): View =
         view.findViewById(R.id.coverCard)
             ?: view.findViewById(R.id.listCard)
+            ?: view.findViewById(R.id.heroInnerCard)
             ?: throw ConditionTimeoutException(
-                "The cell for \"${item.title}\" holds neither coverCard nor listCard, so it is neither a grid " +
-                    "cell nor a list row"
+                "The cell for \"${item.title}\" holds no coverCard, listCard or heroInnerCard, so it is neither a " +
+                    "grid cell, a list row nor the Continue Reading card"
             )
 
     private fun <T : View> View.requireView(viewId: Int): T = findViewById<T>(viewId)

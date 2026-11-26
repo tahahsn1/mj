@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">کنش‌های نوار ابزار و نوار میانبر خود را انتخاب کنید</string>
     <string name="intro_custom_direction">خواندن افقی، عمودی یا راست‌به‌چپ</string>
     <string name="intro_custom_controls">کنترل‌های روشنایی، قفل بزرگنمایی و تمام‌صفحه</string>
-    <string name="intro_custom_colors">رنگ‌های پویا که با دستگاه شما همخوانی دارند</string>
+    <string name="intro_custom_colors">پوسته‌های رنگی، یا رنگ‌های پویا که با دستگاه شما همخوانی دارند</string>
     <string name="intro_skip">رد کردن</string>
     <string name="intro_next">بعدی</string>
     <string name="intro_get_started">شروع کنید</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">شخصی‌سازی</string>
     <string name="features_topic_custom_subtitle">پوسته‌ها، دکمه‌ها و حافظه مخصوص سند</string>
     <string name="features_custom_colors_title">پوسته‌ها و رنگ‌های پویا</string>
-    <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه، با رنگ‌های پویا گرفته‌شده از دستگاه شما در اندروید ۱۲ و جدیدتر.</string>
+    <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه. از رنگ‌های پویای گرفته‌شده از دستگاه خود در اندروید ۱۲ و جدیدتر استفاده کنید، رنگ‌های MJ PDF را نگه دارید یا یکی از ۱۲ پوسته رنگی از پیش تعیین‌شده را انتخاب کنید.</string>
     <string name="features_custom_toolbar_title">دکمه‌های نوار ابزار</string>
     <string name="features_custom_toolbar_body">دو کنشی که در نوار ابزار خواننده جای می‌گیرند را با دکمه نوار ابزار اصلی و ثانویه انتخاب کنید.\nهر کنشی می‌تواند آنجا برود، از تصویر صفحه تا ناشناس.</string>
     <string name="features_custom_shortcut_title">نوار میانبر</string>
@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">برای هر سند جداگانه به خاطر سپرده می‌شود:\nموقعیت خواندن و بزرگنمایی.\nجهت خواندن و حاشیه‌های پنهان.\nسرعت پیمایش خودکار.\nگزینه‌های حالت متنی.</string>
     <string name="features_custom_languages_title">زبان‌ها</string>
     <string name="features_custom_languages_body">رابط کاربری به ۱۵ زبان موجود است.</string>
-    <string name="done">انجام شد</string>
     <string name="results">یافته‌های جستجو</string>
     <string name="search_no_results">نتیجه‌ای یافت نشد</string>
     <string name="ok">تایید</string>
@@ -236,7 +235,7 @@
     <string name="settings_reading">خواندن</string>
     <string name="settings_reading_summary">پیمایش، حرکات، جابه‌جایی صفحه و رفتار صفحه‌نمایش</string>
     <string name="customize_controls">شخصی‌سازی کنترل‌ها</string>
-    <string name="customize_controls_summary">نوار ابزار، میانبرها، دکمه‌های تمام‌صفحه و اطلاعات تمام‌صفحه</string>
+    <string name="customize_controls_summary">نوار ابزار، منو، میانبرها، دکمه‌های تمام‌صفحه و اطلاعات تمام‌صفحه</string>
     <string name="settings_text">متن و جستجو</string>
     <string name="settings_text_summary">حالت متنی، انتخاب، رونویسی و جستجوی درون سند</string>
     <string name="settings_highlighting">هایلایت</string>
@@ -382,6 +381,8 @@
     <string name="menu_more">بیشتر</string>
     <string name="open_full_menu">همیشه منوی کامل را باز کن</string>
     <string name="open_full_menu_summary">هنگام باز شدن منو همه کارها را نشان بده، به جای پرکاربردترین‌ها و یک دکمه بیشتر.</string>
+    <string name="reader_menu_actions">کنش‌های منوی خواندن</string>
+    <string name="reader_menu_actions_summary">انتخاب کنید کدام کنش‌ها هنگام باز شدن منو، پیش از دکمه بیشتر، نشان داده شوند.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">پیوند</string>
     <string name="history_origin_bookmark">نشانه</string>
@@ -531,7 +532,7 @@
     <string name="highlights_saved">تغییرات ذخیره شدند</string>
     <string name="highlight_failed">افزودن هایلایت ناموفق بود</string>
     <string name="search_results">نتایج جستجو</string>
-    <string name="search_result_page_label">صفحه\n%1$d</string>
+    <string name="search_result_page_label">صفحه %1$d</string>
     <string name="copy">رونویسی</string>
     <string name="copy_all">رونویسی همه</string>
     <string name="highlight_update_failed">به‌روزرسانی هایلایت ناموفق بود</string>
@@ -678,6 +679,12 @@
     <string name="scrolling_info_reading_percentage">درصد خواندن</string>
     <string name="auto_full_screen">تمام‌صفحه خودکار</string>
     <string name="auto_full_screen_summary">هنگامی که سندی باز می‌شود، به طور خودکار حالت تمام‌صفحه روشن شود.</string>
+    <string name="remember_fullscreen_settings">به‌خاطر سپردن تنظیمات تمام‌صفحه</string>
+    <string name="remember_fullscreen_settings_summary">هنگام ورود به حالت تمام‌صفحه، بازنشانی آخرین قفل‌ها و روشنایی پیشنهاد شود.</string>
+    <string name="fullscreen_memory_restore_prompt">%1$s بازنشانی شود؟</string>
+    <string name="fullscreen_memory_item_separator">"، "</string>
+    <string name="fullscreen_memory_rotation_lock">قفل چرخش</string>
+    <string name="fullscreen_memory_start_fresh">شروع از نو</string>
     <string name="always_horizontal">همیشه در حالت افقی</string>
     <string name="always_horizontal_summary">همیشه حالت افقی را به جای حالت عمودی به کار بگیرید.</string>
     <string name="dark_theme_for_app">رابط کاربری از پوسته سامانه پیروی کند</string>
@@ -727,6 +734,9 @@
     <string name="pdf_page_size">اندازه صفحه</string>
     <string name="pdf_page_size_mixed">ترکیبی</string>
     <string name="pdf_fonts">قلم‌ها</string>
+    <string name="file_properties_section_document">سند</string>
+    <string name="file_properties_section_dates">تاریخ‌ها</string>
+    <string name="file_properties_section_technical">فنی</string>
     <string name="font_embedded">جاسازی‌شده</string>
     <string name="font_not_embedded">جاسازی‌نشده</string>
     <string name="reload_pdf">بارگذاری دوباره PDF</string>
@@ -776,7 +786,6 @@
     <string name="home_filter_not_started">شروع‌نشده</string>
     <string name="home_filter_bookmarked">نشانه‌دار</string>
     <string name="home_filter_has_notes">دارای یادداشت</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">در حال یافتن PDFها… %1$d پیدا شد</string>
     <string name="home_scan_reading_details">در حال خواندن جزئیات PDF… %1$d از %2$d</string>
     <string name="home_scan_incomplete">پویش ناقص است… %1$d PDF پیدا شد</string>
@@ -963,6 +972,20 @@
     <string name="reading_section_layout">چیدمان و جهت</string>
     <string name="reading_section_session">نشست</string>
     <string name="appearance_section_theme">پوسته</string>
+    <string name="color_theme_title">پوسته رنگی</string>
+    <string name="color_theme_dynamic">پویا</string>
+    <string name="color_theme_ruby">یاقوتی</string>
+    <string name="color_theme_sunset">غروب</string>
+    <string name="color_theme_sand">شن</string>
+    <string name="color_theme_olive">زیتونی</string>
+    <string name="color_theme_forest">جنگل</string>
+    <string name="color_theme_mint">نعناعی</string>
+    <string name="color_theme_lagoon">تالاب</string>
+    <string name="color_theme_ocean">اقیانوس</string>
+    <string name="color_theme_indigo">نیلی</string>
+    <string name="color_theme_lavender">اسطوخودوس</string>
+    <string name="color_theme_rose">رز</string>
+    <string name="color_theme_graphite">گرافیت</string>
     <string name="appearance_section_rendering">رندر</string>
     <string name="appearance_section_page">نمایش صفحه</string>
     <string name="privacy_section_privacy">حریم خصوصی</string>
@@ -1074,4 +1097,11 @@
         <item quantity="one">%d ثانیه</item>
         <item quantity="other">%d ثانیه</item>
     </plurals>
+    <string name="rounded_page_corners">گرد کردن گوشه‌های صفحه</string>
+    <string name="rounded_page_corners_summary">در تمام‌صفحه و وقتی حاشیه‌ها پنهان هستند به‌طور خودکار خاموش می‌شود</string>
+    <string name="auto_scroll_reverse">وارونه کردن جهت</string>
+    <string name="auto_scroll_slower">کندتر</string>
+    <string name="auto_scroll_faster">سریع‌تر</string>
+    <string name="auto_scroll_play">شروع پیمایش خودکار</string>
+    <string name="auto_scroll_pause">توقف موقت پیمایش خودکار</string>
 </resources>

@@ -5,7 +5,6 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.load
 import android.content.DialogInterface
 import android.net.Uri
 import android.os.Environment
-import android.text.InputType
 import android.util.Log
 import android.view.View
 import androidx.core.net.toUri
@@ -13,14 +12,15 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogOnlinePdfBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
+import com.gitlab.mudlej.MjPdfReader.ui.reader.showPickFileState
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.io.canWriteToDownloadFolder
 import com.gitlab.mudlej.MjPdfReader.core.io.copyFileToDirectory
 import com.gitlab.mudlej.MjPdfReader.core.io.ensurePdfFileName
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -54,21 +54,16 @@ class OnlinePdfController(
         onCancel: (() -> Unit)? = null,
         onConfirmed: (() -> Unit)? = null,
     ) {
-        val inputLayout = activity.layoutInflater.inflate(R.layout.input_layout, null) as TextInputLayout
-        inputLayout.hint = activity.getString(R.string.online_pdf_link)
-        inputLayout.setStartIconDrawable(R.drawable.ic_link)
-        inputLayout.editText?.apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setSingleLine(true)
-            setText(initialUri?.toString().orEmpty())
-        }
+        val field = DialogOnlinePdfBinding.inflate(activity.layoutInflater)
+        val inputLayout = field.onlinePdfLinkLayout
+        field.editText.setText(initialUri?.toString().orEmpty())
 
         var confirmedHttpLink = initialUri
             ?.takeIf { it.scheme.equals("http", ignoreCase = true) }
             ?.toString()
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.open_online_pdf)
-            .setView(inputLayout)
+            .setView(field.root)
             .setPositiveButton(R.string.open_online_pdf, null)
             .setNegativeButton(R.string.cancel) { dialog, _ ->
                 onCancel?.invoke()
@@ -129,7 +124,7 @@ class OnlinePdfController(
         binding.progressBar.isIndeterminate = true
         binding.progressBar.progress = 0
         binding.progressBar.visibility = View.VISIBLE
-        binding.pickFileButton.visibility = View.GONE
+        binding.showPickFileState(false)
         val generation = ++downloadGeneration
         downloadingUrl = url
         scope.launch {
@@ -213,7 +208,7 @@ class OnlinePdfController(
         downloadingUrl = null
         activity.hideProgress()
         if (binding.pdfView.pageCount == 0) {
-            binding.pickFileButton.visibility = View.VISIBLE
+            binding.showPickFileState(true)
         }
         AppSnackbar.make(binding.root, messageRes, Snackbar.LENGTH_LONG).show()
     }

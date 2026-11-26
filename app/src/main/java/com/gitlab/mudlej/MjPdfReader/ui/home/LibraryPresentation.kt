@@ -189,7 +189,6 @@ internal class LibraryPresentation(
         ): List<HomeSection> = buildList {
             if (!hasFullAccess()) add(HomeSection.PermissionCard())
             else if (showScanSetup()) add(HomeSection.ScanSetupCard)
-            add(HomeSection.Chips)
             if (libraryFilter != LibraryFilter.NONE) add(HomeSection.ActiveFilter(libraryFilter))
             val shownProgress = progress?.takeIf { filter == ListFilter.ALL || it is ScanProgress.FindingNotes }
             shownProgress?.let { add(HomeSection.ScanProgressRow(it)) }

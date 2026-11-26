@@ -6,8 +6,6 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Until
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -58,11 +56,7 @@ class LiveLocaleChangeTest : LocaleTestCase() {
 
             LocaleActions.openActionsDialog()
             listOf(R.string.search, R.string.bookmarks, R.string.file_metadata).forEach { resId ->
-                val label = translated(resId)
-                assertTrue(
-                    "the recreated reader menu must be Arabic, but no tile was described \"$label\"",
-                    TestEnvironment.uiDevice.wait(Until.hasObject(By.desc(label)), Await.LONG_TIMEOUT_MS) == true,
-                )
+                LocaleActions.awaitDialogEntry(translated(resId))
             }
             TestEnvironment.uiDevice.pressBack()
 

@@ -10,7 +10,9 @@ import androidx.appcompat.widget.Toolbar
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
+import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.uiautomator.By
@@ -35,6 +37,16 @@ object LocaleActions {
     fun openActionsDialog() {
         tapToolbarItem(R.id.readerActionsOption)
         Dialogs.expandReaderMenu(Await.LONG_TIMEOUT_MS)
+    }
+
+    fun awaitDialogEntry(label: String, timeoutMs: Long = Await.LONG_TIMEOUT_MS) {
+        Await.until("the dialog holds an entry described \"$label\"", timeoutMs) {
+            runCatching {
+                onView(withContentDescription(label)).inRoot(isDialog())
+                    .perform(ViewActions.scrollTo())
+                    .check(matches(isDisplayed()))
+            }.isSuccess
+        }
     }
 
     fun tapDialogEntry(label: String) {

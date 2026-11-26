@@ -17,7 +17,7 @@ object SearchNotices {
 
     fun filteredResults(count: Int): String = string(R.string.number_of_filtered_results).format(count)
 
-    fun unreadableDocument(): String = "Failed to read text! (file move or deleted?)"
+    fun unreadableDocument(): String = string(R.string.file_opening_error)
 
     fun awaitTooManyResults(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
         Snackbars.awaitText(tooManyResults(), timeoutMs)

@@ -115,7 +115,7 @@ class FilenameTruncationTest {
     }
 
     private fun title(layoutId: Int): TextView {
-        val context = ContextThemeWrapper(TestEnvironment.targetContext, R.style.HomeTheme)
+        val context = ContextThemeWrapper(TestEnvironment.targetContext, R.style.Theme_App_Home)
         return LayoutInflater.from(context).inflate(layoutId, null).findViewById(R.id.title)
     }
 

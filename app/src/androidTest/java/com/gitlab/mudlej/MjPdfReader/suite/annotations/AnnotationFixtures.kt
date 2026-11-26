@@ -20,6 +20,7 @@ object AnnotationFixtures {
     const val LARGE = "large.pdf"
     const val MJ_AUTHORED = "highlights_mj_authored.pdf"
     const val FOREIGN = "highlights_foreign.pdf"
+    const val WITHOUT_PALETTE_KEY = "highlights_mj_without_palette_key.pdf"
     const val FORMS = "forms_all_field_types.pdf"
     const val NOTES_FOREIGN = "notes-foreign.pdf"
 
@@ -59,9 +60,16 @@ object AnnotationFixtures {
 
     const val FOREIGN_LINE_INDEX = 3
 
+    const val KEYLESS_HIGHLIGHT_GROUP = "legacy-highlight"
+    const val KEYLESS_HIGHLIGHT_INDEX = 3
+    const val KEYLESS_UNDERLINE_GROUP = "legacy-underline"
+    const val KEYLESS_UNDERLINE_INDEX = 6
+
     val singleLineRect: PdfRect get() = textLineRect(SINGLE_LINE_INDEX)
     val noQuoteRect: PdfRect get() = textLineRect(NO_QUOTE_INDEX)
     val foreignRect: PdfRect get() = textLineRect(FOREIGN_LINE_INDEX)
+    val keylessHighlightRect: PdfRect get() = textLineRect(KEYLESS_HIGHLIGHT_INDEX)
+    val keylessUnderlineRect: PdfRect get() = textLineRect(KEYLESS_UNDERLINE_INDEX)
 
     const val FIELD_FULL_NAME = "fullname"
     const val FIELD_SUBSCRIBE = "subscribe"

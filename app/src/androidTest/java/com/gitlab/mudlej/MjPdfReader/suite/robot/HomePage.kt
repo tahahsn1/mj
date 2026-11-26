@@ -3,7 +3,9 @@
 package com.gitlab.mudlej.MjPdfReader.suite.robot
 
 import android.graphics.PointF
+import android.graphics.Rect
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.ConcatAdapter
@@ -15,6 +17,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
+import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.ui.home.BreadcrumbAdapter
 import com.gitlab.mudlej.MjPdfReader.ui.home.FolderAdapter
@@ -26,12 +29,36 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSectionsAdapter
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryAdapter
 import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryFilter
+import com.google.android.material.appbar.AppBarLayout
+import kotlin.math.abs
 
 class HomePage(val tab: HomeTab) {
 
     fun items(): List<HomeItem> = TestEnvironment.onMainThread {
-        libraryAdapter(recycler()).currentList.toList()
+        val recycler = recycler()
+        val rows = libraryAdapter(recycler).currentList.toList()
+        val onCard = continueReadingCardItem(recycler)
+        if (onCard == null) rows else listOf(onCard) + rows
     }
+
+    private fun continueReadingCardView(stableKey: String): View {
+        TestEnvironment.onMainThread { recycler().scrollToPosition(0) }
+        return Await.untilNotNull("the Continue Reading card for $stableKey is shown on the $tab tab") {
+            TestEnvironment.onMainThread {
+                val recycler = recycler()
+                val expectedTitle = continueReadingCardItem(recycler)?.takeIf { it.stableKey == stableKey }?.title
+                    ?: return@onMainThread null
+                recycler.findViewById<RecyclerView>(R.id.heroRecyclerView)?.getChildAt(0)?.takeIf {
+                    it.isShown && it.findViewById<TextView>(R.id.title)?.text?.toString() == expectedTitle
+                }
+            }
+        }
+    }
+
+    private fun continueReadingCardItem(recycler: RecyclerView): HomeItem? =
+        sectionAdapters(recycler).flatMap { it.currentList }
+            .filterIsInstance<HomeSection.Hero>()
+            .firstOrNull()?.items?.firstOrNull()
 
     fun titles(): List<String> = items().map { it.title }
 
@@ -91,7 +118,9 @@ class HomePage(val tab: HomeTab) {
 
     fun hasScanSetupCard(): Boolean = sections().any { it is HomeSection.ScanSetupCard }
 
-    fun hasChipRow(): Boolean = sections().any { it is HomeSection.Chips }
+    fun hasChipRow(): Boolean = TestEnvironment.onMainThread {
+        pageView().findViewById<View>(R.id.libraryChipRow)?.isShown == true
+    }
 
     fun activeFilter(): LibraryFilter? =
         sections().filterIsInstance<HomeSection.ActiveFilter>().firstOrNull()?.filter
@@ -162,7 +191,7 @@ class HomePage(val tab: HomeTab) {
         val node = folder(name)
         val previousCrumbs = crumbs()
         Taps.tapCentreOfAndAwait(
-            view = folderViewOf(node),
+            view = folderRowClearOfTheTabs(node),
             condition = "the $tab breadcrumb trail enters folder \"$name\"",
         ) {
             val current = crumbs()
@@ -301,9 +330,15 @@ class HomePage(val tab: HomeTab) {
             val adapter = libraryAdapter(view)
             val index = adapter.currentList.indexOfFirst { it.stableKey == stableKey }
             if (index < 0) {
+                if (continueReadingCardItem(view)?.stableKey == stableKey) {
+                    return@onMainThread CARD_POSITION
+                }
                 throw AssertionError("The $tab tab holds no item with stable key $stableKey")
             }
             offsetOf(view, adapter) + index
+        }
+        if (requestedPosition == CARD_POSITION) {
+            return continueReadingCardView(stableKey)
         }
         TestEnvironment.onMainThread { recycler().scrollToPosition(requestedPosition) }
         return Await.untilNotNull("a bound view holder exists for library item $stableKey on the $tab tab") {
@@ -349,13 +384,89 @@ class HomePage(val tab: HomeTab) {
                     requestedPosition = position
                     return@onMainThread null
                 }
-                view.findViewHolderForAdapterPosition(position)?.itemView?.takeIf {
-                    it.isShown &&
-                        it.findViewById<TextView>(R.id.folderName)?.text?.toString() == node.name
-                }
+                boundFolderRow(view, adapter, index, node)
             }
         }
     }
+
+    private class RowPlacement(
+        val row: View,
+        val shiftPx: Int,
+        val appBarTravelPx: Int,
+        val listTop: Int,
+        val listBottom: Int,
+        val listCentreX: Int,
+    )
+
+    private fun folderRowClearOfTheTabs(node: FolderNode): View {
+        folderViewOf(node)
+        return Await.untilNotNull(
+            "the folder row for ${node.path} sits whole between the top of the $tab list and the Home tabs"
+        ) {
+            val placement = TestEnvironment.onMainThread {
+                val view = recycler()
+                val adapter = requireFolderAdapter(view)
+                val index = adapter.currentList.indexOfFirst { it.path == node.path }
+                if (index < 0) return@onMainThread null
+                val row = boundFolderRow(view, adapter, index, node)
+                    ?: run {
+                        view.scrollToPosition(offsetOf(view, adapter) + index)
+                        return@onMainThread null
+                    }
+                val listArea = Rect()
+                if (!view.getGlobalVisibleRect(listArea)) return@onMainThread null
+                val tabs = homeView<View>(R.id.homeTabs).takeIf { it.isShown }
+                val listBottom = if (tabs == null) listArea.bottom else minOf(listArea.bottom, topInWindow(tabs))
+                val rowTop = topInWindow(row)
+                val rowBottom = rowTop + row.height
+                val shift = when {
+                    rowBottom > listBottom -> rowBottom - listBottom
+                    rowTop < listArea.top -> rowTop - listArea.top
+                    else -> 0
+                }
+                val appBar = homeView<AppBarLayout>(R.id.appBarLayout)
+                val appBarTravel = if (shift > 0) appBar.totalScrollRange + appBar.top else -appBar.top
+                RowPlacement(row, shift, appBarTravel, listArea.top, listBottom, listArea.centerX())
+            } ?: return@untilNotNull null
+            if (placement.shiftPx == 0) return@untilNotNull placement.row
+            dragListBy(placement)
+            null
+        }
+    }
+
+    private fun dragListBy(placement: RowPlacement) {
+        val slop = ViewConfiguration.get(TestEnvironment.targetContext).scaledTouchSlop
+        val travel = abs(placement.shiftPx) + placement.appBarTravelPx + slop
+        val x = placement.listCentreX.toFloat()
+        val top = placement.listTop + 1f
+        val bottom = placement.listBottom - 1f
+        if (placement.shiftPx > 0) {
+            RawInput.dragWithoutFling(PointF(x, bottom), PointF(x, maxOf(top, bottom - travel)))
+        } else {
+            RawInput.dragWithoutFling(PointF(x, top), PointF(x, minOf(bottom, top + travel)))
+        }
+        TestEnvironment.waitForIdleSync()
+    }
+
+    private fun <T : View> homeView(id: Int): T {
+        val activity = TestEnvironment.resumedActivityOfType(HomeActivity::class.java)
+            ?: throw ConditionTimeoutException("No HomeActivity is resumed, so the Home screen cannot be read")
+        return activity.findViewById(id)
+            ?: throw ConditionTimeoutException(
+                "HomeActivity holds no view with id ${activity.resources.getResourceEntryName(id)}"
+            )
+    }
+
+    private fun topInWindow(view: View): Int {
+        val location = IntArray(2)
+        view.getLocationInWindow(location)
+        return location[1]
+    }
+
+    private fun boundFolderRow(view: RecyclerView, adapter: FolderAdapter, index: Int, node: FolderNode): View? =
+        view.findViewHolderForAdapterPosition(offsetOf(view, adapter) + index)?.itemView?.takeIf {
+            it.isShown && it.findViewById<TextView>(R.id.folderName)?.text?.toString() == node.name
+        }
 
     private fun crumbViews(recycler: RecyclerView): List<TextView> {
         val adapter = subAdapters(recycler).filterIsInstance<BreadcrumbAdapter>().firstOrNull()
@@ -436,5 +547,6 @@ class HomePage(val tab: HomeTab) {
     private companion object {
         const val PULL_START_FRACTION = 0.15f
         const val PULL_DISTANCE_FRACTION = 0.55f
+        const val CARD_POSITION = -1
     }
 }

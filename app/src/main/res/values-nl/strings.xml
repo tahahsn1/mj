@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Kies je acties voor de werkbalk en snelkoppelingsbalk</string>
     <string name="intro_custom_direction">Horizontaal, verticaal of van rechts naar links lezen</string>
     <string name="intro_custom_controls">Helderheid, zoom-vergrendeling en bediening voor volledig scherm</string>
-    <string name="intro_custom_colors">Dynamische kleuren die passen bij je apparaat</string>
+    <string name="intro_custom_colors">Kleurthema\'s, of dynamische kleuren die passen bij je apparaat</string>
     <string name="intro_skip">Overslaan</string>
     <string name="intro_next">Volgende</string>
     <string name="intro_get_started">Aan de slag</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Aanpassing</string>
     <string name="features_topic_custom_subtitle">Thema\'s, knoppen en geheugen per document</string>
     <string name="features_custom_colors_title">Thema\'s en dynamische kleuren</string>
-    <string name="features_custom_colors_body">Licht, donker of systeem volgen, met dynamische kleuren afkomstig van je apparaat op Android 12 en nieuwer.</string>
+    <string name="features_custom_colors_body">Licht, donker of systeem volgen. Gebruik dynamische kleuren van je apparaat op Android 12 en nieuwer, behoud de MJ PDF-kleuren of kies een van de twaalf vooraf ingestelde kleurthema\'s.</string>
     <string name="features_custom_toolbar_title">Werkbalkknoppen</string>
     <string name="features_custom_toolbar_body">Kies de twee acties in de werkbalk van de lezer met Primaire en Secundaire werkbalkknop.\nElke actie kan daar komen, van Schermopname tot Incognito.</string>
     <string name="features_custom_shortcut_title">Snelkoppelingsbalk</string>
@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Voor elk document apart onthouden:\nLeespositie en zoom.\nLeesrichting en verborgen marges.\nSnelheid van automatisch bladeren.\nOpties van Tekstmodus.</string>
     <string name="features_custom_languages_title">Talen</string>
     <string name="features_custom_languages_body">De interface is beschikbaar in 15 talen.</string>
-    <string name="done">KLAAR</string>
     <string name="results">ZOEKRESULTATEN</string>
     <string name="search_no_results">Geen resultaten gevonden</string>
     <string name="ok">OK</string>
@@ -236,7 +235,7 @@
     <string name="settings_reading">Lezen</string>
     <string name="settings_reading_summary">Bladeren, gebaren, paginabeweging en schermgedrag</string>
     <string name="customize_controls">Bediening aanpassen</string>
-    <string name="customize_controls_summary">Werkbalk, snelkoppelingen, knoppen voor volledig scherm en info in volledig scherm</string>
+    <string name="customize_controls_summary">Werkbalk, menu, snelkoppelingen, knoppen voor volledig scherm en info in volledig scherm</string>
     <string name="settings_text">Tekst en zoeken</string>
     <string name="settings_text_summary">Tekstmodus, selectie, kopiëren en zoeken in het document</string>
     <string name="settings_highlighting">Markeren</string>
@@ -382,6 +381,8 @@
     <string name="menu_more">Meer</string>
     <string name="open_full_menu">Altijd het volledige menu openen</string>
     <string name="open_full_menu_summary">Alle acties tonen wanneer het menu opent, in plaats van de meestgebruikte met een knop Meer.</string>
+    <string name="reader_menu_actions">Acties leesmenu</string>
+    <string name="reader_menu_actions_summary">Kies welke acties verschijnen wanneer het menu opent, vóór Meer.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Koppeling</string>
     <string name="history_origin_bookmark">Bladwijzer</string>
@@ -531,7 +532,7 @@
     <string name="highlights_saved">Wijzigingen opgeslagen</string>
     <string name="highlight_failed">Kon markering niet toevoegen</string>
     <string name="search_results">Zoekresultaten</string>
-    <string name="search_result_page_label">PAGINA\n%1$d</string>
+    <string name="search_result_page_label">Pagina %1$d</string>
     <string name="copy">Kopiëren</string>
     <string name="copy_all">Alles kopiëren</string>
     <string name="highlight_update_failed">Kon markering niet bijwerken</string>
@@ -678,6 +679,12 @@
     <string name="scrolling_info_reading_percentage">Leespercentage</string>
     <string name="auto_full_screen">Autom. Volledig scherm</string>
     <string name="auto_full_screen_summary">Wanneer een document wordt geopend, schakelt het automatisch naar de modus Volledig scherm.</string>
+    <string name="remember_fullscreen_settings">Instellingen voor volledig scherm onthouden</string>
+    <string name="remember_fullscreen_settings_summary">Bied bij het openen van volledig scherm aan om je laatste vergrendelingen en helderheid te herstellen.</string>
+    <string name="fullscreen_memory_restore_prompt">%1$s herstellen?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Rotatievergrendeling</string>
+    <string name="fullscreen_memory_start_fresh">Opnieuw beginnen</string>
     <string name="always_horizontal">Altijd in horizontale modus</string>
     <string name="always_horizontal_summary">Altijd de landschaps- / horizontale modus gebruiken in plaats van de portretmodus.</string>
     <string name="dark_theme_for_app">UI volgt Systeemthema</string>
@@ -727,6 +734,9 @@
     <string name="pdf_page_size">Paginaformaat</string>
     <string name="pdf_page_size_mixed">Gemengd</string>
     <string name="pdf_fonts">Lettertypen</string>
+    <string name="file_properties_section_document">Document</string>
+    <string name="file_properties_section_dates">Datums</string>
+    <string name="file_properties_section_technical">Technisch</string>
     <string name="font_embedded">ingesloten</string>
     <string name="font_not_embedded">niet ingesloten</string>
     <string name="reload_pdf">PDF Opnieuw laden</string>
@@ -776,7 +786,6 @@
     <string name="home_filter_not_started">Niet begonnen</string>
     <string name="home_filter_bookmarked">Met bladwijzers</string>
     <string name="home_filter_has_notes">Met notities</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">PDF\'s zoeken… %1$d gevonden</string>
     <string name="home_scan_reading_details">PDF-details lezen… %1$d van %2$d</string>
     <string name="home_scan_incomplete">Scan onvolledig… %1$d PDF\'s gevonden</string>
@@ -963,6 +972,20 @@
     <string name="reading_section_layout">Lay-out en oriëntatie</string>
     <string name="reading_section_session">Sessie</string>
     <string name="appearance_section_theme">Thema</string>
+    <string name="color_theme_title">Kleurthema</string>
+    <string name="color_theme_dynamic">Dynamisch</string>
+    <string name="color_theme_ruby">Robijn</string>
+    <string name="color_theme_sunset">Avondrood</string>
+    <string name="color_theme_sand">Zand</string>
+    <string name="color_theme_olive">Olijf</string>
+    <string name="color_theme_forest">Bos</string>
+    <string name="color_theme_mint">Munt</string>
+    <string name="color_theme_lagoon">Lagune</string>
+    <string name="color_theme_ocean">Oceaan</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_lavender">Lavendel</string>
+    <string name="color_theme_rose">Roos</string>
+    <string name="color_theme_graphite">Grafiet</string>
     <string name="appearance_section_rendering">Rendering</string>
     <string name="appearance_section_page">Paginaweergave</string>
     <string name="privacy_section_privacy">Privacy</string>
@@ -1074,4 +1097,11 @@
         <item quantity="one">%d seconde</item>
         <item quantity="other">%d seconden</item>
     </plurals>
+    <string name="rounded_page_corners">Paginahoeken afronden</string>
+    <string name="rounded_page_corners_summary">Wordt automatisch uitgeschakeld in volledig scherm en terwijl marges verborgen zijn</string>
+    <string name="auto_scroll_reverse">Richting omkeren</string>
+    <string name="auto_scroll_slower">Langzamer</string>
+    <string name="auto_scroll_faster">Sneller</string>
+    <string name="auto_scroll_play">Automatisch bladeren starten</string>
+    <string name="auto_scroll_pause">Automatisch bladeren pauzeren</string>
 </resources>

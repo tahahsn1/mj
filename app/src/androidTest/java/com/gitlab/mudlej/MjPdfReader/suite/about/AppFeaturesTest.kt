@@ -88,8 +88,8 @@ class AppFeaturesTest {
         }
 
         assertEquals(
-            "the seven topics must hold sixty nine entries in total",
-            69,
+            "the seven topics must hold sixty eight entries in total",
+            68,
             FeatureTopic.entries.sumOf { it.entries.size },
         )
     }

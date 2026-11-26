@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Wybierz akcje paska narzędzi i paska skrótów</string>
     <string name="intro_custom_direction">Czytanie poziome, pionowe lub od prawej do lewej</string>
     <string name="intro_custom_controls">Jasność, blokada powiększenia i sterowanie pełnym ekranem</string>
-    <string name="intro_custom_colors">Dynamiczne kolory dopasowane do Twojego urządzenia</string>
+    <string name="intro_custom_colors">Motywy kolorystyczne lub dynamiczne kolory dopasowane do Twojego urządzenia</string>
     <string name="intro_skip">Pomiń</string>
     <string name="intro_next">Dalej</string>
     <string name="intro_get_started">Zaczynajmy</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personalizacja</string>
     <string name="features_topic_custom_subtitle">Motywy, przyciski i pamięć dla poszczególnych dokumentów</string>
     <string name="features_custom_colors_title">Motywy i dynamiczne kolory</string>
-    <string name="features_custom_colors_body">Jasny, ciemny lub zgodny z systemem, z dynamicznymi kolorami pobranymi z Twojego urządzenia na Androidzie 12 i nowszych.</string>
+    <string name="features_custom_colors_body">Jasny, ciemny lub zgodny z systemem. Użyj dynamicznych kolorów pobranych z Twojego urządzenia na Androidzie 12 i nowszych, zachowaj kolory MJ PDF albo wybierz jeden z 12 gotowych motywów kolorystycznych.</string>
     <string name="features_custom_toolbar_title">Przyciski paska narzędzi</string>
     <string name="features_custom_toolbar_body">Wybierz dwie akcje na pasku narzędzi czytnika za pomocą Głównego i Dodatkowego przycisku paska narzędzi.\nDowolna akcja może się tam znaleźć, od Zrzutu ekranu po Incognito.</string>
     <string name="features_custom_shortcut_title">Pasek skrótów</string>
@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Zapamiętywane osobno dla każdego dokumentu:\nPozycja czytania i powiększenie.\nKierunek czytania i ukryte marginesy.\nPrędkość automatycznego przewijania.\nOpcje trybu tekstowego.</string>
     <string name="features_custom_languages_title">Języki</string>
     <string name="features_custom_languages_body">Interfejs jest dostępny w 15 językach.</string>
-    <string name="done">GOTOWE</string>
     <string name="results">WYNIKI WYSZUKIWANIA</string>
     <string name="search_no_results">Nie znaleziono wyników</string>
     <string name="ok">OK</string>
@@ -236,7 +235,7 @@
     <string name="settings_reading">Czytanie</string>
     <string name="settings_reading_summary">Przewijanie, gesty, przechodzenie między stronami i zachowanie ekranu</string>
     <string name="customize_controls">Dostosuj sterowanie</string>
-    <string name="customize_controls_summary">Pasek narzędzi, skróty, przyciski pełnego ekranu i informacje w pełnym ekranie</string>
+    <string name="customize_controls_summary">Pasek narzędzi, menu, skróty, przyciski pełnego ekranu i informacje w pełnym ekranie</string>
     <string name="settings_text">Tekst i wyszukiwanie</string>
     <string name="settings_text_summary">Tryb tekstowy, zaznaczanie, kopiowanie i wyszukiwanie w dokumencie</string>
     <string name="settings_highlighting">Zaznaczenia</string>
@@ -382,6 +381,8 @@
     <string name="menu_more">Więcej</string>
     <string name="open_full_menu">Zawsze otwieraj pełne menu</string>
     <string name="open_full_menu_summary">Po otwarciu menu pokazuj wszystkie działania zamiast najczęściej używanych i przycisku Więcej.</string>
+    <string name="reader_menu_actions">Akcje menu czytnika</string>
+    <string name="reader_menu_actions_summary">Wybierz, które akcje pojawiają się po otwarciu menu przed przyciskiem Więcej.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Zakładka</string>
@@ -531,7 +532,7 @@
     <string name="highlights_saved">Zmiany zapisane</string>
     <string name="highlight_failed">Nie udało się dodać zaznaczenia</string>
     <string name="search_results">Wyniki wyszukiwania</string>
-    <string name="search_result_page_label">STRONA\n%1$d</string>
+    <string name="search_result_page_label">Strona %1$d</string>
     <string name="copy">Kopiuj</string>
     <string name="copy_all">Kopiuj wszystko</string>
     <string name="highlight_update_failed">Nie udało się zaktualizować zaznaczenia</string>
@@ -678,6 +679,12 @@
     <string name="scrolling_info_reading_percentage">Procent czytania</string>
     <string name="auto_full_screen">Automatyczny pełny ekran</string>
     <string name="auto_full_screen_summary">Po otwarciu dokumentu automatycznie przełącz tryb pełnoekranowy.</string>
+    <string name="remember_fullscreen_settings">Zapamiętaj ustawienia pełnego ekranu</string>
+    <string name="remember_fullscreen_settings_summary">Po przejściu do pełnego ekranu proponuj przywrócenie ostatnich blokad i jasności.</string>
+    <string name="fullscreen_memory_restore_prompt">Przywrócić: %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Blokada obrotu</string>
+    <string name="fullscreen_memory_start_fresh">Zacznij od nowa</string>
     <string name="always_horizontal">Zawsze w trybie poziomym</string>
     <string name="always_horizontal_summary">Zawsze używaj trybu krajobrazowego / poziomego zamiast trybu portretowego.</string>
     <string name="dark_theme_for_app">Interfejs użytkownika zgodny z motywem systemu</string>
@@ -727,6 +734,9 @@
     <string name="pdf_page_size">Rozmiar strony</string>
     <string name="pdf_page_size_mixed">Mieszany</string>
     <string name="pdf_fonts">Czcionki</string>
+    <string name="file_properties_section_document">Dokument</string>
+    <string name="file_properties_section_dates">Daty</string>
+    <string name="file_properties_section_technical">Dane techniczne</string>
     <string name="font_embedded">osadzona</string>
     <string name="font_not_embedded">nieosadzona</string>
     <string name="reload_pdf">Przeładuj PDF</string>
@@ -776,7 +786,6 @@
     <string name="home_filter_not_started">Nierozpoczęte</string>
     <string name="home_filter_bookmarked">Z zakładkami</string>
     <string name="home_filter_has_notes">Z notatkami</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Wyszukiwanie plików PDF… znaleziono %1$d</string>
     <string name="home_scan_reading_details">Odczytywanie szczegółów PDF… %1$d z %2$d</string>
     <string name="home_scan_incomplete">Skanowanie niepełne… znaleziono %1$d plików PDF</string>
@@ -981,6 +990,20 @@
     <string name="reading_section_layout">Układ i orientacja</string>
     <string name="reading_section_session">Sesja</string>
     <string name="appearance_section_theme">Motyw</string>
+    <string name="color_theme_title">Motyw kolorystyczny</string>
+    <string name="color_theme_dynamic">Dynamiczny</string>
+    <string name="color_theme_ruby">Rubin</string>
+    <string name="color_theme_sunset">Zachód</string>
+    <string name="color_theme_sand">Piasek</string>
+    <string name="color_theme_olive">Oliwka</string>
+    <string name="color_theme_forest">Las</string>
+    <string name="color_theme_mint">Mięta</string>
+    <string name="color_theme_lagoon">Laguna</string>
+    <string name="color_theme_ocean">Ocean</string>
+    <string name="color_theme_indigo">Indygo</string>
+    <string name="color_theme_lavender">Lawenda</string>
+    <string name="color_theme_rose">Róża</string>
+    <string name="color_theme_graphite">Grafit</string>
     <string name="appearance_section_rendering">Renderowanie</string>
     <string name="appearance_section_page">Wyświetlanie strony</string>
     <string name="privacy_section_privacy">Prywatność</string>
@@ -1094,4 +1117,11 @@
         <item quantity="many">%d sekund</item>
         <item quantity="other">%d sekundy</item>
     </plurals>
+    <string name="rounded_page_corners">Zaokrąglaj rogi stron</string>
+    <string name="rounded_page_corners_summary">Wyłączane automatycznie na pełnym ekranie i gdy marginesy są ukryte</string>
+    <string name="auto_scroll_reverse">Odwróć kierunek</string>
+    <string name="auto_scroll_slower">Wolniej</string>
+    <string name="auto_scroll_faster">Szybciej</string>
+    <string name="auto_scroll_play">Włącz automatyczne przewijanie</string>
+    <string name="auto_scroll_pause">Wstrzymaj automatyczne przewijanie</string>
 </resources>

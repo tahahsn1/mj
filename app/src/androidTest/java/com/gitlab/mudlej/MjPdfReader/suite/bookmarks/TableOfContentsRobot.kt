@@ -3,7 +3,6 @@
 package com.gitlab.mudlej.MjPdfReader.suite.bookmarks
 
 import android.view.View
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.annotation.IdRes
@@ -120,9 +119,9 @@ class TableOfContentsRobot {
     }
 
     fun rowIndentMarginStart(position: Int): Int = TestEnvironment.onMainThread {
-        val card = rowChild<View>(position, R.id.bookmarkCard)
-            ?: throw ConditionTimeoutException("Row $position has no card on screen")
-        (card.layoutParams as ViewGroup.MarginLayoutParams).marginStart
+        val indent = rowChild<View>(position, R.id.bookmarkIndent)
+            ?: throw ConditionTimeoutException("Row $position has no indent on screen")
+        indent.layoutParams.width
     }
 
     fun sectionBordersShown(): Boolean = TestEnvironment.onMainThread {
@@ -141,7 +140,7 @@ class TableOfContentsRobot {
     fun rowCardColor(position: Int): Int = TestEnvironment.onMainThread {
         val card = rowChild<MaterialCardView>(position, R.id.bookmarkCard)
             ?: throw ConditionTimeoutException("Row $position has no card on screen")
-        card.cardBackgroundColor.defaultColor
+        card.cardBackgroundColor.getColorForState(card.drawableState, card.cardBackgroundColor.defaultColor)
     }
 
     fun rowActionState(position: Int, @IdRes viewId: Int): RowActionState =

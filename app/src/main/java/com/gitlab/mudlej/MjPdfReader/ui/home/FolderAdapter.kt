@@ -6,13 +6,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupAdapter
+import com.google.android.material.listitem.ListItemViewHolder
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeFolderRowBinding
 
 class FolderAdapter(
     private val onFolderClicked: (FolderNode) -> Unit,
-) : ListAdapter<FolderNode, FolderAdapter.FolderViewHolder>(FolderComparator()) {
+) : ListGroupAdapter<FolderNode, FolderAdapter.FolderViewHolder>(FolderComparator()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FolderViewHolder {
         val binding = ItemHomeFolderRowBinding.inflate(
@@ -21,13 +21,13 @@ class FolderAdapter(
         return FolderViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: FolderViewHolder, position: Int) {
-        holder.bind(getItem(position))
+    override fun bindRow(holder: FolderViewHolder, item: FolderNode) {
+        holder.bind(item)
     }
 
     inner class FolderViewHolder(
         private val binding: ItemHomeFolderRowBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
+    ) : ListItemViewHolder(binding.root) {
 
         fun bind(node: FolderNode) {
             binding.folderName.text = node.name

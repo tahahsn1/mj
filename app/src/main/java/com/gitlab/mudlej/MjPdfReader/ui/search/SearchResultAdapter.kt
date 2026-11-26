@@ -6,28 +6,26 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
-import androidx.recyclerview.widget.ListAdapter
+import com.gitlab.mudlej.MjPdfReader.core.ui.ListGroupAdapter
 import com.gitlab.mudlej.MjPdfReader.databinding.SearchResultItemBinding
 
 class SearchResultAdapter(
     private val searchResultFunctions: SearchResultFunctions
-) : ListAdapter<SearchResultRow, SearchResultViewHolder>(SearchResultComparator()) {
+) : ListGroupAdapter<SearchResultRow, SearchResultViewHolder>(SearchResultComparator()) {
 
     var nestedQuery: String? = null
     var progressBar: ProgressBar? = null
     var ignoreAccents = false
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchResultViewHolder {
-        return SearchResultViewHolder(parent.context,
+        return SearchResultViewHolder(
             SearchResultItemBinding.inflate(LayoutInflater.from(parent.context), parent, false),
             searchResultFunctions,
         )
     }
 
-    override fun onBindViewHolder(holder: SearchResultViewHolder, index: Int) {
-        getItem(index)?.let {
-            holder.bind(it, ignoreAccents)
-        }
+    override fun bindRow(holder: SearchResultViewHolder, item: SearchResultRow) {
+        holder.bind(item, ignoreAccents)
     }
 
     override fun onCurrentListChanged(previousList: MutableList<SearchResultRow>, currentList: MutableList<SearchResultRow>) {

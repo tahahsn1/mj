@@ -2,14 +2,11 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.reader.navigation
 
-import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.databinding.SnackbarNavigationHistoryBinding
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 
@@ -38,28 +35,17 @@ class NavigationHistorySnackbar(
         for (index in 0 until layout.childCount) {
             layout.getChildAt(index).visibility = View.GONE
         }
-        val back = iconButton(R.drawable.ic_jump_back, R.string.jump_back)
-        val forward = iconButton(R.drawable.ic_jump_forward, R.string.jump_forward)
-        val closeButton = iconButton(R.drawable.close_icon, R.string.close)
-        val list = MaterialButton(root.context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-            setText(R.string.navigation_history)
-        }
+        val row = SnackbarNavigationHistoryBinding.inflate(LayoutInflater.from(layout.context), layout, false)
+        val back = row.historyBackButton
+        val forward = row.historyForwardButton
         back.setOnClickListener { history.goBack() }
         forward.setOnClickListener { history.goForward() }
-        list.setOnClickListener {
+        row.historyListButton.setOnClickListener {
             dismissAndStopReturning()
             showList()
         }
-        closeButton.setOnClickListener { dismissAndStopReturning() }
-        val row = LinearLayout(root.context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(back)
-            addView(list, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(forward)
-            addView(closeButton)
-        }
-        layout.addView(row, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        row.historyCloseButton.setOnClickListener { dismissAndStopReturning() }
+        layout.addView(row.root)
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 if (shown?.snackbar !== transientBottomBar) {
@@ -100,13 +86,6 @@ class NavigationHistorySnackbar(
     private fun bringBack() {
         if (displaced && root.isAttachedToWindow && history.hasTrail()) {
             show()
-        }
-    }
-
-    private fun iconButton(@DrawableRes iconRes: Int, @StringRes descriptionRes: Int): MaterialButton {
-        return MaterialButton(root.context, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
-            setIconResource(iconRes)
-            contentDescription = root.context.getString(descriptionRes)
         }
     }
 }

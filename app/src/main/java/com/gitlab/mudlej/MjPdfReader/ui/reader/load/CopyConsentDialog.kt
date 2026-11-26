@@ -5,9 +5,10 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.load
 import android.app.Activity
 import android.content.DialogInterface
 import android.text.format.Formatter
-import android.widget.TextView
+import android.view.LayoutInflater
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
+import com.gitlab.mudlej.MjPdfReader.databinding.DialogCopyConsentMessageBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 object CopyConsentDialog {
@@ -47,13 +48,8 @@ object CopyConsentDialog {
             DialogInterface.BUTTON_NEUTRAL
         }
         val dialog = builder.create()
-        val messageView = TextView(builder.context).apply {
-            id = android.R.id.message
-            text = body
-            setTextAppearance(androidx.appcompat.R.style.TextAppearance_AppCompat_Body1)
-            val padding = (24 * resources.displayMetrics.density).toInt()
-            setPadding(padding, padding / 2, padding, padding / 2)
-        }
+        val messageView = DialogCopyConsentMessageBinding.inflate(LayoutInflater.from(builder.context)).root
+        messageView.text = body
         dialog.listView.addHeaderView(messageView, null, false)
         dialog.show()
         if (!request.fitsOnDisk) {

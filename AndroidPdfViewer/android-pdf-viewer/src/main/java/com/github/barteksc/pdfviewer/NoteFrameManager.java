@@ -11,7 +11,6 @@ import com.shockwave.pdfium.util.SizeF;
 
 final class NoteFrameManager {
 
-    private static final int ACCENT_COLOR = 0xFF3F51B5;
     private static final float HANDLE_RADIUS_DP = 6f;
     private static final float MIN_HANDLE_RADIUS_DP = 2f;
     private static final float HANDLE_SIZE_FRACTION = 0.1f;
@@ -50,11 +49,14 @@ final class NoteFrameManager {
         bodyTouchSlop = BODY_TOUCH_SLOP_DP * density;
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(BORDER_STROKE_WIDTH_DP * density);
-        borderPaint.setColor(ACCENT_COLOR);
         borderPaint.setPathEffect(new DashPathEffect(
                 new float[]{BORDER_DASH_LENGTH_DP * density, BORDER_GAP_LENGTH_DP * density}, 0));
         handlePaint.setStyle(Paint.Style.FILL);
-        handlePaint.setColor(ACCENT_COLOR);
+    }
+
+    void setAccentColor(int accentColor) {
+        borderPaint.setColor(accentColor);
+        handlePaint.setColor(accentColor);
     }
 
     boolean select(PDFView.PageNote selected) {

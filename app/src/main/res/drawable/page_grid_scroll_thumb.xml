@@ -4,11 +4,11 @@
     <item android:state_pressed="true">
         <layer-list>
             <item
-                android:start="18dp"
-                android:end="2dp">
+                android:end="@dimen/page_grid_thumb_inset_end"
+                android:start="@dimen/page_grid_thumb_inset_start">
                 <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/corner_full" />
                     <solid android:color="?attr/colorPrimary" />
-                    <corners android:radius="4dp" />
                 </shape>
             </item>
         </layer-list>
@@ -16,11 +16,11 @@
     <item>
         <layer-list>
             <item
-                android:start="18dp"
-                android:end="2dp">
+                android:end="@dimen/page_grid_thumb_inset_end"
+                android:start="@dimen/page_grid_thumb_inset_start">
                 <shape android:shape="rectangle">
+                    <corners android:radius="@dimen/corner_full" />
                     <solid android:color="?attr/colorOutline" />
-                    <corners android:radius="4dp" />
                 </shape>
             </item>
         </layer-list>

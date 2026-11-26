@@ -15,6 +15,7 @@ import com.gitlab.mudlej.MjPdfReader.data.annotation.SourceKey
 import com.gitlab.mudlej.MjPdfReader.pdf.ReadingDirection
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyHandoff
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.SaveOutcome
+import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullscreenMemoryEntry
 
 class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
 
@@ -31,12 +32,13 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
     private var positionPersistSuppressedAtPage = 0
 
     // Session scoped by design. Do not add these to the saved state.
-    // The rotation lock must not survive an app restart.
+    // The rotation lock must not survive an app restart unless the user taps Restore on the fullscreen bar.
     var userOrientationLock = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     var orientationDocId: String? = null
     var isFullScreenToggled = false
     var zoomLocked = false
     var horizontalSwipeLocked = false
+    val fullscreenMemoryEntry = FullscreenMemoryEntry()
     var incognito = false
     var pendingIncognitoNotice: Boolean? = null
     var isBrightnessClicked = false

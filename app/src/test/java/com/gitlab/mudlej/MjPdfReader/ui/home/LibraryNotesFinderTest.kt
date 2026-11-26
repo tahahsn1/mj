@@ -75,7 +75,7 @@ class LibraryNotesFinderTest {
 
         val second = presentation.plan(emptyList(), index(noted, plain), emptyList())
         assertEquals(listOf("noted"), titles(second))
-        assertEquals(listOf(HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), second.sections)
+        assertEquals(listOf(HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), second.sections)
         assertEquals(listOf("noted", "plain"), probed.sorted())
         assertTrue(renders.isNotEmpty())
 
@@ -226,7 +226,7 @@ class LibraryNotesFinderTest {
         val plan = presentation.plan(emptyList(), index(noted, plain), emptyList())
 
         assertEquals(listOf("noted"), titles(plan))
-        assertEquals(listOf(HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), plan.sections)
+        assertEquals(listOf(HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), plan.sections)
         assertEquals(0, probes)
         assertEquals(1, store.loads)
         assertTrue(store.saves.isEmpty())
@@ -362,7 +362,7 @@ class LibraryNotesFinderTest {
         val second = presentation.plan(emptyList(), index(book), emptyList())
 
         assertEquals(listOf("book"), titles(first))
-        assertEquals(listOf(HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), first.sections)
+        assertEquals(listOf(HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), first.sections)
         assertEquals(emptyList<String>(), titles(second))
         assertEquals(listOf(stored(book, false).copy(size = book.size + 1)), store.rows.values.toList())
     }
@@ -406,7 +406,7 @@ class LibraryNotesFinderTest {
         presentation.plan(listOf(opened(locked)), index(locked), emptyList())
         val before = presentation.plan(listOf(opened(locked)), index(locked), emptyList())
         assertEquals(emptyList<String>(), titles(before))
-        assertEquals(listOf(HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), before.sections.take(2))
+        assertEquals(listOf(HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), before.sections.take(1))
         assertEquals(1, probes)
         assertTrue(store.rows.isEmpty())
 
@@ -711,7 +711,7 @@ class LibraryNotesFinderTest {
 
         assertEquals(listOf("fine"), titles(plan))
         assertEquals(listOf("fine"), probed)
-        assertEquals(listOf(HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), plan.sections)
+        assertEquals(listOf(HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES)), plan.sections)
     }
 
     @Test fun fourWorkersProbeSideBySideAndEachFileOnce() {
@@ -824,7 +824,7 @@ class LibraryNotesFinderTest {
             pref.setLibraryFilter(LibraryFilter.HAS_NOTES)
             presentation = presentation(finder)
             runBlocking { finder.restore() }
-            val quiet = listOf(HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES))
+            val quiet = listOf(HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES))
 
             val atOnce = presentation.plan(emptyList(), index, emptyList())
             assertTrue(reading.tryAcquire(10, java.util.concurrent.TimeUnit.SECONDS))

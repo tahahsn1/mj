@@ -29,7 +29,8 @@ class TableOfContentsPathResolver private constructor(
     companion object {
         val EMPTY = TableOfContentsPathResolver(emptyList())
 
-        private const val PATH_SEPARATOR = " ▶ "
+        internal const val PATH_MARKER = '▶'
+        private const val PATH_SEPARATOR = " $PATH_MARKER "
 
         suspend fun load(activity: Activity, pdfPath: String?, password: String?): TableOfContentsPathResolver {
             if (pdfPath.isNullOrBlank()) {

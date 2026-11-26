@@ -11,7 +11,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/theme_choice_system"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.App.Button.Connected"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
@@ -19,7 +19,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/theme_choice_light"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.App.Button.Connected"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
@@ -27,7 +27,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/theme_choice_dark"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.App.Button.Connected"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"

@@ -113,15 +113,15 @@ class BulkActionsTest {
     fun bulkRemoveFromRecentResetsLastOpenedWithoutTouchingTheFile() {
         val library = HomeBaselines.scopedLibrary(
             rules.testDirectory.directory(),
-            BookSeed(HomeFixtures.ALPHA, pageNumber = 4, pages = 10, lastOpened = daysAgo(0)),
-            BookSeed(HomeFixtures.BETA, pages = 10, lastOpened = daysAgo(1)),
-            BookSeed(HomeFixtures.GAMMA, pages = 10, lastOpened = daysAgo(2)),
+            BookSeed(HomeFixtures.ALPHA, pageNumber = 4, pages = 10, lastOpened = daysAgo(1)),
+            BookSeed(HomeFixtures.BETA, pages = 10, lastOpened = daysAgo(2)),
+            BookSeed(HomeFixtures.GAMMA, pages = 10, lastOpened = daysAgo(0)),
         )
 
         home.launchFromLauncher()
 
         val recent = home.selectTab(HomeTab.RECENT)
-        recent.awaitTitles(listOf("alpha", "beta", "gamma"))
+        recent.awaitTitles(listOf("gamma", "alpha", "beta"))
 
         recent.cell("alpha").performLongClickForSetupAndAwaitChecked()
         home.awaitSelectionStarted()
@@ -137,6 +137,36 @@ class BulkActionsTest {
 
         recent.awaitTitles(listOf("gamma"))
         home.selectTab(HomeTab.LIBRARY).awaitTitles(listOf("alpha", "beta", "gamma"))
+    }
+
+    @Test
+    @TestId("HOME-106")
+    fun theContinueReadingBookJoinsASelectionAndItsBatchAction() {
+        val library = HomeBaselines.scopedLibrary(
+            rules.testDirectory.directory(),
+            BookSeed(HomeFixtures.ALPHA, pages = 10, lastOpened = daysAgo(1)),
+            BookSeed(HomeFixtures.BETA, pages = 10, lastOpened = daysAgo(2)),
+            BookSeed(HomeFixtures.GAMMA, pages = 10, lastOpened = daysAgo(0)),
+        )
+
+        home.launchFromLauncher()
+
+        val recent = home.selectTab(HomeTab.RECENT)
+        recent.awaitTitles(listOf("gamma", "alpha", "beta"))
+        assertEquals("the last opened book is the Continue Reading book", listOf("gamma"), recent.heroTitles())
+
+        recent.cell("alpha").performLongClickForSetupAndAwaitChecked()
+        home.awaitSelectionStarted()
+        assertTrue("the Continue Reading card starts unselected", !recent.cell("gamma").isChecked())
+        recent.cell("gamma").click()
+        home.awaitSelectionTitle(selectedCount(2))
+        Await.until("the Continue Reading card shows it is selected") { recent.cell("gamma").isChecked() }
+
+        home.tapSelectionAction(R.id.removeRecentBatchOption)
+
+        HomeLibrary.awaitNeverOpened(library.hashOf("gamma"))
+        HomeLibrary.awaitNeverOpened(library.hashOf("alpha"))
+        recent.awaitTitles(listOf("beta"))
     }
 
     @Test

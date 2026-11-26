@@ -9,13 +9,13 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.gitlab.mudlej.MjPdfReader.core.crash.CrashReporting
 import com.gitlab.mudlej.MjPdfReader.core.process.AppProcess
+import com.gitlab.mudlej.MjPdfReader.core.ui.ColorThemes
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.AutoBackupScheduler
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
-import com.google.android.material.color.DynamicColors
 import com.shockwave.pdfium.PdfiumCore
 import org.acra.ACRA
 import kotlin.concurrent.thread
@@ -26,11 +26,11 @@ class App : Application() {
         if (AppProcess.isPdfMetadata(this)) {
             return
         }
-        DynamicColors.applyToActivitiesIfAvailable(this)
         if (!ACRA.isACRASenderServiceProcess()) {
             installDebugThreadPolicy()
             val preferences = Preferences(PreferenceManager.getDefaultSharedPreferences(this))
             AppCompatDelegate.setDefaultNightMode(PdfThemeController.interfaceNightMode(preferences))
+            ColorThemes.install(this)
             if (preferences.getAutoBackupEnabled()) {
                 AutoBackupScheduler.ensureScheduled(this, preferences.getAutoBackupHour(), preferences.getAutoBackupMinute())
             }

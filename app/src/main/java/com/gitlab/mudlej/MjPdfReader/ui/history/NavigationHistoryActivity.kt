@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,6 +16,8 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityNavigationHistoryBinding
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListGroupGapDecoration
+import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderHistoryManager
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import kotlinx.coroutines.launch
@@ -25,6 +26,7 @@ class NavigationHistoryActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityNavigationHistoryBinding
     private val historyAdapter = NavigationHistoryAdapter(::onHistoryEntryClicked)
+    private lateinit var listState: ListStateView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         applyIncognitoNightModeFromIntent()
@@ -32,12 +34,14 @@ class NavigationHistoryActivity : AppCompatActivity() {
         applyIncognitoOverlayFromIntent()
         binding = ActivityNavigationHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        listState = ListStateView(binding.listState)
         setupScreenChrome()
         title = getString(R.string.navigation_history)
 
         binding.navigationHistoryRecyclerView.apply {
             adapter = historyAdapter
             layoutManager = LinearLayoutManager(this@NavigationHistoryActivity)
+            addItemDecoration(ListGroupGapDecoration(this, historyAdapter::startsGroup))
         }
         val entries = historyEntriesFromIntent()
         showEntries(entries)
@@ -70,7 +74,7 @@ class NavigationHistoryActivity : AppCompatActivity() {
 
     private fun showEntries(entries: List<NavigationHistoryRow>) {
         historyAdapter.submitList(entries)
-        binding.message.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+        if (entries.isEmpty()) listState.showEmpty(R.drawable.ic_history, R.string.no_navigation_history) else listState.hide()
     }
 
     private fun historyEntriesFromIntent(): List<NavigationHistoryRow> {

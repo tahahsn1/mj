@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by Mudlej. License is GPLv3. -->
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="18dp">
+    android:paddingBottom="@dimen/section_gap">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <LinearLayout
+        style="@style/Widget.App.Annotation.DictionaryHeader"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="wrap_content">
 
         <com.gitlab.mudlej.MjPdfReader.core.ui.SelectableTextView
             android:id="@+id/dictionaryWordTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textIsSelectable="true"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            style="@style/Widget.App.Annotation.DictionaryWord"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/translateInsteadButton"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="?attr/materialButtonTonalStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/dictionary_translate_instead" />
+            android:layout_marginTop="@dimen/spacing_small"
+            android:text="@string/dictionary_translate_instead"
+            app:icon="@drawable/ic_translate" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -40,6 +40,7 @@
             android:id="@+id/sensesContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin_card_list" />
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

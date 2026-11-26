@@ -1,5 +1,5 @@
 <!-- Written by Mudlej. License is GPLv3. -->
-<vector android:height="24dp" android:tint="#263238"
+<vector android:height="24dp" android:tint="?attr/colorControlNormal"
     android:viewportHeight="24" android:viewportWidth="24"
     android:width="24dp" xmlns:android="http://schemas.android.com/apk/res/android">
     <path android:pathData="M9,8.5V6.5a3,3 0 0,1 6,0V8.5"

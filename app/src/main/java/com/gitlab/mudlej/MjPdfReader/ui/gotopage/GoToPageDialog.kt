@@ -38,7 +38,7 @@ fun showGoToPageDialog(
         null
     }
 
-    val builder = MaterialAlertDialogBuilder(activity)
+    val builder = MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_App_MaterialAlertDialog_GoToPage)
         .setTitle(activity.getString(R.string.go_to_page))
         .setView(binding.root)
         .setPositiveButton(activity.getString(R.string.go_to), null)
@@ -101,9 +101,9 @@ fun showGoToPageDialog(
 
 private fun centerStripOn(strip: RecyclerView, pageIndex: Int, pdfLength: Int) {
     val layoutManager = strip.layoutManager as? LinearLayoutManager ?: return
-    val cellWidthPx = (STRIP_CELL_TOTAL_WIDTH_DP * strip.resources.displayMetrics.density).toInt()
+    val resources = strip.resources
+    val cellWidthPx = resources.getDimensionPixelSize(R.dimen.page_thumbnail_strip_width) +
+        2 * resources.getDimensionPixelSize(R.dimen.spacing_extra_small)
     val offset = strip.width / 2 - strip.paddingStart - cellWidthPx / 2
     layoutManager.scrollToPositionWithOffset(pageIndex.coerceIn(0, pdfLength - 1), offset)
 }
-
-private const val STRIP_CELL_TOTAL_WIDTH_DP = 98

@@ -230,6 +230,7 @@ object ViewUi {
         val cutout: Insets,
         val bars: Insets,
         val toolbar: Rect?,
+        val deskMargin: Int,
     ) {
         val hasCutout: Boolean get() = cutout != Insets.NONE
 
@@ -245,8 +246,8 @@ object ViewUi {
                 toolbar.left == bars.left &&
                 toolbar.right == windowWidth - bars.right &&
                 page.top == toolbar.bottom &&
-                page.left == bars.left &&
-                page.right == windowWidth - bars.right &&
+                page.left == bars.left + deskMargin &&
+                page.right == windowWidth - bars.right - deskMargin &&
                 page.bottom == windowHeight - bars.bottom
     }
 
@@ -262,6 +263,7 @@ object ViewUi {
             bars = insets?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 ?: Insets.NONE,
             toolbar = if (activity.supportActionBar?.isShowing == true && toolbar != null) boundsInWindow(toolbar) else null,
+            deskMargin = activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin),
         )
     }
 

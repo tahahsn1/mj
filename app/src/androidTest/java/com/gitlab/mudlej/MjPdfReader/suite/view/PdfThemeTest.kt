@@ -11,6 +11,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.ColorTheme
+import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -187,12 +189,14 @@ class PdfThemeTest : ViewTestCase() {
                 Preferences.pdfPagesThemeKey to mode,
                 Preferences.pdfDarkThemeKey to (mode == Preferences.themeDark),
                 Preferences.pdfFollowSystemThemeKey to (mode == Preferences.themeSystem),
+                Preferences.pageBackgroundModeKey to PageBackgroundMode.PDF_THEME.name,
+                Preferences.colorThemeKey to ColorTheme.MJ_PDF.name,
             )
         )
     }
 
     private companion object {
-        val LIGHT_SURROUND = 0xFFCECECE.toInt()
-        val DARK_SURROUND = 0xFF323232.toInt()
+        val LIGHT_SURROUND = 0xFFE3E8E8.toInt()
+        val DARK_SURROUND = 0xFF111415.toInt()
     }
 }

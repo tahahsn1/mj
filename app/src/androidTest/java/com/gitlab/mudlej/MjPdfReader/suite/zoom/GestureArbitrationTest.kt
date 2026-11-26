@@ -34,8 +34,10 @@ class GestureArbitrationTest : ZoomTestCase() {
         SettingsSeeder.seed(Preferences.pageSnapKey, true)
 
         openReader {
-            ReaderCanvas.placeViewportForSetup(CANCEL_DRAG_MIDDLE_PAGE)
-            settledFullQuality()
+            ReaderCanvas.restOnPage(CANCEL_DRAG_MIDDLE_PAGE)
+            val resting = settledFullQuality()
+            assertEquals("the drag must start from the snapped rest position of its page", true as Boolean?, resting.snapAligned)
+            assertEquals("the drag must start on the middle page", CANCEL_DRAG_MIDDLE_PAGE as Int?, resting.page)
             ReaderCanvas.tapCentre()
             Await.until("the scroll handle becomes visible after a tap") { scrollHandleDisplayed() }
 

@@ -4,13 +4,16 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
+import com.gitlab.mudlej.MjPdfReader.core.ui.destructiveDialogBuilder
+import com.gitlab.mudlej.MjPdfReader.core.ui.keepBelowStatusBar
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
+import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogRecordOptionsBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogRenameRecordBinding
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
@@ -25,6 +28,8 @@ import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
 import com.gitlab.mudlej.MjPdfReader.core.io.DocumentRemover
 import com.gitlab.mudlej.MjPdfReader.core.io.isUnderCopyDirectory
 import com.gitlab.mudlej.MjPdfReader.core.io.pdfShareIntent
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.shockwave.pdfium.PdfDocument
 import com.shockwave.pdfium.PdfiumCore
@@ -75,9 +80,11 @@ class RecordOptionsDialog(
 
     private fun buildAndShow(item: HomeItem, record: PdfRecord?) {
         val binding = DialogRecordOptionsBinding.inflate(activity.layoutInflater)
-        val dialog = MaterialAlertDialogBuilder(activity, R.style.CompactMaterialAlertDialog)
-            .setView(binding.root)
-            .create()
+        val dialog = BottomSheetDialog(activity)
+        dialog.setContentView(binding.root)
+        dialog.keepBelowStatusBar(activity)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
 
         binding.optionsTitle.text = item.title
         binding.optionsInfo.text = buildInfoLine(item, item.length)
@@ -94,9 +101,9 @@ class RecordOptionsDialog(
         }
 
         if (item.progressPercent > 0) {
-            binding.optionsProgress.visibility = View.VISIBLE
+            binding.optionsProgress.isVisible = true
             binding.optionsProgress.progress = item.progressPercent
-            binding.optionsPercent.visibility = View.VISIBLE
+            binding.optionsPercent.isVisible = true
             binding.optionsPercent.text = activity.getString(
                 R.string.home_percent_position_template,
                 item.progressPercent,
@@ -106,7 +113,7 @@ class RecordOptionsDialog(
         }
 
         if (item.hasBeenOpened) {
-            binding.optionsLastOpened.visibility = View.VISIBLE
+            binding.optionsLastOpened.isVisible = true
             binding.optionsLastOpened.text = activity.getString(
                 R.string.home_last_opened, item.lastOpened.format(appDateFormatter)
             )
@@ -115,7 +122,7 @@ class RecordOptionsDialog(
         bindStatus(binding, item, record)
 
         if (item.hasBeenOpened && record != null) {
-            binding.removeRecentRow.visibility = View.VISIBLE
+            binding.removeRecentItem.isVisible = true
             binding.removeRecentRow.setOnClickListener {
                 dialog.dismiss()
                 scope.launch {
@@ -185,6 +192,8 @@ class RecordOptionsDialog(
             confirmDelete(item, record)
         }
 
+        binding.optionsActions.updateListGroupPositions()
+        binding.optionsDeleteGroup.updateListGroupPositions()
         dialog.show()
     }
 
@@ -198,13 +207,13 @@ class RecordOptionsDialog(
 
     private fun bindStatus(binding: DialogRecordOptionsBinding, item: HomeItem, record: PdfRecord?) {
         val statuses = listOf(
-            ReadingStatus.UNSET to activity.getString(R.string.none),
-            ReadingStatus.TO_READ to activity.getString(R.string.home_chip_to_read),
-            ReadingStatus.READING to activity.getString(R.string.home_chip_reading),
-            ReadingStatus.ON_HOLD to activity.getString(R.string.home_chip_on_hold),
-            ReadingStatus.COMPLETED to activity.getString(R.string.home_chip_completed),
-            ReadingStatus.ABANDONED to activity.getString(R.string.home_chip_abandoned),
-        )
+            ReadingStatus.UNSET,
+            ReadingStatus.TO_READ,
+            ReadingStatus.READING,
+            ReadingStatus.ON_HOLD,
+            ReadingStatus.COMPLETED,
+            ReadingStatus.ABANDONED,
+        ).map { it to activity.getString(it.labelRes) }
         binding.statusDropdown.setSimpleItems(statuses.map { it.second }.toTypedArray())
 
         var currentStatus = record?.reading ?: ReadingStatus.UNSET
@@ -411,7 +420,7 @@ class RecordOptionsDialog(
     }
 
     private fun confirmDelete(item: HomeItem, record: PdfRecord?) {
-        MaterialAlertDialogBuilder(activity)
+        destructiveDialogBuilder(activity)
             .setTitle(R.string.delete_dialog_title)
             .setMessage(
                 activity.getString(R.string.home_delete_confirm_message, fileNameOf(item, record))

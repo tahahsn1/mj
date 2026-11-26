@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Choisissez les actions de votre barre d\'outils et de votre barre de raccourcis</string>
     <string name="intro_custom_direction">Lecture horizontale, verticale ou de droite à gauche</string>
     <string name="intro_custom_controls">Luminosité, verrouillage du zoom et contrôles du plein écran</string>
-    <string name="intro_custom_colors">Couleurs dynamiques assorties à votre appareil</string>
+    <string name="intro_custom_colors">Thèmes de couleurs, ou couleurs dynamiques assorties à votre appareil</string>
     <string name="intro_skip">Ignorer</string>
     <string name="intro_next">Suivant</string>
     <string name="intro_get_started">Commencer</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personnalisation</string>
     <string name="features_topic_custom_subtitle">Thèmes, boutons et mémoire par document</string>
     <string name="features_custom_colors_title">Thèmes et couleurs dynamiques</string>
-    <string name="features_custom_colors_body">Clair, sombre ou suivre le système, avec des couleurs dynamiques tirées de votre appareil sur Android 12 et versions ultérieures.</string>
+    <string name="features_custom_colors_body">Clair, sombre ou suivre le système. Utilisez des couleurs dynamiques tirées de votre appareil sur Android 12 et versions ultérieures, conservez les couleurs de MJ PDF ou choisissez l\'un des douze thèmes de couleurs prédéfinis.</string>
     <string name="features_custom_toolbar_title">Boutons de la barre d\'outils</string>
     <string name="features_custom_toolbar_body">Choisissez les deux actions présentes dans la barre d\'outils du lecteur avec Bouton principal et Bouton secondaire de la barre d\'outils.\nN\'importe quelle action peut s\'y trouver, de Copie d\'écran à Incognito.</string>
     <string name="features_custom_shortcut_title">Barre de raccourcis</string>
@@ -204,7 +204,6 @@
     <string name="features_custom_per_document_body">Mémorisé séparément pour chaque document :\nPosition de lecture et zoom.\nSens de lecture et marges masquées.\nVitesse de défilement automatique.\nOptions du mode texte.</string>
     <string name="features_custom_languages_title">Langues</string>
     <string name="features_custom_languages_body">L\'interface est disponible en 15 langues.</string>
-    <string name="done">TERMINÉ</string>
     <string name="results">RÉSULTATS DE RECHERCHE</string>
     <string name="search_no_results">Aucun résultat trouvé</string>
     <string name="ok">OK</string>
@@ -236,7 +235,7 @@
     <string name="settings_reading">Lecture</string>
     <string name="settings_reading_summary">Défilement, gestes, changement de page et comportement de l\'écran</string>
     <string name="customize_controls">Personnaliser les contrôles</string>
-    <string name="customize_controls_summary">Barre d\'outils, raccourcis, boutons du plein écran et informations du plein écran</string>
+    <string name="customize_controls_summary">Barre d\'outils, menu, raccourcis, boutons du plein écran et informations du plein écran</string>
     <string name="settings_text">Texte et recherche</string>
     <string name="settings_text_summary">Mode texte, sélection, copie et recherche dans le document</string>
     <string name="settings_highlighting">Surlignage</string>
@@ -382,6 +381,8 @@
     <string name="menu_more">Plus</string>
     <string name="open_full_menu">Toujours ouvrir le menu complet</string>
     <string name="open_full_menu_summary">Afficher toutes les actions à l\'ouverture du menu, au lieu des plus utilisées et d\'un bouton Plus.</string>
+    <string name="reader_menu_actions">Actions du menu de lecture</string>
+    <string name="reader_menu_actions_summary">Choisissez quelles actions apparaissent à l\'ouverture du menu, avant Plus.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Lien</string>
     <string name="history_origin_bookmark">Marque-page</string>
@@ -531,7 +532,7 @@
     <string name="highlights_saved">Modifications enregistrées</string>
     <string name="highlight_failed">Impossible d\'ajouter le surlignage</string>
     <string name="search_results">Résultats de la recherche</string>
-    <string name="search_result_page_label">PAGE\n%1$d</string>
+    <string name="search_result_page_label">Page %1$d</string>
     <string name="copy">Copier</string>
     <string name="copy_all">Tout copier</string>
     <string name="highlight_update_failed">Impossible de mettre à jour le surlignage</string>
@@ -678,6 +679,12 @@
     <string name="scrolling_info_reading_percentage">Pourcentage de lecture</string>
     <string name="auto_full_screen">Plein écran automatique</string>
     <string name="auto_full_screen_summary">À l\'ouverture d\'un document, activer automatiquement le mode plein écran.</string>
+    <string name="remember_fullscreen_settings">Mémoriser les réglages du plein écran</string>
+    <string name="remember_fullscreen_settings_summary">Proposer de restaurer vos derniers verrouillages et la luminosité à l\'entrée en plein écran.</string>
+    <string name="fullscreen_memory_restore_prompt">Restaurer %1$s ?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Verrouillage de la rotation</string>
+    <string name="fullscreen_memory_start_fresh">Repartir de zéro</string>
     <string name="always_horizontal">Toujours en mode horizontal</string>
     <string name="always_horizontal_summary">Toujours utiliser le mode horizontal/paysage au lieu du mode vertical/portrait.</string>
     <string name="dark_theme_for_app">L\'interface utilisateur respecte le thème du système</string>
@@ -727,6 +734,9 @@
     <string name="pdf_page_size">Taille de page</string>
     <string name="pdf_page_size_mixed">Mixte</string>
     <string name="pdf_fonts">Polices</string>
+    <string name="file_properties_section_document">Document</string>
+    <string name="file_properties_section_dates">Dates</string>
+    <string name="file_properties_section_technical">Technique</string>
     <string name="font_embedded">intégrée</string>
     <string name="font_not_embedded">non intégrée</string>
     <string name="reload_pdf">Recharger le PDF</string>
@@ -776,7 +786,6 @@
     <string name="home_filter_not_started">Non commencés</string>
     <string name="home_filter_bookmarked">Avec marque-pages</string>
     <string name="home_filter_has_notes">Avec notes</string>
-    <string name="home_hero_progress_template">%1$d%% · %2$d/%3$d</string>
     <string name="home_scan_finding">Recherche des PDF… %1$d trouvés</string>
     <string name="home_scan_reading_details">Lecture des détails PDF… %1$d sur %2$d</string>
     <string name="home_scan_incomplete">Analyse incomplète… %1$d PDF trouvés</string>
@@ -971,6 +980,20 @@
     <string name="reading_section_layout">Disposition et orientation</string>
     <string name="reading_section_session">Session</string>
     <string name="appearance_section_theme">Thème</string>
+    <string name="color_theme_title">Thème de couleurs</string>
+    <string name="color_theme_dynamic">Dynamique</string>
+    <string name="color_theme_ruby">Rubis</string>
+    <string name="color_theme_sunset">Couchant</string>
+    <string name="color_theme_sand">Sable</string>
+    <string name="color_theme_olive">Olive</string>
+    <string name="color_theme_forest">Forêt</string>
+    <string name="color_theme_mint">Menthe</string>
+    <string name="color_theme_lagoon">Lagon</string>
+    <string name="color_theme_ocean">Océan</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_lavender">Lavande</string>
+    <string name="color_theme_rose">Rose</string>
+    <string name="color_theme_graphite">Graphite</string>
     <string name="appearance_section_rendering">Rendu</string>
     <string name="appearance_section_page">Affichage des pages</string>
     <string name="privacy_section_privacy">Confidentialité</string>
@@ -1083,4 +1106,11 @@
         <item quantity="many">%d secondes</item>
         <item quantity="other">%d secondes</item>
     </plurals>
+    <string name="rounded_page_corners">Arrondir les coins des pages</string>
+    <string name="rounded_page_corners_summary">Désactivé automatiquement en plein écran et lorsque les marges sont masquées</string>
+    <string name="auto_scroll_reverse">Inverser le sens</string>
+    <string name="auto_scroll_slower">Plus lent</string>
+    <string name="auto_scroll_faster">Plus rapide</string>
+    <string name="auto_scroll_play">Démarrer le défilement automatique</string>
+    <string name="auto_scroll_pause">Mettre en pause le défilement automatique</string>
 </resources>

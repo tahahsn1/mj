@@ -123,9 +123,9 @@ class LibraryPresentationTest {
                     hasFullAccess = { true }, showScanSetup = { false },
                 )
                 val expected = when {
-                    filter != ListFilter.ALL -> listOf(HomeSection.Chips, emptyStatus)
-                    progress != null -> listOf(HomeSection.Chips, HomeSection.ScanProgressRow(progress))
-                    else -> listOf(HomeSection.Chips, emptyAll)
+                    filter != ListFilter.ALL -> listOf(emptyStatus)
+                    progress != null -> listOf(HomeSection.ScanProgressRow(progress))
+                    else -> listOf(emptyAll)
                 }
                 assertEquals("filter=$filter progress=$progress", expected, sections)
             }
@@ -142,7 +142,7 @@ class LibraryPresentationTest {
 
             assertEquals(
                 listOf(
-                    HomeSection.Chips, HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES),
+                    HomeSection.ActiveFilter(LibraryFilter.HAS_NOTES),
                     HomeSection.ScanProgressRow(progress),
                 ),
                 sections,
@@ -160,7 +160,7 @@ class LibraryPresentationTest {
 
                 assertEquals(
                     "$filter $libraryFilter",
-                    listOf(HomeSection.Chips, HomeSection.ActiveFilter(libraryFilter), emptyFor(libraryFilter)),
+                    listOf(HomeSection.ActiveFilter(libraryFilter), emptyFor(libraryFilter)),
                     sections,
                 )
             }
@@ -180,7 +180,7 @@ class LibraryPresentationTest {
         LibraryFilter.NONE -> emptyStatus
     }
 
-    @Test fun permissionAndSetupCardsPrecedeChipsAndProgress() {
+    @Test fun permissionAndSetupCardsPrecedeProgress() {
         val progress = ScanProgress.Finding(5)
         for (fullAccess in listOf(false, true)) {
             val reads = mutableListOf<String>()
@@ -193,7 +193,6 @@ class LibraryPresentationTest {
             assertEquals(
                 listOf(
                     if (fullAccess) HomeSection.ScanSetupCard else HomeSection.PermissionCard(),
-                    HomeSection.Chips,
                     HomeSection.ScanProgressRow(progress),
                 ),
                 sections,
@@ -216,8 +215,8 @@ class LibraryPresentationTest {
             )
 
             assertEquals(
-                if (firstSetup) listOf(HomeSection.ScanSetupCard, HomeSection.Chips, emptyAll)
-                else listOf(HomeSection.Chips),
+                if (firstSetup) listOf(HomeSection.ScanSetupCard, emptyAll)
+                else emptyList<HomeSection>(),
                 sections,
             )
             assertEquals(listOf("access", "setup", "setup"), reads)
@@ -233,7 +232,7 @@ class LibraryPresentationTest {
                 showScanSetup = { reads += "setup"; setup },
             )
 
-            val expected = listOf(HomeSection.PermissionCard(), HomeSection.Chips)
+            val expected = listOf(HomeSection.PermissionCard())
             assertEquals(if (setup) expected else expected + emptyStatus, sections)
             assertEquals(listOf("access", "setup"), reads)
         }
@@ -250,8 +249,8 @@ class LibraryPresentationTest {
                 )
 
                 assertEquals(
-                    if (fullAccess) listOf(HomeSection.Chips)
-                    else listOf(HomeSection.PermissionCard(), HomeSection.Chips),
+                    if (fullAccess) emptyList<HomeSection>()
+                    else listOf(HomeSection.PermissionCard()),
                     sections,
                 )
                 assertEquals(if (fullAccess) listOf("access", "setup") else listOf("access"), reads)

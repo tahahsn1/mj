@@ -28,7 +28,7 @@ class ReaderMenu(
 
     fun show() {
         val startMs = if (BuildConfig.DEBUG) SystemClock.uptimeMillis() else 0L
-        val dialog = showReaderActionsDialog(activity, menuContent())
+        val dialog = ReaderActionsSheet(activity, menuContent()).show()
         if (BuildConfig.DEBUG) {
             dialog.window!!.decorView.doOnPreDraw {
                 Log.d("MjPdfPerf", "menu open: ${SystemClock.uptimeMillis() - startMs}ms")
@@ -72,20 +72,10 @@ class ReaderMenu(
     }
 
     private fun quickSection(): List<ReaderAction> {
-        return listOfNotNull(
-            action(ConfigurableAction.SEARCH),
-            action(ConfigurableAction.GO_TO_PAGE),
-            action(ConfigurableAction.TABLE_OF_CONTENTS),
-            action(ConfigurableAction.SWITCH_THEME),
-            action(ConfigurableAction.BOOKMARK_PAGE),
-            action(ConfigurableAction.USER_BOOKMARKS),
-            action(ConfigurableAction.USER_HIGHLIGHTS),
-            action(ConfigurableAction.USER_NOTES),
-            action(ConfigurableAction.ADD_SIGNATURE),
-            action(ConfigurableAction.TEXT_MODE),
-            action(ConfigurableAction.SHARE),
-            action(ConfigurableAction.SETTINGS),
-        )
+        return orderedSelectedReaderMenuQuickActions(
+            selectedIds = pref.getReaderMenuQuickActions(),
+            actionOrder = pref.getReaderMenuQuickActionOrder(),
+        ).mapNotNull(::action)
     }
 
     private fun readSection(): List<ReaderAction> {
@@ -137,7 +127,12 @@ class ReaderMenu(
     private fun appSection(): List<ReaderAction> {
         return listOfNotNull(
             action(ConfigurableAction.INCOGNITO),
-            ReaderAction(R.string.toggle_shortcuts, R.drawable.ic_awesome, visible = hasFile()) {
+            ReaderAction(
+                R.string.toggle_shortcuts,
+                R.drawable.ic_awesome,
+                visible = hasFile(),
+                checked = pref.getSecondBarEnabled(),
+            ) {
                 toggleSecondBar()
             },
             action(ConfigurableAction.SETTINGS),
@@ -162,6 +157,7 @@ class ReaderMenu(
             configuredAction.titleRes,
             configuredAction.iconRes,
             visible = configuredAction.visible,
+            checked = configuredAction.checked == true,
         ) {
             configuredAction.run()
         }
