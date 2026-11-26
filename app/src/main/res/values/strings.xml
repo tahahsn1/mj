@@ -228,7 +228,7 @@
     <string name="features_topic_custom">Customization</string>
     <string name="features_topic_custom_subtitle">Themes, buttons and per document memory</string>
     <string name="features_custom_colors_title">Themes and dynamic colors</string>
-    <string name="features_custom_colors_body">Light, dark or follow the system. Keep the MJ PDF colors, pick one of twelve preset color themes, or use dynamic colors taken from your device on Android 12 and newer.</string>
+    <string name="features_custom_colors_body">Light, dark or follow the system. Use dynamic colors taken from your device on Android 12 and newer, keep the MJ PDF colors, or pick one of twelve preset color themes.</string>
     <string name="features_custom_toolbar_title">Toolbar buttons</string>
     <string name="features_custom_toolbar_body">Pick the two actions that sit in the reader toolbar with Primary and Secondary Toolbar Button.\nAny action can go there, from Screenshot to Incognito.</string>
     <string name="features_custom_shortcut_title">Shortcut bar</string>
@@ -277,7 +277,7 @@
     <string name="settings_reading">Reading</string>
     <string name="settings_reading_summary">Scrolling, gestures, page movement, and screen behavior</string>
     <string name="customize_controls">Customize Controls</string>
-    <string name="customize_controls_summary">Toolbar, shortcuts, fullscreen buttons, and fullscreen info</string>
+    <string name="customize_controls_summary">Toolbar, menu, shortcuts, fullscreen buttons, and fullscreen info</string>
     <string name="settings_text">Text and Search</string>
     <string name="settings_text_summary">Text Mode, selection, copying, and in-document search</string>
     <string name="settings_highlighting">Highlighting</string>
@@ -462,6 +462,8 @@
     <string name="menu_more">More</string>
     <string name="open_full_menu">Always Open the Full Menu</string>
     <string name="open_full_menu_summary">Show every action when the menu opens, instead of the most used ones and a More button.</string>
+    <string name="reader_menu_actions">Reader Menu Actions</string>
+    <string name="reader_menu_actions_summary">Choose which actions appear when the menu opens, before More.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Bookmark</string>

@@ -193,7 +193,7 @@
     <string name="features_topic_custom">自定义</string>
     <string name="features_topic_custom_subtitle">主题、按钮和按文档记忆</string>
     <string name="features_custom_colors_title">主题与动态颜色</string>
-    <string name="features_custom_colors_body">浅色、深色或跟随系统。可保留 MJ PDF 配色，选择 12 种预设配色主题，或在 Android 12 及更新版本上使用从设备取色的动态颜色。</string>
+    <string name="features_custom_colors_body">浅色、深色或跟随系统。可在 Android 12 及更新版本上使用从设备取色的动态颜色，保留 MJ PDF 配色，或选择 12 种预设配色主题。</string>
     <string name="features_custom_toolbar_title">工具栏按钮</string>
     <string name="features_custom_toolbar_body">通过主要和次要工具栏按钮选择工具栏中的两个操作。\n从截图到无痕模式，任何操作都可以放在那里。</string>
     <string name="features_custom_shortcut_title">快捷栏</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">阅读</string>
     <string name="settings_reading_summary">滚动、手势、翻页和屏幕行为</string>
     <string name="customize_controls">自定义控件</string>
-    <string name="customize_controls_summary">工具栏、快捷方式、全屏按钮和全屏信息</string>
+    <string name="customize_controls_summary">工具栏、菜单、快捷方式、全屏按钮和全屏信息</string>
     <string name="settings_text">文字与搜索</string>
     <string name="settings_text_summary">文字模式、选择、复制和文档内搜索</string>
     <string name="settings_highlighting">高亮</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">更多</string>
     <string name="open_full_menu">始终打开完整菜单</string>
     <string name="open_full_menu_summary">打开菜单时显示所有操作，而不是最常用的操作和“更多”按钮。</string>
+    <string name="reader_menu_actions">阅读器菜单操作</string>
+    <string name="reader_menu_actions_summary">选择打开菜单时在“更多”之前显示哪些操作。</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">链接</string>
     <string name="history_origin_bookmark">书签</string>

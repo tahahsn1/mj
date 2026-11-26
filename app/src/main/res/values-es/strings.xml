@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personalización</string>
     <string name="features_topic_custom_subtitle">Temas, botones y memoria por documento</string>
     <string name="features_custom_colors_title">Temas y colores dinámicos</string>
-    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Conserve los colores de MJ PDF, elija uno de los 12 temas de color predefinidos o use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores.</string>
+    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores, conserve los colores de MJ PDF o elija uno de los 12 temas de color predefinidos.</string>
     <string name="features_custom_toolbar_title">Botones de la barra de herramientas</string>
     <string name="features_custom_toolbar_body">Elija las dos acciones que van en la barra de herramientas del lector con Botón Principal y Secundario de la Barra de Herramientas.\nCualquier acción puede ir ahí, desde Captura de Pantalla hasta Incógnito.</string>
     <string name="features_custom_shortcut_title">Barra de atajos</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Lectura</string>
     <string name="settings_reading_summary">Desplazamiento, gestos, movimiento de página y comportamiento de pantalla</string>
     <string name="customize_controls">Personalizar controles</string>
-    <string name="customize_controls_summary">Barra de herramientas, atajos, botones de pantalla completa e información de pantalla completa</string>
+    <string name="customize_controls_summary">Barra de herramientas, menú, atajos, botones de pantalla completa e información de pantalla completa</string>
     <string name="settings_text">Texto</string>
     <string name="settings_text_summary">Modo texto, selección de texto y comportamiento de copia</string>
     <string name="settings_highlighting">Resaltado</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Más</string>
     <string name="open_full_menu">Abrir siempre el menú completo</string>
     <string name="open_full_menu_summary">Mostrar todas las acciones al abrir el menú, en lugar de las más usadas y un botón Más.</string>
+    <string name="reader_menu_actions">Acciones del menú del lector</string>
+    <string name="reader_menu_actions_summary">Elija qué acciones aparecen al abrir el menú, antes de Más.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Enlace</string>
     <string name="history_origin_bookmark">Marcador</string>

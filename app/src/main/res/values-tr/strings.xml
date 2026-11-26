@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Özelleştirme</string>
     <string name="features_topic_custom_subtitle">Temalar, düğmeler ve belgeye özel hafıza</string>
     <string name="features_custom_colors_title">Temalar ve dinamik renkler</string>
-    <string name="features_custom_colors_body">Açık, koyu veya sistemi takip et. MJ PDF renklerini koruyun, 12 hazır renk temasından birini seçin ya da Android 12 ve üzerinde cihazınızdan alınan dinamik renkleri kullanın.</string>
+    <string name="features_custom_colors_body">Açık, koyu veya sistemi takip et. Android 12 ve üzerinde cihazınızdan alınan dinamik renkleri kullanın, MJ PDF renklerini koruyun ya da 12 hazır renk temasından birini seçin.</string>
     <string name="features_custom_toolbar_title">Araç çubuğu düğmeleri</string>
     <string name="features_custom_toolbar_body">Birincil ve İkincil Araç Çubuğu Düğmesi ile okuyucu araç çubuğunda yer alan iki eylemi seçin.\nEkran Görüntüsünden Gizli Moda kadar herhangi bir eylem oraya konabilir.</string>
     <string name="features_custom_shortcut_title">Kısayol çubuğu</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Okuma</string>
     <string name="settings_reading_summary">Kaydırma, hareketler, sayfa hareketi ve ekran davranışı</string>
     <string name="customize_controls">Kontrolleri özelleştir</string>
-    <string name="customize_controls_summary">Araç çubuğu, kısayollar, tam ekran düğmeleri ve tam ekran bilgileri</string>
+    <string name="customize_controls_summary">Araç çubuğu, menü, kısayollar, tam ekran düğmeleri ve tam ekran bilgileri</string>
     <string name="settings_text">Metin</string>
     <string name="settings_text_summary">Metin modu, metin seçimi ve kopyalama davranışı</string>
     <string name="settings_highlighting">Vurgulama</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Daha fazla</string>
     <string name="open_full_menu">Her zaman tam menüyü aç</string>
     <string name="open_full_menu_summary">Menü açıldığında en çok kullanılanlar ve Daha fazla düğmesi yerine tüm işlemleri göster.</string>
+    <string name="reader_menu_actions">Okuyucu menüsü eylemleri</string>
+    <string name="reader_menu_actions_summary">Menü açıldığında Daha fazla düğmesinden önce hangi eylemlerin görüneceğini seçin.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Bağlantı</string>
     <string name="history_origin_bookmark">Yer işareti</string>

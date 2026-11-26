@@ -19,14 +19,14 @@ class PreferencesDerivedValuesTest {
         assertEquals(false, Preferences(stored).getRoundedPageCorners())
     }
 
-    @Test fun colorThemeDefaultsToMjPdfFollowsTheStoredValueAndDropsAnUnknownOne() {
-        assertEquals(ColorTheme.MJ_PDF, Preferences(InMemorySharedPreferences(emptyMap())).getColorTheme())
+    @Test fun colorThemeDefaultsToDynamicFollowsTheStoredValueAndDropsAnUnknownOne() {
+        assertEquals(ColorTheme.DYNAMIC, Preferences(InMemorySharedPreferences(emptyMap())).getColorTheme())
 
         val stored = InMemorySharedPreferences(mapOf(Preferences.colorThemeKey to "FOREST"))
         assertEquals(ColorTheme.FOREST, Preferences(stored).getColorTheme())
 
         val unknown = InMemorySharedPreferences(mapOf(Preferences.colorThemeKey to "NEON"))
-        assertEquals(ColorTheme.MJ_PDF, Preferences(unknown).getColorTheme())
+        assertEquals(ColorTheme.DYNAMIC, Preferences(unknown).getColorTheme())
         assertEquals(false, unknown.contains(Preferences.colorThemeKey))
     }
 
@@ -36,7 +36,7 @@ class PreferencesDerivedValuesTest {
             ColorTheme.entries.map { it.name }.toSet(),
             Preferences.backupSettingEnumDomains[Preferences.colorThemeKey],
         )
-        assertEquals(ColorTheme.MJ_PDF, ColorTheme.entries.first())
+        assertEquals(listOf(ColorTheme.DYNAMIC, ColorTheme.MJ_PDF), ColorTheme.entries.take(2))
     }
 
     @Test fun pageThemeFallbackPrefersSystemThenDarkThenLight() {

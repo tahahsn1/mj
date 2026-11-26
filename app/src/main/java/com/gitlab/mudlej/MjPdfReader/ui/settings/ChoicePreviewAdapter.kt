@@ -20,7 +20,7 @@ internal class ChoicePreviewAdapter(
         val label = view.findViewById<TextView>(android.R.id.text1) ?: return view
         val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val drawables = label.compoundDrawables
-        val indicator = drawables[0] ?: drawables[2] ?: label.compoundDrawablesRelative[0]
+        val indicator = (if (rtl) drawables[2] else drawables[0]) ?: label.compoundDrawablesRelative[0]
         val preview = previewOf(context, position)
         if (rtl) {
             label.setCompoundDrawablesWithIntrinsicBounds(preview, null, indicator, null)

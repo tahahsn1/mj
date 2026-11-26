@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Anpassung</string>
     <string name="features_topic_custom_subtitle">Themes, Schaltflächen und Speicher pro Dokument</string>
     <string name="features_custom_colors_title">Themes und dynamische Farben</string>
-    <string name="features_custom_colors_body">Hell, Dunkel oder Systemeinstellung folgen. Behalten Sie die MJ PDF-Farben, wählen Sie eines der 12 vorgegebenen Farbthemen oder nutzen Sie dynamische Farben von Ihrem Gerät ab Android 12.</string>
+    <string name="features_custom_colors_body">Hell, Dunkel oder Systemeinstellung folgen. Nutzen Sie dynamische Farben von Ihrem Gerät ab Android 12, behalten Sie die MJ PDF-Farben oder wählen Sie eines der 12 vorgegebenen Farbthemen.</string>
     <string name="features_custom_toolbar_title">Symbolleisten-Schaltflächen</string>
     <string name="features_custom_toolbar_body">Wählen Sie mit Primäre und Sekundäre Symbolleisten-Schaltfläche die zwei Aktionen für die Reader-Symbolleiste.\nJede Aktion kann dort erscheinen, von Screenshot bis Inkognito.</string>
     <string name="features_custom_shortcut_title">Kurzbefehlsleiste</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Lesen</string>
     <string name="settings_reading_summary">Scrollen, Gesten, Seitenbewegung und Bildschirmverhalten</string>
     <string name="customize_controls">Steuerelemente anpassen</string>
-    <string name="customize_controls_summary">Werkzeugleiste, Tastenkürzel, Vollbild-Schaltflächen und Vollbild-Info</string>
+    <string name="customize_controls_summary">Werkzeugleiste, Menü, Tastenkürzel, Vollbild-Schaltflächen und Vollbild-Info</string>
     <string name="settings_text">Text</string>
     <string name="settings_text_summary">Textmodus, Textauswahl und Kopierverhalten</string>
     <string name="settings_highlighting">Hervorhebung</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Mehr</string>
     <string name="open_full_menu">Immer das ganze Menü öffnen</string>
     <string name="open_full_menu_summary">Beim Öffnen des Menüs alle Aktionen zeigen statt der meistgenutzten mit einer Mehr-Schaltfläche.</string>
+    <string name="reader_menu_actions">Aktionen des Lesemenüs</string>
+    <string name="reader_menu_actions_summary">Wählen Sie, welche Aktionen beim Öffnen des Menüs vor Mehr erscheinen.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Lesezeichen</string>

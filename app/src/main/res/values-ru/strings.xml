@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Настройка</string>
     <string name="features_topic_custom_subtitle">Темы, кнопки и память для каждого документа</string>
     <string name="features_custom_colors_title">Темы и динамические цвета</string>
-    <string name="features_custom_colors_body">Светлая, тёмная или системная тема. Оставьте цвета MJ PDF, выберите одну из 12 готовых цветовых тем или используйте динамические цвета вашего устройства на Android 12 и новее.</string>
+    <string name="features_custom_colors_body">Светлая, тёмная или системная тема. Используйте динамические цвета вашего устройства на Android 12 и новее, оставьте цвета MJ PDF или выберите одну из 12 готовых цветовых тем.</string>
     <string name="features_custom_toolbar_title">Кнопки панели инструментов</string>
     <string name="features_custom_toolbar_body">Выберите два действия для панели инструментов читалки с помощью «Основной кнопки панели инструментов» и «Вторичной кнопки панели инструментов».\nТуда можно поместить любое действие: от снимка экрана до инкогнито.</string>
     <string name="features_custom_shortcut_title">Панель ярлыков</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Чтение</string>
     <string name="settings_reading_summary">Прокрутка, жесты, перемещение страниц и поведение экрана</string>
     <string name="customize_controls">Настроить элементы управления</string>
-    <string name="customize_controls_summary">Панель инструментов, ярлыки, кнопки полноэкранного режима и информацию в полноэкранном режиме</string>
+    <string name="customize_controls_summary">Панель инструментов, меню, ярлыки, кнопки полноэкранного режима и информацию в полноэкранном режиме</string>
     <string name="settings_text">Текст</string>
     <string name="settings_text_summary">Текстовый режим, выделение текста и поведение копирования</string>
     <string name="settings_highlighting">Подсветка</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Ещё</string>
     <string name="open_full_menu">Всегда открывать полное меню</string>
     <string name="open_full_menu_summary">Показывать все действия при открытии меню вместо самых частых и кнопки «Ещё».</string>
+    <string name="reader_menu_actions">Действия меню чтения</string>
+    <string name="reader_menu_actions_summary">Выберите, какие действия отображаются при открытии меню перед кнопкой «Ещё».</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Ссылка</string>
     <string name="history_origin_bookmark">Закладка</string>

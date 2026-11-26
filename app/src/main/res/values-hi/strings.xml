@@ -193,7 +193,7 @@
     <string name="features_topic_custom">अनुकूलन</string>
     <string name="features_topic_custom_subtitle">थीम, बटन और प्रति दस्तावेज़ मेमोरी</string>
     <string name="features_custom_colors_title">थीम और डायनामिक रंग</string>
-    <string name="features_custom_colors_body">लाइट, डार्क या सिस्टम के अनुसार। MJ PDF के रंग रखें, पहले से तय 12 कलर थीम में से कोई चुनें, या Android 12 और नए संस्करणों पर अपने डिवाइस से लिए गए डायनामिक रंगों का उपयोग करें।</string>
+    <string name="features_custom_colors_body">लाइट, डार्क या सिस्टम के अनुसार। Android 12 और नए संस्करणों पर अपने डिवाइस से लिए गए डायनामिक रंगों का उपयोग करें, MJ PDF के रंग रखें, या पहले से तय 12 कलर थीम में से कोई चुनें।</string>
     <string name="features_custom_toolbar_title">टूलबार बटन</string>
     <string name="features_custom_toolbar_body">प्राथमिक और द्वितीयक टूलबार बटन के साथ रीडर टूलबार में रहने वाली दो कार्रवाइयाँ चुनें।\nस्क्रीनशॉट से लेकर गुप्त मोड तक कोई भी कार्रवाई वहाँ जा सकती है।</string>
     <string name="features_custom_shortcut_title">शॉर्टकट बार</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">पढ़ना</string>
     <string name="settings_reading_summary">स्क्रॉलिंग, जेस्चर, पृष्ठ आंदोलन और स्क्रीन व्यवहार</string>
     <string name="customize_controls">नियंत्रण अनुकूलित करें</string>
-    <string name="customize_controls_summary">टूलबार, शॉर्टकट, फुलस्क्रीन बटन और फुलस्क्रीन जानकारी</string>
+    <string name="customize_controls_summary">टूलबार, मेनू, शॉर्टकट, फुलस्क्रीन बटन और फुलस्क्रीन जानकारी</string>
     <string name="settings_text">पाठ</string>
     <string name="settings_text_summary">टेक्स्ट मोड, टेक्स्ट चयन और कॉपी व्यवहार</string>
     <string name="settings_highlighting">हाइलाइटिंग</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">और</string>
     <string name="open_full_menu">हमेशा पूरा मेन्यू खोलें</string>
     <string name="open_full_menu_summary">मेन्यू खुलने पर सबसे ज़्यादा इस्तेमाल होने वाले विकल्पों और और बटन के बजाय सभी विकल्प दिखाएँ।</string>
+    <string name="reader_menu_actions">रीडर मेन्यू की कार्रवाइयाँ</string>
+    <string name="reader_menu_actions_summary">चुनें कि मेन्यू खुलने पर और बटन से पहले कौन सी कार्रवाइयाँ दिखें।</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">लिंक</string>
     <string name="history_origin_bookmark">बुकमार्क</string>

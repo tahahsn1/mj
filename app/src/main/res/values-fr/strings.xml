@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personnalisation</string>
     <string name="features_topic_custom_subtitle">Thèmes, boutons et mémoire par document</string>
     <string name="features_custom_colors_title">Thèmes et couleurs dynamiques</string>
-    <string name="features_custom_colors_body">Clair, sombre ou suivre le système. Conservez les couleurs de MJ PDF, choisissez l\'un des douze thèmes de couleurs prédéfinis ou utilisez des couleurs dynamiques tirées de votre appareil sur Android 12 et versions ultérieures.</string>
+    <string name="features_custom_colors_body">Clair, sombre ou suivre le système. Utilisez des couleurs dynamiques tirées de votre appareil sur Android 12 et versions ultérieures, conservez les couleurs de MJ PDF ou choisissez l\'un des douze thèmes de couleurs prédéfinis.</string>
     <string name="features_custom_toolbar_title">Boutons de la barre d\'outils</string>
     <string name="features_custom_toolbar_body">Choisissez les deux actions présentes dans la barre d\'outils du lecteur avec Bouton principal et Bouton secondaire de la barre d\'outils.\nN\'importe quelle action peut s\'y trouver, de Copie d\'écran à Incognito.</string>
     <string name="features_custom_shortcut_title">Barre de raccourcis</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Lecture</string>
     <string name="settings_reading_summary">Défilement, gestes, changement de page et comportement de l\'écran</string>
     <string name="customize_controls">Personnaliser les contrôles</string>
-    <string name="customize_controls_summary">Barre d\'outils, raccourcis, boutons du plein écran et informations du plein écran</string>
+    <string name="customize_controls_summary">Barre d\'outils, menu, raccourcis, boutons du plein écran et informations du plein écran</string>
     <string name="settings_text">Texte et recherche</string>
     <string name="settings_text_summary">Mode texte, sélection, copie et recherche dans le document</string>
     <string name="settings_highlighting">Surlignage</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Plus</string>
     <string name="open_full_menu">Toujours ouvrir le menu complet</string>
     <string name="open_full_menu_summary">Afficher toutes les actions à l\'ouverture du menu, au lieu des plus utilisées et d\'un bouton Plus.</string>
+    <string name="reader_menu_actions">Actions du menu de lecture</string>
+    <string name="reader_menu_actions_summary">Choisissez quelles actions apparaissent à l\'ouverture du menu, avant Plus.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Lien</string>
     <string name="history_origin_bookmark">Marque-page</string>

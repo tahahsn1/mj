@@ -91,6 +91,90 @@ class ConfigurableActionSelectionsTest {
     }
 
     @Test
+    fun shortMenuDefaultsAreTheTwelveTilesInTheirFormerOrder() {
+        assertEquals(
+            listOf(
+                "search", "go_to_page", "table_of_contents", "switch_theme", "bookmark_page", "user_bookmarks",
+                "user_highlights", "user_notes", "add_signature", "text_mode", "share", "settings",
+            ),
+            orderedSelectedReaderMenuQuickActions(
+                ConfigurableAction.defaultReaderMenuQuickActionIds,
+                ConfigurableAction.defaultReaderMenuQuickOrder.map { it.id },
+            ).map { it.id },
+        )
+    }
+
+    @Test
+    fun shortMenuCandidatesAreTheFullMenuPlainActionsInFullMenuOrder() {
+        assertEquals(
+            listOf(
+                "search", "go_to_page", "table_of_contents", "bookmark_page", "user_bookmarks", "user_highlights",
+                "user_notes", "switch_theme", "crop_margins", "text_mode", "fullscreen", "reading_direction",
+                "screenshot", "extract_text", "links_in_file", "add_signature", "add_note", "open_local",
+                "open_online", "reload", "file_metadata", "share", "save_copy", "print", "add_to_home_screen",
+                "incognito", "settings", "about",
+            ),
+            ConfigurableAction.readerMenuQuickActions.map { it.id },
+        )
+    }
+
+    @Test
+    fun shortMenuDefaultOrderListsEveryCandidateOnceWithDefaultsFirst() {
+        val order = ConfigurableAction.defaultReaderMenuQuickOrder
+
+        assertEquals(ConfigurableAction.readerMenuQuickActions.toSet(), order.toSet())
+        assertEquals(order.size, order.distinct().size)
+        assertEquals(ConfigurableAction.defaultReaderMenuQuickSelectedActions, order.take(12))
+    }
+
+    @Test
+    fun emptySavedShortMenuOrderUsesTheDefaultOrder() {
+        assertEquals(
+            ConfigurableAction.defaultReaderMenuQuickOrder.map { it.id },
+            orderedReaderMenuQuickActionIds(emptyList()),
+        )
+    }
+
+    @Test
+    fun savedShortMenuOrderKeepsFirstOccurrencesDropsUnknownIdsAndAppendsMissingDefaults() {
+        val saved = listOf("about", "search", "about", "bogus", "nav_history", "exit_fullscreen", "none")
+        val expected = listOf("about", "search") +
+            ConfigurableAction.defaultReaderMenuQuickOrder.map { it.id }
+                .filterNot { it in setOf("about", "search") }
+
+        assertEquals(expected, orderedReaderMenuQuickActionIds(saved))
+    }
+
+    @Test
+    fun shortMenuSelectionDropsUnknownAndFullMenuOnlyIds() {
+        assertEquals(
+            setOf("search", "about"),
+            selectedReaderMenuQuickActionIds(
+                setOf("search", "about", "bogus", "nav_history", "exit_fullscreen", "brightness", "none"),
+            ),
+        )
+    }
+
+    @Test
+    fun selectedReaderMenuActionsFollowTheSavedOrder() {
+        assertEquals(
+            listOf(ConfigurableAction.ABOUT, ConfigurableAction.SHARE, ConfigurableAction.SEARCH),
+            orderedSelectedReaderMenuQuickActions(
+                setOf("search", "share", "about", "bogus"),
+                listOf("about", "share", "rotate", "bogus"),
+            ),
+        )
+    }
+
+    @Test
+    fun emptyShortMenuSelectionHasNoActions() {
+        assertEquals(
+            emptyList<ConfigurableAction>(),
+            orderedSelectedReaderMenuQuickActions(emptySet(), ConfigurableAction.defaultReaderMenuQuickOrder.map { it.id }),
+        )
+    }
+
+    @Test
     fun selectedShortcutActionsFollowMergedOrderAndExcludeExitFullscreen() {
         assertEquals(
             listOf(ConfigurableAction.SETTINGS, ConfigurableAction.SEARCH),

@@ -3,8 +3,8 @@
 package com.gitlab.mudlej.MjPdfReader.data
 
 enum class ColorTheme {
-    MJ_PDF,
     DYNAMIC,
+    MJ_PDF,
     RUBY,
     SUNSET,
     SAND,

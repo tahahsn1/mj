@@ -183,6 +183,58 @@ enum class ConfigurableAction(
 
         val defaultShortcutBarActionIds = defaultShortcutBarSelectedActions.map { it.id }.toSet()
 
+        val readerMenuQuickActions = listOf(
+            SEARCH,
+            GO_TO_PAGE,
+            TABLE_OF_CONTENTS,
+            BOOKMARK_PAGE,
+            USER_BOOKMARKS,
+            USER_HIGHLIGHTS,
+            USER_NOTES,
+            SWITCH_THEME,
+            CROP_MARGINS,
+            TEXT_MODE,
+            FULLSCREEN,
+            READING_DIRECTION,
+            SCREENSHOT,
+            EXTRACT_TEXT,
+            LINKS_IN_FILE,
+            ADD_SIGNATURE,
+            ADD_NOTE,
+            OPEN_LOCAL,
+            OPEN_ONLINE,
+            RELOAD,
+            FILE_METADATA,
+            SHARE,
+            SAVE_COPY,
+            PRINT,
+            ADD_TO_HOME_SCREEN,
+            INCOGNITO,
+            SETTINGS,
+            ABOUT,
+        )
+
+        val defaultReaderMenuQuickSelectedActions = listOf(
+            SEARCH,
+            GO_TO_PAGE,
+            TABLE_OF_CONTENTS,
+            SWITCH_THEME,
+            BOOKMARK_PAGE,
+            USER_BOOKMARKS,
+            USER_HIGHLIGHTS,
+            USER_NOTES,
+            ADD_SIGNATURE,
+            TEXT_MODE,
+            SHARE,
+            SETTINGS,
+        )
+
+        val defaultReaderMenuQuickOrder = defaultReaderMenuQuickSelectedActions + readerMenuQuickActions.filterNot {
+            defaultReaderMenuQuickSelectedActions.contains(it)
+        }
+
+        val defaultReaderMenuQuickActionIds = defaultReaderMenuQuickSelectedActions.map { it.id }.toSet()
+
         val requiredFullScreenOverlayActionIds = setOf(EXIT_FULLSCREEN.id)
 
         val defaultFullScreenOverlayOrder = listOf(EXIT_FULLSCREEN) + fullScreenOverlayActions

@@ -135,6 +135,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val fullScreenOverlayActionOrderKey = "fullScreenOverlayActionOrder"
         const val shortcutBarActionsKey = "shortcutBarActions"
         const val shortcutBarActionOrderKey = "shortcutBarActionOrder"
+        const val readerMenuQuickActionsKey = "readerMenuQuickActions"
+        const val readerMenuQuickActionOrderKey = "readerMenuQuickActionOrder"
         const val screenOnKey = "screenOn"
         const val spaceBetweenPagesKey = "spaceBetweenPages"
         const val roundedPageCornersKey = "roundedPageCorners"
@@ -315,7 +317,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val keepSharedCopiesDefault = true
         const val sharedCopyModeDefault = "ASK"
         const val pageBackgroundModeDefault = "APP_THEME"
-        const val colorThemeDefault = "MJ_PDF"
+        const val colorThemeDefault = "DYNAMIC"
         const val pageBackgroundColorDefault = -0x1000000     // 0xff000000
         const val scanModeDefault = "NOT_CONFIGURED"
         val scanLocationsDefault: Set<String> = emptySet()
@@ -334,6 +336,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
         val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
+        val readerMenuQuickActionsDefault = ConfigurableAction.defaultReaderMenuQuickActionIds
 
         // Colors
         const val pdfDarkBackgroundColor = -0x1c1718          // 0xffe3e8e8
@@ -391,6 +394,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             listOf(
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
                 secondaryButtonActionKey, fullScreenOverlayActionOrderKey, shortcutBarActionOrderKey,
+                readerMenuQuickActionOrderKey,
                 highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, homeFolderSortKey, libraryFilterKey, scanModeKey, pageFitPolicyKey,
                 tapToTurnKey, backupFolderTreeUriKey, autoBackupLastErrorKey, translationModeKey,
@@ -401,7 +405,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 savedFullscreenRotationLockKey,
             ).forEach { put(it, kindString) }
             listOf(
-                fullScreenOverlayActionsKey, shortcutBarActionsKey, scanLocationsKey,
+                fullScreenOverlayActionsKey, shortcutBarActionsKey, readerMenuQuickActionsKey, scanLocationsKey,
             ).forEach { put(it, kindStringSet) }
         }
 
@@ -599,6 +603,16 @@ class Preferences(private val prefMan: SharedPreferences) {
             ?.split(",")
             ?.filter { it.isNotBlank() }
             ?: ConfigurableAction.defaultShortcutBarOrder.map { it.id }
+    }
+    fun getReaderMenuQuickActions(): Set<String> {
+        return safeGetStringSet(readerMenuQuickActionsKey, readerMenuQuickActionsDefault)?.toSet()
+            ?: readerMenuQuickActionsDefault
+    }
+    fun getReaderMenuQuickActionOrder(): List<String> {
+        return safeGetString(readerMenuQuickActionOrderKey, null)
+            ?.split(",")
+            ?.filter { it.isNotBlank() }
+            ?: ConfigurableAction.defaultReaderMenuQuickOrder.map { it.id }
     }
     fun getScrollSpeed() = safeGetInt(scrollSpeedKey, scrollSpeedDefault)
     fun getListFilter() = safeGetEnum<ListFilter>(listFilterKey, listFilterDefault)
@@ -815,6 +829,10 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setShortcutBarActions(value: Set<String>) = prefMan.edit().putStringSet(shortcutBarActionsKey, value).apply()
     fun setShortcutBarActionOrder(value: List<String>) = prefMan.edit()
         .putString(shortcutBarActionOrderKey, value.joinToString(","))
+        .apply()
+    fun setReaderMenuQuickActions(value: Set<String>) = prefMan.edit().putStringSet(readerMenuQuickActionsKey, value).apply()
+    fun setReaderMenuQuickActionOrder(value: List<String>) = prefMan.edit()
+        .putString(readerMenuQuickActionOrderKey, value.joinToString(","))
         .apply()
     fun setScrollSpeed(value: Int) = prefMan.edit().putInt(scrollSpeedKey, value).apply()
     fun setListFilter(value: ListFilter) = prefMan.edit().putString(listFilterKey, value.name).apply()

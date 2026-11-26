@@ -72,20 +72,10 @@ class ReaderMenu(
     }
 
     private fun quickSection(): List<ReaderAction> {
-        return listOfNotNull(
-            action(ConfigurableAction.SEARCH),
-            action(ConfigurableAction.GO_TO_PAGE),
-            action(ConfigurableAction.TABLE_OF_CONTENTS),
-            action(ConfigurableAction.SWITCH_THEME),
-            action(ConfigurableAction.BOOKMARK_PAGE),
-            action(ConfigurableAction.USER_BOOKMARKS),
-            action(ConfigurableAction.USER_HIGHLIGHTS),
-            action(ConfigurableAction.USER_NOTES),
-            action(ConfigurableAction.ADD_SIGNATURE),
-            action(ConfigurableAction.TEXT_MODE),
-            action(ConfigurableAction.SHARE),
-            action(ConfigurableAction.SETTINGS),
-        )
+        return orderedSelectedReaderMenuQuickActions(
+            selectedIds = pref.getReaderMenuQuickActions(),
+            actionOrder = pref.getReaderMenuQuickActionOrder(),
+        ).mapNotNull(::action)
     }
 
     private fun readSection(): List<ReaderAction> {

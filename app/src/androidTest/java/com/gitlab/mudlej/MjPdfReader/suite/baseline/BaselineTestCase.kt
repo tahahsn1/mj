@@ -5,11 +5,15 @@ package com.gitlab.mudlej.MjPdfReader.suite.baseline
 import android.graphics.Bitmap
 import android.graphics.Rect
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.ColorTheme
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.rules.RequiresDeviceProfile
 import com.gitlab.mudlej.MjPdfReader.suite.view.ViewTestCase
 import com.gitlab.mudlej.MjPdfReader.suite.rules.RequiresSoftwareRenderer
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.suite.view.ViewUi
+import org.junit.Before
 import org.junit.Rule
 import java.io.File
 
@@ -19,6 +23,11 @@ abstract class BaselineTestCase : ViewTestCase() {
 
     @get:Rule
     val baselineCleanup = BaselineCleanupRule()
+
+    @Before
+    fun pinTheMjPdfColorTheme() {
+        SettingsSeeder.seed(Preferences.colorThemeKey, ColorTheme.MJ_PDF.name)
+    }
 
     protected fun testId(): String = baselineCleanup.testId()
 

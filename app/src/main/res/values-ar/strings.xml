@@ -193,7 +193,7 @@
     <string name="features_topic_custom">التخصيص</string>
     <string name="features_topic_custom_subtitle">الثيمات، الأزرار، والذاكرة الخاصة بكل مستند</string>
     <string name="features_custom_colors_title">الثيمات والألوان الديناميكية</string>
-    <string name="features_custom_colors_body">فاتح أو داكن أو حسب النظام. احتفظ بألوان MJ PDF، أو اختر أحد 12 من سمات الألوان الجاهزة، أو استخدم ألوانًا ديناميكية مأخوذة من جهازك على Android 12 وما بعده.</string>
+    <string name="features_custom_colors_body">فاتح أو داكن أو حسب النظام. استخدم ألوانًا ديناميكية مأخوذة من جهازك على Android 12 وما بعده، أو احتفظ بألوان MJ PDF، أو اختر أحد 12 من سمات الألوان الجاهزة.</string>
     <string name="features_custom_toolbar_title">أزرار شريط الأدوات</string>
     <string name="features_custom_toolbar_body">اختر الإجراءين اللذين يظهران في شريط أدوات القارئ عبر الزر الأساسي والزر الثانوي في شريط الأدوات.\nيمكن لأي إجراء أن يكون هناك، من لقطة الشاشة إلى الوضع الخفي.</string>
     <string name="features_custom_shortcut_title">شريط الاختصارات</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">القراءة</string>
     <string name="settings_reading_summary">التمرير، الإيماءات، حركة الصفحة، وسلوك الشاشة</string>
     <string name="customize_controls">تخصيص عناصر التحكم</string>
-    <string name="customize_controls_summary">شريط الأدوات، الاختصارات، أزرار الشاشة الكاملة، ومعلومات الشاشة الكاملة</string>
+    <string name="customize_controls_summary">شريط الأدوات، القائمة، الاختصارات، أزرار الشاشة الكاملة، ومعلومات الشاشة الكاملة</string>
     <string name="settings_text">النص</string>
     <string name="settings_text_summary">وضع النص، تحديد النص، وسلوك النسخ</string>
     <string name="settings_highlighting">التظليل</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">المزيد</string>
     <string name="open_full_menu">فتح القائمة الكاملة دائمًا</string>
     <string name="open_full_menu_summary">عرض كل الإجراءات عند فتح القائمة، بدلًا من الأكثر استخدامًا مع زر المزيد.</string>
+    <string name="reader_menu_actions">إجراءات قائمة القراءة</string>
+    <string name="reader_menu_actions_summary">اختر الإجراءات التي تظهر عند فتح القائمة، قبل زر المزيد.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">رابط</string>
     <string name="history_origin_bookmark">علامة</string>

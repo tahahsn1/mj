@@ -330,6 +330,7 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 summaryRes = R.string.open_full_menu_summary,
                 keywords = listOf("menu", "actions", "more", "full"),
             ),
+            shortMenuActionsEntry(),
             shortcutBarEntry(),
             fullScreenButtonsEntry(),
             switchEntry(
@@ -717,6 +718,17 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             sectionRes = R.string.appearance_section_theme,
         ) { breadcrumb ->
             colorThemePreference(breadcrumb = breadcrumb)
+        }
+    }
+
+    private fun shortMenuActionsEntry(): SettingEntry {
+        return SettingEntry(
+            page = SettingsPage.CUSTOMIZE_CONTROLS,
+            titleRes = R.string.reader_menu_actions,
+            summaryRes = R.string.reader_menu_actions_summary,
+            keywords = listOf("menu", "short", "quick", "actions", "more", "buttons"),
+        ) { breadcrumb ->
+            shortMenuActionsPreference(breadcrumb = breadcrumb)
         }
     }
 

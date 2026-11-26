@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.settings
 
+import android.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -16,6 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.MaterialColors
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,25 +29,30 @@ class ColorThemeSettingsTest : SettingsTestCase() {
 
     @Test
     @TestId("SET-95")
-    fun theColorThemeDialogOffersMjPdfFirstAndSelectedByDefault() {
+    fun theColorThemeDialogOffersDynamicFirstAndSelectedByDefault() {
+        val dynamicAvailable = DynamicColors.isDynamicColorAvailable()
+        val defaultTheme = if (dynamicAvailable) ColorTheme.DYNAMIC else ColorTheme.MJ_PDF
+        val defaultLabel = if (dynamicAvailable) R.string.color_theme_dynamic else R.string.color_theme_mj_pdf
         launchSettingsOn(SettingsPage.APPEARANCE).use {
-            SettingsScreen.awaitRowSummaryIs(colorThemeTitle, SettingsStrings.of(R.string.color_theme_mj_pdf))
+            SettingsScreen.awaitRowSummaryIs(colorThemeTitle, SettingsStrings.of(defaultLabel))
             SettingsScreen.openColorThemeDialog(colorThemeTitle)
 
-            val expected = ColorTheme.entries
-                .filter { it != ColorTheme.DYNAMIC || DynamicColors.isDynamicColorAvailable() }
-                .map { it.name }
+            val expected = buildList {
+                if (dynamicAvailable) add(ColorTheme.DYNAMIC.name)
+                add(ColorTheme.MJ_PDF.name)
+                addAll(ColorTheme.entries.filter { it != ColorTheme.DYNAMIC && it != ColorTheme.MJ_PDF }.map { it.name })
+            }
             val offered = SettingsScreen.colorThemeTiles()
             assertEquals("the themes in order", expected, offered)
-            assertEquals("the first theme", ColorTheme.MJ_PDF.name, offered.first())
+            assertEquals("the first theme", defaultTheme.name, offered.first())
             assertEquals("twelve presets are offered", 12, offered.count { it != ColorTheme.MJ_PDF.name && it != ColorTheme.DYNAMIC.name })
             assertEquals(
                 "the selected theme on a clean install",
-                listOf(ColorTheme.MJ_PDF.name),
+                listOf(defaultTheme.name),
                 SettingsScreen.selectedColorThemeTiles(),
             )
             SettingsPrefs.assertUnset(Preferences.colorThemeKey)
-            assertEquals("the primary colour of the MJ PDF theme", color(R.color.md_theme_primary), primaryOfScreen())
+            assertEquals("the primary colour of the default theme", defaultPrimary(dynamicAvailable), primaryOfScreen())
         }
     }
 
@@ -104,6 +111,16 @@ class ColorThemeSettingsTest : SettingsTestCase() {
             "the settings screen is drawn with the primary colour of $theme",
             read = { runCatching { primaryOfScreen() }.getOrNull() },
         ) { it == color(colorRes) }
+    }
+
+    private fun defaultPrimary(dynamicAvailable: Boolean): Int {
+        if (!dynamicAvailable) {
+            return color(R.color.md_theme_primary)
+        }
+        return TestEnvironment.onMainThread {
+            val dynamic = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(SettingsScreen.activity(), R.style.Theme_App))
+            MaterialColors.getColor(dynamic, androidx.appcompat.R.attr.colorPrimary, 0)
+        }
     }
 
     private fun primaryOfScreen(): Int = SettingsScreen.themeColorOfActivity(androidx.appcompat.R.attr.colorPrimary)

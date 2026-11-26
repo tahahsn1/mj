@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personalizacja</string>
     <string name="features_topic_custom_subtitle">Motywy, przyciski i pamięć dla poszczególnych dokumentów</string>
     <string name="features_custom_colors_title">Motywy i dynamiczne kolory</string>
-    <string name="features_custom_colors_body">Jasny, ciemny lub zgodny z systemem. Zachowaj kolory MJ PDF, wybierz jeden z 12 gotowych motywów kolorystycznych albo użyj dynamicznych kolorów pobranych z Twojego urządzenia na Androidzie 12 i nowszych.</string>
+    <string name="features_custom_colors_body">Jasny, ciemny lub zgodny z systemem. Użyj dynamicznych kolorów pobranych z Twojego urządzenia na Androidzie 12 i nowszych, zachowaj kolory MJ PDF albo wybierz jeden z 12 gotowych motywów kolorystycznych.</string>
     <string name="features_custom_toolbar_title">Przyciski paska narzędzi</string>
     <string name="features_custom_toolbar_body">Wybierz dwie akcje na pasku narzędzi czytnika za pomocą Głównego i Dodatkowego przycisku paska narzędzi.\nDowolna akcja może się tam znaleźć, od Zrzutu ekranu po Incognito.</string>
     <string name="features_custom_shortcut_title">Pasek skrótów</string>
@@ -235,7 +235,7 @@
     <string name="settings_reading">Czytanie</string>
     <string name="settings_reading_summary">Przewijanie, gesty, przechodzenie między stronami i zachowanie ekranu</string>
     <string name="customize_controls">Dostosuj sterowanie</string>
-    <string name="customize_controls_summary">Pasek narzędzi, skróty, przyciski pełnego ekranu i informacje w pełnym ekranie</string>
+    <string name="customize_controls_summary">Pasek narzędzi, menu, skróty, przyciski pełnego ekranu i informacje w pełnym ekranie</string>
     <string name="settings_text">Tekst i wyszukiwanie</string>
     <string name="settings_text_summary">Tryb tekstowy, zaznaczanie, kopiowanie i wyszukiwanie w dokumencie</string>
     <string name="settings_highlighting">Zaznaczenia</string>
@@ -381,6 +381,8 @@
     <string name="menu_more">Więcej</string>
     <string name="open_full_menu">Zawsze otwieraj pełne menu</string>
     <string name="open_full_menu_summary">Po otwarciu menu pokazuj wszystkie działania zamiast najczęściej używanych i przycisku Więcej.</string>
+    <string name="reader_menu_actions">Akcje menu czytnika</string>
+    <string name="reader_menu_actions_summary">Wybierz, które akcje pojawiają się po otwarciu menu przed przyciskiem Więcej.</string>
     <string name="history_entry_subtitle_format">%1$s · %2$s</string>
     <string name="history_origin_link">Link</string>
     <string name="history_origin_bookmark">Zakładka</string>

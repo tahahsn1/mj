@@ -476,6 +476,19 @@ internal class SettingsPreferenceFactory(
         }
     }
 
+    fun shortMenuActionsPreference(breadcrumb: String?): Preference {
+        return SettingsRowPreference(context).apply {
+            title = getString(R.string.reader_menu_actions)
+            key = Preferences.readerMenuQuickActionsKey
+            summary = formatSummary(breadcrumb, getString(R.string.reader_menu_actions_summary))
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                showReaderMenuQuickActionsPreferenceDialog(context, appPreferences) {}
+                true
+            }
+        }
+    }
+
     fun shortcutBarButtonsPreference(breadcrumb: String?): Preference {
         return SettingsRowPreference(context).apply {
             title = getString(R.string.shortcut_bar_buttons)
