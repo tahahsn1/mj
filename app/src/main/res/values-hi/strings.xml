@@ -556,6 +556,9 @@
     <string name="search_dialog_message">यह ऐप पीडीएफ से पाठ निकालने का प्रयास करता है, इसलिए यह सटीक या सही नहीं हो सकता है</string>
     <string name="back_to_table_of_contents">विषय सूची पर वापस जाएँ</string>
     <string name="back_to_page">पृष्ठ %1$d पर वापस जाएँ</string>
+    <string name="jump_back_hide_for_session">इस सत्र के लिए छिपाएँ</string>
+    <string name="show_jump_back_popup_title">वापस जाने का पॉपअप</string>
+    <string name="show_jump_back_popup_summary">विषय-सूची या लिंक से जाने के बाद, वापस जाने के लिए पॉपअप दिखाएँ।</string>
     <string name="page_x_of_y">पृष्ठ %1$d का %2$d</string>
     <string name="pages_x_to_y_of_z">पेज %1$d से %2$d, कुल %3$d में से</string>
     <string name="selectable_text">पृष्ठ का चयन योग्य पाठ</string>

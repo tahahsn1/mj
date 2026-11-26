@@ -556,6 +556,9 @@
     <string name="search_dialog_message">Bu uygulama PDF\'den metin çıkarmaya çalışır, bu nedenle doğru veya kesin olmayabilir</string>
     <string name="back_to_table_of_contents">İçindekiler tablosuna geri dön</string>
     <string name="back_to_page">Sayfa %1$d\'ye geri dön</string>
+    <string name="jump_back_hide_for_session">Bu oturumda gizle</string>
+    <string name="show_jump_back_popup_title">Geri dönme açılır penceresi</string>
+    <string name="show_jump_back_popup_summary">İçindekilerden veya bir bağlantıdan atladıktan sonra geri dönmek için bir açılır pencere göster.</string>
     <string name="page_x_of_y">Sayfa %1$d / %2$d</string>
     <string name="pages_x_to_y_of_z">Sayfa %1$d - %2$d / %3$d</string>
     <string name="selectable_text">Sayfadaki Seçilebilir Metin</string>

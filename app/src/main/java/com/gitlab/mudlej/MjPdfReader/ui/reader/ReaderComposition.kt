@@ -748,6 +748,7 @@ class ReaderComposition(
             binding.secondBarScrollView.visibility = View.GONE
         }
         inlineAnnotationActionController.rebuildHighlightSwatches()
+        readerNavigationController.dismissJumpBackPopupsIfDisabled()
     }
 
     fun refreshActions() {

@@ -160,6 +160,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val fullScreenInfoShowPageNumberKey = "fullScreenInfoShowPageNumber"
         const val fullScreenInfoShowReadingPercentageKey = "fullScreenInfoShowReadingPercentage"
         const val doubleTapToExitEnabledKey = "doubleTapToExitEnabled"
+        const val showJumpBackPopupKey = "showJumpBackPopup"
         const val doubleTapThreeStepZoomKey = "doubleTapThreeStepZoom"
         const val openPdfsInSeparateWindowsKey = "openPdfsInSeparateWindows"
         const val openFullMenuKey = "openFullMenu"
@@ -276,6 +277,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val fullScreenInfoShowPageNumberDefault = true
         const val fullScreenInfoShowReadingPercentageDefault = true
         const val doubleTapToExitEnabledDefault = false
+        const val showJumpBackPopupDefault = true
         const val doubleTapThreeStepZoomDefault = false
         const val openPdfsInSeparateWindowsDefault = true
         const val openFullMenuDefault = false
@@ -361,7 +363,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey, tableOfContentsBordersKey,
-                homeSortReversedKey, homeFolderSortReversedKey,
+                homeSortReversedKey, homeFolderSortReversedKey, showJumpBackPopupKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -536,6 +538,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getFullScreenInfoShowPageNumber() = safeGetBoolean(fullScreenInfoShowPageNumberKey, fullScreenInfoShowPageNumberDefault)
     fun getFullScreenInfoShowReadingPercentage() = safeGetBoolean(fullScreenInfoShowReadingPercentageKey, fullScreenInfoShowReadingPercentageDefault)
     fun getDoubleTapToExitEnabled() = safeGetBoolean(doubleTapToExitEnabledKey, doubleTapToExitEnabledDefault)
+    fun getShowJumpBackPopup() = safeGetBoolean(showJumpBackPopupKey, showJumpBackPopupDefault)
     fun getDoubleTapThreeStepZoom() = safeGetBoolean(doubleTapThreeStepZoomKey, doubleTapThreeStepZoomDefault)
     fun getOpenPdfsInSeparateWindows() = safeGetBoolean(openPdfsInSeparateWindowsKey, openPdfsInSeparateWindowsDefault)
     fun getOpenFullMenu() = safeGetBoolean(openFullMenuKey, openFullMenuDefault)
