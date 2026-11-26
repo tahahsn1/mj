@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 
+import com.gitlab.mudlej.MjPdfReader.pdf.PageObjectRegions
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -38,7 +39,13 @@ class RepeatingImages(val rectangles: List<RepeatingImageRectangle>) {
     companion object {
         const val MIN_PAGES = 3
         const val MATCH_TOLERANCE = 2f
+        const val BAND_FRACTION = 0.15f
         val NONE = RepeatingImages(emptyList())
+
+        fun inPageBand(region: FigureRegion, regions: PageObjectRegions): Boolean {
+            val depth = BAND_FRACTION * (regions.cropTop - regions.cropBottom)
+            return region.bottom >= regions.cropTop - depth || region.top <= regions.cropBottom + depth
+        }
 
         fun find(sampledPages: List<Set<RepeatingImageRectangle>>): RepeatingImages {
             if (sampledPages.size < MIN_PAGES) return NONE

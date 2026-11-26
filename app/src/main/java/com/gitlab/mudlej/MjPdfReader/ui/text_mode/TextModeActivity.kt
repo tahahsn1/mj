@@ -85,7 +85,7 @@ class TextModeActivity : AppCompatActivity() {
     private var codeBlocksOverride: Boolean? = null
     private var hidePageHeadersAndFootersOverride: Boolean? = null
     private var showImagesOverride: Boolean? = null
-    private var restoredReflowOverrides = false
+    private var reflowOverridesKnown = false
     private var tableOfContentsState = TableOfContentsState()
     private var savedPageIndex = -1
     private var setupJob: Job? = null
@@ -166,7 +166,7 @@ class TextModeActivity : AppCompatActivity() {
         applyReaderTheme()
         val knownFileHash = fileHash
         val requestedPageIndex = currentPageIndex
-        val savedSwitches = if (restoredReflowOverrides) currentSwitches() else null
+        val savedSwitches = if (reflowOverridesKnown) currentSwitches() else null
         setupJob = lifecycleScope.launch {
             showLoading()
             val setup = withContext(Dispatchers.IO) {
@@ -201,6 +201,7 @@ class TextModeActivity : AppCompatActivity() {
                 hidePageHeadersAndFootersOverride = override.textModeHidePageHeadersAndFooters
                 showImagesOverride = override.textModeShowImages
             }
+            reflowOverridesKnown = true
             currentPageIndex = currentPageIndex.coerceIn(0, pageCount - 1)
             contentLoader.awaitFirstPage(FIRST_PAGE_WAIT_MS)
             initReader()
@@ -239,7 +240,7 @@ class TextModeActivity : AppCompatActivity() {
             codeBlocksOverride = decodeOverride(saved[2])
             hidePageHeadersAndFootersOverride = decodeOverride(saved[3])
             showImagesOverride = decodeOverride(saved[4])
-            restoredReflowOverrides = true
+            reflowOverridesKnown = true
         }
     }
 
@@ -592,16 +593,18 @@ class TextModeActivity : AppCompatActivity() {
         outState.putInt(CURRENT_PAGE_KEY, currentPageIndex)
         fileHash?.let { outState.putString(PDF.fileHashKey, it) }
         tableOfContentsState.putInto(outState)
-        outState.putIntArray(
-            REFLOW_OVERRIDES_KEY,
-            intArrayOf(
-                encodeOverride(joinParagraphsOverride),
-                encodeOverride(detectHeadingsOverride),
-                encodeOverride(codeBlocksOverride),
-                encodeOverride(hidePageHeadersAndFootersOverride),
-                encodeOverride(showImagesOverride),
-            ),
-        )
+        if (reflowOverridesKnown) {
+            outState.putIntArray(
+                REFLOW_OVERRIDES_KEY,
+                intArrayOf(
+                    encodeOverride(joinParagraphsOverride),
+                    encodeOverride(detectHeadingsOverride),
+                    encodeOverride(codeBlocksOverride),
+                    encodeOverride(hidePageHeadersAndFootersOverride),
+                    encodeOverride(showImagesOverride),
+                ),
+            )
+        }
         super.onSaveInstanceState(outState)
     }
 

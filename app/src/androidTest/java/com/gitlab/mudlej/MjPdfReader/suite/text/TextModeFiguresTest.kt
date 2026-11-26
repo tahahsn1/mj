@@ -205,6 +205,29 @@ class TextModeFiguresTest {
     }
 
     @Test
+    @TestId("TXT-99")
+    fun everyPageOfAScannedDocumentShowsItsScanWithPageHeadersHidden() {
+        TextFixtures.launchReader(TextFixtures.SCANNED).use {
+            text.enterFromReader()
+            for (position in 0 until SCANNED_PAGES_CHECKED) {
+                val snapshot = figures.awaitFigures(position, 1)
+                assertEquals(
+                    "page ${position + 1} of the scanned document must show its scan as one figure",
+                    1,
+                    figures.figureMarks(snapshot.pageText.toString()),
+                )
+                assertNotEquals(
+                    "page ${position + 1} must not show the empty page message",
+                    View.VISIBLE,
+                    text.onItem(position) { it.findViewById<View>(R.id.pageMessage).visibility },
+                )
+            }
+
+            text.finish()
+        }
+    }
+
+    @Test
     @TestId("TXT-77")
     fun aScannedPageShowsOneFigureAndNoEmptyPageMessage() {
         TextFixtures.launchReader(FigureFixtures.SCAN).use {
@@ -269,6 +292,7 @@ class TextModeFiguresTest {
         private const val ASPECT_TOLERANCE = 0.02f
         private const val DARK_LEVEL = 120
         private const val LIGHT_LEVEL = 200
+        private const val SCANNED_PAGES_CHECKED = 2
 
         fun literal(value: String): String = CapturedReflow.literal(value)
 

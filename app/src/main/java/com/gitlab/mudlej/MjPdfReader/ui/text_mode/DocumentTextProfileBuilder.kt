@@ -81,7 +81,9 @@ class DocumentTextProfileBuilder(private val mapPresentationForms: (String) -> S
             mapPresentationForms: (String) -> String,
         ): DocumentTextProfileSample {
             val images = objectRegions?.let { regions ->
-                FigureRegionFinder.repeatableObjects(regions).mapTo(HashSet(), RepeatingImageRectangle::of)
+                FigureRegionFinder.repeatableObjects(regions)
+                    .filter { RepeatingImages.inPageBand(it, regions) }
+                    .mapTo(HashSet(), RepeatingImageRectangle::of)
             }
             if (metrics == null) return DocumentTextProfileSample(pageIndex, null, images, emptyMap(), emptyMap(), 0, 0)
             val charsBySize = HashMap<Float, Int>()

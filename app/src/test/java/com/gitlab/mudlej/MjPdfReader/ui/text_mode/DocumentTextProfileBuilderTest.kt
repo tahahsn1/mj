@@ -150,6 +150,39 @@ class DocumentTextProfileBuilderTest {
         assertEquals(1, profile.repeatingImages.rectangles.size)
     }
 
+    @Test
+    fun aFullPageScanOnEveryPageIsNotARepeatingImage() {
+        val scan = PageObjectRegions(
+            floatArrayOf(0f), floatArrayOf(0f), floatArrayOf(612f), floatArrayOf(792f),
+            intArrayOf(PageObjectRegions.KIND_IMAGE), 612f, 792f,
+        )
+        val builder = DocumentTextProfileBuilder { it }
+        for (index in 0 until 4) builder.add(DocumentTextProfileBuilder.sample(index, null, scan) { it })
+        assertTrue(builder.build(emptyList(), 4).repeatingImages.isEmpty)
+    }
+
+    @Test
+    fun photosInTheSameBodyFrameOnEveryPageAreNotRepeatingImages() {
+        val photo = PageObjectRegions(
+            floatArrayOf(72f), floatArrayOf(300f), floatArrayOf(540f), floatArrayOf(600f),
+            intArrayOf(PageObjectRegions.KIND_IMAGE), 612f, 792f,
+        )
+        val builder = DocumentTextProfileBuilder { it }
+        for (index in 0 until 4) builder.add(DocumentTextProfileBuilder.sample(index, null, photo) { it })
+        assertTrue(builder.build(emptyList(), 4).repeatingImages.isEmpty)
+    }
+
+    @Test
+    fun aRepeatingFooterImageIsStillFound() {
+        val badge = PageObjectRegions(
+            floatArrayOf(260f), floatArrayOf(20f), floatArrayOf(352f), floatArrayOf(60f),
+            intArrayOf(PageObjectRegions.KIND_IMAGE), 612f, 792f,
+        )
+        val builder = DocumentTextProfileBuilder { it }
+        for (index in 0 until 3) builder.add(DocumentTextProfileBuilder.sample(index, null, badge) { it })
+        assertEquals(1, builder.build(emptyList(), 3).repeatingImages.rectangles.size)
+    }
+
     private companion object {
         const val BODY_FONT = "Body-Regular"
     }

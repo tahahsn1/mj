@@ -17,7 +17,6 @@ class TextModePageAdapter(
     private var figureBitmaps: TextModeFigureBitmaps? = null
     private var onOpenFigure: ((TextModeFigureSpan) -> Unit)? = null
 
-    private val holders = ArrayList<TextModePageViewHolder>()
     private var figureUpdatePosted = false
     private val figureUpdate = Runnable {
         figureUpdatePosted = false
@@ -75,7 +74,10 @@ class TextModePageAdapter(
     }
 
     private fun notifyFigureChanged(key: TextModeFigureKey) {
-        for (holder in holders) holder.onFigureChanged(key)
+        val pages = recyclerView ?: return
+        for (index in 0 until pages.childCount) {
+            (pages.getChildViewHolder(pages.getChildAt(index)) as? TextModePageViewHolder)?.onFigureChanged(key)
+        }
     }
 
     fun submitPageCount(pageCount: Int) {
@@ -111,7 +113,7 @@ class TextModePageAdapter(
             { recyclerView?.let { it.width - it.paddingLeft - it.paddingRight } ?: 0 },
             ::scheduleFigureRequests,
             { span -> onOpenFigure?.invoke(span) },
-        ).also(holders::add)
+        )
     }
 
     fun refreshVisibleFigures() {

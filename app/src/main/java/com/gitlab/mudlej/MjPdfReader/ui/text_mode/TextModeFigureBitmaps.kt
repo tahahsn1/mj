@@ -49,7 +49,7 @@ class TextModeFigureBitmaps(
         when (action) {
             TrimAction.NONE -> Unit
             TrimAction.QUARTER -> cache.trimToSize(maxBytes / TRIM_FRACTION)
-            TrimAction.CLEAR -> cache.evictAll()
+            TrimAction.CLEAR -> clear()
         }
     }
 
