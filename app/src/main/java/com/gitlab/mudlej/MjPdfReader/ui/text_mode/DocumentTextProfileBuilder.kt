@@ -80,9 +80,10 @@ class DocumentTextProfileBuilder(private val mapPresentationForms: (String) -> S
             objectRegions: PageObjectRegions?,
             mapPresentationForms: (String) -> String,
         ): DocumentTextProfileSample {
+            val quarterTurns = metrics?.let(StructuredTextAnalyzer::pageTurn)?.quarterTurns ?: 0
             val images = objectRegions?.let { regions ->
                 FigureRegionFinder.repeatableObjects(regions)
-                    .filter { RepeatingImages.inPageBand(it, regions) }
+                    .filter { RepeatingImages.inPageBand(it, regions, quarterTurns) }
                     .mapTo(HashSet(), RepeatingImageRectangle::of)
             }
             if (metrics == null) return DocumentTextProfileSample(pageIndex, null, images, emptyMap(), emptyMap(), 0, 0)

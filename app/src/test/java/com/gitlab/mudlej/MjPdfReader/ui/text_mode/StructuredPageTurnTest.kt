@@ -159,6 +159,31 @@ class StructuredPageTurnTest {
     }
 
     @Test
+    fun aRepeatingLogoInTheUprightHeaderOfATurnedPageIsFoundAndHidden() {
+        val turned = userSpace(uprightPage(), 1, THREE_QUARTERS)
+        val box = FloatArray(4)
+        val crop = FloatArray(4)
+        StructuredPageTurn.turnBox(3, 72f, 740f, 192f, 780f, box)
+        StructuredPageTurn.turnBox(3, 0f, 0f, 612f, 792f, crop)
+        val regions = PageObjectRegions(
+            floatArrayOf(box[0]), floatArrayOf(box[1]), floatArrayOf(box[2]), floatArrayOf(box[3]),
+            intArrayOf(PageObjectRegions.KIND_IMAGE), 792f, 612f, crop[0], crop[1], crop[2], crop[3],
+        )
+        val builder = DocumentTextProfileBuilder { it }
+        for (index in 0 until 3) builder.add(DocumentTextProfileBuilder.sample(index, turned, regions) { it })
+        val profile = builder.build(emptyList(), 3)
+
+        assertEquals(
+            listOf(RepeatingImageRectangle.of(FigureRegion(box[0], box[1], box[2], box[3], PageObjectRegions.KIND_IMAGE))),
+            profile.repeatingImages.rectangles,
+        )
+        val shown = checkNotNull(analyze(turned, regions, profile, hide = false))
+        val hidden = checkNotNull(analyze(turned, regions, profile, hide = true))
+        assertEquals(1, shown.blocks.count { it is StructuredBlock.Figure })
+        assertEquals(0, hidden.blocks.count { it is StructuredBlock.Figure })
+    }
+
+    @Test
     fun turnedRegionsKeepTheirSidesOrdered() {
         val regions = PageObjectRegions.fromRaw(doubleArrayOf(10.0, 20.0, 110.0, 70.0, 1.0), 600f, 800f, pageRotation = 1)
         for (quarterTurns in 1..3) {

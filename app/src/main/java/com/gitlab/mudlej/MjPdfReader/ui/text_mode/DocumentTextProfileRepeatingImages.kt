@@ -42,9 +42,13 @@ class RepeatingImages(val rectangles: List<RepeatingImageRectangle>) {
         const val BAND_FRACTION = 0.15f
         val NONE = RepeatingImages(emptyList())
 
-        fun inPageBand(region: FigureRegion, regions: PageObjectRegions): Boolean {
-            val depth = BAND_FRACTION * (regions.cropTop - regions.cropBottom)
-            return region.bottom >= regions.cropTop - depth || region.top <= regions.cropBottom + depth
+        fun inPageBand(region: FigureRegion, regions: PageObjectRegions, quarterTurns: Int = 0): Boolean {
+            val box = FloatArray(4)
+            val crop = FloatArray(4)
+            StructuredPageTurn.turnBox(quarterTurns, region.left, region.bottom, region.right, region.top, box)
+            StructuredPageTurn.turnBox(quarterTurns, regions.cropLeft, regions.cropBottom, regions.cropRight, regions.cropTop, crop)
+            val depth = BAND_FRACTION * (crop[3] - crop[1])
+            return box[1] >= crop[3] - depth || box[3] <= crop[1] + depth
         }
 
         fun find(sampledPages: List<Set<RepeatingImageRectangle>>): RepeatingImages {
