@@ -119,6 +119,7 @@ public class PdfDocument {
         private boolean searchResult;
         private String note;
         private String creationDate;
+        private boolean underline;
 
         public HighlightAnnotation(int annotationIndex, String groupKey, RectF bounds, String quote) {
             this(annotationIndex, groupKey, bounds, quote, 0xFFFFFF00, false);
@@ -141,6 +142,12 @@ public class PdfDocument {
         public HighlightAnnotation(int annotationIndex, String groupKey, RectF bounds, String quote,
                                    int color, boolean appOwned, boolean searchResult,
                                    String note, String creationDate) {
+            this(annotationIndex, groupKey, bounds, quote, color, appOwned, searchResult, note, creationDate, false);
+        }
+
+        public HighlightAnnotation(int annotationIndex, String groupKey, RectF bounds, String quote,
+                                   int color, boolean appOwned, boolean searchResult,
+                                   String note, String creationDate, boolean underline) {
             this.annotationIndex = annotationIndex;
             this.groupKey = groupKey == null ? "" : groupKey;
             this.bounds = bounds;
@@ -150,6 +157,7 @@ public class PdfDocument {
             this.searchResult = searchResult;
             this.note = note == null ? "" : note;
             this.creationDate = creationDate == null ? "" : creationDate;
+            this.underline = underline;
         }
 
         public int getAnnotationIndex() {
@@ -186,6 +194,77 @@ public class PdfDocument {
 
         public String getCreationDate() {
             return creationDate;
+        }
+
+        public boolean isUnderline() {
+            return underline;
+        }
+    }
+
+    public static class PageNote {
+        public static final int SUBTYPE_TEXT = 1;
+
+        private final int annotationIndex;
+        private final int subtype;
+        private final String groupKey;
+        private final RectF bounds;
+        private final int color;
+        private final String text;
+        private final String author;
+        private final String date;
+        private final boolean appDrawn;
+
+        public PageNote(int annotationIndex, int subtype, String groupKey, RectF bounds, int color,
+                        String text, String author, String date, boolean appDrawn) {
+            this.annotationIndex = annotationIndex;
+            this.subtype = subtype;
+            this.groupKey = groupKey == null ? "" : groupKey;
+            this.bounds = bounds;
+            this.color = color;
+            this.text = text == null ? "" : text;
+            this.author = author == null ? "" : author;
+            this.date = date == null ? "" : date;
+            this.appDrawn = appDrawn;
+        }
+
+        public boolean isAppDrawn() {
+            return appDrawn;
+        }
+
+        public int getAnnotationIndex() {
+            return annotationIndex;
+        }
+
+        public int getSubtype() {
+            return subtype;
+        }
+
+        public boolean isEditable() {
+            return subtype == SUBTYPE_TEXT;
+        }
+
+        public String getGroupKey() {
+            return groupKey;
+        }
+
+        public RectF getBounds() {
+            return bounds;
+        }
+
+        public int getColor() {
+            return color;
+        }
+
+        public String getText() {
+            return text;
+        }
+
+        public String getAuthor() {
+            return author;
+        }
+
+        public String getDate() {
+            return date;
         }
     }
 

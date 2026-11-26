@@ -24,6 +24,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationDialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
+import com.gitlab.mudlej.MjPdfReader.suite.navigation.NavigationSnackbar
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.state.ReaderState
@@ -60,6 +61,7 @@ class HistoryReader(val reader: ReaderRobot = ReaderRobot()) {
         Await.untilNoThrow("the reader actions toolbar item is tappable") {
             onView(withId(R.id.readerActionsOption)).perform(click())
         }
+        Dialogs.expandReaderMenu()
         awaitTileShown(string(R.string.go_to_page))
     }
 
@@ -88,7 +90,7 @@ class HistoryReader(val reader: ReaderRobot = ReaderRobot()) {
         return TestEnvironment.onMainThread { tile.alpha }
     }
 
-    fun isTilePresent(label: String): Boolean = Dialogs.hasActionTile(label)
+    fun isTilePresent(label: String): Boolean = Dialogs.menuHoldsActionTile(label)
 
     fun isActionsDialogShown(): Boolean = Dialogs.hasAnyActionTile()
 
@@ -122,21 +124,34 @@ class HistoryReader(val reader: ReaderRobot = ReaderRobot()) {
 
     fun isGoToPageDialogShown(): Boolean = Dialogs.hasDialogTitled(R.string.go_to_page)
 
-    fun jumpBack(): ReaderState {
+    fun isNavigationHistoryTileEnabled(): Boolean {
         openActionsDialog()
-        tapTile(string(R.string.nav_back))
+        val enabled = tileIsEnabled(string(R.string.navigation_history))
+        dismissActionsDialog()
+        return enabled
+    }
+
+    fun openNavigationSnackbar(): NavigationSnackbar {
+        openActionsDialog()
+        tapTile(string(R.string.navigation_history))
+        NavigationSnackbar.awaitShown()
+        return NavigationSnackbar
+    }
+
+    fun jumpBack(): ReaderState {
+        openNavigationSnackbar().tapBack()
+        NavigationSnackbar.close()
         return reader.awaitMotionSettled()
     }
 
     fun jumpForward(): ReaderState {
-        openActionsDialog()
-        tapTile(string(R.string.nav_forward))
+        openNavigationSnackbar().tapForward()
+        NavigationSnackbar.close()
         return reader.awaitMotionSettled()
     }
 
     fun openNavigationHistory(): NavigationHistoryScreen {
-        openActionsDialog()
-        tapTile(string(R.string.navigation_history))
+        openNavigationSnackbar().tapList()
         return NavigationHistoryScreen.awaitOpen()
     }
 

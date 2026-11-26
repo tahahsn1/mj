@@ -41,10 +41,11 @@ class HomeItemTest {
         assertEquals(23L, title(record, true).sizeBytes)
     }
 
-    @Test fun sortKeyLowercasesBeforeRemovingOnlyTheFinalPdfSuffix() {
+    @Test fun sortKeyKeepsItsLettersAndDropsOnlyTheFinalPdfSuffix() {
         val file = files.newFile("book.pdf")
-        assertEquals("mixed", homeRecordItem(file, "MiXeD.PDF").sortKey)
-        assertEquals("mixed.pdf", homeRecordItem(file, "MiXeD.PDF.PDF").sortKey)
-        assertEquals("mixed.txt", homeRecordItem(file, "MiXeD.TXT").sortKey)
+        assertEquals("MiXeD", homeRecordItem(file, "MiXeD.PDF").sortKey)
+        assertEquals("MiXeD.PDF", homeRecordItem(file, "MiXeD.PDF.PDF").sortKey)
+        assertEquals("MiXeD.TXT", homeRecordItem(file, "MiXeD.TXT").sortKey)
+        assertEquals("mixed", homeRecordItem(file, "mixed.pdf").sortKey)
     }
 }

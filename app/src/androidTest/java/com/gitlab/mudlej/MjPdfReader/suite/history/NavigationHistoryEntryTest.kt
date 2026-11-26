@@ -46,19 +46,13 @@ class NavigationHistoryEntryTest {
                 hist.forwardStackPages(),
             )
 
-            hist.openActionsDialog()
-            assertTrue("Jump Forward stays available", hist.tileIsEnabled(navForward()))
+            val controls = hist.openNavigationSnackbar()
+            assertTrue("Jump Forward stays available", controls.isForwardEnabled())
             assertTrue(
                 "Navigation History stays available while the trail contains a forward entry",
-                hist.tileIsEnabled(navHistory()),
+                controls.isListEnabled(),
             )
-            assertEquals(
-                "the forward-only Navigation History tile renders at full alpha",
-                HistoryReader.FULL_ALPHA,
-                hist.tileAlpha(navHistory()),
-                HistoryReader.ALPHA_TOLERANCE,
-            )
-            hist.dismissActionsDialog()
+            controls.close()
 
             val rows = hist.openNavigationHistory().awaitRowCount(2)
             assertEquals("the forward entry is listed first", page(10), rows[0].title)
@@ -101,10 +95,6 @@ class NavigationHistoryEntryTest {
     }
 
     private fun page(oneBasedPage: Int) = NavigationHistoryScreen.pageLabel(oneBasedPage)
-
-    private fun navForward(): String = string(R.string.nav_forward)
-
-    private fun navHistory(): String = string(R.string.navigation_history)
 
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 }

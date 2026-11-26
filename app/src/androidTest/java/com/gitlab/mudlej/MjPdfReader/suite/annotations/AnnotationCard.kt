@@ -140,7 +140,9 @@ object AnnotationCard {
         val activity = TestEnvironment.resumedActivity() ?: return emptyList()
         val flow = activity.findViewById<Flow>(R.id.textSelectionSwatchFlow) ?: return emptyList()
         val content = activity.findViewById<View>(R.id.textSelectionActionContent) ?: return emptyList()
-        return flow.referencedIds.toList().mapNotNull { id -> content.findViewById<View>(id) }
+        return flow.referencedIds.toList()
+            .filter { id -> id != R.id.textSelectionStyleButton }
+            .mapNotNull { id -> content.findViewById<View>(id) }
     }
 
     private fun card(): View? = TestEnvironment.resumedActivity()?.findViewById(R.id.textSelectionActionCard)

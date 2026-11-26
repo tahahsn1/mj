@@ -18,6 +18,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.suite.navigation.NavigationSnackbar
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -110,6 +111,8 @@ class IncognitoChildScreensTest {
     private fun openNavigationHistoryAndAssert() {
         reader.goToPage(HISTORY_JUMP_ONE_BASED)
         reader.openChildScreen(string(R.string.navigation_history))
+        NavigationSnackbar.awaitShown()
+        NavigationSnackbar.tapList()
         assertScreen(NavigationHistoryActivity::class.java)
         leave(NavigationHistoryActivity::class.java)
     }

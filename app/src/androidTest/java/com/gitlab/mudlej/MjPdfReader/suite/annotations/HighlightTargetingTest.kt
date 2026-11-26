@@ -47,6 +47,7 @@ class HighlightTargetingTest : AnnotationTestCase() {
                 R.id.textSelectionShareButton,
                 R.id.textSelectionSearchWebButton,
                 R.id.textSelectionTranslateButton,
+                R.id.textSelectionReadAloudButton,
             ).forEach { button ->
                 assertTrue(
                     "a highlight carrying a quote must offer every text action",
@@ -75,6 +76,7 @@ class HighlightTargetingTest : AnnotationTestCase() {
                 R.id.textSelectionShareButton,
                 R.id.textSelectionSearchWebButton,
                 R.id.textSelectionTranslateButton,
+                R.id.textSelectionReadAloudButton,
             ).forEach { button ->
                 assertFalse(
                     "a quoteless highlight must not offer an action that needs text",

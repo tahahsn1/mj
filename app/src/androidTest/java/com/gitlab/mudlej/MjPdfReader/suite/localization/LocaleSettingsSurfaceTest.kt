@@ -123,6 +123,7 @@ class LocaleSettingsSurfaceTest : LocaleTestCase() {
         useLocale(ARABIC)
 
         SettingsSeeder.seedReadingMode(singlePage = false, horizontalScroll = false, dualPage = true)
+        SettingsSeeder.seed(Preferences.dualPageFirstPageAloneKey, true)
         SettingsSeeder.seed(Preferences.primaryButtonActionKey, ConfigurableAction.DUAL_PAGE.id)
         openReader(LocaleFixtures.NORMAL) { _ ->
             assertEquals(

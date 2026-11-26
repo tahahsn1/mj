@@ -18,6 +18,8 @@ sealed class AnnotationEdit {
         val color: Int,
         val contents: String,
         val createdDate: String? = null,
+        val author: String? = null,
+        val underline: Boolean = false,
     ) : AnnotationEdit()
 
     data class Recolor(
@@ -33,6 +35,12 @@ sealed class AnnotationEdit {
         val note: String,
         val modifiedDate: String? = null,
         val annotationIndex: Int = NO_INDEX,
+    ) : AnnotationEdit()
+
+    data class SetStyle(
+        override val page: Int,
+        val group: String,
+        val underline: Boolean,
     ) : AnnotationEdit()
 
     data class Delete(
@@ -63,6 +71,43 @@ sealed class AnnotationEdit {
         val strokeWidth: Float,
     ) : AnnotationEdit()
 
+    data class AddNote(
+        override val page: Int,
+        val group: String,
+        val rect: RectF,
+        val color: Int,
+        val text: String,
+        val createdDate: String? = null,
+    ) : AnnotationEdit()
+
+    data class MoveNote(
+        override val page: Int,
+        val group: String,
+        val rect: RectF,
+        val annotationIndex: Int = NO_INDEX,
+    ) : AnnotationEdit()
+
+    data class RecolorNote(
+        override val page: Int,
+        val group: String,
+        val color: Int,
+        val annotationIndex: Int = NO_INDEX,
+    ) : AnnotationEdit()
+
+    data class SetNoteText(
+        override val page: Int,
+        val group: String,
+        val text: String,
+        val modifiedDate: String? = null,
+        val annotationIndex: Int = NO_INDEX,
+    ) : AnnotationEdit()
+
+    data class DeleteNote(
+        override val page: Int,
+        val group: String,
+        val annotationIndex: Int = NO_INDEX,
+    ) : AnnotationEdit()
+
     fun toJsonLine(): String {
         val json = JsonObject()
         json.addProperty(KEY_OP, opName())
@@ -74,6 +119,10 @@ sealed class AnnotationEdit {
                 json.addProperty(KEY_CONTENTS, contents)
                 json.add(KEY_RECTS, rectsToJson(rects))
                 createdDate?.let { json.addProperty(KEY_CREATED, it) }
+                author?.let { json.addProperty(KEY_AUTHOR, it) }
+                if (underline) {
+                    json.addProperty(KEY_UNDERLINE, true)
+                }
             }
             is Recolor -> {
                 json.addProperty(KEY_GROUP, group)
@@ -85,6 +134,10 @@ sealed class AnnotationEdit {
                 json.addProperty(KEY_NOTE, note)
                 modifiedDate?.let { json.addProperty(KEY_MODIFIED, it) }
                 addIndex(json, annotationIndex)
+            }
+            is SetStyle -> {
+                json.addProperty(KEY_GROUP, group)
+                json.addProperty(KEY_UNDERLINE, underline)
             }
             is Delete -> {
                 json.addProperty(KEY_GROUP, group)
@@ -106,6 +159,33 @@ sealed class AnnotationEdit {
                 json.add(KEY_RECT, rectToJson(rect))
                 json.add(KEY_STROKES, strokesToJson(strokes))
             }
+            is AddNote -> {
+                json.addProperty(KEY_GROUP, group)
+                json.add(KEY_RECT, rectToJson(rect))
+                json.addProperty(KEY_COLOR, color)
+                json.addProperty(KEY_TEXT, text)
+                createdDate?.let { json.addProperty(KEY_CREATED, it) }
+            }
+            is MoveNote -> {
+                json.addProperty(KEY_GROUP, group)
+                json.add(KEY_RECT, rectToJson(rect))
+                addIndex(json, annotationIndex)
+            }
+            is RecolorNote -> {
+                json.addProperty(KEY_GROUP, group)
+                json.addProperty(KEY_COLOR, color)
+                addIndex(json, annotationIndex)
+            }
+            is SetNoteText -> {
+                json.addProperty(KEY_GROUP, group)
+                json.addProperty(KEY_TEXT, text)
+                modifiedDate?.let { json.addProperty(KEY_MODIFIED, it) }
+                addIndex(json, annotationIndex)
+            }
+            is DeleteNote -> {
+                json.addProperty(KEY_GROUP, group)
+                addIndex(json, annotationIndex)
+            }
         }
         return json.toString()
     }
@@ -114,10 +194,16 @@ sealed class AnnotationEdit {
         is Add -> OP_ADD
         is Recolor -> OP_RECOLOR
         is SetNote -> OP_SET_NOTE
+        is SetStyle -> OP_SET_STYLE
         is Delete -> OP_DELETE
         is SetFieldText -> OP_SET_FIELD_TEXT
         is SetFieldChecked -> OP_SET_FIELD_CHECKED
         is AddSignature -> OP_ADD_SIGNATURE
+        is AddNote -> OP_ADD_NOTE
+        is MoveNote -> OP_MOVE_NOTE
+        is RecolorNote -> OP_RECOLOR_NOTE
+        is SetNoteText -> OP_SET_NOTE_TEXT
+        is DeleteNote -> OP_DELETE_NOTE
     }
 
     companion object {
@@ -129,6 +215,7 @@ sealed class AnnotationEdit {
         private const val KEY_CONTENTS = "contents"
         private const val KEY_RECTS = "rects"
         private const val KEY_CREATED = "created"
+        private const val KEY_AUTHOR = "author"
         private const val KEY_NOTE = "note"
         private const val KEY_MODIFIED = "modified"
         private const val KEY_FIELD_INDEX = "fieldIndex"
@@ -136,16 +223,23 @@ sealed class AnnotationEdit {
         private const val KEY_TEXT = "text"
         private const val KEY_CHECKED = "checked"
         private const val KEY_INDEX = "index"
+        private const val KEY_UNDERLINE = "underline"
         private const val OP_ADD = "add"
         private const val OP_RECOLOR = "recolor"
         private const val OP_SET_NOTE = "setNote"
         private const val OP_DELETE = "delete"
+        private const val OP_SET_STYLE = "setStyle"
         private const val KEY_RECT = "rect"
         private const val KEY_STROKES = "strokes"
         private const val KEY_STROKE_WIDTH = "strokeWidth"
         private const val OP_SET_FIELD_TEXT = "setFieldText"
         private const val OP_SET_FIELD_CHECKED = "setFieldChecked"
         private const val OP_ADD_SIGNATURE = "addSignature"
+        private const val OP_ADD_NOTE = "addPageNote"
+        private const val OP_MOVE_NOTE = "movePageNote"
+        private const val OP_RECOLOR_NOTE = "recolorPageNote"
+        private const val OP_SET_NOTE_TEXT = "setPageNoteText"
+        private const val OP_DELETE_NOTE = "deletePageNote"
 
         fun fromJsonLine(line: String): AnnotationEdit? = runCatching {
             val json = JsonParser.parseString(line).asJsonObject
@@ -158,6 +252,8 @@ sealed class AnnotationEdit {
                     color = json.get(KEY_COLOR).asInt,
                     contents = json.get(KEY_CONTENTS).asString,
                     createdDate = optionalString(json, KEY_CREATED),
+                    author = optionalString(json, KEY_AUTHOR),
+                    underline = optionalBoolean(json, KEY_UNDERLINE),
                 )
                 OP_RECOLOR -> Recolor(
                     page = page,
@@ -171,6 +267,11 @@ sealed class AnnotationEdit {
                     note = json.get(KEY_NOTE).asString,
                     modifiedDate = optionalString(json, KEY_MODIFIED),
                     annotationIndex = optionalIndex(json),
+                )
+                OP_SET_STYLE -> SetStyle(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    underline = json.get(KEY_UNDERLINE).asBoolean,
                 )
                 OP_DELETE -> Delete(
                     page = page,
@@ -196,6 +297,38 @@ sealed class AnnotationEdit {
                     color = json.get(KEY_COLOR).asInt,
                     strokeWidth = json.get(KEY_STROKE_WIDTH).asFloat,
                 )
+                OP_ADD_NOTE -> AddNote(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    rect = rectFromJson(json.getAsJsonArray(KEY_RECT)),
+                    color = json.get(KEY_COLOR).asInt,
+                    text = json.get(KEY_TEXT).asString,
+                    createdDate = optionalString(json, KEY_CREATED),
+                )
+                OP_MOVE_NOTE -> MoveNote(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    rect = rectFromJson(json.getAsJsonArray(KEY_RECT)),
+                    annotationIndex = optionalIndex(json),
+                )
+                OP_RECOLOR_NOTE -> RecolorNote(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    color = json.get(KEY_COLOR).asInt,
+                    annotationIndex = optionalIndex(json),
+                )
+                OP_SET_NOTE_TEXT -> SetNoteText(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    text = json.get(KEY_TEXT).asString,
+                    modifiedDate = optionalString(json, KEY_MODIFIED),
+                    annotationIndex = optionalIndex(json),
+                )
+                OP_DELETE_NOTE -> DeleteNote(
+                    page = page,
+                    group = json.get(KEY_GROUP).asString,
+                    annotationIndex = optionalIndex(json),
+                )
                 else -> null
             }
         }.getOrNull()
@@ -209,6 +342,11 @@ sealed class AnnotationEdit {
         private fun optionalIndex(json: JsonObject): Int {
             val element = json.get(KEY_INDEX) ?: return NO_INDEX
             return if (element.isJsonNull) NO_INDEX else element.asInt
+        }
+
+        private fun optionalBoolean(json: JsonObject, key: String): Boolean {
+            val element = json.get(key) ?: return false
+            return !element.isJsonNull && element.asBoolean
         }
 
         private fun optionalString(json: JsonObject, key: String): String? {

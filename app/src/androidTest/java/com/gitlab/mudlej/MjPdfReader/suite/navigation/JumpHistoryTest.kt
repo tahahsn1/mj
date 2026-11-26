@@ -33,39 +33,32 @@ class JumpHistoryTest {
 
     @Test
     @TestId("NAV-43")
-    fun theNavigationTilesReadAsDisabledWithNoHistory() {
+    fun theNavigationHistoryTileReadsAsDisabledWithNoHistory() {
         launchNormal().use {
             navigation.awaitReady()
             reader.awaitPageIndex(0)
 
             navigation.openActionsDialog()
+            val label = navigationHistoryLabel()
+            assertTrue("the Navigation History tile must be shown rather than removed", navigation.isTilePresent(label))
+            assertFalse("the Navigation History tile must not be clickable with no history", navigation.tileIsClickable(label))
+            assertEquals(
+                "the Navigation History tile must render at the disabled alpha",
+                NavigationRobot.DISABLED_ALPHA,
+                navigation.tileAlpha(label),
+                ALPHA_TOLERANCE,
+            )
 
-            for (label in listOf(jumpBackLabel(), jumpForwardLabel(), navigationHistoryLabel())) {
-                assertTrue("the tile \"$label\" must be shown rather than removed", navigation.isTilePresent(label))
-                assertFalse("the tile \"$label\" must not be clickable with no history", navigation.tileIsClickable(label))
-                assertEquals(
-                    "the tile \"$label\" must render at the disabled alpha",
-                    NavigationRobot.DISABLED_ALPHA,
-                    navigation.tileAlpha(label),
-                    ALPHA_TOLERANCE,
-                )
-            }
+            navigation.tapTile(label)
 
-            navigation.tapTile(jumpBackLabel())
-
-            assertTrue("tapping a disabled tile must leave the dialog open", navigation.isActionsDialogShown())
-            assertEquals("tapping a disabled tile must not move the reader", 0 as Int?, reader.readState().page)
+            assertTrue("tapping the greyed tile must leave the dialog open", navigation.isActionsDialogShown())
+            assertFalse("tapping the greyed tile must not open the controls", NavigationSnackbar.isShown())
+            assertEquals("tapping the greyed tile must not move the reader", 0 as Int?, reader.readState().page)
             navigation.dismissActionsDialog()
         }
     }
 
-    private fun jumpBackLabel(): String = string(R.string.nav_back)
-
-    private fun jumpForwardLabel(): String = string(R.string.nav_forward)
-
-    private fun navigationHistoryLabel(): String = string(R.string.navigation_history)
-
-    private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
+    private fun navigationHistoryLabel(): String = TestEnvironment.targetContext.getString(R.string.navigation_history)
 
     private fun launchNormal(): ActivityScenario<MainActivity> =
         ActivityScenario.launch(ReaderRobot.viewIntent(NavigationFixtures.uri(NavigationFixtures.NORMAL)))

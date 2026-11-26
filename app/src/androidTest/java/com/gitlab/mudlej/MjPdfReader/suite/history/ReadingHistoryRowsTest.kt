@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.runner.lifecycle.Stage
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
 import com.gitlab.mudlej.MjPdfReader.suite.core.ActivityWatcher
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Rotation
@@ -15,6 +16,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.data.Records
+import com.gitlab.mudlej.MjPdfReader.suite.home.HomeLibrary
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.history.ReadingHistoryActivity
@@ -106,6 +108,9 @@ class ReadingHistoryRowsTest {
         val journal = HistoryRecords.seedJournal(sourceUri, "highlight 0 mj-hist-09")
         HistoryRecords.seedSaveDestination(sourceUri, DESTINATION_URI, hash)
         val cover = HistoryRecords.seedCover(hash)
+        val kept = NotesProbeEntry("file:///storage/emulated/0/elsewhere.pdf", 5, 7_000, hasNotes = false)
+        HomeLibrary.insertNotesResult(NotesProbeEntry(sourceUri.normalizeScheme().toString(), 811, 9_000, hasNotes = true))
+        HomeLibrary.insertNotesResult(kept)
 
         assertTrue("the seeded journal must exist before the delete", journal.exists())
         assertTrue("the seeded cover must exist before the delete", cover.exists())
@@ -122,6 +127,7 @@ class ReadingHistoryRowsTest {
         assertNull("no save destination survives for the identity", HistoryRecords.saveDestinationForHash(hash))
         Await.untilFileAbsent(journal)
         HistoryRecords.awaitNoCoverFor(hash)
+        Await.until("only the forgotten document's notes result is gone") { HomeLibrary.notesResults() == listOf(kept) }
         assertTrue(
             "forgetting a document must never touch the file itself",
             HistoryFixtures.file(HistoryFixtures.ALPHA).isFile,

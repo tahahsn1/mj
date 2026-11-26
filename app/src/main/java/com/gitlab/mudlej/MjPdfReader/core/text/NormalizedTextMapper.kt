@@ -8,26 +8,59 @@ import java.text.Normalizer
 object NormalizedTextMapper {
 
     fun toRawRange(rawText: String, normalizedStart: Int, normalizedLength: Int): IntRange? {
-        if (rawText.isEmpty() || normalizedStart < 0 || normalizedLength <= 0) {
-            return null
-        }
-        val normalizedEnd = normalizedStart + normalizedLength
-        var rawIndex = 0
-        var normalizedCount = 0
-        var rawStart = -1
-        while (rawIndex < rawText.length) {
-            val chunkEnd = chunkEnd(rawText, rawIndex)
-            val chunkLength = normalizedLength(rawText.substring(rawIndex, chunkEnd))
-            if (rawStart < 0 && normalizedCount + chunkLength > normalizedStart) {
-                rawStart = rawIndex
+        return Index(rawText).toRawRange(normalizedStart, normalizedLength)
+    }
+
+    class Index(private val rawText: String) {
+        private val chunkStarts: IntArray
+        private val normalizedEnds: IntArray
+        private val chunkCount: Int
+
+        init {
+            val starts = IntArray(rawText.length)
+            val ends = IntArray(rawText.length)
+            var count = 0
+            var rawIndex = 0
+            var normalizedCount = 0
+            while (rawIndex < rawText.length) {
+                val chunkEnd = chunkEnd(rawText, rawIndex)
+                normalizedCount += normalizedLength(rawText.substring(rawIndex, chunkEnd))
+                starts[count] = rawIndex
+                ends[count] = normalizedCount
+                count++
+                rawIndex = chunkEnd
             }
-            normalizedCount += chunkLength
-            rawIndex = chunkEnd
-            if (rawStart >= 0 && normalizedCount >= normalizedEnd) {
-                return rawStart until rawIndex
-            }
+            chunkStarts = starts
+            normalizedEnds = ends
+            chunkCount = count
         }
-        return if (rawStart >= 0) rawStart until rawText.length else null
+
+        fun toRawRange(normalizedStart: Int, normalizedLength: Int): IntRange? {
+            if (chunkCount == 0 || normalizedStart < 0 || normalizedLength <= 0) {
+                return null
+            }
+            val first = firstChunkEndingAfter(normalizedStart, 0)
+            if (first == chunkCount) {
+                return null
+            }
+            val last = firstChunkEndingAfter(normalizedStart + normalizedLength - 1, first)
+            val rawEnd = if (last + 1 < chunkCount) chunkStarts[last + 1] else rawText.length
+            return chunkStarts[first] until rawEnd
+        }
+
+        private fun firstChunkEndingAfter(normalizedIndex: Int, from: Int): Int {
+            var low = from
+            var high = chunkCount
+            while (low < high) {
+                val middle = (low + high) ushr 1
+                if (normalizedEnds[middle] > normalizedIndex) {
+                    high = middle
+                } else {
+                    low = middle + 1
+                }
+            }
+            return low
+        }
     }
 
     private fun chunkEnd(text: String, start: Int): Int {

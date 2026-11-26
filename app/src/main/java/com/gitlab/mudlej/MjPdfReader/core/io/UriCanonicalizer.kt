@@ -15,10 +15,17 @@ object UriCanonicalizer {
 
     private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
     private const val DOWNLOADS_AUTHORITY = "com.android.providers.downloads.documents"
+    private const val MEDIA_AUTHORITY = "media"
     private const val PRIMARY_VOLUME = "primary"
     private const val RAW_PREFIX = "raw:"
     private const val MEDIA_STORE_FILE_PREFIX = "msf:"
     private const val MEDIA_STORE_DOCUMENT_PREFIX = "msd:"
+
+    fun isDeviceStorage(scheme: String?, authority: String?): Boolean = when (scheme) {
+        "file" -> true
+        "content" -> authority == EXTERNAL_STORAGE_AUTHORITY || authority == DOWNLOADS_AUTHORITY || authority == MEDIA_AUTHORITY
+        else -> false
+    }
 
     fun canonicalize(context: Context, uri: Uri): File? {
         return pathOf(context, uri)?.takeIf { it.exists() && it.canRead() }
@@ -71,10 +78,11 @@ object UriCanonicalizer {
         }
     }
 
-    internal fun downloadsDocumentId(docId: String): Long? = docId
-        .removePrefix(MEDIA_STORE_FILE_PREFIX)
-        .removePrefix(MEDIA_STORE_DOCUMENT_PREFIX)
-        .toLongOrNull()
+    internal fun downloadsDocumentId(docId: String): Long? {
+        val prefix = listOf(MEDIA_STORE_FILE_PREFIX, MEDIA_STORE_DOCUMENT_PREFIX)
+            .firstOrNull { docId.startsWith(it) } ?: return null
+        return docId.removePrefix(prefix).toLongOrNull()
+    }
 
     private fun fromMediaStoreData(context: Context, uri: Uri): File? {
         return runCatching {

@@ -20,7 +20,7 @@ internal class TableOfContentsTree {
         val children = visibleChildren(entry)
         val expandable = children.isNotEmpty()
         val expanded = expandable && isExpanded(entry)
-        rows.add(TableOfContentsRow(entry, expandable, expanded))
+        rows.add(TableOfContentsRow(entry, expandable, expanded, query?.trim()?.takeUnless { it.isEmpty() }))
         if (expanded) children.forEach { addRow(it, rows) }
     }
 

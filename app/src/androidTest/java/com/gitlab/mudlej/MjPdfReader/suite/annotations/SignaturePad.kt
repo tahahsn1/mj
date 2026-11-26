@@ -92,7 +92,7 @@ object SignaturePad {
 
     private fun padMatcher() = org.hamcrest.Matchers.allOf(withId(R.id.signatureView), isDisplayed())
 
-    private fun tapToolbarActions() {
+    fun tapToolbarActions() {
         val point = TestEnvironment.onMainThread {
             val activity = TestEnvironment.resumedActivityOfType(MainActivity::class.java)
                 ?: throw ConditionTimeoutException("No reader is resumed to open the actions dialog from")

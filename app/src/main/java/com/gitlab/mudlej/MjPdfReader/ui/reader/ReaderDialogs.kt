@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.core.text.isDigitsOnly
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
+import com.gitlab.mudlej.MjPdfReader.core.ui.SelectableTextView
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
@@ -113,7 +114,7 @@ private fun addMetadataRow(parent: LinearLayout, labelRes: Int, value: String?) 
         }
     )
     parent.addView(
-        TextView(context).apply {
+        SelectableTextView(context).apply {
             text = value
             setTextIsSelectable(true)
             setPadding(0, dp(context, 2), 0, 0)
@@ -166,7 +167,7 @@ fun showCopyPageTextDialog(
     pageText: String,
 ) {
     // create a custom view to make the text selectable
-    val pageTextView = TextView(activity)
+    val pageTextView = SelectableTextView(activity)
     pageTextView.setPadding(30, 20, 30, 0)
     pageTextView.setTextIsSelectable(true)
     pageTextView.textSize = 18f

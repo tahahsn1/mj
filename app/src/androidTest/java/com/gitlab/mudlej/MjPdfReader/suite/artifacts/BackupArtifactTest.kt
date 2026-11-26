@@ -64,7 +64,7 @@ class BackupArtifactTest {
 
     @After
     fun clearSharedDocuments() {
-        StubSharerProvider.clear()
+        SharedDocumentFlow.clear()
     }
 
     @Test
@@ -201,7 +201,7 @@ class BackupArtifactTest {
         SettingsSeeder.seed(Preferences.sharedCopyModeKey, SharedCopyMode.ALWAYS_COPY.name)
         val tree = tree()
         cleanup.ownMediaUnder(MediaStoreProbe.DOCUMENTS_PATH)
-        val source = ArtifactFixtures.require(ArtifactFixtures.SMALL)
+        val source = SharedDocumentFlow.keptOnlyByTheSharer(ArtifactFixtures.require(ArtifactFixtures.SMALL))
         val shared = StubSharerProvider.registerPath(SHARED_NAME, source.absolutePath)
 
         ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(shared)).use {

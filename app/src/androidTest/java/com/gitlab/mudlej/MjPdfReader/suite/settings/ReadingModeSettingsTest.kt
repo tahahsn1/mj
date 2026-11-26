@@ -11,11 +11,13 @@ import com.gitlab.mudlej.MjPdfReader.data.PageFitPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.TapToTurnZones
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -167,6 +169,56 @@ class ReadingModeSettingsTest : SettingsTestCase() {
     }
 
     @Test
+    @TestId("SET-91")
+    fun togglingBrowserLikeScrollingKeepsTheReadingPageScrolledWhereItWas() {
+        val browserLike = SettingsStrings.of(R.string.browser_scroll_mode_title)
+        launchSettingsOn(SettingsPage.READING).use {
+            SettingsScreen.scrollRowToTop(browserLike)
+            val top = SettingsScreen.rowTopOnScreen(browserLike)
+
+            for (turnedOn in listOf(true, false)) {
+                toggleSwitch(browserLike, turnedOn)
+                SettingsPrefs.awaitBoolean(Preferences.browserScrollModeKey, turnedOn)
+                SettingsScreen.awaitEnabled(SettingsStrings.of(R.string.snap), !turnedOn)
+                waitForIdle()
+
+                assertEquals(
+                    "the rebuild after turning Browser-Like Scrolling ${if (turnedOn) "on" else "off"} must keep the row where it was",
+                    top,
+                    SettingsScreen.rowTopOnScreen(browserLike),
+                )
+            }
+        }
+    }
+
+    @Test
+    @TestId("SET-97")
+    fun togglingBrowserLikeScrollingUpdatesTheRowsWithoutRebuildingThePage() {
+        val browserLike = SettingsStrings.of(R.string.browser_scroll_mode_title)
+        val snap = SettingsStrings.of(R.string.snap)
+        val reason = SettingsStrings.overriddenBy(R.string.browser_scroll_mode_title)
+        launchSettingsOn(SettingsPage.READING).use {
+            val screen = currentPreferenceScreen()
+            val snapSummary = SettingsScreen.awaitRow(snap).summaryOrEmpty()
+
+            for (turnedOn in listOf(true, false)) {
+                toggleSwitch(browserLike, turnedOn)
+                SettingsPrefs.awaitBoolean(Preferences.browserScrollModeKey, turnedOn)
+                SettingsScreen.awaitEnabled(snap, !turnedOn)
+                waitForIdle()
+
+                assertSame(
+                    "turning Browser-Like Scrolling ${if (turnedOn) "on" else "off"} must update the rows in place, not build a new page",
+                    screen,
+                    currentPreferenceScreen(),
+                )
+                val expected = if (turnedOn) "$snapSummary\n$reason" else snapSummary
+                assertEquals("the Page Snap summary", expected, SettingsScreen.row(snap).summaryOrEmpty())
+            }
+        }
+    }
+
+    @Test
     @TestId("SET-27")
     @TestDuration(DurationCategory.NORMAL)
     fun thePageFitChoicesPersistAsTheEnumNameTheReaderReads() {
@@ -235,6 +287,10 @@ class ReadingModeSettingsTest : SettingsTestCase() {
             "the \"$title\" row summary must end with \"$reason\", it reads \"${row.summary}\"",
             row.summaryOrEmpty().endsWith(reason),
         )
+    }
+
+    private fun currentPreferenceScreen(): Any? = TestEnvironment.onMainThread {
+        SettingsScreen.fragmentOrNull()?.preferenceScreen
     }
 
     private val readingModeTitle: String get() = SettingsStrings.of(R.string.reading_mode_title)

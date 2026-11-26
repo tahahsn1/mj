@@ -43,6 +43,26 @@ public class StampFrameTest {
     }
 
     @Test
+    public void topRightResizeKeepsBottomLeftFixedAndStopsAtTheTopEdge() {
+        StampFrame frame = frame();
+        frame.resize(RESIZE_TR, 10, 100, 80, 0.5f);
+        assertFrame(frame, 20, 25, 70, 50);
+        StampFrame capped = frame();
+        capped.resize(RESIZE_TR, 100, 100, 80, 0.5f);
+        assertFrame(capped, 20, 10, 100, 50);
+    }
+
+    @Test
+    public void resizeHonoursTheGivenMinimumAndSizeCap() {
+        StampFrame grown = frame();
+        grown.resize(RESIZE_BR, 100, 200, 200, 1f, 12f, 48f);
+        assertFrame(grown, 20, 30, 68, 78);
+        StampFrame shrunk = frame();
+        shrunk.resize(RESIZE_BR, -100, 200, 200, 1f, 12f, 48f);
+        assertFrame(shrunk, 20, 30, 32, 42);
+    }
+
+    @Test
     public void topLeftResizeKeepsBottomRightFixed() {
         StampFrame frame = frame();
         frame.resize(RESIZE_TL, -100, 100, 80, 0.5f);

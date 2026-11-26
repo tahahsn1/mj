@@ -58,7 +58,7 @@ class PerfReader(private val reader: ReaderRobot = ReaderRobot()) {
             TestEnvironment.uiDevice.hasObject(By.res(TestEnvironment.targetPackage, ACTIONS_ITEM_ID))
         }
         onView(withId(R.id.readerActionsOption)).perform(click())
-        Dialogs.awaitActionsDialog()
+        Dialogs.expandReaderMenu()
     }
 
     fun tapTile(label: String) {

@@ -51,6 +51,13 @@ class AnnotationController(
         vm.hasUnsavedAnnotations = true
     }
 
+    fun clearDirtyIfNothingIsLeft() {
+        if (!vm.hasUnsavedAnnotations || !vm.pendingAnnotationChanges.isEmpty ||
+            binding.pdfView.hasPendingStampPlacement()
+        ) return
+        clearJournal(resetContentTags = false)
+    }
+
     fun clearDirty() {
         vm.hasUnsavedAnnotations = false
         vm.hasRecoverableUnsavedAnnotations = false
@@ -72,6 +79,8 @@ class AnnotationController(
         }
         vm.sessionOwnedAnnotationKeys.add(SourceKey.of(uri))
         vm.hasUnsavedAnnotations = true
+        vm.pendingAnnotationChanges.record(edit)
+        clearDirtyIfNothingIsLeft()
     }
 
     fun resetContentTags() {
@@ -133,6 +142,8 @@ class AnnotationController(
         markSessionOwned(uri)
         vm.hasUnsavedAnnotations = true
         vm.hasRecoverableUnsavedAnnotations = true
+        vm.pendingAnnotationChanges.reset()
+        edits.forEach(vm.pendingAnnotationChanges::record)
         return true
     }
 
@@ -175,7 +186,10 @@ class AnnotationController(
         val pdfView = binding.pdfView
         val applied = when (edit) {
             is AnnotationEdit.Add ->
-                pdfView.addHighlightAnnotation(edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate)
+                pdfView.addHighlightAnnotation(
+                    edit.page, edit.rects, edit.color, edit.contents, edit.group, edit.createdDate, edit.author,
+                    edit.underline,
+                )
             is AnnotationEdit.Recolor ->
                 pdfView.setHighlightAnnotationColor(
                     highlightReference(edit.page, edit.group, edit.annotationIndex),
@@ -187,6 +201,11 @@ class AnnotationController(
                     edit.note,
                     edit.modifiedDate,
                 )
+            is AnnotationEdit.SetStyle ->
+                pdfView.setHighlightAnnotationStyle(
+                    highlightReference(edit.page, edit.group, AnnotationEdit.NO_INDEX),
+                    edit.underline,
+                )
             is AnnotationEdit.Delete ->
                 pdfView.removeHighlightAnnotation(highlightReference(edit.page, edit.group, edit.annotationIndex))
             is AnnotationEdit.SetFieldText ->
@@ -195,10 +214,28 @@ class AnnotationController(
                 pdfView.setFormFieldChecked(edit.page, edit.fieldIndex, edit.checked)
             is AnnotationEdit.AddSignature ->
                 pdfView.addSignature(edit.page, edit.rect, edit.strokes.toTypedArray(), edit.color, edit.strokeWidth)
+            is AnnotationEdit.AddNote ->
+                pdfView.addNote(edit.page, edit.rect, edit.color, edit.text, edit.group, edit.createdDate)
+            is AnnotationEdit.MoveNote ->
+                pdfView.setNoteRect(noteReference(edit.page, edit.group, edit.annotationIndex), edit.rect)
+            is AnnotationEdit.RecolorNote ->
+                pdfView.setNoteColor(noteReference(edit.page, edit.group, edit.annotationIndex), edit.color)
+            is AnnotationEdit.SetNoteText ->
+                pdfView.setNoteText(
+                    noteReference(edit.page, edit.group, edit.annotationIndex),
+                    edit.text,
+                    edit.modifiedDate,
+                )
+            is AnnotationEdit.DeleteNote ->
+                pdfView.removeNote(noteReference(edit.page, edit.group, edit.annotationIndex))
         }
         if (!applied) {
             Log.w(TAG, "applyEdit: skipped ${edit.javaClass.simpleName} on page ${edit.page}")
         }
+    }
+
+    private fun noteReference(page: Int, group: String, annotationIndex: Int): PDFView.PageNote {
+        return PDFView.PageNote(page, annotationIndex, group, null, null, 0, "", "", "", true)
     }
 
     private fun highlightReference(page: Int, group: String, annotationIndex: Int): PDFView.HighlightAnnotation {
@@ -212,6 +249,10 @@ class AnnotationController(
 
         internal fun renderAffectingHash(edit: AnnotationEdit): Int? = when (edit) {
             is AnnotationEdit.AddSignature,
+            is AnnotationEdit.AddNote,
+            is AnnotationEdit.MoveNote,
+            is AnnotationEdit.RecolorNote,
+            is AnnotationEdit.DeleteNote,
             is AnnotationEdit.SetFieldText,
             is AnnotationEdit.SetFieldChecked -> edit.toJsonLine().hashCode()
             is AnnotationEdit.Recolor -> edit.takeIf { it.annotationIndex >= 0 }?.toJsonLine()?.hashCode()

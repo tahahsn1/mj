@@ -3,37 +3,58 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 
 import android.content.res.ColorStateList
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.os.Build
+import android.graphics.Typeface
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.Window
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.appcompat.widget.PopupMenu
 import android.widget.ScrollView
 import android.widget.Space
 import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatDialog
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.divider.MaterialDivider
 
 private const val COLOR_FALLBACK = 0
-private const val GRID_COLUMNS = 4
 private const val TILE_ICON_SIZE_DP = 26
-private const val TILE_VERTICAL_PADDING_DP = 14
+private const val TILE_VERTICAL_PADDING_DP = 10
+private const val QUICK_TILE_VERTICAL_PADDING_DP = 14
+private const val DISABLED_TILE_ALPHA = 0.38f
 private const val TILE_LABEL_TOP_PADDING_DP = 6
 private const val TILE_LABEL_HORIZONTAL_PADDING_DP = 2
 private const val TILE_LABEL_TEXT_SP = 12f
 private const val GRID_HORIZONTAL_PADDING_DP = 10
-private const val CONTENT_TOP_PADDING_DP = 12
-private const val CONTENT_BOTTOM_PADDING_DP = 18
-private const val DIVIDER_HORIZONTAL_MARGIN_DP = 24
-private const val DIVIDER_VERTICAL_MARGIN_DP = 10
-private const val DISABLED_TILE_ALPHA = 0.38f
+private const val CONTENT_TOP_PADDING_DP = 4
+private const val CONTENT_BOTTOM_PADDING_DP = 8
+private const val HEADER_START_PADDING_DP = 24
+private const val HEADER_END_PADDING_DP = 24
+private const val HEADER_LINE_GAP_DP = 12
+private const val HEADER_TOP_PADDING_DP = 6
+private const val HEADER_BOTTOM_PADDING_DP = 2
+private const val HEADER_TEXT_SP = 13f
+private const val DIALOG_VERTICAL_INSET_DP = 16
+private const val QUICK_TOP_PADDING_DP = 12
+private const val QUICK_BOTTOM_PADDING_DP = 16
+private const val MORE_BUTTON_HORIZONTAL_MARGIN_DP = 20
+private const val MORE_BUTTON_TOP_MARGIN_DP = 8
+private const val SCROLLBAR_WIDTH_DP = 8
+private const val SCROLLBAR_END_INSET_DP = 4
+private const val SCROLLBAR_VERTICAL_INSET_DP = 20
+private const val SCROLLBAR_ALPHA = 140
 
 data class ReaderAction(
     @StringRes val titleRes: Int,
@@ -44,11 +65,15 @@ data class ReaderAction(
 )
 
 data class ReaderMenuSection(
+    @StringRes val titleRes: Int,
     val actions: List<ReaderAction>,
 )
 
 data class ReaderMenuContent(
     val sections: List<ReaderMenuSection>,
+    val quickActions: List<ReaderAction>,
+    val alwaysOpenFull: Boolean,
+    val setAlwaysOpenFull: (Boolean) -> Unit,
 )
 
 private class TileStyle(
@@ -56,9 +81,10 @@ private class TileStyle(
     val iconTint: ColorStateList,
     val rippleRes: Int,
     val density: Float,
+    val verticalPaddingDp: Int = TILE_VERTICAL_PADDING_DP,
 )
 
-fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent): AppCompatDialog {
+fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent): AlertDialog {
     val density = activity.resources.displayMetrics.density
     val textColor = MaterialColors.getColor(activity, R.attr.colorOnSurface, COLOR_FALLBACK)
     val rippleValue = TypedValue().also {
@@ -68,43 +94,186 @@ fun showReaderActionsDialog(activity: MainActivity, content: ReaderMenuContent):
 
     var dismiss: () -> Unit = {}
 
-    val column = LinearLayout(activity).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(0, dpToPx(CONTENT_TOP_PADDING_DP, density), 0, dpToPx(CONTENT_BOTTOM_PADDING_DP, density))
+    val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    val scroll = ScrollView(activity).apply {
+        addView(column)
+        showScrollbarWhenScrollable(this, density)
+    }
+    val headerColor = MaterialColors.getColor(activity, R.attr.colorPrimary, COLOR_FALLBACK)
+
+    val quickActions = content.quickActions.filter { it.visible }
+    var showingAll = quickActions.isEmpty()
+    var columns = menuColumns(activity)
+
+    fun showAllSections() {
+        showingAll = true
+        column.removeAllViews()
+        column.setPadding(0, dpToPx(CONTENT_TOP_PADDING_DP, density), 0, dpToPx(CONTENT_BOTTOM_PADDING_DP, density))
+        addSections(activity, column, content.sections, columns, style, headerColor) { dismiss() }
+        scroll.scrollTo(0, 0)
     }
 
-    content.sections.forEach { section ->
+    fun showQuickActions() {
+        column.removeAllViews()
+        column.setPadding(0, dpToPx(QUICK_TOP_PADDING_DP, density), 0, dpToPx(QUICK_BOTTOM_PADDING_DP, density))
+        val quickStyle = TileStyle(style.textColor, style.iconTint, style.rippleRes, density, QUICK_TILE_VERTICAL_PADDING_DP)
+        column.addView(buildTileGrid(activity, quickActions, columns, quickStyle) { dismiss() })
+        column.addView(
+            MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonTonalStyle).apply {
+                setText(R.string.menu_more)
+                setIconResource(R.drawable.ic_small_arrow_down)
+                iconGravity = MaterialButton.ICON_GRAVITY_TEXT_END
+                setOnClickListener { showAllSections() }
+                setOnLongClickListener { button ->
+                    showAlwaysOpenFullPopup(button, content.alwaysOpenFull) { turnedOn ->
+                        content.setAlwaysOpenFull(turnedOn)
+                        if (turnedOn) {
+                            showAllSections()
+                        }
+                    }
+                    true
+                }
+            },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                val margin = dpToPx(MORE_BUTTON_HORIZONTAL_MARGIN_DP, density)
+                marginStart = margin
+                marginEnd = margin
+                topMargin = dpToPx(MORE_BUTTON_TOP_MARGIN_DP, density)
+            },
+        )
+    }
+
+    fun showContent() {
+        if (showingAll) showAllSections() else showQuickActions()
+    }
+
+    showContent()
+
+    val dialog = MaterialAlertDialogBuilder(activity)
+        .setView(scroll)
+        .setBackgroundInsetTop(dpToPx(DIALOG_VERTICAL_INSET_DP, density))
+        .setBackgroundInsetBottom(dpToPx(DIALOG_VERTICAL_INSET_DP, density))
+        .create()
+    dismiss = { dialog.dismiss() }
+    dialog.show()
+    keepWithinMaxWidth(activity, dialog, scroll) {
+        val resized = menuColumns(activity)
+        if (resized != columns) {
+            columns = resized
+            showContent()
+        }
+    }
+    return dialog
+}
+
+private fun showScrollbarWhenScrollable(scroll: ScrollView, density: Float) {
+    scroll.isVerticalScrollBarEnabled = true
+    scroll.isScrollbarFadingEnabled = false
+    scroll.scrollBarSize = dpToPx(SCROLLBAR_WIDTH_DP, density)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val color = MaterialColors.getColor(scroll, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        scroll.verticalScrollbarThumbDrawable = InsetDrawable(
+            GradientDrawable().apply {
+                setColor(ColorUtils.setAlphaComponent(color, SCROLLBAR_ALPHA))
+                cornerRadius = dpToPx(SCROLLBAR_WIDTH_DP, density) / 2f
+            },
+            0, dpToPx(SCROLLBAR_VERTICAL_INSET_DP, density), dpToPx(SCROLLBAR_END_INSET_DP, density),
+            dpToPx(SCROLLBAR_VERTICAL_INSET_DP, density),
+        )
+    }
+}
+
+private fun menuColumns(activity: MainActivity): Int = activity.resources.getInteger(R.integer.reader_menu_columns)
+
+private fun keepWithinMaxWidth(activity: MainActivity, dialog: AlertDialog, content: View, onHostResized: () -> Unit) {
+    val window = dialog.window ?: return
+    var maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+    val naturalWidth = window.attributes.width
+    val decor = window.decorView
+    val host = activity.window.decorView
+    var hostWidth = host.width
+    val capBeforeDrawing = ViewTreeObserver.OnPreDrawListener {
+        val cappedWidth = decor.width - (content.width - maxWidth)
+        if (content.width > maxWidth && window.attributes.width != cappedWidth) {
+            window.setLayout(cappedWidth, window.attributes.height)
+            false
+        } else {
+            true
+        }
+    }
+    val remeasureOnResize = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        if (host.width != hostWidth) {
+            hostWidth = host.width
+            maxWidth = activity.resources.getDimensionPixelSize(R.dimen.reader_menu_max_width)
+            onHostResized()
+            window.setLayout(naturalWidth, window.attributes.height)
+        }
+    }
+    decor.viewTreeObserver.addOnPreDrawListener(capBeforeDrawing)
+    host.addOnLayoutChangeListener(remeasureOnResize)
+    dialog.setOnDismissListener {
+        decor.viewTreeObserver.takeIf { it.isAlive }?.removeOnPreDrawListener(capBeforeDrawing)
+        host.removeOnLayoutChangeListener(remeasureOnResize)
+    }
+}
+
+private fun showAlwaysOpenFullPopup(anchor: View, alwaysOpenFull: Boolean, onChanged: (Boolean) -> Unit) {
+    PopupMenu(anchor.context, anchor).apply {
+        menu.add(R.string.open_full_menu).apply {
+            isCheckable = true
+            isChecked = alwaysOpenFull
+        }
+        setOnMenuItemClickListener {
+            onChanged(!alwaysOpenFull)
+            true
+        }
+        show()
+    }
+}
+
+private fun addSections(
+    activity: MainActivity,
+    column: LinearLayout,
+    sections: List<ReaderMenuSection>,
+    columns: Int,
+    style: TileStyle,
+    headerColor: Int,
+    dismiss: () -> Unit,
+) {
+    sections.forEach { section ->
         val actions = section.actions.filter { it.visible }
         if (actions.isEmpty()) {
             return@forEach
         }
-        if (column.childCount > 0) {
-            column.addView(createSectionDivider(activity, density))
-        }
-        column.addView(buildTileGrid(activity, actions, GRID_COLUMNS, style) { dismiss() })
+        column.addView(createSectionHeader(activity, section.titleRes, headerColor, style.density))
+        column.addView(buildTileGrid(activity, actions, columns, style) { dismiss() })
     }
-
-    val scroll = ScrollView(activity).apply { addView(column) }
-    val dialog = AppCompatDialog(activity, R.style.ChromeMaterialAlertDialog).apply {
-        supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
-        setContentView(scroll)
-    }
-    dismiss = { dialog.dismiss() }
-    dialog.show()
-    return dialog
 }
 
-private fun createSectionDivider(activity: MainActivity, density: Float): View {
-    return MaterialDivider(activity).apply {
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply {
-            marginStart = dpToPx(DIVIDER_HORIZONTAL_MARGIN_DP, density)
-            marginEnd = dpToPx(DIVIDER_HORIZONTAL_MARGIN_DP, density)
-            topMargin = dpToPx(DIVIDER_VERTICAL_MARGIN_DP, density)
-            bottomMargin = dpToPx(DIVIDER_VERTICAL_MARGIN_DP, density)
-        }
+private fun createSectionHeader(activity: MainActivity, @StringRes titleRes: Int, color: Int, density: Float): View {
+    val label = TextView(activity).apply {
+        setText(titleRes)
+        setTextColor(color)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, HEADER_TEXT_SP)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    }
+    val line = MaterialDivider(activity)
+    return LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(
+            dpToPx(HEADER_START_PADDING_DP, density),
+            dpToPx(HEADER_TOP_PADDING_DP, density),
+            dpToPx(HEADER_END_PADDING_DP, density),
+            dpToPx(HEADER_BOTTOM_PADDING_DP, density),
+        )
+        addView(label)
+        addView(
+            line,
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dpToPx(HEADER_LINE_GAP_DP, density)
+            },
+        )
     }
 }
 
@@ -162,7 +331,7 @@ private fun buildActionTile(
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        val verticalPadding = dpToPx(TILE_VERTICAL_PADDING_DP, style.density)
+        val verticalPadding = dpToPx(style.verticalPaddingDp, style.density)
         setPadding(0, verticalPadding, 0, verticalPadding)
         contentDescription = label
         addView(iconView)

@@ -26,7 +26,7 @@ final class StampPlacementManager {
     private static final int STROKE_HEADER_FLOATS = 2;
     private static final int FLOATS_PER_SEGMENT = 6;
 
-    enum DragMode { NONE, MOVE, RESIZE_TL, RESIZE_BL, RESIZE_BR }
+    enum DragMode { NONE, MOVE, RESIZE_TL, RESIZE_TR, RESIZE_BL, RESIZE_BR }
 
     private final PDFView pdfView;
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);

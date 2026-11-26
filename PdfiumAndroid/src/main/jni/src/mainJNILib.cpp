@@ -27,8 +27,11 @@ using namespace android;
 #include <fpdf_edit.h>
 #include <fpdf_save.h>
 #include <fpdf_progressive.h>
+#include <fpdf_transformpage.h>
 #include <string>
 
+#include <algorithm>
+#include <float.h>
 #include <set>
 #include <vector>
 
@@ -101,6 +104,12 @@ static bool setAnnotAsciiString(FPDF_ANNOTATION annot, const char* key, const ch
     }
     wide.push_back(0);
     return FPDFAnnot_SetStringValue(annot, key, wide.data());
+}
+
+static bool setAnnotWideValue(FPDF_ANNOTATION annot, const char* key, const std::vector<FPDF_WCHAR>& value) {
+    std::vector<FPDF_WCHAR> terminated(value);
+    terminated.push_back(0);
+    return FPDFAnnot_SetStringValue(annot, key, terminated.data());
 }
 
 static std::string colorToHex(unsigned int red, unsigned int green, unsigned int blue) {
@@ -458,8 +467,12 @@ static std::vector<FPDF_WCHAR> getFormFieldWideString(FormFieldStringGetter gett
     return value;
 }
 
+static bool isTextMarkSubtype(FPDF_ANNOTATION_SUBTYPE subtype) {
+    return subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_UNDERLINE;
+}
+
 static bool isAppHighlightAnnotation(FPDF_ANNOTATION annot) {
-    if (annot == NULL || FPDFAnnot_GetSubtype(annot) != FPDF_ANNOT_HIGHLIGHT) {
+    if (annot == NULL || !isTextMarkSubtype(FPDFAnnot_GetSubtype(annot))) {
         return false;
     }
     std::vector<FPDF_WCHAR> group = getAnnotWideString(annot, "MJGroup");
@@ -467,6 +480,11 @@ static bool isAppHighlightAnnotation(FPDF_ANNOTATION annot) {
         return true;
     }
     return wideEqualsAscii(getAnnotWideString(annot, "T"), "MJ PDF");
+}
+
+static bool isListedHighlightAnnotation(FPDF_ANNOTATION annot) {
+    FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
+    return subtype == FPDF_ANNOT_HIGHLIGHT || (subtype == FPDF_ANNOT_UNDERLINE && isAppHighlightAnnotation(annot));
 }
 
 static bool isEditableHighlightAnnotation(FPDF_ANNOTATION annot, const std::vector<FPDF_WCHAR>& group) {
@@ -1627,9 +1645,14 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
     jint green,
     jint blue,
     jint alpha,
+    jboolean underline,
+    jint inkRed,
+    jint inkGreen,
+    jint inkBlue,
     jstring contents,
     jstring groupKey,
-    jstring creationDate
+    jstring creationDate,
+    jstring author
 ) {
     DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
     FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
@@ -1637,9 +1660,13 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
     if (doc == NULL || page == NULL || rects == NULL) {
         return false;
     }
-    if (!FPDFAnnot_IsSupportedSubtype(FPDF_ANNOT_HIGHLIGHT)) {
+    FPDF_ANNOTATION_SUBTYPE subtype = underline ? FPDF_ANNOT_UNDERLINE : FPDF_ANNOT_HIGHLIGHT;
+    if (!FPDFAnnot_IsSupportedSubtype(subtype)) {
         return false;
     }
+    unsigned int strokeRed = underline ? inkRed : red;
+    unsigned int strokeGreen = underline ? inkGreen : green;
+    unsigned int strokeBlue = underline ? inkBlue : blue;
 
     jsize rectCount = env->GetArrayLength(rects);
     if (rectCount <= 0) {
@@ -1683,7 +1710,7 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
             continue;
         }
 
-        FPDF_ANNOTATION annot = FPDFPage_CreateAnnot(page, FPDF_ANNOT_HIGHLIGHT);
+        FPDF_ANNOTATION annot = FPDFPage_CreateAnnot(page, subtype);
         if (annot == NULL) {
             success = false;
             break;
@@ -1701,11 +1728,11 @@ JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
         std::string name = makeAnnotName();
         std::string colorValue = colorToHex(red, green, blue);
         bool annotSuccess = FPDFAnnot_SetRect(annot, &rect)
-                && FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, 255)
+                && FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, strokeRed, strokeGreen, strokeBlue, 255)
                 && FPDFAnnot_AppendAttachmentPoints(annot, &quadpoints)
                 && FPDFAnnot_SetFlags(annot, FPDF_ANNOT_FLAG_PRINT | FPDF_ANNOT_FLAG_HIDDEN)
                 && setAnnotWideString(env, annot, "MJQuote", contents)
-                && setAnnotAsciiString(annot, "T", "MJ PDF")
+                && setAnnotWideString(env, annot, "T", author)
                 && setAnnotAsciiString(annot, "NM", name.c_str())
                 && setAnnotAsciiString(annot, "MJGroup", groupName.c_str())
                 && setAnnotAsciiString(annot, "MJColor", colorValue.c_str())
@@ -1844,7 +1871,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
     }
     jmethodID rectConstructor = env->GetMethodID(rectClass, "<init>", "(FFFF)V");
     jmethodID hitConstructor = env->GetMethodID(hitClass, "<init>",
-            "(ILjava/lang/String;Landroid/graphics/RectF;Ljava/lang/String;IZZLjava/lang/String;Ljava/lang/String;)V");
+            "(ILjava/lang/String;Landroid/graphics/RectF;Ljava/lang/String;IZZLjava/lang/String;Ljava/lang/String;Z)V");
     if (rectConstructor == NULL || hitConstructor == NULL) {
         env->DeleteLocalRef(rectClass);
         env->DeleteLocalRef(hitClass);
@@ -1858,7 +1885,8 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
         if (annot == NULL) {
             continue;
         }
-        if (FPDFAnnot_GetSubtype(annot) != FPDF_ANNOT_HIGHLIGHT) {
+        FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
+        if (!isListedHighlightAnnotation(annot)) {
             FPDFPage_CloseAnnot(annot);
             continue;
         }
@@ -1894,9 +1922,10 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
         jstring createdString = wideToJString(env, getAnnotWideString(annot, "CreationDate"));
         jboolean appOwned = isAppHighlightAnnotation(annot);
         jboolean searchResult = !getAnnotWideString(annot, "MJSearch").empty();
+        jboolean underline = subtype == FPDF_ANNOT_UNDERLINE;
         jobject hitObject = env->NewObject(hitClass, hitConstructor,
                 static_cast<jint>(i), groupString, rectObject, contentsString, static_cast<jint>(color), appOwned,
-                searchResult, noteString, createdString);
+                searchResult, noteString, createdString, underline);
         if (hitObject != NULL) {
             annotations.push_back(env->NewGlobalRef(hitObject));
             env->DeleteLocalRef(hitObject);
@@ -1933,7 +1962,10 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationColor)(JNI_ARGS,
     jstring groupKey,
     jint red,
     jint green,
-    jint blue
+    jint blue,
+    jint inkRed,
+    jint inkGreen,
+    jint inkBlue
 ) {
     FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
     if (page == NULL) {
@@ -1959,7 +1991,11 @@ JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationColor)(JNI_ARGS,
         if (matches) {
             updatedAny = true;
             FPDFAnnot_SetAP(annot, FPDF_ANNOT_APPEARANCEMODE_NORMAL, NULL);
-            if (!FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, 255)
+            bool underline = FPDFAnnot_GetSubtype(annot) == FPDF_ANNOT_UNDERLINE;
+            if (!FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color,
+                                    underline ? inkRed : red,
+                                    underline ? inkGreen : green,
+                                    underline ? inkBlue : blue, 255)
                     || !setAnnotAsciiString(annot, "MJColor", colorValue.c_str())) {
                 success = false;
             }
@@ -2064,6 +2100,681 @@ JNI_FUNC(jboolean, PdfiumCore, nativeRemoveHighlightAnnotation)(JNI_ARGS,
     }
 
     return removedAny && success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetHighlightAnnotationStyle)(JNI_ARGS,
+    jlong docPtr,
+    jlong pagePtr,
+    jstring groupKey,
+    jboolean underline,
+    jint inkRed,
+    jint inkGreen,
+    jint inkBlue
+) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    std::vector<FPDF_WCHAR> group = jstringToWide(env, groupKey);
+    if (doc == NULL || page == NULL || group.empty()) {
+        return false;
+    }
+    FPDF_ANNOTATION_SUBTYPE target = underline ? FPDF_ANNOT_UNDERLINE : FPDF_ANNOT_HIGHLIGHT;
+    if (!FPDFAnnot_IsSupportedSubtype(target)) {
+        return false;
+    }
+
+    static const char* const copiedKeys[] = {
+            "MJQuote", "T", "NM", "MJGroup", "MJColor", "CreationDate", "Contents", "M"
+    };
+    const size_t copiedKeyCount = sizeof(copiedKeys) / sizeof(copiedKeys[0]);
+
+    bool matchedAny = false;
+    bool success = true;
+    std::vector<int> sourceIndexes;
+    std::vector<int> createdIndexes;
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    for (int i = 0; i < annotCount && success; i++) {
+        FPDF_ANNOTATION source = FPDFPage_GetAnnot(page, i);
+        if (source == NULL) {
+            continue;
+        }
+        if (!isAppHighlightAnnotation(source) || !wideEquals(getAnnotWideString(source, "MJGroup"), group)) {
+            FPDFPage_CloseAnnot(source);
+            continue;
+        }
+        matchedAny = true;
+        if (FPDFAnnot_GetSubtype(source) == target) {
+            FPDFPage_CloseAnnot(source);
+            continue;
+        }
+
+        FS_RECTF rect;
+        unsigned int red = 255;
+        unsigned int green = 255;
+        unsigned int blue = 0;
+        unsigned int alpha = 255;
+        bool read = FPDFAnnot_GetRect(source, &rect)
+                && getHighlightAnnotationColor(source, &red, &green, &blue, &alpha);
+        std::vector<FS_QUADPOINTSF> quads;
+        size_t quadCount = read ? FPDFAnnot_CountAttachmentPoints(source) : 0;
+        for (size_t q = 0; q < quadCount && read; q++) {
+            FS_QUADPOINTSF quad;
+            if (!FPDFAnnot_GetAttachmentPoints(source, q, &quad)) {
+                read = false;
+            }
+            quads.push_back(quad);
+        }
+        std::vector<std::vector<FPDF_WCHAR> > values;
+        std::vector<bool> present;
+        for (size_t k = 0; k < copiedKeyCount; k++) {
+            present.push_back(FPDFAnnot_HasKey(source, copiedKeys[k]));
+            values.push_back(getAnnotWideString(source, copiedKeys[k]));
+        }
+        int flags = FPDFAnnot_GetFlags(source);
+        FPDFPage_CloseAnnot(source);
+        if (!read || quads.empty()) {
+            success = false;
+            break;
+        }
+
+        FPDF_ANNOTATION created = FPDFPage_CreateAnnot(page, target);
+        if (created == NULL) {
+            success = false;
+            break;
+        }
+        bool written = FPDFAnnot_SetRect(created, &rect)
+                && FPDFAnnot_SetColor(created, FPDFANNOT_COLORTYPE_Color,
+                                      underline ? inkRed : red,
+                                      underline ? inkGreen : green,
+                                      underline ? inkBlue : blue, 255)
+                && FPDFAnnot_SetFlags(created, flags | FPDF_ANNOT_FLAG_PRINT | FPDF_ANNOT_FLAG_HIDDEN);
+        for (size_t q = 0; q < quads.size() && written; q++) {
+            written = FPDFAnnot_AppendAttachmentPoints(created, &quads[q]);
+        }
+        for (size_t k = 0; k < copiedKeyCount && written; k++) {
+            if (present[k]) {
+                written = setAnnotWideValue(created, copiedKeys[k], values[k]);
+            }
+        }
+        int createdIndex = FPDFPage_GetAnnotIndex(page, created);
+        FPDFPage_CloseAnnot(created);
+        if (createdIndex >= 0) {
+            createdIndexes.push_back(createdIndex);
+        }
+        if (!written || createdIndex < 0) {
+            success = false;
+            break;
+        }
+        sourceIndexes.push_back(i);
+    }
+
+    if (!success) {
+        for (std::vector<int>::reverse_iterator it = createdIndexes.rbegin(); it != createdIndexes.rend(); ++it) {
+            FPDFPage_RemoveAnnot(page, *it);
+        }
+        return false;
+    }
+    for (std::vector<int>::reverse_iterator it = sourceIndexes.rbegin(); it != sourceIndexes.rend(); ++it) {
+        if (!FPDFPage_RemoveAnnot(page, *it)) {
+            success = false;
+        }
+    }
+    if (!createdIndexes.empty()) {
+        doc->pagesWithAppHighlights.insert(page);
+    }
+    return matchedAny && success;
+}
+
+static bool getNoteAnnotationColor(FPDF_ANNOTATION annot,
+                                   unsigned int* red,
+                                   unsigned int* green,
+                                   unsigned int* blue) {
+    if (getAnnotStoredColor(annot, red, green, blue)) {
+        return true;
+    }
+    unsigned int alpha = 255;
+    if (FPDFAnnot_GetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, &alpha)) {
+        return true;
+    }
+    int objectCount = FPDFAnnot_GetObjectCount(annot);
+    for (int i = 0; i < objectCount; i++) {
+        FPDF_PAGEOBJECT object = FPDFAnnot_GetObject(annot, i);
+        if (object == NULL || FPDFPageObj_GetType(object) != FPDF_PAGEOBJ_PATH) {
+            continue;
+        }
+        int fillMode = FPDF_FILLMODE_NONE;
+        FPDF_BOOL stroke = false;
+        if (!FPDFPath_GetDrawMode(object, &fillMode, &stroke)) {
+            continue;
+        }
+        unsigned int objectAlpha = 0;
+        if (fillMode != FPDF_FILLMODE_NONE
+                && FPDFPageObj_GetFillColor(object, red, green, blue, &objectAlpha) && objectAlpha > 0) {
+            return true;
+        }
+        if (stroke && FPDFPageObj_GetStrokeColor(object, red, green, blue, &objectAlpha) && objectAlpha > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool isListedNoteAnnotation(FPDF_ANNOTATION annot) {
+    FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
+    if ((FPDFAnnot_GetFlags(annot) & FPDF_ANNOT_FLAG_HIDDEN) != 0) {
+        return false;
+    }
+    if (subtype == FPDF_ANNOT_TEXT) {
+        return true;
+    }
+    if (subtype == FPDF_ANNOT_POPUP || subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_WIDGET
+            || subtype == FPDF_ANNOT_LINK || subtype == FPDF_ANNOT_UNKNOWN) {
+        return false;
+    }
+    if (!getAnnotWideString(annot, "MJSearch").empty() || !getAnnotWideString(annot, "MJGroup").empty()) {
+        return false;
+    }
+    return !getAnnotWideString(annot, "Contents").empty();
+}
+
+static bool isBlankText(const std::vector<FPDF_WCHAR>& text) {
+    for (FPDF_WCHAR unit : text) {
+        bool whitespace = (unit >= 0x0009 && unit <= 0x000D) || (unit >= 0x001C && unit <= 0x0020)
+                || unit == 0x00A0 || unit == 0x1680 || (unit >= 0x2000 && unit <= 0x200A)
+                || unit == 0x2028 || unit == 0x2029 || unit == 0x202F || unit == 0x205F || unit == 0x3000;
+        if (!whitespace) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool isFirstListedHighlightOfItsGroup(FPDF_ANNOTATION annot, std::set<std::vector<FPDF_WCHAR>>& seenGroups) {
+    FS_RECTF rect;
+    if (!isListedHighlightAnnotation(annot) || !FPDFAnnot_GetRect(annot, &rect)) {
+        return false;
+    }
+    std::vector<FPDF_WCHAR> group = getAnnotWideString(annot, "MJGroup");
+    return group.empty() || seenGroups.insert(group).second;
+}
+
+static bool isListedNoteWithBounds(FPDF_ANNOTATION annot) {
+    FS_RECTF rect;
+    return isListedNoteAnnotation(annot) && FPDFAnnot_GetRect(annot, &rect);
+}
+
+static bool pageHasListedNote(FPDF_PAGE page) {
+    std::set<std::vector<FPDF_WCHAR>> seenGroups;
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    for (int i = 0; i < annotCount; i++) {
+        FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
+        if (annot == NULL) {
+            continue;
+        }
+        bool listed = isFirstListedHighlightOfItsGroup(annot, seenGroups);
+        listed = isListedNoteWithBounds(annot) || listed;
+        bool found = listed && !isBlankText(getAnnotWideString(annot, "Contents"));
+        FPDFPage_CloseAnnot(annot);
+        if (found) {
+            return true;
+        }
+    }
+    return false;
+}
+
+FPDF_PAGE FPDF_LoadPageWithoutContent(FPDF_DOCUMENT document, int page_index) __attribute__((weak));
+
+JNI_FUNC(jboolean, PdfiumCore, nativeReadsNotesWithoutPageContent)(JNI_ARGS) {
+    return FPDF_LoadPageWithoutContent != NULL;
+}
+
+JNI_FUNC(jint, PdfiumCore, nativeFirstPageWithNote)(JNI_ARGS, jlong docPtr, jint fromPage, jint toPage) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    if (doc == NULL || doc->pdfDocument == NULL) {
+        return -1;
+    }
+    FPDF_DOCUMENT pdfDoc = doc->pdfDocument;
+    static bool fallbackLogged = false;
+    if (FPDF_LoadPageWithoutContent == NULL && !fallbackLogged) {
+        fallbackLogged = true;
+        LOGE("FPDF_LoadPageWithoutContent is missing from this pdfium build, the notes search parses page content");
+    }
+    int pageCount = FPDF_GetPageCount(pdfDoc);
+    int end = toPage < pageCount ? toPage : pageCount;
+    for (int i = fromPage < 0 ? 0 : fromPage; i < end; i++) {
+        FPDF_PAGE page = FPDF_LoadPageWithoutContent != NULL
+                ? FPDF_LoadPageWithoutContent(pdfDoc, i)
+                : FPDF_LoadPage(pdfDoc, i);
+        if (page == NULL) {
+            continue;
+        }
+        bool found = pageHasListedNote(page);
+        FPDF_ClosePage(page);
+        if (found) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static bool isEditableNoteAnnotation(FPDF_ANNOTATION annot, const std::vector<FPDF_WCHAR>& group) {
+    if (annot == NULL || FPDFAnnot_GetSubtype(annot) != FPDF_ANNOT_TEXT) {
+        return false;
+    }
+    if (group.empty()) {
+        return true;
+    }
+    return wideEquals(getAnnotWideString(annot, "MJGroup"), group);
+}
+
+static int findNoteAnnotIndex(FPDF_PAGE page, jint annotIndex, const std::vector<FPDF_WCHAR>& group) {
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    if (group.empty()) {
+        if (annotIndex < 0 || annotIndex >= annotCount) {
+            return -1;
+        }
+        FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, annotIndex);
+        bool matches = isEditableNoteAnnotation(annot, group);
+        if (annot != NULL) {
+            FPDFPage_CloseAnnot(annot);
+        }
+        return matches ? annotIndex : -1;
+    }
+    for (int i = 0; i < annotCount; i++) {
+        FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
+        if (annot == NULL) {
+            continue;
+        }
+        bool matches = isEditableNoteAnnotation(annot, group);
+        FPDFPage_CloseAnnot(annot);
+        if (matches) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static void appendPoint(std::string& stream, float x, float y, const char* op) {
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "%.3f %.3f %s\n", x, y, op);
+    stream += buffer;
+}
+
+static void appendColor(std::string& stream, float red, float green, float blue, const char* op) {
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "%.3f %.3f %.3f %s\n", red, green, blue, op);
+    stream += buffer;
+}
+
+static void appendWidth(std::string& stream, float width) {
+    char buffer[32];
+    snprintf(buffer, sizeof(buffer), "%.3f w\n", width);
+    stream += buffer;
+}
+
+static std::string buildNoteAppearance(FS_RECTF rect, unsigned int red, unsigned int green, unsigned int blue) {
+    float size = fmin(rect.right - rect.left, rect.top - rect.bottom);
+    float left = rect.left;
+    float bottom = rect.bottom;
+    float right = left + size;
+    float top = bottom + size;
+    float inset = size * 0.08f;
+    float fold = size * 0.3f;
+    float fillRed = red / 255.0f;
+    float fillGreen = green / 255.0f;
+    float fillBlue = blue / 255.0f;
+    float edgeRed = fillRed * 0.55f;
+    float edgeGreen = fillGreen * 0.55f;
+    float edgeBlue = fillBlue * 0.55f;
+
+    std::string stream;
+    stream += "q\n1 j\n1 J\n";
+    appendWidth(stream, size * 0.06f);
+    appendColor(stream, fillRed, fillGreen, fillBlue, "rg");
+    appendColor(stream, edgeRed, edgeGreen, edgeBlue, "RG");
+    appendPoint(stream, left + inset, top - inset, "m");
+    appendPoint(stream, right - inset, top - inset, "l");
+    appendPoint(stream, right - inset, bottom + inset + fold, "l");
+    appendPoint(stream, right - inset - fold, bottom + inset, "l");
+    appendPoint(stream, left + inset, bottom + inset, "l");
+    stream += "b\n";
+    appendColor(stream, fillRed * 0.8f, fillGreen * 0.8f, fillBlue * 0.8f, "rg");
+    appendPoint(stream, right - inset, bottom + inset + fold, "m");
+    appendPoint(stream, right - inset - fold, bottom + inset + fold, "l");
+    appendPoint(stream, right - inset - fold, bottom + inset, "l");
+    stream += "b\n";
+    appendWidth(stream, size * 0.05f);
+    float lineLeft = left + inset + size * 0.14f;
+    float lineRight = right - inset - size * 0.14f;
+    for (int i = 0; i < 3; i++) {
+        float y = top - inset - size * (0.22f + 0.17f * i);
+        float end = i == 2 ? lineLeft + (lineRight - lineLeft) * 0.45f : lineRight;
+        appendPoint(stream, lineLeft, y, "m");
+        appendPoint(stream, end, y, "l");
+        stream += "S\n";
+    }
+    stream += "Q\n";
+    return stream;
+}
+
+static bool setNoteAppearance(FPDF_ANNOTATION annot, unsigned int red, unsigned int green, unsigned int blue) {
+    FS_RECTF rect;
+    if (!FPDFAnnot_GetRect(annot, &rect)) {
+        return false;
+    }
+    std::string appearance = buildNoteAppearance(normalizedRect(rect), red, green, blue);
+    std::vector<FPDF_WCHAR> wide;
+    wide.reserve(appearance.size() + 1);
+    for (std::string::const_iterator it = appearance.begin(); it != appearance.end(); ++it) {
+        wide.push_back(static_cast<unsigned char>(*it));
+    }
+    wide.push_back(0);
+    return FPDFAnnot_SetAP(annot, FPDF_ANNOT_APPEARANCEMODE_NORMAL, wide.data());
+}
+
+static bool hasAppNoteAppearance(FPDF_ANNOTATION annot) {
+    return !getAnnotWideString(annot, "MJColor").empty();
+}
+
+static bool readFloatRect(JNIEnv* env, jfloatArray values, FS_RECTF* rect) {
+    if (values == NULL || env->GetArrayLength(values) < 4) {
+        return false;
+    }
+    jfloat raw[4];
+    env->GetFloatArrayRegion(values, 0, 4, raw);
+    if (env->ExceptionCheck()) {
+        return false;
+    }
+    rect->left = fmin(raw[0], raw[2]);
+    rect->right = fmax(raw[0], raw[2]);
+    rect->top = fmax(raw[1], raw[3]);
+    rect->bottom = fmin(raw[1], raw[3]);
+    return rect->right > rect->left && rect->top > rect->bottom;
+}
+
+JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageNotes)(JNI_ARGS,
+    jlong pagePtr
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    jclass noteClass = env->FindClass("com/shockwave/pdfium/PdfDocument$PageNote");
+    if (noteClass == NULL) {
+        return NULL;
+    }
+    if (page == NULL) {
+        return env->NewObjectArray(0, noteClass, NULL);
+    }
+    jclass rectClass = env->FindClass("android/graphics/RectF");
+    if (rectClass == NULL) {
+        env->DeleteLocalRef(noteClass);
+        return NULL;
+    }
+    jmethodID rectConstructor = env->GetMethodID(rectClass, "<init>", "(FFFF)V");
+    jmethodID noteConstructor = env->GetMethodID(noteClass, "<init>",
+            "(IILjava/lang/String;Landroid/graphics/RectF;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V");
+    if (rectConstructor == NULL || noteConstructor == NULL) {
+        env->DeleteLocalRef(rectClass);
+        env->DeleteLocalRef(noteClass);
+        return NULL;
+    }
+
+    std::vector<jobject> notes;
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    for (int i = 0; i < annotCount; i++) {
+        FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
+        if (annot == NULL) {
+            continue;
+        }
+        if (!isListedNoteAnnotation(annot)) {
+            FPDFPage_CloseAnnot(annot);
+            continue;
+        }
+        FS_RECTF rect;
+        if (!FPDFAnnot_GetRect(annot, &rect)) {
+            FPDFPage_CloseAnnot(annot);
+            continue;
+        }
+        FS_RECTF bounds = normalizedRect(rect);
+        jobject rectObject = env->NewObject(rectClass, rectConstructor,
+                static_cast<jfloat>(bounds.left),
+                static_cast<jfloat>(bounds.top),
+                static_cast<jfloat>(bounds.right),
+                static_cast<jfloat>(bounds.bottom));
+        if (rectObject == NULL) {
+            FPDFPage_CloseAnnot(annot);
+            continue;
+        }
+        unsigned int red = 255;
+        unsigned int green = 235;
+        unsigned int blue = 59;
+        getNoteAnnotationColor(annot, &red, &green, &blue);
+        int color = 0xFF000000 | ((red & 0xFF) << 16) | ((green & 0xFF) << 8) | (blue & 0xFF);
+        std::vector<FPDF_WCHAR> date = getAnnotWideString(annot, "M");
+        if (date.empty()) {
+            date = getAnnotWideString(annot, "CreationDate");
+        }
+        jstring groupString = wideToJString(env, getAnnotWideString(annot, "MJGroup"));
+        jstring contentsString = wideToJString(env, getAnnotWideString(annot, "Contents"));
+        jstring authorString = wideToJString(env, getAnnotWideString(annot, "T"));
+        jstring dateString = wideToJString(env, date);
+        jobject noteObject = env->NewObject(noteClass, noteConstructor,
+                static_cast<jint>(i), static_cast<jint>(FPDFAnnot_GetSubtype(annot)), groupString, rectObject,
+                static_cast<jint>(color), contentsString, authorString, dateString,
+                static_cast<jboolean>(hasAppNoteAppearance(annot)));
+        if (noteObject != NULL) {
+            notes.push_back(env->NewGlobalRef(noteObject));
+            env->DeleteLocalRef(noteObject);
+        }
+        if (groupString != NULL) {
+            env->DeleteLocalRef(groupString);
+        }
+        if (contentsString != NULL) {
+            env->DeleteLocalRef(contentsString);
+        }
+        if (authorString != NULL) {
+            env->DeleteLocalRef(authorString);
+        }
+        if (dateString != NULL) {
+            env->DeleteLocalRef(dateString);
+        }
+        env->DeleteLocalRef(rectObject);
+        FPDFPage_CloseAnnot(annot);
+    }
+
+    jobjectArray result = env->NewObjectArray(notes.size(), noteClass, NULL);
+    for (jsize i = 0; i < static_cast<jsize>(notes.size()); i++) {
+        env->SetObjectArrayElement(result, i, notes[i]);
+        env->DeleteGlobalRef(notes[i]);
+    }
+    env->DeleteLocalRef(rectClass);
+    env->DeleteLocalRef(noteClass);
+    return result;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeCreateNoteAnnotation)(JNI_ARGS,
+    jlong pagePtr,
+    jfloatArray rectValues,
+    jint red,
+    jint green,
+    jint blue,
+    jstring contents,
+    jstring groupKey,
+    jstring creationDate
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    FS_RECTF rect;
+    if (page == NULL || !readFloatRect(env, rectValues, &rect)) {
+        return false;
+    }
+    if (!FPDFAnnot_IsSupportedSubtype(FPDF_ANNOT_TEXT)) {
+        return false;
+    }
+    std::string groupName = jstringToUtf8(env, groupKey);
+    if (groupName.empty()) {
+        groupName = makeAnnotName();
+    }
+    FPDF_ANNOTATION annot = FPDFPage_CreateAnnot(page, FPDF_ANNOT_TEXT);
+    if (annot == NULL) {
+        return false;
+    }
+    std::string name = makeAnnotName();
+    std::string colorValue = colorToHex(red, green, blue);
+    bool success = FPDFAnnot_SetRect(annot, &rect)
+            && FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, 255)
+            && FPDFAnnot_SetFlags(annot, FPDF_ANNOT_FLAG_PRINT)
+            && setAnnotWideString(env, annot, "Contents", contents)
+            && setAnnotAsciiString(annot, "NM", name.c_str())
+            && setAnnotAsciiString(annot, "MJGroup", groupName.c_str())
+            && setAnnotAsciiString(annot, "MJColor", colorValue.c_str())
+            && setAnnotWideString(env, annot, "CreationDate", creationDate)
+            && setAnnotWideString(env, annot, "M", creationDate)
+            && setNoteAppearance(annot, red, green, blue);
+    int annotIndex = FPDFPage_GetAnnotIndex(page, annot);
+    FPDFPage_CloseAnnot(annot);
+    if (!success && annotIndex >= 0) {
+        FPDFPage_RemoveAnnot(page, annotIndex);
+    }
+    return success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetNoteAnnotationRect)(JNI_ARGS,
+    jlong pagePtr,
+    jint annotIndex,
+    jstring groupKey,
+    jfloatArray rectValues
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    FS_RECTF rect;
+    if (page == NULL || !readFloatRect(env, rectValues, &rect)) {
+        return false;
+    }
+    int index = findNoteAnnotIndex(page, annotIndex, jstringToWide(env, groupKey));
+    if (index < 0) {
+        return false;
+    }
+    FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, index);
+    if (annot == NULL) {
+        return false;
+    }
+    bool success = FPDFAnnot_SetRect(annot, &rect);
+    if (success && hasAppNoteAppearance(annot)) {
+        unsigned int red = 255;
+        unsigned int green = 235;
+        unsigned int blue = 59;
+        getAnnotStoredColor(annot, &red, &green, &blue);
+        success = setNoteAppearance(annot, red, green, blue);
+    }
+    FPDFPage_CloseAnnot(annot);
+    return success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetNoteAnnotationHidden)(JNI_ARGS,
+    jlong pagePtr,
+    jint annotIndex,
+    jstring groupKey,
+    jboolean hidden
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL) {
+        return false;
+    }
+    int index = findNoteAnnotIndex(page, annotIndex, jstringToWide(env, groupKey));
+    if (index < 0) {
+        return false;
+    }
+    FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, index);
+    if (annot == NULL) {
+        return false;
+    }
+    int flags = FPDFAnnot_GetFlags(annot);
+    int updated = hidden ? (flags | FPDF_ANNOT_FLAG_HIDDEN) : (flags & ~FPDF_ANNOT_FLAG_HIDDEN);
+    bool success = updated == flags || FPDFAnnot_SetFlags(annot, updated);
+    FPDFPage_CloseAnnot(annot);
+    return success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetNoteAnnotationColor)(JNI_ARGS,
+    jlong pagePtr,
+    jint annotIndex,
+    jstring groupKey,
+    jint red,
+    jint green,
+    jint blue
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL) {
+        return false;
+    }
+    int index = findNoteAnnotIndex(page, annotIndex, jstringToWide(env, groupKey));
+    if (index < 0) {
+        return false;
+    }
+    FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, index);
+    if (annot == NULL) {
+        return false;
+    }
+    std::string colorValue = colorToHex(red, green, blue);
+    FPDFAnnot_SetAP(annot, FPDF_ANNOT_APPEARANCEMODE_NORMAL, NULL);
+    bool success = FPDFAnnot_SetColor(annot, FPDFANNOT_COLORTYPE_Color, red, green, blue, 255)
+            && setAnnotAsciiString(annot, "MJColor", colorValue.c_str())
+            && setNoteAppearance(annot, red, green, blue);
+    FPDFPage_CloseAnnot(annot);
+    return success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeSetNoteAnnotationText)(JNI_ARGS,
+    jlong pagePtr,
+    jint annotIndex,
+    jstring groupKey,
+    jstring text,
+    jstring modifiedDate
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL) {
+        return false;
+    }
+    int index = findNoteAnnotIndex(page, annotIndex, jstringToWide(env, groupKey));
+    if (index < 0) {
+        return false;
+    }
+    FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, index);
+    if (annot == NULL) {
+        return false;
+    }
+    bool success = setAnnotWideString(env, annot, "Contents", text)
+            && setAnnotWideString(env, annot, "M", modifiedDate);
+    FPDFPage_CloseAnnot(annot);
+    return success;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeRemoveNoteAnnotation)(JNI_ARGS,
+    jlong pagePtr,
+    jint annotIndex,
+    jstring groupKey
+) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL) {
+        return false;
+    }
+    int index = findNoteAnnotIndex(page, annotIndex, jstringToWide(env, groupKey));
+    if (index < 0) {
+        return false;
+    }
+    FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, index);
+    if (annot == NULL) {
+        return false;
+    }
+    int popupIndex = linkedPopupIndex(page, annot);
+    FPDFPage_CloseAnnot(annot);
+    bool success = true;
+    if (popupIndex > index && !FPDFPage_RemoveAnnot(page, popupIndex)) {
+        success = false;
+    }
+    if (!FPDFPage_RemoveAnnot(page, index)) {
+        success = false;
+    }
+    if (popupIndex >= 0 && popupIndex < index && !FPDFPage_RemoveAnnot(page, popupIndex)) {
+        success = false;
+    }
+    return success;
 }
 
 static jobject buildFormFieldObject(JNIEnv* env, FPDF_FORMHANDLE formHandle,
@@ -2239,6 +2950,367 @@ JNI_FUNC(jfloatArray, PdfiumCore, nativeGetFormFieldRects)(JNI_ARGS,
         FPDFPage_CloseAnnot(annot);
     }
 
+    jfloatArray result = env->NewFloatArray(values.size());
+    if (result != NULL && !values.empty()) {
+        env->SetFloatArrayRegion(result, 0, values.size(), values.data());
+    }
+    return result;
+}
+
+static const int kMaxImageFormDepth = 16;
+static const size_t kMaxImageRegions = 1024;
+static const size_t kMaxPageItems = 20000;
+static const float kClipTolerance = 0.01f;
+static const double kMaxAlphaCheckPixels = 4000000.0;
+static const float kTextCoverShare = 0.1f;
+
+struct UserBox {
+    float left;
+    float bottom;
+    float right;
+    float top;
+};
+
+struct UserPoint {
+    float x;
+    float y;
+};
+
+struct ClipPolygon {
+    std::vector<UserPoint> points;
+    bool simple;
+};
+
+struct PageItem {
+    bool image;
+    UserBox box;
+    float quad[8];
+    FPDF_PAGEOBJECT object;
+    FS_MATRIX matrix;
+    bool topLevel;
+};
+
+static FS_MATRIX concatMatrix(const FS_MATRIX& inner, const FS_MATRIX& outer) {
+    FS_MATRIX result;
+    result.a = inner.a * outer.a + inner.b * outer.c;
+    result.b = inner.a * outer.b + inner.b * outer.d;
+    result.c = inner.c * outer.a + inner.d * outer.c;
+    result.d = inner.c * outer.b + inner.d * outer.d;
+    result.e = inner.e * outer.a + inner.f * outer.c + outer.e;
+    result.f = inner.e * outer.b + inner.f * outer.d + outer.f;
+    return result;
+}
+
+static void transformPoint(const FS_MATRIX& m, float x, float y, float* outX, float* outY) {
+    *outX = m.a * x + m.c * y + m.e;
+    *outY = m.b * x + m.d * y + m.f;
+}
+
+static bool intersectBox(UserBox* box, const UserBox& other) {
+    box->left = std::max(box->left, other.left);
+    box->bottom = std::max(box->bottom, other.bottom);
+    box->right = std::min(box->right, other.right);
+    box->top = std::min(box->top, other.top);
+    return box->left < box->right && box->bottom < box->top;
+}
+
+static float boxArea(const UserBox& box) {
+    if (!(box.right > box.left) || !(box.top > box.bottom)) {
+        return 0;
+    }
+    return (box.right - box.left) * (box.top - box.bottom);
+}
+
+static UserBox pointsBox(const float* xy, int count) {
+    UserBox box = {xy[0], xy[1], xy[0], xy[1]};
+    for (int i = 1; i < count; i++) {
+        box.left = std::min(box.left, xy[i * 2]);
+        box.bottom = std::min(box.bottom, xy[i * 2 + 1]);
+        box.right = std::max(box.right, xy[i * 2]);
+        box.top = std::max(box.top, xy[i * 2 + 1]);
+    }
+    return box;
+}
+
+static void appendObjectClip(FPDF_PAGEOBJECT object, const FS_MATRIX& toPage, std::vector<ClipPolygon>& clips) {
+    FPDF_CLIPPATH clip = FPDFPageObj_GetClipPath(object);
+    if (clip == NULL) {
+        return;
+    }
+    int pathCount = FPDFClipPath_CountPaths(clip);
+    for (int p = 0; p < pathCount; p++) {
+        int segmentCount = FPDFClipPath_CountPathSegments(clip, p);
+        ClipPolygon polygon;
+        polygon.simple = true;
+        for (int s = 0; s < segmentCount; s++) {
+            FPDF_PATHSEGMENT segment = FPDFClipPath_GetPathSegment(clip, p, s);
+            float x;
+            float y;
+            if (segment == NULL || !FPDFPathSegment_GetPoint(segment, &x, &y)) {
+                polygon.simple = false;
+                continue;
+            }
+            int type = FPDFPathSegment_GetType(segment);
+            if (type == FPDF_SEGMENT_BEZIERTO || type == FPDF_SEGMENT_UNKNOWN
+                    || (type == FPDF_SEGMENT_MOVETO && s > 0)) {
+                polygon.simple = false;
+            }
+            UserPoint point;
+            transformPoint(toPage, x, y, &point.x, &point.y);
+            polygon.points.push_back(point);
+        }
+        if (!polygon.points.empty()) {
+            clips.push_back(polygon);
+        }
+    }
+}
+
+static std::vector<UserPoint> distinctCorners(const ClipPolygon& polygon) {
+    std::vector<UserPoint> corners = polygon.points;
+    if (corners.size() > 1) {
+        const UserPoint& first = corners.front();
+        const UserPoint& last = corners.back();
+        if (fabsf(first.x - last.x) <= kClipTolerance && fabsf(first.y - last.y) <= kClipTolerance) {
+            corners.pop_back();
+        }
+    }
+    return corners;
+}
+
+static bool isAxisAlignedRect(const std::vector<UserPoint>& corners) {
+    if (corners.size() != 4) {
+        return false;
+    }
+    for (size_t i = 0; i < 4; i++) {
+        const UserPoint& a = corners[i];
+        const UserPoint& b = corners[(i + 1) % 4];
+        if (fabsf(a.x - b.x) > kClipTolerance && fabsf(a.y - b.y) > kClipTolerance) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool convexContains(const std::vector<UserPoint>& corners, const float* quad) {
+    size_t n = corners.size();
+    if (n < 3) {
+        return false;
+    }
+    float sign = 0;
+    for (size_t i = 0; i < n; i++) {
+        const UserPoint& a = corners[i];
+        const UserPoint& b = corners[(i + 1) % n];
+        for (int c = 0; c < 4; c++) {
+            float cross = (b.x - a.x) * (quad[c * 2 + 1] - a.y) - (b.y - a.y) * (quad[c * 2] - a.x);
+            if (fabsf(cross) <= kClipTolerance) {
+                continue;
+            }
+            if (sign == 0) {
+                sign = cross > 0 ? 1 : -1;
+            } else if ((cross > 0 ? 1 : -1) != sign) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+static bool applyClips(const std::vector<ClipPolygon>& clips, const float* quad, UserBox* box) {
+    for (const ClipPolygon& polygon : clips) {
+        std::vector<UserPoint> corners = distinctCorners(polygon);
+        std::vector<float> xy;
+        for (const UserPoint& point : corners) {
+            xy.push_back(point.x);
+            xy.push_back(point.y);
+        }
+        if (xy.empty()) {
+            continue;
+        }
+        if (polygon.simple && isAxisAlignedRect(corners)) {
+            if (!intersectBox(box, pointsBox(xy.data(), (int)corners.size()))) {
+                return false;
+            }
+            continue;
+        }
+        if (!polygon.simple || !convexContains(corners, quad)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool isColorImage(FPDF_PAGEOBJECT object, FPDF_PAGE page) {
+    FPDF_IMAGEOBJ_METADATA metadata;
+    if (!FPDFImageObj_GetImageMetadata(object, page, &metadata)) {
+        return false;
+    }
+    return metadata.bits_per_pixel != 1;
+}
+
+static bool hasTransparentPixels(FPDF_DOCUMENT document, FPDF_PAGE page, FPDF_PAGEOBJECT object,
+                                 const FS_MATRIX& matrix, const UserBox* visible) {
+    if (fabsf(matrix.b) > kClipTolerance || fabsf(matrix.c) > kClipTolerance) {
+        return false;
+    }
+    double width = ceil(fabs((double)matrix.a));
+    double height = ceil(fabs((double)matrix.d));
+    if (width < 4 || height < 4 || width * height > kMaxAlphaCheckPixels) {
+        return false;
+    }
+    FPDF_BITMAP bitmap = FPDFImageObj_GetRenderedBitmap(document, page, object);
+    if (bitmap == NULL) {
+        return false;
+    }
+    bool transparent = false;
+    int bitmapWidth = FPDFBitmap_GetWidth(bitmap);
+    int bitmapHeight = FPDFBitmap_GetHeight(bitmap);
+    int stride = FPDFBitmap_GetStride(bitmap);
+    const unsigned char* buffer = static_cast<const unsigned char*>(FPDFBitmap_GetBuffer(bitmap));
+    if (FPDFBitmap_GetFormat(bitmap) == FPDFBitmap_BGRA && buffer != NULL
+            && bitmapWidth > 2 && bitmapHeight > 2) {
+        float minX = matrix.e + std::min(matrix.a, 0.0f);
+        float minY = matrix.f + std::min(matrix.d, 0.0f);
+        long total = 0;
+        long clear = 0;
+        for (int y = 1; y < bitmapHeight - 1; y++) {
+            const unsigned char* row = buffer + (size_t)y * stride;
+            float pageY = minY + (bitmapHeight - y - 0.5f);
+            for (int x = 1; x < bitmapWidth - 1; x++) {
+                float pageX = minX + x + 0.5f;
+                if (visible != NULL && (pageX < visible->left + 1 || pageX > visible->right - 1
+                        || pageY < visible->bottom + 1 || pageY > visible->top - 1)) {
+                    continue;
+                }
+                total++;
+                if (row[x * 4 + 3] < 128) {
+                    clear++;
+                }
+            }
+        }
+        transparent = total > 0 && clear * 100 > total;
+    }
+    FPDFBitmap_Destroy(bitmap);
+    return transparent;
+}
+
+static void collectPageItems(FPDF_PAGE page, FPDF_PAGEOBJECT form, const FS_MATRIX& toPage,
+                             const std::vector<ClipPolygon>& inheritedClips, bool insideTransparency,
+                             int depth, std::vector<PageItem>& items, size_t* imageCount) {
+    int count = form == NULL ? FPDFPage_CountObjects(page) : FPDFFormObj_CountObjects(form);
+    for (int i = 0; i < count; i++) {
+        if (items.size() >= kMaxPageItems || *imageCount >= kMaxImageRegions) {
+            return;
+        }
+        FPDF_PAGEOBJECT object = form == NULL ? FPDFPage_GetObject(page, i)
+                                              : FPDFFormObj_GetObject(form, (unsigned long)i);
+        if (object == NULL) {
+            continue;
+        }
+        int type = FPDFPageObj_GetType(object);
+        if (type != FPDF_PAGEOBJ_IMAGE && type != FPDF_PAGEOBJ_FORM && type != FPDF_PAGEOBJ_TEXT) {
+            continue;
+        }
+        if (type == FPDF_PAGEOBJ_TEXT) {
+            float left;
+            float bottom;
+            float right;
+            float top;
+            if (!FPDFPageObj_GetBounds(object, &left, &bottom, &right, &top)) {
+                continue;
+            }
+            PageItem item = {};
+            item.image = false;
+            float corners[8] = {left, bottom, right, bottom, right, top, left, top};
+            for (int c = 0; c < 4; c++) {
+                transformPoint(toPage, corners[c * 2], corners[c * 2 + 1], &item.quad[c * 2], &item.quad[c * 2 + 1]);
+            }
+            item.box = pointsBox(item.quad, 4);
+            items.push_back(item);
+            continue;
+        }
+        FS_MATRIX matrix;
+        if (!FPDFPageObj_GetMatrix(object, &matrix)) {
+            continue;
+        }
+        std::vector<ClipPolygon> clips = inheritedClips;
+        appendObjectClip(object, toPage, clips);
+        FS_MATRIX objectToPage = concatMatrix(matrix, toPage);
+        bool transparent = insideTransparency || FPDFPageObj_HasTransparency(object);
+        if (type == FPDF_PAGEOBJ_FORM) {
+            if (depth < kMaxImageFormDepth) {
+                collectPageItems(page, object, objectToPage, clips, transparent, depth + 1, items, imageCount);
+            }
+            continue;
+        }
+        if (transparent || !isColorImage(object, page)) {
+            continue;
+        }
+        PageItem item = {};
+        item.image = true;
+        item.object = object;
+        item.matrix = matrix;
+        item.topLevel = depth == 0;
+        static const float unitCorners[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+        for (int c = 0; c < 4; c++) {
+            transformPoint(objectToPage, unitCorners[c][0], unitCorners[c][1], &item.quad[c * 2], &item.quad[c * 2 + 1]);
+        }
+        item.box = pointsBox(item.quad, 4);
+        if (!applyClips(clips, item.quad, &item.box)) {
+            continue;
+        }
+        items.push_back(item);
+        (*imageCount)++;
+    }
+}
+
+static bool coveredByLaterText(const std::vector<PageItem>& items, size_t imageIndex) {
+    const UserBox& image = items[imageIndex].box;
+    float limit = boxArea(image) * kTextCoverShare;
+    if (limit <= 0) {
+        return false;
+    }
+    float covered = 0;
+    for (size_t j = imageIndex + 1; j < items.size(); j++) {
+        if (items[j].image) {
+            continue;
+        }
+        UserBox overlap = items[j].box;
+        if (!intersectBox(&overlap, image)) {
+            continue;
+        }
+        covered += boxArea(overlap);
+        if (covered >= limit) {
+            return true;
+        }
+    }
+    return false;
+}
+
+JNI_FUNC(jfloatArray, PdfiumCore, nativeGetPageImageRegions)(JNI_ARGS, jlong docPtr, jlong pagePtr) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (doc == NULL || page == NULL) {
+        return env->NewFloatArray(0);
+    }
+    std::vector<PageItem> items;
+    size_t imageCount = 0;
+    FS_MATRIX identity = {1, 0, 0, 1, 0, 0};
+    std::vector<ClipPolygon> noClips;
+    collectPageItems(page, NULL, identity, noClips, false, 0, items, &imageCount);
+    std::vector<jfloat> values;
+    for (size_t i = 0; i < items.size(); i++) {
+        const PageItem& item = items[i];
+        if (!item.image || coveredByLaterText(items, i)
+                || hasTransparentPixels(doc->pdfDocument, page, item.object, item.matrix,
+                                        item.topLevel ? &item.box : NULL)) {
+            continue;
+        }
+        values.insert(values.end(), item.quad, item.quad + 8);
+        values.push_back(item.box.left);
+        values.push_back(item.box.bottom);
+        values.push_back(item.box.right);
+        values.push_back(item.box.top);
+    }
     jfloatArray result = env->NewFloatArray(values.size());
     if (result != NULL && !values.empty()) {
         env->SetFloatArrayRegion(result, 0, values.size(), values.data());
@@ -2463,14 +3535,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageFonts)(JNI_ARGS, jlong pagePtr) 
     return result;
 }
 
-JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong pagePtr, jint start, jint count) {
-    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
-    jclass rectCls = env->FindClass("android/graphics/Rect");
-    FPDF_TEXTPAGE pageText = FPDFText_LoadPage(page);
-    if (pageText == NULL) {
-        return env->NewObjectArray(0, rectCls, 0);
-    }
-
+static jobjectArray textPageBounds(JNIEnv *env, jclass rectCls, FPDF_TEXTPAGE pageText, int start, int count) {
     int charStart = -1;
     for (int textIndex = start; textIndex < start + count && charStart < 0; ++textIndex) {
         charStart = FPDFText_GetCharIndexFromTextIndex(pageText, textIndex);
@@ -2480,17 +3545,18 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong page
         charLast = FPDFText_GetCharIndexFromTextIndex(pageText, textIndex);
     }
     if (charStart < 0 || charLast < charStart) {
-        FPDFText_ClosePage(pageText);
         return env->NewObjectArray(0, rectCls, 0);
     }
 
     int rectsCount = FPDFText_CountRects(pageText, charStart, charLast - charStart + 1);
     if (rectsCount < 0) {
-        FPDFText_ClosePage(pageText);
         return env->NewObjectArray(0, rectCls, 0);
     }
     jmethodID constructorID = env->GetMethodID(rectCls, "<init>", "(IIII)V");
     jobjectArray array = env->NewObjectArray(rectsCount, rectCls, 0);
+    if (array == NULL) {
+        return NULL;
+    }
 
     for (int i = 0; i < rectsCount; ++i) {
         double left = -1, top = -1, right = -1, bottom = -1;
@@ -2502,9 +3568,56 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong page
         env->SetObjectArrayElement(array, i, sizeObj);
         env->DeleteLocalRef(sizeObj);
     }
+    return array;
+}
 
+JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBounds)(JNI_ARGS, jlong pagePtr, jint start, jint count) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    jclass rectCls = env->FindClass("android/graphics/Rect");
+    FPDF_TEXTPAGE pageText = FPDFText_LoadPage(page);
+    if (pageText == NULL) {
+        return env->NewObjectArray(0, rectCls, 0);
+    }
+    jobjectArray array = textPageBounds(env, rectCls, pageText, start, count);
     FPDFText_ClosePage(pageText);
     return array;
+}
+
+JNI_FUNC(jobjectArray, PdfiumCore, nativeGetPageTextBoundsList)(JNI_ARGS, jlong pagePtr, jintArray starts, jintArray counts) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    jclass rectCls = env->FindClass("android/graphics/Rect");
+    jclass rectArrayCls = env->FindClass("[Landroid/graphics/Rect;");
+    jsize size = env->GetArrayLength(starts);
+    if (env->GetArrayLength(counts) != size) {
+        return NULL;
+    }
+    std::vector<jint> startValues(size);
+    std::vector<jint> countValues(size);
+    if (size > 0) {
+        env->GetIntArrayRegion(starts, 0, size, startValues.data());
+        env->GetIntArrayRegion(counts, 0, size, countValues.data());
+    }
+    jobjectArray result = env->NewObjectArray(size, rectArrayCls, NULL);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    FPDF_TEXTPAGE pageText = FPDFText_LoadPage(page);
+    for (jsize i = 0; i < size; ++i) {
+        jobjectArray bounds = pageText == NULL
+            ? env->NewObjectArray(0, rectCls, 0)
+            : textPageBounds(env, rectCls, pageText, startValues[i], countValues[i]);
+        if (bounds == NULL) {
+            result = NULL;
+            break;
+        }
+        env->SetObjectArrayElement(result, i, bounds);
+        env->DeleteLocalRef(bounds);
+    }
+    if (pageText != NULL) {
+        FPDFText_ClosePage(pageText);
+    }
+    return result;
 }
 
 JNI_FUNC(jlong, PdfiumCore, nativeLoadTextPage)(JNI_ARGS, jlong pagePtr) {

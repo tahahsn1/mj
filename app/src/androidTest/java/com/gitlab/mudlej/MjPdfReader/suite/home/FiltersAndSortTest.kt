@@ -114,7 +114,7 @@ class FiltersAndSortTest {
         grid.awaitTitles(listOf("Apple", "banana", "Cherry"))
 
         home.openOverflowMenu()
-        home.tapMenuRow(R.id.sortLastOpenedButton)
+        home.pickMenuOption(R.id.sortDropdown, R.string.home_sort_last_opened)
         home.dismissOverflowMenu()
 
         HomePrefs.awaitString(Preferences.homeSortKey, HomeSortOrder.LAST_OPENED.name)

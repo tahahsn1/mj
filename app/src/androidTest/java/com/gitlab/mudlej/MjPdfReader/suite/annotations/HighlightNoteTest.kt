@@ -113,9 +113,6 @@ class HighlightNoteTest : AnnotationTestCase() {
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
 
             AnnotationDialogs.awaitTextShown(AnnotationFixtures.SINGLE_LINE_NOTE)
-            AnnotationDialogs.pressPositive()
-
-            AnnotationDialogs.awaitTitle(string(R.string.note))
             AnnotationDialogs.typeIntoEditor(AnnotationFixtures.SINGLE_LINE_NOTE + ABANDONED_SUFFIX)
             AnnotationDialogs.pressNegative()
 
@@ -180,7 +177,7 @@ class HighlightNoteTest : AnnotationTestCase() {
 
     @Test
     @TestId("ANN-27")
-    fun viewingANoteShowsItAndEditReopensItPrefilled() {
+    fun openingANoteShowsItReadyToEdit() {
         openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->
             val journal = journal()
 
@@ -189,17 +186,10 @@ class HighlightNoteTest : AnnotationTestCase() {
             AnnotationCard.tapButton(R.id.textSelectionNoteButton)
 
             AnnotationDialogs.awaitTextShown(AnnotationFixtures.SINGLE_LINE_NOTE)
-            assertEquals(
-                "the view dialog shows the stored note",
-                AnnotationFixtures.SINGLE_LINE_NOTE,
-                AnnotationDialogs.messageText(),
-            )
-
-            AnnotationDialogs.pressPositive()
             AnnotationDialogs.awaitTitle(string(R.string.note))
 
             assertEquals(
-                "the editor opens prefilled with the stored note",
+                "the one dialog opens as an editor holding the stored note",
                 AnnotationFixtures.SINGLE_LINE_NOTE,
                 AnnotationDialogs.editorText(),
             )
@@ -220,7 +210,7 @@ class HighlightNoteTest : AnnotationTestCase() {
 
     @Test
     @TestId("ANN-28")
-    fun deletingANoteThroughTheViewDialogKeepsTheHighlight() {
+    fun deletingANoteThroughItsDialogKeepsTheHighlight() {
         openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->
             val journal = journal()
 

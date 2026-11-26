@@ -2,15 +2,40 @@
 
 package com.gitlab.mudlej.MjPdfReader.core.debug
 
+import android.os.SystemClock
+import android.util.Log
 import android.view.View
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedDeque
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
+enum class HomeTiming { LIBRARY_PLAN, NOTES_RESTORED, NOTES_CHECKED }
+
+class HomeTimed(val at: Long, val what: HomeTiming, val detail: String, val ms: Long)
+
 object HomeDebugState {
+
+    private const val TIMING_TAG = "HomeTiming"
+    private const val MAX_TIMINGS = 512
+    private val timings = ConcurrentLinkedDeque<HomeTimed>()
+
+    fun noteTimed(what: HomeTiming, detail: String, ms: Long) {
+        if (!BuildConfig.DEBUG) {
+            return
+        }
+        timings.addLast(HomeTimed(SystemClock.elapsedRealtime(), what, detail, ms))
+        while (timings.size > MAX_TIMINGS) {
+            timings.pollFirst()
+        }
+        Log.d(TIMING_TAG, "${what.name} $detail ms=$ms")
+    }
+
+    fun timedSince(at: Long, what: HomeTiming): List<HomeTimed> =
+        timings.filter { it.at >= at && it.what == what }
 
     private val generation = AtomicInteger(0)
     private val renderedCounts = ConcurrentHashMap<String, Int>()

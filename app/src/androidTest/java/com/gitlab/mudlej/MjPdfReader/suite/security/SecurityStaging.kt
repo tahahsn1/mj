@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.security
 
+import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import android.net.Uri
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.StubSharerProvider
 import com.gitlab.mudlej.MjPdfReader.suite.intake.StubSharer
@@ -74,7 +75,10 @@ object HostileNames {
 
     fun serve(reportedDisplayName: String): Uri {
         StubSharer.requireInstalled()
-        val uri = StubSharer.register(KEY, SecurityFixtures.file(SecurityFixtures.HOSTILE_NAME))
+        val uri = StubSharer.publish(
+            KEY,
+            Fixtures.asDocumentFoundNowhereElse(SecurityFixtures.file(SecurityFixtures.HOSTILE_NAME).readBytes()),
+        )
         StubSharerProvider.setDisplayName(KEY, reportedDisplayName)
         return uri
     }

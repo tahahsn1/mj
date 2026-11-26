@@ -43,6 +43,9 @@ abstract class SaveTestCase {
     protected fun place(fixtureName: String, targetName: String = ownedName(fixtureName)): File =
         SaveFixtures.placeInDownloads(fixtureName, targetName)
 
+    protected fun placeWhereOnlyTheSharerReaches(fixtureName: String): File =
+        SaveFixtures.placeWhereOnlyTheSharerReaches(fixtureName, ownedName(fixtureName))
+
     protected fun savingSibling(file: File): File =
         File(SaveFixtures.downloads, "${file.name}${SaveFixtures.SAVING_SUFFIX}")
 

@@ -31,13 +31,26 @@ public class PdfFileHighlightGroupsTest extends PdfiumTestSupport.InitializedTes
         List<HighlightAnnotation> annotations = Arrays.asList(first, second, third, fourth);
         Map<String, List<HighlightAnnotation>> groups = fixture.file.peekHighlightAnnotationGroups(0, annotations);
         assertEquals(3, groups.size());
-        assertEquals(Arrays.asList(first, fourth), groups.get("gshared#1#true"));
-        assertEquals(Collections.singletonList(second), groups.get("gshared#2#true"));
-        assertEquals(Collections.singletonList(third), groups.get("gshared#2#false"));
+        assertEquals(Arrays.asList(first, fourth), groups.get("gshared#1#true#false"));
+        assertEquals(Collections.singletonList(second), groups.get("gshared#2#true#false"));
+        assertEquals(Collections.singletonList(third), groups.get("gshared#2#false#false"));
         assertArrayEquals(new float[]{0, 70, 70, 0},
                 HighlightHitTesting.unionGroupBounds(annotations, "shared", null), 0);
         assertSame(first, HighlightHitTesting.findHighlightAnnotationMatching(annotations,
                 Arrays.asList(first.getBounds(), second.getBounds(), third.getBounds(), fourth.getBounds())));
+    }
+
+    @Test
+    public void aGroupLeftHalfConvertedSplitsItsHighlightAndUnderlineMembers() {
+        HighlightAnnotation highlight = new HighlightAnnotation(0, "mixed", rectF(0, 10, 10, 0), "",
+                1, true, false, "", "", false);
+        HighlightAnnotation underline = new HighlightAnnotation(1, "mixed", rectF(20, 30, 30, 20), "",
+                1, true, false, "", "", true);
+        Map<String, List<HighlightAnnotation>> groups = fixture.file.peekHighlightAnnotationGroups(0,
+                Arrays.asList(highlight, underline));
+        assertEquals(2, groups.size());
+        assertEquals(Collections.singletonList(highlight), groups.get("gmixed#1#true#false"));
+        assertEquals(Collections.singletonList(underline), groups.get("gmixed#1#true#true"));
     }
 
     @Test
@@ -70,7 +83,7 @@ public class PdfFileHighlightGroupsTest extends PdfiumTestSupport.InitializedTes
         List<HighlightAnnotation> refreshed = fixture.file.getHighlightAnnotations(0);
         assertEquals(Collections.singletonList(fresh), refreshed);
         Map<String, List<HighlightAnnotation>> rebuilt = fixture.file.peekHighlightAnnotationGroups(0, refreshed);
-        assertEquals(Collections.singletonList(fresh), rebuilt.get("gfresh#-256#false"));
+        assertEquals(Collections.singletonList(fresh), rebuilt.get("gfresh#-256#false#false"));
         assertEquals(1, rebuilt.size());
         assertNotSame(cached, rebuilt);
         assertSame(otherPage, fixture.file.peekHighlightAnnotationGroups(1, refreshed));

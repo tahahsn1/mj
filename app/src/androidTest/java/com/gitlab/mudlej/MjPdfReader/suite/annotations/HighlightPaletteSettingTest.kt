@@ -6,7 +6,9 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.HighlightPalette
@@ -110,6 +112,38 @@ class HighlightPaletteSettingTest : AnnotationTestCase() {
 
             val line = AnnotationJournalFile.awaitLineCount(journal, 1).single()
             assertEquals("the first default colour is what gets stored", HighlightPalette.YELLOW.colorValue, line.color)
+        }
+    }
+
+    @Test
+    @TestId("ANN-68")
+    fun aCustomHexColourJoinsTheStripAndIsStoredAsIs() {
+        SettingsSeeder.seed(Preferences.customHighlightColorsKey, "#00FFFF,#FF0000")
+        SettingsSeeder.seed(Preferences.highlightColorsKey, "#00FFFF,YELLOW,#FF0000,#123456")
+
+        openReader(AnnotationFixtures.NORMAL) { _, _ ->
+            val journal = journal()
+
+            startSelectionOnNormalPage()
+            AnnotationCard.awaitShown()
+
+            assertEquals(
+                "listed custom colours keep their place, an unlisted hex code is dropped and the defaults pad the rest",
+                listOf(
+                    TestEnvironment.appString(R.string.highlight_custom, "#00FFFF"),
+                    AnnotationCard.descriptionOf(HighlightPalette.YELLOW),
+                    TestEnvironment.appString(R.string.highlight_custom, "#FF0000"),
+                    AnnotationCard.descriptionOf(HighlightPalette.ORANGE),
+                    AnnotationCard.descriptionOf(HighlightPalette.GREEN),
+                    AnnotationCard.descriptionOf(HighlightPalette.BLUE),
+                ),
+                AnnotationCard.awaitSwatches(SWATCH_COUNT),
+            )
+
+            AnnotationCard.tapSwatch(0)
+
+            val line = AnnotationJournalFile.awaitLineCount(journal, 1).single()
+            assertEquals("the custom colour is stored exactly", 0xFF00FFFF.toInt(), line.color)
         }
     }
 

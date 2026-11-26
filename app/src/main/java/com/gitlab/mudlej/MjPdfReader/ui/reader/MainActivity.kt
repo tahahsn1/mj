@@ -9,16 +9,19 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Point
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.StrictMode
 import android.util.Log
 import android.util.Patterns
+import android.view.Display
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
@@ -89,6 +92,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     private var doubleBackToExitPressedOnce = false
     private var savingProgressVisible = false
     private var taskDescriptionName: String? = null
+    private var pendingRotateCheck: PendingRotateCheck? = null
     private val stallWatchdog by lazy { MainThreadStallWatchdog() }
 
     private val annotationController get() = reader.annotationController
@@ -541,9 +545,48 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         } else {
             ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
+        pendingRotateCheck = PendingRotateCheck(lock, displayRotation(), showingLandscape)
         requestedOrientation = lock
         vm.userOrientationLock = lock
     }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val pending = pendingRotateCheck ?: return
+        val wantedOrientation = if (pending.lock == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) {
+            Configuration.ORIENTATION_PORTRAIT
+        } else {
+            Configuration.ORIENTATION_LANDSCAPE
+        }
+        if (newConfig.orientation != wantedOrientation) {
+            return
+        }
+        pendingRotateCheck = null
+        if (displayRotation() != pending.displayRotation) {
+            return
+        }
+        vm.userOrientationLock = ActivityInfo.SCREEN_ORIENTATION_USER
+        applyOrientationPolicy()
+        if (displayIsLandscape() == pending.wasLandscape) {
+            AppSnackbar.make(binding.root, R.string.rotation_refused_by_screen, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun currentDisplay(): Display? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay
+    }
+
+    private fun displayRotation(): Int = currentDisplay()?.rotation ?: Surface.ROTATION_0
+
+    @Suppress("DEPRECATION")
+    private fun displayIsLandscape(): Boolean {
+        val size = Point()
+        currentDisplay()?.getRealSize(size) ?: return resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        return size.x > size.y
+    }
+
+    private class PendingRotateCheck(val lock: Int, val displayRotation: Int, val wasLandscape: Boolean)
 
     private fun canControlOrientation(): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isInMultiWindowMode
@@ -925,6 +968,9 @@ class MainActivity : AppCompatActivity(), ReaderUi {
             return true
         }
         if (reader.mousePager.handleKeyDown(keyCode, event)) {
+            return true
+        }
+        if (reader.pageKeyPager.handleKeyDown(keyCode)) {
             return true
         }
         return super.onKeyDown(keyCode, event)

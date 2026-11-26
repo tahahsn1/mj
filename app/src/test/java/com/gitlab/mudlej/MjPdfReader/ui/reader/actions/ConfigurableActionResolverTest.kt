@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.ui.reader.actions
 
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.DualPageStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -22,6 +23,28 @@ class ConfigurableActionResolverTest {
             assertTrue(id, state.resolver.perform(id))
         }
         assertEquals(allowedIds, state.calls)
+    }
+
+    @Test
+    fun addToHomeScreenNeedsAnOpenFile() {
+        val state = ResolverState().apply { hasFile = false }
+        assertFalse(state.resolver.perform("add_to_home_screen"))
+
+        state.hasFile = true
+
+        assertTrue(state.resolver.perform("add_to_home_screen"))
+        assertEquals(listOf("add_to_home_screen"), state.calls)
+    }
+
+    @Test
+    fun saveCopyNeedsAnOpenFile() {
+        val state = ResolverState().apply { hasFile = false }
+        assertFalse(state.resolver.perform("save_copy"))
+
+        state.hasFile = true
+
+        assertTrue(state.resolver.perform("save_copy"))
+        assertEquals(listOf("save_copy"), state.calls)
     }
 
     @Test
@@ -77,7 +100,7 @@ class ConfigurableActionResolverTest {
             val state = ResolverState().apply {
                 horizontal = flags and 1 != 0
                 cropMargins = flags and 2 != 0
-                dualPage = flags and 4 != 0
+                dualPage = if (flags and 4 != 0) DualPageStep.DUAL else DualPageStep.OFF
                 darkTheme = flags and 8 != 0
                 bookmarked = flags and 16 != 0
                 incognito = flags and 32 != 0
@@ -144,11 +167,13 @@ class ConfigurableActionResolverTest {
     }
 
     @Test
-    fun dualPageStateChangesTheLabelAndCheckmark() {
+    fun dualPageLabelNamesTheNextStepOfTheCycle() {
         val state = ResolverState()
 
         state.assertAppearance("dual_page", R.string.dual_page_mode_title, R.drawable.ic_dual_page, false)
-        state.dualPage = true
+        state.dualPage = DualPageStep.DUAL
+        state.assertAppearance("dual_page", R.string.dual_page_first_page_alone_title, R.drawable.ic_dual_page, true)
+        state.dualPage = DualPageStep.FIRST_PAGE_ALONE
         state.assertAppearance("dual_page", R.string.dual_page_off_action, R.drawable.ic_dual_page, true)
     }
 
@@ -205,11 +230,30 @@ class ConfigurableActionResolverTest {
         }
     }
 
+    @Test
+    fun everyActionWithAFixedAppearanceShowsTheTitleAndIconItDeclares() {
+        val state = ResolverState()
+        val stateDependent = setOf(
+            ConfigurableAction.HORIZONTAL_LOCK,
+            ConfigurableAction.CROP_MARGINS,
+            ConfigurableAction.DUAL_PAGE,
+            ConfigurableAction.SWITCH_THEME,
+            ConfigurableAction.BOOKMARK_PAGE,
+            ConfigurableAction.INCOGNITO,
+        )
+
+        for (action in ConfigurableAction.entries.filterNot { it in stateDependent }) {
+            val configured = state.resolver.action(action) ?: continue
+            assertEquals("${action.id} label", action.titleRes, configured.titleRes)
+            assertEquals("${action.id} icon", action.iconRes, configured.iconRes)
+        }
+    }
+
     private class ResolverState {
         var hasFile = true
         var horizontal = false
         var cropMargins = false
-        var dualPage = false
+        var dualPage = DualPageStep.OFF
         var darkTheme = false
         var back = false
         var forward = false
@@ -223,7 +267,7 @@ class ConfigurableActionResolverTest {
             hasFile = { hasFile },
             horizontalScrollEnabled = { horizontal },
             cropMarginsEnabled = { cropMargins },
-            dualPageEnabled = { dualPage },
+            dualPageStep = { dualPage },
             isPdfDarkTheme = { darkTheme },
             canNavigateBack = { back },
             canNavigateForward = { forward },
@@ -253,6 +297,7 @@ class ConfigurableActionResolverTest {
                 extractText = { calls.add("extract_text") },
                 textMode = { calls.add("text_mode") },
                 share = { calls.add("share") },
+                saveCopy = { calls.add("save_copy") },
                 settings = { calls.add("settings") },
                 fileMetadata = { calls.add("file_metadata") },
                 about = { calls.add("about") },
@@ -263,7 +308,9 @@ class ConfigurableActionResolverTest {
                 userHighlights = { calls.add("user_highlights") },
                 linksInFile = { calls.add("links_in_file") },
                 print = { calls.add("print") },
+                addToHomeScreen = { calls.add("add_to_home_screen") },
                 addSignature = { calls.add("add_signature") },
+                addNote = { calls.add("add_note") },
                 toggleIncognito = { calls.add("incognito") },
             ),
         )

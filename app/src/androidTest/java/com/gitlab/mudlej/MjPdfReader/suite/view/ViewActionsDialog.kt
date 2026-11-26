@@ -20,6 +20,7 @@ object ViewActionsDialog {
     fun open() {
         onView(withId(R.id.readerActionsOption)).perform(ViewActions.click())
         Await.until("the reader actions dialog is showing") { isShowing() }
+        Dialogs.expandReaderMenu()
     }
 
     fun close() {
@@ -32,7 +33,7 @@ object ViewActionsDialog {
     fun tileWithTitle(titleRes: Int): UiObject2? =
         TestEnvironment.uiDevice.findObject(Dialogs.actionTileSelector(ViewUi.string(titleRes)))
 
-    fun hasTile(titleRes: Int): Boolean = tileWithTitle(titleRes) != null
+    fun hasTile(titleRes: Int): Boolean = Dialogs.menuHoldsActionTile(ViewUi.string(titleRes))
 
     fun awaitTile(titleRes: Int): UiObject2 {
         val label = ViewUi.string(titleRes)

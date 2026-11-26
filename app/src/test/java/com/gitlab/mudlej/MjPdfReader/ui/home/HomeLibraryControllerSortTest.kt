@@ -32,7 +32,21 @@ class HomeLibraryControllerSortTest {
         val alphaA = item("a.pdf", "ALPHA", 2)
         val beta = item("beta.pdf", "Beta", 2)
         val older = item("older.pdf", "Aardvark", 1)
-        assertEquals(listOf(later, alphaA, alphaB, beta, older), controller.sort(listOf(beta, older, alphaB, later, alphaA)))
+        assertEquals(listOf(later, alphaA, alphaB, beta, older), controller.sorted(listOf(beta, older, alphaB, later, alphaA), controller.librarySort()))
+    }
+
+    @Test fun eachTabKeepsItsOwnSortAndDirection() {
+        pref.setTabSort(HomeTab.FOLDERS, HomeSort(HomeSortOrder.SIZE, reversed = true))
+
+        assertEquals(HomeSort(HomeSortOrder.NAME), controller.librarySort())
+        assertEquals(HomeSort(HomeSortOrder.SIZE, reversed = true), controller.folderSort())
+
+        pref.setTabSort(HomeTab.LIBRARY, HomeSort(HomeSortOrder.PROGRESS))
+
+        assertEquals(HomeSort(HomeSortOrder.PROGRESS), pref.getTabSort(HomeTab.LIBRARY))
+        assertEquals(HomeSort(HomeSortOrder.SIZE, reversed = true), pref.getTabSort(HomeTab.FOLDERS))
+        assertEquals(HomeSortOrder.PROGRESS, pref.getHomeSort())
+        assertEquals(true, pref.getHomeFolderSortReversed())
     }
 
     @Test fun nameSortIgnoresCaseAndDateAndBreaksTiesByUri() {
@@ -40,7 +54,7 @@ class HomeLibraryControllerSortTest {
         val alphaB = item("b.pdf", "ALPHA.PDF", 3)
         val alphaA = item("a.pdf", "alpha.pdf", 1)
         val beta = item("beta.pdf", "Beta", 2)
-        assertEquals(listOf(alphaA, alphaB, beta), controller.sort(listOf(beta, alphaB, alphaA)))
+        assertEquals(listOf(alphaA, alphaB, beta), controller.sorted(listOf(beta, alphaB, alphaA), controller.librarySort()))
     }
 
     @Test fun continueReadingExcludesUnopenedItemsAndKeepsTheSixMostRecent() {

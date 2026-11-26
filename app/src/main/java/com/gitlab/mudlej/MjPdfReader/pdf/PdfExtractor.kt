@@ -146,6 +146,26 @@ class PdfExtractor(
         }
     }
 
+    fun getPageNotes(pageIndex: Int): List<PdfDocument.PageNote> {
+        var opened = false
+        try {
+            pdfiumCore.openPage(pdfDocument, pageIndex)
+            opened = true
+        }
+        catch (throwable: Throwable) {
+            Log.e(TAG, "getPageNotes: failed to open page $pageIndex", throwable)
+            return listOf()
+        }
+        return try {
+            pdfiumCore.getPageNotes(pdfDocument, pageIndex)
+        }
+        finally {
+            if (opened) {
+                pdfiumCore.closePage(pdfDocument, pageIndex)
+            }
+        }
+    }
+
     fun getPageHighlights(pageIndex: Int): List<PdfDocument.HighlightAnnotation> {
         var opened = false
         try {
