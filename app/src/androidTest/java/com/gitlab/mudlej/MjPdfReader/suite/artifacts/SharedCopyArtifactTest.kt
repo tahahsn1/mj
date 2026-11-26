@@ -22,7 +22,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -162,11 +161,10 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
     fun anIncognitoSessionWritesTheSavedPdfAndNothingElse() {
         val document = copyFixtureToDownloads(ArtifactFixtures.SMALL, INCOGNITO_NAME)
         val sourcePages = ProducedPdf.pageCount(document)
-        var incognitoHash = ""
 
-        openReader(document, incognito = true).use {
-            incognitoHash = awaitFileHash()
-            reader.highlightWordOnCurrentPage()
+        openReader(document).use {
+            Records.awaitRowExists(awaitFileHash(), Await.LONG_TIMEOUT_MS)
+            reader.carryHighlightIntoIncognito()
             val produced = saveCopyAs(INCOGNITO_COPY_NAME)
 
             assertEquals(
@@ -179,10 +177,13 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
                 1,
                 ProducedPdf.appOwnedHighlights(produced).size,
             )
+        }
 
-            SaveFaults.armFailWrite()
-            reader.highlightWordOnCurrentPage(verticalFraction = SECOND_WORD_Y)
-            failSaveToRememberedDestination()
+        SaveFaults.armFailWrite()
+        openReader(document).use {
+            awaitFileHash()
+            reader.carryHighlightIntoIncognito()
+            failASaveInto(INCOGNITO_FAILED_NAME)
         }
         SaveFaults.clear()
 
@@ -199,9 +200,11 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
             AppDirectories.namesIn(AppDirectories.importedCopies),
         )
         AppDirectories.assertNoStagingLeftovers()
-        assertNull(
-            "an incognito session must write no reading history row",
-            Records.byHash(incognitoHash),
+        Records.assertRowCountStays(1)
+        assertEquals(
+            "saving in incognito must record no document beyond the row the normal open wrote",
+            1,
+            Records.rowCount(),
         )
         assertFalse(
             "an incognito session must create no online download cache",
@@ -224,7 +227,7 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
             )
             assertNotNull(
                 "the same document opened outside incognito must write a reading history row, which is what " +
-                    "proves the absent row above is the incognito rule and not a missing identity",
+                    "proves the single row above is the incognito rule and not a missing identity",
                 Records.awaitRowExists(controlHash, Await.LONG_TIMEOUT_MS),
             )
         }
@@ -314,12 +317,6 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
         AnnotationDialogs.pressNegative()
     }
 
-    private fun failSaveToRememberedDestination() {
-        reader.tapSave()
-        AnnotationDialogs.awaitTitle(string(R.string.annotation_save_incomplete_title), Await.VERY_LONG_TIMEOUT_MS)
-        AnnotationDialogs.pressNegative()
-    }
-
     private fun readBytes(uri: Uri): ByteArray =
         TestEnvironment.targetContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw AssertionError("The record URI $uri could not be opened for reading")
@@ -333,13 +330,13 @@ class SharedCopyArtifactTest : ArtifactTestCase() {
         const val HOSTILE_KEY = "art54-hostile.pdf"
         const val INCOGNITO_NAME = "art53-incognito.pdf"
         const val INCOGNITO_COPY_NAME = "art53-incognito-copy.pdf"
+        const val INCOGNITO_FAILED_NAME = "art53-incognito-failed.pdf"
         const val CONTROL_SAVE_NAME = "art53-control.pdf"
         const val CONTROL_FAILED_NAME = "art53-control-failed.pdf"
 
         const val PDF_SUFFIX = ".pdf"
         const val PDF_MIME_TYPE = "application/pdf"
         const val MEDIA_AUTHORITY = "media"
-        const val SECOND_WORD_Y = 0.19f
         const val MAX_BASE_NAME = 120
         const val FIRST_PRINTABLE_CODE = 0x20
         const val HOSTILE_TAIL_LETTERS = 400

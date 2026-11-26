@@ -126,7 +126,7 @@ but does not run the native dependency build automatically.
 - To set up a build environment from a fresh Linux install, see [SETUP.md](SETUP.md).
 - Use `just build-native` to build the native libraries. Add `arm64-v8a` for one architecture, or run `just preview-native-build` to inspect the build without changing files.
 - PDFium's pinned revision, Android build settings and local Arabic patches live together in [build_dependencies/patches/pdfium](build_dependencies/patches/pdfium/README.md). Source builds apply them automatically and refuse unexpected local source changes.
-- After editing `mainJNILib.cpp`, run `just build-jni` to rebuild JNI using the existing dependency libraries.
+- After editing the JNI sources in `PdfiumAndroid/src/main/jni/src`, run `just build-jni` to rebuild JNI using the existing dependency libraries.
 
 The repository is three modules:
 

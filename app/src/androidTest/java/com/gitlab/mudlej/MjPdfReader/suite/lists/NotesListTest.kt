@@ -42,18 +42,21 @@ class NotesListTest : ListsTestCase() {
 
     @Test
     @TestId("LIST-29")
-    fun noteRowsLeadWithTheNoteAndRevealTheQuoteOnExpand() {
+    fun noteRowsLeadWithTheNoteAndPreviewTheQuoteUntilExpanded() {
         openReader(ListsFixtures.RICH) { _, _ ->
             val list = openNotesAndScan()
             val first = ListsFixtures.richNotedGroups.first()
 
             list.scrollTo(0)
             assertEquals("the primary text is the note, unquoted", first.note, list.rowPrimaryText(0))
-            assertFalse("the quote is shown before expanding", list.rowSecondaryVisible(0))
+            assertTrue("the quote preview is shown before expanding", list.rowSecondaryVisible(0))
+            assertEquals("the quote preview", first.rowQuote, list.rowSecondaryText(0))
+            assertEquals("the quote preview is limited to one line", 1, list.rowSecondaryMaxLines(0))
 
             list.tapExpandArrow(0)
-            assertTrue("the quote is revealed on expand", list.rowSecondaryVisible(0))
+            assertTrue("the quote stays shown on expand", list.rowSecondaryVisible(0))
             assertEquals("the revealed quote", first.rowQuote, list.rowSecondaryText(0))
+            assertEquals("the expanded quote has no line limit", Int.MAX_VALUE, list.rowSecondaryMaxLines(0))
             assertTrue(
                 "the revealed quote is set in an italic typeface",
                 list.rowSecondaryIsItalic(0),

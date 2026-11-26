@@ -140,21 +140,28 @@ object MediaStoreProbe {
         )
     }.getOrDefault(0)
 
-    fun deleteUnder(relativePath: String): Int = runCatching {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            resolver.delete(
-                MediaStore.Files.getContentUri(VOLUME),
-                "${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
-                arrayOf(relativePath),
-            )
-        } else {
-            resolver.delete(
-                MediaStore.Files.getContentUri(VOLUME),
-                "${MediaStore.MediaColumns.DATA} LIKE ?",
-                arrayOf("${legacyDirectory(relativePath).absolutePath}/%"),
-            )
-        }
-    }.getOrDefault(0)
+    fun deleteUnder(relativePath: String): Int {
+        val rows = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                resolver.delete(
+                    MediaStore.Files.getContentUri(VOLUME),
+                    "${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
+                    arrayOf(relativePath),
+                )
+            } else {
+                resolver.delete(
+                    MediaStore.Files.getContentUri(VOLUME),
+                    "${MediaStore.MediaColumns.DATA} LIKE ?",
+                    arrayOf("${legacyDirectory(relativePath).absolutePath}/%"),
+                )
+            }
+        }.getOrDefault(0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return rows
+        val unindexed = runCatching {
+            legacyDirectory(relativePath).listFiles()?.filter { it.isFile }?.count { it.delete() } ?: 0
+        }.getOrDefault(0)
+        return rows + unindexed
+    }
 
     private fun query(collection: Uri, selection: String, arguments: Array<String>): List<MediaRow> {
         val rows = mutableListOf<MediaRow>()

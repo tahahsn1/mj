@@ -48,6 +48,7 @@ class ReaderState internal constructor(
     val fitPolicy: PageFitPolicy? get() = enum(Field.FIT_POLICY, PageFitPolicy::ofToken)
     val readingDirectionRtl: Boolean? get() = boolean(Field.RTL)
     val spacing: Int? get() = int(Field.SPACING)
+    val cornerRadius: Float? get() = float(Field.CORNER_RADIUS)
     val rowFirstPage: Int? get() = int(Field.ROW_FIRST)
     val rowLastPage: Int? get() = int(Field.ROW_LAST)
     val zoomLocked: Boolean? get() = boolean(Field.ZOOM_LOCKED)

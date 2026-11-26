@@ -43,6 +43,15 @@ LOCAL_C_INCLUDES += $(LOCAL_PATH)/include
 LOCAL_SHARED_LIBRARIES += aospPdfium
 LOCAL_LDLIBS += -llog -landroid -ljnigraphics
 
-LOCAL_SRC_FILES :=  $(LOCAL_PATH)/src/mainJNILib.cpp
+LOCAL_SRC_FILES :=  $(LOCAL_PATH)/src/jni_shared.cpp \
+                    $(LOCAL_PATH)/src/jni_document.cpp \
+                    $(LOCAL_PATH)/src/jni_pages.cpp \
+                    $(LOCAL_PATH)/src/jni_render.cpp \
+                    $(LOCAL_PATH)/src/jni_highlights.cpp \
+                    $(LOCAL_PATH)/src/jni_notes.cpp \
+                    $(LOCAL_PATH)/src/jni_form_fields.cpp \
+                    $(LOCAL_PATH)/src/jni_image_regions.cpp \
+                    $(LOCAL_PATH)/src/jni_text.cpp \
+                    $(LOCAL_PATH)/src/jni_outline.cpp
 
 include $(BUILD_SHARED_LIBRARY)

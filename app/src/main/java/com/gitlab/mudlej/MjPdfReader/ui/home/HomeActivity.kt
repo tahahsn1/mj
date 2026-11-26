@@ -441,7 +441,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         binding.homePager.adapter = HomeTabsAdapter { tab, page ->
             when (tab) {
                 HomeTab.RECENT -> recentTab.attach(page.recyclerView)
-                HomeTab.LIBRARY -> libraryTab.attach(page.recyclerView, page.chipRow)
+                HomeTab.LIBRARY -> libraryTab.attach(page.recyclerView)
                 HomeTab.FOLDERS -> foldersTab.attach(page.recyclerView)
             }
             setupPullToRefresh(page.swipeRefresh)

@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Paint
 import android.graphics.PorterDuff
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -88,7 +89,9 @@ class UserNoteAdapter(
             binding.primaryText.setTextIsSelectable(false)
 
             val hasSecondary = secondary.isNotBlank()
-            binding.secondaryText.isVisible = expanded && hasSecondary
+            binding.secondaryText.isVisible = hasSecondary && (expanded || notesMode)
+            binding.secondaryText.maxLines = if (expanded) Int.MAX_VALUE else PREVIEW_LINES
+            binding.secondaryText.ellipsize = TextUtils.TruncateAt.END
             binding.secondaryText.text = secondary
 
             binding.notePagePill.text = context.getString(R.string.bookmark_page_label, item.pageIndex + 1)
@@ -159,5 +162,6 @@ class UserNoteAdapter(
 
     private companion object {
         const val COLLAPSED_LINES = 3
+        const val PREVIEW_LINES = 1
     }
 }

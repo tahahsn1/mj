@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.gitlab.mudlej.MjPdfReader.core.crash.CrashReporting
 import com.gitlab.mudlej.MjPdfReader.core.process.AppProcess
+import com.gitlab.mudlej.MjPdfReader.core.ui.ColorThemes
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.AutoBackupScheduler
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
@@ -29,6 +30,7 @@ class App : Application() {
             installDebugThreadPolicy()
             val preferences = Preferences(PreferenceManager.getDefaultSharedPreferences(this))
             AppCompatDelegate.setDefaultNightMode(PdfThemeController.interfaceNightMode(preferences))
+            ColorThemes.install(this)
             if (preferences.getAutoBackupEnabled()) {
                 AutoBackupScheduler.ensureScheduled(this, preferences.getAutoBackupHour(), preferences.getAutoBackupMinute())
             }

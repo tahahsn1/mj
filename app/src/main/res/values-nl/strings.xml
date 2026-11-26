@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Kies je acties voor de werkbalk en snelkoppelingsbalk</string>
     <string name="intro_custom_direction">Horizontaal, verticaal of van rechts naar links lezen</string>
     <string name="intro_custom_controls">Helderheid, zoom-vergrendeling en bediening voor volledig scherm</string>
-    <string name="intro_custom_colors">Dynamische kleuren die passen bij je apparaat</string>
+    <string name="intro_custom_colors">Kleurthema\'s, of dynamische kleuren die passen bij je apparaat</string>
     <string name="intro_skip">Overslaan</string>
     <string name="intro_next">Volgende</string>
     <string name="intro_get_started">Aan de slag</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Aanpassing</string>
     <string name="features_topic_custom_subtitle">Thema\'s, knoppen en geheugen per document</string>
     <string name="features_custom_colors_title">Thema\'s en dynamische kleuren</string>
-    <string name="features_custom_colors_body">Licht, donker of systeem volgen, met dynamische kleuren afkomstig van je apparaat op Android 12 en nieuwer.</string>
+    <string name="features_custom_colors_body">Licht, donker of systeem volgen. Behoud de MJ PDF-kleuren, kies een van de twaalf vooraf ingestelde kleurthema\'s of gebruik dynamische kleuren van je apparaat op Android 12 en nieuwer.</string>
     <string name="features_custom_toolbar_title">Werkbalkknoppen</string>
     <string name="features_custom_toolbar_body">Kies de twee acties in de werkbalk van de lezer met Primaire en Secundaire werkbalkknop.\nElke actie kan daar komen, van Schermopname tot Incognito.</string>
     <string name="features_custom_shortcut_title">Snelkoppelingsbalk</string>
@@ -677,6 +677,12 @@
     <string name="scrolling_info_reading_percentage">Leespercentage</string>
     <string name="auto_full_screen">Autom. Volledig scherm</string>
     <string name="auto_full_screen_summary">Wanneer een document wordt geopend, schakelt het automatisch naar de modus Volledig scherm.</string>
+    <string name="remember_fullscreen_settings">Instellingen voor volledig scherm onthouden</string>
+    <string name="remember_fullscreen_settings_summary">Bied bij het openen van volledig scherm aan om je laatste vergrendelingen en helderheid te herstellen.</string>
+    <string name="fullscreen_memory_restore_prompt">%1$s herstellen?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Rotatievergrendeling</string>
+    <string name="fullscreen_memory_start_fresh">Opnieuw beginnen</string>
     <string name="always_horizontal">Altijd in horizontale modus</string>
     <string name="always_horizontal_summary">Altijd de landschaps- / horizontale modus gebruiken in plaats van de portretmodus.</string>
     <string name="dark_theme_for_app">UI volgt Systeemthema</string>
@@ -726,6 +732,9 @@
     <string name="pdf_page_size">Paginaformaat</string>
     <string name="pdf_page_size_mixed">Gemengd</string>
     <string name="pdf_fonts">Lettertypen</string>
+    <string name="file_properties_section_document">Document</string>
+    <string name="file_properties_section_dates">Datums</string>
+    <string name="file_properties_section_technical">Technisch</string>
     <string name="font_embedded">ingesloten</string>
     <string name="font_not_embedded">niet ingesloten</string>
     <string name="reload_pdf">PDF Opnieuw laden</string>
@@ -961,6 +970,20 @@
     <string name="reading_section_layout">Lay-out en oriëntatie</string>
     <string name="reading_section_session">Sessie</string>
     <string name="appearance_section_theme">Thema</string>
+    <string name="color_theme_title">Kleurthema</string>
+    <string name="color_theme_dynamic">Dynamisch</string>
+    <string name="color_theme_ruby">Robijn</string>
+    <string name="color_theme_sunset">Avondrood</string>
+    <string name="color_theme_sand">Zand</string>
+    <string name="color_theme_olive">Olijf</string>
+    <string name="color_theme_forest">Bos</string>
+    <string name="color_theme_mint">Munt</string>
+    <string name="color_theme_lagoon">Lagune</string>
+    <string name="color_theme_ocean">Oceaan</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_lavender">Lavendel</string>
+    <string name="color_theme_rose">Roos</string>
+    <string name="color_theme_graphite">Grafiet</string>
     <string name="appearance_section_rendering">Rendering</string>
     <string name="appearance_section_page">Paginaweergave</string>
     <string name="privacy_section_privacy">Privacy</string>
@@ -1073,7 +1096,7 @@
         <item quantity="other">%d seconden</item>
     </plurals>
     <string name="rounded_page_corners">Paginahoeken afronden</string>
-    <string name="rounded_page_corners_summary">Wordt automatisch uitgeschakeld terwijl marges verborgen zijn</string>
+    <string name="rounded_page_corners_summary">Wordt automatisch uitgeschakeld in volledig scherm en terwijl marges verborgen zijn</string>
     <string name="auto_scroll_reverse">Richting omkeren</string>
     <string name="auto_scroll_slower">Langzamer</string>
     <string name="auto_scroll_faster">Sneller</string>

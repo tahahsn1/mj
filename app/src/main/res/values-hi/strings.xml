@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">अपनी टूलबार और शॉर्टकट बार कार्रवाइयाँ चुनें</string>
     <string name="intro_custom_direction">क्षैतिज, लंबवत या दाएँ से बाएँ पढ़ना</string>
     <string name="intro_custom_controls">चमक, ज़ूम लॉक और फुलस्क्रीन नियंत्रण</string>
-    <string name="intro_custom_colors">डायनामिक रंग जो आपके डिवाइस से मेल खाते हैं</string>
+    <string name="intro_custom_colors">कलर थीम, या आपके डिवाइस से मेल खाते डायनामिक रंग</string>
     <string name="intro_skip">छोड़ें</string>
     <string name="intro_next">अगला</string>
     <string name="intro_get_started">शुरू करें</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">अनुकूलन</string>
     <string name="features_topic_custom_subtitle">थीम, बटन और प्रति दस्तावेज़ मेमोरी</string>
     <string name="features_custom_colors_title">थीम और डायनामिक रंग</string>
-    <string name="features_custom_colors_body">लाइट, डार्क या सिस्टम के अनुसार, Android 12 और नए संस्करणों पर आपके डिवाइस से लिए गए डायनामिक रंगों के साथ।</string>
+    <string name="features_custom_colors_body">लाइट, डार्क या सिस्टम के अनुसार। MJ PDF के रंग रखें, पहले से तय 12 कलर थीम में से कोई चुनें, या Android 12 और नए संस्करणों पर अपने डिवाइस से लिए गए डायनामिक रंगों का उपयोग करें।</string>
     <string name="features_custom_toolbar_title">टूलबार बटन</string>
     <string name="features_custom_toolbar_body">प्राथमिक और द्वितीयक टूलबार बटन के साथ रीडर टूलबार में रहने वाली दो कार्रवाइयाँ चुनें।\nस्क्रीनशॉट से लेकर गुप्त मोड तक कोई भी कार्रवाई वहाँ जा सकती है।</string>
     <string name="features_custom_shortcut_title">शॉर्टकट बार</string>
@@ -677,6 +677,12 @@
     <string name="scrolling_info_reading_percentage">पढ़ने का प्रतिशत</string>
     <string name="auto_full_screen">स्वचालित पूर्ण स्क्रीन</string>
     <string name="auto_full_screen_summary">जब कोई दस्तावेज़ खोला जाता है, स्वचालित रूप से पूर्ण स्क्रीन मोड को टॉगल करें।</string>
+    <string name="remember_fullscreen_settings">पूर्ण स्क्रीन सेटिंग याद रखें</string>
+    <string name="remember_fullscreen_settings_summary">पूर्ण स्क्रीन में जाते समय पिछले लॉक और ब्राइटनेस को पुनर्स्थापित करने का विकल्प दें।</string>
+    <string name="fullscreen_memory_restore_prompt">%1$s पुनर्स्थापित करें?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">रोटेशन लॉक</string>
+    <string name="fullscreen_memory_start_fresh">नए सिरे से शुरू करें</string>
     <string name="always_horizontal">हमेशा क्षैतिज मोड में</string>
     <string name="always_horizontal_summary">पोर्ट्रेट मोड के बजाय हमेशा लैंडस्केप / क्षैतिज मोड का उपयोग करें।</string>
     <string name="dark_theme_for_app">यूआई सिस्टम थीम का अनुसरण करता है</string>
@@ -726,6 +732,9 @@
     <string name="pdf_page_size">पृष्ठ आकार</string>
     <string name="pdf_page_size_mixed">मिश्रित</string>
     <string name="pdf_fonts">फ़ॉन्ट्स</string>
+    <string name="file_properties_section_document">दस्तावेज़</string>
+    <string name="file_properties_section_dates">तिथियां</string>
+    <string name="file_properties_section_technical">तकनीकी</string>
     <string name="font_embedded">एम्बेडेड</string>
     <string name="font_not_embedded">एम्बेडेड नहीं</string>
     <string name="reload_pdf">पीडीएफ रीलोड करें</string>
@@ -961,6 +970,20 @@
     <string name="reading_section_layout">लेआउट और अभिविन्यास</string>
     <string name="reading_section_session">सत्र</string>
     <string name="appearance_section_theme">थीम</string>
+    <string name="color_theme_title">कलर थीम</string>
+    <string name="color_theme_dynamic">डायनामिक</string>
+    <string name="color_theme_ruby">माणिक</string>
+    <string name="color_theme_sunset">सूर्यास्त</string>
+    <string name="color_theme_sand">रेत</string>
+    <string name="color_theme_olive">जैतून</string>
+    <string name="color_theme_forest">जंगल</string>
+    <string name="color_theme_mint">पुदीना</string>
+    <string name="color_theme_lagoon">लैगून</string>
+    <string name="color_theme_ocean">सागर</string>
+    <string name="color_theme_indigo">नील</string>
+    <string name="color_theme_lavender">लैवेंडर</string>
+    <string name="color_theme_rose">गुलाब</string>
+    <string name="color_theme_graphite">ग्रेफ़ाइट</string>
     <string name="appearance_section_rendering">रेंडरिंग</string>
     <string name="appearance_section_page">पेज प्रदर्शन</string>
     <string name="privacy_section_privacy">गोपनीयता</string>
@@ -1073,7 +1096,7 @@
         <item quantity="other">%d सेकंड</item>
     </plurals>
     <string name="rounded_page_corners">पृष्ठ के कोने गोल करें</string>
-    <string name="rounded_page_corners_summary">मार्जिन छुपे होने पर अपने आप बंद हो जाता है</string>
+    <string name="rounded_page_corners_summary">फुलस्क्रीन में और मार्जिन छुपे होने पर अपने आप बंद हो जाता है</string>
     <string name="auto_scroll_reverse">दिशा उलटें</string>
     <string name="auto_scroll_slower">धीमा</string>
     <string name="auto_scroll_faster">तेज़</string>

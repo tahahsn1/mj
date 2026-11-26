@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">自选工具栏和快捷栏操作</string>
     <string name="intro_custom_direction">横向、纵向或从右到左阅读</string>
     <string name="intro_custom_controls">亮度、缩放锁定和全屏控制</string>
-    <string name="intro_custom_colors">与设备相匹配的动态颜色</string>
+    <string name="intro_custom_colors">配色主题，或与设备相匹配的动态颜色</string>
     <string name="intro_skip">跳过</string>
     <string name="intro_next">下一步</string>
     <string name="intro_get_started">开始使用</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">自定义</string>
     <string name="features_topic_custom_subtitle">主题、按钮和按文档记忆</string>
     <string name="features_custom_colors_title">主题与动态颜色</string>
-    <string name="features_custom_colors_body">浅色、深色或跟随系统，在 Android 12 及更新版本上支持从设备取色的动态颜色。</string>
+    <string name="features_custom_colors_body">浅色、深色或跟随系统。可保留 MJ PDF 配色，选择 12 种预设配色主题，或在 Android 12 及更新版本上使用从设备取色的动态颜色。</string>
     <string name="features_custom_toolbar_title">工具栏按钮</string>
     <string name="features_custom_toolbar_body">通过主要和次要工具栏按钮选择工具栏中的两个操作。\n从截图到无痕模式，任何操作都可以放在那里。</string>
     <string name="features_custom_shortcut_title">快捷栏</string>
@@ -677,6 +677,12 @@
     <string name="scrolling_info_reading_percentage">阅读百分比</string>
     <string name="auto_full_screen">自动全屏</string>
     <string name="auto_full_screen_summary">当文档被打开时，自动切换至全屏模式。</string>
+    <string name="remember_fullscreen_settings">记住全屏设置</string>
+    <string name="remember_fullscreen_settings_summary">进入全屏时，提示恢复上次的锁定和亮度设置。</string>
+    <string name="fullscreen_memory_restore_prompt">恢复%1$s？</string>
+    <string name="fullscreen_memory_item_separator">"、"</string>
+    <string name="fullscreen_memory_rotation_lock">旋转锁定</string>
+    <string name="fullscreen_memory_start_fresh">重新开始</string>
     <string name="always_horizontal">总是使用横屏模式</string>
     <string name="always_horizontal_summary">总是使用横屏模式而不是竖屏模式。</string>
     <string name="dark_theme_for_app">UI 跟随系统主题</string>
@@ -726,6 +732,9 @@
     <string name="pdf_page_size">页面大小</string>
     <string name="pdf_page_size_mixed">混合</string>
     <string name="pdf_fonts">字体</string>
+    <string name="file_properties_section_document">文档</string>
+    <string name="file_properties_section_dates">日期</string>
+    <string name="file_properties_section_technical">技术信息</string>
     <string name="font_embedded">已内嵌</string>
     <string name="font_not_embedded">未内嵌</string>
     <string name="reload_pdf">重新加载 PDF 文档</string>
@@ -952,6 +961,20 @@
     <string name="reading_section_layout">布局与方向</string>
     <string name="reading_section_session">会话</string>
     <string name="appearance_section_theme">主题</string>
+    <string name="color_theme_title">配色主题</string>
+    <string name="color_theme_dynamic">动态</string>
+    <string name="color_theme_ruby">红宝石</string>
+    <string name="color_theme_sunset">日落</string>
+    <string name="color_theme_sand">沙色</string>
+    <string name="color_theme_olive">橄榄</string>
+    <string name="color_theme_forest">森林</string>
+    <string name="color_theme_mint">薄荷</string>
+    <string name="color_theme_lagoon">泻湖</string>
+    <string name="color_theme_ocean">海洋</string>
+    <string name="color_theme_indigo">靛蓝</string>
+    <string name="color_theme_lavender">薰衣草</string>
+    <string name="color_theme_rose">玫瑰</string>
+    <string name="color_theme_graphite">石墨</string>
     <string name="appearance_section_rendering">渲染</string>
     <string name="appearance_section_page">页面显示</string>
     <string name="privacy_section_privacy">隐私</string>
@@ -1063,7 +1086,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <string name="rounded_page_corners">圆角页面</string>
-    <string name="rounded_page_corners_summary">隐藏页边距时自动关闭</string>
+    <string name="rounded_page_corners_summary">全屏及隐藏页边距时自动关闭</string>
     <string name="auto_scroll_reverse">反转方向</string>
     <string name="auto_scroll_slower">减速</string>
     <string name="auto_scroll_faster">加速</string>

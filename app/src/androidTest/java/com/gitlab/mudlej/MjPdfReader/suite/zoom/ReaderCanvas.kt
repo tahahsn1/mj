@@ -64,6 +64,10 @@ object ReaderCanvas {
         TestEnvironment.onMainThread { pdfView().debugSetZoomAtPageOrigin(pageIndex, zoom) }
     }
 
+    fun restOnPage(pageIndex: Int) {
+        TestEnvironment.onMainThread { pdfView().jumpTo(pageIndex, false) }
+    }
+
     fun tap(point: PointF) {
         onView(withId(R.id.pdfView)).perform(TouchActions.click(coordinates(point)))
     }

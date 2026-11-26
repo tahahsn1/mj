@@ -65,6 +65,14 @@ class TextModeRobot {
     fun finish() {
         if (!isShowing()) return
         TestEnvironment.uiDevice.pressBack()
+        TestEnvironment.waitForIdleSync()
+        val backOnlyEndedTheSelection = TestEnvironment.onMainThread {
+            TestEnvironment.resumedActivityOfType(TextModeActivity::class.java)?.isFinishing == false
+        }
+        if (backOnlyEndedTheSelection) {
+            awaitActionModeGone()
+            TestEnvironment.uiDevice.pressBack()
+        }
         awaitFinished()
     }
 

@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Araç çubuğu ve kısayol çubuğu eylemlerinizi seçin</string>
     <string name="intro_custom_direction">Yatay, dikey veya sağdan sola okuma</string>
     <string name="intro_custom_controls">Parlaklık, yakınlaştırma kilidi ve tam ekran kontrolleri</string>
-    <string name="intro_custom_colors">Cihazınızla eşleşen dinamik renkler</string>
+    <string name="intro_custom_colors">Renk temaları veya cihazınızla eşleşen dinamik renkler</string>
     <string name="intro_skip">Atla</string>
     <string name="intro_next">İleri</string>
     <string name="intro_get_started">Başlayın</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Özelleştirme</string>
     <string name="features_topic_custom_subtitle">Temalar, düğmeler ve belgeye özel hafıza</string>
     <string name="features_custom_colors_title">Temalar ve dinamik renkler</string>
-    <string name="features_custom_colors_body">Android 12 ve üzerinde cihazınızdan alınan dinamik renklerle açık, koyu veya sistemi takip et.</string>
+    <string name="features_custom_colors_body">Açık, koyu veya sistemi takip et. MJ PDF renklerini koruyun, 12 hazır renk temasından birini seçin ya da Android 12 ve üzerinde cihazınızdan alınan dinamik renkleri kullanın.</string>
     <string name="features_custom_toolbar_title">Araç çubuğu düğmeleri</string>
     <string name="features_custom_toolbar_body">Birincil ve İkincil Araç Çubuğu Düğmesi ile okuyucu araç çubuğunda yer alan iki eylemi seçin.\nEkran Görüntüsünden Gizli Moda kadar herhangi bir eylem oraya konabilir.</string>
     <string name="features_custom_shortcut_title">Kısayol çubuğu</string>
@@ -677,6 +677,12 @@
     <string name="scrolling_info_reading_percentage">Okuma yüzdesi</string>
     <string name="auto_full_screen">Otomatik Tam Ekran</string>
     <string name="auto_full_screen_summary">Bir belge açıldığında, otomatik olarak Tam Ekran moduna geçiş yapar.</string>
+    <string name="remember_fullscreen_settings">Tam Ekran Ayarlarını Hatırla</string>
+    <string name="remember_fullscreen_settings_summary">Tam Ekrana girerken son kilitleri ve parlaklığı geri yüklemeyi öner.</string>
+    <string name="fullscreen_memory_restore_prompt">%1$s geri yüklensin mi?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Döndürme Kilidi</string>
+    <string name="fullscreen_memory_start_fresh">Sıfırdan Başla</string>
     <string name="always_horizontal">Her Zaman Yatay Modda</string>
     <string name="always_horizontal_summary">Portre modu yerine her zaman manzara / yatay modu kullanın.</string>
     <string name="dark_theme_for_app">UI Sistem Temasını Takip Ediyor</string>
@@ -726,6 +732,9 @@
     <string name="pdf_page_size">Sayfa boyutu</string>
     <string name="pdf_page_size_mixed">Karışık</string>
     <string name="pdf_fonts">Yazı tipleri</string>
+    <string name="file_properties_section_document">Belge</string>
+    <string name="file_properties_section_dates">Tarihler</string>
+    <string name="file_properties_section_technical">Teknik</string>
     <string name="font_embedded">gömülü</string>
     <string name="font_not_embedded">gömülü değil</string>
     <string name="reload_pdf">PDF\'i Yeniden Yükle</string>
@@ -961,6 +970,20 @@
     <string name="reading_section_layout">Düzen ve Yönlendirme</string>
     <string name="reading_section_session">Oturum</string>
     <string name="appearance_section_theme">Tema</string>
+    <string name="color_theme_title">Renk Teması</string>
+    <string name="color_theme_dynamic">Dinamik</string>
+    <string name="color_theme_ruby">Yakut</string>
+    <string name="color_theme_sunset">Gün Batımı</string>
+    <string name="color_theme_sand">Kum</string>
+    <string name="color_theme_olive">Zeytin</string>
+    <string name="color_theme_forest">Orman</string>
+    <string name="color_theme_mint">Nane</string>
+    <string name="color_theme_lagoon">Lagün</string>
+    <string name="color_theme_ocean">Okyanus</string>
+    <string name="color_theme_indigo">Çivit</string>
+    <string name="color_theme_lavender">Lavanta</string>
+    <string name="color_theme_rose">Gül</string>
+    <string name="color_theme_graphite">Grafit</string>
     <string name="appearance_section_rendering">İşleme</string>
     <string name="appearance_section_page">Sayfa Görünümü</string>
     <string name="privacy_section_privacy">Gizlilik</string>
@@ -1073,7 +1096,7 @@
         <item quantity="other">%d saniye</item>
     </plurals>
     <string name="rounded_page_corners">Sayfa Köşelerini Yuvarla</string>
-    <string name="rounded_page_corners_summary">Kenar boşlukları gizliyken otomatik olarak kapanır</string>
+    <string name="rounded_page_corners_summary">Tam ekranda ve kenar boşlukları gizliyken otomatik olarak kapanır</string>
     <string name="auto_scroll_reverse">Yönü ters çevir</string>
     <string name="auto_scroll_slower">Daha yavaş</string>
     <string name="auto_scroll_faster">Daha hızlı</string>

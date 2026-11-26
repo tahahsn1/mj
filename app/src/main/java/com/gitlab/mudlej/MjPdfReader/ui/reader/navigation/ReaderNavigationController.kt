@@ -174,6 +174,15 @@ class ReaderNavigationController(
         searchNavigationController.startQuery(query, ignoreAccents)
     }
 
+    fun setAsideJumpBackPopups(): () -> Unit {
+        tableOfContentsSnackbar.setAside()
+        linkJumpSnackbar.setAside()
+        return {
+            tableOfContentsSnackbar.bringBack()
+            linkJumpSnackbar.bringBack()
+        }
+    }
+
     fun dismissJumpBackPopupsIfDisabled() {
         if (pref.getShowJumpBackPopup()) return
         tableOfContentsSnackbar.dismiss()

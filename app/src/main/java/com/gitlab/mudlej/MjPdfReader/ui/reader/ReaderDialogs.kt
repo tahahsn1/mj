@@ -17,10 +17,8 @@ import com.gitlab.mudlej.MjPdfReader.core.io.convertDateString
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
-import com.gitlab.mudlej.MjPdfReader.databinding.DialogFilePropertiesBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogPageTextBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogReaderSearchBinding
-import com.gitlab.mudlej.MjPdfReader.databinding.ItemFilePropertyBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.PasswordDialogBinding
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -43,11 +41,7 @@ fun showMetaDialog(
         return
     }
     try {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.file_properties)
-            .setView(createMetadataView(context, meta, fileName, fileSizeBytes, pageSize, fonts, filePath))
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        showFilePropertiesSheet(context, filePropertySections(context, meta, fileName, fileSizeBytes, pageSize, fonts, filePath))
     }
     catch (throwable: Throwable) {
         Log.e(TAG, "showMetaDialog: Failed to show File Properties Dialog", throwable)
@@ -55,7 +49,7 @@ fun showMetaDialog(
     }
 }
 
-private fun createMetadataView(
+private fun filePropertySections(
     context: Context,
     meta: PdfDocument.Meta,
     fileName: String?,
@@ -63,34 +57,47 @@ private fun createMetadataView(
     pageSize: String?,
     fonts: String?,
     filePath: String?,
-): View {
-    val inflater = LayoutInflater.from(context)
-    val binding = DialogFilePropertiesBinding.inflate(inflater)
-    val rows = listOf(
-        R.string.pdf_file_name to fileName,
-        R.string.pdf_file_path to filePath,
-        R.string.pdf_title to meta.title,
-        R.string.pdf_author to meta.author,
-        R.string.pdf_pages to String.format(Locale.getDefault(), "%d", meta.totalPages),
-        R.string.pdf_page_size to pageSize,
-        R.string.pdf_subject to meta.subject,
-        R.string.pdf_keywords to meta.keywords,
-        R.string.pdf_created to (convertDateString(meta.creationDate) ?: meta.creationDate),
-        R.string.pdf_modified to (convertDateString(meta.modDate) ?: meta.modDate),
-        R.string.pdf_created_by to meta.creator,
-        R.string.pdf_produced_by to meta.producer,
-        R.string.pdf_fonts to fonts,
-        R.string.pdf_file_size to (fileSizeBytes?.let { String.format(Locale.US, "%.2f MB", it / (1024.0 * 1024.0)) } ?: "--"),
+): List<FilePropertySection> {
+    fun row(labelRes: Int, value: String?) = FileProperty(context.getString(labelRes), value)
+    return listOf(
+        FilePropertySection(
+            R.string.menu_section_file, R.drawable.ic_open_pdf,
+            listOf(
+                row(R.string.pdf_file_name, fileName),
+                row(R.string.pdf_file_path, filePath),
+                row(R.string.pdf_file_size, fileSizeBytes?.let { String.format(Locale.US, "%.2f MB", it / (1024.0 * 1024.0)) } ?: "--"),
+            ),
+        ),
+        FilePropertySection(
+            R.string.file_properties_section_document, R.drawable.ic_book_bookmark,
+            listOf(
+                row(R.string.pdf_title, meta.title),
+                row(R.string.pdf_author, meta.author),
+                row(R.string.pdf_subject, meta.subject),
+                row(R.string.pdf_keywords, meta.keywords),
+                row(R.string.pdf_pages, String.format(Locale.getDefault(), "%d", meta.totalPages)),
+                row(R.string.pdf_page_size, pageSize),
+            ),
+        ),
+        FilePropertySection(
+            R.string.file_properties_section_dates, R.drawable.ic_history,
+            listOf(
+                row(R.string.pdf_created, convertDateString(meta.creationDate) ?: meta.creationDate),
+                row(R.string.pdf_modified, convertDateString(meta.modDate) ?: meta.modDate),
+            ),
+        ),
+        FilePropertySection(
+            R.string.file_properties_section_technical, R.drawable.ic_settings,
+            listOf(
+                row(R.string.pdf_created_by, meta.creator),
+                row(R.string.pdf_produced_by, meta.producer),
+                row(R.string.pdf_fonts, fonts),
+            ),
+        ),
     )
-    rows.filterNot { (_, value) -> value.isNullOrBlank() }.forEach { (labelRes, value) ->
-        val row = ItemFilePropertyBinding.inflate(inflater, binding.filePropertiesList, true)
-        row.propertyLabel.setText(labelRes)
-        row.propertyValue.text = value
-    }
-    return binding.root
 }
 
-fun showHowToExitFullscreenDialog(context: Context, pref: Preferences) {
+fun showHowToExitFullscreenDialog(context: Context, pref: Preferences, onDismiss: () -> Unit = {}) {
     MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_App_MaterialAlertDialog_NegativeMain)
         .setTitle(context.getString(R.string.exit_fullscreen_title))
         .setMessage(context.getString(R.string.exit_fullscreen_message))
@@ -98,6 +105,7 @@ fun showHowToExitFullscreenDialog(context: Context, pref: Preferences) {
             pref.setShowExitFullscreenTip(false)
         }
         .setNegativeButton(context.getString(R.string.ok)) { dialog: DialogInterface, _ -> dialog.dismiss() }
+        .setOnDismissListener { onDismiss() }
         .create()
         .show()
 }

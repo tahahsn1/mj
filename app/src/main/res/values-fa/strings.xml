@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">کنش‌های نوار ابزار و نوار میانبر خود را انتخاب کنید</string>
     <string name="intro_custom_direction">خواندن افقی، عمودی یا راست‌به‌چپ</string>
     <string name="intro_custom_controls">کنترل‌های روشنایی، قفل بزرگنمایی و تمام‌صفحه</string>
-    <string name="intro_custom_colors">رنگ‌های پویا که با دستگاه شما همخوانی دارند</string>
+    <string name="intro_custom_colors">پوسته‌های رنگی، یا رنگ‌های پویا که با دستگاه شما همخوانی دارند</string>
     <string name="intro_skip">رد کردن</string>
     <string name="intro_next">بعدی</string>
     <string name="intro_get_started">شروع کنید</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">شخصی‌سازی</string>
     <string name="features_topic_custom_subtitle">پوسته‌ها، دکمه‌ها و حافظه مخصوص سند</string>
     <string name="features_custom_colors_title">پوسته‌ها و رنگ‌های پویا</string>
-    <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه، با رنگ‌های پویا گرفته‌شده از دستگاه شما در اندروید ۱۲ و جدیدتر.</string>
+    <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه. رنگ‌های MJ PDF را نگه دارید، یکی از ۱۲ پوسته رنگی از پیش تعیین‌شده را انتخاب کنید یا از رنگ‌های پویای گرفته‌شده از دستگاه خود در اندروید ۱۲ و جدیدتر استفاده کنید.</string>
     <string name="features_custom_toolbar_title">دکمه‌های نوار ابزار</string>
     <string name="features_custom_toolbar_body">دو کنشی که در نوار ابزار خواننده جای می‌گیرند را با دکمه نوار ابزار اصلی و ثانویه انتخاب کنید.\nهر کنشی می‌تواند آنجا برود، از تصویر صفحه تا ناشناس.</string>
     <string name="features_custom_shortcut_title">نوار میانبر</string>
@@ -677,6 +677,12 @@
     <string name="scrolling_info_reading_percentage">درصد خواندن</string>
     <string name="auto_full_screen">تمام‌صفحه خودکار</string>
     <string name="auto_full_screen_summary">هنگامی که سندی باز می‌شود، به طور خودکار حالت تمام‌صفحه روشن شود.</string>
+    <string name="remember_fullscreen_settings">به‌خاطر سپردن تنظیمات تمام‌صفحه</string>
+    <string name="remember_fullscreen_settings_summary">هنگام ورود به حالت تمام‌صفحه، بازنشانی آخرین قفل‌ها و روشنایی پیشنهاد شود.</string>
+    <string name="fullscreen_memory_restore_prompt">%1$s بازنشانی شود؟</string>
+    <string name="fullscreen_memory_item_separator">"، "</string>
+    <string name="fullscreen_memory_rotation_lock">قفل چرخش</string>
+    <string name="fullscreen_memory_start_fresh">شروع از نو</string>
     <string name="always_horizontal">همیشه در حالت افقی</string>
     <string name="always_horizontal_summary">همیشه حالت افقی را به جای حالت عمودی به کار بگیرید.</string>
     <string name="dark_theme_for_app">رابط کاربری از پوسته سامانه پیروی کند</string>
@@ -726,6 +732,9 @@
     <string name="pdf_page_size">اندازه صفحه</string>
     <string name="pdf_page_size_mixed">ترکیبی</string>
     <string name="pdf_fonts">قلم‌ها</string>
+    <string name="file_properties_section_document">سند</string>
+    <string name="file_properties_section_dates">تاریخ‌ها</string>
+    <string name="file_properties_section_technical">فنی</string>
     <string name="font_embedded">جاسازی‌شده</string>
     <string name="font_not_embedded">جاسازی‌نشده</string>
     <string name="reload_pdf">بارگذاری دوباره PDF</string>
@@ -961,6 +970,20 @@
     <string name="reading_section_layout">چیدمان و جهت</string>
     <string name="reading_section_session">نشست</string>
     <string name="appearance_section_theme">پوسته</string>
+    <string name="color_theme_title">پوسته رنگی</string>
+    <string name="color_theme_dynamic">پویا</string>
+    <string name="color_theme_ruby">یاقوتی</string>
+    <string name="color_theme_sunset">غروب</string>
+    <string name="color_theme_sand">شن</string>
+    <string name="color_theme_olive">زیتونی</string>
+    <string name="color_theme_forest">جنگل</string>
+    <string name="color_theme_mint">نعناعی</string>
+    <string name="color_theme_lagoon">تالاب</string>
+    <string name="color_theme_ocean">اقیانوس</string>
+    <string name="color_theme_indigo">نیلی</string>
+    <string name="color_theme_lavender">اسطوخودوس</string>
+    <string name="color_theme_rose">رز</string>
+    <string name="color_theme_graphite">گرافیت</string>
     <string name="appearance_section_rendering">رندر</string>
     <string name="appearance_section_page">نمایش صفحه</string>
     <string name="privacy_section_privacy">حریم خصوصی</string>
@@ -1073,7 +1096,7 @@
         <item quantity="other">%d ثانیه</item>
     </plurals>
     <string name="rounded_page_corners">گرد کردن گوشه‌های صفحه</string>
-    <string name="rounded_page_corners_summary">وقتی حاشیه‌ها پنهان هستند به‌طور خودکار خاموش می‌شود</string>
+    <string name="rounded_page_corners_summary">در تمام‌صفحه و وقتی حاشیه‌ها پنهان هستند به‌طور خودکار خاموش می‌شود</string>
     <string name="auto_scroll_reverse">وارونه کردن جهت</string>
     <string name="auto_scroll_slower">کندتر</string>
     <string name="auto_scroll_faster">سریع‌تر</string>

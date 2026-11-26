@@ -11,9 +11,9 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
 
     fun entries(): List<SettingEntry> {
         return listOf(
-            homeEntries(),
             appearanceEntries(),
             readingEntries(),
+            homeEntries(),
             controlEntries(),
             textEntries(),
             highlightingEntries(),
@@ -95,6 +95,7 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ) { breadcrumb ->
                 pdfPagesThemePreference(breadcrumb = breadcrumb)
             },
+            colorThemeEntry(),
             switchEntry(
                 page = SettingsPage.APPEARANCE,
                 titleRes = R.string.keep_image_colors_title,
@@ -355,6 +356,27 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 summaryRes = R.string.auto_full_screen_summary,
                 keywords = listOf("fullscreen", "startup", "open"),
             ),
+            SettingEntry(
+                page = SettingsPage.CUSTOMIZE_CONTROLS,
+                titleRes = R.string.remember_fullscreen_settings,
+                summaryRes = R.string.remember_fullscreen_settings_summary,
+                keywords = listOf("fullscreen", "restore", "zoom lock", "horizontal lock", "rotation", "brightness"),
+            ) { breadcrumb ->
+                switchPreference(
+                    titleRes = R.string.remember_fullscreen_settings,
+                    key = Preferences.rememberFullscreenSettingsKey,
+                    defaultValue = Preferences.rememberFullscreenSettingsDefault,
+                    summaryRes = R.string.remember_fullscreen_settings_summary,
+                    breadcrumb = breadcrumb,
+                ).apply {
+                    setOnPreferenceChangeListener { _, newValue ->
+                        if (newValue == false) {
+                            preferences.clearSavedFullscreenSettings()
+                        }
+                        true
+                    }
+                }
+            },
             SettingEntry(
                 page = SettingsPage.CUSTOMIZE_CONTROLS,
                 titleRes = R.string.hide_delay_title,
@@ -684,6 +706,17 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             sectionRes = R.string.appearance_section_theme,
         ) { breadcrumb ->
             interfaceThemePreference(breadcrumb = breadcrumb)
+        }
+    }
+
+    private fun colorThemeEntry(): SettingEntry {
+        return SettingEntry(
+            page = SettingsPage.APPEARANCE,
+            titleRes = R.string.color_theme_title,
+            keywords = listOf("ui", "theme", "color", "colour", "palette", "dynamic", "material", "accent"),
+            sectionRes = R.string.appearance_section_theme,
+        ) { breadcrumb ->
+            colorThemePreference(breadcrumb = breadcrumb)
         }
     }
 

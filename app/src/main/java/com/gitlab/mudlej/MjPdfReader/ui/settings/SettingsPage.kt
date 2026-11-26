@@ -12,12 +12,6 @@ enum class SettingsPage(
     @DrawableRes val iconRes: Int,
     val group: SettingsPageGroup,
 ) {
-    HOME(
-        R.string.settings_home,
-        R.string.settings_home_summary,
-        R.drawable.ic_grid_view,
-        SettingsPageGroup.READING,
-    ),
     APPEARANCE(
         R.string.settings_appearance,
         R.string.settings_appearance_summary,
@@ -28,6 +22,12 @@ enum class SettingsPage(
         R.string.settings_reading,
         R.string.settings_reading_summary,
         R.drawable.ic_book_bookmark,
+        SettingsPageGroup.READING,
+    ),
+    HOME(
+        R.string.settings_home,
+        R.string.settings_home_summary,
+        R.drawable.ic_grid_view,
         SettingsPageGroup.READING,
     ),
     CUSTOMIZE_CONTROLS(

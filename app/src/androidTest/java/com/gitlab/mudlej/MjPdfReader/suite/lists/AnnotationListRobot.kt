@@ -120,6 +120,10 @@ abstract class AnnotationListRobot(
 
     fun rowSecondaryVisible(position: Int): Boolean = rowChildVisible(position, R.id.secondaryText)
 
+    fun rowSecondaryMaxLines(position: Int): Int = TestEnvironment.onMainThread {
+        requireRowChild<TextView>(position, R.id.secondaryText).maxLines
+    }
+
     fun rowSecondaryIsItalic(position: Int): Boolean = TestEnvironment.onMainThread {
         requireRowChild<TextView>(position, R.id.secondaryText).typeface?.isItalic == true
     }

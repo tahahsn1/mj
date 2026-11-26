@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -113,6 +114,7 @@ class ThemeAndCropBaselineTest : BaselineTestCase() {
             mapOf(
                 Preferences.pdfPagesThemeKey to Preferences.themeSystem,
                 Preferences.interfaceThemeKey to Preferences.themeDark,
+                Preferences.pageBackgroundModeKey to PageBackgroundMode.PDF_THEME.name,
             )
         )
         openGoldenBookPage()
@@ -269,7 +271,12 @@ class ThemeAndCropBaselineTest : BaselineTestCase() {
     @TestId("VIS-56")
     fun theDarkPagesThemeInvertsAnImageOnlyPage() {
         systemNightMode.requireNightModeOff()
-        SettingsSeeder.seed(Preferences.pdfPagesThemeKey, Preferences.themeDark)
+        SettingsSeeder.seedAll(
+            mapOf(
+                Preferences.pdfPagesThemeKey to Preferences.themeDark,
+                Preferences.keepImageColorsInDarkThemeKey to false,
+            )
+        )
         openFullscreenPage(BaselineFixtures.SCANNED)
 
         val capture = captureScreen()
@@ -301,8 +308,8 @@ class ThemeAndCropBaselineTest : BaselineTestCase() {
         )
         assertTrue("the reader configuration carries the night bit", ViewUi.uiModeNight())
         assertEquals(
-            "the explicit light PDF theme keeps the page surround light",
-            Preferences.pdfDarkBackgroundColor,
+            "the default Background Around Pages setting follows the dark interface theme",
+            Preferences.pdfLightBackgroundColor,
             ViewUi.pdfViewBackgroundColor(),
         )
 

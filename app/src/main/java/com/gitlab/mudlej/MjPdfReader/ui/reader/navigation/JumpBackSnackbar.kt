@@ -2,21 +2,19 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.reader.navigation
 
-import android.util.TypedValue
-import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
-import com.google.android.material.button.MaterialButton
+import com.gitlab.mudlej.MjPdfReader.databinding.SnackbarJumpBackHideButtonBinding
 import com.google.android.material.snackbar.Snackbar
 
 class JumpBackSnackbar(private val root: View) {
 
     private var active: Snackbar? = null
+    private var lastShow: (() -> Unit)? = null
+    private var setAsideShow: (() -> Unit)? = null
 
     val isShowing: Boolean
         get() = active != null
@@ -38,100 +36,47 @@ class JumpBackSnackbar(private val root: View) {
                 }
             }
         })
-        val done = {
+        snackbar.setAction(root.context.getString(R.string.cleared_done)) {
             onDone?.invoke()
             snackbar.dismiss()
         }
-        val tap = {
+        val messageView = snackbar.actionMessage {
             if (dismissOnTap) {
                 snackbar.dismiss()
             }
             onTap()
         }
-        snackbar.setAction(root.context.getString(R.string.cleared_done)) { done() }
-        snackbar.actionMessage { tap() }
         if (onHideForSession != null) {
-            showWithHideButton(snackbar, message, tap, done) {
+            val content = messageView.parent as ViewGroup
+            val hide = SnackbarJumpBackHideButtonBinding.inflate(LayoutInflater.from(content.context), content, false).root
+            hide.setOnClickListener {
                 snackbar.dismiss()
                 onHideForSession()
             }
+            content.addView(hide)
         }
+        setAsideShow = null
+        lastShow = { show(message, onDone, dismissOnTap, onHideForSession, onTap) }
         snackbar.show()
     }
 
-    private fun showWithHideButton(
-        snackbar: Snackbar,
-        message: String,
-        onTap: () -> Unit,
-        onDone: () -> Unit,
-        onHide: () -> Unit,
-    ) {
-        val bar = snackbar.view as? ViewGroup ?: return
-        val stockContent = bar.getChildAt(0) as? ViewGroup ?: return
-        val stockMessage = stockContent.findViewById<TextView>(com.google.android.material.R.id.snackbar_text) ?: return
-        val stockAction = stockContent.findViewById<TextView>(com.google.android.material.R.id.snackbar_action) ?: return
-        val context = bar.context
-        stockMessage.id = View.NO_ID
-        stockAction.id = View.NO_ID
-        stockContent.visibility = View.GONE
+    fun setAside() {
+        val snackbar = active ?: return
+        setAsideShow = lastShow
+        active = null
+        snackbar.dismiss()
+    }
 
-        val stockMessageMargins = stockMessage.layoutParams as? ViewGroup.MarginLayoutParams
-        val messageView = TextView(context).apply {
-            id = com.google.android.material.R.id.snackbar_text
-            text = message
-            setPaddingRelative(
-                stockMessage.paddingStart,
-                stockMessage.paddingTop,
-                stockMessage.paddingEnd,
-                stockMessage.paddingBottom,
-            )
-            styleAsSnackbarAction(onTap)
+    fun bringBack() {
+        val again = setAsideShow ?: return
+        setAsideShow = null
+        if (root.isAttachedToWindow) {
+            again()
         }
-        val messageParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply {
-            marginStart = stockContent.paddingStart + (stockMessageMargins?.marginStart ?: 0)
-            marginEnd = stockContent.paddingEnd + (stockMessageMargins?.marginEnd ?: 0)
-        }
-
-        val stockActionMargins = stockAction.layoutParams as? ViewGroup.MarginLayoutParams
-        fun actionButton(textRes: Int, buttonId: Int, onClick: () -> Unit): MaterialButton {
-            return MaterialButton(context, null, com.google.android.material.R.attr.snackbarButtonStyle).apply {
-                id = buttonId
-                setText(textRes)
-                isAllCaps = stockAction.isAllCaps
-                setTextColor(stockAction.textColors)
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, stockAction.textSize)
-                typeface = stockAction.typeface
-                letterSpacing = stockAction.letterSpacing
-                minWidth = stockAction.minWidth
-                minimumWidth = stockAction.minimumWidth
-                setPaddingRelative(
-                    stockAction.paddingStart,
-                    stockAction.paddingTop,
-                    stockAction.paddingEnd,
-                    stockAction.paddingBottom,
-                )
-                setOnClickListener { onClick() }
-            }
-        }
-
-        val buttons = StackingButtonRow(context).apply {
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setPaddingRelative(0, 0, stockContent.paddingEnd + (stockActionMargins?.marginEnd ?: 0), 0)
-            addView(actionButton(R.string.jump_back_hide_for_session, R.id.jump_back_hide_for_session, onHide))
-            addView(actionButton(R.string.cleared_done, com.google.android.material.R.id.snackbar_action, onDone))
-        }
-        val column = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(messageView, messageParams)
-            addView(buttons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        bar.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     fun dismiss() {
+        setAsideShow = null
         active?.dismiss()
         active = null
     }

@@ -71,7 +71,7 @@ class LibraryViewportCommitTest {
         }
         adapter = LibraryAdapter(covers, scope, functions, pref)
         sections = HomeSectionsAdapter(covers, scope, functions)
-        viewport = LibraryViewport(context, pref, adapter, sections, {}, {})
+        viewport = LibraryViewport(context, pref, adapter, sections, LibraryChipRow(ListFilter.ALL) {}, {}, {})
         viewport.attach(RecyclerView(context))
         assertTrue(submit(rows, progress, canonical = false))
     }

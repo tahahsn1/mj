@@ -7,7 +7,7 @@ derived from the data in this module and re-counted before registration rather
 than written out by hand.
 
 Three details of the annotation format decide whether these fixtures work at
-all, all three confirmed against `PdfiumAndroid/src/main/jni/src/mainJNILib.cpp`:
+all, all three confirmed against `PdfiumAndroid/src/main/jni/src/jni_highlights.cpp`:
 
 - The list reads the quote from `MJQuote` and the note from `Contents`. The
   library's `highlight()` copies the quote into `Contents` when no note is
@@ -403,6 +403,7 @@ def build(root):
     _long_quote(root)
     _locked(root)
     _mj_authored(root)
+    _mj_without_palette_key(root)
     _foreign(root)
     _notes_foreign(root)
     _small_note_cases(root)
@@ -813,6 +814,56 @@ def _mj_authored(root):
         empty_quote_group="mj-noquote", empty_quote_colour="0xFF64B5F6",
         empty_quote_rect=[round(v, 2) for v in rects[0][12]],
         notes=3, deepest_page_used="index 0",
+    ).tag("annotations")
+
+
+UNDERLINE_INK_SHADE = 0.55
+
+
+def _underline_ink(argb):
+    channels = [int((argb >> shift & 0xFF) * UNDERLINE_INK_SHADE) for shift in (16, 8, 0)]
+    return 0xFF000000 | channels[0] << 16 | channels[1] << 8 | channels[2]
+
+
+def _rgb_read_exactly(argb):
+    return tuple(min(1.0, round(((argb >> shift & 0xFF) + 0.25) / 255.0, 4)) for shift in (16, 8, 0))
+
+
+def _mj_without_palette_key(root):
+    d = Document(title="Written Before The Palette Key", author="A. Writer")
+    highlight_quote = "A line an early reader build highlighted before it kept a palette key."
+    underline_quote = "A line whose highlight was switched to an underline that lost its key."
+    _, rects = _text_page(d, "Page 1", {3: highlight_quote, 6: underline_quote})
+    for i in range(2):
+        _text_page(d, f"Page {i + 2}")
+    p = d.pages[0]
+    highlight = _mj_highlight(p, [rects[3]], PALETTE["ORANGE"], highlight_quote,
+                              "legacy-highlight", "D:20240310101500")
+    highlight.pop("MJColor")
+    highlight["C"] = list(_rgb_read_exactly(PALETTE["ORANGE"]))
+    ink = _underline_ink(PALETTE["YELLOW"])
+    underline = _mj_highlight(p, [rects[6]], PALETTE["YELLOW"], underline_quote,
+                              "legacy-underline", "D:20240311101500")
+    underline.pop("MJColor")
+    underline["Subtype"] = Name("Underline")
+    underline["C"] = list(_rgb_read_exactly(ink))
+    path = out_path(root, "highlights_mj_without_palette_key.pdf")
+    d.save(path)
+    manifest.register(
+        "highlights_mj_without_palette_key.pdf", path,
+        "3 pages. Page index 0 carries an app owned highlight and an app owned "
+        "underline, both with MJGroup and no MJColor. The highlight keeps its "
+        "palette colour in C, as builds before the palette key wrote it. The "
+        "underline holds only the underline ink of yellow in C, as a style "
+        "switch from such a highlight left it",
+        pages=3, highlight_groups=2, highlight_annotations=2,
+        app_owned=True, markers="T = MJ PDF, MJGroup, MJQuote, no MJColor",
+        highlight_group="legacy-highlight", highlight_colour="0xFFFFB74D",
+        highlight_rect=[round(v, 2) for v in rects[3]],
+        underline_group="legacy-underline", underline_palette_colour="0xFFFFF176",
+        underline_ink=f"0x{ink:08X}",
+        underline_rect=[round(v, 2) for v in rects[6]],
+        deepest_page_used="index 0",
     ).tag("annotations")
 
 

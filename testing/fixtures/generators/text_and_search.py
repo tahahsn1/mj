@@ -862,7 +862,7 @@ def _arabic_ligature(root):
         loc38_note="the rects above are PDF points from the page bottom left. "
                    "PDFView.debugSearchHighlightBounds returns those same page "
                    "points and not device pixels: FPDFText_GetRect fills page "
-                   "space doubles and mainJNILib packs them as Rect(floor(left), "
+                   "space doubles and jni_text.cpp packs them as Rect(floor(left), "
                    "ceil(top), floor(right), ceil(bottom)), so top holds the "
                    "LARGER y and Android Rect.height() comes back negative. "
                    "search_term_hook_rect is that exact packing, so LOC-38 "

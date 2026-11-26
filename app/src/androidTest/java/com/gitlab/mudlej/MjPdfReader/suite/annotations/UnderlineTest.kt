@@ -183,6 +183,50 @@ class UnderlineTest : AnnotationTestCase() {
         }
     }
 
+    @Test
+    @TestId("ANN-89")
+    fun switchingAHighlightWithoutThePaletteKeyToUnderlineAndBackKeepsItsColour() {
+        openReader(AnnotationFixtures.WITHOUT_PALETTE_KEY) { _, _ ->
+            val journal = journal()
+            val before = AnnotationDump.requireHighlightGroup(0, AnnotationFixtures.KEYLESS_HIGHLIGHT_GROUP)
+            assertFalse("the fixture mark starts as a highlight", before.underline)
+            assertEquals("the highlight reads its colour from C", HighlightPalette.ORANGE.colorValue, before.color)
+
+            tapPdfRect(AnnotationFixtures.keylessHighlightRect)
+            AnnotationCard.awaitShown()
+            AnnotationCard.tapButton(R.id.textSelectionStyleButton)
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+
+            val underline = AnnotationDump.awaitHighlightGroup(0, AnnotationFixtures.KEYLESS_HIGHLIGHT_GROUP) { it.underline }
+            assertEquals("the underline keeps the palette colour, not its ink", HighlightPalette.ORANGE.colorValue, underline.color)
+
+            AnnotationCard.tapButton(R.id.textSelectionStyleButton)
+            AnnotationJournalFile.awaitLineCount(journal, 2)
+
+            val highlight = AnnotationDump.awaitHighlightGroup(0, AnnotationFixtures.KEYLESS_HIGHLIGHT_GROUP) { !it.underline }
+            assertEquals("the highlight switched back keeps the palette colour", HighlightPalette.ORANGE.colorValue, highlight.color)
+        }
+    }
+
+    @Test
+    @TestId("ANN-90")
+    fun anUnderlineThatLostThePaletteKeyReadsItsPaletteColourFromItsInk() {
+        openReader(AnnotationFixtures.WITHOUT_PALETTE_KEY) { _, _ ->
+            val journal = journal()
+            val before = AnnotationDump.requireHighlightGroup(0, AnnotationFixtures.KEYLESS_UNDERLINE_GROUP)
+            assertTrue("the fixture mark starts as an underline", before.underline)
+            assertEquals("the ink in C is read back as its palette colour", HighlightPalette.YELLOW.colorValue, before.color)
+
+            tapPdfRect(AnnotationFixtures.keylessUnderlineRect)
+            AnnotationCard.awaitShown()
+            AnnotationCard.tapButton(R.id.textSelectionStyleButton)
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+
+            val highlight = AnnotationDump.awaitHighlightGroup(0, AnnotationFixtures.KEYLESS_UNDERLINE_GROUP) { !it.underline }
+            assertEquals("the highlight takes the palette colour, not the ink", HighlightPalette.YELLOW.colorValue, highlight.color)
+        }
+    }
+
     private fun underlineDescriptionOf(palette: HighlightPalette): String =
         TestEnvironment.targetContext.getString(
             R.string.underline_color,

@@ -60,7 +60,7 @@ class RecentTabTest {
 
     @Test
     @TestId("HOME-09")
-    fun continueReadingCarouselCapsAtSixBooks() {
+    fun continueReadingShowsOnlyTheMostRecentBook() {
         val library = HomeBaselines.recordsOnly(
             BookSeed(HomeFixtures.ALPHA, lastOpened = daysAgo(0)),
             BookSeed(HomeFixtures.BETA, lastOpened = daysAgo(1)),
@@ -76,11 +76,17 @@ class RecentTabTest {
         val recent = home.selectTab(HomeTab.RECENT)
 
         recent.awaitItemCount(7)
-        assertEquals("the carousel is a shortlist of six", 6, recent.heroItems().size)
+        assertEquals("Continue Reading holds one book", 1, recent.heroItems().size)
         assertEquals(
-            "the carousel leads with the most recently opened book",
+            "Continue Reading shows the most recently opened book",
             library["alpha"].fileName,
             recent.heroTitles().first(),
+        )
+        assertEquals("the page holds each opened book once", 7, recent.titles().size)
+        assertEquals(
+            "the Continue Reading book is not repeated in the list",
+            1,
+            recent.titles().count { it == recent.heroTitles().first() },
         )
     }
 

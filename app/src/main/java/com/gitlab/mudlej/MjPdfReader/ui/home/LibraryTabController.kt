@@ -10,7 +10,6 @@ import com.gitlab.mudlej.MjPdfReader.core.debug.HomeDebugState
 import com.gitlab.mudlej.MjPdfReader.core.debug.HomeTiming
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
-import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeChipRowBinding
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
@@ -76,22 +75,19 @@ class LibraryTabController(
     private val renderMutex = Mutex()
     private var presentedOrder: LibraryPresentation.Order? = null
     private var hostStopped = false
+    private val chipRow = LibraryChipRow(presentation.currentFilter()) { filter ->
+        pref.setListFilter(filter)
+        onFilterChanged()
+    }
     private val viewport = LibraryViewport(
-        context, pref, libraryAdapter, sectionsAdapter,
+        context, pref, libraryAdapter, sectionsAdapter, chipRow,
         onInteractionChanged = ::onViewportInteractionChanged,
         onPresentationInvalidated = { if (!hostStopped) onPresentationInvalidated() },
     )
 
-    private var chipRow: LibraryChipRow? = null
-
-    fun attach(recyclerView: RecyclerView, chips: ItemHomeChipRowBinding? = null) {
+    fun attach(recyclerView: RecyclerView) {
         viewport.attach(recyclerView)
-        chipRow = chips?.let {
-            LibraryChipRow(it) { filter ->
-                pref.setListFilter(filter)
-                onFilterChanged()
-            }.also { row -> row.show(currentFilter()) }
-        }
+        chipRow.show(currentFilter())
     }
 
     fun onHostStopped() {
@@ -144,7 +140,7 @@ class LibraryTabController(
                 val fromTop = presentedOrder != null && presentedOrder != order
                 if (!viewport.submit(plan, planned.change, fromTop)) return@withContext
                 presentedOrder = order
-                chipRow?.show(plan.filter)
+                chipRow.show(plan.filter)
                 val changed = presentation.commit(planned)
                 if (BuildConfig.DEBUG) {
                     HomeDebugState.noteRendered(HomeTab.LIBRARY, plan.items.size)

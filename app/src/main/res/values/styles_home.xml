@@ -23,8 +23,6 @@
     </style>
 
     <style name="Widget.App.Home.ChipRow" parent="">
-        <item name="android:paddingStart">@dimen/screen_margin_card_list</item>
-        <item name="android:paddingEnd">@dimen/screen_margin_card_list</item>
         <item name="android:paddingTop">@dimen/spacing_small</item>
         <item name="android:paddingBottom">@dimen/spacing_medium</item>
     </style>

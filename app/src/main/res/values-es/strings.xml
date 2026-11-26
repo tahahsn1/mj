@@ -41,7 +41,7 @@
     <string name="intro_custom_actions">Elija las acciones de su barra de herramientas y barra de atajos</string>
     <string name="intro_custom_direction">Lectura horizontal, vertical o de derecha a izquierda</string>
     <string name="intro_custom_controls">Controles de brillo, bloqueo de zoom y pantalla completa</string>
-    <string name="intro_custom_colors">Colores dinámicos que combinan con su dispositivo</string>
+    <string name="intro_custom_colors">Temas de color o colores dinámicos que combinan con su dispositivo</string>
     <string name="intro_skip">Omitir</string>
     <string name="intro_next">Siguiente</string>
     <string name="intro_get_started">Comenzar</string>
@@ -193,7 +193,7 @@
     <string name="features_topic_custom">Personalización</string>
     <string name="features_topic_custom_subtitle">Temas, botones y memoria por documento</string>
     <string name="features_custom_colors_title">Temas y colores dinámicos</string>
-    <string name="features_custom_colors_body">Claro, oscuro o según el sistema, con colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores.</string>
+    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Conserve los colores de MJ PDF, elija uno de los 12 temas de color predefinidos o use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores.</string>
     <string name="features_custom_toolbar_title">Botones de la barra de herramientas</string>
     <string name="features_custom_toolbar_body">Elija las dos acciones que van en la barra de herramientas del lector con Botón Principal y Secundario de la Barra de Herramientas.\nCualquier acción puede ir ahí, desde Captura de Pantalla hasta Incógnito.</string>
     <string name="features_custom_shortcut_title">Barra de atajos</string>
@@ -677,6 +677,12 @@
     <string name="scrolling_info_reading_percentage">Porcentaje de lectura</string>
     <string name="auto_full_screen">Pantalla Completa Automática</string>
     <string name="auto_full_screen_summary">Al abrir un documento, activar automáticamente el modo de Pantalla Completa.</string>
+    <string name="remember_fullscreen_settings">Recordar Ajustes de Pantalla Completa</string>
+    <string name="remember_fullscreen_settings_summary">Al entrar en Pantalla Completa, ofrecer restaurar los últimos bloqueos y el brillo.</string>
+    <string name="fullscreen_memory_restore_prompt">¿Restaurar %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Bloqueo de Rotación</string>
+    <string name="fullscreen_memory_start_fresh">Empezar de nuevo</string>
     <string name="always_horizontal">Siempre en Modo Horizontal</string>
     <string name="always_horizontal_summary">Utilizar siempre el modo paisaje / horizontal en lugar del modo retrato.</string>
     <string name="dark_theme_for_app">La Interfaz de Usuario sigue el Tema del Sistema</string>
@@ -726,6 +732,9 @@
     <string name="pdf_page_size">Tamaño de página</string>
     <string name="pdf_page_size_mixed">Mezclado</string>
     <string name="pdf_fonts">Fuentes</string>
+    <string name="file_properties_section_document">Documento</string>
+    <string name="file_properties_section_dates">Fechas</string>
+    <string name="file_properties_section_technical">Técnico</string>
     <string name="font_embedded">incrustado</string>
     <string name="font_not_embedded">no incrustado</string>
     <string name="reload_pdf">Recargar PDF</string>
@@ -963,6 +972,20 @@
     <string name="reading_section_layout">Diseño y orientación</string>
     <string name="reading_section_session">Sesión</string>
     <string name="appearance_section_theme">Tema</string>
+    <string name="color_theme_title">Tema de color</string>
+    <string name="color_theme_dynamic">Dinámico</string>
+    <string name="color_theme_ruby">Rubí</string>
+    <string name="color_theme_sunset">Atardecer</string>
+    <string name="color_theme_sand">Arena</string>
+    <string name="color_theme_olive">Oliva</string>
+    <string name="color_theme_forest">Bosque</string>
+    <string name="color_theme_mint">Menta</string>
+    <string name="color_theme_lagoon">Laguna</string>
+    <string name="color_theme_ocean">Océano</string>
+    <string name="color_theme_indigo">Índigo</string>
+    <string name="color_theme_lavender">Lavanda</string>
+    <string name="color_theme_rose">Rosa</string>
+    <string name="color_theme_graphite">Grafito</string>
     <string name="appearance_section_rendering">Renderizado</string>
     <string name="appearance_section_page">Visualización de Página</string>
     <string name="privacy_section_privacy">Privacidad</string>
@@ -1075,7 +1098,7 @@
         <item quantity="other">%d segundos</item>
     </plurals>
     <string name="rounded_page_corners">Redondear Esquinas de Página</string>
-    <string name="rounded_page_corners_summary">Se desactiva automáticamente mientras los márgenes están ocultos</string>
+    <string name="rounded_page_corners_summary">Se desactiva automáticamente en pantalla completa y mientras los márgenes están ocultos</string>
     <string name="auto_scroll_reverse">Invertir Dirección</string>
     <string name="auto_scroll_slower">Más Lento</string>
     <string name="auto_scroll_faster">Más Rápido</string>

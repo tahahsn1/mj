@@ -43,7 +43,7 @@
     <string name="intro_custom_actions">Choose your toolbar and shortcut bar actions</string>
     <string name="intro_custom_direction">Horizontal, vertical or right to left reading</string>
     <string name="intro_custom_controls">Brightness, zoom lock and fullscreen controls</string>
-    <string name="intro_custom_colors">Dynamic colors that match your device</string>
+    <string name="intro_custom_colors">Color themes, or dynamic colors that match your device</string>
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
     <string name="intro_get_started">Get started</string>
@@ -228,7 +228,7 @@
     <string name="features_topic_custom">Customization</string>
     <string name="features_topic_custom_subtitle">Themes, buttons and per document memory</string>
     <string name="features_custom_colors_title">Themes and dynamic colors</string>
-    <string name="features_custom_colors_body">Light, dark or follow the system, with dynamic colors taken from your device on Android 12 and newer.</string>
+    <string name="features_custom_colors_body">Light, dark or follow the system. Keep the MJ PDF colors, pick one of twelve preset color themes, or use dynamic colors taken from your device on Android 12 and newer.</string>
     <string name="features_custom_toolbar_title">Toolbar buttons</string>
     <string name="features_custom_toolbar_body">Pick the two actions that sit in the reader toolbar with Primary and Secondary Toolbar Button.\nAny action can go there, from Screenshot to Incognito.</string>
     <string name="features_custom_shortcut_title">Shortcut bar</string>
@@ -392,6 +392,21 @@
     <string name="reading_mode_single_page">Single Page</string>
     <string name="reading_section_session">Session</string>
     <string name="appearance_section_theme">Theme</string>
+    <string name="color_theme_title">Color Theme</string>
+    <string name="color_theme_mj_pdf" translatable="false">@string/mj_app_name</string>
+    <string name="color_theme_dynamic">Dynamic</string>
+    <string name="color_theme_ruby">Ruby</string>
+    <string name="color_theme_sunset">Sunset</string>
+    <string name="color_theme_sand">Sand</string>
+    <string name="color_theme_olive">Olive</string>
+    <string name="color_theme_forest">Forest</string>
+    <string name="color_theme_mint">Mint</string>
+    <string name="color_theme_lagoon">Lagoon</string>
+    <string name="color_theme_ocean">Ocean</string>
+    <string name="color_theme_indigo">Indigo</string>
+    <string name="color_theme_lavender">Lavender</string>
+    <string name="color_theme_rose">Rose</string>
+    <string name="color_theme_graphite">Graphite</string>
     <string name="appearance_section_rendering">Rendering</string>
     <string name="appearance_section_page">Page Display</string>
     <string name="privacy_section_privacy">Privacy</string>
@@ -531,7 +546,7 @@
     <string name="keep_screen_on_summary">Prevent the screen from sleeping while reading.</string>
     <string name="space_between_pages">Show a Gap Between Pages</string>
     <string name="rounded_page_corners">Round Page Corners</string>
-    <string name="rounded_page_corners_summary">Turned off automatically while margins are hidden</string>
+    <string name="rounded_page_corners_summary">Turned off automatically in fullscreen and while margins are hidden</string>
     <string name="privacy_info">Your PDFs and reading data stay on your device. MJ PDF has no ads or tracking of any kind.\n\nIf the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.\n\nPermissions:\n- Internet: open PDFs from links and send crash reports only if you approve\n- Storage / All files access: discover, open, rename, delete, and manage PDFs across device and removable storage</string>
     <string name="switch_theme">Toggle PDF Theme</string>
     <string name="switch_to_light_mode">Light Mode</string>
@@ -810,6 +825,12 @@
     <string name="scrolling_info_reading_percentage">Reading percentage</string>
     <string name="auto_full_screen">Open in Fullscreen</string>
     <string name="auto_full_screen_summary">Enter fullscreen automatically when opening a document.</string>
+    <string name="remember_fullscreen_settings">Remember Fullscreen Settings</string>
+    <string name="remember_fullscreen_settings_summary">Offer to bring back your last fullscreen locks and brightness when entering fullscreen.</string>
+    <string name="fullscreen_memory_restore_prompt">Restore %1$s?</string>
+    <string name="fullscreen_memory_item_separator">", "</string>
+    <string name="fullscreen_memory_rotation_lock">Rotation Lock</string>
+    <string name="fullscreen_memory_start_fresh">Start fresh</string>
     <string name="always_horizontal">Default to Landscape</string>
     <string name="always_horizontal_summary">Rotate the screen to landscape layout by default when opening PDFs.</string>
     <string name="dark_theme_for_app">Interface Theme</string>
@@ -860,6 +881,9 @@
     <string name="pdf_page_size">Page Size</string>
     <string name="pdf_page_size_mixed">Mixed</string>
     <string name="pdf_fonts">Fonts</string>
+    <string name="file_properties_section_document">Document</string>
+    <string name="file_properties_section_dates">Dates</string>
+    <string name="file_properties_section_technical">Technical</string>
     <string name="font_embedded">embedded</string>
     <string name="font_not_embedded">not embedded</string>
     <string name="reload_pdf">Reload PDF</string>
