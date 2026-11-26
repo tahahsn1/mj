@@ -120,6 +120,8 @@ class BackupArtifactTest {
             textModeJoinParagraphs = true,
             textModeDetectHeadings = false,
             textModeCodeBlocks = true,
+            textModeHidePageHeadersAndFooters = false,
+            textModeShowImages = false,
             hidden = true,
             uri = "file:///sdcard/Download/fully-populated.pdf",
             sourceUri = "content://mjpdf.test.sharer/fully-populated.pdf",
@@ -173,6 +175,16 @@ class BackupArtifactTest {
                 record.getBoolean("textModeDetectHeadings"),
             )
             assertEquals("the code block switch must be written as textModeCodeBlocks", seeded.textModeCodeBlocks, record.getBoolean("textModeCodeBlocks"))
+            assertEquals(
+                "the hide page headers and footers switch must be written under its own name",
+                seeded.textModeHidePageHeadersAndFooters,
+                record.getBoolean("textModeHidePageHeadersAndFooters"),
+            )
+            assertEquals(
+                "the show images switch must be written as textModeShowImages",
+                seeded.textModeShowImages,
+                record.getBoolean("textModeShowImages"),
+            )
             assertEquals("the hidden flag must be written as hidden", seeded.hidden, record.getBoolean("hidden"))
             assertEquals("the source link must be written as sourceUri", seeded.sourceUri, record.getString("sourceUri"))
             assertFalse(
@@ -653,6 +665,8 @@ class BackupArtifactTest {
             record.textModeJoinParagraphs,
             record.textModeDetectHeadings,
             record.textModeCodeBlocks,
+            record.textModeHidePageHeadersAndFooters,
+            record.textModeShowImages,
             record.hidden,
             record.sourceUri,
         ).joinToString("|")

@@ -38,7 +38,8 @@ class BackupImportMappingTest {
             cropMargins = "1,2,3,4", cropMarginsVersion = 2, autoScrollSpeed = 7,
             readingDirectionOverride = "rtl", detectedReadingDirection = "ltr", documentTitle = "Title",
             uri = "content://books/one", textModeJoinParagraphs = true, textModeDetectHeadings = false,
-            textModeCodeBlocks = true, hidden = true, sourceUri = "https://example.com/book.pdf")
+            textModeCodeBlocks = true, textModeHidePageHeadersAndFooters = false, textModeShowImages = false, hidden = true,
+            sourceUri = "https://example.com/book.pdf")
         val record = BackupImportMapping.toRecords(listOf(backup)).single()
 
         assertEquals("book", record.hash)
@@ -59,6 +60,8 @@ class BackupImportMappingTest {
         assertEquals(true, record.textModeJoinParagraphs)
         assertEquals(false, record.textModeDetectHeadings)
         assertEquals(true, record.textModeCodeBlocks)
+        assertEquals(false, record.textModeHidePageHeadersAndFooters)
+        assertEquals(false, record.textModeShowImages)
         assertTrue(record.hidden)
         assertEquals("https://example.com/book.pdf", record.sourceUri)
     }

@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">合併段落</string>
     <string name="text_mode_detect_headings">偵測標題</string>
     <string name="text_mode_code_blocks">程式碼區塊</string>
+    <string name="text_mode_hide_page_headers_and_footers">隱藏頁首和頁尾</string>
+    <string name="text_mode_show_images">顯示圖片</string>
+    <string name="text_mode_figure_description">圖片</string>
     <string name="text_mode_theme">主題</string>
     <string name="text_mode_font">字型</string>
     <string name="text_mode_font_sans">無襯線</string>

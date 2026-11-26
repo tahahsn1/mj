@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">پیوستن پاراگراف‌ها</string>
     <string name="text_mode_detect_headings">شناسایی سرتیترها</string>
     <string name="text_mode_code_blocks">بلوک‌های کد</string>
+    <string name="text_mode_hide_page_headers_and_footers">پنهان کردن سرصفحه‌ها و پاصفحه‌ها</string>
+    <string name="text_mode_show_images">نمایش تصاویر</string>
+    <string name="text_mode_figure_description">تصویر</string>
     <string name="text_mode_theme">پوسته</string>
     <string name="text_mode_font">قلم</string>
     <string name="text_mode_font_sans">بدون‌سریف</string>

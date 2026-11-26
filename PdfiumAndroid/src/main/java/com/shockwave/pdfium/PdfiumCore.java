@@ -146,7 +146,7 @@ public class PdfiumCore {
 
     private native float[] nativeTextGetRects(long textPagePtr, int start, int count);
 
-    private native double[] nativeTextCharMetrics(long textPagePtr, int start, int count);
+    private native Object[] nativeTextCharMetrics(long pagePtr, long textPagePtr, int start, int count);
 
 
     private native boolean nativeCreateAnnotInPage(long pagePtr, int l, int r, int t, int b, int dpi, boolean padding);
@@ -177,6 +177,11 @@ public class PdfiumCore {
     private native float[] nativeGetFormFieldRects(long docPtr, long pagePtr);
 
     private native float[] nativeGetPageImageRegions(long docPtr, long pagePtr);
+
+    private native double[] nativeGetPageObjectRegions(long pagePtr);
+
+    private native boolean nativeRenderPageRegion(long pagePtr, Bitmap bitmap, double left, double bottom,
+                                                  double right, double top);
 
     private native boolean nativeSetFormFieldText(long docPtr, long pagePtr, int annotIndex,
                                                   String text);
@@ -479,15 +484,62 @@ public class PdfiumCore {
         }
     }
 
-    public double[] textCharMetrics(PdfDocument doc, int pageIndex, int start, int count) {
+    public static final class TextCharMetrics {
+        public static final int VALUES_PER_CHAR = 12;
+        public static final int LEGACY_VALUES_PER_CHAR = 9;
+
+        public final double[] values;
+        public final String[] fontNames;
+
+        TextCharMetrics(double[] values, String[] fontNames) {
+            this.values = values;
+            this.fontNames = fontNames;
+        }
+
+        static TextCharMetrics empty() {
+            return new TextCharMetrics(new double[0], new String[0]);
+        }
+
+        static TextCharMetrics fromNative(Object[] raw) {
+            if (raw == null || raw.length != 2) {
+                return empty();
+            }
+            double[] values = raw[0] instanceof double[] ? (double[]) raw[0] : new double[0];
+            String[] fontNames = raw[1] instanceof String[] ? (String[]) raw[1] : new String[0];
+            return new TextCharMetrics(values, fontNames);
+        }
+    }
+
+    public TextCharMetrics textCharMetricsWithFontNames(PdfDocument doc, int pageIndex, int start, int count) {
+        return textCharMetricsWithFontNames(doc, pageIndex, start, count, true);
+    }
+
+    public TextCharMetrics textCharMetricsWithFontNames(PdfDocument doc, int pageIndex, int start, int count,
+                                                        boolean withHeadingTags) {
         synchronized (lock) {
             Long textPagePtr = doc.mNativeTextPagesPtr.get(pageIndex);
             if (textPagePtr == null || textPagePtr == 0L || count <= 0) {
-                return new double[0];
+                return TextCharMetrics.empty();
             }
-            double[] values = nativeTextCharMetrics(textPagePtr, start, count);
-            return values == null ? new double[0] : values;
+            Long pagePtr = withHeadingTags ? doc.mNativePagesPtr.get(pageIndex) : null;
+            long safePagePtr = pagePtr == null ? 0L : pagePtr;
+            return TextCharMetrics.fromNative(nativeTextCharMetrics(safePagePtr, textPagePtr, start, count));
         }
+    }
+
+    public double[] textCharMetrics(PdfDocument doc, int pageIndex, int start, int count) {
+        double[] values = textCharMetricsWithFontNames(doc, pageIndex, start, count, false).values;
+        int stride = TextCharMetrics.VALUES_PER_CHAR;
+        int legacyStride = TextCharMetrics.LEGACY_VALUES_PER_CHAR;
+        if (values.length == 0 || values.length % stride != 0) {
+            return new double[0];
+        }
+        int chars = values.length / stride;
+        double[] legacy = new double[chars * legacyStride];
+        for (int i = 0; i < chars; i++) {
+            System.arraycopy(values, i * stride, legacy, i * legacyStride, legacyStride);
+        }
+        return legacy;
     }
 
     /** Open range of pages and store native pointers in {@link PdfDocument} */
@@ -1300,6 +1352,57 @@ public class PdfiumCore {
             }
             float[] regions = nativeGetPageImageRegions(doc.mNativeDocPtr, nativePagePtr);
             return regions == null ? new float[0] : regions;
+        }
+    }
+
+    public static final class ObjectRegions {
+        public final double[] values;
+        public final boolean truncated;
+
+        ObjectRegions(double[] values, boolean truncated) {
+            this.values = values;
+            this.truncated = truncated;
+        }
+
+        static ObjectRegions fromNative(double[] raw) {
+            if (raw == null || raw.length == 0) {
+                return new ObjectRegions(new double[0], false);
+            }
+            double[] values = new double[raw.length - 1];
+            System.arraycopy(raw, 0, values, 0, values.length);
+            return new ObjectRegions(values, raw[raw.length - 1] != 0.0);
+        }
+    }
+
+    public ObjectRegions getPageObjectRegions(PdfDocument doc, int pageIndex) {
+        synchronized (lock) {
+            if (doc.closed) {
+                return ObjectRegions.fromNative(null);
+            }
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || nativePagePtr == 0L) {
+                return ObjectRegions.fromNative(null);
+            }
+            return ObjectRegions.fromNative(nativeGetPageObjectRegions(nativePagePtr));
+        }
+    }
+
+    public boolean renderPageRegion(PdfDocument doc, Bitmap bitmap, int pageIndex,
+                                    double left, double bottom, double right, double top) {
+        synchronized (lock) {
+            if (doc.closed || bitmap == null) {
+                return false;
+            }
+            Long nativePagePtr = doc.mNativePagesPtr.get(pageIndex);
+            if (nativePagePtr == null || nativePagePtr == 0L) {
+                return false;
+            }
+            try {
+                return nativeRenderPageRegion(nativePagePtr, bitmap, left, bottom, right, top);
+            } catch (Exception e) {
+                Log.e(TAG, "renderPageRegion: exception thrown from native", e);
+                return false;
+            }
         }
     }
 

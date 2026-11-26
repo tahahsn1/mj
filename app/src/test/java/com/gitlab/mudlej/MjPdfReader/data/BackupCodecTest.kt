@@ -31,6 +31,8 @@ class BackupCodecTest {
             textModeJoinParagraphs = true,
             textModeDetectHeadings = false,
             textModeCodeBlocks = true,
+            textModeHidePageHeadersAndFooters = false,
+            textModeShowImages = false,
             hidden = true,
             sourceUri = "content://source/42",
         )
@@ -47,11 +49,70 @@ class BackupCodecTest {
                 textModeJoinParagraphs = null,
                 textModeDetectHeadings = null,
                 textModeCodeBlocks = null,
+                textModeHidePageHeadersAndFooters = null,
+                textModeShowImages = null,
             )),
             userBookmarks = listOf(BackupUserBookmark(record.hash, 6, "Bookmarks label", "2026-11-02T12:00:00", 2)),
         )
 
         assertEquals(data, BackupCodec.decode(BackupCodec.encode(data).toString()))
+    }
+
+    @Test
+    fun hidePageHeadersAndFootersIsWrittenUnderItsOwnNameOnlyWhenSet() {
+        val set = BackupPdfRecord(hash = "abc", textModeHidePageHeadersAndFooters = false)
+        val encoded = BackupCodec.encode(BackupData(1, pdfRecords = listOf(set, set.copy(textModeHidePageHeadersAndFooters = null))))
+        val records = encoded.getAsJsonArray("pdfRecords")
+
+        assertEquals(false, records[0].asJsonObject.get("textModeHidePageHeadersAndFooters").asBoolean)
+        assertEquals(false, records[1].asJsonObject.has("textModeHidePageHeadersAndFooters"))
+    }
+
+    @Test
+    fun aBackupWrittenBeforeTheHideSwitchImportsItAsUnset() {
+        val decoded = decodeRecord(
+            """{"hash":"abc","textModeJoinParagraphs":false,"textModeDetectHeadings":true,"textModeCodeBlocks":false}""",
+        )
+
+        assertEquals(false, decoded.textModeJoinParagraphs)
+        assertEquals(true, decoded.textModeDetectHeadings)
+        assertEquals(false, decoded.textModeCodeBlocks)
+        assertEquals(null, decoded.textModeHidePageHeadersAndFooters)
+    }
+
+    @Test
+    fun aHideSwitchThatIsNoValueDecodesAsUnset() {
+        assertEquals(null, decodeRecord("""{"textModeHidePageHeadersAndFooters":{}}""").textModeHidePageHeadersAndFooters)
+        assertEquals(null, decodeRecord("""{"textModeHidePageHeadersAndFooters":[true]}""").textModeHidePageHeadersAndFooters)
+        assertEquals(true, decodeRecord("""{"textModeHidePageHeadersAndFooters":true}""").textModeHidePageHeadersAndFooters)
+    }
+
+    @Test
+    fun showImagesIsWrittenUnderItsOwnNameOnlyWhenSet() {
+        val set = BackupPdfRecord(hash = "abc", textModeShowImages = false)
+        val encoded = BackupCodec.encode(BackupData(1, pdfRecords = listOf(set, set.copy(textModeShowImages = null))))
+        val records = encoded.getAsJsonArray("pdfRecords")
+
+        assertEquals(false, records[0].asJsonObject.get("textModeShowImages").asBoolean)
+        assertEquals(false, records[1].asJsonObject.has("textModeShowImages"))
+    }
+
+    @Test
+    fun aBackupWrittenBeforeTheShowImagesSwitchImportsItAsUnset() {
+        val decoded = decodeRecord(
+            """{"hash":"abc","textModeCodeBlocks":false,"textModeHidePageHeadersAndFooters":false}""",
+        )
+
+        assertEquals(false, decoded.textModeCodeBlocks)
+        assertEquals(false, decoded.textModeHidePageHeadersAndFooters)
+        assertEquals(null, decoded.textModeShowImages)
+    }
+
+    @Test
+    fun aShowImagesSwitchThatIsNoValueDecodesAsUnset() {
+        assertEquals(null, decodeRecord("""{"textModeShowImages":{}}""").textModeShowImages)
+        assertEquals(null, decodeRecord("""{"textModeShowImages":[true]}""").textModeShowImages)
+        assertEquals(false, decodeRecord("""{"textModeShowImages":false}""").textModeShowImages)
     }
 
     @Test

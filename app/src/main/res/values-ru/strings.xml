@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">Объединять абзацы</string>
     <string name="text_mode_detect_headings">Определять заголовки</string>
     <string name="text_mode_code_blocks">Блоки кода</string>
+    <string name="text_mode_hide_page_headers_and_footers">Скрывать колонтитулы</string>
+    <string name="text_mode_show_images">Показывать изображения</string>
+    <string name="text_mode_figure_description">Изображение</string>
     <string name="text_mode_theme">Тема</string>
     <string name="text_mode_font">Шрифт</string>
     <string name="text_mode_font_sans">Sans</string>

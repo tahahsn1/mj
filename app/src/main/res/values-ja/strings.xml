@@ -703,6 +703,9 @@
     <string name="text_mode_join_paragraphs">段落内の改行をつなげる</string>
     <string name="text_mode_detect_headings">見出しを検出</string>
     <string name="text_mode_code_blocks">コードブロック</string>
+    <string name="text_mode_hide_page_headers_and_footers">ページのヘッダーとフッターを非表示</string>
+    <string name="text_mode_show_images">画像を表示</string>
+    <string name="text_mode_figure_description">画像</string>
     <string name="text_mode_theme">テーマ</string>
     <string name="text_mode_font">フォント</string>
     <string name="text_mode_font_sans">サンセリフ</string>

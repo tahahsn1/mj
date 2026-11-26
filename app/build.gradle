@@ -183,6 +183,9 @@ tasks.withType(Test).configureEach {
     inputs.files(fileTree('src/main/res') { include 'values*/*.xml' })
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName('valuesResources')
+    ['textModeEval.dumps', 'textModeEval.outlines', 'textModeEval.vectorFigures'].each { name ->
+        if (project.hasProperty(name)) systemProperty name, project.property(name)
+    }
 }
 
 dependencies {

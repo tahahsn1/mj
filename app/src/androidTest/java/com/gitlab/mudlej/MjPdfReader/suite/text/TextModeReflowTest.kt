@@ -159,6 +159,14 @@ class TextModeReflowTest {
                 "Code Blocks must stay unset when only Join Paragraphs was changed",
                 stored.textModeCodeBlocks,
             )
+            assertNull(
+                "Hide Page Headers and Footers must stay unset when only Join Paragraphs was changed",
+                stored.textModeHidePageHeadersAndFooters,
+            )
+            assertNull(
+                "Show Images must stay unset when only Join Paragraphs was changed",
+                stored.textModeShowImages,
+            )
 
             TestEnvironment.uiDevice.pressBack()
             text.awaitFinished()
@@ -232,6 +240,8 @@ class TextModeReflowTest {
         text.setSheetSwitch(R.id.joinParagraphsSwitch, false)
         text.setSheetSwitch(R.id.detectHeadingsSwitch, false)
         text.setSheetSwitch(R.id.codeBlocksSwitch, false)
+        text.setSheetSwitch(R.id.hidePageHeadersAndFootersSwitch, false)
+        text.setSheetSwitch(R.id.showImagesSwitch, false)
         text.closeTypographySheet()
     }
 

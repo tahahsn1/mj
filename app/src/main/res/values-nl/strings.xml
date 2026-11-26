@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">Alinea\'s samenvoegen</string>
     <string name="text_mode_detect_headings">Koppen herkennen</string>
     <string name="text_mode_code_blocks">Codeblokken</string>
+    <string name="text_mode_hide_page_headers_and_footers">Kop- en voetteksten verbergen</string>
+    <string name="text_mode_show_images">Afbeeldingen tonen</string>
+    <string name="text_mode_figure_description">Afbeelding</string>
     <string name="text_mode_theme">Thema</string>
     <string name="text_mode_font">Lettertype</string>
     <string name="text_mode_font_sans">Sans</string>

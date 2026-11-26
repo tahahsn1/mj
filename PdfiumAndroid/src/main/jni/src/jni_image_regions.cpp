@@ -363,4 +363,358 @@ JNI_FUNC(jfloatArray, PdfiumCore, nativeGetPageImageRegions)(JNI_ARGS, jlong doc
     return result;
 }
 
+static const int kObjectRegionMaxFormDepth = 8;
+static const long kObjectRegionMaxVisits = 20000;
+static const double kObjectRegionMaxMillis = 50.0;
+static const int kObjectRegionMaxClipSegments = 4096;
+static const long kObjectRegionMaxClipPoints = 200000;
+static const double kObjectRegionKindImage = 1.0;
+static const double kObjectRegionKindPath = 2.0;
+static const int kRegionRenderMaxSide = 4096;
+static const long kRegionRenderMaxPixels = 16000000;
+
+struct RegionMatrix {
+    double a;
+    double b;
+    double c;
+    double d;
+    double e;
+    double f;
+};
+
+struct RegionBox {
+    double left;
+    double bottom;
+    double right;
+    double top;
+};
+
+struct ObjectRegionWalk {
+    long visitsLeft;
+    long clipPointsLeft;
+    double deadlineMillis;
+    bool stopped;
+    std::vector<double> values;
+};
+
+static RegionMatrix regionMatrixFrom(const FS_MATRIX& m) {
+    RegionMatrix result = {m.a, m.b, m.c, m.d, m.e, m.f};
+    return result;
+}
+
+static RegionMatrix concatRegionMatrix(const RegionMatrix& inner, const RegionMatrix& outer) {
+    RegionMatrix result;
+    result.a = inner.a * outer.a + inner.b * outer.c;
+    result.b = inner.a * outer.b + inner.b * outer.d;
+    result.c = inner.c * outer.a + inner.d * outer.c;
+    result.d = inner.c * outer.b + inner.d * outer.d;
+    result.e = inner.e * outer.a + inner.f * outer.c + outer.e;
+    result.f = inner.e * outer.b + inner.f * outer.d + outer.f;
+    return result;
+}
+
+static RegionBox everywhereRegionBox() {
+    RegionBox box = {-INFINITY, -INFINITY, INFINITY, INFINITY};
+    return box;
+}
+
+static RegionBox emptyRegionBox() {
+    RegionBox box = {INFINITY, INFINITY, -INFINITY, -INFINITY};
+    return box;
+}
+
+static bool extendRegionBox(RegionBox* box, const RegionMatrix& m, double x, double y) {
+    double pageX = m.a * x + m.c * y + m.e;
+    double pageY = m.b * x + m.d * y + m.f;
+    if (!isfinite(pageX) || !isfinite(pageY)) {
+        return false;
+    }
+    box->left = std::min(box->left, pageX);
+    box->bottom = std::min(box->bottom, pageY);
+    box->right = std::max(box->right, pageX);
+    box->top = std::max(box->top, pageY);
+    return true;
+}
+
+static bool transformRegionBox(const RegionMatrix& m, double left, double bottom, double right, double top,
+                               RegionBox* out) {
+    RegionBox box = emptyRegionBox();
+    if (!extendRegionBox(&box, m, left, bottom) || !extendRegionBox(&box, m, right, bottom)
+            || !extendRegionBox(&box, m, right, top) || !extendRegionBox(&box, m, left, top)) {
+        return false;
+    }
+    *out = box;
+    return true;
+}
+
+static bool intersectRegionBox(RegionBox* box, const RegionBox& other) {
+    box->left = std::max(box->left, other.left);
+    box->bottom = std::max(box->bottom, other.bottom);
+    box->right = std::min(box->right, other.right);
+    box->top = std::min(box->top, other.top);
+    return box->left < box->right && box->bottom < box->top;
+}
+
+static bool clipRegionStep(ObjectRegionWalk& walk, long points) {
+    if (walk.stopped) {
+        return false;
+    }
+    walk.clipPointsLeft -= points;
+    if (walk.clipPointsLeft < 0 || monotonicMillis() > walk.deadlineMillis) {
+        walk.stopped = true;
+        return false;
+    }
+    return true;
+}
+
+static bool clipRegionBox(FPDF_PAGEOBJECT object, const RegionMatrix& toPage, RegionBox* clipBox,
+                          ObjectRegionWalk& walk) {
+    FPDF_CLIPPATH clip = FPDFPageObj_GetClipPath(object);
+    if (clip == NULL) {
+        return true;
+    }
+    int pathCount = FPDFClipPath_CountPaths(clip);
+    for (int p = 0; p < pathCount; p++) {
+        int segmentCount = FPDFClipPath_CountPathSegments(clip, p);
+        bool readable = segmentCount > 0 && segmentCount <= kObjectRegionMaxClipSegments;
+        if (!clipRegionStep(walk, readable ? 1 + segmentCount : 1)) {
+            return false;
+        }
+        if (!readable) {
+            continue;
+        }
+        RegionBox pathBox = emptyRegionBox();
+        bool found = false;
+        for (int s = 0; s < segmentCount; s++) {
+            FPDF_PATHSEGMENT segment = FPDFClipPath_GetPathSegment(clip, p, s);
+            float x;
+            float y;
+            if (segment == NULL || !FPDFPathSegment_GetPoint(segment, &x, &y)) {
+                continue;
+            }
+            if (extendRegionBox(&pathBox, toPage, x, y)) {
+                found = true;
+            }
+        }
+        if (found && !intersectRegionBox(clipBox, pathBox)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool objectRegionStep(ObjectRegionWalk& walk) {
+    if (walk.stopped) {
+        return false;
+    }
+    if (walk.visitsLeft <= 0 || monotonicMillis() > walk.deadlineMillis) {
+        walk.stopped = true;
+        return false;
+    }
+    walk.visitsLeft--;
+    return true;
+}
+
+static void collectObjectRegions(FPDF_PAGE page, FPDF_PAGEOBJECT form, const RegionMatrix& toPage,
+                                 const RegionBox& inheritedClip, int depth, ObjectRegionWalk& walk) {
+    int count = form == NULL ? FPDFPage_CountObjects(page) : FPDFFormObj_CountObjects(form);
+    for (int i = 0; i < count; i++) {
+        if (!objectRegionStep(walk)) {
+            return;
+        }
+        FPDF_PAGEOBJECT object = form == NULL ? FPDFPage_GetObject(page, i)
+                                              : FPDFFormObj_GetObject(form, (unsigned long)i);
+        if (object == NULL) {
+            continue;
+        }
+        int type = FPDFPageObj_GetType(object);
+        if (type == FPDF_PAGEOBJ_FORM) {
+            if (depth >= kObjectRegionMaxFormDepth) {
+                continue;
+            }
+            FS_MATRIX matrix;
+            if (!FPDFPageObj_GetMatrix(object, &matrix)) {
+                continue;
+            }
+            RegionBox clip = inheritedClip;
+            if (!clipRegionBox(object, toPage, &clip, walk)) {
+                if (walk.stopped) {
+                    return;
+                }
+                continue;
+            }
+            collectObjectRegions(page, object, concatRegionMatrix(regionMatrixFrom(matrix), toPage), clip,
+                                 depth + 1, walk);
+            continue;
+        }
+        double kind;
+        if (type == FPDF_PAGEOBJ_IMAGE) {
+            kind = kObjectRegionKindImage;
+        } else if (type == FPDF_PAGEOBJ_PATH) {
+            int fillMode = FPDF_FILLMODE_NONE;
+            FPDF_BOOL stroke = 0;
+            if (FPDFPath_GetDrawMode(object, &fillMode, &stroke) && fillMode == FPDF_FILLMODE_NONE && !stroke) {
+                continue;
+            }
+            kind = kObjectRegionKindPath;
+        } else {
+            continue;
+        }
+        float left;
+        float bottom;
+        float right;
+        float top;
+        if (!FPDFPageObj_GetBounds(object, &left, &bottom, &right, &top)) {
+            continue;
+        }
+        RegionBox box;
+        if (!transformRegionBox(toPage, left, bottom, right, top, &box)) {
+            continue;
+        }
+        RegionBox clip = inheritedClip;
+        if (!clipRegionBox(object, toPage, &clip, walk)) {
+            if (walk.stopped) {
+                return;
+            }
+            continue;
+        }
+        if (!intersectRegionBox(&box, clip)) {
+            continue;
+        }
+        walk.values.push_back(box.left);
+        walk.values.push_back(box.bottom);
+        walk.values.push_back(box.right);
+        walk.values.push_back(box.top);
+        walk.values.push_back(kind);
+    }
+}
+
+static std::vector<double> pageObjectRegions(FPDF_PAGE page, bool* truncated) {
+    ObjectRegionWalk walk;
+    walk.visitsLeft = kObjectRegionMaxVisits;
+    walk.clipPointsLeft = kObjectRegionMaxClipPoints;
+    walk.deadlineMillis = monotonicMillis() + kObjectRegionMaxMillis;
+    walk.stopped = false;
+    if (page != NULL) {
+        RegionMatrix identity = {1, 0, 0, 1, 0, 0};
+        collectObjectRegions(page, NULL, identity, everywhereRegionBox(), 0, walk);
+    }
+    *truncated = walk.stopped;
+    return walk.values;
+}
+
+JNI_FUNC(jdoubleArray, PdfiumCore, nativeGetPageObjectRegions)(JNI_ARGS, jlong pagePtr) {
+    bool truncated = false;
+    std::vector<double> values = pageObjectRegions(reinterpret_cast<FPDF_PAGE>(pagePtr), &truncated);
+    values.push_back(truncated ? 1.0 : 0.0);
+    jdoubleArray result = env->NewDoubleArray((jsize)values.size());
+    if (result != NULL && !values.empty()) {
+        env->SetDoubleArrayRegion(result, 0, (jsize)values.size(), values.data());
+    }
+    return result;
+}
+
+static bool pageToDeviceMatrix(FPDF_PAGE page, RegionMatrix* out) {
+    FS_RECTF box;
+    if (!FPDF_GetPageBoundingBox(page, &box)) {
+        return false;
+    }
+    double height = FPDF_GetPageHeightF(page);
+    if (!(height > 0)) {
+        return false;
+    }
+    RegionMatrix m;
+    switch (FPDFPage_GetRotation(page)) {
+        case 0: {
+            RegionMatrix value = {1, 0, 0, -1, -box.left, height + box.bottom};
+            m = value;
+            break;
+        }
+        case 1: {
+            RegionMatrix value = {0, 1, 1, 0, -box.bottom, height - box.right};
+            m = value;
+            break;
+        }
+        case 2: {
+            RegionMatrix value = {-1, 0, 0, 1, box.right, height - box.top};
+            m = value;
+            break;
+        }
+        case 3: {
+            RegionMatrix value = {0, -1, -1, 0, box.top, height + box.left};
+            m = value;
+            break;
+        }
+        default:
+            return false;
+    }
+    *out = m;
+    return true;
+}
+
+static bool renderPageRegionToBitmap(FPDF_PAGE page, FPDF_BITMAP bitmap, int width, int height,
+                                     double left, double bottom, double right, double top, int flags) {
+    if (page == NULL || bitmap == NULL || width <= 0 || height <= 0 || width > kRegionRenderMaxSide
+            || height > kRegionRenderMaxSide || (long)width * height > kRegionRenderMaxPixels
+            || !(right > left) || !(top > bottom)) {
+        return false;
+    }
+    RegionMatrix toDevice;
+    RegionBox device;
+    if (!pageToDeviceMatrix(page, &toDevice) || !transformRegionBox(toDevice, left, bottom, right, top, &device)) {
+        return false;
+    }
+    double deviceWidth = device.right - device.left;
+    double deviceHeight = device.top - device.bottom;
+    if (!(deviceWidth > 0) || !(deviceHeight > 0)) {
+        return false;
+    }
+    double scaleX = width / deviceWidth;
+    double scaleY = height / deviceHeight;
+    FS_MATRIX matrix;
+    matrix.a = (float)scaleX;
+    matrix.b = 0;
+    matrix.c = 0;
+    matrix.d = (float)scaleY;
+    matrix.e = (float)(-device.left * scaleX);
+    matrix.f = (float)(-device.bottom * scaleY);
+    if (!isfinite(matrix.a) || !isfinite(matrix.d) || !isfinite(matrix.e) || !isfinite(matrix.f)) {
+        return false;
+    }
+    FS_RECTF clipping;
+    clipping.left = 0;
+    clipping.top = 0;
+    clipping.right = (float)width;
+    clipping.bottom = (float)height;
+    FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xFFFFFFFF);
+    FPDF_RenderPageBitmapWithMatrix(bitmap, page, &matrix, &clipping, flags);
+    return true;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeRenderPageRegion)(JNI_ARGS, jlong pagePtr, jobject bitmap,
+                                                       jdouble left, jdouble bottom, jdouble right, jdouble top) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL || bitmap == NULL) {
+        return JNI_FALSE;
+    }
+    AndroidBitmapInfo info;
+    if (AndroidBitmap_getInfo(env, bitmap, &info) < 0 || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888) {
+        return JNI_FALSE;
+    }
+    void* pixels;
+    if (AndroidBitmap_lockPixels(env, bitmap, &pixels) != 0) {
+        return JNI_FALSE;
+    }
+    bool rendered = false;
+    FPDF_BITMAP pdfBitmap = FPDFBitmap_CreateEx((int)info.width, (int)info.height, FPDFBitmap_BGRA, pixels,
+                                                (int)info.stride);
+    if (pdfBitmap != NULL) {
+        rendered = renderPageRegionToBitmap(page, pdfBitmap, (int)info.width, (int)info.height,
+                                            left, bottom, right, top, FPDF_REVERSE_BYTE_ORDER);
+        FPDFBitmap_Destroy(pdfBitmap);
+    }
+    AndroidBitmap_unlockPixels(env, bitmap);
+    return rendered ? JNI_TRUE : JNI_FALSE;
+}
+
 }//extern C

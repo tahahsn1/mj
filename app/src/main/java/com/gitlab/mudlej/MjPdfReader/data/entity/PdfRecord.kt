@@ -69,6 +69,12 @@ data class PdfRecord(
     @ColumnInfo(defaultValue = UNSET_TEXT_MODE_REFLOW)
     val textModeCodeBlocks: Boolean? = null,
 
+    @ColumnInfo(defaultValue = UNSET_TEXT_MODE_REFLOW)
+    val textModeHidePageHeadersAndFooters: Boolean? = null,
+
+    @ColumnInfo(defaultValue = UNSET_TEXT_MODE_REFLOW)
+    val textModeShowImages: Boolean? = null,
+
     @ColumnInfo(defaultValue = UNSET_SOURCE_URI)
     val sourceUri: String? = null,
 ) {

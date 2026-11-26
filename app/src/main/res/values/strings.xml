@@ -738,6 +738,9 @@
     <string name="text_mode_join_paragraphs">Join Paragraphs</string>
     <string name="text_mode_detect_headings">Detect Headings</string>
     <string name="text_mode_code_blocks">Code Blocks</string>
+    <string name="text_mode_hide_page_headers_and_footers">Hide Page Headers and Footers</string>
+    <string name="text_mode_show_images">Show Images</string>
+    <string name="text_mode_figure_description">Image</string>
     <string name="text_mode_theme">Theme</string>
     <string name="text_mode_font">Font</string>
     <string name="text_mode_font_sans">Sans</string>

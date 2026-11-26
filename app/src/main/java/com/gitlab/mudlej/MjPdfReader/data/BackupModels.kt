@@ -58,6 +58,8 @@ data class BackupPdfRecord(
     val textModeJoinParagraphs: Boolean? = null,
     val textModeDetectHeadings: Boolean? = null,
     val textModeCodeBlocks: Boolean? = null,
+    val textModeHidePageHeadersAndFooters: Boolean? = null,
+    val textModeShowImages: Boolean? = null,
     val hidden: Boolean = false,
     val sourceUri: String? = null,
 )

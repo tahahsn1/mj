@@ -8,6 +8,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.CrashGate
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
@@ -56,6 +57,9 @@ class TextModeSelectionDragTest {
             text.longPressCharOffset(0, wordAt + word.length / 2)
             assertEquals("a later long press must still select a word", word, text.awaitSelection(0))
 
+            text.awaitActionMode()
+            TestEnvironment.uiDevice.pressBack()
+            text.awaitActionModeGone()
             text.finish()
         }
     }

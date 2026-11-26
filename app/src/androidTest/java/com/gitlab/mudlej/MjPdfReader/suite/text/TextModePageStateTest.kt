@@ -51,6 +51,11 @@ class TextModePageStateTest {
         ).use {
             text.awaitReaderSettled()
             text.openFromReaderMenu()
+            text.awaitSnapshot(0)
+            TextFigures(text).showControls(0)
+            text.openTypographySheet()
+            text.setSheetSwitch(R.id.showImagesSwitch, false)
+            text.closeTypographySheet()
             text.awaitPageMessage(0, noText)
 
             (0 until EMPTY_PAGES_CHECKED).forEach { position ->
@@ -101,6 +106,8 @@ class TextModePageStateTest {
             text.openTypographySheet()
             text.setSheetSwitch(R.id.joinParagraphsSwitch, false)
             text.setSheetSwitch(R.id.detectHeadingsSwitch, false)
+            text.setSheetSwitch(R.id.hidePageHeadersAndFootersSwitch, false)
+            text.setSheetSwitch(R.id.showImagesSwitch, false)
             PdfExtractorDebug.failNextPageTextByIndex(FAULT_PAGE)
             text.setSheetSwitch(R.id.codeBlocksSwitch, false)
             text.closeTypographySheet()

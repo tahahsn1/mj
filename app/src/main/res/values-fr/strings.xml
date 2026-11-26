@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">Fusionner les paragraphes</string>
     <string name="text_mode_detect_headings">Détecter les titres</string>
     <string name="text_mode_code_blocks">Blocs de code</string>
+    <string name="text_mode_hide_page_headers_and_footers">Masquer les en-têtes et pieds de page</string>
+    <string name="text_mode_show_images">Afficher les images</string>
+    <string name="text_mode_figure_description">Image</string>
     <string name="text_mode_theme">Thème</string>
     <string name="text_mode_font">Police</string>
     <string name="text_mode_font_sans">Sans-serif</string>

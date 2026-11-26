@@ -75,6 +75,7 @@ bool getAnnotStoredColor(FPDF_ANNOTATION annot,
 std::string makeAnnotName();
 std::vector<FPDF_WCHAR> jstringToWide(JNIEnv* env, jstring value);
 std::string jstringToUtf8(JNIEnv* env, jstring value);
+double monotonicMillis();
 bool wideEquals(const std::vector<FPDF_WCHAR>& left, const std::vector<FPDF_WCHAR>& right);
 jstring wideToJString(JNIEnv* env, const std::vector<FPDF_WCHAR>& wide);
 bool isAppHighlightAnnotation(FPDF_ANNOTATION annot);

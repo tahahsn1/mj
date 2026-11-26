@@ -24,6 +24,7 @@ class TextModeControlsController(
             binding.root.context,
             object : GestureDetector.SimpleOnGestureListener() {
                 override fun onSingleTapConfirmed(event: MotionEvent): Boolean {
+                    if (tapHitsFigure(event)) return true
                     showTemporarilyOrHide()
                     return true
                 }
@@ -37,6 +38,13 @@ class TextModeControlsController(
                 }
             },
         )
+    }
+
+    private fun tapHitsFigure(event: MotionEvent): Boolean {
+        val pages = binding.textPagesRecyclerView
+        val child = pages.findChildViewUnder(event.x, event.y) ?: return false
+        val holder = pages.getChildViewHolder(child) as? TextModePageViewHolder ?: return false
+        return holder.isFigureTap(event.rawX, event.rawY)
     }
 
     @SuppressLint("ClickableViewAccessibility")

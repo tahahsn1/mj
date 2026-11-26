@@ -2,12 +2,6 @@
 
 static volatile bool timingLogsEnabled = false;
 
-static double monotonicMillis() {
-    struct timespec now;
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    return now.tv_sec * 1000.0 + now.tv_nsec / 1000000.0;
-}
-
 struct rgb {
     uint8_t red;
     uint8_t green;

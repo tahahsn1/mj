@@ -718,6 +718,9 @@
     <string name="text_mode_join_paragraphs">Spojovat odstavce</string>
     <string name="text_mode_detect_headings">Rozpoznávat nadpisy</string>
     <string name="text_mode_code_blocks">Bloky kódu</string>
+    <string name="text_mode_hide_page_headers_and_footers">Skrývat záhlaví a zápatí stránek</string>
+    <string name="text_mode_show_images">Zobrazovat obrázky</string>
+    <string name="text_mode_figure_description">Obrázek</string>
     <string name="text_mode_theme">Motiv</string>
     <string name="text_mode_font">Písmo</string>
     <string name="text_mode_font_sans">Bezpatkové</string>

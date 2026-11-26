@@ -86,6 +86,10 @@
             android:exported="false"
             android:theme="@style/Theme.App.NoActionBar" />
         <activity
+            android:name=".ui.text_mode.TextModeFigureActivity"
+            android:exported="false"
+            android:theme="@style/Theme.App.NoActionBar" />
+        <activity
             android:name=".ui.reader.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:documentLaunchMode="intoExisting"

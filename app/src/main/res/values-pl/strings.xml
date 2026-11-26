@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">Łącz akapity</string>
     <string name="text_mode_detect_headings">Wykrywaj nagłówki</string>
     <string name="text_mode_code_blocks">Bloki kodu</string>
+    <string name="text_mode_hide_page_headers_and_footers">Ukrywaj nagłówki i stopki stron</string>
+    <string name="text_mode_show_images">Pokazuj obrazy</string>
+    <string name="text_mode_figure_description">Obraz</string>
     <string name="text_mode_theme">Motyw</string>
     <string name="text_mode_font">Czcionka</string>
     <string name="text_mode_font_sans">Bezszeryfowa</string>

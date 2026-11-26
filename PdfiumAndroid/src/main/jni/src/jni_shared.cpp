@@ -118,6 +118,12 @@ std::vector<FPDF_WCHAR> jstringToWide(JNIEnv* env, jstring value) {
     return wide;
 }
 
+double monotonicMillis() {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return now.tv_sec * 1000.0 + now.tv_nsec / 1000000.0;
+}
+
 std::string jstringToUtf8(JNIEnv* env, jstring value) {
     if (value == NULL) {
         return std::string();

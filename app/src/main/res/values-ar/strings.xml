@@ -590,6 +590,9 @@
     <string name="text_mode_join_paragraphs">دمج الفقرات</string>
     <string name="text_mode_detect_headings">اكتشاف العناوين</string>
     <string name="text_mode_code_blocks">كتل الكود</string>
+    <string name="text_mode_hide_page_headers_and_footers">إخفاء رؤوس الصفحات وتذييلاتها</string>
+    <string name="text_mode_show_images">إظهار الصور</string>
+    <string name="text_mode_figure_description">صورة</string>
     <string name="text_mode_theme">الثيم</string>
     <string name="text_mode_font">الخط</string>
     <string name="text_mode_font_sans">بلا سيريف</string>
