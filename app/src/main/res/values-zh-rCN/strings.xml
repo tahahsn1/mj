@@ -588,6 +588,9 @@
     <string name="text_mode_join_paragraphs">合并段落</string>
     <string name="text_mode_detect_headings">检测标题</string>
     <string name="text_mode_code_blocks">代码块</string>
+    <string name="text_mode_hide_page_headers_and_footers">隐藏页眉和页脚</string>
+    <string name="text_mode_show_images">显示图片</string>
+    <string name="text_mode_figure_description">图片</string>
     <string name="text_mode_theme">主题</string>
     <string name="text_mode_font">字体</string>
     <string name="text_mode_font_sans">无衬线</string>

@@ -28,10 +28,12 @@ using namespace android;
 #include <fpdf_save.h>
 #include <fpdf_progressive.h>
 #include <fpdf_transformpage.h>
+#include <fpdf_structtree.h>
 #include <string>
 
 #include <algorithm>
 #include <float.h>
+#include <map>
 #include <set>
 #include <vector>
 
@@ -384,6 +386,149 @@ static std::string jstringToUtf8(JNIEnv* env, jstring value) {
     }
     std::string result(chars);
     env->ReleaseStringUTFChars(value, chars);
+    return result;
+}
+
+static std::vector<jchar> utf8ToUtf16Lenient(const char* bytes, size_t length) {
+    std::vector<jchar> out;
+    out.reserve(length);
+    const unsigned char* data = reinterpret_cast<const unsigned char*>(bytes);
+    size_t i = 0;
+    while (i < length) {
+        unsigned int lead = data[i];
+        unsigned int codePoint = 0;
+        size_t extra = 0;
+        unsigned int minimum = 0;
+        if (lead < 0x80) {
+            out.push_back(static_cast<jchar>(lead));
+            i++;
+            continue;
+        } else if (lead >= 0xC2 && lead <= 0xDF) {
+            codePoint = lead & 0x1F;
+            extra = 1;
+            minimum = 0x80;
+        } else if (lead >= 0xE0 && lead <= 0xEF) {
+            codePoint = lead & 0x0F;
+            extra = 2;
+            minimum = 0x800;
+        } else if (lead >= 0xF0 && lead <= 0xF4) {
+            codePoint = lead & 0x07;
+            extra = 3;
+            minimum = 0x10000;
+        } else {
+            out.push_back(static_cast<jchar>(0xFFFD));
+            i++;
+            continue;
+        }
+        bool valid = true;
+        for (size_t k = 1; k <= extra; k++) {
+            if (i + k >= length || (data[i + k] & 0xC0) != 0x80) {
+                valid = false;
+                break;
+            }
+            codePoint = (codePoint << 6) | (data[i + k] & 0x3F);
+        }
+        if (valid && (codePoint < minimum || codePoint > 0x10FFFF || (codePoint >= 0xD800 && codePoint <= 0xDFFF))) {
+            valid = false;
+        }
+        if (!valid) {
+            out.push_back(static_cast<jchar>(0xFFFD));
+            i++;
+            continue;
+        }
+        if (codePoint >= 0x10000) {
+            codePoint -= 0x10000;
+            out.push_back(static_cast<jchar>(0xD800 + (codePoint >> 10)));
+            out.push_back(static_cast<jchar>(0xDC00 + (codePoint & 0x3FF)));
+        } else {
+            out.push_back(static_cast<jchar>(codePoint));
+        }
+        i += extra + 1;
+    }
+    return out;
+}
+
+static jstring utf8BytesToJString(JNIEnv* env, const std::string& bytes) {
+    std::vector<jchar> chars = utf8ToUtf16Lenient(bytes.data(), bytes.size());
+    if (chars.empty()) {
+        return env->NewStringUTF("");
+    }
+    return env->NewString(chars.data(), static_cast<jsize>(chars.size()));
+}
+
+static jobjectArray charMetricsResult(JNIEnv* env,
+                                      const std::vector<jdouble>& values,
+                                      const std::vector<std::string>& fontNames) {
+    jclass objectCls = env->FindClass("java/lang/Object");
+    if (objectCls == NULL) {
+        return NULL;
+    }
+    jclass stringCls = env->FindClass("java/lang/String");
+    if (stringCls == NULL) {
+        env->DeleteLocalRef(objectCls);
+        return NULL;
+    }
+    jobjectArray result = NULL;
+    jdoubleArray valueArray = NULL;
+    jobjectArray nameArray = NULL;
+    bool complete = false;
+    do {
+        result = env->NewObjectArray(2, objectCls, NULL);
+        if (result == NULL) {
+            break;
+        }
+        valueArray = env->NewDoubleArray(static_cast<jsize>(values.size()));
+        if (valueArray == NULL) {
+            break;
+        }
+        if (!values.empty()) {
+            env->SetDoubleArrayRegion(valueArray, 0, static_cast<jsize>(values.size()), values.data());
+            if (env->ExceptionCheck()) {
+                break;
+            }
+        }
+        nameArray = env->NewObjectArray(static_cast<jsize>(fontNames.size()), stringCls, NULL);
+        if (nameArray == NULL) {
+            break;
+        }
+        bool namesComplete = true;
+        for (size_t i = 0; i < fontNames.size(); i++) {
+            jstring name = utf8BytesToJString(env, fontNames[i]);
+            if (name == NULL) {
+                namesComplete = false;
+                break;
+            }
+            env->SetObjectArrayElement(nameArray, static_cast<jsize>(i), name);
+            env->DeleteLocalRef(name);
+            if (env->ExceptionCheck()) {
+                namesComplete = false;
+                break;
+            }
+        }
+        if (!namesComplete) {
+            break;
+        }
+        env->SetObjectArrayElement(result, 0, valueArray);
+        env->SetObjectArrayElement(result, 1, nameArray);
+        if (env->ExceptionCheck()) {
+            break;
+        }
+        complete = true;
+    } while (false);
+    if (nameArray != NULL) {
+        env->DeleteLocalRef(nameArray);
+    }
+    if (valueArray != NULL) {
+        env->DeleteLocalRef(valueArray);
+    }
+    env->DeleteLocalRef(stringCls);
+    env->DeleteLocalRef(objectCls);
+    if (!complete) {
+        if (result != NULL) {
+            env->DeleteLocalRef(result);
+        }
+        return NULL;
+    }
     return result;
 }
 
@@ -3318,6 +3463,360 @@ JNI_FUNC(jfloatArray, PdfiumCore, nativeGetPageImageRegions)(JNI_ARGS, jlong doc
     return result;
 }
 
+static const int kObjectRegionMaxFormDepth = 8;
+static const long kObjectRegionMaxVisits = 20000;
+static const double kObjectRegionMaxMillis = 50.0;
+static const int kObjectRegionMaxClipSegments = 4096;
+static const long kObjectRegionMaxClipPoints = 200000;
+static const double kObjectRegionKindImage = 1.0;
+static const double kObjectRegionKindPath = 2.0;
+static const int kRegionRenderMaxSide = 4096;
+static const long kRegionRenderMaxPixels = 16000000;
+
+struct RegionMatrix {
+    double a;
+    double b;
+    double c;
+    double d;
+    double e;
+    double f;
+};
+
+struct RegionBox {
+    double left;
+    double bottom;
+    double right;
+    double top;
+};
+
+struct ObjectRegionWalk {
+    long visitsLeft;
+    long clipPointsLeft;
+    double deadlineMillis;
+    bool stopped;
+    std::vector<double> values;
+};
+
+static RegionMatrix regionMatrixFrom(const FS_MATRIX& m) {
+    RegionMatrix result = {m.a, m.b, m.c, m.d, m.e, m.f};
+    return result;
+}
+
+static RegionMatrix concatRegionMatrix(const RegionMatrix& inner, const RegionMatrix& outer) {
+    RegionMatrix result;
+    result.a = inner.a * outer.a + inner.b * outer.c;
+    result.b = inner.a * outer.b + inner.b * outer.d;
+    result.c = inner.c * outer.a + inner.d * outer.c;
+    result.d = inner.c * outer.b + inner.d * outer.d;
+    result.e = inner.e * outer.a + inner.f * outer.c + outer.e;
+    result.f = inner.e * outer.b + inner.f * outer.d + outer.f;
+    return result;
+}
+
+static RegionBox everywhereRegionBox() {
+    RegionBox box = {-INFINITY, -INFINITY, INFINITY, INFINITY};
+    return box;
+}
+
+static RegionBox emptyRegionBox() {
+    RegionBox box = {INFINITY, INFINITY, -INFINITY, -INFINITY};
+    return box;
+}
+
+static bool extendRegionBox(RegionBox* box, const RegionMatrix& m, double x, double y) {
+    double pageX = m.a * x + m.c * y + m.e;
+    double pageY = m.b * x + m.d * y + m.f;
+    if (!isfinite(pageX) || !isfinite(pageY)) {
+        return false;
+    }
+    box->left = std::min(box->left, pageX);
+    box->bottom = std::min(box->bottom, pageY);
+    box->right = std::max(box->right, pageX);
+    box->top = std::max(box->top, pageY);
+    return true;
+}
+
+static bool transformRegionBox(const RegionMatrix& m, double left, double bottom, double right, double top,
+                               RegionBox* out) {
+    RegionBox box = emptyRegionBox();
+    if (!extendRegionBox(&box, m, left, bottom) || !extendRegionBox(&box, m, right, bottom)
+            || !extendRegionBox(&box, m, right, top) || !extendRegionBox(&box, m, left, top)) {
+        return false;
+    }
+    *out = box;
+    return true;
+}
+
+static bool intersectRegionBox(RegionBox* box, const RegionBox& other) {
+    box->left = std::max(box->left, other.left);
+    box->bottom = std::max(box->bottom, other.bottom);
+    box->right = std::min(box->right, other.right);
+    box->top = std::min(box->top, other.top);
+    return box->left < box->right && box->bottom < box->top;
+}
+
+static bool clipRegionStep(ObjectRegionWalk& walk, long points) {
+    if (walk.stopped) {
+        return false;
+    }
+    walk.clipPointsLeft -= points;
+    if (walk.clipPointsLeft < 0 || monotonicMillis() > walk.deadlineMillis) {
+        walk.stopped = true;
+        return false;
+    }
+    return true;
+}
+
+static bool clipRegionBox(FPDF_PAGEOBJECT object, const RegionMatrix& toPage, RegionBox* clipBox,
+                          ObjectRegionWalk& walk) {
+    FPDF_CLIPPATH clip = FPDFPageObj_GetClipPath(object);
+    if (clip == NULL) {
+        return true;
+    }
+    int pathCount = FPDFClipPath_CountPaths(clip);
+    for (int p = 0; p < pathCount; p++) {
+        int segmentCount = FPDFClipPath_CountPathSegments(clip, p);
+        bool readable = segmentCount > 0 && segmentCount <= kObjectRegionMaxClipSegments;
+        if (!clipRegionStep(walk, readable ? 1 + segmentCount : 1)) {
+            return false;
+        }
+        if (!readable) {
+            continue;
+        }
+        RegionBox pathBox = emptyRegionBox();
+        bool found = false;
+        for (int s = 0; s < segmentCount; s++) {
+            FPDF_PATHSEGMENT segment = FPDFClipPath_GetPathSegment(clip, p, s);
+            float x;
+            float y;
+            if (segment == NULL || !FPDFPathSegment_GetPoint(segment, &x, &y)) {
+                continue;
+            }
+            if (extendRegionBox(&pathBox, toPage, x, y)) {
+                found = true;
+            }
+        }
+        if (found && !intersectRegionBox(clipBox, pathBox)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool objectRegionStep(ObjectRegionWalk& walk) {
+    if (walk.stopped) {
+        return false;
+    }
+    if (walk.visitsLeft <= 0 || monotonicMillis() > walk.deadlineMillis) {
+        walk.stopped = true;
+        return false;
+    }
+    walk.visitsLeft--;
+    return true;
+}
+
+static void collectObjectRegions(FPDF_PAGE page, FPDF_PAGEOBJECT form, const RegionMatrix& toPage,
+                                 const RegionBox& inheritedClip, int depth, ObjectRegionWalk& walk) {
+    int count = form == NULL ? FPDFPage_CountObjects(page) : FPDFFormObj_CountObjects(form);
+    for (int i = 0; i < count; i++) {
+        if (!objectRegionStep(walk)) {
+            return;
+        }
+        FPDF_PAGEOBJECT object = form == NULL ? FPDFPage_GetObject(page, i)
+                                              : FPDFFormObj_GetObject(form, (unsigned long)i);
+        if (object == NULL) {
+            continue;
+        }
+        int type = FPDFPageObj_GetType(object);
+        if (type == FPDF_PAGEOBJ_FORM) {
+            if (depth >= kObjectRegionMaxFormDepth) {
+                continue;
+            }
+            FS_MATRIX matrix;
+            if (!FPDFPageObj_GetMatrix(object, &matrix)) {
+                continue;
+            }
+            RegionBox clip = inheritedClip;
+            if (!clipRegionBox(object, toPage, &clip, walk)) {
+                if (walk.stopped) {
+                    return;
+                }
+                continue;
+            }
+            collectObjectRegions(page, object, concatRegionMatrix(regionMatrixFrom(matrix), toPage), clip,
+                                 depth + 1, walk);
+            continue;
+        }
+        double kind;
+        if (type == FPDF_PAGEOBJ_IMAGE) {
+            kind = kObjectRegionKindImage;
+        } else if (type == FPDF_PAGEOBJ_PATH) {
+            int fillMode = FPDF_FILLMODE_NONE;
+            FPDF_BOOL stroke = 0;
+            if (FPDFPath_GetDrawMode(object, &fillMode, &stroke) && fillMode == FPDF_FILLMODE_NONE && !stroke) {
+                continue;
+            }
+            kind = kObjectRegionKindPath;
+        } else {
+            continue;
+        }
+        float left;
+        float bottom;
+        float right;
+        float top;
+        if (!FPDFPageObj_GetBounds(object, &left, &bottom, &right, &top)) {
+            continue;
+        }
+        RegionBox box;
+        if (!transformRegionBox(toPage, left, bottom, right, top, &box)) {
+            continue;
+        }
+        RegionBox clip = inheritedClip;
+        if (!clipRegionBox(object, toPage, &clip, walk)) {
+            if (walk.stopped) {
+                return;
+            }
+            continue;
+        }
+        if (!intersectRegionBox(&box, clip)) {
+            continue;
+        }
+        walk.values.push_back(box.left);
+        walk.values.push_back(box.bottom);
+        walk.values.push_back(box.right);
+        walk.values.push_back(box.top);
+        walk.values.push_back(kind);
+    }
+}
+
+static std::vector<double> pageObjectRegions(FPDF_PAGE page, bool* truncated) {
+    ObjectRegionWalk walk;
+    walk.visitsLeft = kObjectRegionMaxVisits;
+    walk.clipPointsLeft = kObjectRegionMaxClipPoints;
+    walk.deadlineMillis = monotonicMillis() + kObjectRegionMaxMillis;
+    walk.stopped = false;
+    if (page != NULL) {
+        RegionMatrix identity = {1, 0, 0, 1, 0, 0};
+        collectObjectRegions(page, NULL, identity, everywhereRegionBox(), 0, walk);
+    }
+    *truncated = walk.stopped;
+    return walk.values;
+}
+
+JNI_FUNC(jdoubleArray, PdfiumCore, nativeGetPageObjectRegions)(JNI_ARGS, jlong pagePtr) {
+    bool truncated = false;
+    std::vector<double> values = pageObjectRegions(reinterpret_cast<FPDF_PAGE>(pagePtr), &truncated);
+    values.push_back(truncated ? 1.0 : 0.0);
+    jdoubleArray result = env->NewDoubleArray((jsize)values.size());
+    if (result != NULL && !values.empty()) {
+        env->SetDoubleArrayRegion(result, 0, (jsize)values.size(), values.data());
+    }
+    return result;
+}
+
+static bool pageToDeviceMatrix(FPDF_PAGE page, RegionMatrix* out) {
+    FS_RECTF box;
+    if (!FPDF_GetPageBoundingBox(page, &box)) {
+        return false;
+    }
+    double height = FPDF_GetPageHeightF(page);
+    if (!(height > 0)) {
+        return false;
+    }
+    RegionMatrix m;
+    switch (FPDFPage_GetRotation(page)) {
+        case 0: {
+            RegionMatrix value = {1, 0, 0, -1, -box.left, height + box.bottom};
+            m = value;
+            break;
+        }
+        case 1: {
+            RegionMatrix value = {0, 1, 1, 0, -box.bottom, height - box.right};
+            m = value;
+            break;
+        }
+        case 2: {
+            RegionMatrix value = {-1, 0, 0, 1, box.right, height - box.top};
+            m = value;
+            break;
+        }
+        case 3: {
+            RegionMatrix value = {0, -1, -1, 0, box.top, height + box.left};
+            m = value;
+            break;
+        }
+        default:
+            return false;
+    }
+    *out = m;
+    return true;
+}
+
+static bool renderPageRegionToBitmap(FPDF_PAGE page, FPDF_BITMAP bitmap, int width, int height,
+                                     double left, double bottom, double right, double top, int flags) {
+    if (page == NULL || bitmap == NULL || width <= 0 || height <= 0 || width > kRegionRenderMaxSide
+            || height > kRegionRenderMaxSide || (long)width * height > kRegionRenderMaxPixels
+            || !(right > left) || !(top > bottom)) {
+        return false;
+    }
+    RegionMatrix toDevice;
+    RegionBox device;
+    if (!pageToDeviceMatrix(page, &toDevice) || !transformRegionBox(toDevice, left, bottom, right, top, &device)) {
+        return false;
+    }
+    double deviceWidth = device.right - device.left;
+    double deviceHeight = device.top - device.bottom;
+    if (!(deviceWidth > 0) || !(deviceHeight > 0)) {
+        return false;
+    }
+    double scaleX = width / deviceWidth;
+    double scaleY = height / deviceHeight;
+    FS_MATRIX matrix;
+    matrix.a = (float)scaleX;
+    matrix.b = 0;
+    matrix.c = 0;
+    matrix.d = (float)scaleY;
+    matrix.e = (float)(-device.left * scaleX);
+    matrix.f = (float)(-device.bottom * scaleY);
+    if (!isfinite(matrix.a) || !isfinite(matrix.d) || !isfinite(matrix.e) || !isfinite(matrix.f)) {
+        return false;
+    }
+    FS_RECTF clipping;
+    clipping.left = 0;
+    clipping.top = 0;
+    clipping.right = (float)width;
+    clipping.bottom = (float)height;
+    FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xFFFFFFFF);
+    FPDF_RenderPageBitmapWithMatrix(bitmap, page, &matrix, &clipping, flags);
+    return true;
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativeRenderPageRegion)(JNI_ARGS, jlong pagePtr, jobject bitmap,
+                                                       jdouble left, jdouble bottom, jdouble right, jdouble top) {
+    FPDF_PAGE page = reinterpret_cast<FPDF_PAGE>(pagePtr);
+    if (page == NULL || bitmap == NULL) {
+        return JNI_FALSE;
+    }
+    AndroidBitmapInfo info;
+    if (AndroidBitmap_getInfo(env, bitmap, &info) < 0 || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888) {
+        return JNI_FALSE;
+    }
+    void* pixels;
+    if (AndroidBitmap_lockPixels(env, bitmap, &pixels) != 0) {
+        return JNI_FALSE;
+    }
+    bool rendered = false;
+    FPDF_BITMAP pdfBitmap = FPDFBitmap_CreateEx((int)info.width, (int)info.height, FPDFBitmap_BGRA, pixels,
+                                                (int)info.stride);
+    if (pdfBitmap != NULL) {
+        rendered = renderPageRegionToBitmap(page, pdfBitmap, (int)info.width, (int)info.height,
+                                            left, bottom, right, top, FPDF_REVERSE_BYTE_ORDER);
+        FPDFBitmap_Destroy(pdfBitmap);
+    }
+    AndroidBitmap_unlockPixels(env, bitmap);
+    return rendered ? JNI_TRUE : JNI_FALSE;
+}
+
 static bool isAnnotChecked(FPDF_FORMHANDLE formHandle, FPDF_ANNOTATION annot) {
     return FPDFAnnot_IsChecked(formHandle, annot) != 0;
 }
@@ -3740,34 +4239,210 @@ JNI_FUNC(jfloatArray, PdfiumCore, nativeTextGetRects)(JNI_ARGS, jlong textPagePt
     return result;
 }
 
-JNI_FUNC(jdoubleArray, PdfiumCore, nativeTextCharMetrics)(JNI_ARGS, jlong textPagePtr,
+extern "C" FPDF_EXPORT FPDF_PAGEOBJECT FPDF_CALLCONV
+FPDFText_GetTextObject(FPDF_TEXTPAGE text_page, int index);
+
+extern "C" FPDF_EXPORT int FPDF_CALLCONV
+FPDFPageObj_GetMarkedContentID(FPDF_PAGEOBJECT page_object);
+
+extern "C" FPDF_EXPORT int FPDF_CALLCONV
+FPDF_StructElement_GetChildMarkedContentID(FPDF_STRUCTELEMENT struct_element, int index);
+
+static const int HEADING_TAG_MAX_DEPTH = 64;
+static const long HEADING_TAG_MAX_STEPS = 1000000;
+static const double HEADING_TAG_MAX_MILLIS = 100.0;
+
+struct HeadingTagWalk {
+    std::map<int, int> levelByMarkedContentId;
+    std::set<FPDF_STRUCTELEMENT> visited;
+    long stepsLeft;
+    double deadline;
+    bool failed;
+};
+
+static bool headingTagStep(HeadingTagWalk& walk) {
+    if (walk.failed) {
+        return false;
+    }
+    walk.stepsLeft--;
+    if (walk.stepsLeft < 0 || ((walk.stepsLeft & 0x3F) == 0 && monotonicMillis() > walk.deadline)) {
+        walk.failed = true;
+        return false;
+    }
+    return true;
+}
+
+static int structElementHeadingLevel(FPDF_STRUCTELEMENT element) {
+    unsigned char type[8];
+    memset(type, 0, sizeof(type));
+    unsigned long length = FPDF_StructElement_GetType(element, type, sizeof(type));
+    if (length != 4 && length != 6) {
+        return 0;
+    }
+    unsigned int first = type[0] | (type[1] << 8);
+    unsigned int second = type[2] | (type[3] << 8);
+    if (first != 'H') {
+        return 0;
+    }
+    if (length == 4) {
+        return second == 0 ? 1 : 0;
+    }
+    unsigned int terminator = type[4] | (type[5] << 8);
+    if (terminator != 0 || second < '1' || second > '6') {
+        return 0;
+    }
+    return static_cast<int>(second - '0');
+}
+
+static void addHeadingMarkedContentId(HeadingTagWalk& walk, int markedContentId, int level) {
+    if (markedContentId >= 0) {
+        walk.levelByMarkedContentId.insert(std::make_pair(markedContentId, level));
+    }
+}
+
+static void collectHeadingMarkedContent(HeadingTagWalk& walk, FPDF_STRUCTELEMENT element, int level, int depth) {
+    if (depth > HEADING_TAG_MAX_DEPTH || !headingTagStep(walk)) {
+        return;
+    }
+    if (!walk.visited.insert(element).second) {
+        return;
+    }
+    int children = FPDF_StructElement_CountChildren(element);
+    for (int i = 0; i < children; i++) {
+        if (!headingTagStep(walk)) {
+            return;
+        }
+        FPDF_STRUCTELEMENT child = FPDF_StructElement_GetChildAtIndex(element, i);
+        if (child != NULL) {
+            collectHeadingMarkedContent(walk, child, level, depth + 1);
+        } else {
+            addHeadingMarkedContentId(walk, FPDF_StructElement_GetChildMarkedContentID(element, i), level);
+        }
+    }
+}
+
+static void findHeadingElements(HeadingTagWalk& walk, FPDF_STRUCTELEMENT element, int depth) {
+    if (depth > HEADING_TAG_MAX_DEPTH || !headingTagStep(walk)) {
+        return;
+    }
+    int level = structElementHeadingLevel(element);
+    if (level > 0) {
+        collectHeadingMarkedContent(walk, element, level, depth);
+        return;
+    }
+    if (!walk.visited.insert(element).second) {
+        return;
+    }
+    int children = FPDF_StructElement_CountChildren(element);
+    for (int i = 0; i < children; i++) {
+        if (!headingTagStep(walk)) {
+            return;
+        }
+        FPDF_STRUCTELEMENT child = FPDF_StructElement_GetChildAtIndex(element, i);
+        if (child != NULL) {
+            findHeadingElements(walk, child, depth + 1);
+        }
+    }
+}
+
+static std::vector<int> headingTagLevels(FPDF_PAGE page, FPDF_TEXTPAGE textPage, int start, int count) {
+    std::vector<int> levels(count > 0 ? static_cast<size_t>(count) : 0, 0);
+    if (page == NULL || textPage == NULL || count <= 0) {
+        return levels;
+    }
+    FPDF_STRUCTTREE tree = FPDF_StructTree_GetForPage(page);
+    if (tree == NULL) {
+        return levels;
+    }
+    HeadingTagWalk walk;
+    walk.stepsLeft = HEADING_TAG_MAX_STEPS;
+    walk.deadline = monotonicMillis() + HEADING_TAG_MAX_MILLIS;
+    walk.failed = false;
+    int roots = FPDF_StructTree_CountChildren(tree);
+    for (int i = 0; i < roots; i++) {
+        if (!headingTagStep(walk)) {
+            break;
+        }
+        FPDF_STRUCTELEMENT element = FPDF_StructTree_GetChildAtIndex(tree, i);
+        if (element != NULL) {
+            findHeadingElements(walk, element, 0);
+        }
+    }
+    FPDF_StructTree_Close(tree);
+    if (walk.failed || walk.levelByMarkedContentId.empty()) {
+        return levels;
+    }
+    std::set<FPDF_PAGEOBJECT> pageTextObjects;
+    int pageObjectCount = FPDFPage_CountObjects(page);
+    for (int i = 0; i < pageObjectCount; i++) {
+        if (!headingTagStep(walk)) {
+            return levels;
+        }
+        FPDF_PAGEOBJECT object = FPDFPage_GetObject(page, i);
+        if (object != NULL && FPDFPageObj_GetType(object) == FPDF_PAGEOBJ_TEXT) {
+            pageTextObjects.insert(object);
+        }
+    }
+    FPDF_PAGEOBJECT lastObject = NULL;
+    int lastLevel = 0;
+    for (int k = 0; k < count; k++) {
+        FPDF_PAGEOBJECT object = FPDFText_GetTextObject(textPage, start + k);
+        if (object == NULL) {
+            continue;
+        }
+        if (object != lastObject) {
+            lastObject = object;
+            lastLevel = 0;
+            bool pageLevel = pageTextObjects.find(object) != pageTextObjects.end();
+            int markedContentId = pageLevel ? FPDFPageObj_GetMarkedContentID(object) : -1;
+            if (markedContentId >= 0) {
+                std::map<int, int>::const_iterator found = walk.levelByMarkedContentId.find(markedContentId);
+                if (found != walk.levelByMarkedContentId.end()) {
+                    lastLevel = found->second;
+                }
+            }
+        }
+        levels[k] = lastLevel;
+    }
+    return levels;
+}
+
+JNI_FUNC(jobjectArray, PdfiumCore, nativeTextCharMetrics)(JNI_ARGS, jlong pagePtr,
+    jlong textPagePtr,
     jint start,
     jint count
 ) {
+    std::vector<jdouble> values;
+    std::vector<std::string> fontNames;
     FPDF_TEXTPAGE textPage = reinterpret_cast<FPDF_TEXTPAGE>(textPagePtr);
     if (textPage == NULL || count <= 0) {
-        return env->NewDoubleArray(0);
+        return charMetricsResult(env, values, fontNames);
     }
 
     int charCount = FPDFText_CountChars(textPage);
     if (charCount <= 0) {
-        return env->NewDoubleArray(0);
+        return charMetricsResult(env, values, fontNames);
     }
     if (start < 0) {
         start = 0;
     }
     if (start >= charCount) {
-        return env->NewDoubleArray(0);
+        return charMetricsResult(env, values, fontNames);
     }
 
     int available = charCount - start;
     int safeCount = count < available ? count : available;
     if (safeCount <= 0) {
-        return env->NewDoubleArray(0);
+        return charMetricsResult(env, values, fontNames);
     }
 
-    std::vector<jdouble> values;
-    values.reserve(static_cast<size_t>(safeCount) * 9);
+    const unsigned long maxFontNameBytes = 4096;
+    std::map<std::string, int> fontNameIndexes;
+    std::string lastFontName;
+    int lastFontNameIndex = -1;
+    std::vector<char> largeFontName;
+    std::vector<int> headingLevels = headingTagLevels(reinterpret_cast<FPDF_PAGE>(pagePtr), textPage, start, safeCount);
+    values.reserve(static_cast<size_t>(safeCount) * 12);
     for (int k = 0; k < safeCount; k++) {
         int i = start + k;
         double left = 0, bottom = 0, right = 0, top = 0;
@@ -3780,27 +4455,73 @@ JNI_FUNC(jdoubleArray, PdfiumCore, nativeTextCharMetrics)(JNI_ARGS, jlong textPa
         } else if (!FPDFText_GetCharBox(textPage, i, &left, &right, &bottom, &top)) {
             left = bottom = right = top = 0;
         }
+
         int fontFlags = -1;
-        char fontName[128];
-        if (FPDFText_GetFontInfo(textPage, i, fontName, sizeof(fontName), &fontFlags) == 0) {
+        int fontNameIndex = -1;
+        char fontName[256];
+        unsigned long fontNameLength = FPDFText_GetFontInfo(textPage, i, fontName, sizeof(fontName), &fontFlags);
+        const char* fontNameBytes = NULL;
+        if (fontNameLength == 0) {
             fontFlags = -1;
+        } else if (fontNameLength <= sizeof(fontName)) {
+            fontNameBytes = fontName;
+        } else if (fontNameLength <= maxFontNameBytes) {
+            largeFontName.assign(fontNameLength, '\0');
+            unsigned long copied = FPDFText_GetFontInfo(textPage, i, largeFontName.data(), fontNameLength, &fontFlags);
+            if (copied == fontNameLength) {
+                fontNameBytes = largeFontName.data();
+            }
         }
+        if (fontNameBytes != NULL && fontNameLength > 1) {
+            size_t nameBytes = strnlen(fontNameBytes, fontNameLength - 1);
+            if (nameBytes > 0) {
+                if (lastFontNameIndex >= 0
+                        && lastFontName.size() == nameBytes
+                        && memcmp(lastFontName.data(), fontNameBytes, nameBytes) == 0) {
+                    fontNameIndex = lastFontNameIndex;
+                } else {
+                    std::string name(fontNameBytes, nameBytes);
+                    std::map<std::string, int>::iterator found = fontNameIndexes.find(name);
+                    if (found != fontNameIndexes.end()) {
+                        fontNameIndex = found->second;
+                    } else {
+                        fontNameIndex = static_cast<int>(fontNames.size());
+                        fontNameIndexes[name] = fontNameIndex;
+                        fontNames.push_back(name);
+                    }
+                    lastFontName = name;
+                    lastFontNameIndex = fontNameIndex;
+                }
+            }
+        }
+
+        double fontSize = FPDFText_GetFontSize(textPage, i);
+        double effectiveFontSize = 0;
+        FS_MATRIX matrix;
+        if (FPDFText_GetMatrix(textPage, i, &matrix)) {
+            double verticalScale = sqrt(static_cast<double>(matrix.c) * matrix.c
+                + static_cast<double>(matrix.d) * matrix.d);
+            effectiveFontSize = fabs(fontSize * verticalScale);
+            if (!isfinite(effectiveFontSize)) {
+                effectiveFontSize = 0;
+            }
+        }
+
         values.push_back(left);
         values.push_back(bottom);
         values.push_back(right);
         values.push_back(top);
-        values.push_back(FPDFText_GetFontSize(textPage, i));
+        values.push_back(fontSize);
         values.push_back(static_cast<jdouble>(FPDFText_GetFontWeight(textPage, i)));
         values.push_back(static_cast<jdouble>(FPDFText_GetUnicode(textPage, i)));
         values.push_back(static_cast<jdouble>(FPDFText_GetCharAngle(textPage, i)));
         values.push_back(static_cast<jdouble>(fontFlags));
+        values.push_back(effectiveFontSize);
+        values.push_back(static_cast<jdouble>(fontNameIndex));
+        values.push_back(static_cast<jdouble>(headingLevels[k]));
     }
 
-    jdoubleArray result = env->NewDoubleArray(values.size());
-    if (result != NULL && !values.empty()) {
-        env->SetDoubleArrayRegion(result, 0, values.size(), values.data());
-    }
-    return result;
+    return charMetricsResult(env, values, fontNames);
 }
 
 JNI_FUNC(jint, PdfiumCore, nativeCharUnicode)(JNI_ARGS, jlong textPagePtr, jint index) {

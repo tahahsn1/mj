@@ -261,7 +261,7 @@ class TextModeLifecycleTest {
             ?: throw ConditionTimeoutException("The target context exposes no ActivityManager")
         val task = manager.appTasks.firstOrNull()
         if (task != null) {
-            runCatching { task.moveToFront() }
+            runCatching { TaskSwitch.allowingAppSwitch { task.moveToFront() } }
         }
         if (waitForTextMode()) return
 

@@ -27,7 +27,7 @@ import java.io.File
         PdfRecord::class, PdfAnnotationSaveDestination::class, ScannedPdfEntry::class, UserBookmark::class,
         NotesProbeEntry::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = AppDatabase.MyAutoMigration::class),
@@ -43,6 +43,7 @@ import java.io.File
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
         AutoMigration(from = 15, to = 16),
+        AutoMigration(from = 16, to = 17),
     ]
 )
 @TypeConverters(DataConverter::class)

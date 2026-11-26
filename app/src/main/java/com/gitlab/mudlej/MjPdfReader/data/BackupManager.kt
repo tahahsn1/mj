@@ -255,6 +255,8 @@ class BackupManager(
             textModeJoinParagraphs = textModeJoinParagraphs,
             textModeDetectHeadings = textModeDetectHeadings,
             textModeCodeBlocks = textModeCodeBlocks,
+            textModeHidePageHeadersAndFooters = textModeHidePageHeadersAndFooters,
+            textModeShowImages = textModeShowImages,
             hidden = hidden,
             sourceUri = sourceUri,
         )
@@ -409,6 +411,8 @@ internal object BackupImportMapping {
                 textModeJoinParagraphs = backup.textModeJoinParagraphs,
                 textModeDetectHeadings = backup.textModeDetectHeadings,
                 textModeCodeBlocks = backup.textModeCodeBlocks,
+                textModeHidePageHeadersAndFooters = backup.textModeHidePageHeadersAndFooters,
+                textModeShowImages = backup.textModeShowImages,
                 hidden = backup.hidden,
                 sourceUri = backup.sourceUri,
             )

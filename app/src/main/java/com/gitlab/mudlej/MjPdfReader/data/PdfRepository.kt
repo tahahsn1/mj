@@ -631,9 +631,16 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
-    suspend fun setTextModeReflow(fileHash: String, joinParagraphs: Boolean?, detectHeadings: Boolean?, codeBlocks: Boolean?) {
+    suspend fun setTextModeReflow(
+        fileHash: String,
+        joinParagraphs: Boolean?,
+        detectHeadings: Boolean?,
+        codeBlocks: Boolean?,
+        hidePageHeadersAndFooters: Boolean?,
+        showImages: Boolean?,
+    ) {
         safeWrite {
-            database.pdfRecordDao().updateTextModeReflow(fileHash, joinParagraphs, detectHeadings, codeBlocks)
+            database.pdfRecordDao().updateTextModeReflow(fileHash, joinParagraphs, detectHeadings, codeBlocks, hidePageHeadersAndFooters, showImages)
         }
     }
 

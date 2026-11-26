@@ -330,6 +330,11 @@ class IncognitoPerDocumentSettingsTest {
         assertNull("the join paragraphs override must not be stored", row.textModeJoinParagraphs)
         assertNull("the detect headings override must not be stored", row.textModeDetectHeadings)
         assertNull("the code blocks override must not be stored", row.textModeCodeBlocks)
+        assertNull(
+            "the hide page headers and footers override must not be stored",
+            row.textModeHidePageHeadersAndFooters,
+        )
+        assertNull("the show images override must not be stored", row.textModeShowImages)
     }
 
     private companion object {

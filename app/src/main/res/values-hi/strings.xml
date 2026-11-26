@@ -588,6 +588,9 @@
     <string name="text_mode_join_paragraphs">पैराग्राफ जोड़ें</string>
     <string name="text_mode_detect_headings">शीर्षक पहचानें</string>
     <string name="text_mode_code_blocks">कोड ब्लॉक</string>
+    <string name="text_mode_hide_page_headers_and_footers">पेज के हेडर और फ़ुटर छिपाएँ</string>
+    <string name="text_mode_show_images">चित्र दिखाएँ</string>
+    <string name="text_mode_figure_description">चित्र</string>
     <string name="text_mode_theme">थीम</string>
     <string name="text_mode_font">फ़ॉन्ट</string>
     <string name="text_mode_font_sans">सैंस</string>

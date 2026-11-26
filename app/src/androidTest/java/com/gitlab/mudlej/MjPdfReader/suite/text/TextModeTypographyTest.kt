@@ -240,6 +240,11 @@ class TextModeTypographyTest {
             assertTrue("Detect Headings must read on after Reset", text.sheetSwitchChecked(R.id.detectHeadingsSwitch))
             assertTrue("Code Blocks must read on after Reset", text.sheetSwitchChecked(R.id.codeBlocksSwitch))
             assertTrue(
+                "Hide Page Headers and Footers must read on after Reset",
+                text.sheetSwitchChecked(R.id.hidePageHeadersAndFootersSwitch),
+            )
+            assertTrue("Show Images must read on after Reset", text.sheetSwitchChecked(R.id.showImagesSwitch))
+            assertTrue(
                 "Readable Line Length must read on after Reset",
                 text.sheetSwitchChecked(R.id.readableLineLengthSwitch),
             )
@@ -285,6 +290,11 @@ class TextModeTypographyTest {
             }
             assertNull("Detect Headings must be cleared by Reset", cleared?.textModeDetectHeadings)
             assertNull("Code Blocks must be cleared by Reset", cleared?.textModeCodeBlocks)
+            assertNull(
+                "Hide Page Headers and Footers must be cleared by Reset",
+                cleared?.textModeHidePageHeadersAndFooters,
+            )
+            assertNull("Show Images must be cleared by Reset", cleared?.textModeShowImages)
 
             CapturedReflow.compare(
                 "STRUCTURED_PAGE_1_DEFAULT",

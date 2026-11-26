@@ -588,6 +588,9 @@
     <string name="text_mode_join_paragraphs">Об\'єднувати абзаци</string>
     <string name="text_mode_detect_headings">Виявляти заголовки</string>
     <string name="text_mode_code_blocks">Блоки коду</string>
+    <string name="text_mode_hide_page_headers_and_footers">Приховувати колонтитули</string>
+    <string name="text_mode_show_images">Показувати зображення</string>
+    <string name="text_mode_figure_description">Зображення</string>
     <string name="text_mode_theme">Тема</string>
     <string name="text_mode_font">Шрифт</string>
     <string name="text_mode_font_sans">Без засічок</string>

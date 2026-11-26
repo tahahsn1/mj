@@ -13,9 +13,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.pdf.PDF
+import com.gitlab.mudlej.MjPdfReader.pdf.PageObjectRegions
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
+import com.gitlab.mudlej.MjPdfReader.pdf.TableOfContentsEntry
 import com.gitlab.mudlej.MjPdfReader.pdf.createPdfExtractor
 import com.shockwave.pdfium.PageTextTooLargeException
+import com.shockwave.pdfium.PdfiumCore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +36,8 @@ class TextModeContentLoader(
     private val joinParagraphs: () -> Boolean,
     private val detectHeadings: () -> Boolean,
     private val detectCodeBlocks: () -> Boolean,
+    private val hidePageHeadersAndFooters: () -> Boolean = { false },
+    private val showImages: () -> Boolean = { false },
 ) {
 
     var pageCount = 0
@@ -45,6 +51,12 @@ class TextModeContentLoader(
     private lateinit var currentPageIndex: () -> Int
 
     private var pendingExtractor: PdfExtractor? = null
+    private var documentProfile: DocumentTextProfile? = null
+    private var documentProfileReady = false
+    private var documentProfileHasImages = false
+    private var documentUri: Uri? = null
+    private var documentPassword: String? = null
+    val figureBitmaps = TextModeFigureBitmaps(activity.lifecycleScope) { key, size -> renderFigure(key, size) }
 
     @Volatile
     private var isClosing = false
@@ -79,6 +91,14 @@ class TextModeContentLoader(
         )
     }
 
+    @MainThread
+    fun debugFigureCacheStats(): TextModeFigureBitmaps.Stats? {
+        if (!BuildConfig.DEBUG) {
+            return null
+        }
+        return figureBitmaps.stats()
+    }
+
     suspend fun open(uri: Uri, password: String?): Boolean {
         val extractor = withContext(Dispatchers.IO) {
             extractionMutex.withLock {
@@ -108,6 +128,11 @@ class TextModeContentLoader(
 
                 pdfExtractor = extractor
                 pendingExtractor = null
+                documentProfile = null
+                documentProfileReady = false
+                documentProfileHasImages = false
+                documentUri = uri
+                documentPassword = password
                 pageCount = pdfExtractor.getPageCount()
                 if (BuildConfig.DEBUG) {
                     PdfExtractorDebug.awaitTextModeSetupGate()
@@ -125,6 +150,49 @@ class TextModeContentLoader(
         this.adapter = adapter
         this.layoutManager = layoutManager
         this.currentPageIndex = currentPageIndex
+        adapter.attachFigures(figureBitmaps, ::openFigure)
+    }
+
+    @MainThread
+    fun trimFigureMemory(level: Int) {
+        if (isClosing) return
+        val action = TextModeFigureBitmaps.trimActionFor(level)
+        if (action == TextModeFigureBitmaps.TrimAction.NONE) return
+        figureBitmaps.trim(action)
+        if (action == TextModeFigureBitmaps.TrimAction.QUARTER) refreshVisibleFigures()
+    }
+
+    @MainThread
+    fun refreshVisibleFigures() {
+        if (isClosing || !::adapter.isInitialized) return
+        adapter.refreshVisibleFigures()
+    }
+
+    @MainThread
+    fun openFigure(span: TextModeFigureSpan) {
+        if (isClosing) return
+        val uri = documentUri ?: return
+        val intent = TextModeFigureActivity.intent(
+            activity,
+            uri.toString(),
+            documentPassword,
+            activity.intent.getBooleanExtra(PDF.incognitoKey, false),
+            span.pageIndex,
+            span.region,
+        )
+        runCatching { activity.startActivity(intent) }
+    }
+
+    private suspend fun renderFigure(key: TextModeFigureKey, size: TextModeFigureSize) = withContext(Dispatchers.IO) {
+        extractionMutex.withLock {
+            if (isClosing || !::pdfExtractor.isInitialized) {
+                null
+            } else {
+                pdfExtractor.renderPageRegion(
+                    key.pageIndex + 1, key.left, key.bottom, key.right, key.top, size.widthPx, size.heightPx,
+                )
+            }
+        }
     }
 
     fun loadAround(pageIndex: Int) {
@@ -182,6 +250,7 @@ class TextModeContentLoader(
             debugInstances?.remove(this)
         }
         recyclerView.removeCallbacks(loadVisiblePagesRunnable)
+        figureBitmaps.close()
         synchronized(extractionJobs) {
             extractionJobs.toList()
         }.forEach { it.cancel() }
@@ -223,6 +292,8 @@ class TextModeContentLoader(
         val useJoinParagraphs = joinParagraphs()
         val useDetectHeadings = detectHeadings()
         val useDetectCodeBlocks = detectCodeBlocks()
+        val useHidePageHeadersAndFooters = hidePageHeadersAndFooters()
+        val useShowImages = showImages()
         val generation = cacheGeneration
         val job = activity.lifecycleScope.launch(Dispatchers.IO) {
             val state = extractionMutex.withLock {
@@ -231,7 +302,14 @@ class TextModeContentLoader(
                     null
                 } else {
                     try {
-                        val text = extractPageText(pageIndex, useJoinParagraphs, useDetectHeadings, useDetectCodeBlocks)
+                        val text = extractPageText(
+                            pageIndex,
+                            useJoinParagraphs,
+                            useDetectHeadings,
+                            useDetectCodeBlocks,
+                            useHidePageHeadersAndFooters,
+                            useShowImages,
+                        )
                         if (text.isBlank()) {
                             TextModePageState.Empty(pageIndex)
                         } else {
@@ -291,20 +369,99 @@ class TextModeContentLoader(
         joinParagraphs: Boolean,
         detectHeadings: Boolean,
         detectCodeBlocks: Boolean,
+        hidePageHeadersAndFooters: Boolean,
+        showImages: Boolean,
     ): CharSequence {
-        if (!joinParagraphs && !detectHeadings && !detectCodeBlocks) {
+        val reflowOff = !joinParagraphs && !detectHeadings && !detectCodeBlocks
+        val objectRegions = if (showImages) pdfExtractor.getPageObjectRegions(pageIndex + 1) else null
+        val pageHasImages = objectRegions?.let(::hasImageObjects) == true
+        if (reflowOff && !hidePageHeadersAndFooters && !pageHasImages) {
+            return TextModeTextFormatter.format(pdfExtractor.getPageTextOrThrow(pageIndex + 1))
+        }
+        val profile = documentProfileLocked(showImages)
+        if (reflowOff && profile?.repeatingLines?.isEmpty != false && !pageHasImages) {
             return TextModeTextFormatter.format(pdfExtractor.getPageTextOrThrow(pageIndex + 1))
         }
         val metrics = pdfExtractor.getPageCharMetrics(pageIndex + 1)
         val structuredText = metrics?.let {
-            runCatching { StructuredTextFormatter.format(it, joinParagraphs, detectHeadings, detectCodeBlocks) }.getOrNull()
+            runCatching {
+                StructuredTextFormatter.format(
+                    it,
+                    joinParagraphs,
+                    detectHeadings,
+                    detectCodeBlocks,
+                    profile,
+                    pageIndex,
+                    hidePageHeadersAndFooters,
+                    objectRegions,
+                    showImages,
+                )
+            }.getOrNull()
         }
-        if (structuredText != null) return structuredText
+        if (structuredText != null) return TextModeFigureSpan.install(structuredText, pageIndex, figureBitmaps)
         val rawText = pdfExtractor.getPageTextOrThrow(pageIndex + 1)
+        if (rawText.isBlank() && pageHasImages && objectRegions != null) {
+            figuresOnlyText(objectRegions, profile, pageIndex, hidePageHeadersAndFooters)?.let { figures ->
+                return TextModeFigureSpan.install(figures, pageIndex, figureBitmaps)
+            }
+        }
         return if (joinParagraphs) {
             TextModeTextFormatter.formatJoined(rawText)
         } else {
             TextModeTextFormatter.format(rawText)
+        }
+    }
+
+    private fun figuresOnlyText(
+        objectRegions: PageObjectRegions,
+        profile: DocumentTextProfile?,
+        pageIndex: Int,
+        hidePageHeadersAndFooters: Boolean,
+    ): CharSequence? {
+        return runCatching {
+            StructuredTextFormatter.formatFigures(objectRegions, profile, pageIndex, hidePageHeadersAndFooters)
+        }.getOrNull()
+    }
+
+    private fun hasImageObjects(objectRegions: PageObjectRegions): Boolean = FigureRegionFinder.mayHoldFigures(objectRegions)
+
+    private fun documentProfileLocked(showImages: Boolean): DocumentTextProfile? {
+        if (documentProfileReady && (!showImages || documentProfileHasImages)) return documentProfile
+        val built = runCatching { buildDocumentProfile(showImages) }.getOrNull()
+        if (isClosing) return null
+        documentProfile = built
+        documentProfileReady = true
+        documentProfileHasImages = showImages
+        return built
+    }
+
+    private fun buildDocumentProfile(showImages: Boolean): DocumentTextProfile? {
+        val builder = DocumentTextProfileBuilder(PdfiumCore::mapPresentationFormMarks)
+        for (pageIndex in DocumentTextProfileBuilder.samplePageIndexes(pageCount)) {
+            if (isClosing) return null
+            val metrics = pdfExtractor.getPageCharMetrics(pageIndex + 1)
+            if (showImages) {
+                val objectRegions = pdfExtractor.getPageObjectRegions(pageIndex + 1)
+                if (metrics != null) {
+                    builder.addPage(pageIndex, metrics, objectRegions)
+                } else if (objectRegions != null) {
+                    builder.addPageImages(pageIndex, objectRegions)
+                }
+            } else if (metrics != null) {
+                builder.addPage(pageIndex, metrics)
+            }
+        }
+        if (isClosing) return null
+        val outline = ArrayList<DocumentOutlineEntry>()
+        runCatching { collectOutline(pdfExtractor.getTableOfContents(), outline) }
+        return builder.build(outline, pageCount)
+    }
+
+    private fun collectOutline(entries: List<TableOfContentsEntry>, into: MutableList<DocumentOutlineEntry>) {
+        for (entry in entries) {
+            val title = entry.title
+            if (!title.isNullOrBlank()) into.add(DocumentOutlineEntry(title, entry.level, entry.pageIdx.toInt()))
+            if (entry.hasSubEntries()) collectOutline(entry.subEntries, into)
         }
     }
 
@@ -315,6 +472,7 @@ class TextModeContentLoader(
         }
         cacheGeneration++
         textCache.clear()
+        if (!showImages()) figureBitmaps.clear()
         if (!::adapter.isInitialized || !::layoutManager.isInitialized) return
 
         val firstVisiblePage = layoutManager.findFirstVisibleItemPosition()

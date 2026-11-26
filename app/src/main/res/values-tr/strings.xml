@@ -588,6 +588,9 @@
     <string name="text_mode_join_paragraphs">Paragrafları Birleştir</string>
     <string name="text_mode_detect_headings">Başlıkları Algıla</string>
     <string name="text_mode_code_blocks">Kod Blokları</string>
+    <string name="text_mode_hide_page_headers_and_footers">Sayfa Üst ve Alt Bilgilerini Gizle</string>
+    <string name="text_mode_show_images">Görselleri Göster</string>
+    <string name="text_mode_figure_description">Görsel</string>
     <string name="text_mode_theme">Tema</string>
     <string name="text_mode_font">Yazı tipi</string>
     <string name="text_mode_font_sans">Sans</string>

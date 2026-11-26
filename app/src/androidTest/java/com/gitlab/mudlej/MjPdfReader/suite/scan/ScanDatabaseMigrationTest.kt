@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
 import com.gitlab.mudlej.MjPdfReader.data.AppDatabaseMigrations
 import com.gitlab.mudlej.MjPdfReader.data.entity.NotesProbeEntry
+import com.gitlab.mudlej.MjPdfReader.data.entity.TextModeReflowOverride
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -161,6 +162,36 @@ class ScanDatabaseMigrationTest {
             assertEquals(setOf(first.copy(size = 8, hasNotes = true), other), notes.findAll().toSet())
             notes.deleteByUris(listOf(other.uri, "file:///absent.pdf"))
             assertEquals(listOf(first.copy(size = 8, hasNotes = true)), notes.findAll())
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
+    @TestId("SCAN-58")
+    fun migration16To17AddsTheHideHeadersAndShowImagesSwitchesUnsetAndKeepsTheOtherSwitches() {
+        helper.createDatabase(NAME, 16).apply {
+            execSQL(
+                "INSERT INTO PdfRecord (hash, pageNumber, textModeJoinParagraphs, textModeDetectHeadings, " +
+                    "textModeCodeBlocks) VALUES ('h2-book', 3, 0, 1, 0)"
+            )
+            execSQL("INSERT INTO PdfRecord (hash, pageNumber) VALUES ('h2-untouched', 0)")
+            close()
+        }
+        helper.runMigrationsAndValidate(NAME, 17, true).close()
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val room = Room.databaseBuilder(context, AppDatabase::class.java, NAME)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val records = room.pdfRecordDao()
+            assertEquals(TextModeReflowOverride(false, true, false, null, null), records.findTextModeReflow("h2-book"))
+            assertEquals(TextModeReflowOverride(null, null, null, null, null), records.findTextModeReflow("h2-untouched"))
+            assertEquals(1, records.updateTextModeReflow("h2-book", false, true, false, true, false))
+            assertEquals(TextModeReflowOverride(false, true, false, true, false), records.findTextModeReflow("h2-book"))
+            assertEquals(1, records.updateTextModeReflow("h2-book", null, null, null, null, null))
+            assertEquals(TextModeReflowOverride(null, null, null, null, null), records.findTextModeReflow("h2-book"))
         } finally {
             room.close()
         }

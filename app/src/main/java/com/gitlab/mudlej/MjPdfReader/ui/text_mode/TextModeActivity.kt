@@ -58,9 +58,13 @@ class TextModeActivity : AppCompatActivity() {
             getJoinParagraphs = { joinParagraphsEnabled },
             getDetectHeadings = { detectHeadingsEnabled },
             getCodeBlocks = { codeBlocksEnabled },
+            getHidePageHeadersAndFooters = { hidePageHeadersAndFootersEnabled },
+            getShowImages = { showImagesEnabled },
             onJoinParagraphsChanged = ::setJoinParagraphs,
             onDetectHeadingsChanged = ::setDetectHeadings,
             onCodeBlocksChanged = ::setCodeBlocks,
+            onHidePageHeadersAndFootersChanged = ::setHidePageHeadersAndFooters,
+            onShowImagesChanged = ::setShowImages,
             onReset = ::resetReflowOverrides,
         ),
     )
@@ -76,6 +80,9 @@ class TextModeActivity : AppCompatActivity() {
     private var joinParagraphsOverride: Boolean? = null
     private var detectHeadingsOverride: Boolean? = null
     private var codeBlocksOverride: Boolean? = null
+    private var hidePageHeadersAndFootersOverride: Boolean? = null
+    private var showImagesOverride: Boolean? = null
+    private var restoredReflowOverrides = false
     private var tableOfContentsState = TableOfContentsState()
     private var savedPageIndex = -1
     private var setupJob: Job? = null
@@ -146,6 +153,8 @@ class TextModeActivity : AppCompatActivity() {
             { joinParagraphsEnabled },
             { detectHeadingsEnabled },
             { codeBlocksEnabled },
+            { hidePageHeadersAndFootersEnabled },
+            { showImagesEnabled },
         )
         controlsController = TextModeControlsController(binding, hideDelayMillis)
     }
@@ -168,11 +177,13 @@ class TextModeActivity : AppCompatActivity() {
             if (fileHash == null) {
                 fileHash = pdfRepository.resolveIdentity(this@TextModeActivity, pdfUri)
             }
-            fileHash?.let { hash ->
+            fileHash?.takeUnless { restoredReflowOverrides }?.let { hash ->
                 pdfRepository.findTextModeReflow(hash)?.let { override ->
                     joinParagraphsOverride = override.textModeJoinParagraphs
                     detectHeadingsOverride = override.textModeDetectHeadings
                     codeBlocksOverride = override.textModeCodeBlocks
+                    hidePageHeadersAndFootersOverride = override.textModeHidePageHeadersAndFooters
+                    showImagesOverride = override.textModeShowImages
                 }
             }
             currentPageIndex = currentPageIndex.coerceIn(0, pageCount - 1)
@@ -188,6 +199,26 @@ class TextModeActivity : AppCompatActivity() {
         fileHash = savedInstanceState?.getString(PDF.fileHashKey)
             ?: intent.getStringExtra(PDF.fileHashKey)
         savedPageIndex = currentPageIndex
+        savedInstanceState?.getIntArray(REFLOW_OVERRIDES_KEY)?.takeIf { it.size == REFLOW_OVERRIDE_COUNT }?.let { saved ->
+            joinParagraphsOverride = decodeOverride(saved[0])
+            detectHeadingsOverride = decodeOverride(saved[1])
+            codeBlocksOverride = decodeOverride(saved[2])
+            hidePageHeadersAndFootersOverride = decodeOverride(saved[3])
+            showImagesOverride = decodeOverride(saved[4])
+            restoredReflowOverrides = true
+        }
+    }
+
+    private fun encodeOverride(value: Boolean?): Int = when (value) {
+        null -> OVERRIDE_UNSET
+        true -> OVERRIDE_ON
+        false -> OVERRIDE_OFF
+    }
+
+    private fun decodeOverride(value: Int): Boolean? = when (value) {
+        OVERRIDE_ON -> true
+        OVERRIDE_OFF -> false
+        else -> null
     }
 
     private fun initPdfProperties() {
@@ -306,6 +337,12 @@ class TextModeActivity : AppCompatActivity() {
     private val codeBlocksEnabled: Boolean
         get() = codeBlocksOverride ?: DEFAULT_CODE_BLOCKS
 
+    private val hidePageHeadersAndFootersEnabled: Boolean
+        get() = hidePageHeadersAndFootersOverride ?: DEFAULT_HIDE_PAGE_HEADERS_AND_FOOTERS
+
+    private val showImagesEnabled: Boolean
+        get() = showImagesOverride ?: DEFAULT_SHOW_IMAGES
+
     private fun setJoinParagraphs(enabled: Boolean) {
         if (joinParagraphsEnabled == enabled) return
         joinParagraphsOverride = enabled
@@ -327,15 +364,34 @@ class TextModeActivity : AppCompatActivity() {
         contentLoader.invalidateAndReload()
     }
 
+    private fun setHidePageHeadersAndFooters(enabled: Boolean) {
+        if (hidePageHeadersAndFootersEnabled == enabled) return
+        hidePageHeadersAndFootersOverride = enabled
+        persistReflowOverrides()
+        contentLoader.invalidateAndReload()
+    }
+
+    private fun setShowImages(enabled: Boolean) {
+        if (showImagesEnabled == enabled) return
+        showImagesOverride = enabled
+        persistReflowOverrides()
+        contentLoader.invalidateAndReload()
+    }
+
     private fun resetReflowOverrides() {
         val effectiveChanged = joinParagraphsEnabled != DEFAULT_JOIN_PARAGRAPHS ||
             detectHeadingsEnabled != DEFAULT_DETECT_HEADINGS ||
-            codeBlocksEnabled != DEFAULT_CODE_BLOCKS
+            codeBlocksEnabled != DEFAULT_CODE_BLOCKS ||
+            hidePageHeadersAndFootersEnabled != DEFAULT_HIDE_PAGE_HEADERS_AND_FOOTERS ||
+            showImagesEnabled != DEFAULT_SHOW_IMAGES
         val hadOverrides = joinParagraphsOverride != null || detectHeadingsOverride != null ||
-            codeBlocksOverride != null
+            codeBlocksOverride != null || hidePageHeadersAndFootersOverride != null ||
+            showImagesOverride != null
         joinParagraphsOverride = null
         detectHeadingsOverride = null
         codeBlocksOverride = null
+        hidePageHeadersAndFootersOverride = null
+        showImagesOverride = null
         if (hadOverrides) {
             persistReflowOverrides()
         }
@@ -350,8 +406,10 @@ class TextModeActivity : AppCompatActivity() {
         val joinParagraphs = joinParagraphsOverride
         val detectHeadings = detectHeadingsOverride
         val codeBlocks = codeBlocksOverride
+        val hidePageHeadersAndFooters = hidePageHeadersAndFootersOverride
+        val showImages = showImagesOverride
         lifecycleScope.launch {
-            pdfRepository.setTextModeReflow(hash, joinParagraphs, detectHeadings, codeBlocks)
+            pdfRepository.setTextModeReflow(hash, joinParagraphs, detectHeadings, codeBlocks, hidePageHeadersAndFooters, showImages)
         }
     }
 
@@ -481,10 +539,34 @@ class TextModeActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::contentLoader.isInitialized) {
+            contentLoader.refreshVisibleFigures()
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::contentLoader.isInitialized) {
+            contentLoader.trimFigureMemory(level)
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(CURRENT_PAGE_KEY, currentPageIndex)
         fileHash?.let { outState.putString(PDF.fileHashKey, it) }
         tableOfContentsState.putInto(outState)
+        outState.putIntArray(
+            REFLOW_OVERRIDES_KEY,
+            intArrayOf(
+                encodeOverride(joinParagraphsOverride),
+                encodeOverride(detectHeadingsOverride),
+                encodeOverride(codeBlocksOverride),
+                encodeOverride(hidePageHeadersAndFootersOverride),
+                encodeOverride(showImagesOverride),
+            ),
+        )
         super.onSaveInstanceState(outState)
     }
 
@@ -539,10 +621,17 @@ class TextModeActivity : AppCompatActivity() {
 
     companion object {
         private const val CURRENT_PAGE_KEY = "CURRENT_TEXT_MODE_PAGE"
+        private const val REFLOW_OVERRIDES_KEY = "TEXT_MODE_REFLOW_OVERRIDES"
+        private const val REFLOW_OVERRIDE_COUNT = 5
+        private const val OVERRIDE_UNSET = -1
+        private const val OVERRIDE_OFF = 0
+        private const val OVERRIDE_ON = 1
         private const val CONTROLS_EXTRA_HIDE_DELAY_MS = 1500L
         private const val DEFAULT_JOIN_PARAGRAPHS = true
         private const val DEFAULT_DETECT_HEADINGS = true
         private const val DEFAULT_CODE_BLOCKS = true
+        private const val DEFAULT_HIDE_PAGE_HEADERS_AND_FOOTERS = true
+        private const val DEFAULT_SHOW_IMAGES = true
         private const val MAX_HOLD_ATTEMPTS = 4
     }
 }

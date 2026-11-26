@@ -20,6 +20,15 @@ data class TextModePageSnapshot(
     val containerPaddingBottom: Int,
     val containerMeasuredWidth: Int,
     val paragraphDirection: Int,
+    val figures: List<TextModeFigureSnapshot> = emptyList(),
+)
+
+data class TextModeFigureSnapshot(
+    val pageIndex: Int,
+    val widthPx: Int,
+    val heightPx: Int,
+    val bitmapLoaded: Boolean,
+    val drawn: Boolean,
 )
 
 object TextModeDebug {

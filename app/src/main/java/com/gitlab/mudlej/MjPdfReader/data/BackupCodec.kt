@@ -122,6 +122,8 @@ object BackupCodec {
         record.textModeJoinParagraphs?.let { json.addProperty(canonical.recordTextModeJoinParagraphs, it) }
         record.textModeDetectHeadings?.let { json.addProperty(canonical.recordTextModeDetectHeadings, it) }
         record.textModeCodeBlocks?.let { json.addProperty(canonical.recordTextModeCodeBlocks, it) }
+        record.textModeHidePageHeadersAndFooters?.let { json.addProperty(canonical.recordTextModeHidePageHeadersAndFooters, it) }
+        record.textModeShowImages?.let { json.addProperty(canonical.recordTextModeShowImages, it) }
         json.addProperty(canonical.recordHidden, record.hidden)
         record.sourceUri?.let { json.addProperty(canonical.recordSourceUri, it) }
         return json
@@ -148,6 +150,8 @@ object BackupCodec {
             textModeJoinParagraphs = json.nullableBooleanMember(names.recordTextModeJoinParagraphs),
             textModeDetectHeadings = json.nullableBooleanMember(names.recordTextModeDetectHeadings),
             textModeCodeBlocks = json.nullableBooleanMember(names.recordTextModeCodeBlocks),
+            textModeHidePageHeadersAndFooters = json.nullableBooleanMember(names.recordTextModeHidePageHeadersAndFooters),
+            textModeShowImages = json.nullableBooleanMember(names.recordTextModeShowImages),
             hidden = json.booleanMember(names.recordHidden, false),
             sourceUri = json.stringMember(names.recordSourceUri),
         )
@@ -236,6 +240,8 @@ object BackupCodec {
         val recordTextModeJoinParagraphs: String,
         val recordTextModeDetectHeadings: String,
         val recordTextModeCodeBlocks: String,
+        val recordTextModeHidePageHeadersAndFooters: String,
+        val recordTextModeShowImages: String,
         val recordHidden: String,
         val recordSourceUri: String,
         val bookmarkFileHash: String,
@@ -286,6 +292,8 @@ object BackupCodec {
         recordTextModeJoinParagraphs = "textModeJoinParagraphs",
         recordTextModeDetectHeadings = "textModeDetectHeadings",
         recordTextModeCodeBlocks = "textModeCodeBlocks",
+        recordTextModeHidePageHeadersAndFooters = "textModeHidePageHeadersAndFooters",
+        recordTextModeShowImages = "textModeShowImages",
         recordHidden = "hidden",
         recordSourceUri = "sourceUri",
         bookmarkFileHash = "fileHash",
@@ -323,6 +331,8 @@ object BackupCodec {
         recordTextModeJoinParagraphs = "p",
         recordTextModeDetectHeadings = "q",
         recordTextModeCodeBlocks = "r",
+        recordTextModeHidePageHeadersAndFooters = "u",
+        recordTextModeShowImages = "v",
         recordHidden = "s",
         recordSourceUri = "t",
         bookmarkFileHash = "a",

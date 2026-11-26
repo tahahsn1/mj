@@ -37,6 +37,8 @@ object BackupSeed {
         textModeJoinParagraphs: Boolean? = null,
         textModeDetectHeadings: Boolean? = null,
         textModeCodeBlocks: Boolean? = null,
+        textModeHidePageHeadersAndFooters: Boolean? = null,
+        textModeShowImages: Boolean? = null,
         hidden: Boolean = false,
         uri: String = "file:///sdcard/Download/$fileName",
         sourceUri: String? = null,
@@ -61,6 +63,8 @@ object BackupSeed {
             textModeJoinParagraphs = textModeJoinParagraphs,
             textModeDetectHeadings = textModeDetectHeadings,
             textModeCodeBlocks = textModeCodeBlocks,
+            textModeHidePageHeadersAndFooters = textModeHidePageHeadersAndFooters,
+            textModeShowImages = textModeShowImages,
             hidden = hidden,
             sourceUri = sourceUri,
         )

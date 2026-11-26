@@ -14,6 +14,8 @@ data class TextModeReflowOverride(
     val textModeJoinParagraphs: Boolean?,
     val textModeDetectHeadings: Boolean?,
     val textModeCodeBlocks: Boolean?,
+    val textModeHidePageHeadersAndFooters: Boolean?,
+    val textModeShowImages: Boolean?,
 )
 
 @Dao
@@ -112,11 +114,18 @@ interface PdfRecordDao {
     @Query("UPDATE PdfRecord SET detectedReadingDirection = :direction WHERE hash = :fileHash")
     fun updateDetectedReadingDirection(fileHash: String, direction: String): Int
 
-    @Query("SELECT textModeJoinParagraphs, textModeDetectHeadings, textModeCodeBlocks FROM PdfRecord WHERE hash = :fileHash LIMIT 1")
+    @Query("SELECT textModeJoinParagraphs, textModeDetectHeadings, textModeCodeBlocks, textModeHidePageHeadersAndFooters, textModeShowImages FROM PdfRecord WHERE hash = :fileHash LIMIT 1")
     fun findTextModeReflow(fileHash: String): TextModeReflowOverride?
 
-    @Query("UPDATE PdfRecord SET textModeJoinParagraphs = :joinParagraphs, textModeDetectHeadings = :detectHeadings, textModeCodeBlocks = :codeBlocks WHERE hash = :fileHash")
-    fun updateTextModeReflow(fileHash: String, joinParagraphs: Boolean?, detectHeadings: Boolean?, codeBlocks: Boolean?): Int
+    @Query("UPDATE PdfRecord SET textModeJoinParagraphs = :joinParagraphs, textModeDetectHeadings = :detectHeadings, textModeCodeBlocks = :codeBlocks, textModeHidePageHeadersAndFooters = :hidePageHeadersAndFooters, textModeShowImages = :showImages WHERE hash = :fileHash")
+    fun updateTextModeReflow(
+        fileHash: String,
+        joinParagraphs: Boolean?,
+        detectHeadings: Boolean?,
+        codeBlocks: Boolean?,
+        hidePageHeadersAndFooters: Boolean?,
+        showImages: Boolean?,
+    ): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(saveLocations: PdfRecord)

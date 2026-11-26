@@ -362,6 +362,74 @@
                         </LinearLayout>
                     </com.google.android.material.listitem.ListItemCardView>
                 </com.google.android.material.listitem.ListItemLayout>
+
+                <com.google.android.material.listitem.ListItemLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/list_group_gap">
+
+                    <com.google.android.material.listitem.ListItemCardView
+                        android:id="@+id/hidePageHeadersAndFootersRow"
+                        style="@style/Widget.App.ListGroup.Row.InSheet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/Widget.App.TextMode.SwitchRowTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/text_mode_hide_page_headers_and_footers" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/hidePageHeadersAndFootersSwitch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+                    </com.google.android.material.listitem.ListItemCardView>
+                </com.google.android.material.listitem.ListItemLayout>
+
+                <com.google.android.material.listitem.ListItemLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/list_group_gap">
+
+                    <com.google.android.material.listitem.ListItemCardView
+                        android:id="@+id/showImagesRow"
+                        style="@style/Widget.App.ListGroup.Row.InSheet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                style="@style/Widget.App.TextMode.SwitchRowTitle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/text_mode_show_images" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/showImagesSwitch"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+                    </com.google.android.material.listitem.ListItemCardView>
+                </com.google.android.material.listitem.ListItemLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

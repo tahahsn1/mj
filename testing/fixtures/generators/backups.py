@@ -174,6 +174,7 @@ def build(root):
     _rejected(root)
     _settings_surface(root)
     _binaries(root)
+    _text_mode_switches(root)
 
 
 def _valid(root):
@@ -525,3 +526,26 @@ def _binaries(root):
            "picker where a backup is expected",
            bytes=len(BKP30_TEXT.encode("utf-8")), is_json=False,
            expectation="backup_error_not_valid")
+
+
+HASH_TEXT_MODE_SWITCHES = _identity("text-mode-switches")
+HASH_TEXT_MODE_UNTOUCHED = _identity("text-mode-untouched")
+
+
+def _text_mode_switches(root):
+    switches = _record(HASH_TEXT_MODE_SWITCHES, 2, "text-structured.pdf",
+                       textModeJoinParagraphs=False, textModeDetectHeadings=True,
+                       textModeCodeBlocks=False, documentTitle="Structured Text")
+    untouched = _record(HASH_TEXT_MODE_UNTOUCHED, 0, "text-single-page.pdf",
+                        documentTitle="Single Page Text")
+    payload = _envelope(pdfRecords=[switches, untouched], userBookmarks=[])
+    _write(root, "text-mode-three-switches.json", _dump(payload),
+           "History only backup written before schema 17: the first record carries the three older "
+           "text mode reflow switches and no textModeHidePageHeadersAndFooters or textModeShowImages "
+           "member, the second carries no text mode member at all",
+           schemaVersion=1, records=2, bookmarks=0, includes_history=True,
+           record_hashes=[HASH_TEXT_MODE_SWITCHES, HASH_TEXT_MODE_UNTOUCHED],
+           switches_record=HASH_TEXT_MODE_SWITCHES,
+           switches=["textModeJoinParagraphs false", "textModeDetectHeadings true",
+                     "textModeCodeBlocks false"],
+           hide_page_headers_and_footers_member=False, show_images_member=False)

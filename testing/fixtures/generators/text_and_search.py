@@ -23,10 +23,14 @@ reference table valid. Real producers set the flag; the library cannot.
 """
 
 import math
+import os
 
 from lib import manifest
-from lib.doc import Document
+from lib.doc import Document, OutlineEntry
+from lib.pdfwriter import Name, PdfWriter, Stream
 from lib.registry import fixture_group, out_path
+
+from generators import text_figures
 
 BODY_SIZE = 11.0
 BODY_LEADING = 15.0
@@ -140,6 +144,14 @@ def build(root):
     _long_title(root)
     _mixed_script(root)
     _known_text(root)
+    _text_matrix_heading(root)
+    _text_outline_heading(root)
+    _text_mono_unflagged(root)
+    _text_mono_document(root)
+    _text_inline_styles(root)
+    _text_running_headers(root)
+    _text_tagged_headings(root)
+    text_figures.build_all(root)
 
 
 # Search --------------------------------------------------------------------
@@ -1117,4 +1129,319 @@ def _known_text(root):
         "The exact page 1 text of known-text.pdf, written with no trailing "
         "newline so a byte comparison is possible",
         characters=len(KNOWN_TEXT_PAGE1), trailing_newline=False,
+    ).tag("text_search")
+
+
+FORMAT_SENTENCES = (
+    "The keeper climbed the tower stair at dusk with the oil can in one hand and the wick trimmer in the other.",
+    "Fog came in from the west twice a week that winter and stayed until the tide had turned.",
+    "A coaster from the north passed the point at noon and dipped its flag to the station.",
+    "The relief boat was four days late, so the keeper rationed the coffee and kept the stove low.",
+    "Gulls nested on the gallery rail and complained whenever the lamp was wound.",
+    "The barometer fell all morning, and by evening the swell was breaking over the landing steps.",
+    "Two fishermen sheltered in the store room overnight and paid for their supper with a basket of crabs.",
+    "Rust crept along the railings faster than the keeper could scrape and paint them.",
+    "On clear nights the light of the far station showed as a faint blink on the horizon.",
+    "The inspector arrived without warning, counted the spare mantles, and left before the rain.",
+    "Snow settled on the lantern glass and had to be brushed away from the outside every hour.",
+    "The cat that came with the relief boat refused to go back and was entered in the stores as equipment.",
+)
+
+RUNNING_HEADER = "The Lighthouse Ledger"
+RUNNING_FOOTER = "Page {number}"
+RUNNING_REPEATED_LINE = "The lamp was lit at dusk and put out again at dawn."
+RUNNING_PAGES = 6
+RUNNING_HEADER_SIZE = 9.0
+
+MATRIX_H1 = "The Harbour Lights"
+MATRIX_H2 = "Keeping the Lamp"
+MATRIX_H1_SCALE = 18.0
+MATRIX_H2_SCALE = 13.5
+
+OUTLINE_LEVEL_ONE = "The Station"
+OUTLINE_LEVEL_TWO = "Keeping the Records"
+
+TAGGED_H1 = "Notes on the Station"
+TAGGED_H2 = "The Lamp Room"
+
+MONO_CODE_LINES = [
+    ("total = 0", 0),
+    ("for depth in soundings:", 0),
+    ("total += depth", 4),
+    ("print(total)", 0),
+]
+
+STYLED_LINES = [
+    [("The keeper wrote ", "serif"), ("every night", "serif-bold"),
+     (" in the ledger, and he wrote it in the same plain", "serif")],
+    [("hand for nine winters, except on the night the ", "serif"), ("Mary Rose", "serif@italic"),
+     (" went down off the", "serif")],
+    [("point, when the letters ran together and the page was blotted from", "serif")],
+    [("the top line to the bottom one and had to be copied out again.", "serif")],
+]
+STYLED_BOLD = ["every night"]
+STYLED_ITALIC = ["Mary Rose"]
+
+
+def _sentences_from(start, count):
+    return " ".join(FORMAT_SENTENCES[(start + k) % len(FORMAT_SENTENCES)] for k in range(count))
+
+
+def _wrapped(doc, text, font="serif", size=BODY_SIZE):
+    lines = doc.wrap(text, font, size, BODY_WIDTH)
+    _check_widths(doc, lines, font, size, BODY_WIDTH)
+    return lines
+
+
+def _matrix_text(page, x, y, s, font, scale):
+    f = page.doc.font(font)
+    page.fonts_used.add(f.resource)
+    page.ops.append(
+        f"BT /{f.resource} 1.00 Tf 0.000 0.000 0.000 rg "
+        f"{scale:.2f} 0 0 {scale:.2f} {x:.2f} {y:.2f} Tm <{f.encode(s).hex()}> Tj ET"
+    )
+
+
+def _styled_line(page, x, y, runs, size=BODY_SIZE):
+    for text, font in runs:
+        x = page.text(x, y, text, font=font, size=size)
+    return x
+
+
+def _save_tagged(doc, path, elements):
+    w = PdfWriter()
+    catalog_ref = w.reserve()
+    pages_ref = w.reserve()
+    page_refs = [w.reserve() for _ in doc.pages]
+    font_objs = doc._font_objects(w)
+    root_ref = w.reserve()
+    document_ref = w.reserve()
+    kid_refs = []
+    parents = {}
+    for page_index, kind, mcid in elements:
+        ref = w.add({"Type": Name("StructElem"), "S": Name(kind), "P": document_ref,
+                     "Pg": page_refs[page_index], "K": mcid})
+        kid_refs.append(ref)
+        parents.setdefault(page_index, {})[mcid] = ref
+    w.add({"Type": Name("StructElem"), "S": Name("Document"), "P": root_ref, "K": kid_refs},
+          document_ref)
+    nums = []
+    for page_index in sorted(parents):
+        by_mcid = parents[page_index]
+        nums += [page_index, [by_mcid[m] for m in range(len(by_mcid))]]
+    w.add({"Type": Name("StructTreeRoot"), "K": document_ref,
+           "ParentTree": {"Nums": nums}, "ParentTreeNextKey": len(doc.pages)}, root_ref)
+    for page_index, (page, pref) in enumerate(zip(doc.pages, page_refs)):
+        content = w.add(Stream("\n".join(page.ops).encode("latin-1")))
+        resources = {"ProcSet": [Name("PDF"), Name("Text")],
+                     "Font": {r: font_objs[r] for r in sorted(page.fonts_used)}}
+        page_dict = {"Type": Name("Page"), "Parent": pages_ref,
+                     "MediaBox": [0, 0, page.width, page.height],
+                     "Resources": resources, "Contents": content}
+        if page_index in parents:
+            page_dict["StructParents"] = page_index
+        w.add(page_dict, pref)
+    w.add({"Type": Name("Pages"), "Kids": page_refs, "Count": len(page_refs)}, pages_ref)
+    w.add({"Type": Name("Catalog"), "Pages": pages_ref, "MarkInfo": {"Marked": True},
+           "StructTreeRoot": root_ref, "Lang": "en"}, catalog_ref)
+    info = {"Producer": doc.producer, "Creator": doc.creator,
+            "CreationDate": doc.creation_date, "ModDate": doc.creation_date}
+    if doc.title:
+        info["Title"] = doc.title
+    w.trailer_extra["Root"] = catalog_ref
+    w.trailer_extra["Info"] = w.add(info)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as fh:
+        fh.write(w.build())
+    return path
+
+
+def _text_matrix_heading(root):
+    d = Document(title="Matrix Scaled Headings")
+    p = d.add_page()
+    _matrix_text(p, MARGIN, 700, MATRIX_H1, "serif", MATRIX_H1_SCALE)
+    y = 664
+    for line in _wrapped(d, _sentences_from(0, 3)):
+        _matrix_text(p, MARGIN, y, line, "serif", BODY_SIZE)
+        y -= BODY_LEADING
+    y -= 20
+    _matrix_text(p, MARGIN, y, MATRIX_H2, "serif", MATRIX_H2_SCALE)
+    y -= 26
+    for line in _wrapped(d, _sentences_from(3, 3)):
+        _matrix_text(p, MARGIN, y, line, "serif", BODY_SIZE)
+        y -= BODY_LEADING
+    path = out_path(root, "text-matrix-heading.pdf")
+    d.save(path)
+    manifest.register(
+        "text-matrix-heading.pdf", path,
+        "1 page where every run is set with a font size of 1 and scaled by the text matrix, the way many "
+        "real producers write text. Both headings use the body font, so only the effective size marks them",
+        pages=1, font_size_operand=1.0, body_scale=BODY_SIZE,
+        heading_level_1=MATRIX_H1, heading_level_1_scale=MATRIX_H1_SCALE,
+        heading_level_2=MATRIX_H2, heading_level_2_scale=MATRIX_H2_SCALE,
+        heading_level_1_ratio=round(MATRIX_H1_SCALE / BODY_SIZE, 3),
+        heading_level_2_ratio=round(MATRIX_H2_SCALE / BODY_SIZE, 3),
+    ).tag("text_search")
+
+
+def _text_outline_heading(root):
+    d = Document(title="Outline Headings")
+    p1 = d.add_page()
+    p1.text(MARGIN, TOP_LINE, OUTLINE_LEVEL_ONE, size=BODY_SIZE)
+    y = _draw_lines(d, p1, _wrapped(d, _sentences_from(0, 3)), top=TOP_LINE - 30)
+    _draw_lines(d, p1, _wrapped(d, _sentences_from(3, 3)), top=y - 11)
+    p2 = d.add_page()
+    y = _draw_lines(d, p2, _wrapped(d, _sentences_from(6, 3)), top=TOP_LINE)
+    p2.text(MARGIN, y - 15, OUTLINE_LEVEL_TWO, size=BODY_SIZE)
+    _draw_lines(d, p2, _wrapped(d, _sentences_from(9, 3)), top=y - 45)
+    d.outline = [OutlineEntry(OUTLINE_LEVEL_ONE, 0, [OutlineEntry(OUTLINE_LEVEL_TWO, 1)])]
+    path = out_path(root, "text-outline-heading.pdf")
+    d.save(path)
+    manifest.register(
+        "text-outline-heading.pdf", path,
+        "2 pages whose two headings are set at body size in the body font, so only the outline can mark "
+        "them. The level 1 entry opens page 1, the level 2 entry sits between two paragraphs of page 2",
+        pages=2, body_size=BODY_SIZE,
+        outline=[f"level 1 {OUTLINE_LEVEL_ONE} page index 0", f"level 2 {OUTLINE_LEVEL_TWO} page index 1"],
+        heading_level_1=OUTLINE_LEVEL_ONE, heading_level_1_page_index=0,
+        heading_level_2=OUTLINE_LEVEL_TWO, heading_level_2_page_index=1,
+    ).tag("text_search")
+
+
+def _text_mono_unflagged(root):
+    d = Document(title="Mono Font Without Fixed Pitch Flag")
+    p = d.add_page()
+    y = _draw_lines(d, p, _wrapped(d, _sentences_from(1, 2)), top=TOP_LINE)
+    cell = d.font("mono").width("m", BODY_SIZE)
+    code_top = y - 20
+    for offset, (text, indent) in enumerate(MONO_CODE_LINES):
+        p.text(MARGIN + indent * cell, code_top - offset * BODY_LEADING, text, font="mono", size=BODY_SIZE)
+    y = code_top - len(MONO_CODE_LINES) * BODY_LEADING - 20
+    _draw_lines(d, p, _wrapped(d, _sentences_from(4, 2)), top=y)
+    path = out_path(root, "text-mono-unflagged.pdf")
+    d.save(path)
+    manifest.register(
+        "text-mono-unflagged.pdf", path,
+        "1 page: a paragraph, a four line code block in DejaVu Sans Mono and a paragraph. The mono "
+        "descriptor keeps the /Flags 4 lib/doc.py writes, so pdfium reports no fixed pitch flag and only "
+        "the font name MJFixture+mono marks the block as code",
+        pages=1, code_font_name="MJFixture+mono", code_font_flags=4,
+        code_lines=[text for text, _ in MONO_CODE_LINES],
+        code_indent_cells=[indent for _, indent in MONO_CODE_LINES],
+        code_deepest_line="total += depth", code_deepest_indent_cells=4,
+    ).tag("text_search")
+
+
+def _text_mono_document(root):
+    d = Document(title="Typewritten Report")
+    paragraphs = []
+    for index in range(3):
+        p = d.add_page()
+        first = _wrapped(d, _sentences_from(index * 4, 2), font="mono")
+        second = _wrapped(d, _sentences_from(index * 4 + 2, 2), font="mono")
+        y = _draw_lines(d, p, first, top=TOP_LINE, font="mono")
+        _draw_lines(d, p, second, top=y - 11, font="mono")
+        paragraphs.append([" ".join(first), " ".join(second)])
+    path = out_path(root, "text-mono-document.pdf")
+    d.save(path, damage=_fixed_pitch_damage("mono"))
+    manifest.register(
+        "text-mono-document.pdf", path,
+        "3 pages of hard wrapped prose set entirely in DejaVu Sans Mono with the fixed pitch flag patched "
+        "on, like a typewritten report. Each page holds two paragraphs and no code",
+        pages=3, font="MJFixture+mono", fixed_pitch_flag=True,
+        paragraphs_per_page=2,
+        page1_paragraphs=paragraphs[0],
+        page1_paragraph_lines=[len(_wrapped(d, _sentences_from(0, 2), font="mono")),
+                               len(_wrapped(d, _sentences_from(2, 2), font="mono"))],
+    ).tag("text_search")
+
+
+def _text_inline_styles(root):
+    d = Document(title="Inline Styles")
+    p = d.add_page()
+    for runs in STYLED_LINES:
+        text = "".join(t for t, _ in runs)
+        width = sum(d.font(font).text_width(t, BODY_SIZE) for t, font in runs)
+        if width > BODY_WIDTH:
+            raise AssertionError(f"styled line overflows {BODY_WIDTH:.0f}pt: {text!r}")
+    y = TOP_LINE
+    for runs in STYLED_LINES:
+        _styled_line(p, MARGIN, y, runs)
+        y -= BODY_LEADING
+    _draw_lines(d, p, _wrapped(d, _sentences_from(5, 2)), top=y - 11)
+    paragraph = " ".join("".join(t for t, _ in runs) for runs in STYLED_LINES)
+    for word in STYLED_BOLD + STYLED_ITALIC:
+        _expect(paragraph.count(word), 1, f"occurrences of {word!r}")
+    path = out_path(root, "text-inline-styles.pdf")
+    d.save(path)
+    manifest.register(
+        "text-inline-styles.pdf", path,
+        "1 page: a four line paragraph with one bold run in DejaVu Serif Bold and one italic run, then a "
+        "plain paragraph. DejaVu has no serif italic, so the italic run is an aliased copy of DejaVu Serif "
+        "named MJFixture+serif@italic: it draws upright and extracts with the italic name",
+        pages=1, paragraph=paragraph, bold_runs=STYLED_BOLD, italic_runs=STYLED_ITALIC,
+        bold_font="MJFixture+serifbold", italic_font="MJFixture+serif@italic",
+        bold_run_offsets=[paragraph.index(word) for word in STYLED_BOLD],
+        italic_run_offsets=[paragraph.index(word) for word in STYLED_ITALIC],
+    ).tag("text_search")
+
+
+def _text_running_headers(root):
+    d = Document(title="Running Headers")
+    header_width = d.font("serif").text_width(RUNNING_HEADER, RUNNING_HEADER_SIZE)
+    repeated_lines = []
+    for index in range(RUNNING_PAGES):
+        p = d.add_page()
+        p.text((p.width - header_width) / 2, 750, RUNNING_HEADER, size=RUNNING_HEADER_SIZE)
+        y = _draw_lines(d, p, _wrapped(d, _sentences_from(index * 2, 3)), top=TOP_LINE)
+        repeated_y = y - 11
+        p.text(MARGIN, repeated_y, RUNNING_REPEATED_LINE, size=BODY_SIZE)
+        repeated_lines.append(round(repeated_y, 2))
+        _draw_lines(d, p, _wrapped(d, _sentences_from(index * 2 + 6, 3)), top=repeated_y - BODY_LEADING - 11)
+        footer = RUNNING_FOOTER.format(number=index + 1)
+        footer_width = d.font("serif").text_width(footer, RUNNING_HEADER_SIZE)
+        p.text((p.width - footer_width) / 2, 40, footer, size=RUNNING_HEADER_SIZE)
+    body = " ".join(FORMAT_SENTENCES)
+    _expect(body.count(RUNNING_HEADER), 0, "running header text inside the body")
+    _expect(body.count("Page "), 0, "footer text inside the body")
+    _expect(body.count(RUNNING_REPEATED_LINE), 0, "repeated line inside the sentences")
+    path = out_path(root, "text-running-headers.pdf")
+    d.save(path)
+    manifest.register(
+        "text-running-headers.pdf", path,
+        f"{RUNNING_PAGES} pages, each with the running header {RUNNING_HEADER!r} at baseline 750 and a "
+        "Page N footer at baseline 40, both 9 pt and centred, around body text that differs per page. "
+        "Every page also carries the same body line between its two paragraphs, far from both edges",
+        pages=RUNNING_PAGES, header=RUNNING_HEADER, header_baseline=750, footer="Page N",
+        footer_baseline=40, header_size=RUNNING_HEADER_SIZE, repeated_body_line=RUNNING_REPEATED_LINE,
+        repeated_body_line_baselines=repeated_lines,
+    ).tag("text_search")
+
+
+def _text_tagged_headings(root):
+    d = Document(title="Tagged Headings")
+    p = d.add_page()
+    elements = []
+
+    def tagged(kind, draw):
+        mcid = len(elements)
+        elements.append((0, kind, mcid))
+        p.ops.append(f"/{kind} <</MCID {mcid}>> BDC")
+        result = draw()
+        p.ops.append("EMC")
+        return result
+
+    tagged("H1", lambda: p.text(MARGIN, TOP_LINE, TAGGED_H1, size=BODY_SIZE))
+    y = tagged("P", lambda: _draw_lines(d, p, _wrapped(d, _sentences_from(2, 3)), top=TOP_LINE - 30))
+    tagged("H2", lambda: p.text(MARGIN, y - 15, TAGGED_H2, size=BODY_SIZE))
+    tagged("P", lambda: _draw_lines(d, p, _wrapped(d, _sentences_from(7, 3)), top=y - 45))
+    path = out_path(root, "text-tagged-headings.pdf")
+    _save_tagged(d, path, elements)
+    manifest.register(
+        "text-tagged-headings.pdf", path,
+        "1 tagged page: H1, P, H2 and P structure elements, each bound to its marked content id. Both "
+        "headings are set at body size in the body font and the file has no outline, so only the tags "
+        "mark them",
+        pages=1, body_size=BODY_SIZE, structure=[kind for _, kind, _ in elements],
+        heading_level_1=TAGGED_H1, heading_level_2=TAGGED_H2, outline_entries=0,
     ).tag("text_search")
