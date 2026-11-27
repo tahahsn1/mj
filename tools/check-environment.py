@@ -186,13 +186,36 @@ def ndk_item(sdk: Path | None) -> Item:
     return Item(name, True, detail)
 
 
-def requests_item() -> Item:
-    name = "Python module requests"
+def python_module_item(module_name: str, package: str, required: bool = True, purpose: str = "") -> Item:
+    name = f"Python module {module_name}{purpose}"
     try:
-        module = importlib.import_module("requests")
+        module = importlib.import_module(module_name)
     except ImportError:
-        return Item(name, False, f"not importable by {sys.executable}", "sudo apt install python3-requests")
-    return Item(name, True, f"{getattr(module, '__version__', 'unknown version')} for {sys.executable}")
+        return Item(name, False, f"not importable by {sys.executable}", f"sudo apt install {package}",
+                    required=required)
+    return Item(name, True, f"{getattr(module, '__version__', 'unknown version')} for {sys.executable}",
+                required=required)
+
+
+def requests_item() -> Item:
+    return python_module_item("requests", "python3-requests")
+
+
+def cryptography_item() -> Item:
+    return python_module_item("cryptography", "python3-cryptography", required=False,
+                              purpose=" for publishing to Play")
+
+
+def jarsigner_item() -> Item:
+    name = "jarsigner for signing the Play bundle"
+    java_home = os.environ.get("JAVA_HOME")
+    found = Path(java_home) / "bin" / "jarsigner" if java_home else None
+    if found is None or not found.is_file():
+        located = shutil.which("jarsigner")
+        found = Path(located) if located else None
+    if found is None:
+        return Item(name, False, "not in JAVA_HOME or on PATH", "install a full JDK, not only a JRE", required=False)
+    return Item(name, True, str(found), required=False)
 
 
 def command_item(command: str) -> Item:
@@ -267,6 +290,8 @@ def collect_items(require_test_pdf_tools: bool = False) -> list[Item]:
                       f"build-tools;{BUILD_TOOLS_VERSION}"),
         ndk_item(sdk),
         requests_item(),
+        cryptography_item(),
+        jarsigner_item(),
         command_item("git"),
         command_item("cmake"),
         *(native_library_item(abi) for abi in ABIS),

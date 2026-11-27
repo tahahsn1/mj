@@ -5,6 +5,8 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationLanguages
+import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
@@ -15,6 +17,7 @@ import org.junit.runner.RunWith
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
+@TestDuration(DurationCategory.NORMAL)
 class SettingsDefaultsTest : SettingsTestCase() {
 
     @Test

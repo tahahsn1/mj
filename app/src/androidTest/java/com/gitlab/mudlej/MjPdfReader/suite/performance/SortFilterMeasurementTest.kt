@@ -30,6 +30,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.home.openTestFolder
 import com.gitlab.mudlej.MjPdfReader.suite.intake.IntakeFixtures
 import com.gitlab.mudlej.MjPdfReader.suite.robot.HomePage
 import com.gitlab.mudlej.MjPdfReader.suite.robot.HomeRobot
+import com.gitlab.mudlej.MjPdfReader.suite.rules.RequiresDeviceProfile
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSort
@@ -48,6 +49,7 @@ import org.junit.runner.RunWith
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 @TestDuration(DurationCategory.LONG)
+@RequiresDeviceProfile("api36-1080x2400-440dpi-3button-en-US-swiftshader")
 class SortFilterMeasurementTest {
 
     @get:Rule

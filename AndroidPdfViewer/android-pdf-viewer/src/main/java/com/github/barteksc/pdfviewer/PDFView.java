@@ -57,6 +57,8 @@ import android.view.ViewConfiguration;
 import android.view.animation.AnimationUtils;
 import android.widget.RelativeLayout;
 
+import androidx.annotation.AnyThread;
+
 import com.github.barteksc.pdfviewer.exception.PageRenderingException;
 import com.github.barteksc.pdfviewer.link.DefaultLinkHandler;
 import com.github.barteksc.pdfviewer.link.LinkHandler;
@@ -3166,6 +3168,7 @@ public class PDFView extends RelativeLayout {
         );
     }
 
+    @AnyThread
     public List<PdfDocument.HighlightAnnotation> debugPageHighlights(int pageIndex) {
         if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
             return Collections.emptyList();
@@ -3183,6 +3186,7 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    @AnyThread
     public List<PdfDocument.PageNote> debugPageNotes(int pageIndex) {
         if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
             return Collections.emptyList();
@@ -3199,6 +3203,7 @@ public class PDFView extends RelativeLayout {
         }
     }
 
+    @AnyThread
     public PdfDocument.FormField debugFormField(int pageIndex, int annotationIndex) {
         if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
             return null;
