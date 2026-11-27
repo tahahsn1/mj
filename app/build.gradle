@@ -84,6 +84,7 @@ android {
     }
     androidResources {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!README.md:!reviews:!tools"
+        localeFilters += ["en", "ar", "cs", "de", "es", "fa", "fr", "hi", "it", "ja", "nl", "pl", "pt-rBR", "ru", "tr", "uk", "zh-rCN", "zh-rTW", "iw", "ur"]
     }
 
 
