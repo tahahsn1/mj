@@ -8,7 +8,8 @@ from pathlib import Path
 
 import requests
 
-from releasing.project import PACKAGE_NAME
+from releasing import project
+from releasing.project import PACKAGE_NAME, Version
 
 GITLAB_PROJECT = "mudlej_android/mj_pdf_reader"
 GITLAB_PROJECT_ID = "38392439"
@@ -64,25 +65,29 @@ def site_channel(release: dict) -> Channel:
     return Channel("mudlej.com/mj-pdf.apk", None, f"points at {target or 'nothing'}, not an APK of {tag}")
 
 
-def play_channels(key_path: Path) -> list[Channel]:
+def play_channels(key_path: Path, version: Version) -> list[Channel]:
     from releasing import play
     session = play.session(key_path)
     session.headers()
-    channels = []
     with play.Edit(session) as edit:
-        for track in edit.tracks():
-            if not track.get("releases"):
-                continue
-            channels.append(Channel(f"Play {track['track']}", track_version(track), "; ".join(play.describe_track(track)),
-                                    checked=track["track"] == "production"))
+        tracks = {track["track"]: track for track in edit.tracks()}
+    production = tracks.pop("production", {"track": "production", "releases": []})
+    channels = [Channel("Play production", track_version(production, version),
+                        "; ".join(play.describe_track(production)))]
+    for name, track in sorted(tracks.items()):
+        if track.get("releases"):
+            channels.append(Channel(f"Play {name}", track_version(track, version),
+                                    "; ".join(play.describe_track(track)), checked=False))
     return channels
 
 
-def track_version(track: dict) -> str | None:
+def track_version(track: dict, version: Version) -> str | None:
     def newest_code(release: dict) -> int:
         return max((int(code) for code in release.get("versionCodes", [])), default=-1)
 
     releases = [release for release in track.get("releases", []) if release.get("versionCodes")]
+    if any(str(version.code) in release["versionCodes"] for release in releases):
+        return version.name
     if not releases:
         return None
     match = RELEASE_VERSION.search(max(releases, key=newest_code).get("name", ""))
@@ -101,7 +106,7 @@ def status(key_path: Path | None) -> list[Channel]:
     channels.append(repository_versions("F-Droid", FDROID_API))
     channels.append(repository_versions("IzzyOnDroid", IZZY_API))
     if key_path is not None:
-        channels += play_channels(key_path)
+        channels += play_channels(key_path, project.current_version())
     else:
         channels.append(Channel("Play", None, "not checked, run with --play in your terminal", checked=False))
     return channels

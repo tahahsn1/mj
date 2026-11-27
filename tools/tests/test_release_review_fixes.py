@@ -16,6 +16,11 @@ from releasing.rollout import Rate  # noqa: E402
 VERSION = Version("3.2.0", 59)
 
 
+def publish_sha256(path: Path) -> str:
+    from releasing import build
+    return build.sha256(path)
+
+
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -104,29 +109,54 @@ class RemoteTagTest(unittest.TestCase):
 
 
 class PlayReleaseStateTest(unittest.TestCase):
-    def edit(self, *releases):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.bundle = Path(directory.name) / "mj-pdf.aab"
+        self.bundle.write_bytes(b"signed bundle")
+        self.ours = [{"versionCode": 59, "sha256": publish_sha256(self.bundle)}]
+
+    def edit(self, *releases, bundles=None):
         edit = mock.Mock()
         edit.track.return_value = {"track": "production", "releases": list(releases)}
+        edit.bundles.return_value = self.ours if bundles is None else bundles
         return edit
+
+    def exists(self, edit):
+        return publish.play_release_exists(edit, VERSION, self.bundle)
+
+    def test_a_version_code_used_by_another_bundle_stops_publishing(self):
+        old = {"name": "MJ PDF v3.1.0 (59)", "status": "completed", "versionCodes": ["59"]}
+        with self.assertRaises(RuntimeError) as raised:
+            self.exists(self.edit(old, bundles=[{"versionCode": 59, "sha256": "0" * 64}]))
+        self.assertIn("bump the version", str(raised.exception))
+        with self.assertRaises(RuntimeError):
+            self.exists(self.edit(old, bundles=[]))
 
     def test_live_releases_count_and_drafts_or_other_codes_stop_publishing(self):
         live = {"name": "MJ PDF v3.2.0 (59)", "status": "inProgress", "versionCodes": ["59"]}
-        self.assertTrue(publish.play_release_exists(self.edit(live), VERSION))
-        self.assertFalse(publish.play_release_exists(
-            self.edit({"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]}), VERSION))
+        self.assertTrue(self.exists(self.edit(live)))
+        self.assertFalse(self.exists(
+            self.edit({"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]})))
         with self.assertRaises(RuntimeError):
-            publish.play_release_exists(self.edit({**live, "status": "draft"}), VERSION)
+            self.exists(self.edit({**live, "status": "draft"}))
         with self.assertRaises(RuntimeError):
-            publish.play_release_exists(self.edit({**live, "versionCodes": ["59", "60"]}), VERSION)
+            self.exists(self.edit({**live, "versionCodes": ["59", "60"]}))
 
     def test_publish_rollout_and_halt_find_a_release_renamed_in_play_console(self):
         renamed = {"name": "Spring update", "status": "inProgress", "versionCodes": ["59"], "userFraction": 0.2}
         old = {"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]}
         edit = self.edit(old, renamed)
-        self.assertTrue(publish.play_release_exists(edit, VERSION))
+        self.assertTrue(self.exists(edit))
         self.assertEqual(rollout.production_release(edit, VERSION)[1], renamed)
         halted = play.track_releases(edit.track.return_value, {**renamed, "status": "halted"})
         self.assertEqual(halted, [old, {**renamed, "status": "halted"}])
+
+    def test_halting_keeps_a_completed_release_that_shares_the_name(self):
+        old = {"name": "Production", "status": "completed", "versionCodes": ["58"]}
+        staged = {"name": "Production", "status": "inProgress", "versionCodes": ["59"], "userFraction": 0.2}
+        halted = play.track_releases({"releases": [old, staged]}, {**staged, "status": "halted"})
+        self.assertEqual(halted, [old, {**staged, "status": "halted"}])
 
 
 class VitalsTest(unittest.TestCase):
@@ -173,8 +203,23 @@ class PlayStatusTest(unittest.TestCase):
         track = {"track": "production", "releases": [
             {"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]},
             {"name": "MJ PDF v3.2.0 (59)", "status": "inProgress", "versionCodes": ["59"]}]}
-        self.assertEqual(stores.track_version(track), "3.2.0")
-        self.assertIsNone(stores.track_version({"track": "beta", "releases": [{"name": "Remove old bundle"}]}))
+        self.assertEqual(stores.track_version(track, VERSION), "3.2.0")
+        self.assertEqual(stores.track_version(track, Version("3.3.0", 60)), "3.2.0")
+        self.assertIsNone(stores.track_version({"track": "beta", "releases": [{"name": "Remove old bundle"}]}, VERSION))
+
+    def test_a_renamed_current_release_is_current_and_an_empty_production_is_checked(self):
+        renamed = {"track": "production", "releases": [{"name": "Spring update", "versionCodes": ["59"]}]}
+        self.assertEqual(stores.track_version(renamed, VERSION), "3.2.0")
+        session = mock.Mock()
+        edit = mock.MagicMock()
+        edit.__enter__.return_value.tracks.return_value = [
+            {"track": "beta", "releases": [{"name": "Old", "versionCodes": ["30"]}]}]
+        with mock.patch("releasing.play.session", return_value=session), mock.patch("releasing.play.Edit",
+                                                                                    return_value=edit):
+            channels = stores.play_channels(Path("key.enc"), VERSION)
+        self.assertEqual([(c.name, c.version, c.checked) for c in channels],
+                         [("Play production", None, True), ("Play beta", None, False)])
+        self.assertFalse(stores.all_current(channels, "3.2.0"))
 
 
 class PayloadTest(unittest.TestCase):

@@ -39,6 +39,7 @@ class PublishTest(unittest.TestCase):
         record.is_file.return_value = recorded
         with (
             mock.patch.object(publish, "rollout_record", return_value=record),
+            mock.patch.object(publish, "play_release_exists", side_effect=lambda e, v, b: e.released),
             mock.patch.object(project, "current_version", return_value=VERSION),
             mock.patch.object(publish, "preconditions", return_value=list(preconditions)),
             mock.patch.object(publish, "write_release_notes", return_value=Path("notes.md")),

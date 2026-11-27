@@ -160,12 +160,17 @@ def create_gitlab_release(version: Version, signed: Path, notes: Path) -> list[s
 LIVE_STATUSES = ("inProgress", "completed", "halted")
 
 
-def play_release_exists(edit, version: Version) -> bool:
-    from releasing import play
+def play_release_exists(edit, version: Version, bundle: Path) -> bool:
+    from releasing import build, play
     name = play.release_name(version.name, version.code)
     release = play.version_release(edit.track("production"), name, version.code)
     if release is None:
         return False
+    uploaded = next((item for item in edit.bundles() if int(item.get("versionCode", -1)) == version.code), None)
+    if uploaded is None or uploaded.get("sha256") != build.sha256(bundle):
+        raise RuntimeError(f"Play production already has {release.get('name')} with version code {version.code}, "
+                           f"but its bundle is not {bundle.name}, so version code {version.code} belongs to another "
+                           f"build: bump the version")
     if release.get("versionCodes") != [str(version.code)]:
         raise RuntimeError(f"Play production has {release.get('name')} with version codes "
                            f"{release.get('versionCodes')}, not only {version.code}, sort it out in Play Console")
@@ -212,7 +217,7 @@ def publish(signed: Path, key_path: Path, fraction: float, notes: Path | None) -
     release_notes = notes or write_release_notes(version)
     done = []
     with play.Edit(session) as edit:
-        pending = not play_release_exists(edit, version)
+        pending = not play_release_exists(edit, version, signed / verify.BUNDLE_NAME)
         if pending:
             done += prepare_play(edit, version, signed, fraction)
         else:
