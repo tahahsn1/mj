@@ -33,9 +33,12 @@ class FakeEdit:
 
 
 class PublishTest(unittest.TestCase):
-    def run_publish(self, edit: FakeEdit, prepare=None, preconditions=()):
+    def run_publish(self, edit: FakeEdit, prepare=None, preconditions=(), recorded=False):
         order = edit.order
+        record = mock.Mock()
+        record.is_file.return_value = recorded
         with (
+            mock.patch.object(publish, "rollout_record", return_value=record),
             mock.patch.object(project, "current_version", return_value=VERSION),
             mock.patch.object(publish, "preconditions", return_value=list(preconditions)),
             mock.patch.object(publish, "write_release_notes", return_value=Path("notes.md")),
@@ -73,9 +76,15 @@ class PublishTest(unittest.TestCase):
 
     def test_a_resumed_publish_skips_play_once_the_release_is_there(self):
         order = []
-        done = self.run_publish(FakeEdit(order, released=True))
+        done = self.run_publish(FakeEdit(order, released=True), recorded=True)
         self.assertEqual(order, ["tag", "gitlab", "edit closed"])
         self.assertTrue(any("already has" in line for line in done))
+
+    def test_a_live_release_without_a_rollout_record_restarts_the_wait(self):
+        order = []
+        done = self.run_publish(FakeEdit(order, released=True), recorded=False)
+        self.assertEqual(order, ["tag", "gitlab", "record", "edit closed"])
+        self.assertTrue(any("3 day wait starts now" in line for line in done))
 
 
 class StoreTextTest(unittest.TestCase):

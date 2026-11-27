@@ -206,6 +206,9 @@ def publish(signed: Path, key_path: Path, fraction: float, notes: Path | None) -
             edit.commit()
             record_rollout_start(version, fraction)
             done.append(f"committed the Play release, production now rolls out {version.name} to {fraction:.0%}")
+        elif not rollout_record(version).is_file():
+            record_rollout_start(version, fraction)
+            done.append(f"no record of when the {version.name} Play rollout started, the 3 day wait starts now")
     return done
 
 
