@@ -281,6 +281,7 @@ def reader_cropped(t):
     t.shot("reader_uncropped")
     t.menu("Hide Margins")
     try:
+        t.d.wait_gone(contains="Analyzing margins", timeout=180)
         t.wait_reader()
         t.shot("reader_cropped", settle=2)
     finally:
