@@ -259,11 +259,10 @@ class PdfRepository(private val database: AppDatabase) {
     suspend fun copyOrUpdateRecordIdentity(
         oldHash: String,
         newHash: String,
-        sourceUri: android.net.Uri,
+        replacingSourceFile: Boolean,
         destinationUri: android.net.Uri,
         fileName: String,
     ) {
-        val replacingSourceFile = sourceUri.toString() == destinationUri.toString()
         if (oldHash == newHash) {
             safeWrite {
                 database.pdfRecordDao()
