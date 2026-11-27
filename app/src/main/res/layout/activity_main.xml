@@ -192,6 +192,7 @@
                 style="@style/Widget.App.Annotation.ActionBar.Row"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                app:constraint_referenced_ids="textSelectionStyleButton"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />

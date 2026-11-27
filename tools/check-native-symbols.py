@@ -11,7 +11,11 @@ REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 RELEASE_APK_DIRECTORY = REPOSITORY_ROOT / "app" / "build" / "outputs" / "apk" / "release"
 SYMBOLS_ZIP = REPOSITORY_ROOT / "app" / "build" / "outputs" / "native-debug-symbols" / "release" / \
     "native-debug-symbols.zip"
+RELEASE_BUNDLE = REPOSITORY_ROOT / "app" / "build" / "outputs" / "bundle" / "release" / "app-release.aab"
 SYMBOL_SUFFIXES = (".dbg", ".sym", "")
+BUNDLE_METADATA = "BUNDLE-METADATA"
+BUNDLE_SYMBOLS_PREFIX = f"{BUNDLE_METADATA}/com.android.tools.build.debugsymbols/"
+BUNDLE_MAPPING = f"{BUNDLE_METADATA}/com.android.tools.build.obfuscation/proguard.map"
 SHT_SYMTAB = 2
 SHT_NOTE = 7
 NT_GNU_BUILD_ID = 3
@@ -72,27 +76,39 @@ def _note_build_id(notes: bytes) -> str | None:
     return None
 
 
-def symbol_entry(names: set[str], abi: str, library: str) -> str | None:
+def symbol_entry(names: set[str], abi: str, library: str, prefix: str = "") -> str | None:
     for suffix in SYMBOL_SUFFIXES:
-        name = f"{abi}/{library}{suffix}"
+        name = f"{prefix}{abi}/{library}{suffix}"
         if name in names:
             return name
     return None
 
 
-def check(apks: list[Path], symbols_zip: Path) -> list[str]:
+def native_libraries(names: list[str]) -> list[tuple[str, str, str]]:
+    found = []
+    for name in names:
+        parts = name.split("/")
+        if not name.endswith(".so"):
+            continue
+        if len(parts) == 3 and parts[0] == "lib":
+            found.append((name, parts[1], parts[2]))
+        elif len(parts) == 4 and parts[1] == "lib" and parts[0] != BUNDLE_METADATA:
+            found.append((name, parts[2], parts[3]))
+    return found
+
+
+def check(apks: list[Path], symbols_zip: Path, symbols_prefix: str = "") -> list[str]:
     problems = []
+    source = symbols_zip.name if not symbols_prefix else f"{symbols_zip.name} {BUNDLE_METADATA}"
     with zipfile.ZipFile(symbols_zip) as symbols:
         names = set(symbols.namelist())
         checked = {}
         for apk in apks:
             with zipfile.ZipFile(apk) as package:
-                libraries = [name for name in package.namelist()
-                             if name.startswith("lib/") and name.endswith(".so")]
+                libraries = native_libraries(package.namelist())
                 if not libraries:
                     problems.append(f"{apk.name}: has no native libraries")
-                for name in libraries:
-                    _, abi, library = name.split("/", 2)
+                for name, abi, library in libraries:
                     where = f"{apk.name} {abi}/{library}"
                     try:
                         packaged_id, packaged_kinds = parse_elf(package.read(name))
@@ -105,9 +121,9 @@ def check(apks: list[Path], symbols_zip: Path) -> list[str]:
                     if packaged_kinds:
                         problems.append(f"{where}: is not stripped, it still has "
                                         + " and ".join(sorted(packaged_kinds)))
-                    entry = symbol_entry(names, abi, library)
+                    entry = symbol_entry(names, abi, library, symbols_prefix)
                     if entry is None:
-                        problems.append(f"{where}: {symbols_zip.name} has no symbols for it")
+                        problems.append(f"{where}: {source} has no symbols for it")
                         continue
                     if entry not in checked:
                         try:
@@ -124,6 +140,19 @@ def check(apks: list[Path], symbols_zip: Path) -> list[str]:
                                         f"in {symbols_zip.name}, which has {symbol_id}")
                     if "symtab" not in symbol_kinds:
                         problems.append(f"{entry} in {symbols_zip.name}: has no symbol table")
+    return problems
+
+
+def check_bundle(bundle: Path, symbols_zip: Path) -> list[str]:
+    problems = check([bundle], symbols_zip)
+    with zipfile.ZipFile(bundle) as package:
+        names = package.namelist()
+    if any(name.startswith(BUNDLE_SYMBOLS_PREFIX) for name in names):
+        problems += check([bundle], bundle, BUNDLE_SYMBOLS_PREFIX)
+    else:
+        problems.append(f"{bundle.name}: carries no native debug symbols under {BUNDLE_SYMBOLS_PREFIX}")
+    if BUNDLE_MAPPING not in names:
+        problems.append(f"{bundle.name}: carries no R8 mapping at {BUNDLE_MAPPING}")
     return problems
 
 

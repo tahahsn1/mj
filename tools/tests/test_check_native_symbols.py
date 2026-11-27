@@ -96,6 +96,39 @@ class CheckNativeSymbolsTest(unittest.TestCase):
         self.assertTrue(any("libmodpng.so" in p and "has no symbols" in p for p in problems))
         self.assertTrue(any("libjniPdfium.so" in p and "no symbol table" in p for p in problems))
 
+    def bundle(self, embedded: dict, mapping: bool = True):
+        entries = {
+            "base/lib/arm64-v8a/libmodpdfium.so": elf(b"\x01\x02", False),
+            "base/lib/x86/libmodpng.so": elf(b"\x03\x04", False, wide=False),
+            "base/dex/classes.dex": b"dex",
+        }
+        entries.update({check_native_symbols.BUNDLE_SYMBOLS_PREFIX + name: data for name, data in embedded.items()})
+        if mapping:
+            entries[check_native_symbols.BUNDLE_MAPPING] = b"com.example -> a:"
+        return self.write("app-release.aab", entries)
+
+    def symbols_zip(self):
+        return self.write("native-debug-symbols.zip", {
+            "arm64-v8a/libmodpdfium.so.dbg": elf(b"\x01\x02", True),
+            "x86/libmodpng.so.dbg": elf(b"\x03\x04", True, wide=False),
+        })
+
+    def test_bundle_with_matching_zip_embedded_symbols_and_mapping_passes(self):
+        bundle = self.bundle({"arm64-v8a/libmodpdfium.so.dbg": elf(b"\x01\x02", True),
+                              "x86/libmodpng.so.dbg": elf(b"\x03\x04", True, wide=False)})
+        self.assertEqual(check_native_symbols.check_bundle(bundle, self.symbols_zip()), [])
+
+    def test_bundle_missing_or_stale_embedded_symbols_or_mapping_fails(self):
+        stale = self.bundle({"arm64-v8a/libmodpdfium.so.dbg": elf(b"\xff\xff", True)}, mapping=False)
+        problems = check_native_symbols.check_bundle(stale, self.symbols_zip())
+        self.assertEqual(len(problems), 3, problems)
+        self.assertTrue(any("libmodpdfium.so" in p and "does not match" in p for p in problems))
+        self.assertTrue(any("libmodpng.so" in p and "BUNDLE-METADATA has no symbols" in p for p in problems))
+        self.assertTrue(any("R8 mapping" in p for p in problems))
+        bare = self.bundle({})
+        self.assertTrue(any("carries no native debug symbols" in p
+                            for p in check_native_symbols.check_bundle(bare, self.symbols_zip())))
+
     def test_missing_files_exit_with_usage_status(self):
         missing = self.root / "missing.zip"
         apk = self.write("app.apk", {"lib/x86/libmodpng.so": elf(b"\x01", False, wide=False)})

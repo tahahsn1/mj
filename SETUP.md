@@ -18,13 +18,13 @@ distrobox enter mj-pdf
 Arch Linux:
 
 ```bash
-sudo pacman -S jdk17-openjdk python python-requests git base-devel cmake
+sudo pacman -S jdk17-openjdk python python-requests python-cryptography git base-devel cmake
 ```
 
 Debian/Ubuntu:
 
 ```bash
-sudo apt install openjdk-17-jdk python3 python3-requests git build-essential cmake
+sudo apt install openjdk-17-jdk python3 python3-requests python3-cryptography git build-essential cmake
 ```
 
 Then install Android Studio, add `Android SDK Command-line Tools` in its SDK Manager, and point to the SDK:
@@ -66,9 +66,19 @@ Run `just` to list them.
 | `just build-jni` | Rebuild only the JNI bridge |
 | `just preview-native-build` | Show what a native build would do |
 | `just build-debug` | Build the debug APK |
-| `just build-release` | Build the unsigned release APKs and the native debug symbols zip |
-| `just sign-release <keystore>` | Sign the release APKs and copy the native debug symbols zip into `signed/` |
+| `just build-release` | Build the unsigned release APKs and the Play bundle with their mappings and native debug symbols |
+| `just sign-release <keystore>` | Sign the APKs and the bundle into `signed/` with the mappings and symbols |
 | `just release-guard` | Check that no test hook is left in the release APK |
+| `just release-bump <version>` | Start a release: version, version code, changelog heading, empty store notes |
+| `just release-sync-notes` | Copy the store notes to every version code a store reads |
+| `just release-check` | Check that the release content agrees |
+| `just release-gate [serial ...]` | Run every release check and the whole end to end suite, stop at the first failure |
+| `just release-verify` | Check the signed files and archive them in `work/releases/` |
+| `just release-publish` | Tag, push the tag, create the GitLab release, start the Play rollout |
+| `just release-rollout [--apply]` | Check Play vitals, roll out to everyone after 3 clean days |
+| `just release-status [--play]` | Show the version live on each store |
+| `just play-key-protect <json>` | Encrypt the Play service account key |
+| `just play-probe` | Show the Play tracks and uploads, change nothing |
 | `just unit-tests [module] [filter]` | Run the JVM unit tests |
 | `just check` | Run every test that needs no emulator |
 | `just generate-test-pdfs` | Generate the test PDFs |
@@ -80,7 +90,9 @@ Run `just` to list them.
 
 - The test PDFs for the end to end tests need extra fonts and libraries. The box has them. Elsewhere, `python3 tools/check-environment.py --require-test-pdf-tools` lists what is missing.
 - A release needs the native libraries for all four architectures. A debug build needs only one.
-- Upload `signed/mj-pdf-native-debug-symbols.zip` to Play Console with each release.
+- A release runs `release-bump`, `release-sync-notes`, `release-check`, `release-gate`, `sign-release`, `release-verify`, `release-publish`, then `release-rollout --apply` after 3 days. `release-publish` uploads the bundle, its native debug symbols and its R8 mapping to Play, with the notes, listings and phone screenshots from `fastlane/metadata/android/<Play language code>/`.
+- The Play commands ask for the Play key passphrase on the terminal and refuse to run without one. Run them in your own terminal, from a clean checkout of GitLab main.
+- `just release-issues [--apply]` moves the milestone's shipped issues to Done on the board and closes them.
 - The native build uses NDK `28.2.13676358` from the SDK. Set `ANDROID_NDK` to use another one.
 - PDFium is built from the pinned revision with the local patches. See the [patchset maintenance guide](build_dependencies/patches/pdfium/README.md).
 - `--pdfium prebuilt` downloads an **unpatched** comparison build without the local Arabic fixes. It is not a fallback when patch application fails.

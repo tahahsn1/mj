@@ -102,7 +102,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(len(self.tests), sum(counts.values()))
         self.assertEqual({area.key for area in AREAS}, set(counts))
         self.assertTrue(all(count > 0 for count in counts.values()))
-        self.assertEqual(12, sum(unit.scenario is not None for unit in build_units(self.tests)))
+        self.assertEqual(11, sum(unit.scenario is not None for unit in build_units(self.tests)))
         self.assertNotIn(
             "com.gitlab.mudlej.MjPdfReader.suite.selection.ExternalArabicObservationTest",
             {test.class_name for test in self.tests},

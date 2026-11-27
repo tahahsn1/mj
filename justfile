@@ -36,14 +36,59 @@ preview-native-build:
 build-debug: _require-native
     @{{ gradlew }} :app:assembleDebug
 
-# For a release: builds unsigned APKs, one per ABI plus universal, into app/build/outputs/apk/release/, and the native debug symbols zip for Play.
+# For a release: builds the unsigned APKs and the Play bundle into app/build/release-staging/ with their R8 mappings and native debug symbols, checked against every native library.
 build-release: _require-native-all
-    @{{ gradlew }} :app:assembleRelease
-    @python3 {{ quote(root / "tools/check-native-symbols.py") }}
+    @python3 {{ quote(root / "tools/release.py") }} build
 
 # ----------------------------------------------------------------- release --
 
-# After build-release: signs each release APK into signed/ with your keystore and copies the native debug symbols zip there, asks for its password.
+# To start a release: sets the version, the next version code, the changelog heading and an empty store notes file.
+release-bump version:
+    @python3 {{ quote(root / "tools/release.py") }} bump {{ quote(version) }}
+
+# After writing the store notes: copies them to every version code Play, F-Droid and IzzyOnDroid read.
+release-sync-notes:
+    @python3 {{ quote(root / "tools/release.py") }} sync-notes
+
+# Before a release build: fails when the version, changelog, README, store notes, translations or What's New disagree.
+release-check:
+    @python3 {{ quote(root / "tools/release.py") }} check
+
+# Before signing: every release stage in order on the given emulators, stops at the first failure and fixes nothing.
+release-gate *serials: _require-native-all
+    @python3 {{ quote(root / "tools/release.py") }} gate {{ prepend("--serial ", serials) }}
+
+# After sign-release: fails unless the signed APKs and bundle carry the release certificate, their version codes and matching symbols, then archives them in work/releases/.
+release-verify:
+    @python3 {{ quote(root / "tools/release.py") }} verify
+
+# After release-verify, on the owner's go: tags, pushes the tag, creates the GitLab release and starts the Play rollout.
+release-publish:
+    @python3 {{ quote(root / "tools/release.py") }} publish
+
+# Daily after publishing: holds the Play rollout or, after 3 clean days, rolls out to everyone.
+release-rollout *flags:
+    @python3 {{ quote(root / "tools/release.py") }} rollout {{ flags }}
+
+# After publishing: moves the milestone's shipped issues to Done on the board and closes them, a dry run without --apply.
+release-issues *flags:
+    @python3 {{ quote(root / "tools/release.py") }} issues {{ flags }}
+
+# Any time: the version live on the GitLab release, mudlej.com, F-Droid and IzzyOnDroid; --play adds the Play tracks.
+release-status *flags:
+    @python3 {{ quote(root / "tools/release.py") }} status {{ flags }}
+
+# Once, in your own terminal: encrypts the downloaded Play key with a passphrase and deletes the plain file.
+[no-cd]
+play-key-protect json:
+    @python3 {{ quote(root / "tools/release.py") }} play-key-protect {{ quote(json) }}
+
+# After the Play service account is set up: shows the Play tracks, uploads and listing languages, changes nothing.
+[no-cd]
+play-probe key="":
+    @python3 {{ quote(root / "tools/release.py") }} play-probe {{ if key == "" { "" } else { "--play-key " + quote(key) } }}
+
+# After build-release: signs the staged APKs and bundle into signed/ with your keystore and copies the mappings and native debug symbols there, asks for its password once.
 [no-cd]
 sign-release keystore:
     @python3 {{ quote(root / "tools/sign-release.py") }} --keystore {{ quote(keystore) }}
