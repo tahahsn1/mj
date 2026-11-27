@@ -28,7 +28,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="@dimen/spacing_large"
             android:text="@string/mj_app_name"
-            android:textAppearance="?attr/textAppearanceHeadlineLarge"
+            android:textAppearance="@style/TextAppearance.App.About.AppName"
             android:textColor="?attr/colorOnSurface" />
 
         <com.google.android.material.chip.Chip

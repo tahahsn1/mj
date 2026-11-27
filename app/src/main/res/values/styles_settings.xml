@@ -179,6 +179,10 @@
         <item name="android:backgroundTint">?attr/colorSurfaceContainerLowest</item>
     </style>
 
+    <style name="TextAppearance.App.About.AppName" parent="TextAppearance.App.HeadlineLarge">
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="Widget.App.About.HeaderLogo" parent="">
         <item name="android:layout_width">@dimen/about_logo_size</item>
         <item name="android:layout_height">@dimen/about_logo_size</item>
