@@ -119,6 +119,15 @@ class PlayReleaseStateTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             publish.play_release_exists(self.edit({**live, "versionCodes": ["59", "60"]}), VERSION)
 
+    def test_publish_rollout_and_halt_find_a_release_renamed_in_play_console(self):
+        renamed = {"name": "Spring update", "status": "inProgress", "versionCodes": ["59"], "userFraction": 0.2}
+        old = {"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]}
+        edit = self.edit(old, renamed)
+        self.assertTrue(publish.play_release_exists(edit, VERSION))
+        self.assertEqual(rollout.production_release(edit, VERSION)[1], renamed)
+        halted = play.track_releases(edit.track.return_value, {**renamed, "status": "halted"})
+        self.assertEqual(halted, [old, {**renamed, "status": "halted"}])
+
 
 class VitalsTest(unittest.TestCase):
     def test_version_codes_come_from_int64_or_string_values(self):

@@ -141,9 +141,7 @@ def evaluate(version: Version, session: play.Session, now: datetime) -> tuple[De
 
 def production_release(edit: play.Edit, version: Version) -> tuple[dict, dict | None]:
     track = edit.track("production")
-    name = play.release_name(version.name, version.code)
-    release = next((release for release in track.get("releases", []) if release.get("name") == name), None)
-    return track, release
+    return track, play.version_release(track, play.release_name(version.name, version.code), version.code)
 
 
 def shown(rate: Rate) -> str:

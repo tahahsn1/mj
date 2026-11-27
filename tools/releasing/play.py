@@ -243,6 +243,11 @@ def release_body(name: str, codes: list[int], notes: dict[str, str], fraction: f
     return release
 
 
+def version_release(track: dict, name: str, code: int) -> dict | None:
+    return next((release for release in track.get("releases", [])
+                 if str(code) in release.get("versionCodes", []) or release.get("name") == name), None)
+
+
 def track_releases(track: dict, release: dict) -> list[dict]:
     others = [other for other in track.get("releases", []) if other.get("name") != release["name"]]
     if release["status"] == "completed":

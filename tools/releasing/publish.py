@@ -163,17 +163,16 @@ LIVE_STATUSES = ("inProgress", "completed", "halted")
 def play_release_exists(edit, version: Version) -> bool:
     from releasing import play
     name = play.release_name(version.name, version.code)
-    for release in edit.track("production").get("releases", []):
-        if release.get("name") != name and str(version.code) not in release.get("versionCodes", []):
-            continue
-        if release.get("versionCodes") != [str(version.code)]:
-            raise RuntimeError(f"Play production has {release.get('name')} with version codes "
-                               f"{release.get('versionCodes')}, not only {version.code}, sort it out in Play Console")
-        if release.get("status") not in LIVE_STATUSES:
-            raise RuntimeError(f"Play production has {name} as a {release.get('status')} release, which serves no "
-                               f"one, remove it in Play Console before publishing")
-        return True
-    return False
+    release = play.version_release(edit.track("production"), name, version.code)
+    if release is None:
+        return False
+    if release.get("versionCodes") != [str(version.code)]:
+        raise RuntimeError(f"Play production has {release.get('name')} with version codes "
+                           f"{release.get('versionCodes')}, not only {version.code}, sort it out in Play Console")
+    if release.get("status") not in LIVE_STATUSES:
+        raise RuntimeError(f"Play production has {release.get('name')} as a {release.get('status')} release, which "
+                           f"serves no one, remove it in Play Console before publishing")
+    return True
 
 
 def prepare_play(edit, version: Version, signed: Path, fraction: float) -> list[str]:
