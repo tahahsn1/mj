@@ -4,9 +4,11 @@ package com.gitlab.mudlej.MjPdfReader.suite.annotationsave
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationDialogs
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationJournalFile
 import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationReaderUi
@@ -14,6 +16,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.data.Records
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -60,6 +63,41 @@ class SaveDirectFileTest : SaveTestCase() {
             )
         }
     }
+
+    @Test
+    @TestId("SAVE-67")
+    fun updatingAFileOpenedThroughADifferentlyWrittenLinkKeepsOneHistoryRecord() {
+        grantAllFilesAccess()
+        val file = place(SaveFixtures.SMALL, ownedName("c++${SaveFixtures.SMALL}"))
+        val link = Uri.parse("file://${file.absolutePath}")
+        assertTrue("the link must differ from the file link", link.toString() != Uri.fromFile(file).toString())
+
+        launch(link).use {
+            val opened = Await.untilValue(
+                condition = "one history record exists for ${file.name}",
+                timeoutMs = Await.DEFAULT_TIMEOUT_MS,
+                read = { recordsOf(file) },
+            ) { it.size == 1 }.single()
+            val journal = journal()
+            makeOneHighlight(SaveFixtures.SMALL)
+            AnnotationJournalFile.awaitLineCount(journal, 1)
+
+            tapSaveAndAwaitSheet()
+            SaveSheet.chooseUpdateExisting()
+            Snackbars.awaitText(string(R.string.highlights_saved), Await.LONG_TIMEOUT_MS)
+            awaitSaveCompleted(journal)
+
+            Await.untilValue(
+                condition = "the one history record of ${file.name} moved to the saved file",
+                timeoutMs = Await.LONG_TIMEOUT_MS,
+                read = { recordsOf(file) },
+            ) { records -> records.size == 1 && records.single().hash != opened.hash }
+            Records.assertHolds("${file.name} keeps exactly one history record") { recordsOf(file).size == 1 }
+        }
+    }
+
+    private fun recordsOf(file: File): List<PdfRecord> =
+        Records.all().filter { it.fileName == file.nameWithoutExtension }
 
     @Test
     @TestId("SAVE-12")

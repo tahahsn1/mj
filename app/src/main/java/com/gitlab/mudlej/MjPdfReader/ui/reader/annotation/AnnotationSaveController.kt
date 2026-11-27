@@ -371,7 +371,7 @@ class AnnotationSaveController(
                             pdfRepository.copyOrUpdateRecordIdentity(
                                 oldHash,
                                 newHash,
-                                sourceUri,
+                                overwritesSource,
                                 destinationUri,
                                 destinationName.removeSuffix(".pdf"),
                             )
