@@ -67,7 +67,7 @@ class TextModeFigureSpan(
 
     @MainThread
     fun describe(description: CharSequence) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             contentDescription = description
         }
     }

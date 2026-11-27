@@ -272,6 +272,23 @@ class VectorFigureFinderTest {
     fun cjkLettersCountDouble() {
         assertEquals(8, FigureTextLine(0f, 0f, 10f, 10f, "環境保護").letterCount)
         assertEquals(4, FigureTextLine(0f, 0f, 10f, 10f, "ab c d").letterCount)
+        assertEquals(6, FigureTextLine(0f, 0f, 10f, 10f, "ひカ한").letterCount)
+        assertEquals(3, FigureTextLine(0f, 0f, 10f, 10f, "ー。a").letterCount)
+    }
+
+    @Test
+    fun wideScriptsMatchTheUnicodeScriptsOfHanKanaAndHangul() {
+        val wide = setOf(
+            Character.UnicodeScript.HAN,
+            Character.UnicodeScript.HIRAGANA,
+            Character.UnicodeScript.KATAKANA,
+            Character.UnicodeScript.HANGUL,
+        )
+        for (codePoint in 0..Character.MAX_CODE_POINT) {
+            val script = Character.UnicodeScript.of(codePoint)
+            if (script == Character.UnicodeScript.UNKNOWN) continue
+            assertEquals("U+%04X is %s".format(codePoint, script), script in wide, isWideScript(codePoint))
+        }
     }
 
     private companion object {
