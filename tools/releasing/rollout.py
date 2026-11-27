@@ -126,7 +126,7 @@ def evaluate(version: Version, session: play.Session, now: datetime) -> tuple[De
             ("anrRateMetricSet", "userPerceivedAnrRate", ANR_RATE_LIMIT, "user perceived ANR rate")):
         end = latest_daily_end(session, metric_set)
         start = vitals_day(started)
-        days = (end - start).days + 1
+        days = (end - start).days
         if days < FULL_ROLLOUT_AFTER.days:
             reasons.append(f"Play vitals {name} data covers {max(days, 0)} of {FULL_ROLLOUT_AFTER.days} days "
                            f"since the rollout started")

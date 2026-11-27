@@ -284,7 +284,7 @@ def daily_end(freshness: dict) -> date | None:
 def describe_freshness(metric_set: str, freshness: dict) -> str:
     end = daily_end(freshness)
     if end is not None:
-        return f"Vitals {metric_set}: daily data up to {end.isoformat()}"
+        return f"Vitals {metric_set}: daily data for the days before {end.isoformat()}"
     periods = [item.get("aggregationPeriod") for item in freshness.get("freshnessInfo", {}).get("freshnesses", [])]
     return f"Vitals {metric_set}: no daily data, Play returned periods {periods or 'none'}"
 

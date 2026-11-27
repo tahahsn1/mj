@@ -139,18 +139,33 @@ class VitalsTest(unittest.TestCase):
         self.assertEqual(len(rollout.decide("crash", Rate(0.005, 500), Rate(0.0, 9000), 0.0109)), 1)
         self.assertEqual(rollout.decide("crash", Rate(0.0004, 500), Rate(0.0, 9000), 0.0109), [])
 
-    def evaluate(self, data_end: date):
+    def evaluate(self, crash_end: date, anr_end: date | None = None):
         started = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
+        ends = {"crashRateMetricSet": crash_end, "anrRateMetricSet": anr_end or crash_end}
+        queried = []
+
+        def query(session, metric_set, metric, start, end):
+            queried.append((metric_set, start, end))
+            return {59: Rate(0.001, 900), 58: Rate(0.001, 9000)}
+
         with (
             mock.patch.object(rollout, "rollout_started", return_value=started),
-            mock.patch.object(rollout, "latest_daily_end", return_value=data_end),
-            mock.patch.object(rollout, "query", return_value={59: Rate(0.001, 900), 58: Rate(0.001, 9000)}),
+            mock.patch.object(rollout, "latest_daily_end", side_effect=lambda session, metric_set: ends[metric_set]),
+            mock.patch.object(rollout, "query", side_effect=query),
         ):
-            return rollout.evaluate(VERSION, mock.Mock(), started + timedelta(days=4))[0]
+            return rollout.evaluate(VERSION, mock.Mock(), started + timedelta(days=4))[0], queried
 
-    def test_promotion_needs_three_days_of_vitals_data(self):
-        self.assertFalse(self.evaluate(date(2026, 12, 2)).promote)
-        self.assertTrue(self.evaluate(date(2026, 12, 3)).promote)
+    def test_the_exclusive_vitals_end_must_leave_three_whole_days_for_both_metrics(self):
+        self.assertFalse(self.evaluate(date(2026, 12, 3))[0].promote)
+        decision, queried = self.evaluate(date(2026, 12, 4))
+        self.assertTrue(decision.promote)
+        self.assertEqual(queried[0][1:], (date(2026, 12, 1), date(2026, 12, 4)))
+        self.assertFalse(self.evaluate(date(2026, 12, 4), anr_end=date(2026, 12, 3))[0].promote)
+
+    def test_an_empty_vitals_window_is_not_queried(self):
+        decision, queried = self.evaluate(date(2026, 12, 1))
+        self.assertFalse(decision.promote)
+        self.assertEqual(queried, [])
 
 
 class PlayStatusTest(unittest.TestCase):

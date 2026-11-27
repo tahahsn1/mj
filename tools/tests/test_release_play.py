@@ -75,7 +75,7 @@ class FreshnessTest(unittest.TestCase):
             {"aggregationPeriod": "DAILY", "latestEndTime": {"year": 2026, "month": 11, "day": 25,
                                                              "timeZone": {"id": "America/Los_Angeles"}}}]}}
         self.assertEqual(play.daily_end(freshness), date(2026, 11, 25))
-        self.assertIn("2026-11-25", play.describe_freshness("crashRateMetricSet", freshness))
+        self.assertIn("days before 2026-11-25", play.describe_freshness("crashRateMetricSet", freshness))
         hourly = {"freshnessInfo": {"freshnesses": [freshness["freshnessInfo"]["freshnesses"][0]]}}
         self.assertIsNone(play.daily_end(hourly))
         self.assertIn("['HOURLY']", play.describe_freshness("crashRateMetricSet", hourly))
