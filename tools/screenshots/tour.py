@@ -305,10 +305,12 @@ def main():
                     traceback.print_exc()
             print(f"  {time.time() - started:.0f} s", flush=True)
     finally:
-        device.stop_app()
-        device.close()
-        if not arguments.leave_environment:
-            environment.exit()
+        try:
+            device.stop_app()
+            device.close()
+        finally:
+            if not arguments.leave_environment:
+                environment.exit()
     for kind, (seconds, calls) in device.spent.items():
         print(f"{kind}: {calls} took {seconds:.0f} s")
     print(f"{len(tour.written)} screenshots written, {len(failures)} steps failed")
