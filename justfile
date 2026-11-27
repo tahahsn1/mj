@@ -131,12 +131,14 @@ e2e-full *serials: _require-native
 # ---------------------------------------------------------------- screenshots --
 
 # To refresh the screenshots: builds and installs the debug APK on one emulator, writes framed WebP files to assets/screenshots/.
+[positional-arguments]
 screenshots serial *options: build-debug
-    @python3 {{ quote(root / "tools/screenshots/tour.py") }} --serial {{ quote(serial) }} --apk {{ quote(root / "app/build/outputs/apk/debug/app-debug.apk") }} {{ options }}
+    @python3 {{ quote(root / "tools/screenshots/tour.py") }} --serial "$1" --apk {{ quote(root / "app/build/outputs/apk/debug/app-debug.apk") }} "${@:2}"
 
 # To refresh the store listing images: puts the framed screenshots under a headline, writes the PNG files Play and F-Droid show to fastlane/metadata/android/en-US/images/phoneScreenshots/.
+[positional-arguments]
 screenshots-store *options:
-    @python3 {{ quote(root / "tools/screenshots/store.py") }} {{ options }}
+    @python3 {{ quote(root / "tools/screenshots/store.py") }} "$@"
 
 # To build the demo books shown in the screenshots: one PDF per cover image in a folder.
 screenshots-library covers out:

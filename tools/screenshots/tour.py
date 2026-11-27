@@ -15,6 +15,11 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BOOK = ROOT / "testing/fixtures/assets/TLCL-25.12A.pdf"
 DEVICE_LIBRARY = "/storage/emulated/0/Books"
 SCREEN_DENSITY = 480
+SAVED_SETTINGS = (
+    ("system", "accelerometer_rotation"),
+    ("system", "user_rotation"),
+    ("global", "sysui_demo_allowed"),
+)
 DEMO_COMMANDS = [
     "enter",
     "clock -e hhmm 0930",
@@ -172,14 +177,15 @@ class Environment:
         density = d.shell("wm density")
         self.saved["size"] = size.split("Override size: ")[1].split()[0] if "Override size" in size else None
         self.saved["density"] = density.split("Override density: ")[1].split()[0] if "Override density" in density else None
-        self.saved["night"] = "yes" if "yes" in d.shell("cmd uimode night") else "no"
+        self.saved["night"] = d.shell("cmd uimode night").split(":")[-1].strip().lower() or "no"
         overlays = d.shell("cmd overlay list")
         self.saved["navigation"] = next(
             (line.split()[-1] for line in overlays.splitlines()
              if line.startswith("[x]") and "systemui.navbar." in line and "transparent" not in line),
             None,
         )
-        self.saved["auto_rotate"] = d.shell("settings get system accelerometer_rotation")
+        for namespace, key in SAVED_SETTINGS:
+            self.saved[key] = d.shell(f"settings get {namespace} {key}").strip()
         d.shell("settings put system accelerometer_rotation 0")
         d.shell("settings put system user_rotation 0")
         d.shell(f"wm size {frame.SCREEN_WIDTH}x{frame.SCREEN_HEIGHT}")
@@ -195,8 +201,14 @@ class Environment:
     def exit(self):
         d = self.d
         d.shell("am broadcast -a com.android.systemui.demo -e command exit", check=False)
-        if self.saved.get("auto_rotate") in ("0", "1"):
-            d.shell(f"settings put system accelerometer_rotation {self.saved['auto_rotate']}", check=False)
+        for namespace, key in SAVED_SETTINGS:
+            value = self.saved.get(key)
+            if value is None:
+                continue
+            if value in ("", "null"):
+                d.shell(f"settings delete {namespace} {key}", check=False)
+            else:
+                d.shell(f"settings put {namespace} {key} {value}", check=False)
         if self.saved.get("navigation"):
             d.shell(f"cmd overlay enable-exclusive --category {self.saved['navigation']}", check=False)
         d.shell(f"cmd uimode night {self.saved.get('night', 'no')}", check=False)
@@ -283,8 +295,14 @@ def main():
             except Exception:
                 failures.append(step.name)
                 traceback.print_exc()
-                device.screenshot(arguments.raw / f"FAILED-{step.name}.png")
-                (arguments.raw / f"FAILED-{step.name}.txt").write_text(device.describe())
+                try:
+                    device.screenshot(arguments.raw / f"FAILED-{step.name}.png")
+                except Exception:
+                    traceback.print_exc()
+                try:
+                    (arguments.raw / f"FAILED-{step.name}.txt").write_text(device.describe())
+                except Exception:
+                    traceback.print_exc()
             print(f"  {time.time() - started:.0f} s", flush=True)
     finally:
         device.stop_app()

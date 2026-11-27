@@ -229,18 +229,24 @@ class Device:
         self.forget()
         self.wait(settle)
 
-    def set_preference(self, key, value=None):
+    def preferences(self):
         self.stop_app()
-        current = self.shell(f"run-as {PACKAGE} cat {PREFERENCES}", check=False)
-        lines = [line for line in current.splitlines() if f'name="{key}"' not in line]
+        return self.shell(f"run-as {PACKAGE} cat {PREFERENCES}", check=False)
+
+    def write_preferences(self, text):
+        self.stop_app()
+        subprocess.run(
+            ["adb", "-s", self.serial, "shell", f"run-as {PACKAGE} sh -c 'cat > {PREFERENCES}'"],
+            input=text.encode(), capture_output=True, check=True, timeout=30,
+        )
+
+    def set_preference(self, key, value=None):
+        lines = [line for line in self.preferences().splitlines() if f'name="{key}"' not in line]
         if not lines or not lines[-1].strip().startswith("</map>"):
             lines = ["<?xml version='1.0' encoding='utf-8' standalone='yes' ?>", "<map>", "</map>"]
         if value is not None:
             lines.insert(len(lines) - 1, f'    <string name="{key}">{value}</string>')
-        subprocess.run(
-            ["adb", "-s", self.serial, "shell", f"run-as {PACKAGE} sh -c 'cat > {PREFERENCES}'"],
-            input="\n".join(lines).encode() + b"\n", capture_output=True, check=True, timeout=30,
-        )
+        self.write_preferences("\n".join(lines) + "\n")
 
     def stop_app(self):
         self.shell(f"am force-stop {PACKAGE}")

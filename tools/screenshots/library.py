@@ -19,6 +19,12 @@ def _text(value):
     return "(" + value.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)") + ")"
 
 
+def _info_text(value):
+    if value.isascii():
+        return _text(value)
+    return "<FEFF" + value.encode("utf-16-be").hex().upper() + ">"
+
+
 def _pdf(objects):
     out = bytearray(b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n")
     offsets = []
@@ -49,7 +55,7 @@ def book(cover, title, pages=None, size=None):
     box = f"[0 0 {page_width} {page_height}]"
 
     objects = [b"", b"", b"", b"", b"", b""]
-    objects[1] = f"<< /Title {_text(title)} >>".encode()
+    objects[1] = f"<< /Title {_info_text(title)} >>".encode()
     objects[3] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
     objects[4] = _stream(
         jpeg.getvalue(),

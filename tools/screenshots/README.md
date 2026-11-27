@@ -2,6 +2,8 @@
 
 Two sets. The first is every app screen inside the phone frame as WebP. The second puts some of them under a headline for the store listings.
 
+Needs Python 3.11 or newer and Pillow (`pip install pillow`).
+
 ```bash
 just generate-test-pdfs                                   # once, for the form used by fill_form
 just screenshots-library ~/covers ~/books                 # demo books, one per cover image
@@ -33,7 +35,7 @@ python3 tools/screenshots/tour.py --list                  # scene names
 ## Store images
 
 - The `store` scene retakes each slide's screen in that slide's app Color Theme, into `assets/screenshots/store/`.
-- `just screenshots-store` puts each one under its headline on a background in the same colours, into `fastlane/metadata/android/en-US/images/phoneScreenshots/`, where Play and F-Droid read them.
+- `just screenshots-store` puts each one under its headline on a background in the same colours, into `fastlane/metadata/android/en-US/images/phoneScreenshots/`, where Play and F-Droid read them. A full run deletes the other PNG files in that folder.
 - `store.toml` has one `[[slide]]` per image: screen, Color Theme, background, text colours, title and subtitle.
 - `contrast` and `saturation` at the top of `store.toml` brighten the phone screens, `1` keeps the app colours exact.
 - Output is 1440x2560 PNG without transparency, numbered in slide order. Play takes 2 to 8, in file name order.

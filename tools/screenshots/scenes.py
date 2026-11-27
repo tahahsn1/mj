@@ -260,6 +260,7 @@ def search_snack_bar(t):
 
 @scene("reader_dark")
 def reader_dark(t):
+    saved = t.d.preferences()
     t.night(True)
     try:
         t.reader(TEXT_PAGE)
@@ -267,6 +268,9 @@ def reader_dark(t):
         t.wait_reader()
         t.shot("reader_dark", settle=2)
         t.menu("Light Mode")
+    except Exception:
+        t.d.write_preferences(saved)
+        raise
     finally:
         t.night(False)
 
