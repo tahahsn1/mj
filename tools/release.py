@@ -86,9 +86,9 @@ def command_status(options: argparse.Namespace) -> int:
     channels = stores.status(options.play_key if options.play else None)
     width = max(len(channel.name) for channel in channels)
     for channel in channels:
-        mark = "ok  " if channel.version == version.name else "old "
+        mark = "    " if not channel.checked else "ok  " if channel.version == version.name else "old "
         print(f"{mark}{channel.name.ljust(width)}  {channel.version or 'unknown'}  {channel.detail}")
-    return 0 if all(channel.version == version.name for channel in channels) else 1
+    return 0 if stores.all_current(channels, version.name) else 1
 
 
 def command_publish(options: argparse.Namespace) -> int:

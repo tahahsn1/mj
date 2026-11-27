@@ -44,6 +44,7 @@ class PublishTest(unittest.TestCase):
             mock.patch.object(publish, "tag_and_push", side_effect=lambda v: order.append("tag") or []),
             mock.patch.object(publish, "create_gitlab_release",
                               side_effect=lambda *a: order.append("gitlab") or []),
+            mock.patch.object(publish, "record_rollout_start", side_effect=lambda *a: order.append("record")),
             mock.patch("releasing.play.session", return_value=mock.Mock()),
             mock.patch("releasing.play.Edit", return_value=edit),
         ):
@@ -58,7 +59,7 @@ class PublishTest(unittest.TestCase):
     def test_play_checks_everything_before_the_tag_and_commits_last(self):
         order = []
         self.run_publish(FakeEdit(order))
-        self.assertEqual(order, ["prepare", "tag", "gitlab", "commit", "edit closed"])
+        self.assertEqual(order, ["prepare", "tag", "gitlab", "commit", "record", "edit closed"])
 
     def test_a_play_rejection_tags_nothing_and_commits_nothing(self):
         order = []

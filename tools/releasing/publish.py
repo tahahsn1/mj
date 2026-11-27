@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import subprocess
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 from releasing import archive, checks, project, screenshots, verify
@@ -202,8 +204,28 @@ def publish(signed: Path, key_path: Path, fraction: float, notes: Path | None) -
         done += create_gitlab_release(version, signed, release_notes)
         if pending:
             edit.commit()
+            record_rollout_start(version, fraction)
             done.append(f"committed the Play release, production now rolls out {version.name} to {fraction:.0%}")
     return done
+
+
+def rollout_record(version: Version) -> Path:
+    return archive.directory_for(version) / archive.ROLLOUT_RECORD
+
+
+def record_rollout_start(version: Version, fraction: float, now: datetime | None = None) -> Path:
+    path = rollout_record(version)
+    started = (now or datetime.now(timezone.utc)).isoformat()
+    path.write_text(json.dumps({"started_at": started, "fraction": fraction}, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def rollout_start(version: Version) -> datetime:
+    path = rollout_record(version)
+    if not path.is_file():
+        raise RuntimeError(f"no record of when the {version.name} Play rollout started at {path}, it is written "
+                           f"when release.py publish commits the Play release")
+    return datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["started_at"])
 
 
 def write_release_notes(version: Version) -> Path:

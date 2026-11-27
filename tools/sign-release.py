@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import getpass
 import importlib.util
-import os
 import re
 import shutil
 import subprocess
@@ -14,7 +13,7 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPOSITORY_ROOT / "tools"))
 
-from releasing import build  # noqa: E402
+from releasing import build, verify  # noqa: E402
 
 UNSIGNED_SUFFIX = build.UNSIGNED_SUFFIX
 DEFAULT_OUT_DIRECTORY = REPOSITORY_ROOT / "signed"
@@ -88,13 +87,7 @@ def find_apksigner() -> Path:
 
 
 def find_java_tool(name: str) -> Path:
-    java_home = os.environ.get("JAVA_HOME")
-    if java_home and (Path(java_home) / "bin" / name).is_file():
-        return Path(java_home) / "bin" / name
-    found = shutil.which(name)
-    if found is None:
-        raise RuntimeError(f"no {name} in JAVA_HOME or on PATH, it comes with the JDK")
-    return Path(found)
+    return verify.java_tool(name)
 
 
 def key_alias(keytool: Path, keystore: Path, password: str) -> str:

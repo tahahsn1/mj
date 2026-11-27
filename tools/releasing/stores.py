@@ -22,6 +22,7 @@ class Channel:
     name: str
     version: str | None
     detail: str
+    checked: bool = True
 
 
 def repository_versions(name: str, url: str) -> Channel:
@@ -76,6 +77,10 @@ def play_channels(key_path: Path) -> list[Channel]:
     return channels
 
 
+def all_current(channels: list[Channel], version: str) -> bool:
+    return all(channel.version == version for channel in channels if channel.checked)
+
+
 def status(key_path: Path | None) -> list[Channel]:
     channels = []
     release = gitlab_latest_release()
@@ -86,5 +91,5 @@ def status(key_path: Path | None) -> list[Channel]:
     if key_path is not None:
         channels += play_channels(key_path)
     else:
-        channels.append(Channel("Play", None, "not checked, run with --play in your terminal"))
+        channels.append(Channel("Play", None, "not checked, run with --play in your terminal", checked=False))
     return channels

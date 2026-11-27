@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import json
-import subprocess
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from releasing import play, project
 from releasing.project import Version
-from releasing.stores import GITLAB_PROJECT_ID
 
 FULL_ROLLOUT_AFTER = timedelta(days=3)
 CRASH_RATE_LIMIT = 0.0109
@@ -29,12 +27,13 @@ class Decision:
     reasons: list[str]
 
 
-def released_at(version: Version) -> datetime:
-    result = subprocess.run(["glab", "api", f"projects/{GITLAB_PROJECT_ID}/releases/{version.tag}"],
-                            capture_output=True, text=True)
-    if result.returncode != 0:
-        raise RuntimeError(f"no GitLab release {version.tag}, run release.py publish first")
-    return datetime.fromisoformat(json.loads(result.stdout)["released_at"].replace("Z", "+00:00"))
+def rollout_started(version: Version) -> datetime:
+    from releasing import publish
+    return publish.rollout_start(version)
+
+
+def vitals_day(moment: datetime) -> date:
+    return moment.astimezone(ZoneInfo(VITALS_TIME_ZONE)).date()
 
 
 def day(value: date) -> dict:
@@ -105,7 +104,7 @@ def decide(name: str, new: Rate, previous: Rate, limit: float) -> list[str]:
 
 
 def evaluate(version: Version, session: play.Session, now: datetime) -> tuple[Decision, list[str]]:
-    started = released_at(version)
+    started = rollout_started(version)
     lines = [f"Rollout of {version.name} started {started:%Y-%m-%d %H:%M} UTC"]
     reasons = []
     if now - started < FULL_ROLLOUT_AFTER:
@@ -116,7 +115,7 @@ def evaluate(version: Version, session: play.Session, now: datetime) -> tuple[De
             ("crashRateMetricSet", "userPerceivedCrashRate", CRASH_RATE_LIMIT, "user perceived crash rate"),
             ("anrRateMetricSet", "userPerceivedAnrRate", ANR_RATE_LIMIT, "user perceived ANR rate")):
         end = latest_daily_end(session, metric_set)
-        start = started.date()
+        start = vitals_day(started)
         if end < start:
             reasons.append(f"Play vitals {name} data ends {end}, before the rollout started")
             continue

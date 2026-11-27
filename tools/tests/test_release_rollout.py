@@ -51,6 +51,14 @@ class TrackTest(unittest.TestCase):
         self.assertEqual(play.track_releases({"releases": [self.old, staged]}, completed), [completed])
 
 
+class StatusTest(unittest.TestCase):
+    def test_an_unchecked_channel_does_not_fail_the_status(self):
+        from releasing.stores import Channel, all_current
+        channels = [Channel("F-Droid", "3.2.0", ""), Channel("Play", None, "not checked", checked=False)]
+        self.assertTrue(all_current(channels, "3.2.0"))
+        self.assertFalse(all_current(channels + [Channel("IzzyOnDroid", "3.1.0", "")], "3.2.0"))
+
+
 class SizeTest(unittest.TestCase):
     def test_size_within_tolerance_passes_and_outside_fails(self):
         from releasing import gate

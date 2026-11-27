@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -132,6 +134,25 @@ def verify(directory: Path = SIGNED_DIRECTORY) -> list[str]:
     return problems
 
 
+def java_tool(name: str) -> Path:
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home and (Path(java_home) / "bin" / name).is_file():
+        return Path(java_home) / "bin" / name
+    found = shutil.which(name)
+    if found is None:
+        raise RuntimeError(f"no {name} in JAVA_HOME or on PATH, it comes with the JDK")
+    return Path(found)
+
+
+def bundle_signature_problems(bundle: Path) -> list[str]:
+    status, output = run([str(java_tool("jarsigner")), "-verify", "-verbose", str(bundle)])
+    if status != 0 or "jar verified." not in output:
+        return [f"jarsigner does not verify {bundle.name}: {output.strip()[-300:]}"]
+    if "unsigned entries" in output or "jar is unsigned" in output:
+        return [f"{bundle.name} has entries that are not covered by its signature"]
+    return []
+
+
 def bundle_certificate_digests(bundle: Path) -> list[str]:
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.serialization import pkcs7
@@ -212,8 +233,10 @@ def verify_bundle(directory: Path, version: Version, checker) -> list[str]:
     symbols = directory / SYMBOLS_NAME
     if not bundle.is_file() or not symbols.is_file():
         return [f"{BUNDLE_NAME} or {SYMBOLS_NAME} is missing from {directory}, run just sign-release"]
+    problems = bundle_signature_problems(bundle)
+    if problems:
+        return problems
     digests = bundle_certificate_digests(bundle)
-    problems = []
     if digests != [RELEASE_CERTIFICATE_SHA256]:
         problems.append(f"{BUNDLE_NAME} is signed with {', '.join(digests) or 'no certificate'}, not only the Play "
                         f"upload certificate {RELEASE_CERTIFICATE_SHA256}")

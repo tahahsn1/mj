@@ -9,6 +9,7 @@ from releasing.project import Version
 
 RELEASES = project.REPOSITORY_ROOT / "work" / "releases"
 RECORD = "ARCHIVE.json"
+ROLLOUT_RECORD = "PLAY-ROLLOUT.json"
 ARCHIVED = (*verify.SIGNED_APKS, verify.BUNDLE_NAME, verify.SYMBOLS_NAME, verify.APK_MAPPING_NAME,
             verify.BUNDLE_MAPPING_NAME)
 
@@ -32,6 +33,8 @@ def archive(signed: Path) -> Path:
     record = {"version": version.name, "version_code": version.code, "commit": manifest["commit"],
               "certificate_sha256": verify.RELEASE_CERTIFICATE_SHA256, "files": files}
     (partial / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    if (target / ROLLOUT_RECORD).is_file():
+        shutil.copyfile(target / ROLLOUT_RECORD, partial / ROLLOUT_RECORD)
     shutil.rmtree(target, ignore_errors=True)
     partial.rename(target)
     return target

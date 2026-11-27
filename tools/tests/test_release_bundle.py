@@ -94,6 +94,65 @@ class BundleSigningTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             sign_release.key_alias(sign_release.find_java_tool("keytool"), self.keystore, "wrong password")
 
+    def signed_bundle(self) -> Path:
+        signed = self.root / "mj-pdf.aab"
+        sign_release.sign_bundle(sign_release.find_java_tool("jarsigner"), self.keystore, self.password, "release",
+                                 self.bundle, signed)
+        return signed
+
+    def rewrite(self, source: Path, target: Path, changes: dict[str, bytes]) -> Path:
+        with zipfile.ZipFile(source) as original, zipfile.ZipFile(target, "w") as copy:
+            for item in original.infolist():
+                copy.writestr(item, changes.pop(item.filename, original.read(item.filename)))
+            for name, data in changes.items():
+                copy.writestr(name, data)
+        return target
+
+    def test_a_signed_bundle_verifies(self):
+        self.assertEqual(verify.bundle_signature_problems(self.signed_bundle()), [])
+
+    def test_changed_content_with_the_signature_kept_fails(self):
+        tampered = self.rewrite(self.signed_bundle(), self.root / "tampered.aab", {"base/dex/classes.dex": b"evil"})
+        self.assertEqual(len(verify.bundle_certificate_digests(tampered)), 1)
+        self.assertEqual(len(verify.bundle_signature_problems(tampered)), 1)
+
+    def test_added_unsigned_content_and_unsigned_bundles_fail(self):
+        added = self.rewrite(self.signed_bundle(), self.root / "added.aab", {"base/dex/classes2.dex": b"extra"})
+        self.assertEqual(len(verify.bundle_signature_problems(added)), 1)
+        self.assertEqual(len(verify.bundle_signature_problems(self.bundle)), 1)
+
+
+class StagedBuildTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.staging = Path(directory.name)
+        (self.staging / "apk").mkdir()
+        (self.staging / "apk" / "app.apk").write_bytes(b"apk")
+        for patch in (mock.patch.object(build, "STAGING", self.staging),
+                      mock.patch.object(build, "MANIFEST", self.staging / "manifest.json"),
+                      mock.patch.object(build.project, "current_version", return_value=VERSION),
+                      mock.patch.object(build.project, "git", return_value="a" * 40)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def write_manifest(self, commit: str, clean: bool) -> None:
+        manifest = {"version": "3.2.0", "version_code": 59, "commit": commit, "tree_clean": clean,
+                    "files": {"apk/app.apk": {"sha256": build.sha256(self.staging / "apk" / "app.apk")}}}
+        (self.staging / "manifest.json").write_text(json.dumps(manifest))
+
+    def test_a_clean_build_of_head_is_accepted(self):
+        self.write_manifest("a" * 40, True)
+        self.assertEqual(build.staged_manifest()["commit"], "a" * 40)
+
+    def test_a_build_of_another_commit_or_with_uncommitted_changes_is_refused(self):
+        self.write_manifest("b" * 40, True)
+        with self.assertRaises(RuntimeError):
+            build.staged_manifest()
+        self.write_manifest("a" * 40, False)
+        with self.assertRaises(RuntimeError):
+            build.staged_manifest()
+
 
 class ArchiveTest(unittest.TestCase):
     def setUp(self):
@@ -122,6 +181,17 @@ class ArchiveTest(unittest.TestCase):
         record = json.loads((target / archive.RECORD).read_text())
         self.assertEqual(sorted(record["files"]), sorted(archive.ARCHIVED))
         self.assertEqual(archive.archive_problems(VERSION, self.signed), [])
+
+    def test_the_play_rollout_start_is_recorded_and_survives_a_new_archive(self):
+        from datetime import datetime, timezone
+        from releasing import publish
+        archive.archive(self.signed)
+        with self.assertRaises(RuntimeError):
+            publish.rollout_start(VERSION)
+        started = datetime(2026, 12, 1, 9, 30, tzinfo=timezone.utc)
+        publish.record_rollout_start(VERSION, 0.2, started)
+        archive.archive(self.signed)
+        self.assertEqual(publish.rollout_start(VERSION), started)
 
     def test_a_changed_signed_or_archived_file_or_no_archive_fails(self):
         self.assertEqual(len(archive.archive_problems(VERSION, self.signed)), 1)

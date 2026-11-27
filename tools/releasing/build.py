@@ -141,4 +141,10 @@ def staged_manifest() -> dict:
         path = STAGING / relative
         if not path.is_file() or sha256(path) != entry["sha256"]:
             raise RuntimeError(f"the staged {relative} changed after the build, run just build-release")
+    if not manifest.get("tree_clean"):
+        raise RuntimeError("the staged build had uncommitted changes, commit them and run just build-release")
+    head = project.git("rev-parse", "HEAD")
+    if manifest.get("commit") != head:
+        raise RuntimeError(f"the staged build is from {str(manifest.get('commit'))[:8]}, not HEAD {head[:8]}, "
+                           f"run just build-release")
     return manifest
