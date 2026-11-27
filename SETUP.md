@@ -85,6 +85,9 @@ Run `just` to list them.
 | `just e2e-test <serial> <class>` | Run one end to end test class on one emulator |
 | `just e2e-restart-scenario <serial> <id>` | Run one scenario that restarts the app |
 | `just e2e-full [serial ...]` | Run the whole end to end suite |
+| `just screenshots <serial> [options]` | Take the app screenshots, see `tools/screenshots/README.md` |
+| `just screenshots-store [options]` | Compose the store listing images from the screenshots |
+| `just screenshots-library <covers> <out>` | Build the demo books for the screenshots from cover images |
 
 ## 5. Notes
 
