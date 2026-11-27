@@ -1,0 +1,178 @@
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from releasing import checks, gate, play, publish, rollout, stores, verify  # noqa: E402
+from releasing.project import Version  # noqa: E402
+from releasing.rollout import Rate  # noqa: E402
+
+VERSION = Version("3.2.0", 59)
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+class CompositePlaceholderTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.res = Path(directory.name)
+        write(self.res / "values" / "strings.xml", """<resources>
+    <plurals name="delete"><item quantity="one">Delete this book?</item>
+        <item quantity="other">Delete %1$d books?</item></plurals>
+    <string-array name="units"><item>%d page</item><item>All</item></string-array>
+</resources>""")
+
+    def check(self, body: str) -> list[str]:
+        write(self.res / "values-ar" / "strings.xml", f"<resources>{body}</resources>")
+        return checks.check_strings(self.res)
+
+    def test_forms_without_or_with_the_english_placeholder_pass(self):
+        self.assertEqual(self.check(
+            '<plurals name="delete"><item quantity="zero">لا شيء</item><item quantity="few">حذف %1$d كتب؟</item>'
+            '</plurals><string-array name="units"><item>%d صفحة</item><item>الكل</item></string-array>'), [])
+
+    def test_a_changed_conversion_in_a_plural_or_array_item_fails(self):
+        problems = self.check(
+            '<plurals name="delete"><item quantity="many">حذف %1$f كتاب؟</item></plurals>'
+            '<string-array name="units"><item>%s صفحة</item><item>الكل</item></string-array>')
+        self.assertEqual(len(problems), 2, problems)
+
+    def test_an_array_with_a_different_length_fails(self):
+        problems = self.check('<plurals name="delete"><item quantity="other">%1$d</item></plurals>'
+                              '<string-array name="units"><item>%d صفحة</item></string-array>')
+        self.assertEqual(problems, ["ar string-array/units has 1 items, English has 2"])
+
+
+class ReleaseOrderTest(unittest.TestCase):
+    def test_a_version_older_than_the_newest_tag_fails(self):
+        problems = checks.release_order_problems(Version("3.1.5", 59), ["V3.0.0", "V3.1.0", "V3.2.0"], "V3.1.0", False)
+        self.assertTrue(any("older than the newest release tag V3.2.0" in problem for problem in problems))
+
+    def test_the_own_tag_is_allowed_only_when_publishing(self):
+        tags = ["V3.1.0", "V3.2.0"]
+        self.assertEqual(checks.release_order_problems(VERSION, tags, "V3.1.0", True), [])
+        self.assertEqual(len(checks.release_order_problems(VERSION, tags, "V3.1.0", False)), 1)
+
+
+class GateLaunchTest(unittest.TestCase):
+    def test_a_stage_that_cannot_start_fails_the_report_and_replaces_an_old_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "REPORT.md"
+            report.write_text("Verdict: PASS\n")
+            with (
+                mock.patch.object(gate, "report_directory", return_value=Path(directory)),
+                mock.patch.object(gate, "stages", return_value=[gate.Stage("missing tool", ["/no/such/tool"])]),
+                mock.patch.object(gate.project, "current_version", return_value=VERSION),
+                mock.patch.object(gate.project, "git", return_value="a" * 40),
+            ):
+                passed, path = gate.run(gate.Options([], None, None))
+            self.assertFalse(passed)
+            self.assertIn("Verdict: FAIL", path.read_text())
+            self.assertIn("could not start", (Path(directory) / "01-missing-tool.log").read_text())
+
+
+class ErrorMessageTest(unittest.TestCase):
+    def response(self, body):
+        response = mock.Mock()
+        response.json.return_value = body
+        response.text = json.dumps(body)
+        return response
+
+    def test_oauth_and_publisher_error_shapes(self):
+        self.assertEqual(play.error_message(self.response({"error": "invalid_grant", "error_description": "Bad"})),
+                         "invalid_grant: Bad")
+        self.assertEqual(play.error_message(self.response({"error": {"message": "No access"}})), "No access")
+        self.assertEqual(play.error_message(self.response(["odd"])), '["odd"]')
+
+
+class RemoteTagTest(unittest.TestCase):
+    def test_an_annotated_tag_resolves_to_its_commit(self):
+        output = "t" * 40 + "\trefs/tags/V3.2.0\n" + "c" * 40 + "\trefs/tags/V3.2.0^{}\n"
+        self.assertEqual(publish.peeled_commit(output, "refs/tags/V3.2.0"), "c" * 40)
+        self.assertEqual(publish.peeled_commit("c" * 40 + "\trefs/tags/V3.2.0\n", "refs/tags/V3.2.0"), "c" * 40)
+        self.assertIsNone(publish.peeled_commit("", "refs/tags/V3.2.0"))
+
+
+class PlayReleaseStateTest(unittest.TestCase):
+    def edit(self, *releases):
+        edit = mock.Mock()
+        edit.track.return_value = {"track": "production", "releases": list(releases)}
+        return edit
+
+    def test_live_releases_count_and_drafts_or_other_codes_stop_publishing(self):
+        live = {"name": "MJ PDF v3.2.0 (59)", "status": "inProgress", "versionCodes": ["59"]}
+        self.assertTrue(publish.play_release_exists(self.edit(live), VERSION))
+        self.assertFalse(publish.play_release_exists(
+            self.edit({"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]}), VERSION))
+        with self.assertRaises(RuntimeError):
+            publish.play_release_exists(self.edit({**live, "status": "draft"}), VERSION)
+        with self.assertRaises(RuntimeError):
+            publish.play_release_exists(self.edit({**live, "versionCodes": ["59", "60"]}), VERSION)
+
+
+class VitalsTest(unittest.TestCase):
+    def test_version_codes_come_from_int64_or_string_values(self):
+        self.assertEqual(rollout.dimension_code({"dimension": "versionCode", "int64Value": "59"}), 59)
+        self.assertEqual(rollout.dimension_code({"dimension": "versionCode", "stringValue": "59"}), 59)
+        self.assertIsNone(rollout.dimension_code({"dimension": "versionCode"}))
+
+    def test_a_measured_zero_baseline_still_holds_a_clear_rise(self):
+        self.assertEqual(len(rollout.decide("crash", Rate(0.005, 500), Rate(0.0, 9000), 0.0109)), 1)
+        self.assertEqual(rollout.decide("crash", Rate(0.0004, 500), Rate(0.0, 9000), 0.0109), [])
+
+    def evaluate(self, data_end: date):
+        started = datetime(2026, 12, 1, 18, 0, tzinfo=timezone.utc)
+        with (
+            mock.patch.object(rollout, "rollout_started", return_value=started),
+            mock.patch.object(rollout, "latest_daily_end", return_value=data_end),
+            mock.patch.object(rollout, "query", return_value={59: Rate(0.001, 900), 58: Rate(0.001, 9000)}),
+        ):
+            return rollout.evaluate(VERSION, mock.Mock(), started + timedelta(days=4))[0]
+
+    def test_promotion_needs_three_days_of_vitals_data(self):
+        self.assertFalse(self.evaluate(date(2026, 12, 2)).promote)
+        self.assertTrue(self.evaluate(date(2026, 12, 3)).promote)
+
+
+class PlayStatusTest(unittest.TestCase):
+    def test_the_newest_release_gives_the_version_and_other_tracks_are_not_counted(self):
+        track = {"track": "production", "releases": [
+            {"name": "MJ PDF v3.1.0 (58)", "status": "completed", "versionCodes": ["58"]},
+            {"name": "MJ PDF v3.2.0 (59)", "status": "inProgress", "versionCodes": ["59"]}]}
+        self.assertEqual(stores.track_version(track), "3.2.0")
+        self.assertIsNone(stores.track_version({"track": "beta", "releases": [{"name": "Remove old bundle"}]}))
+
+
+class PayloadTest(unittest.TestCase):
+    def test_signature_files_are_ignored_and_any_other_change_is_found(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def package(name, entries):
+                path = root / name
+                with zipfile.ZipFile(path, "w") as archive:
+                    for entry, data in entries.items():
+                        archive.writestr(entry, data)
+                return path
+
+            unsigned = package("unsigned.apk", {"classes.dex": b"dex", "res/a.xml": b"a", "META-INF/x.version": b"1"})
+            signed = package("signed.apk", {"classes.dex": b"dex", "res/a.xml": b"a", "META-INF/x.version": b"1",
+                                            "META-INF/CERT.SF": b"s", "META-INF/CERT.RSA": b"r",
+                                            "META-INF/MANIFEST.MF": b"m"})
+            other = package("other.apk", {"classes.dex": b"dex", "res/a.xml": b"b", "META-INF/x.version": b"1"})
+            self.assertEqual(verify.payload_differences(unsigned, signed), [])
+            self.assertEqual(verify.payload_differences(unsigned, other), ["res/a.xml"])
+
+
+if __name__ == "__main__":
+    unittest.main()

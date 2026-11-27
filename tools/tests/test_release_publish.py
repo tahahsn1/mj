@@ -25,7 +25,7 @@ class FakeEdit:
         self.order.append("edit closed")
 
     def track(self, name):
-        releases = [{"name": "MJ PDF v3.2.0 (59)", "status": "inProgress"}] if self.released else []
+        releases = [{"name": "MJ PDF v3.2.0 (59)", "status": "inProgress", "versionCodes": ["59"]}] if self.released else []
         return {"track": name, "releases": releases}
 
     def commit(self):

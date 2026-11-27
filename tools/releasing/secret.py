@@ -62,13 +62,13 @@ def terminal_passphrase(prompt: str) -> str:
             from error
     import termios
     try:
-        os.write(descriptor, prompt.encode("utf-8"))
         old = termios.tcgetattr(descriptor)
         new = termios.tcgetattr(descriptor)
         new[3] &= ~termios.ECHO
         typed = bytearray()
         try:
             termios.tcsetattr(descriptor, termios.TCSAFLUSH, new)
+            os.write(descriptor, prompt.encode("utf-8"))
             while not typed.endswith(b"\n"):
                 chunk = os.read(descriptor, 1024)
                 if not chunk:

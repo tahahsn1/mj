@@ -69,11 +69,21 @@ def protect_key(plain_path: Path, encrypted_path: Path = DEFAULT_KEY) -> Path:
 
 
 def failure(response: requests.Response, action: str) -> PlayError:
+    return PlayError(f"{action} failed with HTTP {response.status_code}: {error_message(response)[:500]}")
+
+
+def error_message(response: requests.Response) -> str:
     try:
-        message = response.json().get("error", {}).get("message", response.text)
+        body = response.json()
     except ValueError:
-        message = response.text
-    return PlayError(f"{action} failed with HTTP {response.status_code}: {message.strip()[:500]}")
+        return response.text.strip()
+    error = body.get("error") if isinstance(body, dict) else None
+    if isinstance(error, dict) and isinstance(error.get("message"), str):
+        return error["message"].strip()
+    if isinstance(error, str):
+        description = body.get("error_description")
+        return f"{error}: {description}" if isinstance(description, str) else error
+    return response.text.strip()
 
 
 @dataclass

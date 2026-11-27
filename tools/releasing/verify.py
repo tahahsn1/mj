@@ -250,6 +250,20 @@ def verify_bundle(directory: Path, version: Version, checker) -> list[str]:
     return problems
 
 
+SIGNATURE_ENTRY = re.compile(r"^META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)$", re.IGNORECASE)
+
+
+def payload(package: Path) -> dict[str, tuple[int, int]]:
+    with zipfile.ZipFile(package) as archive:
+        return {item.filename: (item.CRC, item.file_size) for item in archive.infolist()
+                if not item.is_dir() and not SIGNATURE_ENTRY.match(item.filename)}
+
+
+def payload_differences(unsigned: Path, signed: Path) -> list[str]:
+    before, after = payload(unsigned), payload(signed)
+    return sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
+
+
 def staged_build_problems(directory: Path, checker) -> list[str]:
     from releasing import build
     try:
@@ -262,11 +276,13 @@ def staged_build_problems(directory: Path, checker) -> list[str]:
     pairs[f"bundle/{build.BUNDLE_NAME}"] = BUNDLE_NAME
     problems = []
     for relative, name in pairs.items():
-        expected = staged.get(relative, {}).get("native_build_ids")
-        if expected is None:
+        if relative not in staged:
             problems.append(f"the staged build has no {relative}")
-        elif build.library_build_ids(directory / name, checker) != expected:
-            problems.append(f"{name} does not carry the native libraries of the staged build, sign again")
+            continue
+        differences = payload_differences(build.STAGING / relative, directory / name)
+        if differences:
+            problems.append(f"{name} is not the staged {relative} signed: {', '.join(differences[:5])} differ, "
+                            f"sign again")
     copies = {"apk/" + build.MAPPING_NAME: APK_MAPPING_NAME, "apk/" + build.SYMBOLS_NAME: SYMBOLS_NAME,
               "bundle/" + build.MAPPING_NAME: BUNDLE_MAPPING_NAME}
     for relative, name in copies.items():

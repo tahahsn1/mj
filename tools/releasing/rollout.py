@@ -12,6 +12,7 @@ FULL_ROLLOUT_AFTER = timedelta(days=3)
 CRASH_RATE_LIMIT = 0.0109
 ANR_RATE_LIMIT = 0.0047
 WORSE_THAN_PREVIOUS = 2.0
+WORSE_MARGIN = 0.001
 VITALS_TIME_ZONE = "America/Los_Angeles"
 
 
@@ -51,7 +52,7 @@ def latest_daily_end(session: play.Session, metric_set: str) -> date:
 def weighted_rates(rows: list[dict], metric: str) -> dict[int, Rate]:
     totals: dict[int, list[float]] = {}
     for row in rows:
-        code = next((int(item["stringValue"]) for item in row.get("dimensions", [])
+        code = next((dimension_code(item) for item in row.get("dimensions", [])
                      if item.get("dimension") == "versionCode"), None)
         values = {item["metric"]: float(item.get("decimalValue", {}).get("value", "nan"))
                   for item in row.get("metrics", [])}
@@ -63,6 +64,14 @@ def weighted_rates(rows: list[dict], metric: str) -> dict[int, Rate]:
         total[0] += rate * users
         total[1] += users
     return {code: Rate(weighted / users if users else None, int(users)) for code, (weighted, users) in totals.items()}
+
+
+def dimension_code(item: dict) -> int | None:
+    value = item.get("int64Value", item.get("stringValue"))
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def combined(rates: dict[int, Rate], codes: set[int]) -> Rate:
@@ -97,7 +106,8 @@ def decide(name: str, new: Rate, previous: Rate, limit: float) -> list[str]:
     reasons = []
     if new.rate >= limit:
         reasons.append(f"{name} {new.rate:.2%} over {new.users} users is at or above Play's {limit:.2%} limit")
-    if previous.rate and new.rate > previous.rate * WORSE_THAN_PREVIOUS:
+    if previous.rate is not None and new.rate > previous.rate * WORSE_THAN_PREVIOUS \
+            and new.rate - previous.rate > WORSE_MARGIN:
         reasons.append(f"{name} {new.rate:.2%} is more than {WORSE_THAN_PREVIOUS:g} times the previous "
                        f"version's {previous.rate:.2%}")
     return reasons
@@ -116,9 +126,12 @@ def evaluate(version: Version, session: play.Session, now: datetime) -> tuple[De
             ("anrRateMetricSet", "userPerceivedAnrRate", ANR_RATE_LIMIT, "user perceived ANR rate")):
         end = latest_daily_end(session, metric_set)
         start = vitals_day(started)
-        if end < start:
-            reasons.append(f"Play vitals {name} data ends {end}, before the rollout started")
-            continue
+        days = (end - start).days + 1
+        if days < FULL_ROLLOUT_AFTER.days:
+            reasons.append(f"Play vitals {name} data covers {max(days, 0)} of {FULL_ROLLOUT_AFTER.days} days "
+                           f"since the rollout started")
+            if days < 1:
+                continue
         rates = query(session, metric_set, metric, start, end)
         new, previous = combined(rates, new_codes), combined(rates, previous_codes)
         lines.append(f"{name} {start} to {end}: new {shown(new)}, previous {shown(previous)}")

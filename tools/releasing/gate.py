@@ -100,6 +100,7 @@ def run(options: Options) -> tuple[bool, Path]:
     version = project.current_version()
     directory = report_directory(version)
     directory.mkdir(parents=True, exist_ok=True)
+    (directory / "REPORT.md").unlink(missing_ok=True)
     summary = [f"# Release gate for {version.name}", "", f"Commit {project.git('rev-parse', 'HEAD')}", ""]
     passed = True
     for index, stage in enumerate(stages(options), 1):
@@ -107,7 +108,11 @@ def run(options: Options) -> tuple[bool, Path]:
         print(f"[{index}] {stage.name}", flush=True)
         started = time.monotonic()
         with log.open("w", encoding="utf-8") as output:
-            status = subprocess.run(stage.command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT).returncode
+            try:
+                status = subprocess.run(stage.command, cwd=ROOT, stdout=output, stderr=subprocess.STDOUT).returncode
+            except OSError as error:
+                output.write(f"could not start {stage.command[0]}: {error}\n")
+                status = 127
         minutes = (time.monotonic() - started) / 60
         result = "pass" if status == 0 else f"FAIL, exit {status}"
         summary.append(f"- {stage.name}: {result}, {minutes:.1f} min, log {log.name}")

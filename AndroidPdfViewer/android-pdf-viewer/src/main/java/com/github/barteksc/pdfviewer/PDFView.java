@@ -3170,15 +3170,16 @@ public class PDFView extends RelativeLayout {
 
     @AnyThread
     public List<PdfDocument.HighlightAnnotation> debugPageHighlights(int pageIndex) {
-        if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+        PdfFile file = pdfFile;
+        if (!debugStateEnabled || file == null || pageIndex < 0 || pageIndex >= file.getPagesCount()) {
             return Collections.emptyList();
         }
         try {
             // Keep the previous snapshot available to UI callbacks while the test hook reads fresh native state.
-            if (!pdfFile.refillPageCaches(pageIndex)) {
+            if (!file.refillPageCaches(pageIndex)) {
                 return Collections.emptyList();
             }
-            List<PdfDocument.HighlightAnnotation> annotations = pdfFile.peekHighlightAnnotations(pageIndex);
+            List<PdfDocument.HighlightAnnotation> annotations = file.peekHighlightAnnotations(pageIndex);
             return annotations == null ? Collections.<PdfDocument.HighlightAnnotation>emptyList() : annotations;
         } catch (Throwable throwable) {
             Log.e(TAG, "debugPageHighlights: failed to read highlights", throwable);
@@ -3188,14 +3189,15 @@ public class PDFView extends RelativeLayout {
 
     @AnyThread
     public List<PdfDocument.PageNote> debugPageNotes(int pageIndex) {
-        if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+        PdfFile file = pdfFile;
+        if (!debugStateEnabled || file == null || pageIndex < 0 || pageIndex >= file.getPagesCount()) {
             return Collections.emptyList();
         }
         try {
-            if (!pdfFile.refillPageCaches(pageIndex)) {
+            if (!file.refillPageCaches(pageIndex)) {
                 return Collections.emptyList();
             }
-            List<PdfDocument.PageNote> notes = pdfFile.peekPageNotes(pageIndex);
+            List<PdfDocument.PageNote> notes = file.peekPageNotes(pageIndex);
             return notes == null ? Collections.<PdfDocument.PageNote>emptyList() : notes;
         } catch (Throwable throwable) {
             Log.e(TAG, "debugPageNotes: failed to read notes", throwable);
@@ -3205,11 +3207,12 @@ public class PDFView extends RelativeLayout {
 
     @AnyThread
     public PdfDocument.FormField debugFormField(int pageIndex, int annotationIndex) {
-        if (!debugStateEnabled || pdfFile == null || pageIndex < 0 || pageIndex >= pdfFile.getPagesCount()) {
+        PdfFile file = pdfFile;
+        if (!debugStateEnabled || file == null || pageIndex < 0 || pageIndex >= file.getPagesCount()) {
             return null;
         }
         try {
-            return pdfFile.getFormFieldByIndex(pageIndex, annotationIndex);
+            return file.getFormFieldByIndex(pageIndex, annotationIndex);
         } catch (Throwable throwable) {
             Log.e(TAG, "debugFormField: failed to read form field", throwable);
             return null;

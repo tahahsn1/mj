@@ -9,7 +9,7 @@ from releasing.rollout import Rate  # noqa: E402
 
 
 def row(code: int, rate: float, users: int, metric: str = "userPerceivedCrashRate") -> dict:
-    return {"dimensions": [{"dimension": "versionCode", "stringValue": str(code)}],
+    return {"dimensions": [{"dimension": "versionCode", "int64Value": str(code)}],
             "metrics": [{"metric": metric, "decimalValue": {"value": str(rate)}},
                         {"metric": "distinctUsers", "decimalValue": {"value": str(users)}}]}
 

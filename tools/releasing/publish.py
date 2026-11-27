@@ -46,8 +46,13 @@ def asset_arguments(version: Version, signed: Path) -> list[str]:
 
 
 def remote_commit(reference: str) -> str | None:
-    output = project.git("-c", GLAB_CREDENTIALS, "ls-remote", GITLAB_URL, reference)
-    return output.split()[0] if output else None
+    output = project.git("-c", GLAB_CREDENTIALS, "ls-remote", GITLAB_URL, reference, f"{reference}^{{}}")
+    return peeled_commit(output, reference)
+
+
+def peeled_commit(ls_remote: str, reference: str) -> str | None:
+    refs = dict(reversed(line.split()) for line in ls_remote.splitlines() if line.strip())
+    return refs.get(f"{reference}^{{}}") or refs.get(reference)
 
 
 def store_notes(version: Version, fastlane: Path = project.FASTLANE) -> dict[str, str]:
@@ -152,10 +157,23 @@ def create_gitlab_release(version: Version, signed: Path, notes: Path) -> list[s
     return [f"created the GitLab release {version.tag} with {len(ASSET_LABELS)} APKs"]
 
 
+LIVE_STATUSES = ("inProgress", "completed", "halted")
+
+
 def play_release_exists(edit, version: Version) -> bool:
     from releasing import play
     name = play.release_name(version.name, version.code)
-    return any(release.get("name") == name for release in edit.track("production").get("releases", []))
+    for release in edit.track("production").get("releases", []):
+        if release.get("name") != name and str(version.code) not in release.get("versionCodes", []):
+            continue
+        if release.get("versionCodes") != [str(version.code)]:
+            raise RuntimeError(f"Play production has {release.get('name')} with version codes "
+                               f"{release.get('versionCodes')}, not only {version.code}, sort it out in Play Console")
+        if release.get("status") not in LIVE_STATUSES:
+            raise RuntimeError(f"Play production has {name} as a {release.get('status')} release, which serves no "
+                               f"one, remove it in Play Console before publishing")
+        return True
+    return False
 
 
 def prepare_play(edit, version: Version, signed: Path, fraction: float) -> list[str]:

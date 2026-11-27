@@ -109,8 +109,32 @@ def resources(directory: Path) -> dict[str, tuple[str, str | None]]:
                 continue
             ignored = element.get(f"{TOOLS_NAMESPACE}ignore", "")
             kind = "optional" if "MissingTranslation" in ignored else "required"
-            found[f"{element.tag}/{element.get('name')}"] = (kind, text_of(element) if element.tag == "string" else None)
+            found[f"{element.tag}/{element.get('name')}"] = (kind, resource_text(element))
     return found
+
+
+def resource_text(element: ElementTree.Element):
+    if element.tag == "string":
+        return text_of(element)
+    if element.tag == "plurals":
+        return {item.get("quantity"): text_of(item) for item in element.iter("item")}
+    return [text_of(item) for item in element.iter("item")]
+
+
+def placeholder_problems(locale: str, key: str, english, translated) -> list[str]:
+    where = f"{locale} {key}"
+    if isinstance(english, str):
+        if placeholders(english) != placeholders(translated or ""):
+            return [f"{where} has placeholders that differ from English"]
+        return []
+    if isinstance(english, dict):
+        allowed = set(placeholders(english.get("other") or next(iter(english.values()), "")))
+        return [f"{where} {quantity} uses placeholders English's other form does not have"
+                for quantity, text in (translated or {}).items() if not set(placeholders(text)) <= allowed]
+    if len(english) != len(translated or []):
+        return [f"{where} has {len(translated or [])} items, English has {len(english)}"]
+    return [f"{where} item {index + 1} has placeholders that differ from English"
+            for index, (source, text) in enumerate(zip(english, translated)) if placeholders(source) != placeholders(text)]
 
 
 def locale_directories(resources_root: Path) -> list[Path]:
@@ -134,9 +158,8 @@ def check_strings(resources_root: Path) -> list[str]:
         for key, (kind, text) in default.items():
             if kind == "required" and key not in translated:
                 problems.append(f"{locale} is missing {key}")
-            elif kind != "untranslatable" and key in translated and text is not None:
-                if placeholders(text) != placeholders(translated[key][1] or ""):
-                    problems.append(f"{locale} {key} has placeholders that differ from English")
+            elif kind != "untranslatable" and key in translated:
+                problems += placeholder_problems(locale, key, text, translated[key][1])
         for key in translated:
             if key not in default:
                 problems.append(f"{locale} has {key}, which English no longer has")
@@ -173,19 +196,25 @@ def check_whats_new(previous_tag: str | None, resources_root: Path, previous_tex
     return problems
 
 
+def release_order_problems(version: Version, tags: list[str], previous: str | None, publishing: bool) -> list[str]:
+    problems = []
+    if previous is None:
+        problems.append(f"no release tag older than {version.tag}")
+    newest = tags[-1] if tags else None
+    if newest is not None and project.version_parts(newest[1:]) > project.version_parts(version.name):
+        problems.append(f"{version.tag} is older than the newest release tag {newest}")
+    if version.tag in tags and not publishing:
+        problems.append(f"the tag {version.tag} already exists, bump the version")
+    return problems
+
+
 def run_all(publishing: bool = False) -> list[str]:
     version = project.current_version()
     gradle = project.BUILD_GRADLE.read_text(encoding="utf-8")
     changelog = project.CHANGELOG.read_text(encoding="utf-8")
     readme = project.README.read_text(encoding="utf-8")
     previous = project.previous_release_tag(version)
-    problems = []
-    if previous is None:
-        problems.append(f"no release tag older than {version.tag}")
-    elif project.version_parts(previous[1:]) >= project.version_parts(version.name):
-        problems.append(f"{version.tag} is not newer than {previous}")
-    if version.tag in project.release_tags() and not publishing:
-        problems.append(f"the tag {version.tag} already exists, bump the version")
+    problems = release_order_problems(version, project.release_tags(), previous, publishing)
     problems += check_versions(version, gradle, changelog, readme)
     problems += check_changelog_entry(version, changelog)
     problems += check_store_notes(version, project.FASTLANE)

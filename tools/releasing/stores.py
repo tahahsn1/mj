@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,6 +16,7 @@ FDROID_API = f"https://f-droid.org/api/v1/packages/{PACKAGE_NAME}"
 IZZY_API = f"https://apt.izzysoft.de/fdroid/api/v1/packages/{PACKAGE_NAME}"
 SITE_APK_LINK = "https://mudlej.com/mj-pdf.apk"
 TIMEOUT_SECONDS = 30
+RELEASE_VERSION = re.compile(r"v(\d+\.\d+\.\d+)")
 
 
 @dataclass(frozen=True)
@@ -69,12 +71,22 @@ def play_channels(key_path: Path) -> list[Channel]:
     channels = []
     with play.Edit(session) as edit:
         for track in edit.tracks():
-            releases = track.get("releases", [])
-            if not releases:
+            if not track.get("releases"):
                 continue
-            names = [release.get("name", "unnamed") for release in releases]
-            channels.append(Channel(f"Play {track['track']}", names[0], "; ".join(play.describe_track(track))))
+            channels.append(Channel(f"Play {track['track']}", track_version(track), "; ".join(play.describe_track(track)),
+                                    checked=track["track"] == "production"))
     return channels
+
+
+def track_version(track: dict) -> str | None:
+    def newest_code(release: dict) -> int:
+        return max((int(code) for code in release.get("versionCodes", [])), default=-1)
+
+    releases = [release for release in track.get("releases", []) if release.get("versionCodes")]
+    if not releases:
+        return None
+    match = RELEASE_VERSION.search(max(releases, key=newest_code).get("name", ""))
+    return match.group(1) if match else None
 
 
 def all_current(channels: list[Channel], version: str) -> bool:
