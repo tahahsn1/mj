@@ -133,8 +133,8 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val secondaryButtonActionKey = "secondaryButtonAction"
         const val fullScreenOverlayActionsKey = "fullScreenOverlayActions"
         const val fullScreenOverlayActionOrderKey = "fullScreenOverlayActionOrder"
-        const val shortcutBarActionsKey = "shortcutBarActions"
-        const val shortcutBarActionOrderKey = "shortcutBarActionOrder"
+        const val bottomBarActionsKey = "shortcutBarActions"
+        const val bottomBarActionOrderKey = "shortcutBarActionOrder"
         const val readerMenuQuickActionsKey = "readerMenuQuickActions"
         const val readerMenuQuickActionOrderKey = "readerMenuQuickActionOrder"
         const val screenOnKey = "screenOn"
@@ -157,7 +157,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val scrollHandlePageStepsKey = "scrollHandlePageSteps"
         const val showAppBarPageCountKey = "showAppBarPageCount"
         const val alwaysHideMarginsKey = "alwaysHideMargins"
-        const val secondBarEnabledKey = "secondBarEnabled"
+        const val bottomBarEnabledKey = "secondBarEnabled"
         const val hideButtonsLabelsKey = "hideButtonsLabels"
         const val fullScreenInfoShowTimeKey = "fullScreenInfoShowTime"
         const val fullScreenInfoShowPdfNameKey = "fullScreenInfoShowPdfName"
@@ -280,7 +280,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val scrollHandlePageStepsDefault = false
         const val showAppBarPageCountDefault = false
         const val alwaysHideMarginsDefault = false
-        const val secondBarEnabledDefault = false
+        const val bottomBarEnabledDefault = false
         const val hideButtonsLabelsDefault = false
         const val fullScreenInfoShowTimeDefault = false
         const val fullScreenInfoShowPdfNameDefault = false
@@ -307,7 +307,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeListTitleLinesDefault = 2
         const val homeGridTitleLinesDefault = 2
         const val homeTitleEllipsizeDefault = "END"
-        const val tableOfContentsBordersDefault = true
+        const val tableOfContentsBordersDefault = false
         const val homeBadgeDefault = true
         const val homeSortDefault = "NAME"
         const val homeFolderSortDefault = "NAME"
@@ -319,7 +319,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val pageBackgroundModeDefault = "APP_THEME"
         const val colorThemeDefault = "DYNAMIC"
         const val pageBackgroundColorDefault = -0x1000000     // 0xff000000
-        const val scanModeDefault = "NOT_CONFIGURED"
+        const val scanModeDefault = "WHOLE_DEVICE"
         val scanLocationsDefault: Set<String> = emptySet()
         const val themeSystem = "system"
         const val themeLight = "light"
@@ -335,7 +335,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val translationAppDefault = ""
         const val dictionaryDefineWordsDefault = true
         val fullScreenOverlayActionsDefault = ConfigurableAction.defaultFullScreenOverlayActionIds
-        val shortcutBarActionsDefault = ConfigurableAction.defaultShortcutBarActionIds
+        val bottomBarActionsDefault = ConfigurableAction.defaultBottomBarActionIds
         val readerMenuQuickActionsDefault = ConfigurableAction.defaultReaderMenuQuickActionIds
 
         // Colors
@@ -367,7 +367,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 spaceBetweenPagesKey, roundedPageCornersKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
                 turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
-                alwaysHideMarginsKey, secondBarEnabledKey, hideButtonsLabelsKey,
+                alwaysHideMarginsKey, bottomBarEnabledKey, hideButtonsLabelsKey,
                 fullScreenInfoShowTimeKey, fullScreenInfoShowPdfNameKey,
                 fullScreenInfoShowPageNumberKey, fullScreenInfoShowReadingPercentageKey,
                 doubleTapToExitEnabledKey, doubleTapThreeStepZoomKey, alwaysOpenAtFirstPageKey,
@@ -393,7 +393,7 @@ class Preferences(private val prefMan: SharedPreferences) {
             ).forEach { put(it, kindFloat) }
             listOf(
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
-                secondaryButtonActionKey, fullScreenOverlayActionOrderKey, shortcutBarActionOrderKey,
+                secondaryButtonActionKey, fullScreenOverlayActionOrderKey, bottomBarActionOrderKey,
                 readerMenuQuickActionOrderKey,
                 highlightColorsKey, customHighlightColorsKey, listFilterKey, homeTabKey, homeViewModeKey, homeProgressStyleKey,
                 homeGridSizeKey, homeTitleEllipsizeKey, homeSortKey, homeFolderSortKey, libraryFilterKey, scanModeKey, pageFitPolicyKey,
@@ -405,7 +405,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 savedFullscreenRotationLockKey,
             ).forEach { put(it, kindString) }
             listOf(
-                fullScreenOverlayActionsKey, shortcutBarActionsKey, readerMenuQuickActionsKey, scanLocationsKey,
+                fullScreenOverlayActionsKey, bottomBarActionsKey, readerMenuQuickActionsKey, scanLocationsKey,
             ).forEach { put(it, kindStringSet) }
         }
 
@@ -551,7 +551,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getScrollHandlePageSteps() = safeGetBoolean(scrollHandlePageStepsKey, scrollHandlePageStepsDefault)
     fun getShowAppBarPageCount() = safeGetBoolean(showAppBarPageCountKey, showAppBarPageCountDefault)
     fun getAlwaysHideMargins() = safeGetBoolean(alwaysHideMarginsKey, alwaysHideMarginsDefault)
-    fun getSecondBarEnabled() = safeGetBoolean(secondBarEnabledKey, secondBarEnabledDefault)
+    fun getBottomBarEnabled() = safeGetBoolean(bottomBarEnabledKey, bottomBarEnabledDefault)
     fun getHideButtonsLabels() = safeGetBoolean(hideButtonsLabelsKey, hideButtonsLabelsDefault)
     fun getFullScreenInfoShowTime() = safeGetBoolean(fullScreenInfoShowTimeKey, fullScreenInfoShowTimeDefault)
     fun getFullScreenInfoShowPdfName() = safeGetBoolean(fullScreenInfoShowPdfNameKey, fullScreenInfoShowPdfNameDefault)
@@ -594,15 +594,15 @@ class Preferences(private val prefMan: SharedPreferences) {
             ?.filter { it.isNotBlank() }
             ?: ConfigurableAction.defaultFullScreenOverlayOrder.map { it.id }
     }
-    fun getShortcutBarActions(): Set<String> {
-        return safeGetStringSet(shortcutBarActionsKey, shortcutBarActionsDefault)?.toSet()
-            ?: shortcutBarActionsDefault
+    fun getBottomBarActions(): Set<String> {
+        return safeGetStringSet(bottomBarActionsKey, bottomBarActionsDefault)?.toSet()
+            ?: bottomBarActionsDefault
     }
-    fun getShortcutBarActionOrder(): List<String> {
-        return safeGetString(shortcutBarActionOrderKey, null)
+    fun getBottomBarActionOrder(): List<String> {
+        return safeGetString(bottomBarActionOrderKey, null)
             ?.split(",")
             ?.filter { it.isNotBlank() }
-            ?: ConfigurableAction.defaultShortcutBarOrder.map { it.id }
+            ?: ConfigurableAction.defaultBottomBarOrder.map { it.id }
     }
     fun getReaderMenuQuickActions(): Set<String> {
         return safeGetStringSet(readerMenuQuickActionsKey, readerMenuQuickActionsDefault)?.toSet()
@@ -767,7 +767,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setScrollHandlePageSteps(value: Boolean) = prefMan.edit().putBoolean(scrollHandlePageStepsKey, value).apply()
     fun setShowAppBarPageCount(value: Boolean) = prefMan.edit().putBoolean(showAppBarPageCountKey, value).apply()
     fun setAlwaysHideMargins(value: Boolean) = prefMan.edit().putBoolean(alwaysHideMarginsKey, value).apply()
-    fun setSecondBarEnabled(value: Boolean) = prefMan.edit().putBoolean(secondBarEnabledKey, value).apply()
+    fun setBottomBarEnabled(value: Boolean) = prefMan.edit().putBoolean(bottomBarEnabledKey, value).apply()
     fun setDoubleTapToExitEnabled(value: Boolean) = prefMan.edit().putBoolean(doubleTapToExitEnabledKey, value).apply()
     fun setDoubleTapThreeStepZoom(value: Boolean) = prefMan.edit().putBoolean(doubleTapThreeStepZoomKey, value).apply()
     fun setOpenPdfsInSeparateWindows(value: Boolean) = prefMan.edit().putBoolean(openPdfsInSeparateWindowsKey, value).apply()
@@ -826,9 +826,9 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setFullScreenOverlayActionOrder(value: List<String>) = prefMan.edit()
         .putString(fullScreenOverlayActionOrderKey, value.joinToString(","))
         .apply()
-    fun setShortcutBarActions(value: Set<String>) = prefMan.edit().putStringSet(shortcutBarActionsKey, value).apply()
-    fun setShortcutBarActionOrder(value: List<String>) = prefMan.edit()
-        .putString(shortcutBarActionOrderKey, value.joinToString(","))
+    fun setBottomBarActions(value: Set<String>) = prefMan.edit().putStringSet(bottomBarActionsKey, value).apply()
+    fun setBottomBarActionOrder(value: List<String>) = prefMan.edit()
+        .putString(bottomBarActionOrderKey, value.joinToString(","))
         .apply()
     fun setReaderMenuQuickActions(value: Set<String>) = prefMan.edit().putStringSet(readerMenuQuickActionsKey, value).apply()
     fun setReaderMenuQuickActionOrder(value: List<String>) = prefMan.edit()

@@ -11,6 +11,8 @@ class TableOfContentsEntry(entry: PdfDocument.Bookmark, val level: Int, val path
         title = entry.title
         pageIdx = entry.pageIdx
         mNativePtr = entry.mNativePtr
+        destX = entry.destX
+        destY = entry.destY
         children = entry.children
 
         // add all children recursively

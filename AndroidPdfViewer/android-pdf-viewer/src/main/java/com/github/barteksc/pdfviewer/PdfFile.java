@@ -817,6 +817,19 @@ class PdfFile implements ViewportMath.Layout {
         }
     }
 
+    boolean isTextPageReady(int pageIndex) {
+        if (disposed || pdfiumCore == null || pdfDocument == null) {
+            return false;
+        }
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return false;
+        }
+        synchronized (lock) {
+            return Boolean.TRUE.equals(openedPages.get(docPage)) && hasOpenTextPage(docPage);
+        }
+    }
+
     private boolean hasOpenTextPage(int docPage) {
         return pdfDocument != null && pdfiumCore.hasTextPage(pdfDocument, docPage);
     }
@@ -943,6 +956,42 @@ class PdfFile implements ViewportMath.Layout {
             return new float[0];
         }
         return pdfiumCore.textRects(pdfDocument, docPage, start, count);
+    }
+
+    LinkTarget findLinkTarget(int pageIndex, float pdfX, float pdfY, boolean hasX) {
+        if (disposed || pdfiumCore == null || pdfDocument == null) {
+            return null;
+        }
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return null;
+        }
+        synchronized (lock) {
+            if (disposed || pdfDocument == null) {
+                return null;
+            }
+            boolean hadTextPage = hasOpenTextPage(docPage);
+            float[] runs;
+            try {
+                ensureTextPage(pageIndex);
+                int count = pageCharCount(pageIndex);
+                runs = count > 0 ? textRects(pageIndex, 0, count) : new float[0];
+            } finally {
+                if (!hadTextPage) {
+                    closeTextPage(pageIndex);
+                }
+            }
+            PageGeometry geometry = getPageGeometry(pageIndex);
+            if (geometry.rotation % 2 == 1) {
+                return null;
+            }
+            RectF line = LinkTarget.lineRect(runs, pdfX, pdfY, hasX);
+            if (line != null) {
+                return new LinkTarget(pageIndex, line, LinkTarget.KIND_LINE, 0L);
+            }
+            return new LinkTarget(pageIndex, LinkTarget.bandRect(pdfY, geometry.left, geometry.right),
+                    LinkTarget.KIND_BAND, 0L);
+        }
     }
 
     public PointF documentToPdf(int pageIndex, float zoom, float docX, float docY) {

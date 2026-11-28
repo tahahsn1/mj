@@ -74,6 +74,15 @@ class PermissionManager(
             .show()
     }
 
+    fun requestFullAccessWithoutRationale() {
+        if (hasFullAccess()) {
+            recheck()
+            return
+        }
+        pendingFollowUp = null
+        launchAccessRequest()
+    }
+
     private fun finishAccessRequest() {
         recheck()
         val pending = pendingFollowUp?.let { followUps[it] }

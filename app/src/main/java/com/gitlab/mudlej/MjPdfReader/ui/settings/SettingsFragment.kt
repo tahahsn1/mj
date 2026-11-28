@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.provider.DocumentsContract
 import android.text.format.Formatter
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -158,6 +159,21 @@ class SettingsFragment : PreferenceFragmentCompat() {
         appPreferences = Preferences(requireNotNull(preferenceManager.sharedPreferences))
         preferenceFactory = SettingsPreferenceFactory(this, appPreferences)
         rebuildPreferences()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val key = arguments?.getString(ARG_OPEN_PREFERENCE) ?: return
+        arguments?.remove(ARG_OPEN_PREFERENCE)
+        if (savedInstanceState != null) {
+            return
+        }
+        scrollToPreference(key)
+        listView.post {
+            if (isAdded) {
+                findPreference<Preference>(key)?.let { it.onPreferenceClickListener?.onPreferenceClick(it) }
+            }
+        }
     }
 
     fun setSearchQuery(query: String) {
@@ -691,6 +707,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     companion object {
         private const val AUTO_BACKUP_TIME_PICKER_TAG = "autoBackupTimePicker"
         private const val ARG_PAGE = "settingsPage"
+        private const val ARG_OPEN_PREFERENCE = "settingsOpenPreference"
         private const val ARG_SEARCH_QUERY = "settingsSearchQuery"
         private const val STATE_EXPORT_SETTINGS = "settingsExportIncludeSettings"
         private const val STATE_EXPORT_HISTORY = "settingsExportIncludeHistory"
@@ -704,9 +721,12 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
-        fun page(page: SettingsPage): SettingsFragment {
+        fun page(page: SettingsPage, openPreferenceKey: String? = null): SettingsFragment {
             return SettingsFragment().apply {
-                arguments = Bundle().apply { putString(ARG_PAGE, page.name) }
+                arguments = Bundle().apply {
+                    putString(ARG_PAGE, page.name)
+                    openPreferenceKey?.let { putString(ARG_OPEN_PREFERENCE, it) }
+                }
             }
         }
     }

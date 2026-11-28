@@ -48,21 +48,12 @@ class ScanGenerationPlannerTest {
     }
 
     @Test
-    fun unconfiguredScanNeverShowsFindingProgress() {
-        for (reason in ScanRefreshReason.entries) {
-            for (walks in listOf(false, true)) {
-                assertFalse(ScanGenerationPlanner.findingProgressVisible(false, reason, walks, false, "", null))
-            }
-        }
-    }
-
-    @Test
     fun fullRescanAndFilesystemWalksShowProgressEvenWithAnExistingIndexAndBaseline() {
         val roots = listOf("/books")
         val baseline = LibraryScanCoordinator.baselineScopeKey(roots)
-        assertTrue(ScanGenerationPlanner.findingProgressVisible(true, ScanRefreshReason.FULL_RESCAN, false, true, baseline, roots))
+        assertTrue(ScanGenerationPlanner.findingProgressVisible(ScanRefreshReason.FULL_RESCAN, false, true, baseline, roots))
         for (reason in ScanRefreshReason.entries) {
-            assertTrue(ScanGenerationPlanner.findingProgressVisible(true, reason, true, true, baseline, roots))
+            assertTrue(ScanGenerationPlanner.findingProgressVisible(reason, true, true, baseline, roots))
         }
     }
 
@@ -71,9 +62,9 @@ class ScanGenerationPlannerTest {
         for (roots in listOf(null, emptyList(), listOf("/books"))) {
             val baseline = LibraryScanCoordinator.baselineScopeKey(roots)
             for (reason in listOf(ScanRefreshReason.FOREGROUND, ScanRefreshReason.MANUAL, ScanRefreshReason.OBSERVER)) {
-                assertTrue(ScanGenerationPlanner.findingProgressVisible(true, reason, false, false, "different", roots))
-                assertFalse(ScanGenerationPlanner.findingProgressVisible(true, reason, false, false, baseline, roots))
-                assertFalse(ScanGenerationPlanner.findingProgressVisible(true, reason, false, true, "different", roots))
+                assertTrue(ScanGenerationPlanner.findingProgressVisible(reason, false, false, "different", roots))
+                assertFalse(ScanGenerationPlanner.findingProgressVisible(reason, false, false, baseline, roots))
+                assertFalse(ScanGenerationPlanner.findingProgressVisible(reason, false, true, "different", roots))
             }
         }
     }

@@ -67,6 +67,11 @@ object ReaderStateParser {
             violations += "the selection group is partially present, holding only $selectionKeysPresent"
         }
 
+        val linkTargetKeysPresent = Field.linkTarget.filter { it in state.presentKeys }
+        if (linkTargetKeysPresent.isNotEmpty() && linkTargetKeysPresent.size != Field.linkTarget.size) {
+            violations += "the link target group is partially present, holding only $linkTargetKeysPresent"
+        }
+
         val expectedOrder = Field.ordered.filter { it in state.presentKeys }
         val actualOrder = state.presentKeys.filter { it in Field.known }
         if (expectedOrder != actualOrder) {

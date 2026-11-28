@@ -40,6 +40,7 @@
     <dimen name="reader_overlay_slider_min_width">200dp</dimen>
     <dimen name="reader_overlay_value_min_width">56dp</dimen>
     <dimen name="reader_toolbar_padding">@dimen/spacing_extra_small</dimen>
+    <dimen name="reader_bottom_bar_gap">@dimen/top_bar_reader_pill_inset_bottom</dimen>
 
     <dimen name="reader_progress_margin_top">@dimen/spacing_extra_small</dimen>
     <dimen name="file_property_cell_padding_horizontal">20dp</dimen>

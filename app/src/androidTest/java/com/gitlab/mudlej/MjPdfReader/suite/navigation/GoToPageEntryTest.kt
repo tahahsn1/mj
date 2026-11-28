@@ -33,8 +33,8 @@ class GoToPageEntryTest {
 
     @Test
     @TestId("NAV-37")
-    fun theShortcutBarGoToPageEntryOpensTheDialogAndRunsTheJump() {
-        SettingsSeeder.seed(Preferences.secondBarEnabledKey, true)
+    fun theBottomBarGoToPageEntryOpensTheDialogAndRunsTheJump() {
+        SettingsSeeder.seed(Preferences.bottomBarEnabledKey, true)
 
         ActivityScenario.launch<MainActivity>(
             ReaderRobot.viewIntent(NavigationFixtures.uri(NavigationFixtures.NORMAL))
@@ -42,12 +42,12 @@ class GoToPageEntryTest {
             navigation.awaitReady()
             reader.awaitPageIndex(0)
 
-            navigation.tapShortcutBarAction(TestEnvironment.targetContext.getString(R.string.go_to_page))
+            navigation.tapBottomBarAction(TestEnvironment.targetContext.getString(R.string.go_to_page))
             navigation.enterGoToPage(9)
             reader.awaitPageIndex(8)
             reader.awaitMotionSettled()
 
-            assertEquals("the shortcut bar jump lands on page nine", 8 as Int?, reader.readState().page)
+            assertEquals("the bottom bar jump lands on page nine", 8 as Int?, reader.readState().page)
         }
     }
 }

@@ -16,6 +16,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityWhatsNewBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.WhatsNewRowItemBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.WhatsNewSectionBinding
+import com.gitlab.mudlej.MjPdfReader.ui.settings.ColorThemeDialogFragment
 
 class WhatsNewActivity : AppCompatActivity() {
 
@@ -51,6 +52,13 @@ class WhatsNewActivity : AppCompatActivity() {
             }
         )
         bindSections(release)
+        binding.pickThemeButton.setOnClickListener { showColorThemes() }
+    }
+
+    private fun showColorThemes() {
+        if (supportFragmentManager.findFragmentByTag(ColorThemeDialogFragment.TAG) == null) {
+            ColorThemeDialogFragment().show(supportFragmentManager, ColorThemeDialogFragment.TAG)
+        }
     }
 
     private fun bindSections(release: WhatsNewRelease) {
@@ -158,7 +166,7 @@ class WhatsNewActivity : AppCompatActivity() {
             R.string.features_topic_custom,
             listOf(
                 Change(R.drawable.ic_color_palate, R.string.features_custom_colors_title, R.string.features_custom_colors_body),
-                Change(R.drawable.ic_settings, R.string.features_custom_shortcut_title, R.string.features_custom_shortcut_body),
+                Change(R.drawable.ic_settings, R.string.features_bottom_bar_title, R.string.features_bottom_bar_body),
                 Change(R.drawable.ic_translate, R.string.features_custom_languages_title, R.string.features_custom_languages_body),
             ),
         ),

@@ -109,7 +109,10 @@ class UnderlineTest : AnnotationTestCase() {
                 string(R.string.annotation_style_underline),
                 AnnotationCard.buttonDescription(R.id.textSelectionStyleButton),
             )
-            assertTrue("switching a mark also sets the style for new marks", Preferences(SettingsSeeder.preferences).getUnderlineStyle())
+            assertFalse(
+                "switching one mark must leave the style for new marks unchanged",
+                Preferences(SettingsSeeder.preferences).getUnderlineStyle(),
+            )
         }
     }
 

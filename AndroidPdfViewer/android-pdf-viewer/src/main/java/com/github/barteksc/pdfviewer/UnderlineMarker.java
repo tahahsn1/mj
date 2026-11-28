@@ -6,6 +6,7 @@ import com.shockwave.pdfium.UnderlineInk;
 final class UnderlineMarker {
     static final float LINE_HEIGHT_RATIO = 0.05f;
     static final float MIN_WIDTH_DP = 1f;
+    static final float MAX_WIDTH_DP = 2.5f;
     static final float WAVE_LENGTH_FACTOR = 12f;
     static final float WAVE_AMPLITUDE_FACTOR = 0.5f;
 
@@ -28,7 +29,7 @@ final class UnderlineMarker {
     }
 
     static float width(float lineHeight, float density) {
-        return Math.max(lineHeight * LINE_HEIGHT_RATIO, MIN_WIDTH_DP * density);
+        return Math.min(Math.max(lineHeight * LINE_HEIGHT_RATIO, MIN_WIDTH_DP * density), MAX_WIDTH_DP * density);
     }
 
     static float[] waveSegments(float left, float right, float centerY, float width) {

@@ -15,14 +15,9 @@
     <string name="intro_welcome_title">Vítejte v MJ PDF</string>
     <string name="intro_welcome_tagline">Rychlá, jednoduchá a výkonná čtečka PDF</string>
     <string name="intro_welcome_privacy">Soukromí. Vaše data zůstávají ve vašem zařízení.</string>
-    <string name="intro_welcome_clean">Bez reklam. Bez sledování. Bez účtů.</string>
+    <string name="intro_welcome_clean">Bez reklam. Bez sledování.</string>
     <string name="intro_welcome_foss">Svobodný software s otevřeným zdrojovým kódem.</string>
     <string name="intro_made_by"><![CDATA[Vytvořil <a href="https://mudlej.com">Mudlej</a>]]></string>
-    <string name="intro_library_title">Všechny vaše dokumenty PDF na jednom místě</string>
-    <string name="intro_library_recent">Pokračujte přesně tam, kde jste skončili</string>
-    <string name="intro_library_covers">Obálky, průběh čtení a stavy</string>
-    <string name="intro_library_folders">Procházejte složky jako ve správci souborů</string>
-    <string name="intro_library_search">Prohledávejte všechny dokumenty PDF v zařízení</string>
     <string name="intro_access_title">Povolte přístup k souborům</string>
     <string name="intro_access_find">Vyhledávejte a otevírejte všechny dokumenty PDF v zařízení bez vytváření kopií</string>
     <string name="intro_access_recent">Zachovejte přístup k dokumentům v části Nedávné i po odebrání přístupu sdílející aplikací, pokud je originál v tomto zařízení</string>
@@ -30,6 +25,7 @@
     <string name="intro_access_privacy">Vaše soubory nikdy neopustí vaše zařízení</string>
     <string name="intro_access_allow">Povolit přístup</string>
     <string name="intro_access_allowed">Přístup povolen</string>
+    <string name="intro_access_recommended">MJ PDF potřebuje přístup k souborům, aby fungoval správně. Důrazně doporučujeme jej povolit.</string>
     <string name="intro_reading_title">Pro dlouhé čtení</string>
     <string name="intro_reading_dark">Tmavý režim i pro samotné stránky</string>
     <string name="intro_reading_crop">Skrytí okrajů pro nerušené čtení</string>
@@ -40,10 +36,11 @@
     <string name="intro_annotate_sign">Vyplňujte formuláře a podepisujte dokumenty</string>
     <string name="intro_annotate_navigate">Hledání, obsah, záložky a historie</string>
     <string name="intro_custom_title">Přizpůsobte si aplikaci</string>
-    <string name="intro_custom_actions">Vyberte akce na panelu nástrojů a panelu zkratek</string>
+    <string name="intro_custom_actions">Vyberte akce na panelu nástrojů a spodním panelu</string>
     <string name="intro_custom_direction">Vodorovné či svislé čtení nebo čtení zprava doleva</string>
     <string name="intro_custom_controls">Jas, uzamčení přiblížení a ovládací prvky na celou obrazovku</string>
     <string name="intro_custom_colors">Barevné motivy nebo dynamické barvy sladěné s vaším zařízením</string>
+    <string name="intro_custom_pick_theme">Vybrat motiv</string>
     <string name="intro_skip">Přeskočit</string>
     <string name="intro_next">Další</string>
     <string name="intro_get_started">Začít</string>
@@ -207,7 +204,7 @@
     <string name="features_topic_privacy">Soukromí a data</string>
     <string name="features_topic_privacy_subtitle">Inkognito, historie, hesla a zálohování</string>
     <string name="features_privacy_local_title">Vše zůstává ve vašem zařízení</string>
-    <string name="features_privacy_local_body">Bez reklam, sledování a účtů.\nSíť se používá pouze k otevření vámi vyžádaných online PDF a k odeslání zpráv o selhání pouze s vaším výslovným souhlasem.</string>
+    <string name="features_privacy_local_body">Bez reklam a sledování.\nSíť se používá pouze k otevření vámi vyžádaných online PDF a k odeslání zpráv o selhání pouze s vaším výslovným souhlasem.</string>
     <string name="features_privacy_incognito_title">Režim inkognito</string>
     <string name="features_privacy_incognito_body">Otevřete dokument a nic se nezaznamená: žádná historie, pozice, heslo ani nastavení dokumentu.\nRežim najdete v nabídce čtečky, podržením tlačítka otevření na domovské stránce, v možnostech knihy nebo v nastavení.</string>
     <string name="features_privacy_shared_copies_title">Kopie sdílených souborů</string>
@@ -231,8 +228,8 @@
     <string name="features_custom_colors_body">Světlý, tmavý nebo podle systému. Použijte dynamické barvy převzaté ze zařízení na Androidu 12 a novějším, ponechte barvy MJ PDF, nebo vyberte některý z 12 přednastavených barevných motivů.</string>
     <string name="features_custom_toolbar_title">Tlačítka panelu nástrojů</string>
     <string name="features_custom_toolbar_body">Pomocí voleb Hlavní tlačítko panelu nástrojů a Druhé tlačítko panelu nástrojů vyberte dvě akce na panelu čtečky.\nMůže tam být libovolná akce od Snímku obrazovky po Inkognito.</string>
-    <string name="features_custom_shortcut_title">Panel zkratek</string>
-    <string name="features_custom_shortcut_body">Volitelný druhý panel pod panelem nástrojů.\nPomocí volby Akce panelu zkratek vyberte a seřaďte jeho akce.</string>
+    <string name="features_bottom_bar_title">Spodní panel</string>
+    <string name="features_bottom_bar_body">Volitelný panel ve spodní části čtečky.\nPomocí volby Akce spodního panelu vyberte a seřaďte jeho akce.</string>
     <string name="features_custom_fullscreen_title">Tlačítka na celé obrazovce</string>
     <string name="features_custom_fullscreen_body">Vyberte tlačítka zobrazená v překryvné vrstvě na celé obrazovce.\nPokud dáváte přednost samotným ikonám, skryjte jejich popisky.\nProdleva před skrytím ovládacích prvků určuje, jak dlouho zůstanou viditelná.</string>
     <string name="features_custom_per_document_title">Zapamatování pro jednotlivé dokumenty</string>
@@ -263,7 +260,8 @@
     <string name="share_failed">Soubor se nepodařilo sdílet.</string>
     <string name="full_screen">Celá obrazovka</string>
     <string name="none">Žádný</string>
-    <string name="app_info">Informace o aplikaci</string>
+    <string name="about_group_discover">Objevte</string>
+    <string name="about_group_open_source">Open source a soukromí</string>
     <string name="author_info">Informace o autorovi</string>
 
     <string name="file_metadata">Vlastnosti souboru</string>
@@ -277,7 +275,7 @@
     <string name="settings_reading">Čtení</string>
     <string name="settings_reading_summary">Posouvání, gesta, pohyb po stránkách a chování obrazovky</string>
     <string name="customize_controls">Přizpůsobení ovládacích prvků</string>
-    <string name="customize_controls_summary">Panel nástrojů, menu, zkratky, tlačítka a informace na celé obrazovce</string>
+    <string name="customize_controls_summary">Panel nástrojů, menu, spodní panel, tlačítka a informace na celé obrazovce</string>
     <string name="settings_text">Text a hledání</string>
     <string name="settings_text_summary">Textový režim, výběr, kopírování a hledání v dokumentu</string>
     <string name="settings_highlighting">Zvýrazňování</string>
@@ -381,6 +379,10 @@
     <string name="reading_mode_dual_page">Dvě stránky</string>
     <string name="reading_mode_horizontal">Vodorovný</string>
     <string name="reading_mode_single_page">Jedna stránka</string>
+    <string name="reading_mode_continuous_brief">Posouvání všemi stránkami dolů</string>
+    <string name="reading_mode_dual_page_brief">Dvě stránky vedle sebe</string>
+    <string name="reading_mode_horizontal_brief">Listování stránkami do stran</string>
+    <string name="reading_mode_single_page_brief">Jedna stránka najednou</string>
     <string name="reading_section_session">Relace</string>
     <string name="appearance_section_theme">Motiv</string>
     <string name="color_theme_title">Barevný motiv</string>
@@ -559,6 +561,8 @@
     <string name="about_official_site_title">Web MJ PDF</string>
     <string name="about_official_site_subtitle">Novinky, aktualizace a soubory ke stažení</string>
     <string name="about_website">Webové stránky</string>
+    <string name="about_meet_the_developer_title">Kdo stojí za MJ PDF?</string>
+    <string name="about_meet_the_developer_subtitle">Poznejte vývojáře a jeho práci</string>
     <string name="about_email">E-mail</string>
     <string name="copied">Zkopírováno</string>
     <string name="exit_fullscreen_title">Ukončení režimu celé obrazovky</string>
@@ -727,6 +731,7 @@
     <string name="text_mode_font_serif">Patkové</string>
     <string name="text_mode_font_mono">Neproporcionální</string>
     <string name="text_mode_no_text">Na této stránce není text, který by bylo možné získat.</string>
+    <string name="text_mode_images_only">Toto PDF neobsahuje žádný text, proto textový režim zobrazuje obrázky jeho stránek.</string>
     <string name="text_mode_failed_page">Ze stránky se nepodařilo získat text.</string>
     <string name="text_mode_retry">Zkusit znovu</string>
     <string name="text_mode_page_label">Stránka %1$d</string>
@@ -838,8 +843,8 @@
     <string name="secondary_button_action">Druhé tlačítko panelu nástrojů</string>
     <string name="fullscreen_buttons">Tlačítka na celé obrazovce</string>
     <string name="fullscreen_buttons_summary">Vyberte akce, které se zobrazí v režimu celé obrazovky.</string>
-    <string name="shortcut_bar_buttons">Akce panelu zkratek</string>
-    <string name="shortcut_bar_buttons_summary">Vyberte akce, které se zobrazí na panelu zkratek.</string>
+    <string name="bottom_bar_buttons">Akce spodního panelu</string>
+    <string name="bottom_bar_buttons_summary">Vyberte akce, které se zobrazí na spodním panelu.</string>
     <string name="crop_margins">Skrýt okraje</string>
     <string name="show_margins">Zobrazit okraje</string>
     <string name="always_hide_margins">Vždy skrýt okraje stránek</string>
@@ -851,7 +856,7 @@
     <string name="send_crash_report_message">Zpráva obsahuje následující údaje: (STACK_TRACE, APP_VERSION_CODE, APP_VERSION_NAME, USER_CRASH_DATE, PACKAGE_NAME, ANDROID_VERSION, PHONE_MODEL, LOGCAT, AVAILABLE_MEM_SIZE)</string>
     <string name="send">Odeslat</string>
     <string name="no">Ne</string>
-    <string name="toggle_shortcuts">Přepnout zkratky</string>
+    <string name="toggle_bottom_bar">Přepnout spodní panel</string>
     <string name="file_properties">Vlastnosti souboru</string>
     <string name="pdf_pages">Stránky</string>
     <string name="pdf_subject">Předmět</string>
@@ -880,8 +885,6 @@
     <string name="storage_permission_grant">Povolit přístup</string>
     <string name="home_recent_permission_message">Některé nedávné dokumenty nelze bez přístupu k souborům zkontrolovat. Povolte přístup, aby je MJ PDF mohl zkontrolovat a otevřít, pokud jsou stále dostupné.</string>
     <string name="home_permission_card_message">Povolte přístup k souborům, aby bylo možné vytvořit knihovnu z dokumentů PDF v tomto zařízení.</string>
-    <string name="home_scan_setup_message">Vyberte, kde má MJ PDF hledat soubory PDF pro vytvoření knihovny.</string>
-    <string name="home_scan_setup_button">Vyhledat soubory PDF</string>
     <string name="home_scan_choice_title">Vyhledat soubory PDF</string>
     <string name="home_scan_choice_whole_device">Prohledat celé zařízení (doporučeno)</string>
     <string name="home_scan_choice_selected_locations">Prohledat vybraná umístění</string>

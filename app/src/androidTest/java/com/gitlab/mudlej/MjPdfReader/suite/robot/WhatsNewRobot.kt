@@ -5,10 +5,13 @@ package com.gitlab.mudlej.MjPdfReader.suite.robot
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
 import androidx.test.espresso.action.ViewActions
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.ui.settings.ColorThemeDialogFragment
 
 class WhatsNewRobot : Robot() {
 
@@ -50,6 +53,21 @@ class WhatsNewRobot : Robot() {
     }
 
     fun isIntroCardDisplayed(): Boolean = isDisplayed(R.id.introCard)
+
+    fun pickThemeButtonText(): String = readView(R.id.pickThemeButton) { (it as TextView).text.toString() }
+
+    fun tapPickTheme(): WhatsNewRobot {
+        bringIntoView(R.id.pickThemeButton)
+        view(R.id.pickThemeButton).perform(ViewActions.click())
+        waitForIdle()
+        return this
+    }
+
+    fun isColorThemeDialogShowing(): Boolean = TestEnvironment.onMainThread {
+        val activity = TestEnvironment.resumedActivity() as? AppCompatActivity ?: return@onMainThread false
+        val dialog = activity.supportFragmentManager.findFragmentByTag(ColorThemeDialogFragment.TAG) as? DialogFragment
+        dialog?.dialog?.isShowing == true
+    }
 
     fun scrollToBottom(): WhatsNewRobot {
         TestEnvironment.onMainThread {

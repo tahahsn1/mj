@@ -203,6 +203,12 @@ class TextModeContentLoader(
         runCatching { activity.startActivity(intent) }
     }
 
+    suspend fun hasText(): Boolean? = withContext(Dispatchers.IO) {
+        extractionMutex.withLock {
+            if (isClosing || !::pdfExtractor.isInitialized) null else TextModeTextPresence.hasText(pdfExtractor)
+        }
+    }
+
     private suspend fun renderFigure(key: TextModeFigureKey, size: TextModeFigureSize) = withContext(Dispatchers.IO) {
         extractionMutex.withLock {
             if (isClosing || !::pdfExtractor.isInitialized) {

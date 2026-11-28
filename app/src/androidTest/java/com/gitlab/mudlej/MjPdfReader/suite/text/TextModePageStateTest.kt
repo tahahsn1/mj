@@ -52,6 +52,7 @@ class TextModePageStateTest {
             text.awaitReaderSettled()
             text.openFromReaderMenu()
             text.awaitSnapshot(0)
+            text.dismissImagesOnlyNotice()
             TextFigures(text).showControls(0)
             text.openTypographySheet()
             text.setSheetSwitch(R.id.showImagesSwitch, false)

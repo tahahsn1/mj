@@ -50,6 +50,12 @@ object WindowChrome {
         if (actionBar != null) {
             applyTopBar(context, window, actionBar, if (readerDeskColor == null) TopBar.SCREEN else TopBar.READER, stripColor)
         }
+        (window.decorView.getTag(R.id.navigation_bar_color_override) as? Int)?.let { paintNavigationBar(window, it) }
+    }
+
+    fun overrideNavigationBarColor(window: Window, @ColorInt color: Int?, @ColorInt fallbackColor: Int) {
+        window.decorView.setTag(R.id.navigation_bar_color_override, color)
+        paintNavigationBar(window, color ?: fallbackColor)
     }
 
     fun enterFullscreen(window: Window, drawUnderCutout: Boolean = false) {
@@ -82,6 +88,13 @@ object WindowChrome {
             bar.setPadding(bar.paddingLeft, 0, bar.paddingRight, contentShift)
             if (topBar == TopBar.SCREEN && bar is Toolbar) TopBarTitleFit.attach(bar)
         }
+    }
+
+    private fun paintNavigationBar(window: Window, @ColorInt color: Int) {
+        window.navigationBarColor = color
+        (window.decorView as? ViewGroup)?.findViewWithTag<View>(NAVIGATION_BAR_BACKGROUND_TAG)?.setBackgroundColor(color)
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars =
+            MaterialColors.isColorLight(color)
     }
 
     private fun setSystemBarIconColors(window: Window, color: Int) {

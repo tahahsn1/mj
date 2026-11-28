@@ -9,6 +9,7 @@ import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
+import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
@@ -20,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -180,6 +182,102 @@ class TextModeStructureTest {
             text.finish()
         }
     }
+
+    @Test
+    @TestId("TXT-102")
+    fun listItemsAreIndentedWithAHangingIndentAndASmallGap() {
+        TextFixtures.launchReader(TextFixtures.STRUCTURED).use {
+            text.enterFromReader(TextFixtures.STRUCTURED_HEADING_PAGE)
+            text.goToPage(TextFixtures.STRUCTURED_LISTS_PAGE + 1)
+
+            val page = text.pageText(TextFixtures.STRUCTURED_LISTS_PAGE)
+            val items = TextFixtures.STRUCTURED_BULLETS + TextFixtures.STRUCTURED_NUMBERED
+            val list = items.joinToString("\n")
+            val listStart = page.indexOf(list)
+            assertTrue(
+                "the list items must follow each other after one line break, the page reads: " + CapturedReflow.literal(page),
+                listStart > 0,
+            )
+            val listEnd = listStart + list.length
+            assertTrue(
+                "the paragraph before the list must keep its blank line",
+                page.substring(0, listStart).endsWith("\n\n"),
+            )
+            assertTrue(
+                "the code after the list must keep its blank line",
+                page.substring(listEnd).startsWith("\n\n"),
+            )
+
+            val starts = items.runningFold(listStart) { start, item -> start + item.length + 1 }.dropLast(1)
+            val measured = text.onItem(TextFixtures.STRUCTURED_LISTS_PAGE) { item ->
+                val layout = item.findViewById<TextView>(R.id.pageText).layout
+                    ?: throw AssertionError("The list page text has no layout")
+                val blank = layout.getLineForOffset(listStart - 1)
+                val pitch = layout.getLineBottom(blank) - layout.getLineTop(blank)
+                val lastLines = items.indices.map { index -> layout.getLineForOffset(starts[index] + items[index].length - 1) }
+                val heights = lastLines.map { line -> layout.getLineBottom(line) - layout.getLineTop(line) }
+                val nextStarts = items.indices.drop(1).map { index -> layout.getLineForOffset(starts[index]) }
+                val introStart = page.lastIndexOf("\n\n", listStart - 3).let { if (it < 0) 0 else it + 2 }
+                val bodyX = layout.getPrimaryHorizontal(introStart)
+                val indents = items.indices.map { index -> layout.getPrimaryHorizontal(starts[index]) - bodyX }
+                val hangs = items.indices.mapNotNull { index ->
+                    val firstLine = layout.getLineForOffset(starts[index])
+                    if (firstLine == lastLines[index]) return@mapNotNull null
+                    val textX = layout.getPrimaryHorizontal(starts[index] + markerLength(items[index]))
+                    val wrappedX = layout.getPrimaryHorizontal(layout.getLineStart(firstLine + 1))
+                    Triple(index, textX, wrappedX)
+                }
+                ListLayout(pitch, lastLines.zip(heights), nextStarts, indents, hangs)
+            }
+            val pitch = measured.pitch
+            val lastLines = measured.lastLines
+            val nextStarts = measured.nextStarts
+            measured.indents.forEachIndexed { index, indent ->
+                assertTrue(
+                    "item ${index + 1} must be indented from the body text, it is indented $indent px",
+                    indent > 0f && indent <= pitch * 2,
+                )
+            }
+            assertTrue("at least one list item must wrap on this screen to check the hanging indent", measured.hangs.isNotEmpty())
+            measured.hangs.forEach { (index, textX, wrappedX) ->
+                assertTrue(
+                    "the wrapped line of item ${index + 1} must start under its text at $textX px, it starts at $wrappedX px",
+                    abs(textX - wrappedX) <= 2f,
+                )
+            }
+            assertTrue("the blank line must have a height, it is $pitch px", pitch > 0)
+            for (index in 0 until items.size - 1) {
+                val (line, height) = lastLines[index]
+                assertEquals(
+                    "item ${index + 2} must start on the line right after item ${index + 1}",
+                    line + 1,
+                    nextStarts[index],
+                )
+                val extra = height - pitch
+                assertTrue(
+                    "item ${index + 1} must end with a gap of about a third of a line, the gap is $extra px for a $pitch px line",
+                    extra >= pitch / 5 && extra <= pitch / 2,
+                )
+            }
+            val lastHeight = lastLines.last().second
+            assertTrue(
+                "the last item must end without the list gap, its line is $lastHeight px for a $pitch px line",
+                abs(lastHeight - pitch) <= 1,
+            )
+
+            text.finish()
+        }
+    }
+
+    private class ListLayout(
+        val pitch: Int,
+        val lastLines: List<Pair<Int, Int>>,
+        val nextStarts: List<Int>,
+        val indents: List<Float>,
+        val hangs: List<Triple<Int, Float, Float>>,
+    )
+
+    private fun markerLength(item: String): Int = item.indexOf(' ') + 1
 
     private fun headingRange(page: CharSequence): IntRange {
         val plain = page.toString()

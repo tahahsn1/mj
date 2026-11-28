@@ -15,7 +15,7 @@
         android:clickable="false"
         android:focusable="false" />
 
-    <com.google.android.material.card.MaterialCardView
+    <View
         android:id="@+id/highlightColorSwatch"
         android:tag="swatch"
         style="@style/Widget.App.Swatch.Color.Small"

@@ -25,27 +25,27 @@ fun orderedFullScreenOverlayActionIds(actionOrder: List<String>): List<String> {
         .ensureRequiredFullScreenActionsFirst()
 }
 
-fun selectedShortcutBarActionIds(actionIds: Set<String>): Set<String> {
-    return filteredShortcutBarActionIds(actionIds).toSet()
+fun selectedBottomBarActionIds(actionIds: Set<String>): Set<String> {
+    return filteredBottomBarActionIds(actionIds).toSet()
 }
 
-fun orderedSelectedShortcutBarActions(
+fun orderedSelectedBottomBarActions(
     selectedIds: Set<String>,
     actionOrder: List<String>,
 ): List<ConfigurableAction> {
-    return orderedSelectedActions(selectedShortcutBarActionIds(selectedIds), orderedShortcutBarActionIds(actionOrder))
+    return orderedSelectedActions(selectedBottomBarActionIds(selectedIds), orderedBottomBarActionIds(actionOrder))
 }
 
-fun orderedShortcutBarActions(actionOrder: List<String>): List<ConfigurableAction> {
-    return orderedShortcutBarActionIds(actionOrder).map(ConfigurableAction::fromId)
+fun orderedBottomBarActions(actionOrder: List<String>): List<ConfigurableAction> {
+    return orderedBottomBarActionIds(actionOrder).map(ConfigurableAction::fromId)
 }
 
-fun orderedShortcutBarActionIds(actionOrder: List<String>): List<String> {
-    return orderedActionIds(actionOrder, shortcutBarActionIdSet, ConfigurableAction.defaultShortcutBarOrder)
+fun orderedBottomBarActionIds(actionOrder: List<String>): List<String> {
+    return orderedActionIds(actionOrder, bottomBarActionIdSet, ConfigurableAction.defaultBottomBarOrder)
 }
 
-fun filteredShortcutBarActionIds(actionIds: Iterable<String>): List<String> {
-    return actionIds.filter { shortcutBarActionIdSet.contains(it) }
+fun filteredBottomBarActionIds(actionIds: Iterable<String>): List<String> {
+    return actionIds.filter { bottomBarActionIdSet.contains(it) }
 }
 
 fun selectedReaderMenuQuickActionIds(actionIds: Set<String>): Set<String> {
@@ -105,8 +105,8 @@ private val fullScreenOverlayActionIdSet: Set<String>
         .map { it.id }
         .toSet()
 
-private val shortcutBarActionIdSet: Set<String>
-    get() = ConfigurableAction.shortcutBarActions.map { it.id }.toSet()
+private val bottomBarActionIdSet: Set<String>
+    get() = ConfigurableAction.bottomBarActions.map { it.id }.toSet()
 
 private val readerMenuQuickActionIdSet: Set<String>
     get() = ConfigurableAction.readerMenuQuickActions.map { it.id }.toSet()

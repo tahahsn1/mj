@@ -13,14 +13,9 @@
     <string name="intro_welcome_title">Ласкаво просимо до MJ PDF</string>
     <string name="intro_welcome_tagline">Швидка, проста й потужна читалка PDF</string>
     <string name="intro_welcome_privacy">Приватно. Ваші дані залишаються на вашому пристрої.</string>
-    <string name="intro_welcome_clean">Без реклами. Без відстеження. Без облікових записів.</string>
+    <string name="intro_welcome_clean">Без реклами. Без відстеження.</string>
     <string name="intro_welcome_foss">Безкоштовна та з відкритим кодом.</string>
     <string name="intro_made_by">Створено <a href="https://mudlej.com">Mudlej</a></string>
-    <string name="intro_library_title">Усі ваші PDF в одному місці</string>
-    <string name="intro_library_recent">Продовжуйте саме там, де зупинилися</string>
-    <string name="intro_library_covers">Обкладинки, прогрес і статуси читання</string>
-    <string name="intro_library_folders">Переглядайте свої теки як у файловому менеджері</string>
-    <string name="intro_library_search">Шукайте серед усіх PDF на вашому пристрої</string>
     <string name="intro_access_title">Надати доступ до файлів</string>
     <string name="intro_access_find">Знаходьте та відкривайте всі PDF на цьому пристрої без створення копій</string>
     <string name="intro_access_recent">Відкривайте документи в розділі Нещодавні, навіть коли застосунок, який ними поділився, відкличе доступ, якщо оригінал зберігається на цьому пристрої</string>
@@ -28,6 +23,7 @@
     <string name="intro_access_privacy">Ваші файли ніколи не залишають ваш пристрій</string>
     <string name="intro_access_allow">Надати доступ</string>
     <string name="intro_access_allowed">Доступ надано</string>
+    <string name="intro_access_recommended">MJ PDF потрібен доступ до файлів для належної роботи. Наполегливо радимо надати його.</string>
     <string name="intro_reading_title">Створено для тривалого читання</string>
     <string name="intro_reading_dark">Темний режим для самих сторінок</string>
     <string name="intro_reading_crop">Обрізання полів для зосередженого читання</string>
@@ -38,10 +34,11 @@
     <string name="intro_annotate_sign">Заповнюйте форми та підписуйте документи</string>
     <string name="intro_annotate_navigate">Пошук, зміст, закладки та історія</string>
     <string name="intro_custom_title">Зробіть її своєю</string>
-    <string name="intro_custom_actions">Оберіть дії панелі інструментів і панелі швидкого доступу</string>
+    <string name="intro_custom_actions">Оберіть дії панелі інструментів і нижньої панелі</string>
     <string name="intro_custom_direction">Горизонтальне, вертикальне читання або справа наліво</string>
     <string name="intro_custom_controls">Яскравість, блокування масштабу й повноекранні елементи керування</string>
     <string name="intro_custom_colors">Кольорові теми або динамічні кольори, що відповідають вашому пристрою</string>
+    <string name="intro_custom_pick_theme">Вибрати тему</string>
     <string name="intro_skip">Пропустити</string>
     <string name="intro_next">Далі</string>
     <string name="intro_get_started">Почати</string>
@@ -173,7 +170,7 @@
     <string name="features_topic_privacy">Приватність і дані</string>
     <string name="features_topic_privacy_subtitle">Інкогніто, історія, паролі й резервні копії</string>
     <string name="features_privacy_local_title">Усе залишається на вашому пристрої</string>
-    <string name="features_privacy_local_body">Без реклами, без відстеження, без облікових записів.\nМережа використовується лише для відкриття запитаних вами PDF онлайн і надсилання звітів про збої лише за вашою явною згодою.</string>
+    <string name="features_privacy_local_body">Без реклами, без відстеження.\nМережа використовується лише для відкриття запитаних вами PDF онлайн і надсилання звітів про збої лише за вашою явною згодою.</string>
     <string name="features_privacy_incognito_title">Режим інкогніто</string>
     <string name="features_privacy_incognito_body">Відкрийте документ, і нічого не записується: ні історія, ні позиція, ні пароль, ні налаштування для окремого документа.\nДоступ із меню читалки, довгим натисканням на кнопку відкриття на домівці, з параметрів книги або з налаштувань.</string>
     <string name="features_privacy_shared_copies_title">Копії надісланих файлів</string>
@@ -196,8 +193,8 @@
     <string name="features_custom_colors_body">Світла, темна або за системою. Використовуйте динамічні кольори з вашого пристрою на Android 12 і новіших, залиште кольори MJ PDF або виберіть одну з 12 готових кольорових тем.</string>
     <string name="features_custom_toolbar_title">Кнопки панелі інструментів</string>
     <string name="features_custom_toolbar_body">Оберіть дві дії, що розміщуються на панелі інструментів читалки, за допомогою «Основна» та «Додаткова кнопка панелі інструментів».\nБудь-яка дія може бути там, від знімка екрана до інкогніто.</string>
-    <string name="features_custom_shortcut_title">Панель швидкого доступу</string>
-    <string name="features_custom_shortcut_body">Необов\'язкова друга панель під панеллю інструментів.\nОбирайте й упорядковуйте її дії за допомогою «Дії панелі швидкого доступу».</string>
+    <string name="features_bottom_bar_title">Нижня панель</string>
+    <string name="features_bottom_bar_body">Необов\'язкова панель унизу екрана читання.\nОбирайте й упорядковуйте її дії за допомогою «Дії нижньої панелі».</string>
     <string name="features_custom_fullscreen_title">Повноекранні дії</string>
     <string name="features_custom_fullscreen_body">Оберіть, які кнопки показує повноекранне накладення.\nПриховайте їхні підписи, якщо надаєте перевагу лише піктограмам.\n«Затримка приховування керування» визначає, як довго вони лишаються перед приховуванням.</string>
     <string name="features_custom_per_document_title">Пам\'ять для кожного документа</string>
@@ -222,7 +219,8 @@
     <string name="add_to_home_screen_failed">Не вдалося додати PDF на головний екран.</string>
     <string name="full_screen">На весь екран</string>
     <string name="none">Немає</string>
-    <string name="app_info">Інформація про застосунок</string>
+    <string name="about_group_discover">Огляд</string>
+    <string name="about_group_open_source">Відкритий код і приватність</string>
     <string name="author_info">Інформація про автора</string>
     <string name="file_metadata">Властивості файлу</string>
     <string name="quality">Високоякісна візуалізація</string>
@@ -235,7 +233,7 @@
     <string name="settings_reading">Читання</string>
     <string name="settings_reading_summary">Гортання, жести, переміщення сторінок та поведінка екрана.</string>
     <string name="customize_controls">Налаштування керування</string>
-    <string name="customize_controls_summary">Панель інструментів, меню, комбінації клавіш, кнопки повноекранного режиму та інформація про повноекранний режим.</string>
+    <string name="customize_controls_summary">Панель інструментів, меню, нижня панель, кнопки повноекранного режиму та інформація про повноекранний режим.</string>
     <string name="settings_text">Текст</string>
     <string name="settings_text_summary">Текстовий режим, виділення тексту та поведінка копіювання.</string>
     <string name="settings_highlighting">Виділення</string>
@@ -456,6 +454,8 @@
     <string name="about_official_site_title">Вебсайт MJ PDF</string>
     <string name="about_official_site_subtitle">Новини, оновлення й завантаження</string>
     <string name="about_website">Вебсайт</string>
+    <string name="about_meet_the_developer_title">Хто стоїть за MJ PDF?</string>
+    <string name="about_meet_the_developer_subtitle">Познайомтеся з розробником і його роботою</string>
     <string name="about_email">Електронна пошта</string>
     <string name="copied">Скопійовано</string>
     <string name="exit_fullscreen_title">Щоб вийти з повноекранного режиму</string>
@@ -599,6 +599,7 @@
     <string name="text_mode_font_serif">Із засічками</string>
     <string name="text_mode_font_mono">Моноширинний</string>
     <string name="text_mode_no_text">На цій сторінці немає тексту, достуного для витягування.</string>
+    <string name="text_mode_images_only">У цьому PDF немає тексту, тому текстовий режим показує зображення його сторінок.</string>
     <string name="text_mode_failed_page">Не вдалося витягти текст із цієї сторінки.</string>
     <string name="text_mode_retry">Повторити</string>
     <string name="text_mode_page_label">Сторінка %1$d</string>
@@ -709,8 +710,8 @@
     <string name="secondary_button_action">Допоміжна кнопка панелі інструментів</string>
     <string name="fullscreen_buttons">Дії у повноекранному режимі</string>
     <string name="fullscreen_buttons_summary">Обрати дій, що з’являтимуться у повноекранному режимі.</string>
-    <string name="shortcut_bar_buttons">Дії панелі швидкого доступу</string>
-    <string name="shortcut_bar_buttons_summary">Обрати дії, що з’являтимуться на панелі швидкого доступу.</string>
+    <string name="bottom_bar_buttons">Дії нижньої панелі</string>
+    <string name="bottom_bar_buttons_summary">Обрати дії, що з’являтимуться на нижній панелі.</string>
     <string name="crop_margins">Приховати поля</string>
     <string name="show_margins">Показати поля</string>
     <string name="always_hide_margins">Завжди приховувати поля сторінки</string>
@@ -722,7 +723,7 @@
     <string name="send_crash_report_message">Звіт містить наступне: (STACK_TRACE, APP_VERSION_CODE, APP_VERSION_NAME, USER_CRASH_DATE, PACKAGE_NAME, ANDROID_VERSION, PHONE_MODEL, LOGCAT, AVAILABLE_MEM_SIZE)</string>
     <string name="send">Надіслати</string>
     <string name="no">Ні</string>
-    <string name="toggle_shortcuts">Показати / Приховати ярлики</string>
+    <string name="toggle_bottom_bar">Показати / Приховати нижню панель</string>
     <string name="file_properties">Властивості файлу</string>
     <string name="pdf_pages">Сторінок</string>
     <string name="pdf_subject">Тема</string>
@@ -749,8 +750,6 @@
     <string name="storage_permission_not_now">Не зараз</string>
     <string name="storage_permission_grant">Надати дозвіл</string>
     <string name="home_permission_card_message">Надає доступ до файлів, аби створити свою бібліотеку з PDF-документів на цьому пристрої.</string>
-    <string name="home_scan_setup_message">Оберіть, де MJ PDF має шукати файли PDF, щоб побудувати вашу бібліотеку.</string>
-    <string name="home_scan_setup_button">Сканувати PDF</string>
     <string name="home_scan_choice_title">Сканувати PDF</string>
     <string name="home_scan_choice_whole_device">Сканувати весь пристрій (рекомендовано)</string>
     <string name="home_scan_choice_selected_locations">Сканувати вибрані розташування</string>
@@ -1109,6 +1108,10 @@
     <string name="reading_mode_dual_page">Дві сторінки</string>
     <string name="reading_mode_horizontal">Горизонтальний</string>
     <string name="reading_mode_single_page">Одна сторінка</string>
+    <string name="reading_mode_continuous_brief">Прокручування вниз усіма сторінками</string>
+    <string name="reading_mode_dual_page_brief">Дві сторінки поруч</string>
+    <string name="reading_mode_horizontal_brief">Гортання сторінок убік</string>
+    <string name="reading_mode_single_page_brief">По одній сторінці</string>
     <string name="reading_mode_summary">Як розташовані сторінки і як ви переміщуєтеся між ними.</string>
     <string name="reading_mode_title">Режим читання</string>
     <string name="rotation_not_available">Обертання тут не діє, бо орієнтацією цього вікна керує система.</string>

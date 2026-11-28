@@ -63,7 +63,7 @@ class HomeMenuDialog(
             run()
         }
         binding.scanLocationsRow.isVisible = hasFullAccess()
-        binding.fullRescanRow.isVisible = hasFullAccess() && pref.getScanMode() != ScanMode.NOT_CONFIGURED
+        binding.fullRescanRow.isVisible = hasFullAccess()
         binding.rescanTileRow.isVisible = binding.fullRescanRow.isVisible || binding.openOnlineRow.isVisible
         action(binding.statsRow) { onShowStats() }
         action(binding.scanLocationsRow) { onScanLocations() }

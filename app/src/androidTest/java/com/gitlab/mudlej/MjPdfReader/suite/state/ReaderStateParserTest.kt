@@ -182,6 +182,24 @@ class ReaderStateParserTest {
         assertTrue(violations.toString(), violations.any { it.contains("markerPages is missing") })
     }
 
+    @Test
+    @TestId("PARSE-13")
+    fun theLinkTargetGroupFollowsTheSelectionAndParses() {
+        val linkTargetGroup = ";linkTargetPage=2;linkTargetKind=line;linkTargetRect=90.000,300.000,560.000,330.000"
+        val withoutTarget = ReaderStateParser.parse(deviceSample)
+        assertFalse(withoutTarget.hasLinkTarget)
+
+        val withTarget = ReaderStateParser.parse(deviceSample + selectionGroup + linkTargetGroup)
+        assertTrue(withTarget.hasLinkTarget)
+        assertEquals(2, withTarget.linkTargetPage)
+        assertEquals("line", withTarget.linkTargetKind)
+        assertEquals(330.0f, withTarget.linkTargetRect!!.bottom, 0.0001f)
+        assertEquals(emptyList<String>(), ReaderStateParser.grammarViolations(deviceSample + linkTargetGroup))
+
+        val partial = ReaderStateParser.grammarViolations("$deviceSample;linkTargetPage=2")
+        assertTrue(partial.toString(), partial.any { it.contains("link target group is partially present") })
+    }
+
     private fun assertRejected(raw: String) {
         val rejected = try {
             ReaderStateParser.parse(raw)

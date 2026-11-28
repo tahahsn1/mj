@@ -340,8 +340,6 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             libraryController = libraryController,
             hasFullAccess = { permissionManager.hasFullAccess() },
             onGrantAccessClicked = { permissionManager.requestFullAccess() },
-            showScanSetup = ::shouldShowScanSetup,
-            onScanSetupClicked = { scanSetupDialog.show() },
             onFilterChanged = { rendering.refresh() },
             onActiveFilterClicked = { menuDialog.show() },
             onPresentationInvalidated = { rendering.refresh() },
@@ -601,12 +599,6 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         }
     }
 
-    private fun shouldShowScanSetup(): Boolean {
-        return permissionManager.hasFullAccess()
-            && pref.getScanMode() == ScanMode.NOT_CONFIGURED
-            && libraryScanner.index.value.loaded
-    }
-
     private fun setupPullToRefresh(swipeRefresh: SwipeRefreshLayout) {
         swipeRefresh.setColorSchemeColors(
             MaterialColors.getColor(swipeRefresh, androidx.appcompat.R.attr.colorPrimary, 0)
@@ -624,7 +616,6 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
                         !index.active && (
                             index.generation > baseline.generation ||
                                 !permissionManager.hasFullAccess() ||
-                                pref.getScanMode() == ScanMode.NOT_CONFIGURED ||
                                 index.revision > baseline.revision && (
                                     index.phase == ScanPhase.PAUSED || index.phase == ScanPhase.INCOMPLETE
                                     )

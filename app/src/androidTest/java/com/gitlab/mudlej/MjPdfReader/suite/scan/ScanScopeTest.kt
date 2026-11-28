@@ -179,7 +179,7 @@ class ScanScopeTest : ScanTestCase() {
 
             launchHome()
             home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
-            openScanSetupDialogFromCard()
+            openScanSetupDialogFromMenu()
             val baseline = scanBaseline()
             chooseWholeDevice()
             awaitScanComplete(baseline)

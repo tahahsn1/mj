@@ -71,7 +71,6 @@ class LibraryPresentationTest {
         preferences,
         HomeLibraryController(PdfRepository(AppDatabase_Impl()), preferences, HistoryPolicy(preferences)),
         hasFullAccess = { true },
-        showScanSetup = { false },
     )
 
     private val emptyAll = HomeSection.EmptyState(
@@ -120,7 +119,7 @@ class LibraryPresentationTest {
             for (progress in progressStates) {
                 val sections = LibraryPresentation.buildSections(
                     filter, progress, itemsEmpty = true,
-                    hasFullAccess = { true }, showScanSetup = { false },
+                    hasFullAccess = { true },
                 )
                 val expected = when {
                     filter != ListFilter.ALL -> listOf(emptyStatus)
@@ -137,7 +136,7 @@ class LibraryPresentationTest {
         for (filter in listOf(ListFilter.ALL, ListFilter.READING)) {
             val sections = LibraryPresentation.buildSections(
                 filter, progress, itemsEmpty = true,
-                hasFullAccess = { true }, showScanSetup = { false }, libraryFilter = LibraryFilter.HAS_NOTES,
+                hasFullAccess = { true }, libraryFilter = LibraryFilter.HAS_NOTES,
             )
 
             assertEquals(
@@ -155,7 +154,7 @@ class LibraryPresentationTest {
             for (libraryFilter in LibraryFilter.entries.filter { it != LibraryFilter.NONE }) {
                 val sections = LibraryPresentation.buildSections(
                     filter, progress = null, itemsEmpty = true,
-                    hasFullAccess = { true }, showScanSetup = { false }, libraryFilter = libraryFilter,
+                    hasFullAccess = { true }, libraryFilter = libraryFilter,
                 )
 
                 assertEquals(
@@ -180,72 +179,50 @@ class LibraryPresentationTest {
         LibraryFilter.NONE -> emptyStatus
     }
 
-    @Test fun permissionAndSetupCardsPrecedeProgress() {
+    @Test fun permissionCardPrecedesProgress() {
         val progress = ScanProgress.Finding(5)
         for (fullAccess in listOf(false, true)) {
             val reads = mutableListOf<String>()
             val sections = LibraryPresentation.buildSections(
                 ListFilter.ALL, progress, itemsEmpty = true,
                 hasFullAccess = { reads += "access"; fullAccess },
-                showScanSetup = { reads += "setup"; true },
             )
 
             assertEquals(
-                listOf(
-                    if (fullAccess) HomeSection.ScanSetupCard else HomeSection.PermissionCard(),
-                    HomeSection.ScanProgressRow(progress),
-                ),
+                if (fullAccess) listOf(HomeSection.ScanProgressRow(progress))
+                else listOf(HomeSection.PermissionCard(), HomeSection.ScanProgressRow(progress)),
                 sections,
             )
-            assertEquals(if (fullAccess) listOf("access", "setup") else listOf("access"), reads)
+            assertEquals(listOf("access"), reads)
         }
     }
 
-    @Test fun emptyStateRereadsSetupInsteadOfReusingTheCardDecision() {
-        for (firstSetup in listOf(false, true)) {
-            val reads = mutableListOf<String>()
-            var setupReads = 0
-            val sections = LibraryPresentation.buildSections(
-                ListFilter.ALL, progress = null, itemsEmpty = true,
-                hasFullAccess = { reads += "access"; true },
-                showScanSetup = {
-                    reads += "setup"
-                    if (setupReads++ == 0) firstSetup else !firstSetup
-                },
-            )
+    @Test fun anEmptyLibraryWithAccessAndNoProgressShowsTheEmptyState() {
+        val sections = LibraryPresentation.buildSections(
+            ListFilter.ALL, progress = null, itemsEmpty = true,
+            hasFullAccess = { true },
+        )
 
-            assertEquals(
-                if (firstSetup) listOf(HomeSection.ScanSetupCard, emptyAll)
-                else emptyList<HomeSection>(),
-                sections,
-            )
-            assertEquals(listOf("access", "setup", "setup"), reads)
-        }
+        assertEquals(listOf(emptyAll), sections)
     }
 
-    @Test fun permissionDoesNotPreventTheEmptyStateSetupCheck() {
-        for (setup in listOf(false, true)) {
-            val reads = mutableListOf<String>()
-            val sections = LibraryPresentation.buildSections(
-                ListFilter.READING, ScanProgress.ReadingDetails(1, 2), itemsEmpty = true,
-                hasFullAccess = { reads += "access"; false },
-                showScanSetup = { reads += "setup"; setup },
-            )
+    @Test fun permissionDoesNotPreventTheEmptyState() {
+        val reads = mutableListOf<String>()
+        val sections = LibraryPresentation.buildSections(
+            ListFilter.READING, ScanProgress.ReadingDetails(1, 2), itemsEmpty = true,
+            hasFullAccess = { reads += "access"; false },
+        )
 
-            val expected = listOf(HomeSection.PermissionCard())
-            assertEquals(if (setup) expected else expected + emptyStatus, sections)
-            assertEquals(listOf("access", "setup"), reads)
-        }
+        assertEquals(listOf(HomeSection.PermissionCard()) + emptyStatus, sections)
+        assertEquals(listOf("access"), reads)
     }
 
-    @Test fun nonemptyRowsSkipTheEmptyStateSetupRead() {
+    @Test fun nonemptyRowsShowOnlyThePermissionCardWhenAccessIsMissing() {
         for (fullAccess in listOf(false, true)) {
             for (filter in listOf(ListFilter.ALL, ListFilter.READING)) {
-                val reads = mutableListOf<String>()
                 val sections = LibraryPresentation.buildSections(
                     filter, progress = null, itemsEmpty = false,
-                    hasFullAccess = { reads += "access"; fullAccess },
-                    showScanSetup = { reads += "setup"; false },
+                    hasFullAccess = { fullAccess },
                 )
 
                 assertEquals(
@@ -253,7 +230,6 @@ class LibraryPresentationTest {
                     else listOf(HomeSection.PermissionCard()),
                     sections,
                 )
-                assertEquals(if (fullAccess) listOf("access", "setup") else listOf("access"), reads)
             }
         }
     }

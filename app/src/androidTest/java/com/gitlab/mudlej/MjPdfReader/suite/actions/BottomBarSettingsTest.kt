@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 @TestDuration(DurationCategory.NORMAL)
-class ShortcutBarSettingsTest {
+class BottomBarSettingsTest {
 
     private val suite = SuiteRules.standard()
     private val cleanup = ActionsCleanupRule.forFixtures(ActionsFixtures.NORMAL)
@@ -38,10 +38,10 @@ class ShortcutBarSettingsTest {
 
     @Test
     @TestId("ACT-27")
-    fun applyingANewSelectionInTheShortcutBarDialogPersistsExactlyWhatWasChosen() {
+    fun applyingANewSelectionInTheBottomBarDialogPersistsExactlyWhatWasChosen() {
         ActivityScenario.launch<SettingsActivity>(ActionsSettings.customizeControlsIntent()).use {
             ActionsSettings.awaitResumed()
-            ActionsSettings.openRow(TestEnvironment.targetString(R.string.shortcut_bar_buttons))
+            ActionsSettings.openRow(TestEnvironment.targetString(R.string.bottom_bar_buttons))
             ActionSelectionDialog.awaitShown()
 
             ActionSelectionDialog.setChecked(label(ConfigurableAction.SEARCH), false)
@@ -51,7 +51,7 @@ class ShortcutBarSettingsTest {
             ActionSelectionDialog.apply()
             ActionSelectionDialog.awaitDismissed()
 
-            val selected = ActionsPreferences.shortcutBarActionIds().orEmpty()
+            val selected = ActionsPreferences.bottomBarActionIds().orEmpty()
             assertTrue("the newly checked action must be stored, it reads $selected", ConfigurableAction.PRINT.id in selected)
             assertTrue("the unchecked search action must be gone, it reads $selected", ConfigurableAction.SEARCH.id !in selected)
             assertTrue("the unchecked text mode action must be gone, it reads $selected", ConfigurableAction.TEXT_MODE.id !in selected)
@@ -66,11 +66,11 @@ class ShortcutBarSettingsTest {
                 assertTrue("the untouched action ${action.id} must survive, it reads $selected", action.id in selected)
             }
 
-            val order = ActionsPreferences.shortcutBarOrderIds().orEmpty()
+            val order = ActionsPreferences.bottomBarOrderIds().orEmpty()
             assertTrue("the stored order must not be empty", order.isNotEmpty())
-            val validIds = ConfigurableAction.shortcutBarActions.map { it.id }.toSet()
+            val validIds = ConfigurableAction.bottomBarActions.map { it.id }.toSet()
             assertTrue(
-                "every stored order entry must be a shortcut bar action id, it reads $order",
+                "every stored order entry must be a bottom bar action id, it reads $order",
                 order.all { it in validIds },
             )
         }
@@ -79,10 +79,10 @@ class ShortcutBarSettingsTest {
     @Test
     @TestId("ACT-28")
     @TestDuration(DurationCategory.SHORT)
-    fun cancellingTheShortcutBarDialogWritesNothingAtAll() {
+    fun cancellingTheBottomBarDialogWritesNothingAtAll() {
         ActivityScenario.launch<SettingsActivity>(ActionsSettings.customizeControlsIntent()).use {
             ActionsSettings.awaitResumed()
-            ActionsSettings.openRow(TestEnvironment.targetString(R.string.shortcut_bar_buttons))
+            ActionsSettings.openRow(TestEnvironment.targetString(R.string.bottom_bar_buttons))
             ActionSelectionDialog.awaitShown()
 
             ActionSelectionDialog.setChecked(label(ConfigurableAction.SEARCH), false)
@@ -91,8 +91,8 @@ class ShortcutBarSettingsTest {
             ActionSelectionDialog.cancel()
             ActionSelectionDialog.awaitDismissed()
 
-            ActionsPreferences.assertUnset(Preferences.shortcutBarActionsKey)
-            ActionsPreferences.assertUnset(Preferences.shortcutBarActionOrderKey)
+            ActionsPreferences.assertUnset(Preferences.bottomBarActionsKey)
+            ActionsPreferences.assertUnset(Preferences.bottomBarActionOrderKey)
         }
     }
 
@@ -100,7 +100,7 @@ class ShortcutBarSettingsTest {
     @TestId("ACT-29")
     @TestDuration(DurationCategory.SHORT)
     fun resetRestoresTheShippedSelectionAndOrderInOneTap() {
-        ActionsPreferences.seedShortcutBar(
+        ActionsPreferences.seedBottomBar(
             selected = listOf(ConfigurableAction.PRINT),
             order = listOf(
                 ConfigurableAction.PRINT,
@@ -112,7 +112,7 @@ class ShortcutBarSettingsTest {
 
         ActivityScenario.launch<SettingsActivity>(ActionsSettings.customizeControlsIntent()).use {
             ActionsSettings.awaitResumed()
-            ActionsSettings.openRow(TestEnvironment.targetString(R.string.shortcut_bar_buttons))
+            ActionsSettings.openRow(TestEnvironment.targetString(R.string.bottom_bar_buttons))
             ActionSelectionDialog.awaitShown()
 
             ActionSelectionDialog.reset()
@@ -128,12 +128,12 @@ class ShortcutBarSettingsTest {
 
             assertEquals(
                 "Reset then Apply restores exactly the shipped selection",
-                ActionsPreferences.idSet(ActionsPreferences.defaultShortcutBarActions),
-                ActionsPreferences.shortcutBarActionIds(),
+                ActionsPreferences.idSet(ActionsPreferences.defaultBottomBarActions),
+                ActionsPreferences.bottomBarActionIds(),
             )
             ActionsPreferences.awaitOrderStartsWith(
-                Preferences.shortcutBarActionOrderKey,
-                ActionsPreferences.ids(ActionsPreferences.defaultShortcutBarActions),
+                Preferences.bottomBarActionOrderKey,
+                ActionsPreferences.ids(ActionsPreferences.defaultBottomBarActions),
             )
         }
     }
@@ -141,11 +141,11 @@ class ShortcutBarSettingsTest {
     @Test
     @TestId("ACT-30")
     fun draggingARowReordersTheBarAndTheReaderRendersTheNewOrder() {
-        ActionsPreferences.seedShortcutBarEnabled(true)
+        ActionsPreferences.seedBottomBarEnabled(true)
 
         ActivityScenario.launch<SettingsActivity>(ActionsSettings.customizeControlsIntent()).use {
             ActionsSettings.awaitResumed()
-            ActionsSettings.openRow(TestEnvironment.targetString(R.string.shortcut_bar_buttons))
+            ActionsSettings.openRow(TestEnvironment.targetString(R.string.bottom_bar_buttons))
             ActionSelectionDialog.awaitShown()
 
             ActionSelectionDialog.dragRowToTop(label(ConfigurableAction.SETTINGS))
@@ -160,18 +160,18 @@ class ShortcutBarSettingsTest {
         }
 
         ActionsPreferences.awaitOrderStartsWith(
-            Preferences.shortcutBarActionOrderKey,
+            Preferences.bottomBarActionOrderKey,
             listOf(ConfigurableAction.SETTINGS.id),
         )
 
         ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(ActionsFixtures.uri(ActionsFixtures.NORMAL))).use {
             act.awaitReady()
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(ActionsPreferences.DEFAULT_SHORTCUT_BAR_SIZE)
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE)
             assertEquals(
                 "the reader renders the reordered bar with Settings first",
                 label(ConfigurableAction.SETTINGS),
-                ShortcutBar.labels().first(),
+                BottomBar.labels().first(),
             )
         }
     }
@@ -180,18 +180,18 @@ class ShortcutBarSettingsTest {
     @TestId("ACT-53")
     @TestDuration(DurationCategory.LONG)
     fun theBarRebuildsItselfOnReturnFromSettingsRatherThanCachingTheOldConfiguration() {
-        ActionsPreferences.seedShortcutBarEnabled(true)
+        ActionsPreferences.seedBottomBarEnabled(true)
 
         ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(ActionsFixtures.uri(ActionsFixtures.NORMAL))).use {
             act.awaitReady()
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(ActionsPreferences.DEFAULT_SHORTCUT_BAR_SIZE)
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE)
 
-            ShortcutBar.tap(label(ConfigurableAction.SETTINGS))
+            BottomBar.tap(label(ConfigurableAction.SETTINGS))
             ActionsSettings.awaitResumed()
             ActionsSettings.openRow(TestEnvironment.targetString(R.string.customize_controls))
-            ActionsSettings.awaitRow(TestEnvironment.targetString(R.string.shortcut_bar_buttons))
-            ActionsSettings.openRow(TestEnvironment.targetString(R.string.shortcut_bar_buttons))
+            ActionsSettings.awaitRow(TestEnvironment.targetString(R.string.bottom_bar_buttons))
+            ActionsSettings.openRow(TestEnvironment.targetString(R.string.bottom_bar_buttons))
             ActionSelectionDialog.awaitShown()
 
             ActionSelectionDialog.checkOnly(setOf(label(ConfigurableAction.SCREENSHOT)))
@@ -200,16 +200,16 @@ class ShortcutBarSettingsTest {
 
             act.pressBackUntilReaderResumed()
 
-            ShortcutBar.awaitChildCount(1)
+            BottomBar.awaitChildCount(1)
             assertEquals(
                 "the reader rebuilds the bar from the new selection on resume",
                 listOf(label(ConfigurableAction.SCREENSHOT)),
-                ShortcutBar.labels(),
+                BottomBar.labels(),
             )
             assertEquals(
                 "the settings dialog stored exactly the one action that stayed checked",
                 setOf(ConfigurableAction.SCREENSHOT.id),
-                ActionsPreferences.shortcutBarActionIds(),
+                ActionsPreferences.bottomBarActionIds(),
             )
         }
     }

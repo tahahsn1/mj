@@ -22,6 +22,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsActivity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -491,23 +492,23 @@ class TableOfContentsTest {
     fun showBordersInTheMenuTurnsTheRowBordersOffAndOnAndIsRemembered() {
         openContents(BookmarksFixtures.TOC) {
             contents.awaitRowCount(BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES)
-            assertTrue("sections carry a border by default", contents.sectionBordersShown())
-            assertEquals("Show Borders starts checked", true, contents.bordersItemChecked())
+            assertFalse("sections carry no border by default", contents.sectionBordersShown())
+            assertEquals("Show Borders starts unchecked", false, contents.bordersItemChecked())
 
             contents.toggleBorders()
-            Await.until("the sections lose their border without reopening the screen") {
-                !contents.sectionBordersShown()
+            Await.until("the sections get a border without reopening the screen") {
+                contents.sectionBordersShown()
             }
-            assertEquals("Show Borders is unchecked", false, contents.bordersItemChecked())
-            Await.untilPreference(Preferences.tableOfContentsBordersKey) { it == false }
+            assertEquals("Show Borders is checked", true, contents.bordersItemChecked())
+            Await.untilPreference(Preferences.tableOfContentsBordersKey) { it == true }
         }
 
         openContents(BookmarksFixtures.TOC) {
             contents.awaitRowCount(BookmarksFixtures.TOC_TOP_LEVEL_ENTRIES)
-            assertTrue("a reopened screen keeps the sections without borders", !contents.sectionBordersShown())
+            assertTrue("a reopened screen keeps the sections with borders", contents.sectionBordersShown())
 
             contents.toggleBorders()
-            Await.until("the sections get their border back") { contents.sectionBordersShown() }
+            Await.until("the sections lose their border again") { !contents.sectionBordersShown() }
         }
     }
 

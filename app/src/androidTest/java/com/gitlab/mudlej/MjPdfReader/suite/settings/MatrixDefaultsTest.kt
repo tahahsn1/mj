@@ -58,7 +58,7 @@ class MatrixDefaultsTest : SettingsTestCase() {
         assertEquals("the go to page grid is three columns", 3, preferences.getGoToPageGridColumns())
 
         assertEquals("shared files ask before a copy is kept", SharedCopyMode.ASK, preferences.getSharedCopyMode())
-        assertEquals("scanning is not configured", ScanMode.NOT_CONFIGURED, preferences.getScanMode())
+        assertEquals("a clean install scans the whole device", ScanMode.WHOLE_DEVICE, preferences.getScanMode())
         assertEquals("no scan location is chosen", emptySet<String>(), preferences.getScanLocations())
 
         assertEquals(
@@ -76,9 +76,9 @@ class MatrixDefaultsTest : SettingsTestCase() {
             ConfigurableAction.EXIT_FULLSCREEN.id in preferences.getFullScreenOverlayActions(),
         )
         assertEquals(
-            "the shortcut bar ships with its declared actions",
-            ConfigurableAction.defaultShortcutBarActionIds,
-            preferences.getShortcutBarActions(),
+            "the bottom bar ships with its declared actions",
+            ConfigurableAction.defaultBottomBarActionIds,
+            preferences.getBottomBarActions(),
         )
 
         val textMode = TextModeSettings.load(SettingsPrefs.store)

@@ -92,7 +92,7 @@ class ToolbarActionsTest {
                 ActionLabels.exitFullscreen(),
                 act.overlayButtonText(R.id.exitFullScreenButton),
             )
-            ShortcutBar.assertStaysHidden()
+            BottomBar.assertStaysHidden()
         }
     }
 

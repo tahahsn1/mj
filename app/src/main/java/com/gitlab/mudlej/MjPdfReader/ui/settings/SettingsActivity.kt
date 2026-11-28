@@ -40,6 +40,7 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    finishesFromCurrentPage() -> finish()
                     currentPage != null -> showRoot(reverse = true)
                     searchQuery.isNotBlank() -> clearSearch()
                     else -> finish()
@@ -48,7 +49,8 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
         })
 
         if (savedInstanceState == null) {
-            currentPage?.let { showPage(it, animate = false) } ?: showRoot(animate = false)
+            currentPage?.let { showPage(it, animate = false, openPreferenceKey = intent.getStringExtra(EXTRA_OPEN_PREFERENCE)) }
+                ?: showRoot(animate = false)
         } else {
             title = currentPage?.let { getString(it.titleRes) } ?: getString(R.string.settings)
         }
@@ -85,7 +87,7 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            android.R.id.home -> if (currentPage == null) finish() else showRoot(reverse = true)
+            android.R.id.home -> if (currentPage == null || finishesFromCurrentPage()) finish() else showRoot(reverse = true)
             else -> super.onOptionsItemSelected(item)
         }
         return true
@@ -140,7 +142,11 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
             .commit()
     }
 
-    private fun showPage(page: SettingsPage, animate: Boolean = true) {
+    private fun finishesFromCurrentPage(): Boolean =
+        intent.getBooleanExtra(EXTRA_FINISH_ON_BACK, false) && currentPage != null &&
+            currentPage?.name == intent.getStringExtra(EXTRA_PAGE)
+
+    private fun showPage(page: SettingsPage, animate: Boolean = true, openPreferenceKey: String? = null) {
         currentPage = page
         title = getString(page.titleRes)
         searchItem?.collapseActionView()
@@ -151,7 +157,7 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
             transaction.setCustomAnimations(R.anim.settings_enter_from_right, R.anim.settings_exit_to_left)
         }
         transaction
-            .replace(R.id.fragment_container_view, SettingsFragment.page(page))
+            .replace(R.id.fragment_container_view, SettingsFragment.page(page, openPreferenceKey))
             .commit()
     }
 
@@ -168,6 +174,8 @@ class SettingsActivity : AppCompatActivity(), SettingsFragment.Navigation {
 
     companion object {
         const val EXTRA_PAGE = "settingsPageExtra"
+        const val EXTRA_OPEN_PREFERENCE = "settingsOpenPreferenceExtra"
+        const val EXTRA_FINISH_ON_BACK = "settingsFinishOnBackExtra"
         private const val CURRENT_PAGE_KEY = "currentSettingsPage"
         private const val SEARCH_QUERY_KEY = "settingsSearchQuery"
         private const val ROOT_FRAGMENT_TAG = "rootSettingsFragment"

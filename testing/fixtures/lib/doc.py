@@ -199,14 +199,17 @@ class Page:
             "A": {"S": Name("URI"), "URI": uri},
         })
 
-    def link_page(self, rect, target_index):
-        self.annots.append({
+    def link_page(self, rect, target_index, at=None):
+        annot = {
             "Type": Name("Annot"),
             "Subtype": Name("Link"),
             "Rect": list(rect),
             "Border": [0, 0, 0],
             "_goto": target_index,
-        })
+        }
+        if at is not None:
+            annot["_goto_at"] = tuple(at)
+        self.annots.append(annot)
 
     def widget(self, rect, field):
         """A form field widget. field is a dict of extra field keys."""
@@ -425,8 +428,9 @@ class Document:
                 a = dict(a)
                 if "_goto" in a:
                     target = a.pop("_goto")
+                    x, y = a.pop("_goto_at", (None, None))
                     a["A"] = {"S": Name("GoTo"),
-                              "D": [page_refs[target], Name("XYZ"), None, None, None]}
+                              "D": [page_refs[target], Name("XYZ"), x, y, None]}
                 a["P"] = pref
                 annot_refs.append(w.add(a))
 
@@ -483,10 +487,11 @@ class Document:
 
 
 class OutlineEntry:
-    def __init__(self, title, page_index, children=None):
+    def __init__(self, title, page_index, children=None, at=None):
         self.title = title
         self.page_index = page_index
         self.children = children or []
+        self.at = at
 
 
 def _build_outline(w, entries, page_refs, parent=None):
@@ -504,7 +509,8 @@ def _build_outline(w, entries, page_refs, parent=None):
             # An unresolvable destination, on purpose.
             d["Dest"] = [w.objects and Ref(1) or None, Name("XYZ"), None, None, None]
         else:
-            d["Dest"] = [page_refs[entry.page_index], Name("XYZ"), None, None, None]
+            x, y = entry.at or (None, None)
+            d["Dest"] = [page_refs[entry.page_index], Name("XYZ"), x, y, None]
         count = 1
         if entry.children:
             child_root = _build_outline(w, entry.children, page_refs, parent=ref)

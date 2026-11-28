@@ -13,6 +13,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.ui.showSwatchColor
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.databinding.SettingsDialogChoiceListBinding
@@ -213,7 +214,7 @@ private class HighlightColorViewHolder(
         val context = itemView.context
         binding.highlightColorCheckBox.isChecked = row.enabled
         itemView.isActivated = row.enabled
-        binding.highlightColorSwatch.setCardBackgroundColor(row.color)
+        binding.highlightColorSwatch.showSwatchColor(row.color)
         val name = row.preset?.let { context.getString(it.nameRes) } ?: formatHexColor(row.color)
         binding.highlightColorTitle.text = name
         binding.highlightColorRemove.isVisible = row.isCustom

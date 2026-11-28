@@ -21,14 +21,13 @@ internal object ScanGenerationPlanner {
         } else emptyList()
 
     fun findingProgressVisible(
-        configured: Boolean,
         reason: ScanRefreshReason,
         walksNonEmpty: Boolean,
         hasEntries: Boolean,
         baseline: String?,
         roots: List<String>?,
-    ): Boolean = configured && (reason == ScanRefreshReason.FULL_RESCAN || walksNonEmpty ||
-        (!hasEntries && baseline != LibraryScanCoordinator.baselineScopeKey(roots)))
+    ): Boolean = reason == ScanRefreshReason.FULL_RESCAN || walksNonEmpty ||
+        (!hasEntries && baseline != LibraryScanCoordinator.baselineScopeKey(roots))
 
     fun buildWalks(
         requestedRoots: List<String>?,

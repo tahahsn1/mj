@@ -137,6 +137,30 @@ class PdfExtractor(
         }
     }
 
+    fun getPageCharCount(pageNumber: Int): Int? {
+        val index = getIndex(pageNumber) ?: return null
+        return try {
+            var opened = false
+            try {
+                pdfiumCore.openPage(pdfDocument, index)
+                opened = true
+                if (pdfiumCore.openTextPage(pdfDocument, index) == 0L) {
+                    return null
+                }
+                pdfiumCore.textCountChars(pdfDocument, index)
+            }
+            finally {
+                if (opened) {
+                    releasePage(index)
+                }
+            }
+        }
+        catch (throwable: Throwable) {
+            Log.e(TAG, "getPageCharCount: failed for page $pageNumber", throwable)
+            null
+        }
+    }
+
     fun getPageObjectRegions(pageNumber: Int): PageObjectRegions? {
         val index = getIndex(pageNumber) ?: return null
         return try {

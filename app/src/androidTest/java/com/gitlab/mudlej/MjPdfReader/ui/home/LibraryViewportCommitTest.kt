@@ -161,8 +161,8 @@ class LibraryViewportCommitTest {
                 context, pref, CoverCache.getInstance(context), scope, functions,
                 selection = { selectedKeys },
                 libraryController = HomeLibraryController(PdfRepository(database), pref, HistoryPolicy(pref)),
-                hasFullAccess = { true }, onGrantAccessClicked = {}, showScanSetup = { false },
-                onScanSetupClicked = {}, onFilterChanged = {}, onPresentationInvalidated = {},
+                hasFullAccess = { true }, onGrantAccessClicked = {},
+                onFilterChanged = {}, onPresentationInvalidated = {},
             )
             val view = object : RecyclerView(context) {
                 override fun isAttachedToWindow() = true

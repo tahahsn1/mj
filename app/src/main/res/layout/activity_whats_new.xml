@@ -45,6 +45,15 @@
                     android:textAlignment="viewStart"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textColor="?attr/colorOnSecondaryContainer" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pickThemeButton"
+                    style="@style/Widget.App.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_medium"
+                    android:text="@string/intro_custom_pick_theme"
+                    app:icon="@drawable/ic_color_palate" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

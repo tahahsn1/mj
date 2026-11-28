@@ -11,11 +11,20 @@ class StructuredPage(
 ) {
     fun plainText(): String {
         val builder = StringBuilder()
-        for (block in blocks) {
-            if (builder.isNotEmpty()) builder.append(blockSeparator)
+        for ((index, block) in blocks.withIndex()) {
+            if (builder.isNotEmpty()) builder.append(separatorBefore(index))
             builder.append(block.text)
         }
         return builder.toString()
+    }
+
+    fun separatorBefore(index: Int): String = if (continuesList(index)) LIST_ITEM_SEPARATOR else blockSeparator
+
+    fun continuesList(index: Int): Boolean =
+        index > 0 && index < blocks.size && blocks[index - 1].isListItem && blocks[index].isListItem
+
+    companion object {
+        const val LIST_ITEM_SEPARATOR = "\n"
     }
 }
 
@@ -46,15 +55,22 @@ sealed interface StructuredBlock {
     val text: String
     val marks: List<StructuredMark>
     val bounds: StructuredBounds
+    val isListItem: Boolean get() = false
 
     data class Paragraph(
         override val text: String,
         override val marks: List<StructuredMark>,
+        override val isListItem: Boolean = false,
     ) : StructuredBlock {
         override var bounds: StructuredBounds = StructuredBounds.NONE
             private set
 
-        constructor(text: String, marks: List<StructuredMark>, bounds: StructuredBounds) : this(text, marks) {
+        constructor(
+            text: String,
+            marks: List<StructuredMark>,
+            bounds: StructuredBounds,
+            isListItem: Boolean = false,
+        ) : this(text, marks, isListItem) {
             this.bounds = bounds
         }
     }

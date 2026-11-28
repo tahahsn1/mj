@@ -13,14 +13,9 @@
     <string name="intro_welcome_title">歡迎使用 MJ PDF</string>
     <string name="intro_welcome_tagline">快速、簡單又強大的 PDF 閱讀器</string>
     <string name="intro_welcome_privacy">隱私安全。您的資料保留在您的裝置上。</string>
-    <string name="intro_welcome_clean">沒有廣告。沒有追蹤。不需要帳號。</string>
+    <string name="intro_welcome_clean">沒有廣告。沒有追蹤。</string>
     <string name="intro_welcome_foss">免費且開放原始碼。</string>
     <string name="intro_made_by">由 <a href="https://mudlej.com">Mudlej</a> 製作</string>
-    <string name="intro_library_title">所有 PDF 集中一處</string>
-    <string name="intro_library_recent">從您上次停下的地方繼續閱讀</string>
-    <string name="intro_library_covers">封面、閱讀進度與狀態</string>
-    <string name="intro_library_folders">像檔案管理程式一樣瀏覽資料夾</string>
-    <string name="intro_library_search">搜尋裝置上的每一份 PDF</string>
     <string name="intro_access_title">允許檔案存取權限</string>
     <string name="intro_access_find">尋找並開啟此裝置上的所有 PDF，無需建立副本</string>
     <string name="intro_access_recent">即使分享檔案的應用程式撤銷存取權限，也能繼續開啟最近中的文件（原始檔案須位於此裝置上）</string>
@@ -28,6 +23,7 @@
     <string name="intro_access_privacy">您的檔案絕不會離開您的裝置</string>
     <string name="intro_access_allow">允許存取</string>
     <string name="intro_access_allowed">已允許存取</string>
+    <string name="intro_access_recommended">MJ PDF 需要檔案存取權限才能正常運作。強烈建議您允許存取。</string>
     <string name="intro_reading_title">專為長時間閱讀而設計</string>
     <string name="intro_reading_dark">頁面本身也支援深色模式</string>
     <string name="intro_reading_crop">裁切邊距，專注閱讀</string>
@@ -38,10 +34,11 @@
     <string name="intro_annotate_sign">填寫表單並簽署文件</string>
     <string name="intro_annotate_navigate">搜尋、目錄、書籤與記錄</string>
     <string name="intro_custom_title">打造專屬於您的介面</string>
-    <string name="intro_custom_actions">自訂工具列與快捷列的動作</string>
+    <string name="intro_custom_actions">自訂工具列與底部列的動作</string>
     <string name="intro_custom_direction">水平、垂直或由右至左閱讀</string>
     <string name="intro_custom_controls">亮度、縮放鎖定與全螢幕控制</string>
     <string name="intro_custom_colors">配色主題，或與您的裝置相互呼應的動態顏色</string>
+    <string name="intro_custom_pick_theme">選擇主題</string>
     <string name="intro_skip">略過</string>
     <string name="intro_next">下一步</string>
     <string name="intro_get_started">開始使用</string>
@@ -173,7 +170,7 @@
     <string name="features_topic_privacy">隱私與資料</string>
     <string name="features_topic_privacy_subtitle">無痕模式、記錄、密碼與備份</string>
     <string name="features_privacy_local_title">一切都保留在您的裝置上</string>
-    <string name="features_privacy_local_body">沒有廣告、沒有追蹤、不需要帳號。\n網路僅用於開啟您要求的線上 PDF，以及僅在您明確同意時傳送當機報告。</string>
+    <string name="features_privacy_local_body">沒有廣告、沒有追蹤。\n網路僅用於開啟您要求的線上 PDF，以及僅在您明確同意時傳送當機報告。</string>
     <string name="features_privacy_incognito_title">無痕模式</string>
     <string name="features_privacy_incognito_body">開啟文件時不會記錄任何內容：沒有記錄、位置、密碼，也沒有個別文件設定。\n可從閱讀器選單、長按首頁的開啟按鈕、書籍選項或設定中進入。</string>
     <string name="features_privacy_shared_copies_title">分享的檔案副本</string>
@@ -196,8 +193,8 @@
     <string name="features_custom_colors_body">淺色、深色或跟隨系統。可在 Android 12 以上裝置使用取自您裝置的動態顏色、保留 MJ PDF 配色，或選擇 12 種預設配色主題。</string>
     <string name="features_custom_toolbar_title">工具列按鈕</string>
     <string name="features_custom_toolbar_body">使用「主要工具列按鈕」與「次要工具列按鈕」選擇閱讀器工具列上的兩個動作。\n從截圖到無痕模式，任何動作都能放在此處。</string>
-    <string name="features_custom_shortcut_title">快捷列</string>
-    <string name="features_custom_shortcut_body">工具列下方可選擇顯示的第二個列。\n使用「快捷列動作」選擇並排序其中的動作。</string>
+    <string name="features_bottom_bar_title">底部列</string>
+    <string name="features_bottom_bar_body">閱讀器底部可選擇顯示的列。\n使用「底部列動作」選擇並排序其中的動作。</string>
     <string name="features_custom_fullscreen_title">全螢幕動作</string>
     <string name="features_custom_fullscreen_body">選擇全螢幕浮層要顯示哪些按鈕。\n若偏好只顯示圖示，可隱藏其標籤。\n「控制項隱藏延遲」可設定它們在隱藏前停留的時間。</string>
     <string name="features_custom_per_document_title">個別文件記憶</string>
@@ -222,7 +219,8 @@
     <string name="add_to_home_screen_failed">無法將 PDF 新增至主畫面。</string>
     <string name="full_screen">全螢幕</string>
     <string name="none">無</string>
-    <string name="app_info">應用程式資訊</string>
+    <string name="about_group_discover">探索</string>
+    <string name="about_group_open_source">開源與隱私</string>
     <string name="author_info">作者資訊</string>
     <string name="file_metadata">檔案屬性</string>
     <string name="quality">高品質渲染</string>
@@ -235,7 +233,7 @@
     <string name="settings_reading">閱讀</string>
     <string name="settings_reading_summary">捲動、手勢、頁面移動和螢幕行為</string>
     <string name="customize_controls">自訂控制項</string>
-    <string name="customize_controls_summary">工具列、選單、快捷鍵、全螢幕按鈕和全螢幕資訊</string>
+    <string name="customize_controls_summary">工具列、選單、底部列、全螢幕按鈕和全螢幕資訊</string>
     <string name="settings_text">文字</string>
     <string name="settings_text_summary">文字模式、文字選取和複製行為</string>
     <string name="settings_highlighting">醒目標示</string>
@@ -456,6 +454,8 @@
     <string name="about_official_site_title">MJ PDF 官方網站</string>
     <string name="about_official_site_subtitle">消息、更新與下載</string>
     <string name="about_website">網站</string>
+    <string name="about_meet_the_developer_title">MJ PDF 背後的開發者是誰？</string>
+    <string name="about_meet_the_developer_subtitle">認識開發者和其作品</string>
     <string name="about_email">電子郵件</string>
     <string name="copied">已複製</string>
     <string name="exit_fullscreen_title">如何退出全螢幕</string>
@@ -599,6 +599,7 @@
     <string name="text_mode_font_serif">襯線</string>
     <string name="text_mode_font_mono">等寬</string>
     <string name="text_mode_no_text">此頁面沒有可提取的文字。</string>
+    <string name="text_mode_images_only">此 PDF 沒有文字，因此文字模式顯示其頁面的影像。</string>
     <string name="text_mode_failed_page">無法從此頁面提取文字。</string>
     <string name="text_mode_retry">重試</string>
     <string name="text_mode_page_label">第 %1$d 頁</string>
@@ -709,8 +710,8 @@
     <string name="secondary_button_action">次要工具列按鈕</string>
     <string name="fullscreen_buttons">全螢幕動作</string>
     <string name="fullscreen_buttons_summary">選擇在全螢幕模式中顯示的動作。</string>
-    <string name="shortcut_bar_buttons">快捷列動作</string>
-    <string name="shortcut_bar_buttons_summary">選擇快捷列中顯示的動作。</string>
+    <string name="bottom_bar_buttons">底部列動作</string>
+    <string name="bottom_bar_buttons_summary">選擇底部列中顯示的動作。</string>
     <string name="crop_margins">隱藏邊距</string>
     <string name="show_margins">顯示邊距</string>
     <string name="always_hide_margins">一律隱藏頁面邊距</string>
@@ -722,7 +723,7 @@
     <string name="send_crash_report_message">報告包含以下內容：（STACK_TRACE、APP_VERSION_CODE、APP_VERSION_NAME、USER_CRASH_DATE、PACKAGE_NAME、ANDROID_VERSION、PHONE_MODEL、LOGCAT、AVAILABLE_MEM_SIZE）</string>
     <string name="send">發送</string>
     <string name="no">否</string>
-    <string name="toggle_shortcuts">切換快捷方式</string>
+    <string name="toggle_bottom_bar">切換底部列</string>
     <string name="file_properties">檔案屬性</string>
     <string name="pdf_pages">頁面</string>
     <string name="pdf_subject">主題</string>
@@ -749,8 +750,6 @@
     <string name="storage_permission_not_now">暫不設定</string>
     <string name="storage_permission_grant">允許存取</string>
     <string name="home_permission_card_message">允許檔案存取權限，以便從此裝置上的 PDF 建立您的書庫。</string>
-    <string name="home_scan_setup_message">選擇 MJ PDF 應在哪裡尋找 PDF 檔案以建立您的書庫。</string>
-    <string name="home_scan_setup_button">掃描 PDF</string>
     <string name="home_scan_choice_title">掃描 PDF</string>
     <string name="home_scan_choice_whole_device">掃描整個裝置（建議）</string>
     <string name="home_scan_choice_selected_locations">掃描選定的位置</string>
@@ -1082,6 +1081,10 @@
     <string name="reading_mode_dual_page">雙頁</string>
     <string name="reading_mode_horizontal">水平</string>
     <string name="reading_mode_single_page">單頁</string>
+    <string name="reading_mode_continuous_brief">向下捲動瀏覽所有頁面</string>
+    <string name="reading_mode_dual_page_brief">兩頁並排顯示</string>
+    <string name="reading_mode_horizontal_brief">左右滑動翻頁</string>
+    <string name="reading_mode_single_page_brief">一次顯示一頁</string>
     <string name="reading_mode_summary">頁面的排列方式，以及您在頁面之間的移動方式。</string>
     <string name="reading_mode_title">閱讀模式</string>
     <string name="rotation_not_available">旋轉在此沒有作用，因為此視窗的方向由系統控制。</string>

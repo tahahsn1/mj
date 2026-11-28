@@ -38,7 +38,7 @@ class FullscreenChromeTest : ViewTestCase() {
         enterFullscreen()
 
         ViewUi.assertVisibility("entering fullscreen", R.id.appBarBottomShadow, View.GONE)
-        ViewUi.assertVisibility("entering fullscreen", R.id.secondBarScrollView, View.GONE)
+        ViewUi.assertVisibility("entering fullscreen", R.id.bottomBar, View.GONE)
         ViewUi.assertVisibility(
             "the overlay panel is hidden on entry, because toggleFullscreen calls hideAll",
             R.id.fullScreenButtonsLayout,
@@ -95,21 +95,21 @@ class FullscreenChromeTest : ViewTestCase() {
 
     @Test
     @TestId("VIEW-06")
-    fun aDisabledShortcutBarStaysHiddenAfterLeavingFullscreen() {
+    fun aDisabledBottomBarStaysHiddenAfterLeavingFullscreen() {
         openReader()
 
         enterFullscreen()
-        ViewUi.assertVisibility("in fullscreen", R.id.secondBarScrollView, View.GONE)
+        ViewUi.assertVisibility("in fullscreen", R.id.bottomBar, View.GONE)
 
         revealOverlay()
         tapOverlayButton(R.id.exitFullScreenButton)
         ViewUi.awaitActionBar(showing = true)
 
-        ViewUi.assertVisibility("after leaving fullscreen", R.id.secondBarScrollView, View.GONE)
+        ViewUi.assertVisibility("after leaving fullscreen", R.id.bottomBar, View.GONE)
         assertFalse(
-            "fullscreen must not write the shortcut bar preference, but the store holds " +
-                "${SettingsSeeder.preferences.all[Preferences.secondBarEnabledKey]}",
-            SettingsSeeder.preferences.contains(Preferences.secondBarEnabledKey),
+            "fullscreen must not write the bottom bar preference, but the store holds " +
+                "${SettingsSeeder.preferences.all[Preferences.bottomBarEnabledKey]}",
+            SettingsSeeder.preferences.contains(Preferences.bottomBarEnabledKey),
         )
     }
 

@@ -9,12 +9,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
-import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.viewpager2.widget.ViewPager2
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -25,6 +24,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.intro.IntroDebug
 import com.gitlab.mudlej.MjPdfReader.ui.intro.IntroPageSnapshot
 import com.gitlab.mudlej.MjPdfReader.ui.intro.IntroPagerState
 import com.gitlab.mudlej.MjPdfReader.ui.intro.MainIntroActivity
+import com.gitlab.mudlej.MjPdfReader.ui.settings.ColorThemeDialogFragment
 import org.hamcrest.CoreMatchers.allOf
 
 class IntroRobot : Robot() {
@@ -100,8 +100,8 @@ class IntroRobot : Robot() {
         awaitSnapshot(position).actionStateText?.toString().orEmpty()
 
     fun tapPageAction(): IntroRobot {
-        onView(allOf(withId(R.id.pageActionButton), withEffectiveVisibility(Visibility.VISIBLE)))
-            .perform(ViewActions.scrollTo(), ViewActions.click())
+        onView(allOf(withId(R.id.pageActionButton), isDisplayed()))
+            .perform(ViewActions.click())
         waitForIdle()
         return this
     }
@@ -146,6 +146,13 @@ class IntroRobot : Robot() {
 
     fun skipButtonVisibility(): Int =
         TestEnvironment.onMainThread { requireView<View>(R.id.skipButton).visibility }
+
+    fun isColorThemeDialogShowing(): Boolean = TestEnvironment.onMainThread {
+        val activity = TestEnvironment.resumedActivityOfType(MainIntroActivity::class.java) as? AppCompatActivity
+            ?: return@onMainThread false
+        val dialog = activity.supportFragmentManager.findFragmentByTag(ColorThemeDialogFragment.TAG) as? DialogFragment
+        dialog?.dialog?.isShowing == true
+    }
 
     fun isActionBarShowing(): Boolean = TestEnvironment.onMainThread {
         val activity = requireActivity() as AppCompatActivity
@@ -217,14 +224,13 @@ class IntroRobot : Robot() {
         const val PAGE_DESCRIPTION_PREFIX = "intro-page:"
         const val DOT_ACTIVE = "intro-dot-active"
         const val DOT_INACTIVE = "intro-dot-inactive"
-        const val EXPECTED_PAGE_COUNT = 6
+        const val EXPECTED_PAGE_COUNT = 5
 
         private const val SWIPE_STEPS = 12
         private const val EDGE_INSET_FRACTION = 0.15f
 
         val PAGE_TITLE_RES = listOf(
             R.string.intro_welcome_title,
-            R.string.intro_library_title,
             R.string.intro_access_title,
             R.string.intro_reading_title,
             R.string.intro_annotate_title,

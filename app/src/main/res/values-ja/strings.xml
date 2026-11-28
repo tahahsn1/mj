@@ -13,14 +13,9 @@
     <string name="intro_welcome_title">MJ PDFへようこそ</string>
     <string name="intro_welcome_tagline">軽快・シンプルで多機能なPDFリーダー</string>
     <string name="intro_welcome_privacy">プライバシーを重視。データは端末内に保存されます。</string>
-    <string name="intro_welcome_clean">広告なし。追跡なし。アカウント不要。</string>
+    <string name="intro_welcome_clean">広告なし。追跡なし。</string>
     <string name="intro_welcome_foss">無料のオープンソースアプリです。</string>
     <string name="intro_made_by"><![CDATA[開発者：<a href="https://mudlej.com">Mudlej</a>]]></string>
-    <string name="intro_library_title">すべてのPDFをひとまとめに</string>
-    <string name="intro_library_recent">前回読んでいたところから再開</string>
-    <string name="intro_library_covers">表紙、読書の進み具合、読書状況を表示</string>
-    <string name="intro_library_folders">ファイル管理アプリのようにフォルダーを閲覧</string>
-    <string name="intro_library_search">端末内のすべてのPDFを検索</string>
     <string name="intro_access_title">ファイルへのアクセスを許可</string>
     <string name="intro_access_find">コピーを作成せずに、この端末内のすべてのPDFを探して開けます</string>
     <string name="intro_access_recent">共有元のアプリがアクセスを取り消しても、最近のドキュメントを引き続き開けます（元のファイルがこのデバイスにある場合）</string>
@@ -28,6 +23,7 @@
     <string name="intro_access_privacy">ファイルが端末の外に送信されることはありません</string>
     <string name="intro_access_allow">アクセスを許可</string>
     <string name="intro_access_allowed">アクセス許可済み</string>
+    <string name="intro_access_recommended">MJ PDFが正しく動作するには、ファイルへのアクセスが必要です。許可することを強くおすすめします。</string>
     <string name="intro_reading_title">長時間の読書も快適に</string>
     <string name="intro_reading_dark">ページ自体をダークモードで表示</string>
     <string name="intro_reading_crop">余白を隠して読書に集中</string>
@@ -38,10 +34,11 @@
     <string name="intro_annotate_sign">フォームに入力、文書に署名</string>
     <string name="intro_annotate_navigate">検索、目次、しおり、移動履歴</string>
     <string name="intro_custom_title">自分好みにカスタマイズ</string>
-    <string name="intro_custom_actions">ツールバーとショートカットバーの操作を選択</string>
+    <string name="intro_custom_actions">ツールバーと下部バーの操作を選択</string>
     <string name="intro_custom_direction">横方向、縦方向、右から左への読書に対応</string>
     <string name="intro_custom_controls">明るさ、拡大率の固定、全画面表示を操作</string>
     <string name="intro_custom_colors">カラーテーマ、または端末の配色に合わせたダイナミックカラー</string>
+    <string name="intro_custom_pick_theme">テーマを選ぶ</string>
     <string name="intro_skip">スキップ</string>
     <string name="intro_next">次へ</string>
     <string name="intro_get_started">使い始める</string>
@@ -197,7 +194,7 @@
     <string name="features_topic_privacy">プライバシーとデータ</string>
     <string name="features_topic_privacy_subtitle">シークレットモード、閲覧履歴、パスワード、バックアップ</string>
     <string name="features_privacy_local_title">すべてのデータは端末内に</string>
-    <string name="features_privacy_local_body">広告なし、追跡なし、アカウント不要です。\nネットワークを使うのは、指定したオンラインPDFを開くときと、明示的に同意した場合にクラッシュレポートを送信するときだけです。</string>
+    <string name="features_privacy_local_body">広告なし、追跡なしです。\nネットワークを使うのは、指定したオンラインPDFを開くときと、明示的に同意した場合にクラッシュレポートを送信するときだけです。</string>
     <string name="features_privacy_incognito_title">シークレットモード</string>
     <string name="features_privacy_incognito_body">文書を開いても、閲覧履歴、読んでいる位置、パスワード、文書ごとの設定は一切記録されません。\n読書画面のメニュー、ホーム画面の開くボタンの長押し、本のメニュー、設定から利用できます。</string>
     <string name="features_privacy_shared_copies_title">共有されたファイルのコピー</string>
@@ -220,8 +217,8 @@
     <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では端末の配色を使うダイナミックカラーを選ぶか、MJ PDFの配色のまま使うか、用意された12種類のカラーテーマから選べます。</string>
     <string name="features_custom_toolbar_title">ツールバーのボタン</string>
     <string name="features_custom_toolbar_body">「ツールバーのメインボタン」と「ツールバーのサブボタン」で、読書画面のツールバーに置く2つの操作を選べます。\nスクリーンショットからシークレットモードまで、どの操作でも配置できます。</string>
-    <string name="features_custom_shortcut_title">ショートカットバー</string>
-    <string name="features_custom_shortcut_body">ツールバーの下に、追加のバーを表示できます。\n「ショートカットバーの操作」で、操作の選択と並べ替えができます。</string>
+    <string name="features_bottom_bar_title">下部バー</string>
+    <string name="features_bottom_bar_body">リーダーの下部に、追加のバーを表示できます。\n「下部バーの操作」で、操作の選択と並べ替えができます。</string>
     <string name="features_custom_fullscreen_title">全画面表示のボタン</string>
     <string name="features_custom_fullscreen_body">全画面表示中に画面に重ねて表示するボタンを選べます。\nラベルを隠し、アイコンだけを表示することもできます。\n「操作ボタンを隠すまでの時間」で、自動で隠れるまでの時間を選べます。</string>
     <string name="features_custom_per_document_title">文書ごとに設定を記憶</string>
@@ -250,7 +247,8 @@
     <string name="share_failed">ファイルを共有できませんでした。</string>
     <string name="full_screen">全画面表示</string>
     <string name="none">なし</string>
-    <string name="app_info">アプリ情報</string>
+    <string name="about_group_discover">発見</string>
+    <string name="about_group_open_source">オープンソースとプライバシー</string>
     <string name="author_info">開発者情報</string>
     <string name="file_metadata">ファイルのプロパティ</string>
     <string name="quality">高画質で描画</string>
@@ -263,7 +261,7 @@
     <string name="settings_reading">読書</string>
     <string name="settings_reading_summary">スクロール、ジェスチャー、ページ移動、画面の動作</string>
     <string name="customize_controls">操作をカスタマイズ</string>
-    <string name="customize_controls_summary">ツールバー、メニュー、ショートカット、全画面表示時のボタンと情報</string>
+    <string name="customize_controls_summary">ツールバー、メニュー、下部バー、全画面表示時のボタンと情報</string>
     <string name="settings_text">テキストと検索</string>
     <string name="settings_text_summary">テキストモード、選択、コピー、文書内検索</string>
     <string name="settings_highlighting">ハイライト</string>
@@ -369,6 +367,10 @@
     <string name="reading_mode_dual_page">見開き</string>
     <string name="reading_mode_horizontal">横方向</string>
     <string name="reading_mode_single_page">単ページ</string>
+    <string name="reading_mode_continuous_brief">全ページを縦にスクロール</string>
+    <string name="reading_mode_dual_page_brief">2ページを並べて表示</string>
+    <string name="reading_mode_horizontal_brief">ページを横にスワイプ</string>
+    <string name="reading_mode_single_page_brief">1ページずつ表示</string>
     <string name="reading_section_session">読書中の動作</string>
     <string name="appearance_section_theme">テーマ</string>
     <string name="color_theme_title">カラーテーマ</string>
@@ -544,6 +546,8 @@
     <string name="about_official_site_title">MJ PDFのウェブサイト</string>
     <string name="about_official_site_subtitle">お知らせ・更新情報・ダウンロード</string>
     <string name="about_website">ウェブサイト</string>
+    <string name="about_meet_the_developer_title">MJ PDFの開発者は？</string>
+    <string name="about_meet_the_developer_subtitle">開発者とその仕事を知る</string>
     <string name="about_email">メール</string>
     <string name="copied">コピーしました</string>
     <string name="exit_fullscreen_title">全画面表示を終了するには</string>
@@ -712,6 +716,7 @@
     <string name="text_mode_font_serif">セリフ</string>
     <string name="text_mode_font_mono">等幅</string>
     <string name="text_mode_no_text">このページに抽出できるテキストはありません。</string>
+    <string name="text_mode_images_only">このPDFにはテキストがないため、テキストモードではページの画像を表示します。</string>
     <string name="text_mode_failed_page">このページからテキストを抽出できませんでした。</string>
     <string name="text_mode_retry">再試行</string>
     <string name="text_mode_page_label">%1$dページ</string>
@@ -823,8 +828,8 @@
     <string name="secondary_button_action">ツールバーのサブボタン</string>
     <string name="fullscreen_buttons">全画面表示のボタン</string>
     <string name="fullscreen_buttons_summary">全画面表示で使う操作ボタンを選びます。</string>
-    <string name="shortcut_bar_buttons">ショートカットバーの操作</string>
-    <string name="shortcut_bar_buttons_summary">ショートカットバーに表示する操作を選びます。</string>
+    <string name="bottom_bar_buttons">下部バーの操作</string>
+    <string name="bottom_bar_buttons_summary">下部バーに表示する操作を選びます。</string>
     <string name="crop_margins">余白を非表示</string>
     <string name="show_margins">余白を表示</string>
     <string name="always_hide_margins">ページの余白を常に非表示</string>
@@ -836,7 +841,7 @@
     <string name="send_crash_report_message">レポートには、スタックトレース、アプリのバージョンコード、アプリのバージョン名、クラッシュ発生日時、パッケージ名、Androidのバージョン、端末の機種、システムログ、使用可能なメモリ容量が含まれます。</string>
     <string name="send">送信</string>
     <string name="no">いいえ</string>
-    <string name="toggle_shortcuts">ショートカットバーの表示を切り替え</string>
+    <string name="toggle_bottom_bar">下部バーの表示を切り替え</string>
     <string name="file_properties">ファイルのプロパティ</string>
     <string name="pdf_pages">ページ数</string>
     <string name="pdf_subject">件名</string>
@@ -864,8 +869,6 @@
     <string name="storage_permission_grant">アクセスを許可</string>
     <string name="home_recent_permission_message">ファイルへのアクセスがないため、最近使用した一部のドキュメントを確認できません。アクセスを許可すると、まだ利用可能なドキュメントをMJ PDFで確認して開けるようになります。</string>
     <string name="home_permission_card_message">ファイルへのアクセスを許可すると、この端末内のPDFからライブラリを作成できます。</string>
-    <string name="home_scan_setup_message">ライブラリを作成するために、MJ PDFでPDFファイルを探す場所を選んでください。</string>
-    <string name="home_scan_setup_button">PDFをスキャン</string>
     <string name="home_scan_choice_title">PDFをスキャン</string>
     <string name="home_scan_choice_whole_device">端末全体をスキャン（推奨）</string>
     <string name="home_scan_choice_selected_locations">選択した場所をスキャン</string>

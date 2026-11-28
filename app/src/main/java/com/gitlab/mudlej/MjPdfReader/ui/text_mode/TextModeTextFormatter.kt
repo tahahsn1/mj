@@ -23,6 +23,7 @@ object TextModeTextFormatter {
         Regex("^\\(?[a-zA-Z][.)]\\s+"),
         Regex("^\\(?[ivxlcIVXLC]{1,5}[.)]\\s+"),
     )
+    private val DASH_LIST_START = Regex("^[\\u2013\\u2014-]\\s+")
 
     fun format(text: String): String {
         return text
@@ -76,6 +77,10 @@ object TextModeTextFormatter {
     internal fun isListStart(fragment: String): Boolean {
         return LIST_STARTS.any { it.containsMatchIn(fragment) }
     }
+
+    internal fun isDashListStart(fragment: String): Boolean = DASH_LIST_START.containsMatchIn(fragment)
+
+    internal fun listMarker(fragment: String): String? = LIST_STARTS.firstNotNullOfOrNull { it.find(fragment)?.value }
 
     internal fun endsWithTerminal(fragment: String): Boolean {
         var text = fragment

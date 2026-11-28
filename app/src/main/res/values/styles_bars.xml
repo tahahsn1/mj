@@ -14,6 +14,8 @@
         <item name="buttonGravity">center_vertical</item>
     </style>
 
+    <style name="Widget.App.DockedToolbar" parent="Widget.Material3.DockedToolbar" />
+
     <style name="Widget.App.SearchView.ActionBar" parent="Widget.AppCompat.SearchView.ActionBar">
         <item name="queryBackground">@null</item>
         <item name="submitBackground">@null</item>

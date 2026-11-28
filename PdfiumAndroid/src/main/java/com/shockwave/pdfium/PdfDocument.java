@@ -63,6 +63,8 @@ public class PdfDocument {
         public String title;
         public long pageIdx;
         public long mNativePtr;
+        public Float destX;
+        public Float destY;
 
         public List<Bookmark> getChildren() {
             return children;
@@ -83,21 +85,45 @@ public class PdfDocument {
         public long getPageIdx() {
             return pageIdx;
         }
+
+        public Float getDestX() {
+            return destX;
+        }
+
+        public Float getDestY() {
+            return destY;
+        }
     }
 
     public static class Link {
         private RectF bounds;
         private Integer destPageIdx;
         private String uri;
+        private Float destX;
+        private Float destY;
 
         public Link(RectF bounds, Integer destPageIdx, String uri) {
+            this(bounds, destPageIdx, uri, null, null);
+        }
+
+        public Link(RectF bounds, Integer destPageIdx, String uri, Float destX, Float destY) {
             this.bounds = bounds;
             this.destPageIdx = destPageIdx;
             this.uri = uri;
+            this.destX = destX;
+            this.destY = destY;
         }
 
         public Integer getDestPageIdx() {
             return destPageIdx;
+        }
+
+        public Float getDestX() {
+            return destX;
+        }
+
+        public Float getDestY() {
+            return destY;
         }
 
         public String getUri() {

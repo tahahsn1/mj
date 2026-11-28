@@ -6,6 +6,9 @@ import com.github.barteksc.pdfviewer.util.SnapEdge;
 import com.shockwave.pdfium.util.SizeF;
 
 final class ViewportMath {
+    static final float LINK_TARGET_TOP_FRACTION = 0.15f;
+    static final float LINK_TARGET_LEFT_FRACTION = 0.1f;
+
     interface Layout {
         int getRowOfPage(int page);
         int getRowFirstPage(int row);
@@ -246,6 +249,31 @@ final class ViewportMath {
         }
 
         return new float[]{offsetX, offsetY};
+    }
+
+    static float[] linkTargetOffsets(Layout layout, int width, int height, float zoom, boolean swipeVertical,
+                                     int page, float docX, float docY, boolean hasX, boolean keepMainAxis,
+                                     float mainAxisOffset, float currentXOffset, float currentYOffset) {
+        float offsetX;
+        float offsetY;
+        if (swipeVertical) {
+            offsetY = keepMainAxis ? mainAxisOffset : height * LINK_TARGET_TOP_FRACTION - docY;
+            offsetX = currentXOffset;
+            float viewX = docX + currentXOffset;
+            if (hasX && (viewX < 0 || viewX > width * (1f - LINK_TARGET_LEFT_FRACTION))) {
+                offsetX = width * LINK_TARGET_LEFT_FRACTION - docX;
+            }
+        } else {
+            offsetY = height * LINK_TARGET_TOP_FRACTION - docY;
+            offsetX = mainAxisOffset;
+            float pageStart = layout.getPageOffset(page, zoom);
+            float pageLength = layout.getPageLength(page, zoom);
+            if (hasX && pageLength > width) {
+                float target = width * LINK_TARGET_LEFT_FRACTION - docX;
+                offsetX = Math.max(Math.min(target, -pageStart), width - pageStart - pageLength);
+            }
+        }
+        return moveTo(layout, width, height, zoom, swipeVertical, offsetX, offsetY);
     }
 
     static PDFView.ViewState captureViewState(Layout layout, int width, int height, float zoom, boolean swipeVertical, float currentXOffset, float currentYOffset, int pageIndex, boolean horizontalRtl, int pagesPerRow, boolean firstPageAlone) {

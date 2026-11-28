@@ -59,7 +59,7 @@ class ActionsDialogTest {
                 ConfigurableAction.ABOUT,
             ).forEach { action -> dialog.awaitTile(ActionLabels.of(action)) }
 
-            dialog.awaitTile(ActionLabels.toggleShortcuts())
+            dialog.awaitTile(ActionLabels.toggleBottomBar())
 
             assertEquals(
                 "the full menu is built as five groups: Read, View, Tools, File and App",
@@ -114,8 +114,8 @@ class ActionsDialogTest {
                 ConfigurableAction.EXTRACT_TEXT,
             ).forEach { action -> dialog.assertNoTile(ActionLabels.of(action)) }
 
-            dialog.assertNoTile(ActionLabels.toggleShortcuts())
-            ShortcutBar.assertStaysHidden()
+            dialog.assertNoTile(ActionLabels.toggleBottomBar())
+            BottomBar.assertStaysHidden()
         }
     }
 
@@ -153,7 +153,7 @@ class ActionsDialogTest {
     @TestId("ACT-16")
     @TestDuration(DurationCategory.NORMAL)
     fun dualPageAndReadingDirectionAreNeverBothOffered() {
-        ActionsPreferences.seedShortcutBar(
+        ActionsPreferences.seedBottomBar(
             selected = listOf(ConfigurableAction.DUAL_PAGE, ConfigurableAction.READING_DIRECTION),
             order = listOf(ConfigurableAction.DUAL_PAGE, ConfigurableAction.READING_DIRECTION),
         )
@@ -164,8 +164,8 @@ class ActionsDialogTest {
             dialog.assertNoTile(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
             dialog.dismiss()
 
-            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
-            ShortcutBar.assertNoLabel(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
+            BottomBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
+            BottomBar.assertNoLabel(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
         }
 
         SettingsSeeder.seedReadingMode(singlePage = false, horizontalScroll = true, dualPage = false)
@@ -175,26 +175,26 @@ class ActionsDialogTest {
             dialog.awaitTile(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
             dialog.dismiss()
 
-            ShortcutBar.awaitLabels(listOf(ActionLabels.of(ConfigurableAction.READING_DIRECTION)))
-            DualPageStep.values().forEach { ShortcutBar.assertNoLabel(ActionLabels.dualPage(it)) }
+            BottomBar.awaitLabels(listOf(ActionLabels.of(ConfigurableAction.READING_DIRECTION)))
+            DualPageStep.values().forEach { BottomBar.assertNoLabel(ActionLabels.dualPage(it)) }
         }
     }
 
     @Test
     @TestId("ACT-17")
-    fun theToggleShortcutsTileWritesTheSamePreferenceTheSettingsScreenUses() {
+    fun theToggleBottomBarTileWritesTheSamePreferenceTheSettingsScreenUses() {
         act.openReader {
             dialog.open()
-            dialog.tap(ActionLabels.toggleShortcuts())
+            dialog.tap(ActionLabels.toggleBottomBar())
 
-            ShortcutBar.awaitVisible()
-            ActionsPreferences.awaitBoolean(Preferences.secondBarEnabledKey, true)
+            BottomBar.awaitVisible()
+            ActionsPreferences.awaitBoolean(Preferences.bottomBarEnabledKey, true)
 
             dialog.open()
-            dialog.tap(ActionLabels.toggleShortcuts())
+            dialog.tap(ActionLabels.toggleBottomBar())
 
-            ShortcutBar.awaitHidden()
-            ActionsPreferences.awaitBoolean(Preferences.secondBarEnabledKey, false)
+            BottomBar.awaitHidden()
+            ActionsPreferences.awaitBoolean(Preferences.bottomBarEnabledKey, false)
         }
     }
 
@@ -249,7 +249,7 @@ class ActionsDialogTest {
     @Test
     @TestId("ACT-56")
     fun theDualPageActionWritesTheGlobalPreferenceUsedByTheNextDocument() {
-        ActionsPreferences.seedShortcutBar(
+        ActionsPreferences.seedBottomBar(
             selected = listOf(ConfigurableAction.DUAL_PAGE),
         )
         SettingsSeeder.seedReadingMode(singlePage = false, horizontalScroll = false, dualPage = false)
@@ -258,8 +258,8 @@ class ActionsDialogTest {
             act.awaitReady()
             assertEquals("the first document starts with one page per row", 1 as Int?, reader.readState().pagesPerRow)
 
-            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
-            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
+            BottomBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
+            BottomBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
 
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
             reader.awaitState("the first document reloads into dual-page mode") { state ->
@@ -280,32 +280,32 @@ class ActionsDialogTest {
     @Test
     @TestId("ACT-59")
     fun theDualPageActionCyclesThroughDualPageFirstPageAloneAndSinglePage() {
-        ActionsPreferences.seedShortcutBar(
+        ActionsPreferences.seedBottomBar(
             selected = listOf(ConfigurableAction.DUAL_PAGE),
         )
         SettingsSeeder.seedReadingMode(singlePage = false, horizontalScroll = false, dualPage = false)
         SettingsSeeder.seed(Preferences.dualPageFirstPageAloneKey, false)
 
         act.openReader {
-            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
+            BottomBar.tap(ActionLabels.dualPage(DualPageStep.OFF))
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
             ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, false)
             reader.awaitState("the reader reloads with pages one and two side by side") {
                 it.pagesPerRow == 2 && it.firstPageAlone == false && it.rowFirstPage == 0 && it.rowLastPage == 1
             }
 
-            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.DUAL))
+            BottomBar.tap(ActionLabels.dualPage(DualPageStep.DUAL))
             ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, true)
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, true)
             reader.awaitState("the reader reloads with the first page alone") {
                 it.pagesPerRow == 2 && it.firstPageAlone == true && it.rowFirstPage == 0 && it.rowLastPage == 0
             }
 
-            ShortcutBar.tap(ActionLabels.dualPage(DualPageStep.FIRST_PAGE_ALONE))
+            BottomBar.tap(ActionLabels.dualPage(DualPageStep.FIRST_PAGE_ALONE))
             ActionsPreferences.awaitBoolean(Preferences.dualPageModeKey, false)
             ActionsPreferences.awaitBoolean(Preferences.dualPageFirstPageAloneKey, false)
             reader.awaitState("the reader reloads with one page per row") { it.pagesPerRow == 1 }
-            ShortcutBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
+            BottomBar.awaitLabels(listOf(ActionLabels.dualPage(DualPageStep.OFF)))
         }
     }
 

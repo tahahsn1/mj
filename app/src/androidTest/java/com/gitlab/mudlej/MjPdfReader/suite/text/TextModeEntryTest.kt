@@ -238,6 +238,73 @@ class TextModeEntryTest {
         }
     }
 
+    @Test
+    @TestId("TXT-100")
+    @TestDuration(DurationCategory.SHORT)
+    fun anImageOnlyDocumentOpensTextModeWithItsPageImagesAndANotice() {
+        val imagesOnly = text.string(R.string.text_mode_images_only)
+        ActivityScenario.launch<MainActivity>(
+            ReaderRobot.viewIntent(TextFixtures.uri(TextFixtures.SCANNED))
+        ).use {
+            text.awaitReaderSettled()
+            text.openFromReaderMenu()
+            TextFigures(text).awaitFigures(0, 1)
+            Await.until("the images only notice is shown", Await.LONG_TIMEOUT_MS) { noticeShown(imagesOnly) }
+            Dialogs.awaitDialogTitled(R.string.text_mode)
+            Screens.assertTopIs(TextModeActivity::class.java)
+            Await.assertThroughout("the notice stays until OK is tapped", Await.ABSENCE_WINDOW_MS) {
+                noticeShown(imagesOnly)
+            }
+
+            Dialogs.tapPositive()
+            Await.until("the notice is gone after OK") { !noticeShown(imagesOnly) }
+            Await.assertThroughout("the notice does not come back", Await.ABSENCE_WINDOW_MS) {
+                !noticeShown(imagesOnly)
+            }
+            Screens.assertTopIs(TextModeActivity::class.java)
+            text.finish()
+        }
+    }
+
+    @Test
+    @TestId("TXT-101")
+    @TestDuration(DurationCategory.SHORT)
+    fun openInTextModeByDefaultShowsAnImageOnlyDocumentWithTheNotice() {
+        SettingsSeeder.seed(Preferences.defaultTextModeKey, true)
+        val imagesOnly = text.string(R.string.text_mode_images_only)
+
+        ActivityScenario.launch<MainActivity>(
+            ReaderRobot.viewIntent(TextFixtures.uri(TextFixtures.SCANNED))
+        ).use {
+            text.awaitShown()
+            TextFigures(text).awaitFigures(0, 1)
+            Await.until("the images only notice is shown", Await.LONG_TIMEOUT_MS) { noticeShown(imagesOnly) }
+            Screens.assertTopIs(TextModeActivity::class.java)
+            Dialogs.tapPositive()
+            Await.until("the notice is gone after OK") { !noticeShown(imagesOnly) }
+            text.finish()
+        }
+    }
+
+    @Test
+    @TestId("TXT-103")
+    @TestDuration(DurationCategory.SHORT)
+    fun aDocumentWithTextShowsNoImagesOnlyNotice() {
+        val imagesOnly = text.string(R.string.text_mode_images_only)
+        ActivityScenario.launch<MainActivity>(
+            ReaderRobot.viewIntent(TextFixtures.uri(TextFixtures.NORMAL))
+        ).use {
+            text.awaitReaderSettled()
+            text.enterFromReader()
+            Await.assertThroughout("no images only notice for a document with text", Await.ABSENCE_WINDOW_MS * 2) {
+                !noticeShown(imagesOnly)
+            }
+            text.finish()
+        }
+    }
+
+    private fun noticeShown(message: String): Boolean = TestEnvironment.uiDevice.hasObject(By.text(message))
+
     private fun unlock(password: String) {
         Await.untilNoThrow("the password prompt is reachable", Await.LONG_TIMEOUT_MS) {
             onView(withId(R.id.passwordInput)).check(matches(isDisplayed()))

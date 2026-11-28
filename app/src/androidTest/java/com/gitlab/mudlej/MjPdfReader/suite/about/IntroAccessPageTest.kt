@@ -3,6 +3,8 @@
 package com.gitlab.mudlej.MjPdfReader.suite.about
 
 import android.content.Intent
+import android.os.Build
+import android.view.View
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -60,7 +62,7 @@ class IntroAccessPageTest {
         openAccessPage()
 
         val page = intro.awaitSnapshot(ACCESS_PAGE)
-        assertEquals("The third page must explain file access", string(R.string.intro_access_title), page.title?.toString())
+        assertEquals("The second page must explain file access", string(R.string.intro_access_title), page.title?.toString())
         assertEquals("The four access explanations must appear in their intended order", listOf(
             R.string.intro_access_find,
             R.string.intro_access_recent,
@@ -72,22 +74,97 @@ class IntroAccessPageTest {
 
     @Test
     @TestId("ABOUT-56")
-    fun decliningTheRationaleKeepsTheAccessPageOptional() {
+    fun nextWithoutAccessRecommendsAccessAndNotNowMovesOn() {
+        Fixtures.simulateNoAllFilesAccess()
+        openAccessPage()
+        assertAccessButtonIsOffered()
+
+        intro.tapNext()
+        awaitAccessRecommendation()
+        assertEquals("The intro must wait on the access page while it asks", ACCESS_PAGE, intro.currentItem())
+        Dialogs.tapNegative()
+        Dialogs.awaitDialogTitleGone(R.string.intro_access_title)
+
+        intro.awaitPage(ACCESS_PAGE + 1, string(R.string.intro_reading_title))
+        assertFalse("Not now must leave file access denied", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
+    }
+
+    @Test
+    @TestId("ABOUT-59")
+    fun skipStaysHiddenUntilTheAccessPageIsPassedWithoutAccess() {
+        Fixtures.simulateNoAllFilesAccess()
+        home.startFromLauncher()
+        intro.awaitShown()
+        intro.awaitPage(0, IntroRobot.pageTitle(0))
+        assertEquals("Without access the welcome page must hide Skip", View.INVISIBLE, intro.skipButtonVisibility())
+
+        intro.tapNext()
+        intro.awaitPage(ACCESS_PAGE, string(R.string.intro_access_title))
+        assertEquals("Without access the access page must hide Skip", View.INVISIBLE, intro.skipButtonVisibility())
+
+        intro.tapNext()
+        awaitAccessRecommendation()
+        Dialogs.tapNegative()
+        intro.awaitPage(ACCESS_PAGE + 1, string(R.string.intro_reading_title))
+        assertEquals("Past the access page Skip must show again", View.VISIBLE, intro.skipButtonVisibility())
+    }
+
+    @Test
+    @TestId("ABOUT-61")
+    fun skipShowsOnTheFirstTwoPagesWithAccess() {
+        Fixtures.ensureAllFilesAccess()
+        home.startFromLauncher()
+        intro.awaitShown()
+        intro.awaitPage(0, IntroRobot.pageTitle(0))
+        assertEquals("With access the welcome page must show Skip", View.VISIBLE, intro.skipButtonVisibility())
+
+        intro.tapNext()
+        intro.awaitPage(ACCESS_PAGE, string(R.string.intro_access_title))
+        assertEquals("With access the access page must show Skip", View.VISIBLE, intro.skipButtonVisibility())
+    }
+
+    @Test
+    @TestId("ABOUT-62")
+    fun theMakeItYoursPageOpensTheColorThemes() {
+        Fixtures.ensureAllFilesAccess()
+        home.startFromLauncher()
+        intro.awaitShown()
+        val last = IntroRobot.EXPECTED_PAGE_COUNT - 1
+        intro.advanceTo(last)
+        intro.awaitPage(last, IntroRobot.pageTitle(last))
+        assertTrue("The last page must offer the theme button", intro.actionButtonVisible(last))
+        assertEquals("The theme button must read Pick a theme", string(R.string.intro_custom_pick_theme),
+            intro.actionButtonText(last))
+
+        intro.tapPageAction()
+
+        Await.until("the Color Theme dialog opens from the intro") { intro.isColorThemeDialogShowing() }
+        Screens.assertTopIs(MainIntroActivity::class.java)
+    }
+
+    @Test
+    @TestId("ABOUT-60")
+    fun theAllowAccessButtonAsksWithoutAnExtraDialog() {
         Fixtures.simulateNoAllFilesAccess()
         openAccessPage()
         assertAccessButtonIsOffered()
 
         intro.tapPageAction()
-        Dialogs.awaitDialogTitled(R.string.storage_permission_rationale_title)
-        onView(withId(android.R.id.button2)).inRoot(isDialog())
-            .check(matches(withText(R.string.storage_permission_not_now)))
-        Dialogs.tapNegative()
-        Dialogs.awaitDialogTitleGone(R.string.storage_permission_rationale_title)
 
-        Screens.assertTopIs(MainIntroActivity::class.java)
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Await.until("the system file access screen opens straight from the button", Await.LONG_TIMEOUT_MS) {
+                device.currentPackageName != TestEnvironment.targetPackage
+            }
+            repeat(BACK_PRESS_BUDGET) {
+                if (device.currentPackageName == TestEnvironment.targetPackage) return@repeat
+                device.pressBack()
+                device.waitForIdle()
+            }
+        }
+        Screens.awaitResumed(MainIntroActivity::class.java, Await.LONG_TIMEOUT_MS)
+        assertFalse("The button must not put an app dialog in front of the system request", Dialogs.isAnyShowing())
         intro.awaitPage(ACCESS_PAGE, string(R.string.intro_access_title))
-        assertAccessButtonIsOffered()
-        assertFalse("Not now must leave file access denied", PermissionManager.hasFullAccess(TestEnvironment.targetContext))
     }
 
     @Test
@@ -154,9 +231,20 @@ class IntroAccessPageTest {
         assertFalse("Without access the page must hide the granted confirmation", intro.actionStateVisible(ACCESS_PAGE))
     }
 
+    private fun awaitAccessRecommendation() {
+        Dialogs.awaitDialogTitled(R.string.intro_access_title)
+        onView(withId(android.R.id.message)).inRoot(isDialog())
+            .check(matches(withText(R.string.intro_access_recommended)))
+        onView(withId(android.R.id.button1)).inRoot(isDialog())
+            .check(matches(withText(R.string.intro_access_allow)))
+        onView(withId(android.R.id.button2)).inRoot(isDialog())
+            .check(matches(withText(R.string.storage_permission_not_now)))
+    }
+
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 
     private companion object {
-        const val ACCESS_PAGE = 2
+        const val ACCESS_PAGE = 1
+        const val BACK_PRESS_BUDGET = 4
     }
 }

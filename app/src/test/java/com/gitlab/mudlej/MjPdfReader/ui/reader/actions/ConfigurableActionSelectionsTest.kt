@@ -18,11 +18,11 @@ class ConfigurableActionSelectionsTest {
     }
 
     @Test
-    fun shortcutBarRejectsExitFullscreenInSelectionsAndOrder() {
-        assertEquals(setOf("search"), selectedShortcutBarActionIds(setOf("exit_fullscreen", "search")))
+    fun bottomBarRejectsExitFullscreenInSelectionsAndOrder() {
+        assertEquals(setOf("search"), selectedBottomBarActionIds(setOf("exit_fullscreen", "search")))
         assertEquals(
-            ConfigurableAction.defaultShortcutBarOrder.map { it.id },
-            orderedShortcutBarActionIds(listOf("exit_fullscreen")),
+            ConfigurableAction.defaultBottomBarOrder.map { it.id },
+            orderedBottomBarActionIds(listOf("exit_fullscreen")),
         )
     }
 
@@ -36,10 +36,10 @@ class ConfigurableActionSelectionsTest {
     }
 
     @Test
-    fun shortcutBarFilteringPreservesAllowedOrderAndDuplicates() {
+    fun bottomBarFilteringPreservesAllowedOrderAndDuplicates() {
         assertEquals(
             listOf("settings", "search", "settings", "table_of_contents"),
-            filteredShortcutBarActionIds(
+            filteredBottomBarActionIds(
                 listOf(
                     "settings", "bogus", "exit_fullscreen", "search",
                     "brightness", "settings", "none", "table_of_contents",
@@ -55,28 +55,28 @@ class ConfigurableActionSelectionsTest {
             orderedFullScreenOverlayActionIds(emptyList()),
         )
         assertEquals(
-            ConfigurableAction.defaultShortcutBarOrder.map { it.id },
-            orderedShortcutBarActionIds(emptyList()),
+            ConfigurableAction.defaultBottomBarOrder.map { it.id },
+            orderedBottomBarActionIds(emptyList()),
         )
     }
 
     @Test
     fun savedDefaultOrdersKeepTheirOrderWithoutDuplicates() {
         val overlayDefaults = ConfigurableAction.defaultFullScreenOverlayOrder.map { it.id }
-        val shortcutDefaults = ConfigurableAction.defaultShortcutBarOrder.map { it.id }
+        val bottomBarDefaults = ConfigurableAction.defaultBottomBarOrder.map { it.id }
 
         assertEquals(overlayDefaults, orderedFullScreenOverlayActionIds(overlayDefaults))
-        assertEquals(shortcutDefaults, orderedShortcutBarActionIds(shortcutDefaults))
+        assertEquals(bottomBarDefaults, orderedBottomBarActionIds(bottomBarDefaults))
     }
 
     @Test
-    fun savedShortcutOrderKeepsFirstOccurrencesAndAppendsMissingDefaults() {
+    fun savedBottomBarOrderKeepsFirstOccurrencesAndAppendsMissingDefaults() {
         val saved = listOf("settings", "search", "settings", "bogus")
         val expected = listOf("settings", "search") +
-            ConfigurableAction.defaultShortcutBarOrder.map { it.id }
+            ConfigurableAction.defaultBottomBarOrder.map { it.id }
                 .filterNot { it in setOf("settings", "search") }
 
-        assertEquals(expected, orderedShortcutBarActionIds(saved))
+        assertEquals(expected, orderedBottomBarActionIds(saved))
     }
 
     @Test
@@ -175,10 +175,10 @@ class ConfigurableActionSelectionsTest {
     }
 
     @Test
-    fun selectedShortcutActionsFollowMergedOrderAndExcludeExitFullscreen() {
+    fun selectedBottomBarActionsFollowMergedOrderAndExcludeExitFullscreen() {
         assertEquals(
             listOf(ConfigurableAction.SETTINGS, ConfigurableAction.SEARCH),
-            orderedSelectedShortcutBarActions(
+            orderedSelectedBottomBarActions(
                 setOf("search", "exit_fullscreen", "settings", "bogus"),
                 listOf("settings", "rotate", "exit_fullscreen", "bogus"),
             ),

@@ -4,15 +4,18 @@ package com.gitlab.mudlej.MjPdfReader.suite.settings
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import android.animation.ValueAnimator
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.PageFitPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.ReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.TapToTurnZones
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,14 +34,14 @@ class ReadingModeSettingsTest : SettingsTestCase() {
     @TestId("SET-22")
     fun choosingDualPageWritesAllThreeLayoutBooleansAtOnce() {
         launchSettingsOn(SettingsPage.READING).use {
-            openChoiceDialog(readingModeTitle)
+            ReadingModeDialogRobot.open(readingModeTitle)
             assertNull(
                 "the reading mode picker commits on tap, so it offers no confirm button",
                 SettingsDialog.buttonLabel(SettingsDialog.POSITIVE),
             )
 
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.reading_mode_dual_page))
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.pick(ReadingMode.DUAL_PAGE)
+            ReadingModeDialogRobot.awaitGone()
 
             SettingsPrefs.awaitBoolean(Preferences.dualPageModeKey, true)
             SettingsPrefs.assertBoolean(Preferences.horizontalScrollKey, false)
@@ -63,9 +66,9 @@ class ReadingModeSettingsTest : SettingsTestCase() {
                 SettingsScreen.row(tapToTurnTitle).enabled,
             )
 
-            openChoiceDialog(readingModeTitle)
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.reading_mode_single_page))
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.open(readingModeTitle)
+            ReadingModeDialogRobot.pick(ReadingMode.SINGLE_PAGE)
+            ReadingModeDialogRobot.awaitGone()
 
             SettingsPrefs.awaitBoolean(Preferences.singlePageModeKey, true)
             SettingsPrefs.assertBoolean(Preferences.horizontalScrollKey, false)
@@ -88,9 +91,9 @@ class ReadingModeSettingsTest : SettingsTestCase() {
     @TestId("SET-24")
     fun horizontalModeMarksTheRowsItTakesOverAndLeavesTapToTurnUnusable() {
         launchSettingsOn(SettingsPage.READING).use {
-            openChoiceDialog(readingModeTitle)
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.reading_mode_horizontal))
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.open(readingModeTitle)
+            ReadingModeDialogRobot.pick(ReadingMode.HORIZONTAL)
+            ReadingModeDialogRobot.awaitGone()
 
             SettingsPrefs.awaitBoolean(Preferences.horizontalScrollKey, true)
             SettingsPrefs.assertBoolean(Preferences.singlePageModeKey, false)
@@ -112,9 +115,9 @@ class ReadingModeSettingsTest : SettingsTestCase() {
     @TestDuration(DurationCategory.NORMAL)
     fun cancellingTheReadingModePickerChangesNothingAndResetReturnsToContinuous() {
         launchSettingsOn(SettingsPage.READING).use {
-            openChoiceDialog(readingModeTitle)
+            ReadingModeDialogRobot.open(readingModeTitle)
             SettingsDialog.cancel()
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.awaitGone()
 
             SettingsPrefs.assertUnset(
                 Preferences.singlePageModeKey,
@@ -122,14 +125,14 @@ class ReadingModeSettingsTest : SettingsTestCase() {
                 Preferences.dualPageModeKey,
             )
 
-            openChoiceDialog(readingModeTitle)
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.reading_mode_dual_page))
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.open(readingModeTitle)
+            ReadingModeDialogRobot.pick(ReadingMode.DUAL_PAGE)
+            ReadingModeDialogRobot.awaitGone()
             SettingsPrefs.awaitBoolean(Preferences.dualPageModeKey, true)
 
-            openChoiceDialog(readingModeTitle)
+            ReadingModeDialogRobot.open(readingModeTitle)
             SettingsDialog.reset()
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.awaitGone()
 
             SettingsPrefs.awaitBoolean(Preferences.dualPageModeKey, false)
             SettingsPrefs.assertBoolean(Preferences.horizontalScrollKey, false)
@@ -138,6 +141,95 @@ class ReadingModeSettingsTest : SettingsTestCase() {
                 "the row falls back to the Continuous label",
                 SettingsScreen.awaitRow(readingModeTitle).summaryOrEmpty()
                     .startsWith(SettingsStrings.of(R.string.reading_mode_continuous)),
+            )
+        }
+    }
+
+    @Test
+    @TestId("SET-99")
+    fun theReadingModeDialogShowsFourPreviewTilesInATwoByTwoGridWithTheStoredModeSelected() {
+        SettingsSeeder.seedReadingMode(singlePage = false, horizontalScroll = true, dualPage = false)
+        launchSettingsOn(SettingsPage.READING).use {
+            ReadingModeDialogRobot.open(readingModeTitle)
+            val tiles = ReadingModeDialogRobot.tiles()
+
+            assertEquals("the tiles in order", ReadingMode.entries.map { it.name }, tiles.map { it.mode })
+            assertEquals(
+                "each tile is labelled with its mode",
+                ReadingMode.entries.map { SettingsStrings.of(it.labelRes) },
+                tiles.map { it.label },
+            )
+            assertEquals(
+                "each tile carries its short summary",
+                ReadingMode.entries.map { SettingsStrings.of(it.briefRes) },
+                tiles.map { it.summary },
+            )
+            assertEquals("only the stored mode is selected", listOf(ReadingMode.HORIZONTAL.name), ReadingModeDialogRobot.checkedModes())
+            assertEquals("the tiles form two columns", 2, tiles.map { it.bounds.left }.distinct().size)
+            assertEquals("the tiles form two rows", 2, tiles.map { it.bounds.top }.distinct().size)
+            tiles.forEach { tile ->
+                assertEquals("the ${tile.mode} label fits on one line", 1, tile.labelLines)
+                assertFalse("the ${tile.mode} summary is shown in full", tile.summaryEllipsized)
+            }
+
+            SettingsDialog.cancel()
+            ReadingModeDialogRobot.awaitGone()
+            SettingsPrefs.awaitBoolean(Preferences.horizontalScrollKey, true)
+        }
+    }
+
+    @Test
+    @TestId("SET-100")
+    @TestDuration(DurationCategory.NORMAL)
+    fun pickingEachTileStoresThatModeShowsItsSummaryAndResetReturnsToContinuous() {
+        launchSettingsOn(SettingsPage.READING).use {
+            listOf(ReadingMode.DUAL_PAGE, ReadingMode.HORIZONTAL, ReadingMode.SINGLE_PAGE, ReadingMode.CONTINUOUS).forEach { mode ->
+                ReadingModeDialogRobot.open(readingModeTitle)
+                ReadingModeDialogRobot.pick(mode)
+                ReadingModeDialogRobot.awaitGone()
+
+                assertStoredMode(mode)
+                SettingsScreen.awaitRowSummaryIs(readingModeTitle, rowSummaryOf(mode))
+
+                ReadingModeDialogRobot.open(readingModeTitle)
+                ReadingModeDialogRobot.awaitChecked(mode)
+                SettingsDialog.cancel()
+                ReadingModeDialogRobot.awaitGone()
+            }
+
+            ReadingModeDialogRobot.open(readingModeTitle)
+            ReadingModeDialogRobot.pick(ReadingMode.SINGLE_PAGE)
+            ReadingModeDialogRobot.awaitGone()
+            assertStoredMode(ReadingMode.SINGLE_PAGE)
+
+            ReadingModeDialogRobot.open(readingModeTitle)
+            SettingsDialog.reset()
+            ReadingModeDialogRobot.awaitGone()
+            assertStoredMode(ReadingMode.CONTINUOUS)
+            SettingsScreen.awaitRowSummaryIs(readingModeTitle, rowSummaryOf(ReadingMode.CONTINUOUS))
+        }
+    }
+
+    @Test
+    @TestId("SET-101")
+    fun thePreviewsAnimateOnlyWhenAnimatorsAreOnAndStopWhenTheDialogCloses() {
+        launchSettingsOn(SettingsPage.READING).use {
+            ReadingModeDialogRobot.open(readingModeTitle)
+            val enabled = TestEnvironment.onMainThread { ValueAnimator.areAnimatorsEnabled() }
+            assertEquals(
+                "with animator duration scale ${if (enabled) "on" else "at 0"} every preview " +
+                    if (enabled) "animates" else "holds a still frame",
+                List(ReadingMode.entries.size) { enabled },
+                ReadingModeDialogRobot.tiles().map { it.animating },
+            )
+            val previews = ReadingModeDialogRobot.previews()
+
+            SettingsDialog.cancel()
+            ReadingModeDialogRobot.awaitGone()
+            assertEquals(
+                "no preview keeps animating after the dialog closes",
+                List(previews.size) { false },
+                TestEnvironment.onMainThread { previews.map { it.isAnimating } },
             )
         }
     }
@@ -247,9 +339,9 @@ class ReadingModeSettingsTest : SettingsTestCase() {
             SettingsDialog.assertNoneWithin()
             SettingsPrefs.assertUnset(Preferences.tapToTurnKey)
 
-            openChoiceDialog(readingModeTitle)
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.reading_mode_single_page))
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.open(readingModeTitle)
+            ReadingModeDialogRobot.pick(ReadingMode.SINGLE_PAGE)
+            ReadingModeDialogRobot.awaitGone()
             SettingsScreen.awaitEnabled(tapToTurnTitle, true)
 
             openChoiceDialog(tapToTurnTitle)
@@ -288,6 +380,15 @@ class ReadingModeSettingsTest : SettingsTestCase() {
             row.summaryOrEmpty().endsWith(reason),
         )
     }
+
+    private fun assertStoredMode(mode: ReadingMode) {
+        SettingsPrefs.awaitBoolean(Preferences.singlePageModeKey, mode == ReadingMode.SINGLE_PAGE)
+        SettingsPrefs.awaitBoolean(Preferences.horizontalScrollKey, mode == ReadingMode.HORIZONTAL)
+        SettingsPrefs.awaitBoolean(Preferences.dualPageModeKey, mode == ReadingMode.DUAL_PAGE)
+    }
+
+    private fun rowSummaryOf(mode: ReadingMode): String =
+        SettingsStrings.of(mode.labelRes) + "\n" + SettingsStrings.of(mode.summaryRes)
 
     private fun currentPreferenceScreen(): Any? = TestEnvironment.onMainThread {
         SettingsScreen.fragmentOrNull()?.preferenceScreen

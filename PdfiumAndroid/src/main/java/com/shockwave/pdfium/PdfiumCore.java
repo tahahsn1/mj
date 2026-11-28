@@ -233,6 +233,10 @@ public class PdfiumCore {
 
     private native String nativeGetLinkURI(long docPtr, long linkPtr);
 
+    private native float[] nativeGetLinkDestLocation(long docPtr, long linkPtr);
+
+    private native float[] nativeGetBookmarkDestLocation(long docPtr, long bookmarkPtr);
+
     private native RectF nativeGetLinkRect(long linkPtr);
 
     private native Point nativePageCoordsToDevice(long pagePtr, int startX, int startY, int sizeX,
@@ -866,6 +870,13 @@ public class PdfiumCore {
             bookmark.mNativePtr = currentPtr;
             bookmark.title = nativeGetBookmarkTitle(currentPtr);
             bookmark.pageIdx = nativeGetBookmarkDestIndex(doc.mNativeDocPtr, currentPtr);
+            if (bookmark.pageIdx >= 0) {
+                float[] location = nativeGetBookmarkDestLocation(doc.mNativeDocPtr, currentPtr);
+                if (location != null && location.length >= 4) {
+                    bookmark.destX = location[0] != 0f ? location[2] : null;
+                    bookmark.destY = location[1] != 0f ? location[3] : null;
+                }
+            }
             tree.add(bookmark);
 
             Long child = nativeGetFirstChildBookmark(doc.mNativeDocPtr, currentPtr);
@@ -1442,7 +1453,14 @@ public class PdfiumCore {
 
                 RectF rect = nativeGetLinkRect(linkPtr);
                 if (rect != null && (index != null || uri != null)) {
-                    links.add(new PdfDocument.Link(rect, index, uri));
+                    Float destX = null;
+                    Float destY = null;
+                    float[] location = index == null ? null : nativeGetLinkDestLocation(doc.mNativeDocPtr, linkPtr);
+                    if (location != null && location.length >= 4) {
+                        destX = location[0] != 0f ? location[2] : null;
+                        destY = location[1] != 0f ? location[3] : null;
+                    }
+                    links.add(new PdfDocument.Link(rect, index, uri, destX, destY));
                 }
 
             }

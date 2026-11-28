@@ -13,14 +13,9 @@
     <string name="intro_welcome_title">Bem-vindo ao MJ PDF</string>
     <string name="intro_welcome_tagline">Um leitor de PDF rápido, simples e poderoso</string>
     <string name="intro_welcome_privacy">Privado. Seus dados permanecem no seu dispositivo.</string>
-    <string name="intro_welcome_clean">Sem anúncios. Sem rastreamento. Sem contas.</string>
+    <string name="intro_welcome_clean">Sem anúncios. Sem rastreamento.</string>
     <string name="intro_welcome_foss">Gratuito e de código aberto.</string>
     <string name="intro_made_by">Feito por <a href="https://mudlej.com">Mudlej</a></string>
-    <string name="intro_library_title">Todos os seus PDFs em um só lugar</string>
-    <string name="intro_library_recent">Continue exatamente de onde parou</string>
-    <string name="intro_library_covers">Capas, progresso de leitura e status</string>
-    <string name="intro_library_folders">Navegue por suas pastas como em um gerenciador de arquivos</string>
-    <string name="intro_library_search">Busque em todos os PDFs do seu dispositivo</string>
     <string name="intro_access_title">Permitir acesso a arquivos</string>
     <string name="intro_access_find">Encontre e abra todos os PDFs deste dispositivo sem criar cópias</string>
     <string name="intro_access_recent">Continue abrindo documentos em Recentes quando o aplicativo que os compartilhou retirar o acesso, se o original estiver neste dispositivo</string>
@@ -28,6 +23,7 @@
     <string name="intro_access_privacy">Seus arquivos nunca saem do seu dispositivo</string>
     <string name="intro_access_allow">Permitir acesso</string>
     <string name="intro_access_allowed">Acesso permitido</string>
+    <string name="intro_access_recommended">O MJ PDF precisa de acesso a arquivos para funcionar corretamente. É altamente recomendável permitir.</string>
     <string name="intro_reading_title">Feito para leituras longas</string>
     <string name="intro_reading_dark">Modo escuro para as próprias páginas</string>
     <string name="intro_reading_crop">Corte as margens para uma leitura mais focada</string>
@@ -38,10 +34,11 @@
     <string name="intro_annotate_sign">Preencha formulários e assine documentos</string>
     <string name="intro_annotate_navigate">Busca, índice, marcadores e histórico</string>
     <string name="intro_custom_title">Deixe do seu jeito</string>
-    <string name="intro_custom_actions">Escolha as ações da barra de ferramentas e da barra de atalhos</string>
+    <string name="intro_custom_actions">Escolha as ações da barra de ferramentas e da barra inferior</string>
     <string name="intro_custom_direction">Leitura horizontal, vertical ou da direita para a esquerda</string>
     <string name="intro_custom_controls">Controles de brilho, bloqueio de zoom e tela cheia</string>
     <string name="intro_custom_colors">Temas de cores ou cores dinâmicas que combinam com seu dispositivo</string>
+    <string name="intro_custom_pick_theme">Escolher um tema</string>
     <string name="intro_skip">Pular</string>
     <string name="intro_next">Próximo</string>
     <string name="intro_get_started">Começar</string>
@@ -173,7 +170,7 @@
     <string name="features_topic_privacy">Privacidade e Dados</string>
     <string name="features_topic_privacy_subtitle">Anônimo, histórico, senhas e backup</string>
     <string name="features_privacy_local_title">Tudo fica no seu dispositivo</string>
-    <string name="features_privacy_local_body">Sem anúncios, sem rastreamento, sem contas.\nA rede é usada apenas para abrir PDFs online que você solicitar e enviar relatórios de falha somente com sua aprovação explícita.</string>
+    <string name="features_privacy_local_body">Sem anúncios, sem rastreamento.\nA rede é usada apenas para abrir PDFs online que você solicitar e enviar relatórios de falha somente com sua aprovação explícita.</string>
     <string name="features_privacy_incognito_title">Modo anônimo</string>
     <string name="features_privacy_incognito_body">Abra um documento e nada é registrado: sem histórico, sem posição, sem senha, sem configurações por documento.\nAcesse pelo menu do leitor, um toque e segure no botão de abrir da tela inicial, nas opções de um livro, ou nas configurações.</string>
     <string name="features_privacy_shared_copies_title">Cópias de arquivos compartilhados</string>
@@ -196,8 +193,8 @@
     <string name="features_custom_colors_body">Claro, escuro ou seguir o sistema. Use cores dinâmicas obtidas do seu dispositivo no Android 12 e versões mais recentes, mantenha as cores do MJ PDF ou escolha um dos 12 temas de cores predefinidos.</string>
     <string name="features_custom_toolbar_title">Botões da barra de ferramentas</string>
     <string name="features_custom_toolbar_body">Escolha as duas ações que ficam na barra de ferramentas do leitor com Botão Primário e Secundário da Barra de Ferramentas.\nQualquer ação pode ir ali, de Captura de Tela a Anônimo.</string>
-    <string name="features_custom_shortcut_title">Barra de atalhos</string>
-    <string name="features_custom_shortcut_body">Uma segunda barra opcional abaixo da barra de ferramentas.\nEscolha e ordene suas ações com Ações da Barra de Atalhos.</string>
+    <string name="features_bottom_bar_title">Barra inferior</string>
+    <string name="features_bottom_bar_body">Uma barra opcional na parte inferior do leitor.\nEscolha e ordene suas ações com Ações da Barra Inferior.</string>
     <string name="features_custom_fullscreen_title">Ações em Tela Cheia</string>
     <string name="features_custom_fullscreen_body">Escolha quais botões a sobreposição de tela cheia mostra.\nOculte seus rótulos se preferir apenas ícones.\nTempo para Ocultar os Controles define por quanto tempo eles ficam visíveis antes de serem ocultados.</string>
     <string name="features_custom_per_document_title">Memória por documento</string>
@@ -222,7 +219,8 @@
     <string name="add_to_home_screen_failed">Não foi possível adicionar o PDF à tela inicial.</string>
     <string name="full_screen">Tela Cheia</string>
     <string name="none">Nenhum</string>
-    <string name="app_info">Informações do App</string>
+    <string name="about_group_discover">Descobrir</string>
+    <string name="about_group_open_source">Código aberto e privacidade</string>
     <string name="author_info">Informações do Autor</string>
     <string name="file_metadata">Propriedades do Arquivo</string>
     <string name="quality">Renderização de Alta Qualidade</string>
@@ -235,7 +233,7 @@
     <string name="settings_reading">Leitura</string>
     <string name="settings_reading_summary">Rolagem, gestos, movimento de página e comportamento da tela</string>
     <string name="customize_controls">Personalizar controles</string>
-    <string name="customize_controls_summary">Barra de ferramentas, menu, atalhos, botões de tela cheia e informações de tela cheia</string>
+    <string name="customize_controls_summary">Barra de ferramentas, menu, barra inferior, botões de tela cheia e informações de tela cheia</string>
     <string name="settings_text">Texto</string>
     <string name="settings_text_summary">Modo texto, seleção de texto e comportamento de cópia</string>
     <string name="settings_highlighting">Destaque</string>
@@ -456,6 +454,8 @@
     <string name="about_official_site_title">Site do MJ PDF</string>
     <string name="about_official_site_subtitle">Novidades, atualizações e downloads</string>
     <string name="about_website">Site</string>
+    <string name="about_meet_the_developer_title">Quem está por trás do MJ PDF?</string>
+    <string name="about_meet_the_developer_subtitle">Conheça o desenvolvedor e seu trabalho</string>
     <string name="about_email">E-mail</string>
     <string name="copied">Copiado</string>
     <string name="exit_fullscreen_title">Para Sair do Modo Tela Cheia</string>
@@ -599,6 +599,7 @@
     <string name="text_mode_font_serif">Serif</string>
     <string name="text_mode_font_mono">Monoespaçado</string>
     <string name="text_mode_no_text">Sem texto extraível nesta página.</string>
+    <string name="text_mode_images_only">Este PDF não tem texto, então o modo texto mostra as imagens das páginas.</string>
     <string name="text_mode_failed_page">Falha ao extrair texto desta página.</string>
     <string name="text_mode_retry">Tentar novamente</string>
     <string name="text_mode_page_label">Página %1$d</string>
@@ -709,8 +710,8 @@
     <string name="secondary_button_action">Botão secundário da barra de ferramentas</string>
     <string name="fullscreen_buttons">Ações em tela cheia</string>
     <string name="fullscreen_buttons_summary">Escolha quais ações aparecem no modo de tela cheia.</string>
-    <string name="shortcut_bar_buttons">Ações da barra de atalhos</string>
-    <string name="shortcut_bar_buttons_summary">Escolha quais ações aparecem na barra de atalhos.</string>
+    <string name="bottom_bar_buttons">Ações da barra inferior</string>
+    <string name="bottom_bar_buttons_summary">Escolha quais ações aparecem na barra inferior.</string>
     <string name="crop_margins">Ocultar margens</string>
     <string name="show_margins">Mostrar margines</string>
     <string name="always_hide_margins">Sempre ocultar margens da página</string>
@@ -722,7 +723,7 @@
     <string name="send_crash_report_message">O relatório contém o seguinte: (RASRO DE PILHA, CÓDIGO DA VERSÃO DO APP, NOME DA VERSÃO DO APP, DATA DO ERRO DO USUÁRIO, NOME DO PACOTE, VERSÃO DO ANDROID, MODELO DO TELEFONE, LOGCAT, TAMANHO DE MEMÓRIA DISPONÍVEL)</string>
     <string name="send">Enviar</string>
     <string name="no">Não</string>
-    <string name="toggle_shortcuts">Alternar Atalhos</string>
+    <string name="toggle_bottom_bar">Alternar Barra Inferior</string>
     <string name="file_properties">Propriedades do Arquivo</string>
     <string name="pdf_pages">Páginas</string>
     <string name="pdf_subject">Assunto</string>
@@ -749,8 +750,6 @@
     <string name="storage_permission_not_now">Agora Não</string>
     <string name="storage_permission_grant">Permitir Acesso</string>
     <string name="home_permission_card_message">Permita o acesso a arquivos para montar sua biblioteca a partir dos PDFs deste dispositivo.</string>
-    <string name="home_scan_setup_message">Escolha onde o MJ PDF deve procurar arquivos PDF para montar sua biblioteca.</string>
-    <string name="home_scan_setup_button">Buscar PDFs</string>
     <string name="home_scan_choice_title">Buscar PDFs</string>
     <string name="home_scan_choice_whole_device">Buscar em todo o dispositivo (recomendado)</string>
     <string name="home_scan_choice_selected_locations">Buscar em locais selecionados</string>
@@ -1099,6 +1098,10 @@
     <string name="reading_mode_dual_page">Página Dupla</string>
     <string name="reading_mode_horizontal">Horizontal</string>
     <string name="reading_mode_single_page">Página Única</string>
+    <string name="reading_mode_continuous_brief">Role para baixo por todas as páginas</string>
+    <string name="reading_mode_dual_page_brief">Duas páginas lado a lado</string>
+    <string name="reading_mode_horizontal_brief">Deslize as páginas para o lado</string>
+    <string name="reading_mode_single_page_brief">Uma página por vez</string>
     <string name="reading_mode_summary">Como as páginas são organizadas e como você navega entre elas.</string>
     <string name="reading_mode_title">Modo de Leitura</string>
     <string name="rotation_not_available">Girar não tem efeito aqui porque o sistema controla a orientação desta janela.</string>

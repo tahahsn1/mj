@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
+import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 
 class UnseedableKeyException(message: String) : IllegalArgumentException(message)
 
@@ -23,6 +24,15 @@ object SettingsSeeder {
                 Preferences.showFeaturesDialogKey to false,
                 Preferences.showExitFullscreenTipKey to false,
                 Preferences.lastSeenVersionCodeKey to BuildConfig.VERSION_CODE,
+            )
+        )
+    }
+
+    fun keepScanningOff() {
+        seedAll(
+            mapOf(
+                Preferences.scanModeKey to ScanMode.SELECTED_LOCATIONS.name,
+                Preferences.scanLocationsKey to emptySet<String>(),
             )
         )
     }

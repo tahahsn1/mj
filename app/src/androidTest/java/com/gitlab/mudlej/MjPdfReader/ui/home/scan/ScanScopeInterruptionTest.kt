@@ -310,37 +310,6 @@ class ScanScopeInterruptionTest {
         assertEquals(null, database.scannedPdfEntryDao().findByPath(later.path))
     }
 
-    @Test fun unconfiguredRefreshIndexesGlobalRowsWithoutWalksMetadataOrProgressCards() {
-        val row = entry("global/book.pdf")
-        preferences.setScanScope(ScanMode.NOT_CONFIGURED, emptySet())
-        context.mediaRows = listOf(row)
-        val blocked = blockFirstQuery(cooperative = true)
-        val scanner = startCoordinator()
-        val directories = ScanDebugSignals.filesystemDirectories()
-        scanner.refresh(ScanRefreshReason.FOREGROUND)
-        assertTrue(blocked.entered.await(5, SECONDS))
-
-        assertFalse(scanner.index.value.showProgress)
-        assertEquals(emptyList<String>(), scanner.index.value.scopeRoots)
-        blocked.release.countDown()
-        var completed = awaitTerminal(scanner, 0)
-        for (reason in listOf(ScanRefreshReason.MANUAL, ScanRefreshReason.FULL_RESCAN)) {
-            scanner.refresh(reason)
-            completed = awaitTerminal(scanner, completed.generation)
-        }
-
-        assertEquals(ScanPhase.IDLE, completed.phase)
-        assertEquals(listOf(row), completed.entries)
-        assertEquals(listOf(row), database.scannedPdfEntryDao().findAll())
-        assertTrue(scanner.libraryEntries(completed).isEmpty())
-        assertEquals(0, completed.detailsTotal)
-        assertFalse(completed.showProgress)
-        assertEquals(ScanMode.NOT_CONFIGURED, preferences.getScanMode())
-        assertEquals(directories, ScanDebugSignals.filesystemDirectories())
-        assertEquals(0, context.binds.get())
-        assertEquals(3, context.queries.get())
-    }
-
     @Test fun ignoredQueryCancellationBoundsCleanupAndRefusesOverlappingProducers() {
         val cached = entry("cached.pdf").copy(metadataState = ScannedPdfMetadataState.COMPLETE)
         database.scannedPdfEntryDao().upsertAll(listOf(cached))

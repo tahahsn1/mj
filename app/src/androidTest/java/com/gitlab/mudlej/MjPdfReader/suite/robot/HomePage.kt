@@ -116,7 +116,6 @@ class HomePage(val tab: HomeTab) {
     fun permissionCard(): HomeSection.PermissionCard? =
         sections().filterIsInstance<HomeSection.PermissionCard>().firstOrNull()
 
-    fun hasScanSetupCard(): Boolean = sections().any { it is HomeSection.ScanSetupCard }
 
     fun hasChipRow(): Boolean = TestEnvironment.onMainThread {
         pageView().findViewById<View>(R.id.libraryChipRow)?.isShown == true

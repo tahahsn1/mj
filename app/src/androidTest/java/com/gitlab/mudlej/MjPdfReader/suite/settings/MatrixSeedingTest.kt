@@ -34,7 +34,7 @@ class MatrixSeedingTest : SettingsTestCase() {
     @Test
     @TestId("MTX-10")
     fun everySeededPreferenceKindReachesTheAppRatherThanFallingBackToItsDefault() {
-        val seededShortcutBar = setOf(ConfigurableAction.SEARCH.id, ConfigurableAction.GO_TO_PAGE.id)
+        val seededBottomBar = setOf(ConfigurableAction.SEARCH.id, ConfigurableAction.GO_TO_PAGE.id)
         SettingsSeeder.seedAll(
             mapOf(
                 Preferences.historyEnabledKey to false,
@@ -42,10 +42,10 @@ class MatrixSeedingTest : SettingsTestCase() {
                 Preferences.maxZoomKey to 4.0f,
                 Preferences.autoBackupEnabledAtKey to 1L,
                 Preferences.pageFitPolicyKey to PageFitPolicy.HEIGHT.name,
-                Preferences.shortcutBarActionsKey to seededShortcutBar,
+                Preferences.bottomBarActionsKey to seededBottomBar,
             )
         )
-        SettingsSeeder.seed(Preferences.secondBarEnabledKey, true)
+        SettingsSeeder.seed(Preferences.bottomBarEnabledKey, true)
 
         launchReader(SettingsFixtures.pdfFixture()).use {
             val preferences = Preferences(SettingsPrefs.store)
@@ -59,26 +59,26 @@ class MatrixSeedingTest : SettingsTestCase() {
                 preferences.getPageFitPolicy(),
             )
             assertEquals(
-                "shortcutBarActions reads the seeded pair",
-                seededShortcutBar,
-                preferences.getShortcutBarActions(),
+                "bottomBarActions reads the seeded pair",
+                seededBottomBar,
+                preferences.getBottomBarActions(),
             )
 
             val state = reader.awaitFullQualityRender()
             assertEquals("the viewer applied the seeded zoom ceiling", 4.0f, state.maxZoom ?: 0f, TOLERANCE)
 
             Await.untilValue(
-                "the shortcut bar renders exactly the two seeded actions",
+                "the bottom bar renders exactly the two seeded actions",
                 Await.LONG_TIMEOUT_MS,
-                read = { runCatching { shortcutBarLabels() }.getOrNull() },
-            ) { it != null && it.size == seededShortcutBar.size }
+                read = { runCatching { bottomBarLabels() }.getOrNull() },
+            ) { it != null && it.size == seededBottomBar.size }
             assertEquals(
                 "the bar holds the two seeded actions and nothing else",
                 setOf(
                     SettingsStrings.of(ConfigurableAction.SEARCH.titleRes),
                     SettingsStrings.of(ConfigurableAction.GO_TO_PAGE.titleRes),
                 ),
-                shortcutBarLabels().toSet(),
+                bottomBarLabels().toSet(),
             )
 
             listOf(
@@ -87,7 +87,7 @@ class MatrixSeedingTest : SettingsTestCase() {
                 Preferences.maxZoomKey,
                 Preferences.autoBackupEnabledAtKey,
                 Preferences.pageFitPolicyKey,
-                Preferences.shortcutBarActionsKey,
+                Preferences.bottomBarActionsKey,
             ).forEach { key ->
                 assertEquals(
                     "$key must still be present, a removal would mean a wrongly typed seed silently fell back",
@@ -153,14 +153,15 @@ class MatrixSeedingTest : SettingsTestCase() {
         }
     }
 
-    private fun shortcutBarLabels(): List<String> = TestEnvironment.onMainThread {
+    private fun bottomBarLabels(): List<String> = TestEnvironment.onMainThread {
         val activity = TestEnvironment.resumedActivityOfType(MainActivity::class.java)
             ?: throw AssertionError("The reader is not resumed")
-        val layout = activity.findViewById<ViewGroup>(R.id.secondBarLayout)
-            ?: throw AssertionError("The reader has no shortcut bar layout")
+        val layout = activity.findViewById<ViewGroup>(R.id.bottomBarLayout)
+            ?: throw AssertionError("The reader has no bottom bar layout")
         (0 until layout.childCount)
             .map { layout.getChildAt(it) }
             .filter { it.visibility == View.VISIBLE }
+            .map { it.findViewById<View>(R.id.bottomBarButton) ?: it }
             .mapNotNull { it.contentDescription?.toString() }
     }
 

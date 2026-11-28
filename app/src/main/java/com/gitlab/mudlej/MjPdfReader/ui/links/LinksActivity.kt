@@ -93,7 +93,7 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
                     if (url.isNullOrBlank()) {
                         continue
                     }
-                    collected.add(Link(text = "", url = url, pageNumber = pageIndex + 1))
+                    collected.add(Link(text = "", url = url, pageNumber = pageIndex + 1, bounds = pageLink.bounds))
                 }
                 lastPageLiveData.postValue(pageIndex + 1)
 
@@ -194,6 +194,12 @@ class LinksActivity : AppCompatActivity(), LinkFunctions {
     override fun onPageNumberClicked(link: Link) {
         Intent().also { resultIntent ->
             resultIntent.putExtra(PDF.linkResultKey, link.pageNumber)
+            link.bounds?.let { bounds ->
+                resultIntent.putExtra(
+                    PDF.linkResultRectKey,
+                    floatArrayOf(bounds.left, bounds.bottom, bounds.right, bounds.top),
+                )
+            }
             setResult(PDF.LINK_RESULT_OK, resultIntent)
         }
         finish()

@@ -236,8 +236,8 @@ class LibraryListReplaceTest {
                 context, pref, CoverCache.getInstance(context), scope, functions,
                 selection = { emptySet() },
                 libraryController = HomeLibraryController(PdfRepository(database), pref, HistoryPolicy(pref)),
-                hasFullAccess = { true }, onGrantAccessClicked = {}, showScanSetup = { false },
-                onScanSetupClicked = {}, onFilterChanged = {}, onPresentationInvalidated = {},
+                hasFullAccess = { true }, onGrantAccessClicked = {},
+                onFilterChanged = {}, onPresentationInvalidated = {},
             )
             val grid = object : RecyclerView(context) {
                 override fun isAttachedToWindow() = true

@@ -65,9 +65,9 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
 
     @Test
     @TestId("SET-39")
-    fun theShortcutBarDialogStoresBothTheSelectionAndTheDisplayedOrder() {
+    fun theBottomBarDialogStoresBothTheSelectionAndTheDisplayedOrder() {
         launchSettingsOn(SettingsPage.CUSTOMIZE_CONTROLS).use {
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
 
             SettingsDialog.setRecyclerRowChecked(label(ConfigurableAction.SEARCH), false)
             SettingsDialog.setRecyclerRowChecked(label(ConfigurableAction.GO_TO_PAGE), false)
@@ -75,26 +75,26 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
             SettingsDialog.apply()
             SettingsDialog.awaitDismissed()
 
-            val expected = ConfigurableAction.defaultShortcutBarActionIds -
+            val expected = ConfigurableAction.defaultBottomBarActionIds -
                 ConfigurableAction.SEARCH.id -
                 ConfigurableAction.GO_TO_PAGE.id +
                 ConfigurableAction.SHARE.id
-            SettingsPrefs.awaitStringSet(Preferences.shortcutBarActionsKey, expected)
+            SettingsPrefs.awaitStringSet(Preferences.bottomBarActionsKey, expected)
 
-            val order = SettingsPrefs.orderList(Preferences.shortcutBarActionOrderKey)
+            val order = SettingsPrefs.orderList(Preferences.bottomBarActionOrderKey)
             assertEquals(
-                "the stored order lists every shortcut bar action, unchecked ones included",
-                ConfigurableAction.shortcutBarActions.size,
+                "the stored order lists every bottom bar action, unchecked ones included",
+                ConfigurableAction.bottomBarActions.size,
                 order.size,
             )
-            val validIds = ConfigurableAction.shortcutBarActions.map { it.id }.toSet()
+            val validIds = ConfigurableAction.bottomBarActions.map { it.id }.toSet()
             assertTrue(
-                "every stored order entry is a shortcut bar action id, it reads $order",
+                "every stored order entry is a bottom bar action id, it reads $order",
                 order.all { it in validIds },
             )
             assertTrue(
-                "every stored selection entry is a shortcut bar action id",
-                SettingsPrefs.stringSet(Preferences.shortcutBarActionsKey).orEmpty().all { it in validIds },
+                "every stored selection entry is a bottom bar action id",
+                SettingsPrefs.stringSet(Preferences.bottomBarActionsKey).orEmpty().all { it in validIds },
             )
         }
     }
@@ -102,16 +102,16 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
     @Test
     @TestId("SET-40")
     @TestDuration(DurationCategory.NORMAL)
-    fun theShortcutBarCanBeEmptiedAndFilledAndNeitherExtremeReordersIt() {
-        val expectedOrder = ConfigurableAction.shortcutBarActions.map { it.id }.reversed()
+    fun theBottomBarCanBeEmptiedAndFilledAndNeitherExtremeReordersIt() {
+        val expectedOrder = ConfigurableAction.bottomBarActions.map { it.id }.reversed()
         assertTrue(
-            "the reversed shortcut bar order must be committed before Settings opens",
+            "the reversed bottom bar order must be committed before Settings opens",
             SettingsPrefs.store.edit()
-                .putString(Preferences.shortcutBarActionOrderKey, expectedOrder.joinToString(","))
+                .putString(Preferences.bottomBarActionOrderKey, expectedOrder.joinToString(","))
                 .commit(),
         )
         launchSettingsOn(SettingsPage.CUSTOMIZE_CONTROLS).use {
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
             assertEquals(
                 "the dialog lists the rows in the stored custom order",
                 expectedOrder,
@@ -121,33 +121,33 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
             SettingsDialog.apply()
             SettingsDialog.awaitDismissed()
 
-            SettingsPrefs.awaitStringSet(Preferences.shortcutBarActionsKey, emptySet())
-            val orderAfterNone = SettingsPrefs.orderList(Preferences.shortcutBarActionOrderKey)
+            SettingsPrefs.awaitStringSet(Preferences.bottomBarActionsKey, emptySet())
+            val orderAfterNone = SettingsPrefs.orderList(Preferences.bottomBarActionOrderKey)
             assertEquals("clearing selection preserves the entire custom order", expectedOrder, orderAfterNone)
 
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
             val everyLabel = SettingsDialog.allRowLabelsInOrder().toSet()
             SettingsDialog.checkOnlyRecyclerRows(everyLabel)
             SettingsDialog.apply()
             SettingsDialog.awaitDismissed()
 
             SettingsPrefs.awaitStringSet(
-                Preferences.shortcutBarActionsKey,
-                ConfigurableAction.shortcutBarActions.map { it.id }.toSet(),
+                Preferences.bottomBarActionsKey,
+                ConfigurableAction.bottomBarActions.map { it.id }.toSet(),
             )
             assertEquals(
                 "selecting every row preserves the entire custom order",
                 expectedOrder,
-                SettingsPrefs.orderList(Preferences.shortcutBarActionOrderKey),
+                SettingsPrefs.orderList(Preferences.bottomBarActionOrderKey),
             )
         }
     }
 
     @Test
     @TestId("SET-41")
-    fun draggingAShortcutBarRowByItsHandleStoresTheArrangedOrder() {
+    fun draggingABottomBarRowByItsHandleStoresTheArrangedOrder() {
         launchSettingsOn(SettingsPage.CUSTOMIZE_CONTROLS).use {
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
 
             val before = SettingsDialog.allRowLabelsInOrder()
             val moved = before[2]
@@ -163,7 +163,7 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
             SettingsDialog.apply()
             SettingsDialog.awaitDismissed()
 
-            val order = SettingsPrefs.orderList(Preferences.shortcutBarActionOrderKey)
+            val order = SettingsPrefs.orderList(Preferences.bottomBarActionOrderKey)
             assertEquals("the row dragged to the top leads the stored order", movedId, order.first())
             assertEquals(
                 "reordering moves ids around without adding or dropping any",
@@ -171,49 +171,49 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
                 order.toSet(),
             )
             SettingsPrefs.assertStringSet(
-                Preferences.shortcutBarActionsKey,
-                ConfigurableAction.defaultShortcutBarActionIds,
+                Preferences.bottomBarActionsKey,
+                ConfigurableAction.defaultBottomBarActionIds,
             )
         }
     }
 
     @Test
     @TestId("SET-42")
-    fun resetInsideTheShortcutBarDialogIsAProposalUntilApplyConfirmsIt() {
+    fun resetInsideTheBottomBarDialogIsAProposalUntilApplyConfirmsIt() {
         launchSettingsOn(SettingsPage.CUSTOMIZE_CONTROLS).use {
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
             SettingsDialog.setRecyclerRowChecked(label(ConfigurableAction.SEARCH), false)
             SettingsDialog.apply()
             SettingsDialog.awaitDismissed()
             SettingsPrefs.awaitStringSet(
-                Preferences.shortcutBarActionsKey,
-                ConfigurableAction.defaultShortcutBarActionIds - ConfigurableAction.SEARCH.id,
+                Preferences.bottomBarActionsKey,
+                ConfigurableAction.defaultBottomBarActionIds - ConfigurableAction.SEARCH.id,
             )
 
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
             SettingsDialog.reset()
             SettingsDialog.awaitRecyclerRowChecked(label(ConfigurableAction.SEARCH), true)
             SettingsDialog.cancel()
             SettingsDialog.awaitDismissed()
             assertFalse(
                 "a cancelled reset leaves the stored selection alone",
-                ConfigurableAction.SEARCH.id in SettingsPrefs.stringSet(Preferences.shortcutBarActionsKey).orEmpty(),
+                ConfigurableAction.SEARCH.id in SettingsPrefs.stringSet(Preferences.bottomBarActionsKey).orEmpty(),
             )
 
-            openRowDialog(shortcutTitle)
+            openRowDialog(bottomBarTitle)
             SettingsDialog.reset()
             SettingsDialog.apply()
             SettingsDialog.awaitDismissed()
 
             SettingsPrefs.awaitStringSet(
-                Preferences.shortcutBarActionsKey,
-                ConfigurableAction.defaultShortcutBarActionIds,
+                Preferences.bottomBarActionsKey,
+                ConfigurableAction.defaultBottomBarActionIds,
             )
             Await.untilValue(
                 "the stored order comes back as the shipped order",
                 Await.DEFAULT_TIMEOUT_MS,
-                read = { SettingsPrefs.orderList(Preferences.shortcutBarActionOrderKey) },
-            ) { it == ConfigurableAction.defaultShortcutBarOrder.map { action -> action.id } }
+                read = { SettingsPrefs.orderList(Preferences.bottomBarActionOrderKey) },
+            ) { it == ConfigurableAction.defaultBottomBarOrder.map { action -> action.id } }
         }
     }
 
@@ -298,6 +298,6 @@ class ActionSelectionSettingsTest : SettingsTestCase() {
 
     private val primaryTitle: String get() = SettingsStrings.of(R.string.primary_button_action)
     private val secondaryTitle: String get() = SettingsStrings.of(R.string.secondary_button_action)
-    private val shortcutTitle: String get() = SettingsStrings.of(R.string.shortcut_bar_buttons)
+    private val bottomBarTitle: String get() = SettingsStrings.of(R.string.bottom_bar_buttons)
     private val fullScreenTitle: String get() = SettingsStrings.of(R.string.fullscreen_buttons)
 }

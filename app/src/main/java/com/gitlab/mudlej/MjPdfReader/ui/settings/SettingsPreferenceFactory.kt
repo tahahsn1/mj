@@ -22,13 +22,11 @@ import com.gitlab.mudlej.MjPdfReader.data.BackupFolder
 import com.gitlab.mudlej.MjPdfReader.data.PageBackgroundMode
 import com.gitlab.mudlej.MjPdfReader.data.PageFitPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
-import com.gitlab.mudlej.MjPdfReader.data.ReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.data.TapToTurnZones
 import com.gitlab.mudlej.MjPdfReader.data.WebSearchEngine
 import com.gitlab.mudlej.MjPdfReader.data.getReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.readingModePreferenceKey
-import com.gitlab.mudlej.MjPdfReader.data.setReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryInstaller
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
@@ -286,8 +284,6 @@ internal class SettingsPreferenceFactory(
     }
 
     fun readingModePreference(breadcrumb: String?): Preference {
-        val host = fragment as? SettingsFragment
-        val options = ReadingMode.entries
         return SettingsRowPreference(context).apply {
             title = getString(R.string.reading_mode_title)
             key = readingModePreferenceKey
@@ -296,17 +292,9 @@ internal class SettingsPreferenceFactory(
             })
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
-                showSingleChoiceDialog(
-                    title = getString(R.string.reading_mode_title),
-                    items = options.map { getString(it.labelRes) },
-                    checkedIndex = options.indexOf(appPreferences.getReadingMode()),
-                    onReset = {
-                        appPreferences.setReadingMode(ReadingMode.CONTINUOUS)
-                        host?.refreshPreferences()
-                    },
-                ) { index ->
-                    appPreferences.setReadingMode(options[index])
-                    host?.refreshPreferences()
+                val manager = this@SettingsPreferenceFactory.fragment.childFragmentManager
+                if (manager.findFragmentByTag(ReadingModeDialogFragment.TAG) == null) {
+                    ReadingModeDialogFragment().show(manager, ReadingModeDialogFragment.TAG)
                 }
                 true
             }
@@ -489,14 +477,14 @@ internal class SettingsPreferenceFactory(
         }
     }
 
-    fun shortcutBarButtonsPreference(breadcrumb: String?): Preference {
+    fun bottomBarButtonsPreference(breadcrumb: String?): Preference {
         return SettingsRowPreference(context).apply {
-            title = getString(R.string.shortcut_bar_buttons)
-            key = Preferences.shortcutBarActionsKey
-            summary = formatSummary(breadcrumb, getString(R.string.shortcut_bar_buttons_summary))
+            title = getString(R.string.bottom_bar_buttons)
+            key = Preferences.bottomBarActionsKey
+            summary = formatSummary(breadcrumb, getString(R.string.bottom_bar_buttons_summary))
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
-                showShortcutBarButtonsPreferenceDialog(context, appPreferences) {}
+                showBottomBarButtonsPreferenceDialog(context, appPreferences) {}
                 true
             }
         }

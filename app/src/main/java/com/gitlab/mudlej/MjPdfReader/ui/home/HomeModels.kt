@@ -43,7 +43,7 @@ enum class LibraryFilter(@StringRes val labelRes: Int) {
     HAS_NOTES(R.string.home_filter_has_notes),
 }
 
-enum class ScanMode { NOT_CONFIGURED, WHOLE_DEVICE, SELECTED_LOCATIONS }
+enum class ScanMode { WHOLE_DEVICE, SELECTED_LOCATIONS }
 
 @get:StringRes
 val ReadingStatus.labelRes: Int

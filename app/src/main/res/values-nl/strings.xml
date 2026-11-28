@@ -13,14 +13,9 @@
     <string name="intro_welcome_title">Welkom bij MJ PDF</string>
     <string name="intro_welcome_tagline">Een snelle, eenvoudige en krachtige PDF-lezer</string>
     <string name="intro_welcome_privacy">Privé. Je gegevens blijven op je apparaat.</string>
-    <string name="intro_welcome_clean">Geen advertenties. Geen tracking. Geen accounts.</string>
+    <string name="intro_welcome_clean">Geen advertenties. Geen tracking.</string>
     <string name="intro_welcome_foss">Gratis en open source.</string>
     <string name="intro_made_by">Gemaakt door <a href="https://mudlej.com">Mudlej</a></string>
-    <string name="intro_library_title">Al je PDF\'s op één plek</string>
-    <string name="intro_library_recent">Ga verder waar je gebleven was</string>
-    <string name="intro_library_covers">Omslagen, leesvoortgang en statussen</string>
-    <string name="intro_library_folders">Blader door je mappen zoals in een bestandsbeheerder</string>
-    <string name="intro_library_search">Doorzoek elke PDF op je apparaat</string>
     <string name="intro_access_title">Bestandstoegang toestaan</string>
     <string name="intro_access_find">Vind en open alle PDF\'s op dit apparaat zonder kopieën te maken</string>
     <string name="intro_access_recent">Blijf documenten in Recent openen wanneer de app die ze deelde de toegang intrekt, als het origineel op dit apparaat staat</string>
@@ -28,6 +23,7 @@
     <string name="intro_access_privacy">Je bestanden verlaten nooit je apparaat</string>
     <string name="intro_access_allow">Toegang toestaan</string>
     <string name="intro_access_allowed">Toegang toegestaan</string>
+    <string name="intro_access_recommended">MJ PDF heeft bestandstoegang nodig om goed te werken. Het wordt sterk aanbevolen om dit toe te staan.</string>
     <string name="intro_reading_title">Gemaakt voor lang lezen</string>
     <string name="intro_reading_dark">Donkere modus voor de pagina\'s zelf</string>
     <string name="intro_reading_crop">Marges bijsnijden voor geconcentreerd lezen</string>
@@ -38,10 +34,11 @@
     <string name="intro_annotate_sign">Vul formulieren in en onderteken documenten</string>
     <string name="intro_annotate_navigate">Zoeken, inhoudsopgave, bladwijzers en geschiedenis</string>
     <string name="intro_custom_title">Maak het van jou</string>
-    <string name="intro_custom_actions">Kies je acties voor de werkbalk en snelkoppelingsbalk</string>
+    <string name="intro_custom_actions">Kies je acties voor de werkbalk en onderste balk</string>
     <string name="intro_custom_direction">Horizontaal, verticaal of van rechts naar links lezen</string>
     <string name="intro_custom_controls">Helderheid, zoom-vergrendeling en bediening voor volledig scherm</string>
     <string name="intro_custom_colors">Kleurthema\'s, of dynamische kleuren die passen bij je apparaat</string>
+    <string name="intro_custom_pick_theme">Kies een thema</string>
     <string name="intro_skip">Overslaan</string>
     <string name="intro_next">Volgende</string>
     <string name="intro_get_started">Aan de slag</string>
@@ -173,7 +170,7 @@
     <string name="features_topic_privacy">Privacy en gegevens</string>
     <string name="features_topic_privacy_subtitle">Incognito, geschiedenis, wachtwoorden en back-up</string>
     <string name="features_privacy_local_title">Alles blijft op je apparaat</string>
-    <string name="features_privacy_local_body">Geen advertenties, geen tracking, geen accounts.\nHet netwerk wordt alleen gebruikt om door jou aangevraagde online PDF\'s te openen en crashrapporten alleen met jouw uitdrukkelijke toestemming te verzenden.</string>
+    <string name="features_privacy_local_body">Geen advertenties, geen tracking.\nHet netwerk wordt alleen gebruikt om door jou aangevraagde online PDF\'s te openen en crashrapporten alleen met jouw uitdrukkelijke toestemming te verzenden.</string>
     <string name="features_privacy_incognito_title">Incognitomodus</string>
     <string name="features_privacy_incognito_body">Open een document en er wordt niets vastgelegd: geen geschiedenis, geen positie, geen wachtwoord, geen instellingen per document.\nJe bereikt dit via het menu van de lezer, een lange druk op de openknop op het startscherm, de opties van een boek, of de instellingen.</string>
     <string name="features_privacy_shared_copies_title">Gedeelde bestandskopieën</string>
@@ -196,8 +193,8 @@
     <string name="features_custom_colors_body">Licht, donker of systeem volgen. Gebruik dynamische kleuren van je apparaat op Android 12 en nieuwer, behoud de MJ PDF-kleuren of kies een van de twaalf vooraf ingestelde kleurthema\'s.</string>
     <string name="features_custom_toolbar_title">Werkbalkknoppen</string>
     <string name="features_custom_toolbar_body">Kies de twee acties in de werkbalk van de lezer met Primaire en Secundaire werkbalkknop.\nElke actie kan daar komen, van Schermopname tot Incognito.</string>
-    <string name="features_custom_shortcut_title">Snelkoppelingsbalk</string>
-    <string name="features_custom_shortcut_body">Een optionele tweede balk onder de werkbalk.\nKies en orden de acties ervan met Acties snelkoppelingsbalk.</string>
+    <string name="features_bottom_bar_title">Onderste balk</string>
+    <string name="features_bottom_bar_body">Een optionele balk onderaan de lezer.\nKies en orden de acties ervan met Acties onderste balk.</string>
     <string name="features_custom_fullscreen_title">Acties volledig scherm</string>
     <string name="features_custom_fullscreen_body">Kies welke knoppen de overlay in volledig scherm toont.\nVerberg de labels als je liever alleen pictogrammen ziet.\nVertraging voor verbergen van bediening bepaalt hoe lang ze zichtbaar blijven voordat ze verborgen worden.</string>
     <string name="features_custom_per_document_title">Geheugen per document</string>
@@ -222,7 +219,8 @@
     <string name="add_to_home_screen_failed">De pdf kon niet aan het startscherm worden toegevoegd.</string>
     <string name="full_screen">Volledig scherm</string>
     <string name="none">Geen</string>
-    <string name="app_info">App-info</string>
+    <string name="about_group_discover">Ontdekken</string>
+    <string name="about_group_open_source">Open source en privacy</string>
     <string name="author_info">Auteursinformatie</string>
     <string name="file_metadata">Bestandseigenschappen</string>
     <string name="quality">Hoge kwaliteitsweergave</string>
@@ -235,7 +233,7 @@
     <string name="settings_reading">Lezen</string>
     <string name="settings_reading_summary">Bladeren, gebaren, paginabeweging en schermgedrag</string>
     <string name="customize_controls">Bediening aanpassen</string>
-    <string name="customize_controls_summary">Werkbalk, menu, snelkoppelingen, knoppen voor volledig scherm en info in volledig scherm</string>
+    <string name="customize_controls_summary">Werkbalk, menu, onderste balk, knoppen voor volledig scherm en info in volledig scherm</string>
     <string name="settings_text">Tekst en zoeken</string>
     <string name="settings_text_summary">Tekstmodus, selectie, kopiëren en zoeken in het document</string>
     <string name="settings_highlighting">Markeren</string>
@@ -456,6 +454,8 @@
     <string name="about_official_site_title">MJ PDF-website</string>
     <string name="about_official_site_subtitle">Nieuws, updates en downloads</string>
     <string name="about_website">Website</string>
+    <string name="about_meet_the_developer_title">Wie zit er achter MJ PDF?</string>
+    <string name="about_meet_the_developer_subtitle">Maak kennis met de ontwikkelaar en zijn werk</string>
     <string name="about_email">E-mail</string>
     <string name="copied">Gekopieerd</string>
     <string name="exit_fullscreen_title">Om Volledig scherm af te sluiten</string>
@@ -599,6 +599,7 @@
     <string name="text_mode_font_serif">Serif</string>
     <string name="text_mode_font_mono">Mono</string>
     <string name="text_mode_no_text">Geen tekst om te extraheren op deze pagina.</string>
+    <string name="text_mode_images_only">Deze pdf bevat geen tekst, dus de tekstmodus toont afbeeldingen van de pagina\'s.</string>
     <string name="text_mode_failed_page">Kon geen tekst uit deze pagina extraheren.</string>
     <string name="text_mode_retry">Opnieuw proberen</string>
     <string name="text_mode_page_label">Pagina %1$d</string>
@@ -709,8 +710,8 @@
     <string name="secondary_button_action">Secundaire werkbalkknop</string>
     <string name="fullscreen_buttons">Acties volledig scherm</string>
     <string name="fullscreen_buttons_summary">Kies welke acties verschijnen in de modus volledig scherm.</string>
-    <string name="shortcut_bar_buttons">Acties snelkoppelingsbalk</string>
-    <string name="shortcut_bar_buttons_summary">Kies welke acties verschijnen in de snelkoppelingsbalk.</string>
+    <string name="bottom_bar_buttons">Acties onderste balk</string>
+    <string name="bottom_bar_buttons_summary">Kies welke acties verschijnen in de onderste balk.</string>
     <string name="crop_margins">Marges verbergen</string>
     <string name="show_margins">Marges tonen</string>
     <string name="always_hide_margins">Altijd paginamarges verbergen</string>
@@ -722,7 +723,7 @@
     <string name="send_crash_report_message">De rapportage bevat het volgende: (STACK_TRACE, APP_VERSION_CODE, APP_VERSION_NAME, USER_CRASH_DATE, PACKAGE_NAME, ANDROID_VERSION, PHONE_MODEL, LOGCAT, AVAILABLE_MEM_SIZE)</string>
     <string name="send">Verzenden</string>
     <string name="no">Nee</string>
-    <string name="toggle_shortcuts">Sneltoetsen schakelen</string>
+    <string name="toggle_bottom_bar">Onderste balk schakelen</string>
     <string name="file_properties">Bestandseigenschappen</string>
     <string name="pdf_pages">Pagina\'s</string>
     <string name="pdf_subject">Onderwerp</string>
@@ -749,8 +750,6 @@
     <string name="storage_permission_not_now">Niet nu</string>
     <string name="storage_permission_grant">Toegang toestaan</string>
     <string name="home_permission_card_message">Sta bestandstoegang toe om je bibliotheek op te bouwen uit de PDF\'s op dit apparaat.</string>
-    <string name="home_scan_setup_message">Kies waar MJ PDF moet zoeken naar PDF-bestanden om je bibliotheek op te bouwen.</string>
-    <string name="home_scan_setup_button">Scannen naar PDF\'s</string>
     <string name="home_scan_choice_title">Scannen naar PDF\'s</string>
     <string name="home_scan_choice_whole_device">Hele apparaat scannen (aanbevolen)</string>
     <string name="home_scan_choice_selected_locations">Geselecteerde locaties scannen</string>
@@ -1091,6 +1090,10 @@
     <string name="reading_mode_dual_page">Dubbele pagina</string>
     <string name="reading_mode_horizontal">Horizontaal</string>
     <string name="reading_mode_single_page">Enkele pagina</string>
+    <string name="reading_mode_continuous_brief">Door alle pagina\'s omlaag scrollen</string>
+    <string name="reading_mode_dual_page_brief">Twee pagina\'s naast elkaar</string>
+    <string name="reading_mode_horizontal_brief">Pagina\'s opzij vegen</string>
+    <string name="reading_mode_single_page_brief">Eén pagina tegelijk</string>
     <string name="reading_mode_summary">Hoe pagina\'s worden gerangschikt en hoe je ertussen beweegt.</string>
     <string name="reading_mode_title">Leesmodus</string>
     <string name="rotation_not_available">Draaien heeft hier geen effect omdat het systeem de oriëntatie van dit venster bepaalt.</string>

@@ -35,7 +35,7 @@ class IntroDebugViewIsolationTest {
                 listOf(IntroPage(R.drawable.ic_logo, R.string.intro_welcome_title, emptyList())),
             )
             second.adapter = IntroPagerAdapter(
-                List(2) { IntroPage(R.drawable.ic_home, R.string.intro_library_title, emptyList()) },
+                List(2) { IntroPage(R.drawable.ic_home, R.string.intro_reading_title, emptyList()) },
             )
             second.setCurrentItem(1, false)
             for (pager in listOf(first, second)) {
@@ -54,7 +54,7 @@ class IntroDebugViewIsolationTest {
                 IntroDebug.pageSnapshot(first, 0)?.title?.toString(),
             )
             assertEquals(
-                context.getString(R.string.intro_library_title),
+                context.getString(R.string.intro_reading_title),
                 IntroDebug.pageSnapshot(second, 1)?.title?.toString(),
             )
 

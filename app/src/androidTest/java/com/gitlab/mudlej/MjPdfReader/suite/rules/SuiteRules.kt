@@ -12,6 +12,7 @@ class SuiteRules(
     val sharedStorage: SharedStorageRule = SharedStorageRule(),
     val testDirectory: TestDirectoryRule = TestDirectoryRule(),
     val onboarding: OnboardingSuppressionRule = OnboardingSuppressionRule(),
+    val scannerOff: ScannerOffRule = ScannerOffRule(),
     val failureArtifacts: FailureArtifactRule = FailureArtifactRule(),
     val orientation: OrientationRule = OrientationRule(),
     val crashGate: CrashGateRule = CrashGateRule(),
@@ -23,6 +24,7 @@ class SuiteRules(
         .around(sharedStorage)
         .around(testDirectory)
         .around(onboarding)
+        .around(scannerOff)
         .around(orientation)
         .around(failureArtifacts)
         .around(crashGate)

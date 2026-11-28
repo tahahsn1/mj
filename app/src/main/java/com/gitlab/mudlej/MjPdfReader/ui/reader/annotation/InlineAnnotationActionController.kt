@@ -35,6 +35,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.WebSearch
 import com.gitlab.mudlej.MjPdfReader.core.ui.confirmDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.copyToClipboard
 import com.gitlab.mudlej.MjPdfReader.core.ui.openDocumentLink
+import com.gitlab.mudlej.MjPdfReader.core.ui.showSwatchColor
 import com.gitlab.mudlej.MjPdfReader.core.ui.toast
 import com.gitlab.mudlej.MjPdfReader.ui.reader.share.showShareQuoteDialog
 import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
@@ -126,7 +127,7 @@ class InlineAnnotationActionController(
         getHighlightColors().forEach { color ->
             val swatch = ItemColorSwatchBinding.inflate(inflater, container, false)
             swatch.root.id = View.generateViewId()
-            swatch.swatchColor.setCardBackgroundColor(color)
+            swatch.swatchColor.showSwatchColor(color)
             swatch.root.setOnClickListener { applyHighlightColor(color) }
             container.addView(swatch.root)
             swatchIds.add(swatch.root.id)
@@ -191,7 +192,6 @@ class InlineAnnotationActionController(
             AppSnackbar.make(binding.root, R.string.highlight_update_failed, Snackbar.LENGTH_SHORT).show()
             return
         }
-        setUnderlineStyle(underline)
         onAnnotationEdit(AnnotationEdit.SetStyle(annotation.pageIndex, annotation.groupKey, underline))
         val converted = PDFView.HighlightAnnotation(
             annotation.pageIndex,

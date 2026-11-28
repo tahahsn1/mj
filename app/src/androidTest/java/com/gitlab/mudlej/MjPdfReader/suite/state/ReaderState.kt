@@ -84,6 +84,11 @@ class ReaderState internal constructor(
 
     val hasSelection: Boolean get() = values.containsKey(Field.SELECTION_PAGE)
 
+    val linkTargetPage: Int? get() = int(Field.LINK_TARGET_PAGE)
+    val linkTargetKind: String? get() = text(Field.LINK_TARGET_KIND)
+    val linkTargetRect: RectF? get() = rect(Field.LINK_TARGET_RECT)
+    val hasLinkTarget: Boolean get() = values.containsKey(Field.LINK_TARGET_PAGE)
+
     val isFullyRendered: Boolean
         get() = render == RenderActivity.IDLE && quality == RenderQuality.FULL
 

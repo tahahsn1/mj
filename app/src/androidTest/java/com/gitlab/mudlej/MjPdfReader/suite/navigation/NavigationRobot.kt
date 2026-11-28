@@ -18,7 +18,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.github.barteksc.pdfviewer.scroll.DefaultScrollHandle
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.suite.actions.ActionsDialogRobot
-import com.gitlab.mudlej.MjPdfReader.suite.actions.ShortcutBar
+import com.gitlab.mudlej.MjPdfReader.suite.actions.BottomBar
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
@@ -151,8 +151,8 @@ class NavigationRobot(private val reader: ReaderRobot) {
         return reader.awaitMotionSettled()
     }
 
-    fun tapShortcutBarAction(label: String) {
-        ShortcutBar.tap(label)
+    fun tapBottomBarAction(label: String) {
+        BottomBar.tap(label)
     }
 
     fun showReaderChrome() {

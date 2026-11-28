@@ -30,9 +30,13 @@ class IntroPage(
     val action: IntroPageAction? = null,
 )
 
+enum class IntroActionKind { FILE_ACCESS, COLOR_THEME }
+
 class IntroPageAction(
+    val kind: IntroActionKind,
+    @DrawableRes val iconRes: Int,
     @StringRes val buttonLabelRes: Int,
-    @StringRes val grantedLabelRes: Int,
+    @StringRes val grantedLabelRes: Int = 0,
 )
 
 class IntroFeature(
@@ -43,7 +47,7 @@ class IntroFeature(
 class IntroPagerAdapter(
     private val pages: List<IntroPage>,
     private val hasAccess: () -> Boolean = { false },
-    private val onAction: () -> Unit = {},
+    private val onAction: (IntroActionKind) -> Unit = {},
 ) : RecyclerView.Adapter<IntroPagerAdapter.PageViewHolder>() {
 
     class PageViewHolder(val binding: IntroPageItemBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -129,12 +133,14 @@ class IntroPagerAdapter(
             button.setOnClickListener(null)
             return
         }
-        val state = IntroAccessPage.state(hasAccess())
+        val granted = action.kind == IntroActionKind.FILE_ACCESS && hasAccess()
+        val state = IntroAccessPage.state(granted)
         button.setText(action.buttonLabelRes)
-        label.setText(action.grantedLabelRes)
+        button.setIconResource(action.iconRes)
+        if (action.grantedLabelRes != 0) label.setText(action.grantedLabelRes) else label.text = null
         button.visibility = if (state.buttonVisible) View.VISIBLE else View.GONE
         label.visibility = if (state.stateVisible) View.VISIBLE else View.GONE
-        button.setOnClickListener { onAction() }
+        button.setOnClickListener { onAction(action.kind) }
     }
 
     private fun bindFooter(binding: IntroPageItemBinding, page: IntroPage) {

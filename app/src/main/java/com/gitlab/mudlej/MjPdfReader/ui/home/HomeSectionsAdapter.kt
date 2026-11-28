@@ -18,7 +18,6 @@ import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeEmptyStateBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeHeroSectionBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomePermissionCardBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeScanProgressBinding
-import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeScanSetupCardBinding
 import kotlinx.coroutines.CoroutineScope
 
 class HomeSectionsAdapter(
@@ -26,7 +25,6 @@ class HomeSectionsAdapter(
     private val scope: CoroutineScope,
     private val functions: HomeItemFunctions,
     private val onGrantAccessClicked: () -> Unit = {},
-    private val onScanSetupClicked: () -> Unit = {},
     private val onActiveFilterClicked: () -> Unit = {},
     private val onActiveFilterCleared: () -> Unit = {},
     private val selection: () -> Set<String> = { emptySet() },
@@ -48,7 +46,6 @@ class HomeSectionsAdapter(
     override fun getItemViewType(position: Int): Int {
         return when (getItem(position)) {
             is HomeSection.PermissionCard -> TYPE_PERMISSION_CARD
-            is HomeSection.ScanSetupCard -> TYPE_SCAN_SETUP
             is HomeSection.Hero -> TYPE_HERO
             is HomeSection.ActiveFilter -> TYPE_ACTIVE_FILTER
             is HomeSection.EmptyState -> TYPE_EMPTY_STATE
@@ -61,9 +58,6 @@ class HomeSectionsAdapter(
         return when (viewType) {
             TYPE_PERMISSION_CARD -> PermissionCardViewHolder(
                 ItemHomePermissionCardBinding.inflate(inflater, parent, false)
-            )
-            TYPE_SCAN_SETUP -> ScanSetupCardViewHolder(
-                ItemHomeScanSetupCardBinding.inflate(inflater, parent, false)
             )
             TYPE_HERO -> HeroSectionViewHolder(
                 ItemHomeHeroSectionBinding.inflate(inflater, parent, false)
@@ -91,7 +85,6 @@ class HomeSectionsAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val section = getItem(position)) {
             is HomeSection.PermissionCard -> (holder as PermissionCardViewHolder).bind(section)
-            is HomeSection.ScanSetupCard -> (holder as ScanSetupCardViewHolder).bind()
             is HomeSection.Hero -> (holder as HeroSectionViewHolder).bind(section)
             is HomeSection.ActiveFilter -> (holder as ActiveFilterViewHolder).bind(section)
             is HomeSection.ScanProgressRow -> (holder as ScanProgressViewHolder).bind(section)
@@ -106,15 +99,6 @@ class HomeSectionsAdapter(
         fun bind(section: HomeSection.PermissionCard) {
             binding.permissionMessage.setText(section.messageRes)
             binding.grantAccessButton.setOnClickListener { onGrantAccessClicked() }
-        }
-    }
-
-    inner class ScanSetupCardViewHolder(
-        private val binding: ItemHomeScanSetupCardBinding,
-    ) : RecyclerView.ViewHolder(binding.root) {
-
-        fun bind() {
-            binding.scanSetupButton.setOnClickListener { onScanSetupClicked() }
         }
     }
 
@@ -238,7 +222,6 @@ class HomeSectionsAdapter(
         private const val TYPE_HERO = 1
         private const val TYPE_EMPTY_STATE = 3
         private const val TYPE_SCAN_PROGRESS = 4
-        private const val TYPE_SCAN_SETUP = 5
         private const val TYPE_ACTIVE_FILTER = 6
         private const val SELECTION_PAYLOAD = "selection"
     }

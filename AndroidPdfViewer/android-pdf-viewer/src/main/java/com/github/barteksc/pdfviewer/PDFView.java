@@ -160,6 +160,9 @@ public class PDFView extends RelativeLayout {
     private static final int NIGHT_CURRENT_SEARCH_MATCH_ALPHA = 0x99;
     private static final float SEARCH_MATCH_PADDING = 2f;
     private static final float SEARCH_MATCH_BOTTOM_PADDING = 3f;
+    private static final int LINK_TARGET_MAX_ALPHA = 0x66;
+    private static final float LINK_TARGET_CORNER_DP = 3f;
+    private static final float LINK_TARGET_RECT_PAD = 2f;
     private static final int FORM_FIELD_FILL_COLOR = 0x282196F3; // 16% Material blue tint
 
     private static final int FORM_FIELD_STROKE_COLOR = 0x662196F3; // 40% Material blue hairline
@@ -844,6 +847,16 @@ public class PDFView extends RelativeLayout {
 
     private Paint selectedHighlightStrokePaint;
 
+    private Paint linkTargetPaint;
+
+    private int linkTargetColor = CURRENT_SEARCH_MATCH_COLOR;
+
+    private LinkTarget linkTarget;
+
+    private int linkTargetRequest;
+
+    private long linkTargetHoldMs = LinkTarget.HOLD_MS;
+
     private Paint highlightAnnotationOverlayPaint;
 
     private Paint highlightAnnotationMultiplyPaint;
@@ -1033,6 +1046,8 @@ public class PDFView extends RelativeLayout {
         selectedHighlightStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         selectedHighlightStrokePaint.setStyle(Style.STROKE);
         selectedHighlightStrokePaint.setStrokeWidth(2f * getResources().getDisplayMetrics().density);
+        linkTargetPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        linkTargetPaint.setStyle(Style.FILL);
         highlightAnnotationOverlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         highlightAnnotationOverlayPaint.setStyle(Style.FILL);
         highlightAnnotationMultiplyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1320,6 +1335,8 @@ public class PDFView extends RelativeLayout {
             noteFrameManager.recycle();
         }
         selectedHighlightAnnotation = null;
+        linkTarget = null;
+        linkTargetRequest++;
 
         if (pdfFile != null) {
             pdfFile.dispose();
@@ -1737,6 +1754,7 @@ public class PDFView extends RelativeLayout {
         drawNightModeNotes(canvas, visiblePages);
         drawSearchMatches(canvas, visiblePages);
         drawSelectedHighlightAnnotation(canvas);
+        drawLinkTarget(canvas);
         drawPageCornerMasks(canvas, visiblePages);
 
         if (textSelectionManager != null) {
@@ -1922,6 +1940,131 @@ public class PDFView extends RelativeLayout {
         canvas.drawRect(docRect, selectedHighlightStrokePaint);
     }
 
+    private void drawLinkTarget(Canvas canvas) {
+        LinkTarget target = linkTarget;
+        if (target == null || pdfFile == null) {
+            return;
+        }
+        long elapsed = SystemClock.uptimeMillis() - target.shownAt;
+        float alpha = LinkTarget.alphaAt(elapsed, linkTargetHoldMs);
+        if (alpha <= 0f) {
+            linkTarget = null;
+            publishDebugState();
+            return;
+        }
+        RectF docRect = linkTargetDocumentRect(target);
+        if (docRect != null) {
+            int fillAlpha = Math.round(LINK_TARGET_MAX_ALPHA * alpha);
+            linkTargetPaint.setColor((fillAlpha << 24) | (linkTargetColor & 0x00FFFFFF));
+            float radius = LINK_TARGET_CORNER_DP * getResources().getDisplayMetrics().density;
+            canvas.drawRoundRect(docRect, radius, radius, linkTargetPaint);
+        }
+        if (elapsed < linkTargetHoldMs) {
+            postInvalidateDelayed(linkTargetHoldMs - elapsed);
+        } else {
+            postInvalidateOnAnimation();
+        }
+    }
+
+    private RectF linkTargetDocumentRect(LinkTarget target) {
+        RectF pdfRect = target.pdfRect;
+        return pdfFile.pdfRectToDocument(target.pageIndex, zoom, pdfRect.left, pdfRect.bottom, pdfRect.right,
+                pdfRect.top);
+    }
+
+    public boolean jumpToLinkDestination(int page, Float pdfX, Float pdfY) {
+        if (pdfFile == null || pdfY == null) {
+            return false;
+        }
+        page = pdfFile.determineValidPageNumberFrom(page);
+        boolean hasX = pdfX != null;
+        float x = hasX ? pdfX : 0f;
+        float y = pdfY;
+        if (!jumpToPagePoint(page, x, y, hasX)) {
+            return false;
+        }
+        showLinkTarget(page, x, y, hasX);
+        return true;
+    }
+
+    public boolean jumpToPdfRect(int page, float left, float bottom, float right, float top) {
+        if (pdfFile == null) {
+            return false;
+        }
+        page = pdfFile.determineValidPageNumberFrom(page);
+        float x = Math.min(left, right);
+        float y = Math.max(bottom, top);
+        if (!jumpToPagePoint(page, x, y, true)) {
+            return false;
+        }
+        linkTargetRequest++;
+        linkTarget = new LinkTarget(page, LinkTarget.paddedRect(left, bottom, right, top, LINK_TARGET_RECT_PAD),
+                LinkTarget.KIND_RECT, SystemClock.uptimeMillis());
+        invalidate();
+        publishDebugState();
+        return true;
+    }
+
+    private boolean jumpToPagePoint(int page, float x, float y, boolean hasX) {
+        if (getWidth() <= 0 || getHeight() <= 0) {
+            return false;
+        }
+        RectF point = pdfFile.pdfRectToDocument(page, zoom, x, y, x, y, false);
+        if (point == null) {
+            return false;
+        }
+        boolean centerPage = jumpShouldCenterPage(page);
+        float mainAxisOffset = centerPage
+                ? -snapOffsetForPage(page, SnapEdge.CENTER)
+                : -pdfFile.getPageOffset(page, zoom);
+        float[] offsets = ViewportMath.linkTargetOffsets(pdfFile, getWidth(), getHeight(), zoom, swipeVertical, page,
+                point.left, point.top, hasX, centerPage, mainAxisOffset, currentXOffset, currentYOffset);
+        pageTrackingSuppressed = true;
+        try {
+            moveTo(offsets[0], offsets[1]);
+        } finally {
+            pageTrackingSuppressed = false;
+        }
+        showPage(page);
+        return true;
+    }
+
+    private void showLinkTarget(final int page, final float pdfX, final float pdfY, final boolean hasX) {
+        final PdfFile file = pdfFile;
+        final int request = ++linkTargetRequest;
+        linkTarget = null;
+        Thread thread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final LinkTarget found = file.findLinkTarget(page, pdfX, pdfY, hasX);
+                if (found == null) {
+                    return;
+                }
+                post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (request != linkTargetRequest || pdfFile != file || recycled) {
+                            return;
+                        }
+                        linkTarget = found.startingAt(SystemClock.uptimeMillis());
+                        invalidate();
+                        publishDebugState();
+                    }
+                });
+            }
+        }, "pdf-link-target");
+        thread.start();
+    }
+
+    public void clearLinkTarget() {
+        linkTargetRequest++;
+        if (linkTarget != null) {
+            linkTarget = null;
+            invalidate();
+            publishDebugState();
+        }
+    }
+
     private void drawNightModeNotes(Canvas canvas, Set<Integer> pages) {
         if (!nightMode || !annotationRendering || pdfFile == null || pages == null || pages.isEmpty()) {
             return;
@@ -2033,6 +2176,9 @@ public class PDFView extends RelativeLayout {
     }
 
     private void drawUnderlineGroup(Canvas canvas, int page, List<PdfDocument.HighlightAnnotation> members) {
+        if (!members.get(0).isAppOwned()) {
+            return;
+        }
         boolean hasNote = HighlightNoteMarker.groupHasNote(members);
         underlinePaint.setColor(UnderlineMarker.color(members.get(0).getColor(), nightMode));
         float density = getResources().getDisplayMetrics().density;
@@ -2865,6 +3011,7 @@ public class PDFView extends RelativeLayout {
             return;
         }
         selectedHighlightFillPaint.setColor((0x33 << 24) | (color & 0x00FFFFFF));
+        linkTargetColor = color;
         selectedHighlightStrokePaint.setColor((0xCC << 24) | (color & 0x00FFFFFF));
     }
 
@@ -2883,6 +3030,23 @@ public class PDFView extends RelativeLayout {
 
     public boolean hasTextSelection() {
         return textSelectionManager != null && textSelectionManager.hasSelection();
+    }
+
+    public int[] textSelectionRange() {
+        return textSelectionManager == null ? null : textSelectionManager.selectionRange();
+    }
+
+    public void prepareTextSelectionRestore(int pageIndex) {
+        PdfFile file = pdfFile;
+        if (file == null || pageIndex < 0 || pageIndex >= file.getPagesCount()) {
+            return;
+        }
+        file.prewarmPageCaches(pageIndex);
+        file.ensureTextPage(pageIndex);
+    }
+
+    public boolean restoreTextSelection(int pageIndex, int baseChar, int extentChar) {
+        return textSelectionManager != null && textSelectionManager.restoreSelection(pageIndex, baseChar, extentChar);
     }
 
     public String getSelectedText() {
@@ -4249,6 +4413,7 @@ public class PDFView extends RelativeLayout {
         if (textSelectionManager != null) {
             textSelectionManager.appendDebugState(out);
         }
+        appendDebugLinkTarget(out);
         return out.toString();
     }
 
@@ -4366,6 +4531,23 @@ public class PDFView extends RelativeLayout {
                 pdfFile == null ? "" : Integer.toString(pdfFile.debugHighlightGroupCacheMisses));
     }
 
+    private void appendDebugLinkTarget(StringBuilder out) {
+        LinkTarget target = linkTarget;
+        if (target == null || pdfFile == null) {
+            return;
+        }
+        RectF docRect = linkTargetDocumentRect(target);
+        RectF viewRect = docRect == null ? null : new RectF(
+                docRect.left + currentXOffset,
+                docRect.top + currentYOffset,
+                docRect.right + currentXOffset,
+                docRect.bottom + currentYOffset
+        );
+        debugPut(out, "linkTargetPage", target.pageIndex);
+        debugPut(out, "linkTargetKind", target.kind);
+        debugPut(out, "linkTargetRect", viewRect == null ? "" : debugRect(viewRect));
+    }
+
     private String debugMarkerPages() {
         StringBuilder pages = new StringBuilder();
         synchronized (searchMarkerPages) {
@@ -4427,6 +4609,14 @@ public class PDFView extends RelativeLayout {
     static String debugRect(RectF rect) {
         return debugFloat(rect.left) + ',' + debugFloat(rect.top) + ','
                 + debugFloat(rect.right) + ',' + debugFloat(rect.bottom);
+    }
+
+    public void debugSetLinkTargetHoldMs(long holdMs) {
+        if (!debugStateEnabled) {
+            return;
+        }
+        linkTargetHoldMs = holdMs < 0L ? LinkTarget.HOLD_MS : holdMs;
+        invalidate();
     }
 
     public void debugSetViewport(float zoom, float offsetX, float offsetY) {

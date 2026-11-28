@@ -9,16 +9,12 @@
         <item name="android:focusable">true</item>
     </style>
 
-    <style name="Widget.App.Swatch.Color" parent="Widget.Material3.CardView.Filled">
+    <style name="Widget.App.Swatch.Color" parent="">
         <item name="android:layout_width">@dimen/icon_size_large</item>
         <item name="android:layout_height">@dimen/icon_size_large</item>
         <item name="android:layout_gravity">center</item>
         <item name="android:importantForAccessibility">no</item>
         <item name="android:duplicateParentState">true</item>
-        <item name="cardElevation">@dimen/elevation_level0</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.App.Corner.Full</item>
-        <item name="strokeColor">?attr/colorOutlineVariant</item>
-        <item name="strokeWidth">@dimen/stroke_width</item>
     </style>
 
     <style name="Widget.App.Swatch.Color.Small">

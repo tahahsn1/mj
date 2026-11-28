@@ -16,7 +16,6 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ScannedPdfEntry
 import com.gitlab.mudlej.MjPdfReader.data.entity.SourceFingerprint
 import com.gitlab.mudlej.MjPdfReader.data.entity.fingerprint
-import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanScope
 import com.gitlab.mudlej.MjPdfReader.ui.home.StorageManager
 import com.gitlab.mudlej.MjPdfReader.ui.home.metadata.PdfMetadataClient
@@ -215,18 +214,15 @@ class LibraryScanCoordinator(
             cancelSource()
             return
         }
-        val configured = preferences.getScanMode() != ScanMode.NOT_CONFIGURED
-        val walkPlan = if (configured) {
-            val volumeRoots = if (requestedWalkRoots == null) StorageManager().volumeRoots(context).map { it.path } else emptyList()
-            ScanGenerationPlanner.buildWalks(requestedWalkRoots, volumeRoots, retainedWalks, excluded)
-        } else ScanGenerationPlanner.buildWalks(emptyList(), emptyList())
+        val volumeRoots = if (requestedWalkRoots == null) StorageManager().volumeRoots(context).map { it.path } else emptyList()
+        val walkPlan = ScanGenerationPlanner.buildWalks(requestedWalkRoots, volumeRoots, retainedWalks, excluded)
         walks = walkPlan.walks
         work.resetScope(roots, walkPlan.sources)
-        val baseline = if (configured && reason != ScanRefreshReason.FULL_RESCAN && walks.isEmpty() && !work.hasEntries) {
+        val baseline = if (reason != ScanRefreshReason.FULL_RESCAN && walks.isEmpty() && !work.hasEntries) {
             preferences.getScanBaselineScope()
         } else ""
         val visible = ScanGenerationPlanner.findingProgressVisible(
-            configured, reason, walks.isNotEmpty(), work.hasEntries, baseline, roots,
+            reason, walks.isNotEmpty(), work.hasEntries, baseline, roots,
         )
         publication.publish(ScanPhase.FINDING, showProgress = visible)
         if (!cancelSource()) {

@@ -100,6 +100,25 @@ EDGE_LINKS = [(0, 3), (1, 4)]
 
 LINK_RGB = (0.0, 0.0, 0.6)
 
+DEST_PAGES = 6
+DEST_NOTE_RECT = (220.0, 387.0, 392.0, 405.0)
+DEST_BLANK_RECT = (220.0, 337.0, 392.0, 355.0)
+DEST_NOTE_PAGE = 2
+DEST_NOTE_AT = (72.0, 194.0)
+DEST_NOTE_BASELINE = 180.0
+DEST_NOTE_SIZE = 10.0
+DEST_NOTE_TEXT = "1. The footnote this link points at, low on its page."
+DEST_BLANK_PAGE = 1
+DEST_BLANK_AT = (None, 300.0)
+DEST_URI_PAGE = 3
+DEST_URI_RECT = (72.0, 150.0, 300.0, 168.0)
+DEST_URI = "https://example.com/destination"
+DEST_OUTLINE = [
+    ("Footnote one", DEST_NOTE_PAGE, DEST_NOTE_AT),
+    ("Empty area", DEST_BLANK_PAGE, DEST_BLANK_AT),
+    ("Last page", 5, None),
+]
+
 
 @fixture_group("structural", "Outline, link and navigation structure fixtures")
 def build(root):
@@ -110,6 +129,7 @@ def build(root):
     _links(root)
     _no_links(root)
     _edge_link(root)
+    _link_destination(root)
 
 
 def _tree(rows):
@@ -408,4 +428,56 @@ def _edge_link(root):
         rect_note="x 489.6 to 612 of a 612 wide page, so the rectangle centre "
                   "sits at 90 percent width, inside the right quarter",
         deepest_page_used="index 4",
+    ).tag("structural")
+
+
+def _link_destination(root):
+    d = Document(title="Link Destination Document", author="A. Writer")
+    for i in range(DEST_PAGES):
+        _text_page(d, i)
+    source = d.pages[0]
+    rows = [
+        (DEST_NOTE_RECT, "See note 1", DEST_NOTE_PAGE, DEST_NOTE_AT),
+        (DEST_BLANK_RECT, "See the blank area", DEST_BLANK_PAGE, DEST_BLANK_AT),
+    ]
+    for rect, label, target, at in rows:
+        x0, y0, x1, y1 = rect
+        source.rect(x0, y0, x1 - x0, y1 - y0, rgb=LINK_RGB, fill=False)
+        right = source.text(x0 + 5, y0 + 5, label, font="serif", size=10, rgb=LINK_RGB)
+        if right > x1:
+            raise ValueError(f"link label overflows its rectangle: {label!r}")
+        source.link_page(rect, target, at=at)
+    uri_page = d.pages[DEST_URI_PAGE]
+    ux0, uy0, ux1, uy1 = DEST_URI_RECT
+    uri_page.rect(ux0, uy0, ux1 - ux0, uy1 - uy0, rgb=LINK_RGB, fill=False)
+    right = uri_page.text(ux0 + 5, uy0 + 5, DEST_URI, font="serif", size=10, rgb=LINK_RGB)
+    if right > ux1:
+        raise ValueError(f"link label overflows its rectangle: {DEST_URI!r}")
+    uri_page.link_uri(DEST_URI_RECT, DEST_URI)
+    d.outline = [OutlineEntry(title, page, at=at) for title, page, at in DEST_OUTLINE]
+    note_x = DEST_NOTE_AT[0]
+    d.pages[DEST_NOTE_PAGE].text(note_x, DEST_NOTE_BASELINE, DEST_NOTE_TEXT,
+                                 font="serif", size=DEST_NOTE_SIZE)
+    counted = sum(1 for p in d.pages for a in p.annots if a["Subtype"] == "Link")
+    path = out_path(root, "link-destination.pdf")
+    d.save(path)
+    manifest.register(
+        "link-destination.pdf", path,
+        "6 pages. Page index 0 carries two internal links whose XYZ "
+        "destinations name a point low on the target page rather than its top. "
+        "The first lands on a one line footnote, the second on an empty area "
+        "with no x, so the reader falls back to a band across the page. Page "
+        "index 3 carries one URI link low on the page, and the outline points at "
+        "the same footnote and empty area, plus one entry with no point",
+        pages=DEST_PAGES, link_annotations=counted,
+        note_link_rect_pdf_points=list(DEST_NOTE_RECT),
+        note_link_destination=f"page index {DEST_NOTE_PAGE} at x {DEST_NOTE_AT[0]} y {DEST_NOTE_AT[1]}",
+        note_text=DEST_NOTE_TEXT,
+        note_baseline_points=DEST_NOTE_BASELINE,
+        blank_link_rect_pdf_points=list(DEST_BLANK_RECT),
+        blank_link_destination=f"page index {DEST_BLANK_PAGE} at y {DEST_BLANK_AT[1]}, x null",
+        uri_link=f"{DEST_URI} on page index {DEST_URI_PAGE}, rect {list(DEST_URI_RECT)}",
+        outline_entries=[f"{t} -> page index {p} at {a}" for t, p, a in DEST_OUTLINE],
+        page_size_points=[612.0, 792.0],
+        deepest_page_used=f"index {max(DEST_NOTE_PAGE, DEST_BLANK_PAGE)}",
     ).tag("structural")

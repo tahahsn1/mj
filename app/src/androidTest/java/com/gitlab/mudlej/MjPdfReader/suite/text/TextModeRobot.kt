@@ -62,6 +62,15 @@ class TextModeRobot {
         awaitPageText(firstPosition)
     }
 
+    fun dismissImagesOnlyNotice() {
+        val message = string(R.string.text_mode_images_only)
+        Await.until("the images only notice is shown", Await.LONG_TIMEOUT_MS) {
+            TestEnvironment.uiDevice.hasObject(By.text(message))
+        }
+        Dialogs.tapPositive()
+        Await.until("the images only notice is gone") { !TestEnvironment.uiDevice.hasObject(By.text(message)) }
+    }
+
     fun finish() {
         if (!isShowing()) return
         TestEnvironment.uiDevice.pressBack()

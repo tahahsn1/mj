@@ -113,15 +113,6 @@ abstract class ScanTestCase {
         return this
     }
 
-    protected fun openScanSetupDialogFromCard(): ScanTestCase {
-        Await.until("the library tab shows the scan setup card", Await.LONG_TIMEOUT_MS) {
-            home.library().hasScanSetupCard()
-        }
-        home.tapVisible(R.id.scanSetupButton)
-        awaitScanChoiceDialog()
-        return this
-    }
-
     protected fun awaitScanChoiceDialog(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
         ScanDialogs.awaitChoiceDialog(timeoutMs)
     }

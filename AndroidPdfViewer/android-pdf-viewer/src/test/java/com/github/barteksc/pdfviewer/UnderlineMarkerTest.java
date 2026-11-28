@@ -9,7 +9,8 @@ public class UnderlineMarkerTest {
     private static final int YELLOW = 0xFFFFF176;
 
     @Test
-    public void anUnderlineUsesTheDarkInkByDayAndThePaletteColorAtNight() {
+    public void anUnderlineUsesTheDeeperInkByDayAndThePaletteColorAtNight() {
+        assertEquals(0xFFE5D439, UnderlineMarker.color(YELLOW, false));
         assertEquals(UnderlineInk.of(YELLOW), UnderlineMarker.color(YELLOW, false));
         assertEquals(YELLOW, UnderlineMarker.color(YELLOW, true));
     }
@@ -39,8 +40,15 @@ public class UnderlineMarkerTest {
 
     @Test
     public void theLineFollowsTheTextHeightAboveAFloor() {
-        assertEquals(5f, UnderlineMarker.width(100f, 1f), 0.001f);
+        assertEquals(2f, UnderlineMarker.width(40f, 1f), 0.001f);
         assertEquals(3f, UnderlineMarker.width(10f, 3f), 0.001f);
+    }
+
+    @Test
+    public void largeTextGetsALineNoThickerThanTheCap() {
+        assertEquals(2.5f, UnderlineMarker.width(100f, 1f), 0.001f);
+        assertEquals(6.5625f, UnderlineMarker.width(400f, 2.625f), 0.001f);
+        assertEquals(6.5625f, UnderlineMarker.width(131.25f, 2.625f), 0.001f);
     }
 
     @Test

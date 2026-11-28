@@ -82,6 +82,10 @@ object ReaderStateFields {
     const val SELECTION_END_HANDLE = "selEndHandle"
     const val SELECTION_DRAGGING = "selDragging"
 
+    const val LINK_TARGET_PAGE = "linkTargetPage"
+    const val LINK_TARGET_KIND = "linkTargetKind"
+    const val LINK_TARGET_RECT = "linkTargetRect"
+
     val documentAndLoad = listOf(PAGE, PAGE_COUNT, FOCUS_PAGE, LOAD_STATE, FILE_HASH, DOC_URI)
 
     val render = listOf(STATE, RENDER, QUALITY, RENDER_PENDING, PAGE_GENERATION)
@@ -111,10 +115,12 @@ object ReaderStateFields {
         SELECTION_RECTS, SELECTION_START_HANDLE, SELECTION_END_HANDLE, SELECTION_DRAGGING,
     )
 
+    val linkTarget = listOf(LINK_TARGET_PAGE, LINK_TARGET_KIND, LINK_TARGET_RECT)
+
     val alwaysPresent: List<String> =
         documentAndLoad + render + positionAndMotion + readingLayout + geometry + readerAndContent
 
-    val ordered: List<String> = alwaysPresent + selection
+    val ordered: List<String> = alwaysPresent + selection + linkTarget
 
     val known: Set<String> = ordered.toSet()
 }

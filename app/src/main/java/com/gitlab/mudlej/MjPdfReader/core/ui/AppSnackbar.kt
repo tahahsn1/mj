@@ -44,6 +44,29 @@ object AppSnackbar {
         anchor.rootView.setTag(R.id.app_snackbar_returning_bar, bar)
     }
 
+    fun setBottomAnchor(root: View, bottomAnchor: View?) {
+        root.setTag(R.id.app_snackbar_bottom_anchor, bottomAnchor)
+    }
+
+    private fun bottomAnchorOverlap(anchor: View): Int? {
+        val bottomAnchor = findBottomAnchor(anchor)?.takeIf { it.isShown && it.height > 0 } ?: return null
+        val parent = findSnackbarParent(anchor) ?: return null
+        val parentLocation = IntArray(2)
+        parent.getLocationInWindow(parentLocation)
+        val anchorLocation = IntArray(2)
+        bottomAnchor.getLocationInWindow(anchorLocation)
+        return (parentLocation[1] + parent.height - anchorLocation[1]).coerceAtLeast(0)
+    }
+
+    private fun findBottomAnchor(view: View): View? {
+        var current: View? = view
+        while (current != null) {
+            (current.getTag(R.id.app_snackbar_bottom_anchor) as? View)?.let { return it }
+            current = current.parent as? View
+        }
+        return null
+    }
+
     private fun bringBackReturningBarAfter(snackbar: Snackbar, anchor: View) {
         val bar = anchor.rootView.getTag(R.id.app_snackbar_returning_bar) as? ReturningBar ?: return
         snackbar.addCallback(object : Snackbar.Callback() {
@@ -61,7 +84,8 @@ object AppSnackbar {
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets -> insets }
         (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
             val margin = resources.getDimensionPixelSize(R.dimen.snackbar_margin)
-            params.setMargins(margin, margin, margin, margin + systemBarOverlap(anchor))
+            val bottomOverlap = bottomAnchorOverlap(anchor) ?: systemBarOverlap(anchor)
+            params.setMargins(margin, margin, margin, margin + bottomOverlap)
             view.layoutParams = params
         }
         val extraVerticalPadding = resources.getDimensionPixelSize(R.dimen.snackbar_extra_padding_vertical)

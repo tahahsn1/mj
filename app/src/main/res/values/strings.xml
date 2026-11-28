@@ -15,14 +15,9 @@
     <string name="intro_welcome_title">Welcome to MJ PDF</string>
     <string name="intro_welcome_tagline">A fast, simple and powerful PDF reader</string>
     <string name="intro_welcome_privacy">Private. Your data stay on your device.</string>
-    <string name="intro_welcome_clean">No ads. No tracking. No accounts.</string>
+    <string name="intro_welcome_clean">No ads. No tracking.</string>
     <string name="intro_welcome_foss">Free and open source.</string>
     <string name="intro_made_by"><![CDATA[Made by <a href="https://mudlej.com">Mudlej</a>]]></string>
-    <string name="intro_library_title">All your PDFs in one place</string>
-    <string name="intro_library_recent">Continue right where you left off</string>
-    <string name="intro_library_covers">Covers, reading progress and statuses</string>
-    <string name="intro_library_folders">Browse your folders like a file manager</string>
-    <string name="intro_library_search">Search every PDF on your device</string>
     <string name="intro_access_title">Allow file access</string>
     <string name="intro_access_find">Find and open every PDF on this device, without making copies</string>
     <string name="intro_access_recent">Keep documents in Recent working when the sharing app withdraws access, if the original is on this device</string>
@@ -30,6 +25,7 @@
     <string name="intro_access_privacy">Your files never leave your device</string>
     <string name="intro_access_allow">Allow access</string>
     <string name="intro_access_allowed">Access allowed</string>
+    <string name="intro_access_recommended">MJ PDF needs file access to work properly. Allowing it is strongly recommended.</string>
     <string name="intro_reading_title">Made for long reading</string>
     <string name="intro_reading_dark">Dark mode for the pages themselves</string>
     <string name="intro_reading_crop">Hide margins for focused reading</string>
@@ -40,10 +36,11 @@
     <string name="intro_annotate_sign">Fill forms and sign documents</string>
     <string name="intro_annotate_navigate">Search, contents, bookmarks and history</string>
     <string name="intro_custom_title">Make it yours</string>
-    <string name="intro_custom_actions">Choose your toolbar and shortcut bar actions</string>
+    <string name="intro_custom_actions">Choose your toolbar and bottom bar actions</string>
     <string name="intro_custom_direction">Horizontal, vertical or right to left reading</string>
     <string name="intro_custom_controls">Brightness, zoom lock and fullscreen controls</string>
     <string name="intro_custom_colors">Color themes, or dynamic colors that match your device</string>
+    <string name="intro_custom_pick_theme">Pick a theme</string>
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
     <string name="intro_get_started">Get started</string>
@@ -207,7 +204,7 @@
     <string name="features_topic_privacy">Privacy and Data</string>
     <string name="features_topic_privacy_subtitle">Incognito, history, passwords and backup</string>
     <string name="features_privacy_local_title">Everything stays on your device</string>
-    <string name="features_privacy_local_body">No ads, no tracking, no accounts.\nThe network is used only to open online PDFs you request and to send crash reports only if you explicitly approve.</string>
+    <string name="features_privacy_local_body">No ads, no tracking.\nThe network is used only to open online PDFs you request and to send crash reports only if you explicitly approve.</string>
     <string name="features_privacy_incognito_title">Incognito mode</string>
     <string name="features_privacy_incognito_body">Open a document and nothing is recorded: no history, no position, no password, no per document settings.\nReach it from the reader menu, a long press on the home open button, a book\'s options, or the settings.</string>
     <string name="features_privacy_shared_copies_title">Shared file copies</string>
@@ -231,8 +228,8 @@
     <string name="features_custom_colors_body">Light, dark or follow the system. Use dynamic colors taken from your device on Android 12 and newer, keep the MJ PDF colors, or pick one of twelve preset color themes.</string>
     <string name="features_custom_toolbar_title">Toolbar buttons</string>
     <string name="features_custom_toolbar_body">Pick the two actions that sit in the reader toolbar with Primary and Secondary Toolbar Button.\nAny action can go there, from Screenshot to Incognito.</string>
-    <string name="features_custom_shortcut_title">Shortcut bar</string>
-    <string name="features_custom_shortcut_body">An optional second bar under the toolbar.\nChoose and order its actions with Shortcut Bar Actions.</string>
+    <string name="features_bottom_bar_title">Bottom bar</string>
+    <string name="features_bottom_bar_body">An optional bar at the bottom of the reader.\nChoose and order its actions with Bottom Bar Actions.</string>
     <string name="features_custom_fullscreen_title">Fullscreen Buttons</string>
     <string name="features_custom_fullscreen_body">Choose which buttons the fullscreen overlay shows.\nHide their labels if you prefer icons only.\nControls Hide Delay picks how long they stay before hiding.</string>
     <string name="features_custom_per_document_title">Per document memory</string>
@@ -263,7 +260,8 @@
     <string name="share_failed">Couldn\'t share the file.</string>
     <string name="full_screen">Full Screen</string>
     <string name="none">None</string>
-    <string name="app_info">App Info</string>
+    <string name="about_group_discover">Discover</string>
+    <string name="about_group_open_source">Open Source and Privacy</string>
     <string name="author_info">Author Info</string>
 
     <string name="file_metadata">File Properties</string>
@@ -277,7 +275,7 @@
     <string name="settings_reading">Reading</string>
     <string name="settings_reading_summary">Scrolling, gestures, page movement, and screen behavior</string>
     <string name="customize_controls">Customize Controls</string>
-    <string name="customize_controls_summary">Toolbar, menu, shortcuts, fullscreen buttons, and fullscreen info</string>
+    <string name="customize_controls_summary">Toolbar, menu, bottom bar, fullscreen buttons, and fullscreen info</string>
     <string name="settings_text">Text and Search</string>
     <string name="settings_text_summary">Text Mode, selection, copying, and in-document search</string>
     <string name="settings_highlighting">Highlighting</string>
@@ -390,6 +388,10 @@
     <string name="reading_mode_dual_page">Dual Page</string>
     <string name="reading_mode_horizontal">Horizontal</string>
     <string name="reading_mode_single_page">Single Page</string>
+    <string name="reading_mode_continuous_brief">Scroll down through every page</string>
+    <string name="reading_mode_dual_page_brief">Two pages side by side</string>
+    <string name="reading_mode_horizontal_brief">Swipe pages sideways</string>
+    <string name="reading_mode_single_page_brief">One page at a time</string>
     <string name="reading_section_session">Session</string>
     <string name="appearance_section_theme">Theme</string>
     <string name="color_theme_title">Color Theme</string>
@@ -572,6 +574,8 @@
     <string name="about_official_site_title">MJ PDF website</string>
     <string name="about_official_site_subtitle">News, updates and downloads</string>
     <string name="about_website">Website</string>
+    <string name="about_meet_the_developer_title">Who\'s behind MJ PDF?</string>
+    <string name="about_meet_the_developer_subtitle">Meet the developer and his work</string>
     <string name="about_email">Email</string>
     <string name="copied">Copied</string>
     <string name="exit_fullscreen_title">To Exit Full Screen</string>
@@ -747,6 +751,7 @@
     <string name="text_mode_font_serif">Serif</string>
     <string name="text_mode_font_mono">Mono</string>
     <string name="text_mode_no_text">No extractable text on this page.</string>
+    <string name="text_mode_images_only">This PDF has no text, so Text Mode shows the images of its pages.</string>
     <string name="text_mode_failed_page">Failed to extract text from this page.</string>
     <string name="text_mode_retry">Retry</string>
     <string name="text_mode_page_label">Page %1$d</string>
@@ -858,8 +863,8 @@
     <string name="secondary_button_action">Secondary Toolbar Button</string>
     <string name="fullscreen_buttons">Fullscreen Buttons</string>
     <string name="fullscreen_buttons_summary">Choose which actions appear in fullscreen mode.</string>
-    <string name="shortcut_bar_buttons">Shortcut Bar Actions</string>
-    <string name="shortcut_bar_buttons_summary">Choose which actions appear in the shortcut bar.</string>
+    <string name="bottom_bar_buttons">Bottom Bar Actions</string>
+    <string name="bottom_bar_buttons_summary">Choose which actions appear in the bottom bar.</string>
     <string name="crop_margins">Hide Margins</string>
     <string name="show_margins">Show Margins</string>
     <string name="always_hide_margins">Always Hide Page Margins</string>
@@ -871,7 +876,7 @@
     <string name="send_crash_report_message">The report contains the following: (STACK_TRACE, APP_VERSION_CODE, APP_VERSION_NAME, USER_CRASH_DATE, PACKAGE_NAME, ANDROID_VERSION, PHONE_MODEL, LOGCAT, AVAILABLE_MEM_SIZE)</string>
     <string name="send">Send</string>
     <string name="no">No</string>
-    <string name="toggle_shortcuts">Toggle Shortcuts</string>
+    <string name="toggle_bottom_bar">Toggle Bottom Bar</string>
     <string name="file_properties">File Properties</string>
     <string name="pdf_pages">Pages</string>
     <string name="pdf_subject">Subject</string>
@@ -900,8 +905,6 @@
     <string name="storage_permission_grant">Allow Access</string>
     <string name="home_recent_permission_message">Some recent documents cannot be checked without file access. Allow access so MJ PDF can check and open them if they are still available.</string>
     <string name="home_permission_card_message">Allow file access to build your library from the PDFs on this device.</string>
-    <string name="home_scan_setup_message">Choose where MJ PDF should look for PDF files to build your library.</string>
-    <string name="home_scan_setup_button">Scan for PDFs</string>
     <string name="home_scan_choice_title">Scan for PDFs</string>
     <string name="home_scan_choice_whole_device">Scan whole device (recommended)</string>
     <string name="home_scan_choice_selected_locations">Scan selected locations</string>

@@ -10,6 +10,7 @@ import com.github.barteksc.pdfviewer.util.FitPolicy
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.PageFitPolicy
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.ReadingMode
 import com.gitlab.mudlej.MjPdfReader.data.resolveReadingLayout
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
@@ -135,9 +136,9 @@ class MatrixResolverTest : SettingsTestCase() {
             SettingsDialog.assertNoneWithin()
             SettingsPrefs.assertUnset(Preferences.tapToTurnKey)
 
-            openChoiceDialog(SettingsStrings.of(R.string.reading_mode_title))
-            SettingsDialog.pickChoice(SettingsStrings.of(R.string.reading_mode_single_page))
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.open(SettingsStrings.of(R.string.reading_mode_title))
+            ReadingModeDialogRobot.pick(ReadingMode.SINGLE_PAGE)
+            ReadingModeDialogRobot.awaitGone()
 
             SettingsScreen.awaitEnabled(tapToTurn, true)
             SettingsPrefs.assertUnset(Preferences.tapToTurnKey)

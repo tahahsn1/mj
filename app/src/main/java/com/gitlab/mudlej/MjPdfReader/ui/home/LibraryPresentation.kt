@@ -12,7 +12,6 @@ internal class LibraryPresentation(
     private val pref: Preferences,
     private val libraryController: HomeLibraryController,
     private val hasFullAccess: () -> Boolean,
-    private val showScanSetup: () -> Boolean,
     private val notesFinder: LibraryNotesFinder? = null,
 ) {
     private var committed: Plan? = null
@@ -44,7 +43,6 @@ internal class LibraryPresentation(
         val sort: HomeSort,
         val blocked: Boolean,
         val hasFullAccess: Boolean,
-        val showScanSetup: Boolean,
     )
 
     internal class Planned(
@@ -56,7 +54,7 @@ internal class LibraryPresentation(
 
     fun inputs(): Inputs = Inputs(
         currentFilter(), pref.getLibraryFilter(), libraryController.librarySort(),
-        interacting || selecting, hasFullAccess(), showScanSetup(),
+        interacting || selecting, hasFullAccess(),
     )
 
     fun committed(): Plan? = committed
@@ -106,7 +104,7 @@ internal class LibraryPresentation(
             order, items,
             buildSections(
                 filter, notesProgress ?: progressFor(index), items.isEmpty(),
-                { inputs.hasFullAccess }, { inputs.showScanSetup }, libraryFilter,
+                { inputs.hasFullAccess }, libraryFilter,
             ),
             canonical, index.generation, index.revision,
         )
@@ -184,15 +182,13 @@ internal class LibraryPresentation(
             progress: ScanProgress?,
             itemsEmpty: Boolean,
             hasFullAccess: () -> Boolean,
-            showScanSetup: () -> Boolean,
             libraryFilter: LibraryFilter = LibraryFilter.NONE,
         ): List<HomeSection> = buildList {
             if (!hasFullAccess()) add(HomeSection.PermissionCard())
-            else if (showScanSetup()) add(HomeSection.ScanSetupCard)
             if (libraryFilter != LibraryFilter.NONE) add(HomeSection.ActiveFilter(libraryFilter))
             val shownProgress = progress?.takeIf { filter == ListFilter.ALL || it is ScanProgress.FindingNotes }
             shownProgress?.let { add(HomeSection.ScanProgressRow(it)) }
-            if (itemsEmpty && shownProgress == null && !showScanSetup()) {
+            if (itemsEmpty && shownProgress == null) {
                 add(
                     when {
                         libraryFilter == LibraryFilter.NOT_STARTED -> HomeSection.EmptyState(

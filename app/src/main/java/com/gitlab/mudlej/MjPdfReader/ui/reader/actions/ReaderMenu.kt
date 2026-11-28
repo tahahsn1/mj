@@ -21,7 +21,7 @@ class ReaderMenu(
     private val hasFile: () -> Boolean,
     private val pref: Preferences,
     private val navigationHistorySnackbar: NavigationHistorySnackbar,
-    private val toggleSecondBar: () -> Unit,
+    private val toggleBottomBar: () -> Unit,
 ) {
 
     private var iconsPrewarmed = false
@@ -128,12 +128,12 @@ class ReaderMenu(
         return listOfNotNull(
             action(ConfigurableAction.INCOGNITO),
             ReaderAction(
-                R.string.toggle_shortcuts,
+                R.string.toggle_bottom_bar,
                 R.drawable.ic_awesome,
                 visible = hasFile(),
-                checked = pref.getSecondBarEnabled(),
+                checked = pref.getBottomBarEnabled(),
             ) {
-                toggleSecondBar()
+                toggleBottomBar()
             },
             action(ConfigurableAction.SETTINGS),
             action(ConfigurableAction.ABOUT),
