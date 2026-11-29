@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.annotation.IdRes
 import androidx.test.core.app.ActivityScenario
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
@@ -29,7 +30,8 @@ class AboutRobot : Robot() {
     }
 
     override fun awaitShown(timeoutMs: Long) {
-        awaitDisplayed(R.id.versionChip, timeoutMs)
+        Screens.awaitResumed(AboutActivity::class.java, timeoutMs)
+        Await.until("the About screen is laid out", timeoutMs) { readView(R.id.versionChip) { it.isLaidOut } }
     }
 
     fun assertShown(): AboutRobot {
