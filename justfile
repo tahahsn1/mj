@@ -128,6 +128,10 @@ e2e-restart-scenario serial id: _require-native
 e2e-full *serials: _require-native
     @python3 {{ quote(root / "testing/runner/fleet.py") }} --full {{ prepend("--serial ", serials) }}
 
+# After adding a language and its names to LANGUAGES in tools/translation-languages.py: redraws the README languages card in assets/translations/.
+translation-languages:
+    @python3 {{ quote(root / "tools/translation-languages.py") }}
+
 # ---------------------------------------------------------------- screenshots --
 
 # To refresh the screenshots: builds and installs the debug APK on one emulator, writes framed WebP files to assets/screenshots/.
