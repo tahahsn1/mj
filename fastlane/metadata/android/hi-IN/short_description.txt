@@ -1,1 +1,1 @@
-एक सरल PDF व्यूअर
+A simple PDF viewer
