@@ -146,7 +146,22 @@ Counts are non-blank, non-comment lines in the repository. They leave out upstre
 
 ## Contributing
 - **Bugs and requests**: open an issue on [GitHub](https://github.com/mudlej/mj_pdf/issues), the same place the app's Report a Bug or Request a Feature row opens.
-- **Translations**: MJ PDF is available in 18 languages: Arabic, Chinese (Simplified), Chinese (Traditional), Czech, Dutch, English, French, German, Hindi, Italian, Japanese, Persian, Polish, Portuguese (Brazil), Russian, Spanish, Turkish and Ukrainian. To add or improve one, join the project on [Crowdin](https://crowdin.com/project/mj_pdf). No git needed.
+- **Translations**: see [Translations](#translations) below.
+
+## Translations
+<div align="center">
+
+<a href="https://crowdin.com/project/mj_pdf"><img src="assets/translations/progress.svg" width="720" alt="Translation progress for each of MJ PDF's languages"/></a>
+
+</div>
+
+MJ PDF is translated by its community on [Crowdin](https://crowdin.com/project/mj_pdf). You only need a browser, no git or coding.
+
+1. Open the [MJ PDF project](https://crowdin.com/project/mj_pdf) and sign in.
+2. Pick your language and start translating.
+3. Your work ships in the next release.
+
+Missing your language? [Open an issue](https://github.com/mudlej/mj_pdf/issues) and it will be added.
 
 ## Authors and acknowledgment
 - MJ PDF is made by [Mudlej](https://mudlej.com). The full story is on the [official page](https://mudlej.com/projects/mj-pdf).
