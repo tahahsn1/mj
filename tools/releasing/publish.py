@@ -10,8 +10,7 @@ from releasing import archive, checks, project, screenshots, verify
 from releasing.project import Version
 from releasing.stores import GITLAB_PROJECT
 
-GITLAB_URL = f"https://gitlab.com/{GITLAB_PROJECT}.git"
-GLAB_CREDENTIALS = "credential.helper=!glab auth git-credential"
+GITLAB_URL = f"git@gitlab.com:{GITLAB_PROJECT}.git"
 ASSET_LABELS = {
     "mj-pdf-arm64.apk": "APK (ARM 64, supports 99% of phones)",
     "mj-pdf-universal.apk": "APK (Universal, supports all phones)",
@@ -46,7 +45,7 @@ def asset_arguments(version: Version, signed: Path) -> list[str]:
 
 
 def remote_commit(reference: str) -> str | None:
-    output = project.git("-c", GLAB_CREDENTIALS, "ls-remote", GITLAB_URL, reference, f"{reference}^{{}}")
+    output = project.git("ls-remote", GITLAB_URL, reference, f"{reference}^{{}}")
     return peeled_commit(output, reference)
 
 
@@ -135,7 +134,7 @@ def tag_and_push(version: Version) -> list[str]:
     if remote and remote != head:
         raise RuntimeError(f"GitLab already has {version.tag} at {remote[:8]}, a published tag is never moved")
     if not remote:
-        project.git("-c", GLAB_CREDENTIALS, "push", GITLAB_URL, f"refs/tags/{version.tag}")
+        project.git("push", GITLAB_URL, f"refs/tags/{version.tag}")
         done.append(f"pushed {version.tag} to GitLab")
     return done
 
