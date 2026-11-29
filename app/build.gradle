@@ -176,6 +176,21 @@ androidComponents {
     }
 }
 
+tasks.matching {
+    it.name ==~ /strip(Release|Benchmark)DebugSymbols|extract(Release|Benchmark)NativeDebugMetadata/
+}.configureEach {
+    def sdk = androidComponents.sdkComponents.sdkDirectory
+    def ndkVersion = android.ndkVersion
+    doFirst {
+        def ndk = sdk.get().dir("ndk/$ndkVersion").asFile
+        if (!ndk.isDirectory()) {
+            throw new GradleException("No NDK $ndkVersion at $ndk, so Gradle can strip no native library and " +
+                "write no native debug symbols. Install it with: sdkmanager --sdk_root=${sdk.get().asFile} " +
+                "'ndk;$ndkVersion'")
+        }
+    }
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }

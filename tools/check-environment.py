@@ -289,6 +289,8 @@ def collect_items(require_test_pdf_tools: bool = False) -> list[Item]:
         sdk_part_item(f"Android build tools {BUILD_TOOLS_VERSION}", sdk, f"build-tools/{BUILD_TOOLS_VERSION}",
                       f"build-tools;{BUILD_TOOLS_VERSION}"),
         ndk_item(sdk),
+        sdk_part_item(f"Android NDK {PINNED_NDK_VERSION} for Gradle", sdk, f"ndk/{PINNED_NDK_VERSION}",
+                      f"ndk;{PINNED_NDK_VERSION}"),
         requests_item(),
         cryptography_item(),
         jarsigner_item(),

@@ -183,6 +183,9 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         for path in missing:
             print(f"Missing {path}", file=sys.stderr)
+        if args.symbols in missing:
+            print("Gradle writes the symbols zip only when it finds the pinned NDK under its SDK, "
+                  "run python3 tools/check-environment.py", file=sys.stderr)
         return 2
     problems = check(apks, args.symbols)
     for problem in problems:
