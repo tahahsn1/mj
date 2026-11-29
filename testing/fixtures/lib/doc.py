@@ -101,6 +101,7 @@ class Page:
     def __init__(self, doc, size):
         self.doc = doc
         self.width, self.height = size
+        self.box_origin = (0, 0)
         self.ops = []
         self.annots = []
         self.fonts_used = set()
@@ -434,10 +435,11 @@ class Document:
                 a["P"] = pref
                 annot_refs.append(w.add(a))
 
+            ox, oy = page.box_origin
             pdict = {
                 "Type": Name("Page"),
                 "Parent": pages_ref,
-                "MediaBox": [0, 0, page.width, page.height],
+                "MediaBox": [ox, oy, ox + page.width, oy + page.height],
                 "Resources": resources,
                 "Contents": cref,
             }

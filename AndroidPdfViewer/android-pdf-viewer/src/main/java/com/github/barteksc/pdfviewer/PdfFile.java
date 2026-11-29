@@ -728,6 +728,10 @@ class PdfFile implements ViewportMath.Layout {
         }
     }
 
+    public boolean hasPageGeometry(int pageIndex) {
+        return pageIndex >= 0 && pageIndex < pageGeometries.length() && pageGeometries.get(pageIndex) != null;
+    }
+
     public void ensurePageGeometry(int pageIndex) {
         if (pageIndex >= 0 && pageIndex < pageGeometries.length()
                 && pageGeometries.get(pageIndex) != null) {

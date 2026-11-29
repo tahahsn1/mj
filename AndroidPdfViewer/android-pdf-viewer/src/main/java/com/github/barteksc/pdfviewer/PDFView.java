@@ -854,6 +854,7 @@ public class PDFView extends RelativeLayout {
     private LinkTarget linkTarget;
 
     private int linkTargetRequest;
+    private int pageGeometryRequest;
 
     private long linkTargetHoldMs = LinkTarget.HOLD_MS;
 
@@ -1973,36 +1974,73 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean jumpToLinkDestination(int page, Float pdfX, Float pdfY) {
-        if (pdfFile == null || pdfY == null) {
+        if (pdfFile == null || pdfY == null || getWidth() <= 0 || getHeight() <= 0) {
             return false;
         }
-        page = pdfFile.determineValidPageNumberFrom(page);
-        boolean hasX = pdfX != null;
-        float x = hasX ? pdfX : 0f;
-        float y = pdfY;
-        if (!jumpToPagePoint(page, x, y, hasX)) {
-            return false;
-        }
-        showLinkTarget(page, x, y, hasX);
+        final int target = pdfFile.determineValidPageNumberFrom(page);
+        final boolean hasX = pdfX != null;
+        final float x = hasX ? pdfX : 0f;
+        final float y = pdfY;
+        afterPageGeometry(target, new Runnable() {
+            @Override
+            public void run() {
+                if (!jumpToPagePoint(target, x, y, hasX)) {
+                    jumpTo(target);
+                    return;
+                }
+                showLinkTarget(target, x, y, hasX);
+            }
+        });
         return true;
     }
 
-    public boolean jumpToPdfRect(int page, float left, float bottom, float right, float top) {
-        if (pdfFile == null) {
+    public boolean jumpToPdfRect(int page, final float left, final float bottom, final float right,
+                                 final float top) {
+        if (pdfFile == null || getWidth() <= 0 || getHeight() <= 0) {
             return false;
         }
-        page = pdfFile.determineValidPageNumberFrom(page);
-        float x = Math.min(left, right);
-        float y = Math.max(bottom, top);
-        if (!jumpToPagePoint(page, x, y, true)) {
-            return false;
-        }
-        linkTargetRequest++;
-        linkTarget = new LinkTarget(page, LinkTarget.paddedRect(left, bottom, right, top, LINK_TARGET_RECT_PAD),
-                LinkTarget.KIND_RECT, SystemClock.uptimeMillis());
-        invalidate();
-        publishDebugState();
+        final int target = pdfFile.determineValidPageNumberFrom(page);
+        afterPageGeometry(target, new Runnable() {
+            @Override
+            public void run() {
+                if (!jumpToPagePoint(target, Math.min(left, right), Math.max(bottom, top), true)) {
+                    jumpTo(target);
+                    return;
+                }
+                linkTargetRequest++;
+                linkTarget = new LinkTarget(target,
+                        LinkTarget.paddedRect(left, bottom, right, top, LINK_TARGET_RECT_PAD),
+                        LinkTarget.KIND_RECT, SystemClock.uptimeMillis());
+                invalidate();
+                publishDebugState();
+            }
+        });
         return true;
+    }
+
+    private void afterPageGeometry(final int page, final Runnable jump) {
+        final PdfFile file = pdfFile;
+        final int request = ++pageGeometryRequest;
+        if (file.hasPageGeometry(page)) {
+            jump.run();
+            return;
+        }
+        Thread thread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                file.ensurePageGeometry(page);
+                post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (request != pageGeometryRequest || pdfFile != file || recycled) {
+                            return;
+                        }
+                        jump.run();
+                    }
+                });
+            }
+        }, "pdf-page-geometry");
+        thread.start();
     }
 
     private boolean jumpToPagePoint(int page, float x, float y, boolean hasX) {

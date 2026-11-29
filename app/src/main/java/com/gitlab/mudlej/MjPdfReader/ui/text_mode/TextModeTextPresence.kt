@@ -2,19 +2,15 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.text_mode
 
-import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
-
 object TextModeTextPresence {
 
-    fun hasText(extractor: PdfExtractor): Boolean? {
-        val pageCount = runCatching { extractor.getPageCount() }.getOrNull() ?: return null
-        return hasText(pageCount, extractor::getPageCharCount)
-    }
-
-    fun hasText(pageCount: Int, charCount: (pageNumber: Int) -> Int?): Boolean? {
+    suspend fun hasText(pageCount: Int, charCount: suspend (pageNumber: Int) -> Int?): Boolean? {
         if (pageCount <= 0) return null
+        val sampled = DocumentTextProfileBuilder.samplePageIndexes(pageCount)
+        val sampledSet = sampled.toSet()
+        val order = sampled.asSequence() + (0 until pageCount).asSequence().filterNot(sampledSet::contains)
         var unknown = false
-        for (pageIndex in DocumentTextProfileBuilder.samplePageIndexes(pageCount)) {
+        for (pageIndex in order) {
             val count = charCount(pageIndex + 1)
             if (count == null) {
                 unknown = true

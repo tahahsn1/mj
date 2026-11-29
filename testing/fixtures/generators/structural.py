@@ -100,7 +100,7 @@ EDGE_LINKS = [(0, 3), (1, 4)]
 
 LINK_RGB = (0.0, 0.0, 0.6)
 
-DEST_PAGES = 6
+DEST_PAGES = 8
 DEST_NOTE_RECT = (220.0, 387.0, 392.0, 405.0)
 DEST_BLANK_RECT = (220.0, 337.0, 392.0, 355.0)
 DEST_NOTE_PAGE = 2
@@ -111,12 +111,18 @@ DEST_NOTE_TEXT = "1. The footnote this link points at, low on its page."
 DEST_BLANK_PAGE = 1
 DEST_BLANK_AT = (None, 300.0)
 DEST_URI_PAGE = 3
+DEST_RAISED_PAGE = 6
+DEST_RAISED_ORIGIN_Y = 200.0
+DEST_RAISED_RECT = (220.0, 287.0, 392.0, 305.0)
+DEST_RAISED_AT = (72.0, DEST_RAISED_ORIGIN_Y + 194.0)
+DEST_RAISED_BASELINE = DEST_RAISED_ORIGIN_Y + 180.0
+DEST_RAISED_TEXT = "2. The note on a page whose box starts 200 points up."
 DEST_URI_RECT = (72.0, 150.0, 300.0, 168.0)
 DEST_URI = "https://example.com/destination"
 DEST_OUTLINE = [
     ("Footnote one", DEST_NOTE_PAGE, DEST_NOTE_AT),
     ("Empty area", DEST_BLANK_PAGE, DEST_BLANK_AT),
-    ("Last page", 5, None),
+    ("Page six", 5, None),
 ]
 
 
@@ -433,12 +439,20 @@ def _edge_link(root):
 
 def _link_destination(root):
     d = Document(title="Link Destination Document", author="A. Writer")
-    for i in range(DEST_PAGES):
+    for i in range(DEST_RAISED_PAGE):
+        _text_page(d, i)
+    raised = d.add_page()
+    raised.box_origin = (0, DEST_RAISED_ORIGIN_Y)
+    raised.text(72, DEST_RAISED_ORIGIN_Y + raised.height - 60, f"Page {DEST_RAISED_PAGE + 1}",
+                font="serif-bold", size=13)
+    raised.text(DEST_RAISED_AT[0], DEST_RAISED_BASELINE, DEST_RAISED_TEXT, font="serif", size=DEST_NOTE_SIZE)
+    for i in range(DEST_RAISED_PAGE + 1, DEST_PAGES):
         _text_page(d, i)
     source = d.pages[0]
     rows = [
         (DEST_NOTE_RECT, "See note 1", DEST_NOTE_PAGE, DEST_NOTE_AT),
         (DEST_BLANK_RECT, "See the blank area", DEST_BLANK_PAGE, DEST_BLANK_AT),
+        (DEST_RAISED_RECT, "See note 2", DEST_RAISED_PAGE, DEST_RAISED_AT),
     ]
     for rect, label, target, at in rows:
         x0, y0, x1, y1 = rect
@@ -463,10 +477,12 @@ def _link_destination(root):
     d.save(path)
     manifest.register(
         "link-destination.pdf", path,
-        "6 pages. Page index 0 carries two internal links whose XYZ "
+        "8 pages. Page index 0 carries three internal links whose XYZ "
         "destinations name a point low on the target page rather than its top. "
         "The first lands on a one line footnote, the second on an empty area "
-        "with no x, so the reader falls back to a band across the page. Page "
+        "with no x, so the reader falls back to a band across the page, the "
+        "third on a one line note on page index 6, whose MediaBox starts 200 "
+        "points up, so the jump must use the page's real box. Page "
         "index 3 carries one URI link low on the page, and the outline points at "
         "the same footnote and empty area, plus one entry with no point",
         pages=DEST_PAGES, link_annotations=counted,
@@ -478,6 +494,11 @@ def _link_destination(root):
         blank_link_destination=f"page index {DEST_BLANK_PAGE} at y {DEST_BLANK_AT[1]}, x null",
         uri_link=f"{DEST_URI} on page index {DEST_URI_PAGE}, rect {list(DEST_URI_RECT)}",
         outline_entries=[f"{t} -> page index {p} at {a}" for t, p, a in DEST_OUTLINE],
+        raised_link_rect_pdf_points=list(DEST_RAISED_RECT),
+        raised_link_destination=f"page index {DEST_RAISED_PAGE} at x {DEST_RAISED_AT[0]} y {DEST_RAISED_AT[1]}",
+        raised_media_box=[0.0, DEST_RAISED_ORIGIN_Y, 612.0, DEST_RAISED_ORIGIN_Y + 792.0],
+        raised_note_text=DEST_RAISED_TEXT,
+        raised_note_baseline_points=DEST_RAISED_BASELINE,
         page_size_points=[612.0, 792.0],
-        deepest_page_used=f"index {max(DEST_NOTE_PAGE, DEST_BLANK_PAGE)}",
+        deepest_page_used=f"index {DEST_RAISED_PAGE}",
     ).tag("structural")

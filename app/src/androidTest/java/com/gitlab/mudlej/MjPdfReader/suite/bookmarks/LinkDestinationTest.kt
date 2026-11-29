@@ -104,6 +104,31 @@ class LinkDestinationTest {
     }
 
     @Test
+    @TestId("BMK-64")
+    fun aFirstJumpToAPageWhoseBoxStartsAboveZeroLandsOnThePoint() {
+        ActivityScenario.launch<MainActivity>(BookmarksReader.viewIntent(BookmarksFixtures.LINK_DESTINATION)).use {
+            reader.awaitReady()
+            holdLinkTarget(LONG_HOLD_MS)
+
+            reader.tapAtPageFraction(LINK_X_FRACTION, raisedLinkYFraction(), syncMainThread = false)
+
+            val landed = awaitLinkTarget(BookmarksFixtures.LINK_DESTINATION_RAISED_PAGE_INDEX)
+            assertEquals(BookmarksFixtures.LINK_DESTINATION_RAISED_PAGE_INDEX as Int?, landed.page)
+            assertDestinationNearTheTop(landed, raisedBoxY(BookmarksFixtures.LINK_DESTINATION_RAISED_Y_POINTS))
+
+            val pageRect = landed.pageRect!!
+            val target = landed.linkTargetRect
+                ?: throw AssertionError("The link target has no rectangle: ${landed.raw}")
+            assertEquals("the note line is highlighted, not a band", "line", landed.linkTargetKind)
+            val baseline = screenY(pageRect, raisedBoxY(BookmarksFixtures.LINK_DESTINATION_RAISED_BASELINE_POINTS))
+            assertTrue(
+                "the highlight covers the note baseline at $baseline, it is $target",
+                target.top < baseline && target.bottom > baseline,
+            )
+        }
+    }
+
+    @Test
     @TestId("BMK-60")
     fun aLinkToAnEmptyAreaLandsOnItAndHighlightsABandAcrossThePage() {
         ActivityScenario.launch<MainActivity>(BookmarksReader.viewIntent(BookmarksFixtures.LINK_DESTINATION)).use {
@@ -240,6 +265,11 @@ class LinkDestinationTest {
 
     private fun noteLinkYFraction(): Float = 1f - (BookmarksFixtures.LINK_DESTINATION_NOTE_RECT_BOTTOM_POINTS +
         BookmarksFixtures.LINK_DESTINATION_NOTE_RECT_TOP_POINTS) / 2f / BookmarksFixtures.LINK_PAGE_HEIGHT_POINTS
+
+    private fun raisedLinkYFraction(): Float = 1f - (BookmarksFixtures.LINK_DESTINATION_RAISED_RECT_BOTTOM_POINTS +
+        BookmarksFixtures.LINK_DESTINATION_RAISED_RECT_TOP_POINTS) / 2f / BookmarksFixtures.LINK_PAGE_HEIGHT_POINTS
+
+    private fun raisedBoxY(yPoints: Float): Float = yPoints - BookmarksFixtures.LINK_DESTINATION_RAISED_ORIGIN_Y_POINTS
 
     private fun blankLinkYFraction(): Float = 1f - (BookmarksFixtures.LINK_DESTINATION_BLANK_RECT_BOTTOM_POINTS +
         BookmarksFixtures.LINK_DESTINATION_BLANK_RECT_TOP_POINTS) / 2f / BookmarksFixtures.LINK_PAGE_HEIGHT_POINTS

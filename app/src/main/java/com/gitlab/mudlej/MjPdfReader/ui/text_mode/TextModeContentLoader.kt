@@ -204,8 +204,13 @@ class TextModeContentLoader(
     }
 
     suspend fun hasText(): Boolean? = withContext(Dispatchers.IO) {
-        extractionMutex.withLock {
-            if (isClosing || !::pdfExtractor.isInitialized) null else TextModeTextPresence.hasText(pdfExtractor)
+        val pages = extractionMutex.withLock {
+            if (isClosing || !::pdfExtractor.isInitialized) 0 else pageCount
+        }
+        TextModeTextPresence.hasText(pages) { pageNumber ->
+            extractionMutex.withLock {
+                if (isClosing) null else pdfExtractor.getPageCharCount(pageNumber)
+            }
         }
     }
 
