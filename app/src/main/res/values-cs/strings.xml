@@ -1,6 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!-- Written by Mudlej. License is GPLv3. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-
     <string name="pick_file">Vybrat soubor</string>
     <string name="toast_pick_file_error">Soubor se nepodařilo vybrat! Zkontrolujte správce souborů v telefonu.</string>
     <string name="toast_http_code_error">Vzdálený server odpověděl chybou.</string>
@@ -11,7 +11,6 @@
     <string name="action_about">O aplikaci</string>
     <string name="intro">Znovu zobrazit úvod</string>
     <string name="myLicense">Licence</string>
-
     <string name="intro_welcome_title">Vítejte v MJ PDF</string>
     <string name="intro_welcome_tagline">Rychlá, jednoduchá a výkonná čtečka PDF</string>
     <string name="intro_welcome_privacy">Soukromí. Vaše data zůstávají ve vašem zařízení.</string>
@@ -45,7 +44,6 @@
     <string name="intro_next">Další</string>
     <string name="intro_get_started">Začít</string>
     <string name="privacy">Zásady ochrany soukromí</string>
-
     <string name="whats_new_title">Co je nového</string>
     <string name="whats_new_intro">Nový vzhled a spousta vašich přání: kompletní redesign, textový režim s obrázky, poznámky kamkoli na stránce a chytřejší knihovna.</string>
     <string name="whats_new_v3_intro">Dosud největší aktualizace. Nová domovská obrazovka, anotační nástroje a přepracování téměř všech částí aplikace.</string>
@@ -59,17 +57,17 @@
     <string name="whats_new_redesign_title">Material 3 Expressive</string>
     <string name="whats_new_redesign_body">Každá obrazovka má nový vzhled a aplikace má novou ikonu.</string>
     <string name="whats_new_color_themes_title">Barevné motivy</string>
-    <string name="whats_new_color_themes_body">Použijte dynamické barvy zařízení, barvy MJ PDF nebo jeden z dvanácti připravených motivů.</string>
     <string name="whats_new_bottom_bar_title">Spodní panel</string>
     <string name="whats_new_bottom_bar_body">Panel zkratek je teď přes celou šířku dole, na dosah palce. Zapnete ho přepínačem Přepnout spodní panel v nabídce čtečky.</string>
+    <string name="whats_new_color_themes_body">Použijte dynamické barvy zařízení, barvy MJ PDF nebo jeden z dvanácti připravených motivů.</string>
     <string name="whats_new_text_mode_title">Textový režim s obrázky</string>
     <string name="whats_new_text_mode_body">Nadpisy, kód, obrázky, grafy a naskenované stránky se teď zobrazují v textovém režimu, který se navíc otevírá rychleji.</string>
     <string name="whats_new_sharp_text_title">Ostřejší text</string>
     <string name="whats_new_sharp_text_body">Stránky se vykreslují v rozlišení vaší obrazovky, takže text zůstává ostrý.</string>
     <string name="whats_new_dark_images_title">Fotografie na tmavých stránkách</string>
-    <string name="whats_new_dark_images_body">Fotografie si zachovají skutečné barvy, i když tmavý motiv PDF obrací text.</string>
     <string name="whats_new_exact_links_title">Odkazy míří přesně</string>
     <string name="whats_new_exact_links_body">Odkazy a položky obsahu skočí na přesný řádek a krátce ho zvýrazní.</string>
+    <string name="whats_new_dark_images_body">Fotografie si zachovají skutečné barvy, i když tmavý motiv PDF obrací text.</string>
     <string name="whats_new_section_notes">Zvýraznění a poznámky</string>
     <string name="whats_new_sticky_notes_title">Poznámky kamkoli</string>
     <string name="whats_new_sticky_notes_body">Umístěte poznámku kamkoli na stránku. Otevřou se i poznámky a komentáře z jiných aplikací.</string>
@@ -86,9 +84,7 @@
     <string name="whats_new_reader_menu_body">V Přizpůsobení ovládacích prvků zvolte, které akce nabídka čtečky zobrazuje a v jakém pořadí.</string>
     <string name="whats_new_your_apps_title">Vaše aplikace</string>
     <string name="whats_new_your_apps_body">Zvolte webový vyhledávač a výchozí překladovou aplikaci.</string>
-
     <string name="features_title">Funkce aplikace</string>
-
     <string name="features_topic_home">Domovská stránka a knihovna</string>
     <string name="features_topic_home_subtitle">Karty, stavy, prohledávání, hledání a statistiky</string>
     <string name="features_home_tabs_title">Tři karty</string>
@@ -117,7 +113,6 @@
     <string name="features_home_stats_body">V domovské nabídce otevřete Statistiky knihovny. Zobrazují:\nÚložiště využité vašimi PDF.\nPřečtené stránky.\nPočet pro každý stav čtení.</string>
     <string name="features_home_disable_title">Přeskočení domovské obrazovky</string>
     <string name="features_home_disable_body">Vyhovovalo vám staré chování? Volba Vypnout domovskou knihovnu v pokročilém nastavení zajistí, že aplikace po spuštění rovnou otevře systémový výběr souborů.</string>
-
     <string name="features_topic_reading">Čtení</string>
     <string name="features_topic_reading_subtitle">Režimy, posouvání, automatické posouvání a celá obrazovka</string>
     <string name="features_reading_modes_title">Režimy čtení</string>
@@ -154,7 +149,6 @@
     <string name="features_reading_online_body">Pomocí akce Online PDF otevřete dokument PDF přímo z adresy URL.</string>
     <string name="features_reading_quality_title">Kvalita vykreslování</string>
     <string name="features_reading_quality_body">Vysoce kvalitní vykreslování, vyhlazování hran a maximální přiblížení lze nastavit pro ostřejší stránky nebo nižší spotřebu paměti.</string>
-
     <string name="features_topic_annotation">Zvýraznění a anotace</string>
     <string name="features_topic_annotation_subtitle">Výběr, zvýraznění, poznámky, podpis a formuláře</string>
     <string name="features_annotation_select_title">Výběr textu</string>
@@ -177,7 +171,6 @@
     <string name="features_annotation_saving_body">Změny uložte přímo do souboru nebo jako novou kopii.\nAplikace zapisuje přímo do souboru, kdykoli může, a o jeho vyhledání vás požádá jen tehdy, když to opravdu není možné.</string>
     <string name="features_annotation_recovery_title">Obnovení po selhání</string>
     <string name="features_annotation_recovery_body">Neuložená zvýraznění se průběžně zaznamenávají.\nPokud dojde k násilnému ukončení aplikace, při příštím otevření dokumentu je obnovte nebo zahoďte.</string>
-
     <string name="features_topic_navigation">Navigace a hledání</string>
     <string name="features_topic_navigation_subtitle">Obsah, záložky, historie, odkazy a hledání</string>
     <string name="features_navigation_toc_title">Obsah</string>
@@ -190,7 +183,6 @@
     <string name="features_navigation_links_body">Odkazy v PDF vedou na přesný řádek, na který míří, a ten se krátce zvýrazní.\nPo otevření odkazu vás tlačítko vrátí přesně tam, odkud jste přišli.\nOdkazy v souboru vypíšou všechny odkazy v dokumentu.</string>
     <string name="features_navigation_search_title">Hledání v PDF</string>
     <string name="features_navigation_search_body">Výsledky se objevují už při procházení dokumentu a ukazují okolní text.\nKaždá shoda na viditelných stránkách je označena, aktuální oranžově.\nOtevření shody ji vycentruje a přiblíží a tlačítko vás vrátí k výsledkům tam, kde jste skončili.\nPísmena s diakritikou lze porovnat s písmeny bez ní.</string>
-
     <string name="features_topic_tools">Nástroje</string>
     <string name="features_topic_tools_subtitle">Snímek obrazovky, tisk, sdílení, získávání textu a další</string>
     <string name="features_tools_screenshot_title">Snímek obrazovky</string>
@@ -213,7 +205,6 @@
     <string name="features_tools_open_body">Otevřete jiný soubor nebo online adresu URL bez opuštění čtečky.</string>
     <string name="features_tools_password_title">Chráněná PDF</string>
     <string name="features_tools_password_body">U souborů chráněných heslem se aplikace jednou zeptá na heslo.\nMůžete jí dovolit, aby si je zapamatovala.</string>
-
     <string name="features_topic_privacy">Soukromí a data</string>
     <string name="features_topic_privacy_subtitle">Inkognito, historie, hesla a zálohování</string>
     <string name="features_privacy_local_title">Vše zůstává ve vašem zařízení</string>
@@ -234,7 +225,6 @@
     <string name="features_privacy_backup_body">Exportovat nastavení a historii zapíše soubor zálohy s vybranými částmi: nastavením, historií čtení a případně uloženými hesly.\nImportujte jej na libovolném zařízení.</string>
     <string name="features_privacy_auto_backup_title">Automatická denní záloha</string>
     <string name="features_privacy_auto_backup_body">Vyberte Složku záloh a aplikace do ní každý den exportuje nastavení a historii čtení.\nHesla se automaticky nikdy nezahrnují.</string>
-
     <string name="features_topic_custom">Přizpůsobení</string>
     <string name="features_topic_custom_subtitle">Motivy, tlačítka a zapamatování nastavení dokumentů</string>
     <string name="features_custom_colors_title">Motivy a dynamické barvy</string>
@@ -252,11 +242,9 @@
     <string name="results">Všechny výsledky</string>
     <string name="search_no_results">Nebyly nalezeny žádné výsledky</string>
     <string name="ok">OK</string>
-
     <string name="libs">Knihovny s otevřeným zdrojovým kódem</string>
     <string name="code">Zdrojový kód</string>
     <string name="report_issue">Nahlásit chybu nebo navrhnout funkci</string>
-
     <string name="share">Sdílet</string>
     <string name="share_file">Sdílet</string>
     <string name="share_link_option">Sdílet odkaz</string>
@@ -276,7 +264,6 @@
     <string name="about_group_discover">Objevte</string>
     <string name="about_group_open_source">Open source a soukromí</string>
     <string name="author_info">Informace o autorovi</string>
-
     <string name="file_metadata">Vlastnosti souboru</string>
     <string name="quality">Vysoce kvalitní vykreslování</string>
     <string name="quality_summary">Vykreslovat stránky s věrnějšími barvami pomocí ARGB_8888 místo RGB_565. Může být pomalejší a využívat více paměti.</string>
@@ -324,8 +311,10 @@
     <string name="translate_with_summary">Vyberte způsob překladu vybraného textu</string>
     <string name="translation_mode_installed_apps">Nainstalované aplikace</string>
     <string name="translation_mode_web_translator">Webový překladač</string>
+    <string name="translation_app_title">Překladová aplikace</string>
+    <string name="translation_app_ask">Zeptat se pokaždé</string>
+    <string name="translation_app_always">Vždy použít tuto aplikaci</string>
     <string name="translation_engine_title">Překladová služba</string>
-
     <string name="translation_engine_custom">Vlastní adresa URL</string>
     <string name="translation_engine_unstable">%1$s (nestabilní)</string>
     <string name="translation_target_language_title">Cílový jazyk</string>
@@ -543,15 +532,15 @@
     <string name="failed_to_highlight_search_result">Výsledek hledání se nepodařilo zvýraznit</string>
     <string name="pdf_title">Název</string>
     <string name="pdf_author">Autor</string>
-
     <string name="file_opening_error">Dokument PDF se nepodařilo otevřít. Soubor mohl být přesunut nebo smazán, případně k němu MJ PDF již nemá přístup.</string>
     <string name="protected_pdf">Chráněný dokument PDF</string>
     <string name="enter_password">Zadejte správné heslo pro otevření dokumentu:</string>
     <string name="wrong_password">Nesprávné heslo.</string>
-
     <string name="keep_screen_on">Ponechat obrazovku zapnutou</string>
     <string name="keep_screen_on_summary">Zabránit uspání obrazovky při čtení.</string>
     <string name="space_between_pages">Zobrazovat mezeru mezi stránkami</string>
+    <string name="rounded_page_corners">Zaoblit rohy stránek</string>
+    <string name="rounded_page_corners_summary">Automaticky vypnuto na celé obrazovce a když jsou okraje skryté</string>
     <string name="privacy_info">Vaše dokumenty PDF a údaje o čtení zůstávají ve vašem zařízení. MJ PDF neobsahuje reklamy ani žádné sledování.\n\nPokud aplikace selže, můžete odeslat technickou zprávu, která pomůže zjistit příčinu. Zpráva obsahuje trasování zásobníku, verzi aplikace, čas selhání, název balíčku, verzi Androidu, model telefonu, logcat a dostupnou paměť. Neobsahuje vaše dokumenty PDF a nikdy se neodesílá bez vašeho souhlasu.\n\nOprávnění:\n- Internet: otevírání PDF z odkazů a odesílání zpráv o selhání pouze s vaším souhlasem\n- Úložiště / přístup ke všem souborům: vyhledávání, otevírání, přejmenování, mazání a správa PDF v zařízení a na vyměnitelném úložišti</string>
     <string name="switch_theme">Přepnout motiv PDF</string>
     <string name="switch_to_light_mode">Světlý režim</string>
@@ -570,7 +559,6 @@
     <string name="exit_fullscreen_button">Tlačítko pro opuštění celé obrazovky</string>
     <string name="rotate_screen">Otočit obrazovku</string>
     <string name="exit_fullscreen_message">Klepnutím na obrazovku se v levém horním rohu zobrazí tlačítko X. Klepnutím na něj ukončíte režim celé obrazovky.</string>
-
     <string name="about_official_site_title">Web MJ PDF</string>
     <string name="about_official_site_subtitle">Novinky, aktualizace a soubory ke stažení</string>
     <string name="about_website">Webové stránky</string>
@@ -582,8 +570,7 @@
     <string name="exit_fullscreen_positive">Znovu nezobrazovat</string>
     <string name="permission_denied">Oprávnění bylo zamítnuto</string>
     <string name="error_load_file_name">Název souboru se nepodařilo zjistit</string>
-    <string name="cannot_load_page">"Stránku nelze načíst: "</string>
-
+    <string name="cannot_load_page">Stránku nelze načíst:</string>
     <string name="actions">Akce</string>
     <string name="restore">Obnovit</string>
     <string name="discard">Zahodit</string>
@@ -620,6 +607,7 @@
     <string name="copy_consent_just_open">Jen číst</string>
     <string name="copy_consent_remember">Zapamatovat volbu pro sdílené soubory</string>
     <string name="rotation_not_available">Otočení zde nemá žádný účinek, protože orientaci tohoto okna řídí systém.</string>
+    <string name="rotation_refused_by_screen">Otočení na této obrazovce nemá žádný účinek, protože systém jí v otáčení brání. Zapněte automatické otáčení a otočte místo toho zařízením.</string>
     <string name="highlight_yellow">Zvýraznit žlutě</string>
     <string name="highlight_green">Zvýraznit zeleně</string>
     <string name="highlight_blue">Zvýraznit modře</string>
@@ -790,7 +778,7 @@
     <string name="links_activity_title">Odkazy vložené v PDF</string>
     <string name="too_many_results_may_be_slow">Příliš mnoho výsledků! Hledání ve výsledcích může být pomalé.</string>
     <string name="links_in_document">Odkazy v dokumentu</string>
-    <string name="number_of_filtered_results">Filtrované výsledky: %,d.</string>
+    <string name="number_of_filtered_results" tools:ignore="PluralsCandidate">"Filtrované výsledky: %,d."</string>
     <string name="no_app_to_open_link">Nebyla nalezena vhodná aplikace pro otevření odkazu</string>
     <string name="copy_link_url">Kopírovat adresu odkazu</string>
     <string name="failed_to_extract_text">Text se nepodařilo získat</string>
@@ -890,7 +878,6 @@
     <string name="font_embedded">vložené</string>
     <string name="font_not_embedded">nevložené</string>
     <string name="reload_pdf">Znovu načíst PDF</string>
-
     <string name="storage_permission_rationale_title">Povolit přístup ke všem souborům</string>
     <string name="storage_permission_rationale_message">K vyhledání a otevření souborů PDF v tomto zařízení potřebuje MJ PDF oprávnění k přístupu ke všem souborům. Android otevře obrazovku nastavení, kde jej můžete povolit. Vaše soubory nikdy neopustí vaše zařízení.</string>
     <string name="storage_permission_continue">Pokračovat</string>
@@ -965,16 +952,17 @@
     <string name="home_share_failed">Soubor se nepodařilo sdílet.</string>
     <string name="home_delete_failed">Soubor se nepodařilo smazat.</string>
     <string name="home_delete_confirm_message">Soubor „%1$s“ bude z tohoto zařízení trvale smazán.</string>
-    <!-- Android getQuantityString selects plurals using an integer; Czech many requires a visible fraction. -->
-    <plurals name="home_delete_batch_confirm_message" tools:ignore="MissingQuantity">
+    <plurals name="home_delete_batch_confirm_message">
         <item quantity="one">Tento soubor bude z tohoto zařízení trvale smazán.</item>
         <item quantity="few">%d soubory budou z tohoto zařízení trvale smazány.</item>
+        <item quantity="many">%d souborů bude z tohoto zařízení trvale smazáno.</item>
         <item quantity="other">%d souborů bude z tohoto zařízení trvale smazáno.</item>
     </plurals>
     <string name="home_pages_size_template">Strany: %1$d · %2$s</string>
-    <plurals name="home_pages" tools:ignore="MissingQuantity">
+    <plurals name="home_pages">
         <item quantity="one">%d strana</item>
         <item quantity="few">%d strany</item>
+        <item quantity="many">%d stran</item>
         <item quantity="other">%d stran</item>
     </plurals>
     <string name="home_percent_position_template">%1$d%% · %2$d/%3$d</string>
@@ -982,19 +970,22 @@
     <string name="home_relative_today">Dnes</string>
     <string name="home_relative_yesterday">Včera</string>
     <string name="home_relative_days_ago">Před %d dny</string>
-    <plurals name="home_relative_weeks_ago" tools:ignore="MissingQuantity">
+    <plurals name="home_relative_weeks_ago">
         <item quantity="one">Před %d týdnem</item>
         <item quantity="few">Před %d týdny</item>
+        <item quantity="many">Před %d týdny</item>
         <item quantity="other">Před %d týdny</item>
     </plurals>
-    <plurals name="home_relative_months_ago" tools:ignore="MissingQuantity">
+    <plurals name="home_relative_months_ago">
         <item quantity="one">Před %d měsícem</item>
         <item quantity="few">Před %d měsíci</item>
+        <item quantity="many">Před %d měsíci</item>
         <item quantity="other">Před %d měsíci</item>
     </plurals>
-    <plurals name="home_relative_years_ago" tools:ignore="MissingQuantity">
+    <plurals name="home_relative_years_ago">
         <item quantity="one">Před %d rokem</item>
         <item quantity="few">Před %d lety</item>
+        <item quantity="many">Před %d lety</item>
         <item quantity="other">Před %d lety</item>
     </plurals>
     <string name="home_remove_from_recent">Odebrat z nedávných</string>
@@ -1041,17 +1032,19 @@
     <string name="shared_copy_saved_private_without_access">Kopie byla uložena do úložiště aplikace. MJ PDF bez přístupu k souborům nedokáže sdílené soubory najít.</string>
     <string name="shared_copy_allow_access">Povolit přístup</string>
     <string name="copy_cleanup_title">Odebrat kopie, které MJ PDF již nepotřebuje?</string>
-    <plurals name="copy_cleanup_message" tools:ignore="MissingQuantity">
+    <plurals name="copy_cleanup_message">
         <item quantity="one">MJ PDF ponechal %1$d kopii v době, kdy neměl přístup k souborům. Originál je nyní v tomto zařízení. Odebráním kopie se uvolní místo.</item>
         <item quantity="few">MJ PDF ponechal %1$d kopie v době, kdy neměl přístup k souborům. Originály jsou nyní v tomto zařízení. Odebráním kopií se uvolní místo.</item>
+        <item quantity="many">MJ PDF ponechal %1$d kopií v době, kdy neměl přístup k souborům. Originály jsou nyní v tomto zařízení. Odebráním kopií se uvolní místo.</item>
         <item quantity="other">MJ PDF ponechal %1$d kopií v době, kdy neměl přístup k souborům. Originály jsou nyní v tomto zařízení. Odebráním kopií se uvolní místo.</item>
     </plurals>
     <string name="copy_cleanup_more">a dalších: %1$d</string>
     <string name="copy_cleanup_remove">Odebrat kopie</string>
     <string name="copy_cleanup_keep">Ponechat kopie</string>
-    <plurals name="copy_cleanup_removed" tools:ignore="MissingQuantity">
+    <plurals name="copy_cleanup_removed">
         <item quantity="one">Odebrána %1$d kopie</item>
         <item quantity="few">Odebrány %1$d kopie</item>
+        <item quantity="many">Odebráno %1$d kopií</item>
         <item quantity="other">Odebráno %1$d kopií</item>
     </plurals>
     <string name="copy_cleanup_partial">Odebráno: %1$d, ponecháno: %2$d, protože je nebylo možné bezpečně odebrat</string>
@@ -1080,15 +1073,15 @@
     <string name="home_title_ellipsize_start">Na začátek</string>
     <string name="home_title_ellipsize_middle">Doprostřed</string>
     <string name="home_title_ellipsize_end">Na konec</string>
-    <plurals name="home_title_lines" tools:ignore="MissingQuantity">
+    <plurals name="home_title_lines">
         <item quantity="one">%d řádek</item>
         <item quantity="few">%d řádky</item>
+        <item quantity="many">%d řádků</item>
         <item quantity="other">%d řádků</item>
     </plurals>
     <string name="home_progress_style_title">Ukazatel průběhu čtení</string>
     <string name="home_progress_style_ring">Kruhový ukazatel s procenty</string>
     <string name="home_progress_style_bar">Ukazatel pod obálkou</string>
-
     <string name="incognito">Inkognito</string>
     <string name="incognito_exit">Ukončit režim inkognito</string>
     <string name="incognito_on_message">Režim inkognito je zapnutý. O tomto dokumentu se nic neuloží.</string>
@@ -1131,28 +1124,23 @@
     <string name="clear_annotation_journals_title">Vymazat neuložená zvýraznění a podpis</string>
     <string name="clear_annotation_journals_summary">Smazat data pro obnovení zvýraznění po selhání a uložený podpis</string>
     <string name="clear_annotation_journals_message">Smazat všechna data pro obnovení neuložených zvýraznění a uložený podpis? Zvýraznění již uložená do souborů nebudou ovlivněna.</string>
-    <plurals name="cleared_entries" tools:ignore="MissingQuantity">
+    <plurals name="cleared_entries">
         <item quantity="one">Smazána %d položka</item>
         <item quantity="few">Smazány %d položky</item>
+        <item quantity="many">Smazáno %d položek</item>
         <item quantity="other">Smazáno %d položek</item>
     </plurals>
     <string name="cleared_done">Hotovo</string>
     <string name="clear_data_failed">Data se nepodařilo vymazat.</string>
-
-    <plurals name="hide_delay_seconds" tools:ignore="MissingQuantity">
+    <plurals name="hide_delay_seconds">
         <item quantity="one">%d sekunda</item>
         <item quantity="few">%d sekundy</item>
+        <item quantity="many">%d sekund</item>
         <item quantity="other">%d sekund</item>
     </plurals>
-    <string name="rounded_page_corners">Zaoblit rohy stránek</string>
-    <string name="rounded_page_corners_summary">Automaticky vypnuto na celé obrazovce a když jsou okraje skryté</string>
     <string name="auto_scroll_reverse">Obrátit směr</string>
     <string name="auto_scroll_slower">Pomaleji</string>
     <string name="auto_scroll_faster">Rychleji</string>
     <string name="auto_scroll_play">Spustit automatické posouvání</string>
     <string name="auto_scroll_pause">Pozastavit automatické posouvání</string>
-    <string name="translation_app_title">Překladová aplikace</string>
-    <string name="translation_app_ask">Zeptat se pokaždé</string>
-    <string name="translation_app_always">Vždy použít tuto aplikaci</string>
-    <string name="rotation_refused_by_screen">Otočení na této obrazovce nemá žádný účinek, protože systém jí v otáčení brání. Zapněte automatické otáčení a otočte místo toho zařízením.</string>
 </resources>
