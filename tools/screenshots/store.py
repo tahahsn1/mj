@@ -52,17 +52,17 @@ def glow(style, centre_y):
     return small.resize((width, height), Image.BICUBIC)
 
 
-def fitted(text, path, size, limit):
+def fitted(text, path, size, limit, direction=None):
     while True:
         font = ImageFont.truetype(str(path), size)
-        if max(font.getlength(line) for line in text.split("\n")) <= limit or size <= 12:
+        if max(font.getlength(line, direction=direction) for line in text.split("\n")) <= limit or size <= 12:
             return font
         size -= 2
 
 
-def centred(draw, text, font, top, width, line_height, fill):
+def centred(draw, text, font, top, width, line_height, fill, direction=None):
     for line in text.split("\n"):
-        draw.text((width / 2, top), line, font=font, fill=fill, anchor="ma")
+        draw.text((width / 2, top), line, font=font, fill=fill, anchor="ma", direction=direction)
         top += line_height
 
 
@@ -80,8 +80,10 @@ def compose(style, source):
     canvas = background(style)
 
     title, subtitle = style["title"], style.get("subtitle", "")
-    title_font = fitted(title, style.get("title_font", TITLE_FONT), round(width * TITLE_SIZE), limit)
-    subtitle_font = fitted(subtitle, style.get("subtitle_font", SUBTITLE_FONT), round(width * SUBTITLE_SIZE), limit)
+    direction = style.get("direction")
+    title_font = fitted(title, style.get("title_font", TITLE_FONT), round(width * TITLE_SIZE), limit, direction)
+    subtitle_font = fitted(subtitle, style.get("subtitle_font", SUBTITLE_FONT), round(width * SUBTITLE_SIZE), limit,
+                           direction)
     title_top = height * TITLE_TOP
     title_line = title_font.size * TITLE_LINE
     subtitle_line = subtitle_font.size * SUBTITLE_LINE
@@ -99,9 +101,10 @@ def compose(style, source):
         light = Image.new("RGB", (width, height), rgb(style["glow"]))
         canvas = Image.composite(light, canvas, glow(style, top + phone.height * 0.45))
     draw = ImageDraw.Draw(canvas)
-    centred(draw, title, title_font, title_top, width, title_line, rgb(style["title_color"]))
+    centred(draw, title, title_font, title_top, width, title_line, rgb(style["title_color"]), direction)
     if subtitle:
-        centred(draw, subtitle, subtitle_font, subtitle_top, width, subtitle_line, rgb(style["subtitle_color"]))
+        centred(draw, subtitle, subtitle_font, subtitle_top, width, subtitle_line, rgb(style["subtitle_color"]),
+                direction)
 
     strength = style.get("shadow_strength", 110)
     shadow = Image.new("L", (width, height), 0)
@@ -113,6 +116,21 @@ def compose(style, source):
     return canvas
 
 
+def overview(slides, target, columns=4, tile_width=359, gap=21, quality=86):
+    tiles = [Image.open(path).convert("RGB") for path in slides]
+    tile_height = round(tiles[0].height * tile_width / tiles[0].width)
+    rows = (len(tiles) + columns - 1) // columns
+    sheet = Image.new("RGB", (columns * tile_width + (columns - 1) * gap, rows * tile_height + (rows - 1) * gap),
+                      "white")
+    for index, tile in enumerate(tiles):
+        row, column = divmod(index, columns)
+        sheet.paste(tile.resize((tile_width, tile_height), Image.LANCZOS),
+                    (column * (tile_width + gap), row * (tile_height + gap)))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(target, "WEBP", quality=quality, method=6)
+    print(f"wrote {target}  {sheet.width}x{sheet.height}  {target.stat().st_size // 1024} KB")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Composes the store screenshots from the framed screenshots.")
     parser.add_argument("--from", dest="source", type=Path, default=ROOT / "assets/screenshots/store",
@@ -121,9 +139,23 @@ def main():
                         help="folder the store uploads, its other PNG files are removed on a full run")
     parser.add_argument("--slides", type=Path, default=Path(__file__).with_name("store.toml"))
     parser.add_argument("--only", help="comma separated screenshot names")
+    parser.add_argument("--captions", type=Path,
+                        help="TOML with the slide texts in another language, such as store.ar.toml")
+    parser.add_argument("--fonts", type=Path,
+                        help="folder of the fonts a --captions file names, such as the site's @fontsource/tajawal/files")
+    parser.add_argument("--overview", type=Path, help="also write all slides as one 4x2 webp picture")
     arguments = parser.parse_args()
 
     style = tomllib.loads(arguments.slides.read_text())
+    if arguments.captions:
+        captions = tomllib.loads(arguments.captions.read_text())
+        texts = captions.pop("caption")
+        for key in ("title_font", "subtitle_font"):
+            if key in captions:
+                captions[key] = (arguments.fonts or arguments.captions.parent) / captions[key]
+        style.update(captions)
+        for slide in style["slide"]:
+            slide.update(texts[slide["shot"]])
     wanted = set(arguments.only.split(",")) if arguments.only else None
     arguments.out.mkdir(parents=True, exist_ok=True)
     missing = []
@@ -140,6 +172,8 @@ def main():
         written.add(target.name)
         print(f"wrote {target.relative_to(ROOT) if target.is_relative_to(ROOT) else target}"
               f"  {target.stat().st_size // 1024} KB")
+    if arguments.overview and not missing:
+        overview(sorted(arguments.out / name for name in written), arguments.overview)
     if missing:
         print("missing: " + ", ".join(missing))
     elif not wanted:

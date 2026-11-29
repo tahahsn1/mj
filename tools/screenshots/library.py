@@ -103,6 +103,39 @@ def recovered(cover, title, source):
     return out.getvalue()
 
 
+def photo_page(cover, title="Reading in the Dark"):
+    image = Image.open(cover).convert("RGB")
+    image.thumbnail((900, 1200))
+    jpeg = io.BytesIO()
+    image.save(jpeg, "JPEG", quality=90)
+    width, height = 504, 720
+    lines = [f"BT /F 18 Tf 54 660 Td {_text(title)} Tj ET"]
+    y = 630
+    for line in ("Dark pages turn text white on black, while a photo",
+                 "can keep its real colors, so pictures still look right at night."):
+        lines.append(f"BT /F 11 Tf 54 {y} Td {_text(line)} Tj ET")
+        y -= 16
+    image_width = 300
+    image_height = round(image_width * image.height / image.width)
+    lines.append(f"q {image_width} 0 0 {image_height} {(width - image_width) / 2:.0f} {y - 14 - image_height} cm /Im Do Q")
+    y -= 30 + image_height
+    for line in ("Keep Image Colors in Dark Pages decides which of the two you get.",):
+        lines.append(f"BT /F 11 Tf 54 {y} Td {_text(line)} Tj ET")
+        y -= 16
+    objects = [
+        b"<< /Type /Catalog /Pages 3 0 R >>",
+        f"<< /Title {_info_text(title)} >>".encode(),
+        b"<< /Type /Pages /Count 1 /Kids [7 0 R] >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        _stream(jpeg.getvalue(), f"/Type /XObject /Subtype /Image /Width {image.width} /Height {image.height} "
+                                 "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode "),
+        _stream(zlib.compress("\n".join(lines).encode()), "/Filter /FlateDecode "),
+        f"<< /Type /Page /Parent 3 0 R /MediaBox [0 0 {width} {height}] /Contents 6 0 R "
+        "/Resources << /Font << /F 4 0 R >> /XObject << /Im 5 0 R >> >> >>".encode(),
+    ]
+    return _pdf(objects)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Builds one demo PDF per cover image. The image name is the book title. "
@@ -110,6 +143,9 @@ def main():
     )
     parser.add_argument("--covers", type=Path, required=True, help="folder of cover images")
     parser.add_argument("--out", type=Path, required=True, help="folder the PDFs are written to")
+    parser.add_argument("--photo-page", type=Path,
+                        help="also write a one page PDF with text and a photo inline, for the dark_photos scene")
+    parser.add_argument("--photo", type=Path, help="photo for --photo-page, the Eloquent JavaScript cover by default")
     arguments = parser.parse_args()
 
     covers = sorted(path for path in arguments.covers.iterdir() if path.suffix.lower() in IMAGE_TYPES)
@@ -121,6 +157,11 @@ def main():
         source = cover.with_suffix(".pdf")
         target.write_bytes(recovered(cover, cover.stem, source) if source.exists() else book(cover, cover.stem))
         print(f"wrote {target}  {target.stat().st_size // 1024} KB")
+    if arguments.photo_page:
+        arguments.photo_page.parent.mkdir(parents=True, exist_ok=True)
+        photo = arguments.photo or next((cover for cover in covers if cover.stem == "Eloquent JavaScript"), covers[0])
+        arguments.photo_page.write_bytes(photo_page(photo))
+        print(f"wrote {arguments.photo_page}")
     return 0
 
 

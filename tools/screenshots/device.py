@@ -236,7 +236,7 @@ class Device:
     def write_preferences(self, text):
         self.stop_app()
         subprocess.run(
-            ["adb", "-s", self.serial, "shell", f"run-as {PACKAGE} sh -c 'cat > {PREFERENCES}'"],
+            ["adb", "-s", self.serial, "shell", f"run-as {PACKAGE} sh -c 'mkdir -p shared_prefs && cat > {PREFERENCES}'"],
             input=text.encode(), capture_output=True, check=True, timeout=30,
         )
 

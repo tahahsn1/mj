@@ -31,8 +31,9 @@ DEMO_COMMANDS = [
 
 
 class Tour:
-    def __init__(self, device, raw, out, with_frame):
+    def __init__(self, device, raw, out, with_frame, theme=None):
         self.d = device
+        self.theme = theme
         self.raw = raw
         self.out = out
         self.with_frame = with_frame
@@ -148,6 +149,7 @@ class Tour:
             self.tap_scrolling(title)
 
     def color_theme(self, name=None):
+        name = name or self.theme
         self.d.set_preference("colorTheme", name.upper().replace(" ", "_") if name else None)
 
     def sign(self):
@@ -216,7 +218,7 @@ class Environment:
         d.shell(f"wm density {self.saved.get('density') or 'reset'}", check=False)
 
 
-def push_library(device, library, form):
+def push_library(device, library, form, photo=None):
     device.shell(f"rm -rf {DEVICE_LIBRARY} && mkdir -p {DEVICE_LIBRARY}")
     books = sorted(library.glob("*.pdf")) if library else []
     for book in books:
@@ -230,6 +232,11 @@ def push_library(device, library, form):
         device.push(form, scenes.FORM_FILE)
     else:
         print(f"no form at {form}: run just generate-test-pdfs or pass --form, fill_form will fail")
+    if photo and photo.exists():
+        device.shell(f"mkdir -p '{scenes.PHOTO_BOOK.rsplit('/', 1)[0]}'")
+        device.push(photo, scenes.PHOTO_BOOK)
+    else:
+        print(f"no photo page at {photo}: run library.py with --photo-page, dark_photos will fail")
 
 
 def reset_app(device):
@@ -244,6 +251,7 @@ def main():
     parser.add_argument("--library", type=Path, help="folder of PDFs shown in the library")
     parser.add_argument("--apk", type=Path, help="APK to install before the run")
     parser.add_argument("--form", type=Path, help="PDF form used by the fill_form scene")
+    parser.add_argument("--photo-page", type=Path, help="PDF from library.py --photo-page, used by the dark_photos scene")
     parser.add_argument("--out", type=Path, default=ROOT / "assets/screenshots")
     parser.add_argument("--raw", type=Path, default=ROOT / "reports/screenshots/raw")
     parser.add_argument("--only", help="comma separated scene names")
@@ -251,6 +259,8 @@ def main():
     parser.add_argument("--no-frame", action="store_true", help="write the bare screen without the phone frame")
     parser.add_argument("--leave-environment", action="store_true",
                         help="leave the demo status bar, gesture navigation and display size on")
+    parser.add_argument("--color-theme", default="MJ PDF",
+                        help="app Color Theme for every screen, such as MJ PDF or Dynamic; store slides keep their own")
     parser.add_argument("--pace", type=float, default=0.35,
                         help="multiplies every fixed wait, raise it when screens are taken before they settle")
     parser.add_argument("--list", action="store_true", help="print the scene names and stop")
@@ -273,15 +283,16 @@ def main():
         print("uiautomator2 is not installed, so every screen read takes about 2 s. pip install uiautomator2")
     device.pace = arguments.pace
     environment = Environment(device)
-    tour = Tour(device, arguments.raw, arguments.out, not arguments.no_frame)
+    tour = Tour(device, arguments.raw, arguments.out, not arguments.no_frame, arguments.color_theme)
     failures = []
     try:
         environment.enter()
         if arguments.apk:
             device.adb("install", "-r", str(arguments.apk), timeout=600)
         if not arguments.keep_state:
-            push_library(device, arguments.library, arguments.form)
+            push_library(device, arguments.library, arguments.form, arguments.photo_page)
             reset_app(device)
+        tour.color_theme()
         for step in scenes.STEPS:
             chosen = wanted is None or step.name in wanted
             if arguments.keep_state and not (chosen and (wanted is not None or not step.prepare)):

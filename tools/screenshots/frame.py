@@ -54,3 +54,21 @@ def write(capture, target, quality=88, frame=True):
     else:
         image.save(target, optimize=True)
     return target
+
+
+def video(capture, target, width=600, background="white"):
+    import subprocess
+    frame_image, _ = _load()
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    height = round(frame_image.height * width / frame_image.width) // 2 * 2
+    graph = (
+        f"color=c={background}:s={frame_image.width}x{frame_image.height}[base];"
+        f"[0:v]scale={SCREEN_WIDTH}:{SCREEN_HEIGHT}[screen];"
+        f"[base][screen]overlay={SCREEN_LEFT}:{SCREEN_TOP}:shortest=1[shown];"
+        f"[shown][1:v]overlay=0:0:shortest=1,scale={width}:{height},format=yuv420p[out]"
+    )
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(capture), "-loop", "1", "-i", str(FRAME),
+                    "-filter_complex", graph, "-map", "[out]", "-r", "30", "-c:v", "libx264", "-crf", "26",
+                    "-movflags", "+faststart", "-an", "-shortest", str(target)], check=True)
+    return target

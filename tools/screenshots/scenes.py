@@ -74,7 +74,8 @@ def first_launch(t):
     t.d.tap(id="skipButton", settle=2.5)
     t.d.find(id="versionChip")
     t.d.back(settle=2)
-    t.d.tap(text="Scan for PDFs", settle=1.5)
+    t.d.tap(id="homeMenuOption", settle=1.5)
+    t.d.tap(text="Scan locations", settle=1.5)
     t.d.tap(text="Scan selected locations")
     t.d.tap(text="OK", settle=1.5)
     t.d.tap(text="Storage", settle=1.5)
@@ -83,6 +84,8 @@ def first_launch(t):
     t.d.tap(box.center[0], books.center[1])
     t.shot("scan-folders")
     t.d.tap(id="saveLocationsButton", settle=3)
+    t.d.tap(id="homeMenuOption", settle=1.5)
+    t.d.tap(text="Full rescan", settle=3)
     t.d.find(id="coverCard", timeout=60)
     time.sleep(6)
 
@@ -429,3 +432,188 @@ def about(t):
     t.shot("about")
     t.d.tap(text="What's New", settle=2)
     t.shot("whats_new")
+
+
+FIGURE_PAGE = 125
+FIGURE_TAP = (672, 1500)
+STICKY_NOTE = "Check umask on the shared server before Friday."
+KEEP_IMAGE_COLORS = "Keep Image Colors in Dark Pages"
+PHOTO_BOOK = "/storage/emulated/0/Documents/Demo/Reading in the Dark.pdf"
+RENAME_COVER = 0
+
+
+def set_boolean(t, key, value):
+    lines = [line for line in t.d.preferences().splitlines() if f'name="{key}"' not in line]
+    lines.insert(len(lines) - 1, f'    <boolean name="{key}" value="{str(value).lower()}" />')
+    t.d.write_preferences("\n".join(lines) + "\n")
+
+
+def record(t, name, seconds=6):
+    device_path = "/data/local/tmp/mjpdf-clip.mp4"
+    t.d.shell(f"screenrecord --size 672x1496 --bit-rate 8000000 --time-limit {seconds} {device_path}")
+    target = t.raw / f"{name}.mp4"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    t.d.adb("pull", device_path, str(target))
+    t.d.shell(f"rm -f {device_path}")
+    return target
+
+
+@scene("color_theme")
+def color_theme(t):
+    t.settings("Appearance", "Color Theme")
+    t.shot("color_theme", settle=1.2)
+
+
+@scene("background_around_pages")
+def background_around_pages(t):
+    t.settings("Appearance", "Background Around Pages")
+    t.d.tap(text="Custom color", settle=1.0)
+    t.shot("background_around_pages")
+
+
+@scene("reading_mode")
+def reading_mode(t):
+    saved = t.d.shell("settings get global animator_duration_scale").strip()
+    t.d.shell("settings put global animator_duration_scale 1")
+    try:
+        t.settings("Reading", "Reading Mode")
+        t.shot("reading_mode", settle=1.5)
+        clip = record(t, "reading_mode", seconds=8)
+    finally:
+        if saved in ("", "null"):
+            t.d.shell("settings delete global animator_duration_scale")
+        else:
+            t.d.shell(f"settings put global animator_duration_scale {saved}")
+    if t.with_frame:
+        import frame
+        frame.video(clip, t.out / "reading_mode.mp4")
+
+
+@scene("reader_menu_short")
+def reader_menu_short(t):
+    t.reader(CLEAN_PAGE)
+    t.open_menu()
+    t.shot("reader_menu_short", settle=1.2)
+
+
+@scene("reader_menu_actions")
+def reader_menu_actions(t):
+    t.settings("Customize Controls", "Reader Menu Actions")
+    t.shot("reader_menu_actions", settle=1.2)
+
+
+@scene("sticky_note")
+def sticky_note(t):
+    t.reader(CHAPTER_PAGE)
+    t.menu("Add note")
+    t.d.tap(id="noteEditor")
+    t.d.type(STICKY_NOTE)
+    t.d.tap(id="button1", settle=1.5)
+    t.d.wait_gone(id="snackbar_text", timeout=15)
+    t.shot("sticky_note", settle=0.5)
+    t.d.tap(id="textSelectionNoteButton", settle=1.5)
+    t.shot("sticky_note_open")
+    t.d.tap(id="button2", settle=1.0)
+    t.d.tap(id="discardAnnotationsFab", settle=1.2)
+    t.d.tap(text="Discard", settle=1.2)
+
+
+@scene("underline")
+def underline(t):
+    t.reader(CHAPTER_PAGE)
+    t.select(SELECTION_START, SELECTION_END)
+    if not t.d.exists(desc="Underline Blue"):
+        t.d.tap(id="textSelectionStyleButton", settle=1.0)
+    t.shot("underline_card")
+    t.d.tap(desc="Underline Blue", settle=1.2)
+    t.clear_selection()
+    t.shot("underline", settle=1.0)
+    t.d.tap(id="discardAnnotationsFab", settle=1.2)
+    t.d.tap(text="Discard", settle=1.2)
+
+
+@scene("highlight_colors")
+def highlight_colors(t):
+    t.settings("Highlighting", "Highlight Colors")
+    t.shot("highlight_colors", settle=1.2)
+    t.d.tap(text="Add custom color", settle=1.5)
+    t.shot("custom_highlight_color")
+    t.d.back(settle=1.0)
+
+
+@scene("sort_filter")
+def sort_filter(t):
+    t.home("Library")
+    t.d.tap(id="homeMenuOption", settle=1.5)
+    t.d.tap(id="sortDropdown", settle=1.2)
+    t.shot("sort_by")
+    t.d.tap(text="Progress", settle=1.2)
+    t.d.tap(id="libraryFilterDropdown", settle=1.2)
+    t.shot("filter_by")
+    t.d.tap(text="None", index=1, settle=1.2)
+    t.d.tap(text="List View", settle=1.2)
+    t.d.back(settle=1.5)
+    t.shot("library_by_progress")
+    t.d.tap(id="homeMenuOption", settle=1.5)
+    t.d.tap(text="Grid View", settle=1.0)
+    t.d.tap(id="sortDropdown", settle=1.2)
+    t.d.tap(*t.d.find_all(text="Name")[-1].center, settle=1.2)
+    t.d.back(settle=1.0)
+
+
+@scene("library_options")
+def library_options(t):
+    t.home("Library")
+    t.d.tap(id="optionsButton", index=RENAME_COVER, settle=1.5)
+    t.shot("library_options")
+    t.d.tap(text="Rename", settle=1.5)
+    t.shot("rename")
+    t.d.tap(id="button2", settle=1.0)
+
+
+@scene("text_mode_images")
+def text_mode_images(t):
+    t.reader(FIGURE_PAGE)
+    t.menu("Text Mode")
+    t.d.wait(2.5)
+    t.d.swipe(t.d.width / 2, t.d.height * 0.6, t.d.width / 2, t.d.height * 0.2, ms=1200, settle=2.0)
+    t.shot("text_mode_images")
+    t.d.tap(*FIGURE_TAP, settle=2.0)
+    if t.d.exists(id="figureZoomView"):
+        t.shot("text_mode_figure")
+        t.d.back(settle=1.5)
+
+
+@scene("dark_photos")
+def dark_photos(t):
+    t.reader(file=PHOTO_BOOK)
+    t.menu("Dark Mode")
+    t.wait_reader()
+    t.shot("dark_photos_on", settle=2)
+    t.settings("Appearance", KEEP_IMAGE_COLORS)
+    try:
+        t.reader(file=PHOTO_BOOK)
+        t.shot("dark_photos_off", settle=2)
+    finally:
+        t.settings("Appearance", KEEP_IMAGE_COLORS)
+        t.reader(file=PHOTO_BOOK)
+        t.menu("Light Mode")
+
+
+@scene("file_properties")
+def file_properties(t):
+    t.reader(CLEAN_PAGE)
+    t.menu("File Properties")
+    t.shot("file_properties", settle=1.2)
+
+
+@scene("web_search_engine")
+def web_search_engine(t):
+    t.settings("Text and Search", "Web Search Engine")
+    t.shot("web_search_engine", settle=1.2)
+
+
+@scene("translation_app")
+def translation_app(t):
+    t.settings("Translation & Dictionary", "Translation app")
+    t.shot("translation_app", settle=1.2)
