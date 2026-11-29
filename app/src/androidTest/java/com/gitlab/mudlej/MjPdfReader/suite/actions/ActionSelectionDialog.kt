@@ -110,6 +110,7 @@ object ActionSelectionDialog {
     }
 
     fun tapRow(label: String) {
+        bringFullyIntoView(label)
         val bounds = rowBounds(label)
         TestEnvironment.uiDevice.click(bounds.centerX(), bounds.centerY())
         TestEnvironment.waitForIdleSync()
@@ -212,6 +213,17 @@ object ActionSelectionDialog {
         throw ConditionTimeoutException(
             "The action selection dialog holds no row labelled \"$label\" across all $total rows"
         )
+    }
+
+    private fun bringFullyIntoView(label: String) {
+        val position = scrollToLabel(label)
+        val list = recyclerView()
+        val clipped = TestEnvironment.onMainThread {
+            val row = boundsOf(visibleChildFor(list, label))
+            val viewport = boundsOf(list)
+            row.top < viewport.top + list.paddingTop || row.bottom > viewport.bottom - list.paddingBottom
+        }
+        if (clipped) scrollToPosition(position)
     }
 
     private fun scrollToPosition(position: Int) {

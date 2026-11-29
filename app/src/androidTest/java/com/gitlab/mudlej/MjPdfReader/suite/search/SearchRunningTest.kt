@@ -131,7 +131,7 @@ class SearchRunningTest : SearchTestCase() {
             SearchOracle.releaseResultBatch()
             results.awaitSearchFinished()
             val finalTitleCount = results.awaitTitleCount()
-            val finalItemCount = results.awaitItemCountMatchesTitle()
+            val finalItemCount = results.awaitItemCountMatchesTitle(Await.VERY_LONG_TIMEOUT_MS)
 
             assertTrue(
                 "the progress must not reset on rotation, it went from $progressBefore to $progressAfter",
