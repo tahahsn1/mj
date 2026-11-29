@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Znovu nezobrazovat</string>
     <string name="permission_denied">Oprávnění bylo zamítnuto</string>
     <string name="error_load_file_name">Název souboru se nepodařilo zjistit</string>
-    <string name="cannot_load_page">Stránku nelze načíst: </string>
+    <string name="cannot_load_page">Stránku nelze načíst:</string>
     <string name="actions">Akce</string>
     <string name="restore">Obnovit</string>
     <string name="discard">Zahodit</string>

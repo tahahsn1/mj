@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">لا تظهر مرة أخرى</string>
     <string name="permission_denied">تم رفض الإذن</string>
     <string name="error_load_file_name">فشل قراءة اسم الملف</string>
-    <string name="cannot_load_page">\"لا يمكن تحميل الصفحة \"</string>
+    <string name="cannot_load_page">لا يمكن تحميل الصفحة</string>
     <string name="actions">إجراءات</string>
     <string name="restore">استعادة</string>
     <string name="discard">تجاهل</string>

@@ -550,7 +550,7 @@ class DocumentLoader(
     }
 
     private fun reportLoadPageError(page: Int, error: Throwable) {
-        val message = context.resources.getString(R.string.cannot_load_page) + page + " " + error
+        val message = context.resources.getString(R.string.cannot_load_page) + " " + page + " " + error
         AppSnackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
         Log.e(TAG, message)
     }

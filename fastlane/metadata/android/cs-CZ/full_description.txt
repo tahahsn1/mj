@@ -1,55 +1,55 @@
-<i>MJ PDF</i> is a fast, simple, yet powerful and totally free PDF reader. It pairs a powerful reader with a full library manager, and it respects your privacy.
+<i>MJ PDF</i> je rychlá, jednoduchá, přesto výkonná a zcela zdarma dostupná čtečka PDF. Spojuje výkonnou čtečku s kompletním správcem knihovny a respektuje vaše soukromí.
 
-<b>Library</b>
+<b>Knihovna</b>
 
-* Home screen with Recent, Library and Folders tabs.
-* Continue reading right where you left off, with a detailed reading history.
-* Organize with reading statuses (to-read, reading, completed and more).
-* Browse your device like a file manager, including SD cards.
-* Search every PDF on your device.
-* Sort by date, size, pages or progress, and filter for books not started, bookmarked or with notes.
-* Pin a PDF to your home screen.
+* Domovská obrazovka s kartami Nedávné, Knihovna a Složky.
+* Pokračovat ve čtení přesně tam, kde jste skončili, s podrobnou historií čtení.
+* Uspořádání pomocí stavů čtení (ke čtení, čtení, dokončeno a další).
+* Procházejte zařízení jako ve správci souborů, včetně karet SD.
+* Prohledávejte všechny dokumenty PDF v zařízení.
+* Řaďte podle data, velikosti, počtu stránek nebo postupu a filtrujte nezačaté knihy, knihy se záložkou nebo s poznámkami.
+* Připněte dokument PDF na plochu.
 
-<b>Reader</b>
+<b>Čtečka</b>
 
-* Fast and smooth, with sharp text and dark mode for the app and the PDF itself.
-* Material 3 Expressive design with color themes, including your device's dynamic colors.
-* True full screen with configurable shortcut buttons.
-* Highlight or underline text, add notes and sticky notes, and save them into the PDF.
-* Draw handwritten signatures and save them into the PDF as sharp vector strokes.
-* Fill PDF forms.
-* Select text with copy, share, web search, translate, and dictionary actions.
-* Share quotes as images, with the book's name and a choice of themes.
-* Text Mode: read any PDF like an e-book, with headings, images, charts, fonts and themes.
-* Dual page mode that pairs pages like an open book.
-* Powerful search with live results and next/previous navigation inside the reader.
-* Table of contents, user bookmarks, embedded links, and browser-like navigation history.
-* Right-to-left reading, hide margins, auto-scroll, brightness control, zoom lock.
-* Open password-protected and online PDFs, share, print and save a copy.
-* Incognito mode that saves nothing about what you read.
-* Backup and restore your settings and reading progress.
+* Rychlá a plynulá, s ostrým textem a tmavým režimem pro aplikaci i samotné PDF.
+* Design Material 3 Expressive s barevnými motivy, včetně dynamických barev zařízení.
+* Skutečně celá obrazovka s nastavitelnými zástupnými tlačítky.
+* Zvýrazňujte nebo podtrhávejte text, přidávejte poznámky a vkládejte je do PDF.
+* Kreslete ručně psané podpisy a ukládejte je do PDF jako ostré vektorové tahy.
+* Vyplňujte formuláře PDF.
+* Vyberte text s akcemi kopírování, sdílení, hledání na webu, překladu a slovníku.
+* Sdílejte citáty jako obrázky s názvem knihy a volbou motivu.
+* Textový režim: čtěte jakékoli PDF jako e-knihu, s nadpisy, obrázky, grafy, písmy a motivy.
+* Režim Dvě stránky, který páruje stránky jako rozevřenou knihu.
+* Výkonné hledání s živými výsledky a pohybem na další a předchozí přímo ve čtečce.
+* Obsah, uživatelské záložky, vložené odkazy a historie pohybu jako v prohlížeči.
+* Čtení zprava doleva, skrytí okrajů, automatické posouvání, ovládání jasu, uzamčení přiblížení.
+* Otevírejte dokumenty PDF chráněné heslem i online, sdílejte je, tiskněte a ukládejte kopii.
+* Režim inkognito, který o tom, co čtete, nic neukládá.
+* Zálohování a obnovení nastavení a postupu čtení.
 
-<b>Permissions and privacy</b>
+<b>Oprávnění a soukromí</b>
 
-Your PDFs and reading data stay on your device. MJ PDF has no ads or tracking of any kind.
+Vaše PDF a data o čtení zůstávají ve vašem zařízení. MJ PDF neobsahuje žádné reklamy ani žádné sledování.
 
-If the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.
+Pokud aplikace spadne, můžete odeslat technický záznam, který pomůže problém zjistit. Záznam obsahuje výpis volání, verzi aplikace, čas pádu, název balíčku, verzi systému Android, model telefonu, logcat a dostupnou paměť. Neobsahuje vaše dokumenty PDF a nikdy se neodešle bez vašeho schválení.
 
-The following permissions are required to provide specific features:
+Pro poskytování určitých funkcí jsou nutná tato oprávnění:
 
-* Internet: open PDFs from links and send crash reports only if you approve.
-* Storage / all-files access: discover, open, rename, delete, and manage PDFs across device and removable storage.
+* Internet: otevírání PDF z odkazů a odesílání záznamů o pádu pouze s vaším schválením.
+* Úložiště / přístup ke všem souborům: vyhledávání, otevírání, přejmenování, mazání a správa PDF v zařízení i na odnímatelném úložišti.
 
-<b>Links</b>
+<b>Odkazy</b>
 
-* Official page: https://mudlej.com/projects/mj-pdf
-* Source code: https://gitlab.com/mudlej_android/mj_pdf_reader
-* Issues and requests: https://github.com/mudlej/mj_pdf/
+* Oficiální stránka: https://mudlej.com/projects/mj-pdf
+* Zdrojový kód: https://gitlab.com/mudlej_android/mj_pdf_reader
+* Hlášení problémů a žádosti: https://github.com/mudlej/mj_pdf/
 
-<b>Author</b>
+<b>Autor</b>
 
-* MJ PDF is made by Mudlej (https://mudlej.com).
+* MJ PDF vytvořil Mudlej (https://mudlej.com).
 
-<b>License</b>
+<b>Licence</b>
 
-MJ PDF uses the GPLv3 license.
+MJ PDF používá licenci GPLv3.

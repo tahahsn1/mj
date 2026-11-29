@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Nie pokazuj ponownie</string>
     <string name="permission_denied">Odmowa uprawnień</string>
     <string name="error_load_file_name">Nie można pobrać nazwy pliku</string>
-    <string name="cannot_load_page">Nie można załadować strony </string>
+    <string name="cannot_load_page">Nie można załadować strony</string>
     <string name="actions">Akcje</string>
     <string name="restore">Przywróć</string>
     <string name="discard">Odrzuć</string>

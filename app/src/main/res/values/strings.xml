@@ -595,7 +595,7 @@
     <string name="exit_fullscreen_positive">Don\'t show again</string>
     <string name="permission_denied">Permission denied</string>
     <string name="error_load_file_name">Couldn\'t retrieve file name</string>
-    <string name="cannot_load_page">\"Cannot load page \"</string>
+    <string name="cannot_load_page">Cannot load page</string>
 
     <string name="actions">Actions</string>
     <string name="restore">Restore</string>

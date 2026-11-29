@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">फिर से न दिखाएं</string>
     <string name="permission_denied">अनुमति अस्वीकृत</string>
     <string name="error_load_file_name">फाइल का नाम प्राप्त नहीं कर सका</string>
-    <string name="cannot_load_page">पृष्ठ लोड नहीं कर सकता </string>
+    <string name="cannot_load_page">पृष्ठ लोड नहीं कर सकता</string>
     <string name="actions">कार्रवाइयाँ</string>
     <string name="restore">पुनर्स्थापित करें</string>
     <string name="discard">रद्द करें</string>

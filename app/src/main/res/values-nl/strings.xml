@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Niet meer laten zien</string>
     <string name="permission_denied">Toestemming geweigerd</string>
     <string name="error_load_file_name">Kan bestandsnaam niet ophalen</string>
-    <string name="cannot_load_page">\"Kan pagina niet laden \"</string>
+    <string name="cannot_load_page">Kan pagina niet laden</string>
     <string name="actions">Acties</string>
     <string name="restore">Herstellen</string>
     <string name="discard">Negeren</string>

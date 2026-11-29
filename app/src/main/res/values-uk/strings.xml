@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Не показувати знову</string>
     <string name="permission_denied">У дозволі відмовлено</string>
     <string name="error_load_file_name">Не вдалося отримати назву файлу</string>
-    <string name="cannot_load_page">\"Не вдалося завантажити сторінку\"</string>
+    <string name="cannot_load_page">Не вдалося завантажити сторінку</string>
     <string name="actions">Дії</string>
     <string name="restore">Відновити</string>
     <string name="discard">Відхилити</string>

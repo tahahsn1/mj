@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">不再顯示</string>
     <string name="permission_denied">權限被拒絕</string>
     <string name="error_load_file_name">無法取得檔案名稱</string>
-    <string name="cannot_load_page">無法加載頁面 </string>
+    <string name="cannot_load_page">無法加載頁面</string>
     <string name="actions">動作</string>
     <string name="restore">還原</string>
     <string name="discard">捨棄</string>

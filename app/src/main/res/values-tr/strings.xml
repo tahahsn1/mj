@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Tekrar gösterme</string>
     <string name="permission_denied">İzin reddedildi</string>
     <string name="error_load_file_name">Dosya adı alınamadı</string>
-    <string name="cannot_load_page">Sayfa yüklenemiyor </string>
+    <string name="cannot_load_page">Sayfa yüklenemiyor</string>
     <string name="actions">Eylemler</string>
     <string name="restore">Geri Yükle</string>
     <string name="discard">Vazgeç</string>

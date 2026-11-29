@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Больше не показывать</string>
     <string name="permission_denied">Доступ запрещен</string>
     <string name="error_load_file_name">Не удалось получить имя файла</string>
-    <string name="cannot_load_page">Не удается загрузить страницу </string>
+    <string name="cannot_load_page">Не удается загрузить страницу</string>
     <string name="actions">Действия</string>
     <string name="restore">Восстановить</string>
     <string name="discard">Отменить</string>

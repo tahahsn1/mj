@@ -1,4 +1,4 @@
-<i>MJ PDF</i> 是一款快速、简洁却功能强大且完全免费的 PDF 阅读器。它配备功能齐全的资料库管理，并尊重你的隐私。 It pairs a powerful reader with a full library manager, and it respects your privacy.
+<i>MJ PDF</i> 是一款快速、简洁却功能强大且完全免费的 PDF 阅读器。它配备功能齐全的资料库管理，并尊重你的隐私。
 
 <b>资料库</b>
 
@@ -31,9 +31,9 @@
 
 <b>权限与隐私</b>
 
-如果应用崩溃，你可以选择发送技术报告来帮助诊断。报告包含堆栈信息、应用版本、崩溃时间、包名、Android 版本、手机型号、logcat 和可用内存。其中不包含你的 PDF 文档，且绝不会未经你同意发送。你的 PDF 和阅读数据都留在设备上。MJ PDF 没有任何广告或跟踪。
+你的 PDF 和阅读数据都留在设备上。MJ PDF 没有任何广告或跟踪。
 
-If the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.
+如果应用崩溃，你可以选择发送技术报告来帮助诊断。报告包含堆栈信息、应用版本、崩溃时间、包名、Android 版本、手机型号、logcat 和可用内存。其中不包含你的 PDF 文档，且绝不会未经你同意发送。
 
 以下权限用于提供特定功能：
 

@@ -1,55 +1,55 @@
-<i>MJ PDF</i> is a fast, simple, yet powerful and totally free PDF reader. It pairs a powerful reader with a full library manager, and it respects your privacy.
+<i>MJ PDF</i> एक तेज़, सरल, मगर शक्तिशाली और पूरी तरह मुफ़्त PDF रीडर है। यह एक शक्तिशाली रीडर को पूरी लाइब्रेरी मैनेजर के साथ जोड़ता है, और आपकी निजता का सम्मान करता है।
 
-<b>Library</b>
+<b>लाइब्रेरी</b>
 
-* Home screen with Recent, Library and Folders tabs.
-* Continue reading right where you left off, with a detailed reading history.
-* Organize with reading statuses (to-read, reading, completed and more).
-* Browse your device like a file manager, including SD cards.
-* Search every PDF on your device.
-* Sort by date, size, pages or progress, and filter for books not started, bookmarked or with notes.
-* Pin a PDF to your home screen.
+* हाल ही में, लाइब्रेरी और फ़ोल्डर्स टैब वाली होम स्क्रीन।
+* जहाँ छोड़ा था वहीं से पढ़ना जारी रखें, विस्तृत पढ़ने के इतिहास के साथ।
+* पढ़ने की स्थिति (पढ़नी है, पढ़ रहे हैं, पूरी हुई और बहुत कुछ) से व्यवस्थित करें।
+* अपना डिवाइस फ़ाइल मैनेजर की तरह देखें, SD कार्ड सहित।
+* अपने डिवाइस की हर PDF खोजें।
+* तारीख, आकार, पृष्ठ या प्रगति के अनुसार क्रमबद्ध करें, और ऐसी किताबें फ़िल्टर करें जो शुरू नहीं हुईं, बुकमार्क हैं या जिनमें नोट्स हैं।
+* किसी PDF को अपनी होम स्क्रीन पर पिन करें।
 
-<b>Reader</b>
+<b>रीडर</b>
 
-* Fast and smooth, with sharp text and dark mode for the app and the PDF itself.
-* Material 3 Expressive design with color themes, including your device's dynamic colors.
-* True full screen with configurable shortcut buttons.
-* Highlight or underline text, add notes and sticky notes, and save them into the PDF.
-* Draw handwritten signatures and save them into the PDF as sharp vector strokes.
-* Fill PDF forms.
-* Select text with copy, share, web search, translate, and dictionary actions.
-* Share quotes as images, with the book's name and a choice of themes.
-* Text Mode: read any PDF like an e-book, with headings, images, charts, fonts and themes.
-* Dual page mode that pairs pages like an open book.
-* Powerful search with live results and next/previous navigation inside the reader.
-* Table of contents, user bookmarks, embedded links, and browser-like navigation history.
-* Right-to-left reading, hide margins, auto-scroll, brightness control, zoom lock.
-* Open password-protected and online PDFs, share, print and save a copy.
-* Incognito mode that saves nothing about what you read.
-* Backup and restore your settings and reading progress.
+* तेज़ और सहज, साफ़ टेक्स्ट के साथ, और ऐप व खुद PDF दोनों के लिए डार्क मोड।
+* रंग थीम वाला Material 3 Expressive डिज़ाइन, जिसमें आपके डिवाइस के डायनामिक रंग भी हैं।
+* सेट किए जा सकने वाले शॉर्टकट बटनों के साथ असली फुलस्क्रीन।
+* टेक्स्ट हाइलाइट करें या रेखांकित करें, नोट्स और स्टिकी नोट्स जोड़ें, और उन्हें PDF में सहेजें।
+* हाथ से हस्ताक्षर बनाएँ और उन्हें PDF में साफ़ वेक्टर स्ट्रोक के रूप में सहेजें।
+* PDF फ़ॉर्म भरें।
+* कॉपी, साझा करें, वेब पर खोजें, अनुवाद और शब्दकोश वाली कार्रवाइयों के साथ टेक्स्ट चुनें।
+* किताब के नाम और चुनी हुई थीम के साथ अंश चित्रों के रूप में साझा करें।
+* टेक्स्ट मोड: किसी भी PDF को ई-बुक की तरह पढ़ें, शीर्षक, चित्र, चार्ट, फ़ॉन्ट और थीम के साथ।
+* डुअल पेज मोड जो पेजों को खुली किताब की तरह जोड़ता है।
+* रीडर के अंदर लाइव नतीजों और अगला/पिछला नेविगेशन वाली शक्तिशाली खोज।
+* विषय-सूची, आपके बुकमार्क, एम्बेडेड लिंक, और ब्राउज़र जैसा नेविगेशन इतिहास।
+* दाएँ से बाएँ पढ़ना, हाशिए छिपाना, स्वतः स्क्रॉल, चमक नियंत्रण, ज़ूम लॉक।
+* पासवर्ड से सुरक्षित और ऑनलाइन PDF खोलें, फाइल साझा करें, फाइल प्रिंट करें और एक कॉपी सहेजें।
+* गुप्त मोड जो आपके पढ़ने के बारे में कुछ नहीं सहेजता।
+* अपनी सेटिंग्स और पढ़ने की प्रगति का बैकअप लें और पुनर्स्थापित करें।
 
-<b>Permissions and privacy</b>
+<b>अनुमतियाँ और निजता</b>
 
-Your PDFs and reading data stay on your device. MJ PDF has no ads or tracking of any kind.
+आपकी PDF और पढ़ने की जानकारी आपके डिवाइस पर ही रहती है। MJ PDF में किसी भी तरह के विज्ञापन या ट्रैकिंग नहीं हैं।
 
-If the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.
+अगर ऐप क्रैश होता है, तो आप उसे ठीक करने के लिए तकनीकी रिपोर्ट भेजना चुन सकते हैं। रिपोर्ट में स्टैक ट्रेस, ऐप संस्करण, क्रैश का समय, पैकेज नाम, Android संस्करण, फ़ोन मॉडल, लॉगकैट और उपलब्ध मेमोरी होती है। इसमें आपके PDF दस्तावेज़ नहीं होते और इसे कभी भी आपकी अनुमति के बिना नहीं भेजा जाता।
 
-The following permissions are required to provide specific features:
+कुछ सुविधाओं के लिए ये अनुमतियाँ चाहिए:
 
-* Internet: open PDFs from links and send crash reports only if you approve.
-* Storage / all-files access: discover, open, rename, delete, and manage PDFs across device and removable storage.
+* इंटरनेट: लिंक से PDF खोलने और सिर्फ़ आपकी अनुमति से क्रैश रिपोर्ट भेजने के लिए।
+* स्टोरेज / सभी फ़ाइलों की पहुँच: डिवाइस और हटाने योग्य स्टोरेज में PDF खोजने, खोलने, नाम बदलने, हटाने और प्रबंधित करने के लिए।
 
-<b>Links</b>
+<b>लिंक</b>
 
-* Official page: https://mudlej.com/projects/mj-pdf
-* Source code: https://gitlab.com/mudlej_android/mj_pdf_reader
-* Issues and requests: https://github.com/mudlej/mj_pdf/
+* आधिकारिक पेज: https://mudlej.com/projects/mj-pdf
+* सोर्स कोड: https://gitlab.com/mudlej_android/mj_pdf_reader
+* समस्याएँ और अनुरोध: https://github.com/mudlej/mj_pdf/
 
-<b>Author</b>
+<b>लेखक</b>
 
-* MJ PDF is made by Mudlej (https://mudlej.com).
+* MJ PDF, Mudlej (https://mudlej.com) द्वारा बनाया गया है।
 
-<b>License</b>
+<b>लाइसेंस</b>
 
-MJ PDF uses the GPLv3 license.
+MJ PDF GPLv3 लाइसेंस का उपयोग करता है।

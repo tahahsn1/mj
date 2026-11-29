@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">No mostrar de nuevo</string>
     <string name="permission_denied">Permiso denegado</string>
     <string name="error_load_file_name">No se pudo recuperar el nombre del archivo</string>
-    <string name="cannot_load_page">No se puede cargar la página </string>
+    <string name="cannot_load_page">No se puede cargar la página</string>
     <string name="actions">Acciones</string>
     <string name="restore">Restaurar</string>
     <string name="discard">Descartar</string>

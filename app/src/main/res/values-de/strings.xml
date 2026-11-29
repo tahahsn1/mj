@@ -570,7 +570,7 @@
     <string name="exit_fullscreen_positive">Nicht mehr anzeigen</string>
     <string name="permission_denied">Zugriff verweigert</string>
     <string name="error_load_file_name">Dateiname konnte nicht abgerufen werden</string>
-    <string name="cannot_load_page">Seite kann nicht geladen werden </string>
+    <string name="cannot_load_page">Seite kann nicht geladen werden</string>
     <string name="actions">Aktionen</string>
     <string name="restore">Wiederherstellen</string>
     <string name="discard">Verwerfen</string>
