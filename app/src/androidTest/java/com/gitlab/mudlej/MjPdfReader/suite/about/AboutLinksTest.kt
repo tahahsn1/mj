@@ -106,6 +106,20 @@ class AboutLinksTest {
     }
 
     @Test
+    @TestId("ABOUT-64")
+    @TestDuration(DurationCategory.SHORT)
+    fun theMeetTheDeveloperCardOpensTheAboutPageOnTheWebsite() {
+        IntentStubs.stubOkFor(Intent.ACTION_VIEW)
+        about.openFromHome(home)
+
+        assertEquals("the author card title", string(R.string.about_meet_the_developer_title), about.authorCardTitle())
+        assertEquals("the author card subtitle", string(R.string.about_meet_the_developer_subtitle), about.authorCardSubtitle())
+
+        about.tapAuthorCard()
+        intended(allOf(hasAction(Intent.ACTION_VIEW), hasData(AboutDetails.AUTHOR_ABOUT_URL)), times(1))
+    }
+
+    @Test
     @TestId("ABOUT-36")
     @TestDuration(DurationCategory.SHORT)
     fun theEmailRowOpensAPreFilledMailComposer() {

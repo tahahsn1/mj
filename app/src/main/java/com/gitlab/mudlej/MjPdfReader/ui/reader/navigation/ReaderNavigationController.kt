@@ -211,7 +211,11 @@ class ReaderNavigationController(
         if (resultCode == PDF.TABLE_OF_CONTENTS_RESULT_OK) {
             val pageIndex = intent?.getIntExtra(PDF.chosenTableOfContentsEntryKey, pdf.pageNumber) ?: return
             historyManager.recordJump(ReaderHistoryManager.Origin.TOC, pageIndex)
-            binding.pdfView.jumpTo(pageIndex)
+            val destinationX = intent.floatExtraOrNull(PDF.chosenDestinationXKey)
+            val destinationY = intent.floatExtraOrNull(PDF.chosenDestinationYKey)
+            if (!binding.pdfView.jumpToLinkDestination(pageIndex, destinationX, destinationY)) {
+                binding.pdfView.jumpTo(pageIndex)
+            }
             showTableOfContentsJumpBackSnackbar()
         }
     }
@@ -381,7 +385,10 @@ class ReaderNavigationController(
             val pageNumber = intent?.getIntExtra(PDF.linkResultKey, pdf.pageNumber) ?: return
             val pageIndex = linksResultPage(pageNumber)
             historyManager.recordJump(ReaderHistoryManager.Origin.LINK, pageIndex)
-            binding.pdfView.jumpTo(pageIndex)
+            val rect = intent.getFloatArrayExtra(PDF.linkResultRectKey)?.takeIf { it.size == 4 }
+            if (rect == null || !binding.pdfView.jumpToPdfRect(pageIndex, rect[0], rect[1], rect[2], rect[3])) {
+                binding.pdfView.jumpTo(pageIndex)
+            }
         }
     }
 
@@ -412,6 +419,7 @@ class ReaderNavigationController(
         resetSearchResultState()
         linkJumpSnackbar.dismiss()
         showJumpBack(tableOfContentsSnackbar, activity.getString(R.string.back_to_table_of_contents)) {
+            binding.pdfView.clearLinkTarget()
             showTableOfContents()
         }
     }
@@ -420,6 +428,7 @@ class ReaderNavigationController(
         resetSearchResultState()
         tableOfContentsSnackbar.dismiss()
         showJumpBack(linkJumpSnackbar, activity.getString(R.string.back_to_page, originPageIndex + 1)) {
+            binding.pdfView.clearLinkTarget()
             if (!binding.pdfView.applyViewState(originViewState)) {
                 binding.pdfView.jumpTo(originPageIndex)
             }
@@ -444,7 +453,10 @@ class ReaderNavigationController(
                 val originPageIndex = binding.pdfView.currentPage
                 val originViewState = binding.pdfView.captureViewState()
                 historyManager.recordJump(ReaderHistoryManager.Origin.LINK, destPageIndex)
-                binding.pdfView.jumpTo(destPageIndex)
+                val link = event.link
+                if (!binding.pdfView.jumpToLinkDestination(destPageIndex, link.destX, link.destY)) {
+                    binding.pdfView.jumpTo(destPageIndex)
+                }
                 showLinkJumpBackSnackbar(originPageIndex, originViewState)
             } else {
                 event.link.uri?.takeIf { it.isNotEmpty() }?.let {
@@ -459,3 +471,6 @@ internal fun textModeResultPage(pageIndex: Int, pageCount: Int): Int =
     if (pageCount > 0) pageIndex.coerceIn(0, pageCount - 1) else pageIndex.coerceAtLeast(0)
 
 internal fun linksResultPage(pageNumber: Int): Int = pageNumber - 1
+
+private fun Intent.floatExtraOrNull(key: String): Float? =
+    if (hasExtra(key)) getFloatExtra(key, 0f) else null

@@ -104,10 +104,10 @@ class MultiSelectSettingsTest : SettingsTestCase() {
             backToRoot()
 
             SettingsScreen.openPage(SettingsPage.CUSTOMIZE_CONTROLS)
-            openRowDialog(SettingsStrings.of(R.string.shortcut_bar_buttons))
-            val shortcutRows = SettingsDialog.allRowLabelsInOrder()
-            SettingsDialog.setRecyclerRowChecked(shortcutRows[0], !SettingsDialog.isRecyclerRowChecked(shortcutRows[0]))
-            SettingsDialog.setRecyclerRowChecked(shortcutRows[1], !SettingsDialog.isRecyclerRowChecked(shortcutRows[1]))
+            openRowDialog(SettingsStrings.of(R.string.bottom_bar_buttons))
+            val bottomBarRows = SettingsDialog.allRowLabelsInOrder()
+            SettingsDialog.setRecyclerRowChecked(bottomBarRows[0], !SettingsDialog.isRecyclerRowChecked(bottomBarRows[0]))
+            SettingsDialog.setRecyclerRowChecked(bottomBarRows[1], !SettingsDialog.isRecyclerRowChecked(bottomBarRows[1]))
             SettingsDialog.cancel()
             SettingsDialog.awaitDismissed()
             backToRoot()
@@ -129,8 +129,8 @@ class MultiSelectSettingsTest : SettingsTestCase() {
                 Preferences.fullScreenInfoShowPdfNameKey,
                 Preferences.fullScreenInfoShowPageNumberKey,
                 Preferences.fullScreenInfoShowReadingPercentageKey,
-                Preferences.shortcutBarActionsKey,
-                Preferences.shortcutBarActionOrderKey,
+                Preferences.bottomBarActionsKey,
+                Preferences.bottomBarActionOrderKey,
                 Preferences.highlightColorsKey,
             )
         }

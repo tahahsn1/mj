@@ -171,7 +171,14 @@ static bool getAnnotAppearanceColor(FPDF_ANNOTATION annot,
     return getAnnotAppearanceStreamColor(annot, red, green, blue, alpha);
 }
 
-static const float UNDERLINE_INK_SHADE = 0.55f;
+static const float UNDERLINE_INK_DEEPEN = 1.4f;
+static const float UNDERLINE_INK_SHADE = 0.9f;
+
+static unsigned int underlineInkChannel(int value) {
+    int scaled = static_cast<int>((255 - value) * UNDERLINE_INK_DEEPEN);
+    int deep = 255 - (scaled < 255 ? scaled : 255);
+    return static_cast<unsigned int>(static_cast<int>(deep * UNDERLINE_INK_SHADE));
+}
 
 static bool getHighlightAnnotationColor(FPDF_ANNOTATION annot,
                                         unsigned int* red,
@@ -193,7 +200,7 @@ static bool getHighlightAnnotationColor(FPDF_ANNOTATION annot,
     for (int i = 0; i < 3 && undone; i++) {
         undone = false;
         for (int value = 255; value >= 0; value--) {
-            if (static_cast<unsigned int>(value * UNDERLINE_INK_SHADE) == *channels[i]) {
+            if (underlineInkChannel(value) == *channels[i]) {
                 palette[i] = static_cast<unsigned int>(value);
                 undone = true;
                 break;

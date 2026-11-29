@@ -248,7 +248,7 @@ class ImportRoundTripTest : BackupTestCase() {
         BackupSeed.record(hash = BackupHashes.ONE)
         BackupSeed.settings(
             mapOf(
-                Preferences.secondBarEnabledKey to true,
+                Preferences.bottomBarEnabledKey to true,
                 Preferences.hideButtonsLabelsKey to true,
             )
         )
@@ -296,8 +296,8 @@ class ImportRoundTripTest : BackupTestCase() {
             }
             val preferences = Preferences(BackupSeed.preferences)
             assertTrue(
-                "getSecondBarEnabled fell back to its default after the restore",
-                preferences.getSecondBarEnabled(),
+                "getBottomBarEnabled fell back to its default after the restore",
+                preferences.getBottomBarEnabled(),
             )
             assertTrue(
                 "getHideButtonsLabels fell back to its default after the restore",
@@ -310,7 +310,7 @@ class ImportRoundTripTest : BackupTestCase() {
 
     private companion object {
         val READER_ONLY_KEYS = listOf(
-            Preferences.secondBarEnabledKey,
+            Preferences.bottomBarEnabledKey,
             Preferences.hideButtonsLabelsKey,
         )
 
@@ -322,7 +322,7 @@ class ImportRoundTripTest : BackupTestCase() {
             Preferences.scrollSpeedKey to 7,
             Preferences.maxZoomKey to 25.0f,
             Preferences.homeViewModeKey to "LIST",
-            Preferences.shortcutBarActionsKey to setOf("search", "go_to_page", "bookmark_page"),
+            Preferences.bottomBarActionsKey to setOf("search", "go_to_page", "bookmark_page"),
         )
     }
 }

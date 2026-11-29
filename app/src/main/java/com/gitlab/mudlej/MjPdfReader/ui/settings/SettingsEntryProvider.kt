@@ -331,7 +331,7 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 keywords = listOf("menu", "actions", "more", "full"),
             ),
             shortMenuActionsEntry(),
-            shortcutBarEntry(),
+            bottomBarEntry(),
             fullScreenButtonsEntry(),
             switchEntry(
                 page = SettingsPage.CUSTOMIZE_CONTROLS,
@@ -732,14 +732,14 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
         }
     }
 
-    private fun shortcutBarEntry(): SettingEntry {
+    private fun bottomBarEntry(): SettingEntry {
         return SettingEntry(
             page = SettingsPage.CUSTOMIZE_CONTROLS,
-            titleRes = R.string.shortcut_bar_buttons,
-            summaryRes = R.string.shortcut_bar_buttons_summary,
-            keywords = listOf("shortcut", "buttons", "actions"),
+            titleRes = R.string.bottom_bar_buttons,
+            summaryRes = R.string.bottom_bar_buttons_summary,
+            keywords = listOf("bottom", "shortcut", "buttons", "actions"),
         ) { breadcrumb ->
-            shortcutBarButtonsPreference(breadcrumb = breadcrumb)
+            bottomBarButtonsPreference(breadcrumb = breadcrumb)
         }
     }
 

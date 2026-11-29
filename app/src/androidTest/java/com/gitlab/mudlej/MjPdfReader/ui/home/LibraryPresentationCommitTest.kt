@@ -45,7 +45,7 @@ class LibraryPresentationCommitTest {
         libraryController = HomeLibraryController(PdfRepository(database), pref, HistoryPolicy(pref))
         presentation = LibraryPresentation(
             pref, libraryController,
-            hasFullAccess = { true }, showScanSetup = { false },
+            hasFullAccess = { true },
         )
     }
 

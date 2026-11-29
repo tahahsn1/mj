@@ -69,8 +69,8 @@ class LibraryTabPresentationTest {
             context, pref, CoverCache.getInstance(context), scope, functions,
             selection = { selectedKeys },
             libraryController = HomeLibraryController(PdfRepository(database), pref, HistoryPolicy(pref)),
-            hasFullAccess = { true }, onGrantAccessClicked = {}, showScanSetup = { false },
-            onScanSetupClicked = {}, onFilterChanged = {}, compute = planning,
+            hasFullAccess = { true }, onGrantAccessClicked = {},
+            onFilterChanged = {}, compute = planning,
             onPresentationInvalidated = { invalidations++ },
         )
         view = RecyclerView(context)

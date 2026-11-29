@@ -142,10 +142,10 @@ class FirstRunIntroTest {
     @Test
     @TestId("ABOUT-04")
     @TestDuration(DurationCategory.NORMAL)
-    fun swipingForwardReachesAllSixPagesInOrder() {
+    fun swipingForwardReachesAllFivePagesInOrder() {
         startAtFirstIntroPage()
 
-        assertEquals("the intro must publish six pages", IntroRobot.EXPECTED_PAGE_COUNT, intro.pageCount())
+        assertEquals("the intro must publish five pages", IntroRobot.EXPECTED_PAGE_COUNT, intro.pageCount())
 
         for (position in 1 until IntroRobot.EXPECTED_PAGE_COUNT) {
             intro.swipeForward()
@@ -158,7 +158,7 @@ class FirstRunIntroTest {
             intro.describedPosition(),
         )
         assertEquals(
-            "the intro page hook must report six pages",
+            "the intro page hook must report five pages",
             IntroRobot.EXPECTED_PAGE_COUNT,
             intro.describedCount(),
         )

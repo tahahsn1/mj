@@ -11,8 +11,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
-import com.gitlab.mudlej.MjPdfReader.data.Preferences
-import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
@@ -51,7 +49,7 @@ class StorageBoundaryTest {
 
     @Before
     fun leaveTheScannerOff() {
-        SettingsSeeder.seed(Preferences.scanModeKey, ScanMode.NOT_CONFIGURED.name)
+        SettingsSeeder.keepScanningOff()
         removeEscapeDownloads()
     }
 

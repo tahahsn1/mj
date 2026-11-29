@@ -56,7 +56,7 @@ object ActionLabels {
 
     fun row(action: ConfigurableAction): String = string(action.titleRes)
 
-    fun toggleShortcuts(): String = string(R.string.toggle_shortcuts)
+    fun toggleBottomBar(): String = string(R.string.toggle_bottom_bar)
 
     fun exitFullscreen(): String = string(R.string.exit)
 

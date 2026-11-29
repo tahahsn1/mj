@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.data.ReadingMode
 import com.gitlab.mudlej.MjPdfReader.suite.backup.BackupTree
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Rotation
@@ -30,13 +31,14 @@ class SettingsRotationTest : SettingsTestCase() {
     @Test
     @TestId("SET-82")
     @TestDuration(DurationCategory.SHORT)
-    fun rotatingWithAChoiceDialogOpenCommitsNothing() {
+    fun rotatingWithTheReadingModeDialogOpenKeepsItOpenAndCommitsNothing() {
         launchSettingsOn(SettingsPage.READING).use {
-            openChoiceDialog(SettingsStrings.of(R.string.reading_mode_title))
+            ReadingModeDialogRobot.open(SettingsStrings.of(R.string.reading_mode_title))
 
             Rotation.toLandscape(SettingsActivity::class.java, Await.LONG_TIMEOUT_MS)
 
-            SettingsDialog.awaitDismissed(Await.LONG_TIMEOUT_MS)
+            ReadingModeDialogRobot.awaitShown(Await.LONG_TIMEOUT_MS)
+            ReadingModeDialogRobot.awaitChecked(ReadingMode.CONTINUOUS)
             SettingsPrefs.assertUnset(
                 Preferences.singlePageModeKey,
                 Preferences.horizontalScrollKey,
@@ -53,9 +55,13 @@ class SettingsRotationTest : SettingsTestCase() {
                     .startsWith(SettingsStrings.of(R.string.reading_mode_continuous)),
             )
 
-            openChoiceDialog(SettingsStrings.of(R.string.reading_mode_title))
             SettingsDialog.cancel()
-            SettingsDialog.awaitDismissed()
+            ReadingModeDialogRobot.awaitGone()
+            SettingsPrefs.assertUnset(
+                Preferences.singlePageModeKey,
+                Preferences.horizontalScrollKey,
+                Preferences.dualPageModeKey,
+            )
         }
     }
 

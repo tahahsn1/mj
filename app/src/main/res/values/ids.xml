@@ -5,6 +5,8 @@
     <item name="fullscreen_memory_start_fresh" type="id" />
     <item name="fullscreen_memory_hide_for_session" type="id" />
     <item name="app_snackbar_returning_bar" type="id" />
+    <item name="app_snackbar_bottom_anchor" type="id" />
+    <item name="navigation_bar_color_override" type="id" />
     <item name="note_dialog_text" type="id" />
     <item name="note_dialog_details" type="id" />
     <item name="note_dialog_details_button" type="id" />

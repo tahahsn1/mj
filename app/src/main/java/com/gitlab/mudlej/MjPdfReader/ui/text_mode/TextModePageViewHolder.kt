@@ -84,6 +84,7 @@ class TextModePageViewHolder(
             is TextModePageState.Ready -> {
                 binding.pageText.visibility = View.VISIBLE
                 figureSpans = TextModeFigureSpan.spansIn(state.text)
+                TextModeListIndentSpan.spansIn(state.text).forEach { it.measure(binding.pageText.paint) }
                 prepareFigures(settings, horizontalPadding)
                 binding.pageText.text = state.text
                 if (figureSpans.isNotEmpty()) scheduleFigures()

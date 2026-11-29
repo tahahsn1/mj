@@ -128,7 +128,7 @@ enum class FeatureTopic(
         listOf(
             FeatureEntry(R.string.features_custom_colors_title, R.string.features_custom_colors_body),
             FeatureEntry(R.string.features_custom_toolbar_title, R.string.features_custom_toolbar_body),
-            FeatureEntry(R.string.features_custom_shortcut_title, R.string.features_custom_shortcut_body),
+            FeatureEntry(R.string.features_bottom_bar_title, R.string.features_bottom_bar_body),
             FeatureEntry(R.string.features_custom_fullscreen_title, R.string.features_custom_fullscreen_body),
             FeatureEntry(R.string.features_custom_per_document_title, R.string.features_custom_per_document_body),
             FeatureEntry(R.string.features_custom_languages_title, R.string.features_custom_languages_body),

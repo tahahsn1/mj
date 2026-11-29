@@ -13,14 +13,9 @@
     <string name="intro_welcome_title">به MJ PDF خوش آمدید</string>
     <string name="intro_welcome_tagline">یک نمایشگر PDF سریع، ساده و قدرتمند</string>
     <string name="intro_welcome_privacy">خصوصی. داده‌های شما روی دستگاهتان می‌مانند.</string>
-    <string name="intro_welcome_clean">بدون تبلیغ. بدون ردیابی. بدون حساب کاربری.</string>
+    <string name="intro_welcome_clean">بدون تبلیغ. بدون ردیابی.</string>
     <string name="intro_welcome_foss">رایگان و متن‌باز.</string>
     <string name="intro_made_by">ساخته شده توسط <a href="https://mudlej.com">Mudlej</a></string>
-    <string name="intro_library_title">همه PDFهای شما در یک مکان</string>
-    <string name="intro_library_recent">دقیقاً از همان جایی که رها کردید ادامه دهید</string>
-    <string name="intro_library_covers">جلدها، پیشرفت خواندن و وضعیت‌ها</string>
-    <string name="intro_library_folders">پوشه‌های خود را مانند یک مدیر پرونده مرور کنید</string>
-    <string name="intro_library_search">جستجوی هر PDF روی دستگاه شما</string>
     <string name="intro_access_title">اجازه دسترسی به پرونده‌ها</string>
     <string name="intro_access_find">همه PDFهای این دستگاه را بدون ساختن نسخه پیدا و باز کنید</string>
     <string name="intro_access_recent">حتی وقتی برنامه هم‌رسان دسترسی را لغو می‌کند، سندها را از بخش اخیر باز کنید، اگر فایل اصلی روی این دستگاه باشد</string>
@@ -28,6 +23,7 @@
     <string name="intro_access_privacy">پرونده‌های شما هرگز از دستگاه شما خارج نمی‌شوند</string>
     <string name="intro_access_allow">اجازه دسترسی</string>
     <string name="intro_access_allowed">دسترسی مجاز است</string>
+    <string name="intro_access_recommended">MJ PDF برای کارکرد درست به دسترسی به پرونده‌ها نیاز دارد. اکیداً توصیه می‌شود آن را مجاز کنید.</string>
     <string name="intro_reading_title">ساخته شده برای خواندن طولانی</string>
     <string name="intro_reading_dark">حالت تیره برای خود صفحات</string>
     <string name="intro_reading_crop">برش حاشیه‌ها برای خواندن متمرکز</string>
@@ -38,10 +34,11 @@
     <string name="intro_annotate_sign">فرم‌ها را پر کنید و اسناد را امضا کنید</string>
     <string name="intro_annotate_navigate">جستجو، فهرست مطالب، نشانه‌ها و تاریخچه</string>
     <string name="intro_custom_title">آن را از آن خود کنید</string>
-    <string name="intro_custom_actions">کنش‌های نوار ابزار و نوار میانبر خود را انتخاب کنید</string>
+    <string name="intro_custom_actions">کنش‌های نوار ابزار و نوار پایین خود را انتخاب کنید</string>
     <string name="intro_custom_direction">خواندن افقی، عمودی یا راست‌به‌چپ</string>
     <string name="intro_custom_controls">کنترل‌های روشنایی، قفل بزرگنمایی و تمام‌صفحه</string>
     <string name="intro_custom_colors">پوسته‌های رنگی، یا رنگ‌های پویا که با دستگاه شما همخوانی دارند</string>
+    <string name="intro_custom_pick_theme">انتخاب پوسته</string>
     <string name="intro_skip">رد کردن</string>
     <string name="intro_next">بعدی</string>
     <string name="intro_get_started">شروع کنید</string>
@@ -173,7 +170,7 @@
     <string name="features_topic_privacy">حریم خصوصی و داده‌ها</string>
     <string name="features_topic_privacy_subtitle">ناشناس، تاریخچه، گذرواژه‌ها و پشتیبان‌گیری</string>
     <string name="features_privacy_local_title">همه چیز روی دستگاه شما می‌ماند</string>
-    <string name="features_privacy_local_body">بدون تبلیغ، بدون ردیابی، بدون حساب کاربری.\nشبکه فقط برای باز کردن PDFهای آنلاین درخواستی شما و ارسال گزارش خرابی در صورت تأیید صریح شما استفاده می‌شود.</string>
+    <string name="features_privacy_local_body">بدون تبلیغ، بدون ردیابی.\nشبکه فقط برای باز کردن PDFهای آنلاین درخواستی شما و ارسال گزارش خرابی در صورت تأیید صریح شما استفاده می‌شود.</string>
     <string name="features_privacy_incognito_title">حالت ناشناس</string>
     <string name="features_privacy_incognito_body">سندی را باز کنید و هیچ‌چیز ثبت نمی‌شود: بدون تاریخچه، بدون موقعیت، بدون گذرواژه، بدون تنظیمات مخصوص سند.\nاز منوی خواننده، فشار طولانی روی دکمه باز کردن خانه، گزینه‌های یک کتاب، یا تنظیمات به آن دسترسی پیدا کنید.</string>
     <string name="features_privacy_shared_copies_title">نسخه‌های پرونده‌های اشتراکی</string>
@@ -196,8 +193,8 @@
     <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه. از رنگ‌های پویای گرفته‌شده از دستگاه خود در اندروید ۱۲ و جدیدتر استفاده کنید، رنگ‌های MJ PDF را نگه دارید یا یکی از ۱۲ پوسته رنگی از پیش تعیین‌شده را انتخاب کنید.</string>
     <string name="features_custom_toolbar_title">دکمه‌های نوار ابزار</string>
     <string name="features_custom_toolbar_body">دو کنشی که در نوار ابزار خواننده جای می‌گیرند را با دکمه نوار ابزار اصلی و ثانویه انتخاب کنید.\nهر کنشی می‌تواند آنجا برود، از تصویر صفحه تا ناشناس.</string>
-    <string name="features_custom_shortcut_title">نوار میانبر</string>
-    <string name="features_custom_shortcut_body">یک نوار دوم اختیاری زیر نوار ابزار.\nکنش‌های آن را با کنش‌های نوار میانبر انتخاب و مرتب کنید.</string>
+    <string name="features_bottom_bar_title">نوار پایین</string>
+    <string name="features_bottom_bar_body">یک نوار اختیاری در پایین صفحهٔ خواندن.\nکنش‌های آن را با کنش‌های نوار پایین انتخاب و مرتب کنید.</string>
     <string name="features_custom_fullscreen_title">کنش‌های تمام‌صفحه</string>
     <string name="features_custom_fullscreen_body">انتخاب کنید کدام دکمه‌ها در روکش تمام‌صفحه نشان داده شوند.\nاگر تنها نماد را ترجیح می‌دهید، برچسب‌های آن‌ها را پنهان کنید.\nتأخیر پنهان شدن کنترل‌ها مدت زمان ماندن آن‌ها را پیش از پنهان شدن تعیین می‌کند.</string>
     <string name="features_custom_per_document_title">حافظه مخصوص سند</string>
@@ -222,7 +219,8 @@
     <string name="add_to_home_screen_failed">افزودن PDF به صفحه اصلی ممکن نشد.</string>
     <string name="full_screen">تمام‌صفحه</string>
     <string name="none">هیچ‌کدام</string>
-    <string name="app_info">درباره برنامه</string>
+    <string name="about_group_discover">کاوش</string>
+    <string name="about_group_open_source">متن‌باز و حریم خصوصی</string>
     <string name="author_info">درباره نویسنده</string>
     <string name="file_metadata">ویژگی‌های پرونده</string>
     <string name="quality">رندر باکیفیت بالا</string>
@@ -235,7 +233,7 @@
     <string name="settings_reading">خواندن</string>
     <string name="settings_reading_summary">پیمایش، حرکات، جابه‌جایی صفحه و رفتار صفحه‌نمایش</string>
     <string name="customize_controls">شخصی‌سازی کنترل‌ها</string>
-    <string name="customize_controls_summary">نوار ابزار، منو، میانبرها، دکمه‌های تمام‌صفحه و اطلاعات تمام‌صفحه</string>
+    <string name="customize_controls_summary">نوار ابزار، منو، نوار پایین، دکمه‌های تمام‌صفحه و اطلاعات تمام‌صفحه</string>
     <string name="settings_text">متن و جستجو</string>
     <string name="settings_text_summary">حالت متنی، انتخاب، رونویسی و جستجوی درون سند</string>
     <string name="settings_highlighting">هایلایت</string>
@@ -456,6 +454,8 @@
     <string name="about_official_site_title">وب‌سایت MJ PDF</string>
     <string name="about_official_site_subtitle">اخبار، به‌روزرسانی‌ها و دریافت‌ها</string>
     <string name="about_website">وب‌سایت</string>
+    <string name="about_meet_the_developer_title">چه کسی پشت MJ PDF است؟</string>
+    <string name="about_meet_the_developer_subtitle">با توسعه‌دهنده و کارهایش آشنا شوید</string>
     <string name="about_email">ایمیل</string>
     <string name="copied">رونویسی شد</string>
     <string name="exit_fullscreen_title">خروج از حالت تمام‌صفحه</string>
@@ -599,6 +599,7 @@
     <string name="text_mode_font_serif">سریف</string>
     <string name="text_mode_font_mono">تک‌عرض</string>
     <string name="text_mode_no_text">متن قابل استخراجی در این صفحه نیست.</string>
+    <string name="text_mode_images_only">این PDF متنی ندارد، بنابراین حالت متنی تصویر صفحه‌های آن را نشان می‌دهد.</string>
     <string name="text_mode_failed_page">استخراج متن از این صفحه ناموفق بود.</string>
     <string name="text_mode_retry">تلاش دوباره</string>
     <string name="text_mode_page_label">صفحه %1$d</string>
@@ -709,8 +710,8 @@
     <string name="secondary_button_action">دکمه نوار ابزار ثانویه</string>
     <string name="fullscreen_buttons">کنش‌های تمام‌صفحه</string>
     <string name="fullscreen_buttons_summary">انتخاب کنید کدام کنش‌ها در حالت تمام‌صفحه نشان داده شوند.</string>
-    <string name="shortcut_bar_buttons">کنش‌های نوار میانبر</string>
-    <string name="shortcut_bar_buttons_summary">انتخاب کنید کدام کنش‌ها در نوار میانبر نشان داده شوند.</string>
+    <string name="bottom_bar_buttons">کنش‌های نوار پایین</string>
+    <string name="bottom_bar_buttons_summary">انتخاب کنید کدام کنش‌ها در نوار پایین نشان داده شوند.</string>
     <string name="crop_margins">پنهان کردن حاشیه‌ها</string>
     <string name="show_margins">نمایش حاشیه‌ها</string>
     <string name="always_hide_margins">همیشه پنهان کردن حاشیه‌های صفحه</string>
@@ -722,7 +723,7 @@
     <string name="send_crash_report_message">این گزارش دارای موارد زیر است: (STACK_TRACE, APP_VERSION_CODE, APP_VERSION_NAME, USER_CRASH_DATE, PACKAGE_NAME, ANDROID_VERSION, PHONE_MODEL, LOGCAT, AVAILABLE_MEM_SIZE)</string>
     <string name="send">فرستادن</string>
     <string name="no">نه</string>
-    <string name="toggle_shortcuts">تغییر میانبرها</string>
+    <string name="toggle_bottom_bar">تغییر نوار پایین</string>
     <string name="file_properties">ویژگی‌های پرونده</string>
     <string name="pdf_pages">صفحات</string>
     <string name="pdf_subject">موضوع</string>
@@ -749,8 +750,6 @@
     <string name="storage_permission_not_now">اکنون نه</string>
     <string name="storage_permission_grant">اجازه دسترسی</string>
     <string name="home_permission_card_message">برای ساخت کتابخانه خود از PDFهای این دستگاه، دسترسی به پرونده‌ها را اجازه دهید.</string>
-    <string name="home_scan_setup_message">انتخاب کنید MJ PDF کجا باید برای ساخت کتابخانه شما به دنبال پرونده‌های PDF بگردد.</string>
-    <string name="home_scan_setup_button">پویش برای PDF</string>
     <string name="home_scan_choice_title">پویش برای PDF</string>
     <string name="home_scan_choice_whole_device">پویش کل دستگاه (پیشنهادی)</string>
     <string name="home_scan_choice_selected_locations">پویش مکان‌های انتخاب‌شده</string>
@@ -1091,6 +1090,10 @@
     <string name="reading_mode_dual_page">دو صفحه‌ای</string>
     <string name="reading_mode_horizontal">افقی</string>
     <string name="reading_mode_single_page">تک‌صفحه</string>
+    <string name="reading_mode_continuous_brief">پیمایش رو به پایین در همه صفحه‌ها</string>
+    <string name="reading_mode_dual_page_brief">دو صفحه کنار هم</string>
+    <string name="reading_mode_horizontal_brief">کشیدن صفحه‌ها به طرفین</string>
+    <string name="reading_mode_single_page_brief">هر بار یک صفحه</string>
     <string name="reading_mode_summary">نحوه چیدمان صفحات و نحوه جابه‌جایی شما بین آن‌ها.</string>
     <string name="reading_mode_title">حالت خواندن</string>
     <string name="rotation_not_available">چرخش اینجا اثری ندارد، زیرا سامانه جهت این پنجره را کنترل می‌کند.</string>

@@ -10,6 +10,7 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.rules.RealScanDefault
 
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import org.junit.Assert.assertEquals
@@ -65,31 +66,17 @@ class ScanSetupTest : ScanTestCase() {
 
     @Test
     @TestId("SCAN-02")
-    fun scanSetupDialogDefaultsToWholeDeviceAndAppliesIt() {
+    @RealScanDefault
+    fun withAccessTheLibraryScansTheWholeDeviceByDefault() {
         grantAccess()
         val bulk = ScanFixtures.copyTree(ScanFixtures.BULK, testDirectory())
         val debugBefore = ScanDebugSignals.snapshot()
         val mainPid = debugBefore.mainPid
 
-        launchHome()
-        home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
-        openScanSetupDialogFromCard()
+        launchHomeAndScan()
+        ScanPrefs.assertEffectiveMode(ScanMode.WHOLE_DEVICE, "A clean install with access scans the whole device")
+        ScanPrefs.assertLocationsEmpty("The whole device default must not write any scan location")
 
-        assertTrue(
-            "The whole device option is preselected when the dialog opens",
-            ScanDialogs.isChoiceChecked(R.string.home_scan_choice_whole_device),
-        )
-        assertFalse(
-            "The selected locations option is not preselected",
-            ScanDialogs.isChoiceChecked(R.string.home_scan_choice_selected_locations),
-        )
-
-        val baseline = scanBaseline()
-        ScanDialogs.confirm()
-        ScanPrefs.awaitMode(ScanMode.WHOLE_DEVICE)
-        ScanPrefs.assertLocationsEmpty("Choosing whole device must not write any scan location")
-
-        awaitScanComplete(baseline)
         val rows = ScanCache.awaitAllHashedUnder(bulk, ScanFixtures.BULK_COUNT)
         assertTrue("Every readable row is COMPLETE with a page count", rows.all { it.pageCount > 0 })
         val debug = ScanDebugSignals.snapshot()
@@ -104,35 +91,34 @@ class ScanSetupTest : ScanTestCase() {
             debug.realMemorySamples > debugBefore.realMemorySamples,
         )
 
-        Await.until("the scan setup card leaves the library tab", Await.LONG_TIMEOUT_MS) {
-            !home.library().hasScanSetupCard()
-        }
+        openScanSetupDialogFromMenu()
+        assertTrue(
+            "The scan locations dialog shows the whole device option as chosen",
+            ScanDialogs.isChoiceChecked(R.string.home_scan_choice_whole_device),
+        )
+        assertFalse(
+            "The selected locations option is not chosen",
+            ScanDialogs.isChoiceChecked(R.string.home_scan_choice_selected_locations),
+        )
     }
 
     @Test
     @TestId("SCAN-03")
     @TestDuration(DurationCategory.SHORT)
-    fun cancellingTheLocationsPickerLeavesScanningUnconfigured() {
+    @RealScanDefault
+    fun cancellingTheLocationsPickerKeepsTheWholeDeviceScan() {
         grantAccess()
         ScanFixtures.copyTree(ScanFixtures.BULK, testDirectory())
 
         launchHome()
         home.awaitScanLoaded(Await.LONG_TIMEOUT_MS)
-        openScanSetupDialogFromCard()
+        openScanSetupDialogFromMenu()
         chooseSelectedLocations()
 
         picker.leaveWithBack()
         awaitPickerGone()
 
-        ScanPrefs.assertModeUnconfigured("Backing out of the picker must not configure scanning")
+        ScanPrefs.assertEffectiveMode(ScanMode.WHOLE_DEVICE, "Backing out of the picker must keep the whole device scan")
         ScanPrefs.assertLocationsEmpty("Backing out of the picker must not write a scan location")
-
-        Await.until("the scan setup card is offered again", Await.LONG_TIMEOUT_MS) {
-            home.library().hasScanSetupCard()
-        }
-        assertTrue(
-            "No scan only item may reach the library grid while scanning is not configured",
-            home.library().items().none { it.isScanOnly },
-        )
     }
 }

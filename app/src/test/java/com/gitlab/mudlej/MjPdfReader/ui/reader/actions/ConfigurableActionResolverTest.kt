@@ -219,7 +219,7 @@ class ConfigurableActionResolverTest {
         val state = ResolverState()
         val surfaces = mapOf(
             "toolbar" to ConfigurableAction.toolbarActions.filterNot { it == ConfigurableAction.NONE },
-            "shortcut bar" to ConfigurableAction.shortcutBarActions,
+            "bottom bar" to ConfigurableAction.bottomBarActions,
             "full screen overlay" to ConfigurableAction.dynamicFullScreenOverlayActions,
         )
 

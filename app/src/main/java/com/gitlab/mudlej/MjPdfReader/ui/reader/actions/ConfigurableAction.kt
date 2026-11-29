@@ -129,7 +129,7 @@ enum class ConfigurableAction(
             TOGGLE_LABELS,
         )
 
-        val shortcutBarActions = listOf(
+        val bottomBarActions = listOf(
             FULLSCREEN,
             SWITCH_THEME,
             ROTATE,
@@ -167,7 +167,7 @@ enum class ConfigurableAction(
             ABOUT,
         )
 
-        val defaultShortcutBarSelectedActions = listOf(
+        val defaultBottomBarSelectedActions = listOf(
             SWITCH_THEME,
             TABLE_OF_CONTENTS,
             SEARCH,
@@ -177,11 +177,11 @@ enum class ConfigurableAction(
             SETTINGS,
         )
 
-        val defaultShortcutBarOrder = defaultShortcutBarSelectedActions + shortcutBarActions.filterNot {
-            defaultShortcutBarSelectedActions.contains(it)
+        val defaultBottomBarOrder = defaultBottomBarSelectedActions + bottomBarActions.filterNot {
+            defaultBottomBarSelectedActions.contains(it)
         }
 
-        val defaultShortcutBarActionIds = defaultShortcutBarSelectedActions.map { it.id }.toSet()
+        val defaultBottomBarActionIds = defaultBottomBarSelectedActions.map { it.id }.toSet()
 
         val readerMenuQuickActions = listOf(
             SEARCH,

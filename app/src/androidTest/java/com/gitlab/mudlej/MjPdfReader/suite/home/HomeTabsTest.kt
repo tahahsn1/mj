@@ -25,10 +25,12 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.robot.HomeRobot
+import com.gitlab.mudlej.MjPdfReader.suite.rules.RealScanDefault
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
+import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
 import org.hamcrest.CoreMatchers.allOf
@@ -136,12 +138,12 @@ class HomeTabsTest {
         onView(allOf(withId(R.id.chipAllFiles), isDisplayed())).check(matches(isChecked()))
 
         library.awaitEmptyState(R.string.home_empty_all_title)
-        assertTrue("no scan setup card is due without a storage grant", !library.hasScanSetupCard())
     }
 
     @Test
     @TestId("HOME-05")
-    fun scanSetupCardReplacesThePermissionCardOnceAccessIsGranted() {
+    @RealScanDefault
+    fun theLibraryScansTheWholeDeviceOnceAccessIsGranted() {
         HomeBaselines.cleanHome()
         HomeBaselines.grantAccess()
 
@@ -149,15 +151,16 @@ class HomeTabsTest {
         val library = home.library()
 
         home.awaitRendered()
+        home.awaitScanLoaded()
 
-        Await.until("the scan setup card replaces the permission card") { library.hasScanSetupCard() }
         assertNull(
             "the permission card must be gone once access is granted",
             library.permissionCard(),
         )
-        assertNull(
-            "the empty state stays hidden while the scan setup card shows",
-            library.emptyState(),
+        assertEquals(
+            "a clean install with access scans the whole device",
+            ScanMode.WHOLE_DEVICE,
+            Preferences(SettingsSeeder.preferences).getScanMode(),
         )
     }
 

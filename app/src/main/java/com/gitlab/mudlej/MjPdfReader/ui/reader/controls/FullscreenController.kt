@@ -25,7 +25,7 @@ class FullscreenController(
     private val autoScrollManager: AutoScrollManager,
     private val zoomSwipeLockController: ZoomSwipeLockController,
     private val brightnessController: BrightnessController,
-    private val updateShortcutBarVisibility: () -> Unit,
+    private val updateBottomBarVisibility: () -> Unit,
     private val applyPageCorners: () -> Unit,
     private val lockOrientation: (Int) -> Unit,
     private val setAsideJumpBackPopups: () -> () -> Unit,
@@ -163,9 +163,7 @@ class FullscreenController(
         )
         activity.supportActionBar?.show()
         binding.appBarBottomShadow.visibility = View.VISIBLE
-        if (pref.getSecondBarEnabled()) {
-            updateShortcutBarVisibility()
-        }
+        updateBottomBarVisibility()
         binding.pdfView.scrollHandle?.setTopReachLimit(0)
         applyDeskMargin(activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin))
         applyPageCorners()
@@ -175,7 +173,7 @@ class FullscreenController(
     private fun hideSystemUi() {
         activity.supportActionBar?.hide()
         binding.appBarBottomShadow.visibility = View.GONE
-        binding.secondBarScrollView.visibility = View.GONE
+        binding.bottomBar.visibility = View.GONE
         WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
         applyDeskMargin(0)

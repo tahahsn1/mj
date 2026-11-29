@@ -30,8 +30,6 @@ class LibraryTabController(
     private val libraryController: HomeLibraryController,
     hasFullAccess: () -> Boolean,
     onGrantAccessClicked: () -> Unit,
-    showScanSetup: () -> Boolean,
-    onScanSetupClicked: () -> Unit,
     private val onFilterChanged: () -> Unit,
     onActiveFilterClicked: () -> Unit = {},
     private val compute: CoroutineDispatcher = Dispatchers.Default,
@@ -49,7 +47,6 @@ class LibraryTabController(
         scope = scope,
         functions = functions,
         onGrantAccessClicked = onGrantAccessClicked,
-        onScanSetupClicked = onScanSetupClicked,
         onActiveFilterClicked = onActiveFilterClicked,
         onActiveFilterCleared = {
             pref.setLibraryFilter(LibraryFilter.NONE)
@@ -70,7 +67,7 @@ class LibraryTabController(
         guard = NotesProbeMarkers(File(context.noBackupFilesDir, "notes-probe")),
     )
     private val presentation = LibraryPresentation(
-        pref, libraryController, hasFullAccess, showScanSetup, notesFinder,
+        pref, libraryController, hasFullAccess, notesFinder,
     )
     private val renderMutex = Mutex()
     private var presentedOrder: LibraryPresentation.Order? = null

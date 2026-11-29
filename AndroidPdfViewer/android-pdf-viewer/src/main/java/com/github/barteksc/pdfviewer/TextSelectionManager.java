@@ -211,6 +211,42 @@ final class TextSelectionManager {
         return selection != null && !selection.isEmpty();
     }
 
+    int[] selectionRange() {
+        if (!hasSelection()) {
+            return null;
+        }
+        return new int[] {selection.pageIndex, selection.baseChar, selection.extentChar};
+    }
+
+    boolean restoreSelection(int page, int baseChar, int extentChar) {
+        PdfFile pdfFile = pdfView.pdfFile;
+        if (!enabled || pdfFile == null || page < 0 || page >= pdfFile.getPagesCount() || baseChar == extentChar) {
+            return false;
+        }
+        clear();
+        if (!pdfFile.isTextPageReady(page)) {
+            pdfFile.ensureTextPage(page);
+        }
+        activePage = page;
+        int charCount = pdfFile.pageCharCount(page);
+        if (baseChar < 0 || extentChar < 0 || baseChar > charCount || extentChar > charCount) {
+            clear();
+            return false;
+        }
+        selection = new TextSelection();
+        selection.pageIndex = page;
+        selection.baseChar = baseChar;
+        selection.extentChar = extentChar;
+        rebuildRects();
+        if (pdfRunRects.isEmpty()) {
+            clear();
+            return false;
+        }
+        notifyChanged();
+        pdfView.invalidate();
+        return hasSelection();
+    }
+
     boolean isDraggingHandle() {
         return dragging != Handle.NONE;
     }

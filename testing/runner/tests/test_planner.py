@@ -183,7 +183,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(33, by_method["theLocaleRobotSetsAndClearsThePerAppLocale"].min_api)
         self.assertEqual(30, by_method["theConsentDialogCanSendTheUserToTheFileAccessSettings"].min_api)
         self.assertEqual(30, by_method[
-            "grantingAccessLaterCachesMediaStoreForFoldersWithoutWalkingOrReadingMetadata"
+            "grantingAccessLaterScansTheWholeDeviceByDefault"
         ].min_api)
 
     def test_direct_phase_scenarios_are_assigned_only_to_api_31_or_newer(self) -> None:

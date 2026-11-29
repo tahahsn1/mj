@@ -12,13 +12,12 @@ import androidx.test.uiautomator.Until
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.core.debug.ScanDebugSignals
-import com.gitlab.mudlej.MjPdfReader.data.entity.fingerprint
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.rules.RealScanDefault
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSection
-import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,7 +105,8 @@ class ScanAvailabilityTest : ScanTestCase() {
     @Test
     @TestId("SCAN-33")
     @SdkSuppress(minSdkVersion = 30)
-    fun grantingAccessLaterCachesMediaStoreForFoldersWithoutWalkingOrReadingMetadata() {
+    @RealScanDefault
+    fun grantingAccessLaterScansTheWholeDeviceByDefault() {
         val bulk = ScanFixtures.createDirectory(File(testDirectory(), ScanFixtures.BULK))
         val files = ScanFixtures.copyBulkMembers(1..5, bulk)
         ScanPrefs.seedFolderFlat(false)
@@ -124,10 +124,6 @@ class ScanAvailabilityTest : ScanTestCase() {
 
         awaitSystemSettingsScreen()
         val baseline = scanBaseline()
-        val queries = ScanDebugSignals.mediaStoreQueries()
-        val directories = ScanDebugSignals.filesystemDirectories()
-        val metadataCommits = ScanDebugSignals.committedResults()
-        val workerInstances = ScanDebugSignals.snapshot().workerInstances
         Fixtures.grantAllFilesAccess()
         Fixtures.stopSimulatingAccess()
         Await.until("the all files grant is visible to the app", Await.SHORT_TIMEOUT_MS) {
@@ -139,30 +135,12 @@ class ScanAvailabilityTest : ScanTestCase() {
         Await.until("the permission card leaves the library tab", Await.LONG_TIMEOUT_MS) {
             home.library().permissionCard() == null
         }
-        Await.until("the scan setup card takes its place", Await.LONG_TIMEOUT_MS) {
-            home.library().hasScanSetupCard()
-        }
-        ScanPrefs.assertModeUnconfigured("Granting access must not configure a scan mode by itself")
+        ScanPrefs.assertEffectiveMode(ScanMode.WHOLE_DEVICE, "Granting access scans the whole device by default")
 
         awaitScanComplete(baseline)
-        val rows = ScanCache.awaitCountUnder(bulk, 5)
+        val rows = ScanCache.awaitAllHashedUnder(bulk, 5)
         assertEquals(files.map { it.absolutePath }.toSet(), rows.map { it.path }.toSet())
-        rows.forEach {
-            ScanCache.assertUnhashed(it, "Unconfigured discovery caches ${it.path} for Folders without metadata")
-            assertEquals("Unconfigured rows are never dispatched", 0, ScanDebugSignals.dispatchCount(it.fingerprint))
-        }
-        assertTrue("Granting access refreshes the global MediaStore cache", ScanDebugSignals.mediaStoreQueries() > queries)
-        ScanPrefs.assertModeUnconfigured("The global Folders cache must not configure Library scanning")
-
-        home.library().awaitItemCount(0, Await.VERY_LONG_TIMEOUT_MS)
-        assertTrue("Library continues to offer scan setup", home.library().hasScanSetupCard())
-        val folders = home.selectTab(HomeTab.FOLDERS)
-        folders.openFolderPath(*bulk.relativeTo(Fixtures.externalRoot).path.split(File.separatorChar).toTypedArray())
-        folders.awaitItemCount(5, Await.LONG_TIMEOUT_MS)
-        assertEquals(files.map { it.absolutePath }.toSet(), folders.items().map { it.uri.path }.toSet())
-        assertEquals("Unconfigured discovery does not walk directories", directories, ScanDebugSignals.filesystemDirectories())
-        assertEquals("Unconfigured discovery does not commit metadata", metadataCommits, ScanDebugSignals.committedResults())
-        assertEquals("Unconfigured discovery does not bind a metadata worker", workerInstances, ScanDebugSignals.snapshot().workerInstances)
+        assertTrue("Every row carries its metadata", rows.all { it.pageCount > 0 })
     }
 
     private fun awaitRationaleDialog() {

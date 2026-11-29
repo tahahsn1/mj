@@ -20,6 +20,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.TouchActions
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.rules.IntentStubs
 import com.gitlab.mudlej.MjPdfReader.suite.rules.PackageDisableRule
@@ -28,8 +29,10 @@ import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.suite.settings.SettingsPrefs
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
+import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -183,7 +186,51 @@ class TranslationAndWebTest : SelectionTestCase() {
 
             onView(withText(SelectionViews.string(R.string.settings))).inRoot(isDialog()).perform(TouchActions.click())
             Screens.awaitResumed(SettingsActivity::class.java, Await.LONG_TIMEOUT_MS)
+            assertTranslateWithIsOpenOnTheTranslationPage()
         }
+    }
+
+    @Test
+    @TestId("SEL-75")
+    @TestDuration(DurationCategory.NORMAL)
+    fun returningFromTranslationSettingsKeepsTheSelectionAndItsCard() {
+        packages.disableHandlersOf(processTextProbe())
+
+        openLatin { _, page ->
+            driver.longPressWord(page, "brown")
+            SelectionCard.awaitShown()
+            val before = state()
+            val start = before.selectionStart
+            val end = before.selectionEnd
+            assertNotNull("the long press must select a word", start)
+
+            SelectionCard.tap(R.id.textSelectionTranslateButton)
+            Dialogs.awaitDialogTitled(R.string.no_translate_app_found)
+            onView(withText(SelectionViews.string(R.string.settings))).inRoot(isDialog()).perform(TouchActions.click())
+            Screens.awaitResumed(SettingsActivity::class.java, Await.LONG_TIMEOUT_MS)
+            assertTranslateWithIsOpenOnTheTranslationPage()
+
+            Dialogs.tapNegative()
+            Dialogs.awaitDialogTitleGone(R.string.translate_with_title)
+            TestEnvironment.uiDevice.pressBack()
+
+            Screens.awaitResumed(MainActivity::class.java, Await.LONG_TIMEOUT_MS)
+            Await.until("the selection comes back after the reload", Await.LONG_TIMEOUT_MS) {
+                val after = state()
+                after.selectionStart == start && after.selectionEnd == end
+            }
+            SelectionCard.awaitShown()
+            assertTrue("the restored selection is drawn on the page", driver.selectionRects().isNotEmpty())
+        }
+    }
+
+    private fun assertTranslateWithIsOpenOnTheTranslationPage() {
+        assertEquals(
+            "the Settings button must open the Translation and Dictionary page",
+            SelectionViews.string(SettingsPage.TRANSLATION.titleRes),
+            TestEnvironment.onMainThread { TestEnvironment.resumedActivity()?.title?.toString() },
+        )
+        Dialogs.awaitDialogTitled(R.string.translate_with_title)
     }
 
     @Test

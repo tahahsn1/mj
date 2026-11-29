@@ -5,11 +5,19 @@ package com.gitlab.mudlej.MjPdfReader.ui.intro
 import com.gitlab.mudlej.MjPdfReader.R
 
 internal object IntroAccessPage {
-    const val INDEX = 2
+    const val INDEX = 1
 
     data class State(val buttonVisible: Boolean, val stateVisible: Boolean)
 
     fun state(hasAccess: Boolean): State = State(buttonVisible = !hasAccess, stateVisible = hasAccess)
+
+    fun leavingNeedsConfirmation(position: Int, hasAccess: Boolean): Boolean = position == INDEX && !hasAccess
+
+    fun skipVisible(position: Int, lastIndex: Int, hasAccess: Boolean): Boolean = when {
+        position == lastIndex -> false
+        position <= INDEX -> hasAccess
+        else -> true
+    }
 }
 
 internal fun introPages(): List<IntroPage> = listOf(
@@ -24,21 +32,15 @@ internal fun introPages(): List<IntroPage> = listOf(
         footerHtmlRes = R.string.intro_made_by,
     ),
     IntroPage(
-        R.drawable.ic_home, R.string.intro_library_title, listOf(
-            IntroFeature(R.drawable.ic_history, R.string.intro_library_recent),
-            IntroFeature(R.drawable.ic_grid_view, R.string.intro_library_covers),
-            IntroFeature(R.drawable.ic_folder, R.string.intro_library_folders),
-            IntroFeature(R.drawable.search_icon, R.string.intro_library_search),
-        )
-    ),
-    IntroPage(
         R.drawable.ic_folder, R.string.intro_access_title, listOf(
             IntroFeature(R.drawable.ic_elevated_pdf, R.string.intro_access_find),
             IntroFeature(R.drawable.ic_history, R.string.intro_access_recent),
             IntroFeature(R.drawable.ic_folder, R.string.intro_access_without),
             IntroFeature(R.drawable.ic_lock, R.string.intro_access_privacy),
         ),
-        action = IntroPageAction(R.string.intro_access_allow, R.string.intro_access_allowed),
+        action = IntroPageAction(
+            IntroActionKind.FILE_ACCESS, R.drawable.ic_folder, R.string.intro_access_allow, R.string.intro_access_allowed,
+        ),
     ),
     IntroPage(
         R.drawable.ic_night_light, R.string.intro_reading_title, listOf(
@@ -61,6 +63,7 @@ internal fun introPages(): List<IntroPage> = listOf(
             IntroFeature(R.drawable.ic_reverse_direction, R.string.intro_custom_direction),
             IntroFeature(R.drawable.ic_brightness, R.string.intro_custom_controls),
             IntroFeature(R.drawable.ic_color_palate, R.string.intro_custom_colors),
-        )
+        ),
+        action = IntroPageAction(IntroActionKind.COLOR_THEME, R.drawable.ic_color_palate, R.string.intro_custom_pick_theme),
     ),
 )

@@ -24,7 +24,6 @@ object ScanScope {
         return when (mode) {
             ScanMode.WHOLE_DEVICE -> null
             ScanMode.SELECTED_LOCATIONS -> normalize(locations)
-            ScanMode.NOT_CONFIGURED -> emptyList()
         }
     }
 

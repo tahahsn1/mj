@@ -43,7 +43,7 @@
         android:title="@string/table_of_contents_show_borders"
         android:icon="@drawable/ic_list_sections"
         android:checkable="true"
-        android:checked="true"
+        android:checked="false"
         android:visible="false"
         app:showAsAction="never"/>
 

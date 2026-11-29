@@ -50,7 +50,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.SaveCopyController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ReaderMenu
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ScreenshotController
-import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ShortcutBarController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.BottomBarController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ToolbarActionController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.AnnotationController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.AnnotationSaveController
@@ -83,6 +83,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderHistoryManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.ReaderNavigationController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.navigation.UserBookmarkController
 import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsActivity
+import com.gitlab.mudlej.MjPdfReader.ui.settings.SettingsPage
 import com.gitlab.mudlej.MjPdfReader.ui.gotopage.showGoToPageDialog
 import com.gitlab.mudlej.MjPdfReader.ui.text_mode.TextModeActivity
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
@@ -183,8 +184,11 @@ class ReaderComposition(
             }
             setCropMarginsEnabled(alwaysHideMargins)
         }
+        selectionToRestore = binding.pdfView.textSelectionRange()
         activity.displayFromUri(doc.uri)
     }
+
+    private var selectionToRestore: IntArray? = null
 
     private val updateAnnotationDestinationLauncher: ActivityResultLauncher<Intent> = activity.registerForActivityResult(StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -335,7 +339,7 @@ class ReaderComposition(
         },
         pref::setTranslationApp,
         dictionaryDefinitionController::defineWord,
-        ::openSettings,
+        ::openTranslationSettings,
         noteController,
     ) { fullScreenOptionsManager.showAllTemporarilyOrHide() }
     val annotationSaveController: AnnotationSaveController = AnnotationSaveController(
@@ -448,14 +452,14 @@ class ReaderComposition(
         fullScreenOptionsManager,
         autoScrollManager,
     ) { brightnessController.hideControl() }
-    val shortcutBarController: ShortcutBarController = ShortcutBarController(
+    val bottomBarController: BottomBarController = BottomBarController(
         activity,
         binding,
         pref,
         actionResolver,
     ) { vm.isFullScreenToggled }
     val readerMenu: ReaderMenu =
-        ReaderMenu(activity, actionResolver, doc::hasFile, pref, navigationHistorySnackbar, ::toggleSecondBar)
+        ReaderMenu(activity, actionResolver, doc::hasFile, pref, navigationHistorySnackbar, ::toggleBottomBar)
     val fullscreenController: FullscreenController = FullscreenController(
         activity,
         binding,
@@ -465,7 +469,7 @@ class ReaderComposition(
         autoScrollManager,
         zoomSwipeLockController,
         brightnessController,
-        updateShortcutBarVisibility = { shortcutBarController.updateVisibility() },
+        updateBottomBarVisibility = { bottomBarController.updateVisibility() },
         applyPageCorners = { pdfThemeController.applyPageCorners() },
         lockOrientation = activity::lockOrientation,
         setAsideJumpBackPopups = readerNavigationController::setAsideJumpBackPopups,
@@ -636,9 +640,10 @@ class ReaderComposition(
                     configureButtonsLabels()
                 }
                 if (doc.uri != null) {
-                    shortcutBarController.configure()
+                    bottomBarController.configure()
                 }
                 fullScreenButtonController.configure()
+                restoreSelectionAfterReload()
                 fullscreenController.reapplyStateAfterLoad()
                 zoomSwipeLockController.reapply()
                 autoScrollManager.setSpeed(doc.autoScrollSpeed ?: pref.getScrollSpeed())
@@ -747,9 +752,9 @@ class ReaderComposition(
     fun onResume() {
         fullScreenButtonController.configure()
         if (doc.hasFile()) {
-            shortcutBarController.configure()
+            bottomBarController.configure()
         } else {
-            binding.secondBarScrollView.visibility = View.GONE
+            bottomBarController.hide()
         }
         inlineAnnotationActionController.rebuildHighlightSwatches()
         readerNavigationController.dismissJumpBackPopupsIfDisabled()
@@ -759,9 +764,9 @@ class ReaderComposition(
         ui.updateActionBar()
         fullScreenButtonController.configure()
         if (doc.hasFile()) {
-            shortcutBarController.configure()
+            bottomBarController.configure()
         } else {
-            binding.secondBarScrollView.visibility = View.GONE
+            bottomBarController.hide()
         }
     }
 
@@ -1033,9 +1038,9 @@ class ReaderComposition(
         DebugRootDescription.put(binding.root, "hist", "back=$back;forward=$forward")
     }
 
-    private fun toggleSecondBar() {
-        pref.setSecondBarEnabled(binding.secondBarScrollView.visibility != View.VISIBLE)
-        shortcutBarController.updateVisibility()
+    private fun toggleBottomBar() {
+        pref.setBottomBarEnabled(!pref.getBottomBarEnabled())
+        bottomBarController.updateVisibility()
     }
 
     private fun switchPdfTheme() {
@@ -1122,9 +1127,33 @@ class ReaderComposition(
         }
     }
 
+    private fun restoreSelectionAfterReload() {
+        val range = selectionToRestore ?: return
+        selectionToRestore = null
+        val uri = doc.uri
+        scope.launch {
+            withContext(Dispatchers.IO) { binding.pdfView.prepareTextSelectionRestore(range[0]) }
+            if (doc.uri != uri || !binding.pdfView.restoreTextSelection(range[0], range[1], range[2])) {
+                inlineAnnotationActionController.hideActions()
+            }
+        }
+    }
+
     private fun openSettings() {
+        launchSettings(Intent(activity, SettingsActivity::class.java))
+    }
+
+    private fun openTranslationSettings() {
+        launchSettings(
+            Intent(activity, SettingsActivity::class.java)
+                .putExtra(SettingsActivity.EXTRA_PAGE, SettingsPage.TRANSLATION.name)
+                .putExtra(SettingsActivity.EXTRA_OPEN_PREFERENCE, Preferences.translationModeKey)
+                .putExtra(SettingsActivity.EXTRA_FINISH_ON_BACK, true)
+        )
+    }
+
+    private fun launchSettings(settingsIntent: Intent) {
         vm.alwaysHideMarginsAtSettingsOpen = pref.getAlwaysHideMargins()
-        val settingsIntent = Intent(activity, SettingsActivity::class.java)
         settingsIntent.putExtra(PDF.incognitoKey, vm.incognito)
         settingsLauncher.launch(settingsIntent)
     }

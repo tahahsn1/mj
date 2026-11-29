@@ -27,6 +27,7 @@ time zone.
 
 import json
 import re
+import struct
 import zlib
 
 from lib import arabic, manifest
@@ -817,11 +818,21 @@ def _mj_authored(root):
     ).tag("annotations")
 
 
-UNDERLINE_INK_SHADE = 0.55
+UNDERLINE_INK_DEEPEN = 1.4
+UNDERLINE_INK_SHADE = 0.9
+
+
+def _float32(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def _underline_ink_channel(value):
+    deep = 255 - min(255, int(_float32(_float32(255 - value) * _float32(UNDERLINE_INK_DEEPEN))))
+    return int(_float32(_float32(deep) * _float32(UNDERLINE_INK_SHADE)))
 
 
 def _underline_ink(argb):
-    channels = [int((argb >> shift & 0xFF) * UNDERLINE_INK_SHADE) for shift in (16, 8, 0)]
+    channels = [_underline_ink_channel(argb >> shift & 0xFF) for shift in (16, 8, 0)]
     return 0xFF000000 | channels[0] << 16 | channels[1] << 8 | channels[2]
 
 

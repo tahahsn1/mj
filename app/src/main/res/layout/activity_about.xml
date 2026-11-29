@@ -92,14 +92,69 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/authorCard"
+            style="@style/Widget.App.Card.Emphasis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/card_gap"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    style="@style/Widget.App.About.FeaturedIconTile"
+                    android:src="@drawable/ic_developer" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_large"
+                    android:layout_marginEnd="@dimen/spacing_medium"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/authorCardTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/about_meet_the_developer_title"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+
+                    <TextView
+                        android:id="@+id/authorCardSubtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_hairline"
+                        android:text="@string/about_meet_the_developer_subtitle"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSecondaryContainer" />
+                </LinearLayout>
+
+                <ImageView
+                    style="@style/Widget.App.Settings.Chevron"
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
+                    app:tint="?attr/colorOnSecondaryContainer" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             style="@style/Widget.App.About.GroupLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/app_info" />
+            android:text="@string/about_group_discover" />
 
         <LinearLayout
-            android:id="@+id/appInfoRows"
+            android:id="@+id/discoverRows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
@@ -115,13 +170,22 @@
             <include
                 android:id="@+id/replayIntroRow"
                 layout="@layout/about_row_item" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Widget.App.About.GroupLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/about_group_open_source" />
+
+        <LinearLayout
+            android:id="@+id/openSourceRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
             <include
-                android:id="@+id/privacyRow"
-                layout="@layout/about_row_item" />
-
-            <include
-                android:id="@+id/licenseRow"
+                android:id="@+id/reportIssueRow"
                 layout="@layout/about_row_item" />
 
             <include
@@ -129,11 +193,15 @@
                 layout="@layout/about_row_item" />
 
             <include
-                android:id="@+id/reportIssueRow"
+                android:id="@+id/librariesRow"
                 layout="@layout/about_row_item" />
 
             <include
-                android:id="@+id/librariesRow"
+                android:id="@+id/licenseRow"
+                layout="@layout/about_row_item" />
+
+            <include
+                android:id="@+id/privacyRow"
                 layout="@layout/about_row_item" />
         </LinearLayout>
 

@@ -209,6 +209,7 @@ class TextModeFiguresTest {
     fun everyPageOfAScannedDocumentShowsItsScanWithPageHeadersHidden() {
         TextFixtures.launchReader(TextFixtures.SCANNED).use {
             text.enterFromReader()
+            text.dismissImagesOnlyNotice()
             for (position in 0 until SCANNED_PAGES_CHECKED) {
                 val snapshot = figures.awaitFigures(position, 1)
                 assertEquals(
@@ -232,6 +233,7 @@ class TextModeFiguresTest {
     fun aScannedPageShowsOneFigureAndNoEmptyPageMessage() {
         TextFixtures.launchReader(FigureFixtures.SCAN).use {
             text.enterFromReader()
+            text.dismissImagesOnlyNotice()
             val snapshot = figures.awaitFigures(0, 1)
 
             assertTrue("the page text holding the figure must be visible", snapshot.pageTextVisible)

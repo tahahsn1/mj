@@ -3,7 +3,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/Widget.App.Swatch">
 
-    <com.google.android.material.card.MaterialCardView
+    <View
         android:id="@+id/swatchColor"
         style="@style/Widget.App.Swatch.Color"
         android:layout_width="match_parent"

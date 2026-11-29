@@ -9,11 +9,11 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 
 object ActionsPreferences {
 
-    val defaultShortcutBarActions: List<ConfigurableAction>
-        get() = ConfigurableAction.defaultShortcutBarSelectedActions
+    val defaultBottomBarActions: List<ConfigurableAction>
+        get() = ConfigurableAction.defaultBottomBarSelectedActions
 
-    val defaultShortcutBarOrder: List<ConfigurableAction>
-        get() = ConfigurableAction.defaultShortcutBarOrder
+    val defaultBottomBarOrder: List<ConfigurableAction>
+        get() = ConfigurableAction.defaultBottomBarOrder
 
     val defaultFullScreenOverlayActionIds: Set<String>
         get() = ConfigurableAction.defaultFullScreenOverlayActionIds
@@ -29,28 +29,28 @@ object ActionsPreferences {
     fun seedLegacyReloadButton(enabled: Boolean) =
         SettingsSeeder.seed(Preferences.enableReloadButtonKey, enabled)
 
-    fun seedShortcutBarEnabled(enabled: Boolean) =
-        SettingsSeeder.seed(Preferences.secondBarEnabledKey, enabled)
+    fun seedBottomBarEnabled(enabled: Boolean) =
+        SettingsSeeder.seed(Preferences.bottomBarEnabledKey, enabled)
 
-    fun seedShortcutBar(
+    fun seedBottomBar(
         selected: List<ConfigurableAction>,
         order: List<ConfigurableAction> = selected,
         enabled: Boolean = true,
     ) {
         SettingsSeeder.seedAll(
             mapOf(
-                Preferences.shortcutBarActionsKey to selected.map { it.id }.toSet(),
-                Preferences.shortcutBarActionOrderKey to order.joinToString(SEPARATOR) { it.id },
-                Preferences.secondBarEnabledKey to enabled,
+                Preferences.bottomBarActionsKey to selected.map { it.id }.toSet(),
+                Preferences.bottomBarActionOrderKey to order.joinToString(SEPARATOR) { it.id },
+                Preferences.bottomBarEnabledKey to enabled,
             )
         )
     }
 
-    fun seedEmptyShortcutBar(enabled: Boolean = true) {
+    fun seedEmptyBottomBar(enabled: Boolean = true) {
         SettingsSeeder.seedAll(
             mapOf(
-                Preferences.shortcutBarActionsKey to emptySet<String>(),
-                Preferences.secondBarEnabledKey to enabled,
+                Preferences.bottomBarActionsKey to emptySet<String>(),
+                Preferences.bottomBarEnabledKey to enabled,
             )
         )
     }
@@ -83,13 +83,13 @@ object ActionsPreferences {
 
     fun primaryActionId(): String? = string(Preferences.primaryButtonActionKey)
 
-    fun shortcutBarActionIds(): Set<String>? = stringSet(Preferences.shortcutBarActionsKey)
+    fun bottomBarActionIds(): Set<String>? = stringSet(Preferences.bottomBarActionsKey)
 
-    fun shortcutBarOrderIds(): List<String>? = orderList(Preferences.shortcutBarActionOrderKey)
+    fun bottomBarOrderIds(): List<String>? = orderList(Preferences.bottomBarActionOrderKey)
 
     fun fullScreenOverlayActionIds(): Set<String>? = stringSet(Preferences.fullScreenOverlayActionsKey)
 
-    fun shortcutBarEnabled(): Boolean? = SettingsSeeder.preferences.all[Preferences.secondBarEnabledKey] as? Boolean
+    fun bottomBarEnabled(): Boolean? = SettingsSeeder.preferences.all[Preferences.bottomBarEnabledKey] as? Boolean
 
     fun contains(key: String): Boolean = SettingsSeeder.preferences.contains(key)
 
@@ -143,5 +143,5 @@ object ActionsPreferences {
 
     const val SEPARATOR = ","
 
-    const val DEFAULT_SHORTCUT_BAR_SIZE = 7
+    const val DEFAULT_BOTTOM_BAR_SIZE = 7
 }

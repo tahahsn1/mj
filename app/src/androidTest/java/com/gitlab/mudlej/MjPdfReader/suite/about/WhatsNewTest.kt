@@ -69,6 +69,26 @@ class WhatsNewTest {
     }
 
     @Test
+    @TestId("ABOUT-63")
+    fun pickAThemeOpensTheColorThemes() {
+        Onboarding.seedSettled(lastSeenVersionCode = BuildConfig.VERSION_CODE - 1)
+
+        home.startFromLauncher()
+        Screens.awaitResumed(WhatsNewActivity::class.java, Await.LONG_TIMEOUT_MS)
+        whatsNew.awaitShown()
+        assertEquals(
+            "the What's New theme button must read Pick a theme",
+            TestEnvironment.targetContext.getString(R.string.intro_custom_pick_theme),
+            whatsNew.pickThemeButtonText(),
+        )
+
+        whatsNew.tapPickTheme()
+
+        Await.until("the Color Theme dialog opens from What's New") { whatsNew.isColorThemeDialogShowing() }
+        Screens.assertTopIs(WhatsNewActivity::class.java)
+    }
+
+    @Test
     @TestId("ABOUT-21")
     @TestDuration(DurationCategory.NORMAL)
     fun whatsNewDoesNotReappearAfterTheUpgradeShowing() {

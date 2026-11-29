@@ -6,6 +6,7 @@ import com.gitlab.mudlej.MjPdfReader.BuildConfig
 
 object AboutDetails {
 
+    const val AUTHOR_ABOUT_URL = "https://mudlej.com/about"
     const val EMAIL_ADDRESS = "mudlej@proton.me"
     const val AUTHOR_SITE_NAME = "mudlej.com"
     const val REPO_URL = "https://gitlab.com/mudlej_android/mj_pdf_reader"

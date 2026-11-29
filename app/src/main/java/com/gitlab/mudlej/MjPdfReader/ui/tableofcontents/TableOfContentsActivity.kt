@@ -283,7 +283,7 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         if (entry.pageIdx < 0) {
             return
         }
-        setResultWithTableOfContentsState(PDF.TABLE_OF_CONTENTS_RESULT_OK, entry.pageIdx.toInt())
+        setResultWithTableOfContentsState(PDF.TABLE_OF_CONTENTS_RESULT_OK, entry.pageIdx.toInt(), entry.destX, entry.destY)
         finish()
     }
 
@@ -299,10 +299,17 @@ class TableOfContentsActivity : AppCompatActivity(), TableOfContentsFunctions {
         super.finish()
     }
 
-    private fun setResultWithTableOfContentsState(resultCode: Int, selectedPageIndex: Int? = null) {
+    private fun setResultWithTableOfContentsState(
+        resultCode: Int,
+        selectedPageIndex: Int? = null,
+        destinationX: Float? = null,
+        destinationY: Float? = null,
+    ) {
         val resultIntent = Intent()
         currentTableOfContentsState().putInto(resultIntent)
         selectedPageIndex?.let { resultIntent.putExtra(PDF.chosenTableOfContentsEntryKey, it) }
+        destinationX?.let { resultIntent.putExtra(PDF.chosenDestinationXKey, it) }
+        destinationY?.let { resultIntent.putExtra(PDF.chosenDestinationYKey, it) }
         resultPrepared = true
         setResult(resultCode, resultIntent)
     }

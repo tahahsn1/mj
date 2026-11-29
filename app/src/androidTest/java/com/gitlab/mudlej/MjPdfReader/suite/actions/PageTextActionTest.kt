@@ -50,12 +50,12 @@ class PageTextActionTest {
     @TestId("ACT-33")
     @TestDuration(DurationCategory.SHORT)
     fun copyPageTextPutsThePagesRealTextOnTheClipboard() {
-        ActionsPreferences.seedShortcutBar(selected = listOf(ConfigurableAction.EXTRACT_TEXT))
+        ActionsPreferences.seedBottomBar(selected = listOf(ConfigurableAction.EXTRACT_TEXT))
         val expected = ActionsFixtures.groundTruthPageText()
 
         act.openReader(ActionsFixtures.KNOWN_TEXT) {
-            ShortcutBar.awaitVisible()
-            ShortcutBar.tap(ActionLabels.of(ConfigurableAction.EXTRACT_TEXT))
+            BottomBar.awaitVisible()
+            BottomBar.tap(ActionLabels.of(ConfigurableAction.EXTRACT_TEXT))
 
             val expectedTitle = "${TestEnvironment.targetString(R.string.selectable_text)} #1"
             Dialogs.awaitText(expectedTitle)
@@ -85,19 +85,19 @@ class PageTextActionTest {
     @Test
     @TestId("ACT-34")
     fun aPageWithNoTextSaysSoOnceRatherThanOnEveryAttempt() {
-        ActionsPreferences.seedShortcutBar(selected = listOf(ConfigurableAction.EXTRACT_TEXT))
+        ActionsPreferences.seedBottomBar(selected = listOf(ConfigurableAction.EXTRACT_TEXT))
 
         act.openReader(ActionsFixtures.SCANNED) {
-            ShortcutBar.awaitVisible()
+            BottomBar.awaitVisible()
             val clipboardBefore = IntentStubs.clipboardText()
 
-            ShortcutBar.tap(ActionLabels.of(ConfigurableAction.EXTRACT_TEXT))
+            BottomBar.tap(ActionLabels.of(ConfigurableAction.EXTRACT_TEXT))
             Snackbars.awaitText(NO_TEXT_MESSAGE)
             assertFalse("no selectable text dialog belongs on an image only page", isSelectableTextDialogShown())
 
             Snackbars.awaitGone()
 
-            ShortcutBar.tap(ActionLabels.of(ConfigurableAction.EXTRACT_TEXT))
+            BottomBar.tap(ActionLabels.of(ConfigurableAction.EXTRACT_TEXT))
             Snackbars.assertNoneWithin()
             assertFalse("the second attempt must still show no dialog", isSelectableTextDialogShown())
 

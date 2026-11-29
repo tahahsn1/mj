@@ -35,6 +35,7 @@ class AboutRobot : Robot() {
     fun assertShown(): AboutRobot {
         assertDisplayed(R.id.versionChip)
         assertDisplayed(R.id.featuredCard)
+        assertDisplayed(R.id.authorCard)
         return this
     }
 
@@ -52,6 +53,17 @@ class AboutRobot : Robot() {
         waitForIdle()
         return this
     }
+
+    fun tapAuthorCard(): AboutRobot {
+        bringIntoView(R.id.authorCard)
+        click(R.id.authorCard)
+        waitForIdle()
+        return this
+    }
+
+    fun authorCardTitle(): String = readView(R.id.authorCardTitle) { (it as TextView).text.toString() }
+
+    fun authorCardSubtitle(): String = readView(R.id.authorCardSubtitle) { (it as TextView).text.toString() }
 
     fun openRow(@IdRes rowId: Int): AboutRobot {
         bringIntoView(rowId)

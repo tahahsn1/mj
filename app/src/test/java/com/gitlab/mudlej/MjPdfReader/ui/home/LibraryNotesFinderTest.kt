@@ -46,7 +46,7 @@ class LibraryNotesFinderTest {
         LibraryIndex(entries = entries.toList(), loaded = true, phase = ScanPhase.IDLE, scopeRoots = null)
 
     private fun presentation(finder: LibraryNotesFinder? = null) =
-        LibraryPresentation(pref, controller, hasFullAccess = { true }, showScanSetup = { false }, notesFinder = finder)
+        LibraryPresentation(pref, controller, hasFullAccess = { true }, notesFinder = finder)
 
     private fun titles(plan: LibraryPresentation.Plan) = plan.items.map { it.title }.sorted()
 

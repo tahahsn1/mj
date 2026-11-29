@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,6 +38,7 @@ import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoNightModeFromIntent
 import com.gitlab.mudlej.MjPdfReader.core.ui.applyIncognitoOverlayFromIntent
 import com.google.android.material.slider.Slider
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -91,6 +93,8 @@ class TextModeActivity : AppCompatActivity() {
     private var setupJob: Job? = null
     private var requestedPageIndex = RecyclerView.NO_POSITION
     private var holdAttempts = 0
+    private var imagesOnlyNoticeDone = false
+    private var imagesOnlyNotice: AlertDialog? = null
 
     private val tableOfContentsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -206,6 +210,21 @@ class TextModeActivity : AppCompatActivity() {
             contentLoader.awaitFirstPage(FIRST_PAGE_WAIT_MS)
             initReader()
             hideLoading()
+            showImagesOnlyNotice()
+        }
+    }
+
+    private fun showImagesOnlyNotice() {
+        if (imagesOnlyNoticeDone) return
+        lifecycleScope.launch {
+            if (contentLoader.hasText() != false || isFinishing || imagesOnlyNoticeDone) return@launch
+            if (imagesOnlyNotice != null) return@launch
+            imagesOnlyNotice = MaterialAlertDialogBuilder(this@TextModeActivity)
+                .setTitle(R.string.text_mode)
+                .setMessage(R.string.text_mode_images_only)
+                .setPositiveButton(R.string.ok) { _, _ -> imagesOnlyNoticeDone = true }
+                .setOnCancelListener { imagesOnlyNoticeDone = true }
+                .show()
         }
     }
 
@@ -234,6 +253,7 @@ class TextModeActivity : AppCompatActivity() {
         fileHash = savedInstanceState?.getString(PDF.fileHashKey)
             ?: intent.getStringExtra(PDF.fileHashKey)
         savedPageIndex = currentPageIndex
+        imagesOnlyNoticeDone = savedInstanceState?.getBoolean(IMAGES_ONLY_NOTICE_KEY) ?: false
         savedInstanceState?.getIntArray(REFLOW_OVERRIDES_KEY)?.takeIf { it.size == REFLOW_OVERRIDE_COUNT }?.let { saved ->
             joinParagraphsOverride = decodeOverride(saved[0])
             detectHeadingsOverride = decodeOverride(saved[1])
@@ -591,6 +611,7 @@ class TextModeActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(CURRENT_PAGE_KEY, currentPageIndex)
+        outState.putBoolean(IMAGES_ONLY_NOTICE_KEY, imagesOnlyNoticeDone)
         fileHash?.let { outState.putString(PDF.fileHashKey, it) }
         tableOfContentsState.putInto(outState)
         if (reflowOverridesKnown) {
@@ -630,6 +651,8 @@ class TextModeActivity : AppCompatActivity() {
             contentLoader.close()
         }
         setupJob?.cancel()
+        imagesOnlyNotice?.dismiss()
+        imagesOnlyNotice = null
         super.onDestroy()
     }
 
@@ -659,6 +682,7 @@ class TextModeActivity : AppCompatActivity() {
 
     companion object {
         private const val CURRENT_PAGE_KEY = "CURRENT_TEXT_MODE_PAGE"
+        private const val IMAGES_ONLY_NOTICE_KEY = "TEXT_MODE_IMAGES_ONLY_NOTICE_DONE"
         private const val REFLOW_OVERRIDES_KEY = "TEXT_MODE_REFLOW_OVERRIDES"
         private const val REFLOW_OVERRIDE_COUNT = 5
         private const val OVERRIDE_UNSET = -1

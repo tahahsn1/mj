@@ -45,6 +45,7 @@ class AboutActivity : AppCompatActivity() {
             AppSnackbar.make(binding.root, getString(R.string.copied), Snackbar.LENGTH_SHORT).show()
         }
         binding.featuredCard.setOnClickListener { openLink(OFFICIAL_SITE_URL) }
+        binding.authorCard.setOnClickListener { openLink(AUTHOR_ABOUT_URL) }
     }
 
     private fun bindRows() {
@@ -84,7 +85,8 @@ class AboutActivity : AppCompatActivity() {
         bindRow(binding.githubRow, R.drawable.ic_github, R.string.github) {
             openLink(GITHUB_URL)
         }
-        binding.appInfoRows.updateListGroupPositions()
+        binding.discoverRows.updateListGroupPositions()
+        binding.openSourceRows.updateListGroupPositions()
         binding.authorInfoRows.updateListGroupPositions()
     }
 
@@ -136,6 +138,7 @@ class AboutActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val AUTHOR_ABOUT_URL = "https://mudlej.com/about"
         private const val EMAIL_ADDRESS = "mudlej@proton.me"
         private const val AUTHOR_SITE_NAME = "mudlej.com"
         private const val OFFICIAL_SITE_URL = "https://mudlej.com/projects/mj-pdf/"

@@ -59,12 +59,10 @@ object ScanPrefs {
     fun awaitLocations(vararg directories: File, timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) =
         awaitLocations(directories.map { it.absolutePath }.toSet(), timeoutMs)
 
-    fun assertModeUnconfigured(message: String) {
-        val stored = mode()
-        if (stored != null && stored != ScanMode.NOT_CONFIGURED.name) {
-            throw AssertionError(
-                "$message: preference ${Preferences.scanModeKey} reads \"$stored\""
-            )
+    fun assertEffectiveMode(expected: ScanMode, message: String) {
+        val effective = Preferences(SettingsSeeder.preferences).getScanMode()
+        if (effective != expected) {
+            throw AssertionError("$message: the app reads scan mode $effective, stored \"${mode()}\"")
         }
     }
 

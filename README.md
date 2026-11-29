@@ -29,11 +29,7 @@
 </div>
 
 ## Screenshots
-| Home | Library | Highlight & Select |
-|:-:|:-:|:-:|
-| <img src="assets/screenshots/home_recent.webp" alt="Home" width="250"/> | <img src="assets/screenshots/home_library.webp" alt="Library" width="250"/> | <img src="assets/screenshots/selection_highlight.webp" alt="Highlight and select text" width="250"/> |
-| **Dark Mode** | **Reader Menu** | **Share Quotes** |
-| <img src="assets/screenshots/reader_dark.webp" alt="Dark mode" width="250"/> | <img src="assets/screenshots/reader_menu.webp" alt="Reader menu" width="250"/> | <img src="assets/screenshots/quote_share.webp" alt="Share quotes as images" width="250"/> |
+<img src="assets/screenshots/store_overview.webp" alt="MJ PDF screenshots: the reader in light and dark, Recent, Library, highlights, the reader menu, Text Mode and the dictionary"/>
 
 More screenshots are in the [MJ PDF Gallery](http://mudlej.com/projects/mj-pdf/supplements/gallery/).
 

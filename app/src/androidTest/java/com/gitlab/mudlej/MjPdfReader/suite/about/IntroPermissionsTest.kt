@@ -15,7 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
+import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.PermissionManager
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -98,6 +101,12 @@ class IntroPermissionsTest {
         val last = IntroRobot.EXPECTED_PAGE_COUNT - 1
         for (position in 1..last) {
             intro.tapNext()
+            if (position - 1 == ACCESS_PAGE && !PermissionManager.hasFullAccess(TestEnvironment.targetContext)) {
+                Dialogs.awaitDialogTitled(R.string.intro_access_title)
+                assertNoForeignWindow("the intro recommended file access")
+                Dialogs.tapNegative()
+                Dialogs.awaitDialogTitleGone(R.string.intro_access_title)
+            }
             intro.awaitPage(position, IntroRobot.pageTitle(position))
             assertNoForeignWindow("the intro moved to page $position")
         }
@@ -180,6 +189,8 @@ class IntroPermissionsTest {
         const val DENIED_SCENARIO = "ABOUT-17-DENIED"
 
         const val BACK_PRESS_BUDGET = 4
+
+        const val ACCESS_PAGE = 1
 
         val PERMISSION_CONTROLLER: Pattern = Pattern.compile(".*\\.permissioncontroller")
     }

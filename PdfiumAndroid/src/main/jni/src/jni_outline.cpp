@@ -109,6 +109,69 @@ JNI_FUNC(jobject, PdfiumCore, nativeGetDestPageIndex)(JNI_ARGS, jlong docPtr, jl
     return NewInteger(env, (jint) index);
 }
 
+static jfloatArray destLocation(JNIEnv *env, FPDF_DEST dest) {
+    if (dest == NULL) {
+        return NULL;
+    }
+    FPDF_BOOL hasX = 0;
+    FPDF_BOOL hasY = 0;
+    FPDF_BOOL hasZoom = 0;
+    FS_FLOAT x = 0;
+    FS_FLOAT y = 0;
+    FS_FLOAT zoom = 0;
+    if (!FPDFDest_GetLocationInPage(dest, &hasX, &hasY, &hasZoom, &x, &y, &zoom)) {
+        hasX = 0;
+        hasY = 0;
+        hasZoom = 0;
+        unsigned long paramCount = 0;
+        FS_FLOAT params[4] = {0, 0, 0, 0};
+        unsigned long view = FPDFDest_GetView(dest, &paramCount, params);
+        if ((view == PDFDEST_VIEW_FITH || view == PDFDEST_VIEW_FITBH) && paramCount >= 1 && params[0] > 0) {
+            hasY = 1;
+            y = params[0];
+        } else if ((view == PDFDEST_VIEW_FITV || view == PDFDEST_VIEW_FITBV) && paramCount >= 1) {
+            hasX = 1;
+            x = params[0];
+        } else if (view == PDFDEST_VIEW_FITR && paramCount >= 4) {
+            hasX = 1;
+            hasY = 1;
+            x = std::min(params[0], params[2]);
+            y = std::max(params[1], params[3]);
+        }
+    }
+    jfloat values[5] = {
+            hasX ? 1.0f : 0.0f,
+            hasY ? 1.0f : 0.0f,
+            hasX ? x : 0.0f,
+            hasY ? y : 0.0f,
+            hasZoom ? zoom : 0.0f
+    };
+    jfloatArray result = env->NewFloatArray(5);
+    if (result != NULL) {
+        env->SetFloatArrayRegion(result, 0, 5, values);
+    }
+    return result;
+}
+
+JNI_FUNC(jfloatArray, PdfiumCore, nativeGetLinkDestLocation)(JNI_ARGS, jlong docPtr, jlong linkPtr) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    FPDF_LINK link = reinterpret_cast<FPDF_LINK>(linkPtr);
+    return destLocation(env, FPDFLink_GetDest(doc->pdfDocument, link));
+}
+
+JNI_FUNC(jfloatArray, PdfiumCore, nativeGetBookmarkDestLocation)(JNI_ARGS, jlong docPtr, jlong bookmarkPtr) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    FPDF_BOOKMARK bookmark = reinterpret_cast<FPDF_BOOKMARK>(bookmarkPtr);
+    FPDF_DEST dest = FPDFBookmark_GetDest(doc->pdfDocument, bookmark);
+    if (dest == NULL) {
+        FPDF_ACTION action = FPDFBookmark_GetAction(bookmark);
+        if (action != NULL && FPDFAction_GetType(action) == PDFACTION_GOTO) {
+            dest = FPDFAction_GetDest(doc->pdfDocument, action);
+        }
+    }
+    return destLocation(env, dest);
+}
+
 JNI_FUNC(jstring, PdfiumCore, nativeGetLinkURI)(JNI_ARGS, jlong docPtr, jlong linkPtr){
     DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
     FPDF_LINK link = reinterpret_cast<FPDF_LINK>(linkPtr);

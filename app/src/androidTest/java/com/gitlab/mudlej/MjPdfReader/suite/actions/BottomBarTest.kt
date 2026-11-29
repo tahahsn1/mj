@@ -24,11 +24,13 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
+import com.gitlab.mudlej.MjPdfReader.suite.robot.SelectionRobot
+import com.gitlab.mudlej.MjPdfReader.suite.selection.SelectionCard
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 @TestDuration(DurationCategory.SHORT)
-class ShortcutBarTest {
+class BottomBarTest {
 
     private val suite = SuiteRules.standard()
     private val cleanup = ActionsCleanupRule.forFixtures(ActionsFixtures.NORMAL)
@@ -38,30 +40,31 @@ class ShortcutBarTest {
 
     private val act = ActionsRobot()
     private val reader = act.reader()
+    private val selection = SelectionRobot()
 
     @Test
     @TestId("ACT-18")
-    fun aCleanInstallShowsNoShortcutBarEvenThoughSevenActionsAreSelectedForIt() {
+    fun aCleanInstallShowsNoBottomBarEvenThoughSevenActionsAreSelectedForIt() {
         act.openReader {
-            ShortcutBar.assertStaysHidden()
-            ActionsPreferences.assertUnset(Preferences.secondBarEnabledKey)
+            BottomBar.assertStaysHidden()
+            ActionsPreferences.assertUnset(Preferences.bottomBarEnabledKey)
             assertEquals(
-                "a clean install resolves seven shortcut bar actions even while the bar itself is off",
-                ActionsPreferences.DEFAULT_SHORTCUT_BAR_SIZE,
-                Preferences(SettingsSeeder.preferences).getShortcutBarActions().size,
+                "a clean install resolves seven bottom bar actions even while the bar itself is off",
+                ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE,
+                Preferences(SettingsSeeder.preferences).getBottomBarActions().size,
             )
         }
     }
 
     @Test
     @TestId("ACT-19")
-    fun theEnabledShortcutBarIsExactlyTheShippedDefaultSetInTheShippedOrder() {
-        ActionsPreferences.seedShortcutBarEnabled(true)
+    fun theEnabledBottomBarIsExactlyTheShippedDefaultSetInTheShippedOrder() {
+        ActionsPreferences.seedBottomBarEnabled(true)
 
         act.openReader {
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(ActionsPreferences.DEFAULT_SHORTCUT_BAR_SIZE)
-            ShortcutBar.awaitLabels(
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE)
+            BottomBar.awaitLabels(
                 listOf(
                     ActionLabels.switchTheme(pdfDarkTheme = false),
                     ActionLabels.of(ConfigurableAction.TABLE_OF_CONTENTS),
@@ -78,7 +81,7 @@ class ShortcutBarTest {
     @Test
     @TestId("ACT-20")
     fun aCustomSelectionAndOrderIsWhatTheReaderBuilds() {
-        ActionsPreferences.seedShortcutBar(
+        ActionsPreferences.seedBottomBar(
             selected = listOf(
                 ConfigurableAction.PRINT,
                 ConfigurableAction.SHARE,
@@ -92,9 +95,9 @@ class ShortcutBarTest {
         )
 
         act.openReader {
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(3)
-            ShortcutBar.awaitLabels(
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(3)
+            BottomBar.awaitLabels(
                 listOf(
                     ActionLabels.of(ConfigurableAction.SCREENSHOT),
                     ActionLabels.of(ConfigurableAction.SHARE),
@@ -106,14 +109,14 @@ class ShortcutBarTest {
 
     @Test
     @TestId("ACT-21")
-    fun aShortcutBarButtonRunsItsRealHandler() {
-        ActionsPreferences.seedShortcutBarEnabled(true)
+    fun aBottomBarButtonRunsItsRealHandler() {
+        ActionsPreferences.seedBottomBarEnabled(true)
 
         act.openReader {
-            ShortcutBar.awaitVisible()
+            BottomBar.awaitVisible()
             reader.awaitPageIndex(0)
 
-            ShortcutBar.tap(ActionLabels.of(ConfigurableAction.GO_TO_PAGE))
+            BottomBar.tap(ActionLabels.of(ConfigurableAction.GO_TO_PAGE))
 
             GoToPageEntry.awaitShown()
             assertEquals(
@@ -131,13 +134,13 @@ class ShortcutBarTest {
 
     @Test
     @TestId("ACT-22")
-    fun aLongPressNamesAnIconOnlyShortcutInsteadOfRunningIt() {
-        ActionsPreferences.seedShortcutBarEnabled(true)
+    fun aLongPressNamesAnIconOnlyButtonInsteadOfRunningIt() {
+        ActionsPreferences.seedBottomBarEnabled(true)
 
         act.openReader {
-            ShortcutBar.awaitVisible()
+            BottomBar.awaitVisible()
 
-            ShortcutBar.longPress(ActionLabels.of(ConfigurableAction.SEARCH))
+            BottomBar.longPress(ActionLabels.of(ConfigurableAction.SEARCH))
 
             Toasts.awaitText(ActionLabels.of(ConfigurableAction.SEARCH))
             assertFalse(
@@ -150,7 +153,7 @@ class ShortcutBarTest {
     @Test
     @TestId("ACT-23")
     fun anUnavailableActionIsDroppedFromTheBarRatherThanBuiltAndRefused() {
-        ActionsPreferences.seedShortcutBar(
+        ActionsPreferences.seedBottomBar(
             selected = listOf(
                 ConfigurableAction.READING_DIRECTION,
                 ConfigurableAction.DUAL_PAGE,
@@ -169,45 +172,45 @@ class ShortcutBarTest {
         )
 
         act.openReader {
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(2)
-            ShortcutBar.awaitLabels(
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(2)
+            BottomBar.awaitLabels(
                 listOf(
                     ActionLabels.dualPage(DualPageStep.OFF),
                     ActionLabels.of(ConfigurableAction.SEARCH),
                 )
             )
-            ShortcutBar.assertNoLabel(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
+            BottomBar.assertNoLabel(ActionLabels.of(ConfigurableAction.READING_DIRECTION))
         }
     }
 
     @Test
     @TestId("ACT-24")
     fun anEnabledButEmptyBarTakesNoReadingSpace() {
-        ActionsPreferences.seedEmptyShortcutBar()
+        ActionsPreferences.seedEmptyBottomBar()
 
         act.openReader {
-            ShortcutBar.awaitChildCount(0)
-            ShortcutBar.assertStaysHidden()
+            BottomBar.awaitChildCount(0)
+            BottomBar.assertStaysHidden()
         }
     }
 
     @Test
     @TestId("ACT-25")
     fun fullscreenTakesTheBarAwayAndLeavingFullscreenGivesItBack() {
-        ActionsPreferences.seedShortcutBarEnabled(true)
+        ActionsPreferences.seedBottomBarEnabled(true)
 
         act.openReader {
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(ActionsPreferences.DEFAULT_SHORTCUT_BAR_SIZE)
-            val labelsBefore = ShortcutBar.labels()
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE)
+            val labelsBefore = BottomBar.labels()
 
             act.enterFullscreen()
-            ShortcutBar.awaitHidden()
+            BottomBar.awaitHidden()
             assertEquals(
                 "fullscreen hides the bar without turning the user's preference off",
                 true,
-                ActionsPreferences.shortcutBarEnabled(),
+                ActionsPreferences.bottomBarEnabled(),
             )
 
             act.revealOverlayColumn()
@@ -215,9 +218,9 @@ class ShortcutBarTest {
             FullScreenOverlay.tap(ActionLabels.string(R.string.exit_fullscreen_button))
 
             act.awaitActionBarShown()
-            ShortcutBar.awaitVisible()
-            ShortcutBar.awaitChildCount(ActionsPreferences.DEFAULT_SHORTCUT_BAR_SIZE)
-            assertEquals("leaving fullscreen restores the same bar", labelsBefore, ShortcutBar.labels())
+            BottomBar.awaitVisible()
+            BottomBar.awaitChildCount(ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE)
+            assertEquals("leaving fullscreen restores the same bar", labelsBefore, BottomBar.labels())
         }
     }
 
@@ -226,14 +229,14 @@ class ShortcutBarTest {
     @TestDuration(DurationCategory.NORMAL)
     fun oneActionPlacedInTwoSurfacesWorksFromEachOfThemIndependently() {
         ActionsPreferences.seedPrimaryAction(ConfigurableAction.SCREENSHOT)
-        ActionsPreferences.seedShortcutBar(selected = listOf(ConfigurableAction.SCREENSHOT))
+        ActionsPreferences.seedBottomBar(selected = listOf(ConfigurableAction.SCREENSHOT))
 
         act.openReader {
-            ShortcutBar.awaitVisible()
+            BottomBar.awaitVisible()
             val screenshotLabel = ActionLabels.of(ConfigurableAction.SCREENSHOT)
 
             ToolbarItems.awaitLabel(ToolbarItems.primaryId, screenshotLabel)
-            val barLabels = ShortcutBar.labels()
+            val barLabels = BottomBar.labels()
             val toolbarLabel = ToolbarItems.labelOf(ToolbarItems.primaryId)
             assertTrue(
                 "the same action must be built into both surfaces at once rather than moving between them, " +
@@ -246,7 +249,7 @@ class ShortcutBarTest {
             awaitScreenshotKeys(1)
             Snackbars.awaitGone()
 
-            ShortcutBar.tap(screenshotLabel)
+            BottomBar.tap(screenshotLabel)
             Snackbars.awaitText(ActionLabels.string(R.string.screenshot_saved))
 
             val captures = awaitScreenshotKeys(2)
@@ -254,6 +257,68 @@ class ShortcutBarTest {
                 "each surface writes its own capture",
                 2,
                 captures.distinct().size,
+            )
+        }
+    }
+
+    @Test
+    @TestId("ACT-65")
+    fun theBarIsDockedFullWidthAtTheBottomOfTheReaderBelowThePages() {
+        ActionsPreferences.seedBottomBarEnabled(true)
+
+        act.openReader {
+            BottomBar.awaitVisible()
+            val bar = BottomBar.barBoundsOnScreen()
+            val readerArea = BottomBar.readerBoundsOnScreen()
+            val pages = BottomBar.pagesBoundsOnScreen()
+
+            assertEquals("the bar ends flush with the bottom of the reader", readerArea.bottom, bar.bottom)
+            assertEquals("the bar starts at the reader's left edge", readerArea.left, bar.left)
+            assertEquals("the bar spans the reader's full width", readerArea.width(), bar.width())
+            assertTrue(
+                "the bar must sit in the lower half of the reader, it spans $bar inside $readerArea",
+                bar.top > readerArea.centerY(),
+            )
+            assertTrue(
+                "the pages must end above the bar, they end at ${pages.bottom} and the bar begins at ${bar.top}",
+                pages.bottom <= bar.top,
+            )
+        }
+    }
+
+    @Test
+    @TestId("ACT-66")
+    fun theSelectionCardSitsAboveTheBarWhichStaysVisibleThroughoutTheSelection() {
+        ActionsPreferences.seedBottomBarEnabled(true)
+
+        act.openReader {
+            BottomBar.awaitVisible()
+            val pagesBefore = BottomBar.pagesBoundsOnScreen()
+
+            ActionsHighlights.startSelectionOnUnhighlightedText(selection)
+            SelectionCard.awaitShown()
+
+            BottomBar.assertStaysVisible()
+            val card = SelectionCard.boundsOnScreen()
+            val bar = BottomBar.barBoundsOnScreen()
+            assertTrue(
+                "the selection card must end above the bar, the card spans $card and the bar $bar",
+                card.bottom <= bar.top,
+            )
+            assertEquals(
+                "showing the card must not resize the pages under the selection",
+                pagesBefore,
+                BottomBar.pagesBoundsOnScreen(),
+            )
+
+            SelectionCard.tap(R.id.textSelectionDiscardButton)
+            SelectionCard.awaitGone()
+
+            BottomBar.assertStaysVisible()
+            assertEquals(
+                "the bar keeps the same buttons after the selection ends",
+                ActionsPreferences.DEFAULT_BOTTOM_BAR_SIZE,
+                BottomBar.childCount(),
             )
         }
     }

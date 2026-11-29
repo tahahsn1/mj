@@ -203,6 +203,17 @@ class TextModeContentLoader(
         runCatching { activity.startActivity(intent) }
     }
 
+    suspend fun hasText(): Boolean? = withContext(Dispatchers.IO) {
+        val pages = extractionMutex.withLock {
+            if (isClosing || !::pdfExtractor.isInitialized) 0 else pageCount
+        }
+        TextModeTextPresence.hasText(pages) { pageNumber ->
+            extractionMutex.withLock {
+                if (isClosing) null else pdfExtractor.getPageCharCount(pageNumber)
+            }
+        }
+    }
+
     private suspend fun renderFigure(key: TextModeFigureKey, size: TextModeFigureSize) = withContext(Dispatchers.IO) {
         extractionMutex.withLock {
             if (isClosing || !::pdfExtractor.isInitialized) {

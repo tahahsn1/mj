@@ -46,7 +46,7 @@ class BackupImportSettingsTest : SettingsTestCase() {
             SettingsPrefs.assertFloat(Preferences.maxZoomKey, 25.0f)
             SettingsPrefs.assertString(Preferences.homeViewModeKey, "LIST")
             SettingsPrefs.assertStringSet(
-                Preferences.shortcutBarActionsKey,
+                Preferences.bottomBarActionsKey,
                 setOf("search", "go_to_page", "bookmark_page"),
             )
 
@@ -130,7 +130,7 @@ class BackupImportSettingsTest : SettingsTestCase() {
                 Preferences.hideDelayKey,
                 Preferences.maxZoomKey,
                 Preferences.homeViewModeKey,
-                Preferences.shortcutBarActionsKey,
+                Preferences.bottomBarActionsKey,
             )
         }
     }

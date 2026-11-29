@@ -54,6 +54,8 @@ object StructuredTextAnalyzer {
     private const val DROP_CAP_SIZE_RATIO = 1.8f
     private const val CELL_GAP_FACTOR = 1.5f
     private const val PHRASE_CONTINUERS = ":,/&+"
+    private const val DASH_ITEM_MAX_LINES = 1
+    private const val DASH_LIST_MIN_ITEMS = 2
     private val WORD_TRAILING_PUNCTUATION = charArrayOf(',', '.', ';', ':', ')', '!', '?')
     private val NUMBERED_HEADING_START = Regex("^\\p{Nd}+(\\.\\p{Nd}+)*[.)]?\\s")
     private const val HEADING_END_DISQUALIFIERS = ",;،؛"
@@ -226,7 +228,8 @@ object StructuredTextAnalyzer {
             }
         }
         if (demotedBlocks != null) paragraphs = mergeParagraphs(lines, levels, stats, joinParagraphs, detectCodeBlocks, demotedBlocks)
-        val blocks = paragraphs.map(::toBlock)
+        val listItems = listItemFlags(paragraphs)
+        val blocks = paragraphs.mapIndexed { index, paragraph -> toBlock(paragraph, listItems[index]) }
         val placed = if (figureLayout != null && objectRegions != null) {
             FigureRegionFinder.place(blocks, FigureRegionFinder.figureBlocks(figureLayout.regions, objectRegions))
         } else if (showImages && objectRegions != null) {
@@ -1089,7 +1092,36 @@ object StructuredTextAnalyzer {
         return result
     }
 
-    private fun toBlock(paragraph: Paragraph): StructuredBlock {
+    private fun listItemFlags(paragraphs: List<Paragraph>): BooleanArray {
+        val flags = BooleanArray(paragraphs.size)
+        val shortDashItems = BooleanArray(paragraphs.size)
+        for ((index, paragraph) in paragraphs.withIndex()) {
+            if (paragraph.isCode) continue
+            val text = paragraph.dropCapPrefix + paragraph.lines.first().text
+            if (!TextModeTextFormatter.isListStart(text)) continue
+            if (TextModeTextFormatter.isDashListStart(text)) {
+                shortDashItems[index] = paragraph.lines.size <= DASH_ITEM_MAX_LINES
+            } else {
+                flags[index] = true
+            }
+        }
+        var runStart = 0
+        while (runStart < paragraphs.size) {
+            if (!shortDashItems[runStart]) {
+                runStart++
+                continue
+            }
+            var runEnd = runStart
+            while (runEnd + 1 < paragraphs.size && shortDashItems[runEnd + 1]) runEnd++
+            if (runEnd - runStart + 1 >= DASH_LIST_MIN_ITEMS) {
+                for (index in runStart..runEnd) flags[index] = true
+            }
+            runStart = runEnd + 1
+        }
+        return flags
+    }
+
+    private fun toBlock(paragraph: Paragraph, isListItem: Boolean): StructuredBlock {
         val bounds = paragraph.lines.fold(StructuredBounds.NONE) { union, line -> union.union(line.bounds) }
         if (paragraph.isCode && paragraph.lines.sumOf { it.validCharCount } >= CODE_MIN_CHARS) {
             return StructuredBlock.Code(codeBlockText(paragraph.lines), bounds)
@@ -1136,7 +1168,7 @@ object StructuredTextAnalyzer {
         return if (isHeading) {
             StructuredBlock.Heading(joined, marks, paragraph.level, bounds)
         } else {
-            StructuredBlock.Paragraph(joined, marks, bounds)
+            StructuredBlock.Paragraph(joined, marks, bounds, isListItem)
         }
     }
 

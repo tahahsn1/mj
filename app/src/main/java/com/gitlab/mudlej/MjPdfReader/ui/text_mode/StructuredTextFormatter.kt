@@ -57,10 +57,21 @@ object StructuredTextFormatter {
 
     private fun render(page: StructuredPage): CharSequence {
         val builder = SpannableStringBuilder()
-        for (block in page.blocks) {
-            if (builder.isNotEmpty()) builder.append(page.blockSeparator)
+        var previousStart = 0
+        for ((index, block) in page.blocks.withIndex()) {
+            if (builder.isNotEmpty()) {
+                builder.append(page.separatorBefore(index))
+                if (page.continuesList(index) && page.blockSeparator != StructuredPage.LIST_ITEM_SEPARATOR) {
+                    builder.setSpan(TextModeListItemGapSpan(), previousStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
             val start = builder.length
+            previousStart = start
             builder.append(block.text)
+            if (block.isListItem) {
+                val marker = TextModeTextFormatter.listMarker(block.text).orEmpty()
+                builder.setSpan(TextModeListIndentSpan(marker), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             if (block is StructuredBlock.Figure) {
                 builder.setSpan(TextModeFigureSpanMarker.of(block), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 continue

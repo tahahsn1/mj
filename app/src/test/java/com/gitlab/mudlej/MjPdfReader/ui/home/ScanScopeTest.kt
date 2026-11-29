@@ -45,7 +45,6 @@ class ScanScopeTest {
     @Test fun displayRootsUsesTheConfiguredModeAndNormalizesSelectedLocations() {
         val locations = setOf("/books/", "/books/a", "/other")
         assertNull(ScanScope.displayRoots(ScanMode.WHOLE_DEVICE, locations))
-        assertEquals(emptyList<String>(), ScanScope.displayRoots(ScanMode.NOT_CONFIGURED, locations))
         assertEquals(listOf("/books", "/other"), ScanScope.displayRoots(ScanMode.SELECTED_LOCATIONS, locations))
         assertEquals(emptyList<String>(), ScanScope.displayRoots(ScanMode.SELECTED_LOCATIONS, emptySet()))
     }

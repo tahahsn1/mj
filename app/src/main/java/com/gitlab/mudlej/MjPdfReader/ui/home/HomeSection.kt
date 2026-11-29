@@ -11,7 +11,6 @@ sealed class HomeSection {
         @StringRes val messageRes: Int = R.string.home_permission_card_message,
     ) : HomeSection()
 
-    data object ScanSetupCard : HomeSection()
 
     data class Hero(val items: List<HomeItem>) : HomeSection()
 

@@ -13,6 +13,7 @@ import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.DialogSignatureBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
+import com.gitlab.mudlej.MjPdfReader.core.ui.showSwatchColor
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 
@@ -75,7 +76,7 @@ class SignatureController(
             SignatureColorSwatch(sheetBinding.signatureColorRedButton, sheetBinding.signatureColorRedSwatch, INK_RED),
             SignatureColorSwatch(sheetBinding.signatureColorGreenButton, sheetBinding.signatureColorGreenSwatch, INK_GREEN),
         )
-        swatches.forEach { it.colorView.setCardBackgroundColor(it.color) }
+        swatches.forEach { it.colorView.showSwatchColor(it.color) }
         fun applySelection(selectedColor: Int) {
             for (swatch in swatches) {
                 val selected = swatch.color == selectedColor
@@ -97,7 +98,7 @@ class SignatureController(
 
     private data class SignatureColorSwatch(
         val hitTarget: android.view.View,
-        val colorView: com.google.android.material.card.MaterialCardView,
+        val colorView: android.view.View,
         val color: Int,
     )
 

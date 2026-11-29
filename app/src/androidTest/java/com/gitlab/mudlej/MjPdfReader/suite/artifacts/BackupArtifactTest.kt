@@ -433,8 +433,8 @@ class BackupArtifactTest {
             )
             assertEquals(
                 "the string set preference must come back with the same members, order independent",
-                ORIGINAL_SETTINGS[Preferences.shortcutBarActionsKey],
-                preferences.getStringSet(Preferences.shortcutBarActionsKey, emptySet()),
+                ORIGINAL_SETTINGS[Preferences.bottomBarActionsKey],
+                preferences.getStringSet(Preferences.bottomBarActionsKey, emptySet()),
             )
             val declaredLongKeys = Preferences.backupSettingKinds
                 .filterValues { it == Preferences.kindLong }
@@ -757,7 +757,7 @@ class BackupArtifactTest {
             Preferences.hideDelayKey to 4321,
             Preferences.maxZoomKey to 7.125f,
             Preferences.homeViewModeKey to "LIST",
-            Preferences.shortcutBarActionsKey to setOf("screenshot", "print", "share"),
+            Preferences.bottomBarActionsKey to setOf("screenshot", "print", "share"),
         )
 
         val CHANGED_SETTINGS: Map<String, Any> = mapOf(
@@ -765,7 +765,7 @@ class BackupArtifactTest {
             Preferences.hideDelayKey to 1111,
             Preferences.maxZoomKey to 3.5f,
             Preferences.homeViewModeKey to "GRID",
-            Preferences.shortcutBarActionsKey to setOf("reload"),
+            Preferences.bottomBarActionsKey to setOf("reload"),
         )
     }
 }
