@@ -88,8 +88,8 @@ class AppFeaturesTest {
         }
 
         assertEquals(
-            "the seven topics must hold sixty eight entries in total",
-            68,
+            "the seven topics must hold sixty nine entries in total",
+            69,
             FeatureTopic.entries.sumOf { it.entries.size },
         )
     }
@@ -108,7 +108,7 @@ class AppFeaturesTest {
             ?: throw AssertionError("The multi line options body must be a Spanned, it was ${options::class.java.name}")
         val bullets = spanned.getSpans(0, spanned.length, BulletSpan::class.java)
 
-        assertEquals("the six line options body must carry five bullets", 5, bullets.size)
+        assertEquals("the seven line options body must carry six bullets", 6, bullets.size)
 
         val leadLineEnd = spanned.toString().indexOf('\n')
         assertTrue("the options body must be multi line", leadLineEnd > 0)

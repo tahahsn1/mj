@@ -194,7 +194,7 @@
     <string name="features_custom_colors_title">Motywy i dynamiczne kolory</string>
     <string name="features_custom_colors_body">Jasny, ciemny lub zgodny z systemem. Użyj dynamicznych kolorów pobranych z Twojego urządzenia na Androidzie 12 i nowszych, zachowaj kolory MJ PDF albo wybierz jeden z 12 gotowych motywów kolorystycznych.</string>
     <string name="features_custom_toolbar_title">Przyciski paska narzędzi</string>
-    <string name="features_custom_toolbar_body">Wybierz dwie akcje, które są na pasku narzędzi czytnika, za pomocą opcji Dodatkowy przycisk paska narzędzi.\nMoże tam trafić każda akcja, od Zrzutu ekranu po Tryb incognito.\nAkcje menu czytnika wybierają i porządkują akcje, które menu czytnika pokazuje przed Więcej.</string>
+    <string name="features_custom_toolbar_body">Wybierz dwie akcje, które są na pasku narzędzi czytnika, za pomocą opcji Główny przycisk paska narzędzi i Dodatkowy przycisk paska narzędzi.\nMoże tam trafić każda akcja, od Zrzutu ekranu po Tryb incognito.\nAkcje menu czytnika wybierają i porządkują akcje, które menu czytnika pokazuje przed Więcej.</string>
     <string name="features_bottom_bar_title">Dolny pasek</string>
     <string name="features_bottom_bar_body">Opcjonalny pasek u dołu czytnika.\nWybierz i uporządkuj jego akcje za pomocą Akcji dolnego paska.</string>
     <string name="features_custom_fullscreen_title">Akcje pełnego ekranu</string>
