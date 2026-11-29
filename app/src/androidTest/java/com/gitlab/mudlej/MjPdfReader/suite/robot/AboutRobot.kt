@@ -44,6 +44,7 @@ class AboutRobot : Robot() {
     fun versionChipText(): String = readView(R.id.versionChip) { (it as TextView).text.toString() }
 
     fun tapVersionChip(): AboutRobot {
+        bringIntoView(R.id.versionChip)
         click(R.id.versionChip)
         waitForIdle()
         return this
