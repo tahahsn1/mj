@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -103,8 +104,17 @@ def store_text_problems(version: Version, fastlane: Path = project.FASTLANE) -> 
     return problems
 
 
+def glab_problems() -> list[str]:
+    if shutil.which("glab") is None:
+        return ["glab is not installed, and it creates the GitLab release: rebuild the box from distrobox.ini"]
+    status = subprocess.run(["glab", "auth", "status", "--hostname", "gitlab.com"], capture_output=True, text=True)
+    if status.returncode != 0:
+        return ["glab is not logged in to gitlab.com, run glab auth login with a token that has the api scope"]
+    return []
+
+
 def preconditions(version: Version, signed: Path, key_path: Path) -> list[str]:
-    problems = []
+    problems = glab_problems()
     if not key_path.expanduser().is_file():
         problems.append(f"no encrypted Play key at {key_path.expanduser()}, run just play-key-protect first")
     if project.git("status", "--porcelain"):

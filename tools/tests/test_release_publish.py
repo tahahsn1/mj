@@ -161,5 +161,29 @@ class StoreTextTest(unittest.TestCase):
         self.assertEqual(len(assets), 5)
 
 
+
+
+class GlabProblemsTest(unittest.TestCase):
+    def test_a_missing_glab_is_a_problem(self):
+        with mock.patch.object(publish.shutil, "which", return_value=None):
+            self.assertEqual(len(publish.glab_problems()), 1)
+            self.assertIn("not installed", publish.glab_problems()[0])
+
+    def test_a_logged_out_glab_is_a_problem(self):
+        with (
+            mock.patch.object(publish.shutil, "which", return_value="/usr/local/bin/glab"),
+            mock.patch.object(publish.subprocess, "run", return_value=mock.Mock(returncode=1)),
+        ):
+            self.assertIn("not logged in", publish.glab_problems()[0])
+
+    def test_a_logged_in_glab_is_no_problem(self):
+        with (
+            mock.patch.object(publish.shutil, "which", return_value="/usr/local/bin/glab"),
+            mock.patch.object(publish.subprocess, "run", return_value=mock.Mock(returncode=0)) as run,
+        ):
+            self.assertEqual(publish.glab_problems(), [])
+        self.assertEqual(run.call_args.args[0], ["glab", "auth", "status", "--hostname", "gitlab.com"])
+
+
 if __name__ == "__main__":
     unittest.main()
