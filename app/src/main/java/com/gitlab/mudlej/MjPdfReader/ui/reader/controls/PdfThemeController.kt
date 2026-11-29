@@ -114,10 +114,12 @@ class PdfThemeController(
         }
 
         fun pageBackgroundColor(context: Context, pref: Preferences): Int {
+            val darkPages = effectivePdfDarkTheme(context, pref)
             return when (pref.getPageBackgroundMode()) {
                 PageBackgroundMode.CUSTOM -> pref.getPageBackgroundColor()
-                PageBackgroundMode.APP_THEME -> themeBackgroundColor(context, effectiveInterfaceDarkTheme(context, pref))
-                PageBackgroundMode.PDF_THEME -> themeBackgroundColor(context, effectivePdfDarkTheme(context, pref))
+                PageBackgroundMode.APP_THEME ->
+                    themeBackgroundColor(context, effectiveInterfaceDarkTheme(context, pref), darkPages)
+                PageBackgroundMode.PDF_THEME -> themeBackgroundColor(context, darkPages, darkPages)
             }
         }
 
@@ -125,14 +127,15 @@ class PdfThemeController(
             return effectiveInterfaceDarkTheme(context, pref) != effectivePdfDarkTheme(context, pref)
         }
 
-        private fun themeBackgroundColor(context: Context, darkTheme: Boolean): Int {
-            if (ColorThemes.current(context) == ColorTheme.MJ_PDF) {
+        private fun themeBackgroundColor(context: Context, darkTheme: Boolean, darkPages: Boolean): Int {
+            val besideDarkPages = darkTheme && darkPages
+            if (ColorThemes.current(context) == ColorTheme.MJ_PDF && !besideDarkPages) {
                 return if (darkTheme) Preferences.pdfLightBackgroundColor else Preferences.pdfDarkBackgroundColor
             }
-            val role = if (darkTheme) {
-                com.google.android.material.R.attr.colorSurfaceContainerLowest
-            } else {
-                com.google.android.material.R.attr.colorSurfaceContainerHighest
+            val role = when {
+                besideDarkPages -> com.google.android.material.R.attr.colorSurfaceContainerHigh
+                darkTheme -> com.google.android.material.R.attr.colorSurfaceContainerLowest
+                else -> com.google.android.material.R.attr.colorSurfaceContainerHighest
             }
             return MaterialColors.getColor(ColorThemes.toned(context, darkTheme), role, 0)
         }

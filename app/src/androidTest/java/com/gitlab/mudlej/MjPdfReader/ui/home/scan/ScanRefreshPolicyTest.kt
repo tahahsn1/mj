@@ -348,6 +348,25 @@ class ScanRefreshPolicyTest {
         assertEquals("Contraction must not probe rows outside its metadata scope", probesAfterExpansion, ScanDebugSignals.pathProbes())
     }
 
+    @Test fun narrowingFromWholeDeviceWalksTheChosenFolderForPdfsTheMediaStoreNeverListed() {
+        val books = File(root, "books")
+        val indexed = writePdf(File(root, "indexed.pdf"))
+        val unindexed = writePdf(File(books, "unindexed.pdf"))
+        preferences.setScanScope(ScanMode.WHOLE_DEVICE, emptySet())
+        context.mediaRows = listOf(indexed)
+        val scanner = startCoordinator()
+        scanner.refresh(ScanRefreshReason.FOREGROUND)
+        val whole = awaitTerminal(scanner, 0)
+        assertEquals(listOf(indexed), scanner.libraryEntries(whole))
+
+        preferences.setScanScope(ScanMode.SELECTED_LOCATIONS, setOf(books.path))
+        scanner.post(ScanEvent.ScopeChanged(null))
+        val narrowed = awaitTerminal(scanner, whole.generation)
+
+        assertEquals(ScanPhase.IDLE, narrowed.phase)
+        assertEquals(listOf(unindexed.path), scanner.libraryEntries(narrowed).map { it.path })
+    }
+
     private fun startCoordinator(): LibraryScanCoordinator {
         val scanner = LibraryScanCoordinator(context, PdfRepository(database))
         coordinator = scanner

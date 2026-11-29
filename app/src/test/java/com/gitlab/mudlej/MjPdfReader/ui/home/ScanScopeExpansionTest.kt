@@ -13,7 +13,11 @@ class ScanScopeExpansionTest {
 
     @Test fun existingWholeDeviceScopeNeverExpands() {
         assertEquals(emptyList<String>(), ScanScope.newRoots(null, null))
-        assertEquals(emptyList<String>(), ScanScope.newRoots(null, listOf("/books")))
+    }
+
+    @Test fun narrowingFromWholeDeviceWalksEveryChosenFolder() {
+        assertEquals(listOf("/books"), ScanScope.newRoots(null, listOf("/books/fiction", "/books/")))
+        assertEquals(setOf("/books", "/papers"), ScanScope.newRoots(null, listOf("/books", "/papers"))?.toSet())
     }
 
     @Test fun selectedScopeExpandsToWholeDevice() {
