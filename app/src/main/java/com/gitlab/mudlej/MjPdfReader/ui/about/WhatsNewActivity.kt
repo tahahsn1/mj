@@ -83,27 +83,37 @@ class WhatsNewActivity : AppCompatActivity() {
 
     private fun currentSections(): List<Section> = listOf(
         Section(
+            R.string.whats_new_section_look,
+            listOf(
+                Change(R.drawable.ic_awesome, R.string.whats_new_redesign_title, R.string.whats_new_redesign_body),
+                Change(R.drawable.ic_color_palate, R.string.whats_new_color_themes_title, R.string.whats_new_color_themes_body),
+                Change(R.drawable.ic_view_list, R.string.whats_new_bottom_bar_title, R.string.whats_new_bottom_bar_body),
+            ),
+        ),
+        Section(
             R.string.whats_new_section_reading,
             listOf(
-                Change(R.drawable.ic_dual_page, R.string.whats_new_single_page_title, R.string.whats_new_single_page_body),
-                Change(R.drawable.ic_fullscreen_grey, R.string.whats_new_fit_policy_title, R.string.whats_new_fit_policy_body),
-                Change(R.drawable.ic_settings, R.string.whats_new_hide_delay_title, R.string.whats_new_hide_delay_body),
-                Change(R.drawable.ic_dark_mode, R.string.whats_new_theme_toggle_title, R.string.whats_new_theme_toggle_body),
+                Change(R.drawable.ic_text, R.string.whats_new_text_mode_title, R.string.whats_new_text_mode_body),
+                Change(R.drawable.ic_display_settings, R.string.whats_new_sharp_text_title, R.string.whats_new_sharp_text_body),
+                Change(R.drawable.ic_dark_mode, R.string.whats_new_dark_images_title, R.string.whats_new_dark_images_body),
+                Change(R.drawable.ic_link, R.string.whats_new_exact_links_title, R.string.whats_new_exact_links_body),
             ),
         ),
         Section(
-            R.string.whats_new_section_search,
+            R.string.whats_new_section_notes,
             listOf(
-                Change(R.drawable.search_icon, R.string.whats_new_inline_search_title, R.string.whats_new_inline_search_body),
-                Change(R.drawable.ic_history, R.string.whats_new_search_wrap_title, R.string.whats_new_search_wrap_body),
+                Change(R.drawable.ic_comment_add, R.string.whats_new_sticky_notes_title, R.string.whats_new_sticky_notes_body),
+                Change(R.drawable.ic_style_underline, R.string.whats_new_underline_title, R.string.whats_new_underline_body),
+                Change(R.drawable.ic_highlight, R.string.whats_new_custom_colors_title, R.string.whats_new_custom_colors_body),
             ),
         ),
         Section(
-            R.string.whats_new_section_saving,
+            R.string.whats_new_section_library,
             listOf(
-                Change(R.drawable.ic_save, R.string.whats_new_safer_saving_title, R.string.whats_new_safer_saving_body),
-                Change(R.drawable.ic_copy, R.string.whats_new_shared_copies_title, R.string.whats_new_shared_copies_body),
-                Change(R.drawable.ic_folder, R.string.whats_new_library_records_title, R.string.whats_new_library_records_body),
+                Change(R.drawable.ic_sort, R.string.whats_new_sort_filter_title, R.string.whats_new_sort_filter_body),
+                Change(R.drawable.ic_add_to_home_screen, R.string.whats_new_save_copy_title, R.string.whats_new_save_copy_body),
+                Change(R.drawable.ic_more_vert, R.string.whats_new_reader_menu_title, R.string.whats_new_reader_menu_body),
+                Change(R.drawable.ic_web, R.string.whats_new_your_apps_title, R.string.whats_new_your_apps_body),
             ),
         ),
         Section(

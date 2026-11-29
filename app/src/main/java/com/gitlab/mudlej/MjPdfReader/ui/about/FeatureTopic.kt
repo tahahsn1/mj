@@ -97,6 +97,7 @@ enum class FeatureTopic(
             FeatureEntry(R.string.features_tools_screenshot_title, R.string.features_tools_screenshot_body),
             FeatureEntry(R.string.features_tools_print_title, R.string.features_tools_print_body),
             FeatureEntry(R.string.features_tools_share_title, R.string.features_tools_share_body),
+            FeatureEntry(R.string.features_tools_save_copy_title, R.string.features_tools_save_copy_body),
             FeatureEntry(R.string.features_tools_extract_title, R.string.features_tools_extract_body),
             FeatureEntry(R.string.features_tools_metadata_title, R.string.features_tools_metadata_body),
             FeatureEntry(R.string.features_tools_reload_title, R.string.features_tools_reload_body),

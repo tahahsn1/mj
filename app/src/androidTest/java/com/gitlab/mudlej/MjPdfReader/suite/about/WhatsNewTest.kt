@@ -245,10 +245,10 @@ class WhatsNewTest {
             SECTION_TITLE_RES.map { string(it) },
             whatsNew.sectionTitles(),
         )
-        assertEquals("the rows per section", listOf(4, 2, 3, 2), whatsNew.rowCountsPerSection())
+        assertEquals("the rows per section", listOf(3, 4, 3, 4, 2), whatsNew.rowCountsPerSection())
 
         val rows = whatsNew.rows()
-        assertEquals("the total number of change rows", 11, rows.size)
+        assertEquals("the total number of change rows", 16, rows.size)
         rows.forEachIndexed { index, (title, body) ->
             assertTrue("change row $index has an empty title", title.isNotBlank())
             assertTrue("change row $index has an empty body", body.isNotBlank())
@@ -287,8 +287,8 @@ class WhatsNewTest {
     }
 
     private fun assertChangeListShape() {
-        assertEquals("the number of sections", 4, whatsNew.sectionCount())
-        assertEquals("the total number of change rows", 11, whatsNew.rows().size)
+        assertEquals("the number of sections", 5, whatsNew.sectionCount())
+        assertEquals("the total number of change rows", 16, whatsNew.rows().size)
         assertEquals(
             "the What's New version chip",
             "Version ${BuildConfig.VERSION_NAME}",
@@ -324,9 +324,10 @@ class WhatsNewTest {
         val DOCUMENTS_UI: Pattern = Pattern.compile(".*\\.documentsui")
 
         val SECTION_TITLE_RES = listOf(
+            R.string.whats_new_section_look,
             R.string.whats_new_section_reading,
-            R.string.whats_new_section_search,
-            R.string.whats_new_section_saving,
+            R.string.whats_new_section_notes,
+            R.string.whats_new_section_library,
             R.string.whats_new_section_performance,
         )
     }
