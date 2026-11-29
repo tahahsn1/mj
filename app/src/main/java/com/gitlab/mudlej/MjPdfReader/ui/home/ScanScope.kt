@@ -36,8 +36,8 @@ object ScanScope {
     }
 
     fun newRoots(previous: List<String>?, current: List<String>?): List<String>? {
-        if (previous == null) return emptyList()
-        if (current == null) return null
+        if (current == null) return if (previous == null) emptyList() else null
+        if (previous == null) return normalize(current.toSet())
         val retained = normalize(previous.toSet())
         return normalize(current.toSet()).filterNot { contains(retained, it) }
     }
