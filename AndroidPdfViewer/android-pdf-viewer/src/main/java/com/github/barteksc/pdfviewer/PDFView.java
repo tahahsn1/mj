@@ -1106,6 +1106,7 @@ public class PDFView extends RelativeLayout {
      * @param page Page index.
      */
     public void jumpTo(int page, boolean withAnimation) {
+        pageGeometryRequest++;
         if (pdfFile == null) {
             return;
         }
@@ -2096,6 +2097,7 @@ public class PDFView extends RelativeLayout {
 
     public void clearLinkTarget() {
         linkTargetRequest++;
+        pageGeometryRequest++;
         if (linkTarget != null) {
             linkTarget = null;
             invalidate();
@@ -2603,6 +2605,7 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean applyViewState(ViewState viewState) {
+        pageGeometryRequest++;
         if (viewState == null || pdfFile == null || pdfFile.getPagesCount() == 0) {
             return false;
         }
