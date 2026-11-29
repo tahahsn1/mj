@@ -1,5 +1,147 @@
 * 3.2.0
-  * Recent keeps permission-blocked history visibly unavailable and removes it after restored access proves it unavailable.
+  * A new look and many of your requests. Every screen is redesigned in Material 3 Expressive, Text Mode shows images and headings, and notes can go anywhere on a page.
+  * New look:
+    * Every screen is redesigned in Material 3 Expressive: Home, the reader bars, sheets and menus, Text Mode, the list screens, the annotation tools, Settings and dialogs.
+    * A new app icon: a fan of three pages with the MJ mark on a charcoal gradient, also on the themed icon, the About screen and the intro.
+    * Color Theme picks Dynamic colors, the MJ PDF colors or one of twelve preset themes. Dynamic is the default on Android 12 and newer.
+    * Pick a theme, on the intro's Make it yours page and in What's New, opens the Color Theme picker.
+    * Home has docked tabs, a chip grid, cover cards and a Continue Reading card with the percentage, page and time.
+    * The book on the Continue Reading card is no longer repeated in Recent, and a long press on the card opens its options.
+    * The Home menu and the Reader menu open as bottom sheets.
+    * The reader has a floating top bar, a pill scroll handle and an opaque fullscreen panel.
+    * The shortcut bar is now the bottom bar, a full width bar at the bottom of the reader with tonal buttons. The selection card, crop card, save buttons and messages sit above it.
+    * Round Page Corners rounds the pages, except in fullscreen and while margins are hidden.
+    * A small margin beside the pages outside fullscreen.
+    * Go To Page, Table of Contents, Links, Bookmarks, Highlights, Notes, search results and Navigation History use grouped rows with page pills.
+    * My Bookmarks rows show a page tile, the title, the chapter path and the time, with Rename and Delete in a row menu.
+    * My Notes and My Highlights show one card per item, with the color dot, the page and the quote tinted with the highlight color.
+    * Line breaks inside quotes in the lists are joined into one paragraph.
+    * File Properties is grouped into Document, Dates and Technical.
+    * Auto Scroll has play, pause, slower, faster and reverse buttons.
+    * Reading Direction has its own icon, and Horizontal Lock shows an open or closed padlock that follows its state.
+    * The button pickers say which reading modes hide Reading Direction and Dual Page.
+    * The last row of choice dialogs is no longer cut off, and OK stays on screen in the password dialog in landscape.
+  * Text Mode:
+    * Headings are found from the font size, the document outline and heading tags.
+    * Code blocks are found from mono fonts, and documents set entirely in a mono font read as paragraphs.
+    * Bold and italic words are kept inside paragraphs.
+    * Images, charts and scanned pages show inline. Tap one to view it full screen with pinch zoom.
+    * Repeating page headers and footers are hidden, with a per document switch.
+    * Show Images is a per document switch.
+    * Pages turned a quarter or half turn are read correctly.
+    * Text Mode opens faster and shows the first page as soon as the file opens.
+    * Text dragged or shared from Text Mode leaves images out.
+    * The toolbar has the page slider across the full width, previous and next around the page counter, and the three tools as wide buttons.
+    * Effective Date and Revision Date lines stay whole.
+    * Lists get a hanging indent and tighter spacing, and paragraphs that open with a dialogue dash stay paragraphs.
+    * A PDF with no text explains that only its images are shown.
+  * Library:
+    * Sort by Date Modified, Size, Page Count or Progress, besides Name and Last Opened, in either direction.
+    * The Library and Folders tabs keep separate sorts.
+    * Names sort by number value, so Volume 2 comes before Volume 10, and by your language's rules, so accented letters sort beside their base letter.
+    * Books with an unknown value sort last in both directions.
+    * Filter the Library for books Not Started, Bookmarked or with notes. A bar under the chips names the filter and clears it.
+    * The Has Notes filter remembers its results between launches and reads changed files again.
+    * The library returns to the top when the sort or filter changes.
+    * Sorting, filtering, search and folders work in the background, so Home stays responsive with tens of thousands of PDFs.
+    * Rename is in the options of every PDF, including files opened from other apps. It asks for file access when needed, and explains when the source app does not allow renaming.
+    * Add to Home Screen pins a shortcut that opens a PDF directly, with its first page as the icon.
+    * With all files access, the whole device is scanned by default. Scan locations in the Home menu narrows it.
+    * Scans read PDF details in a separate worker, so a broken PDF no longer stops the scan, and a PDF that hangs is skipped after five seconds.
+    * Scans continue past unreadable folders, include Android/media where WhatsApp keeps documents, and skip SD card system folders.
+    * The scan locations picker shows Android as a folder holding only media.
+    * PDFs in .nomedia folders are found consistently.
+    * Deleted PDFs no longer come back from cached scan data.
+    * Long file names are cut correctly in the library views.
+    * Recent keeps permission-blocked history visibly unavailable and removes it after restored access proves it unavailable.
+  * Highlights and notes:
+    * Add note in the Reader menu places a sticky note anywhere on a page. Move and resize it with its frame, recolor, edit or delete it.
+    * Sticky notes and comments from other apps open. Notes can be edited, comments on shapes and ink are shown read only.
+    * My Notes lists sticky notes and commented annotations, and opens them on tap.
+    * One Note dialog reads, edits and deletes a note, with its author and date under a details button.
+    * Unsaved notes survive the app being closed by the system, like highlights.
+    * Highlights made by other apps can be recolored, given a note or deleted.
+    * Highlights with a note get a dotted line below them, and a tap on the dots opens the note.
+    * Underline: the style button on the selection card switches between highlight and underline, and is remembered. Existing marks switch in place.
+    * An underline with a note is drawn as a gentle squiggle.
+    * Add highlight colors by hex code or from a swatch grid in Highlight Colors.
+    * Color swatches are drawn as sharp ovals, and underlines in a deeper shade of the highlight color.
+    * Author Name, under Highlighting, signs your new highlights and notes.
+    * The selection stays visible when the theme color matches the page: the handles get an outline and a shadow, and the fill uses a shade of the color.
+    * A multi-line selection is drawn as one shape.
+    * A row in My Highlights or My Notes opens the highlight card on the page.
+    * Dates on My Highlights and My Notes and in their export use your language's digits, and Arabic dates read yyyy/MM/dd.
+    * The Start and End markers of the export are translated.
+    * Multiline quotes and notes are formatted correctly in .txt exports.
+    * Highlights saved by MJ PDF are readable by other PDF tools.
+    * A highlight deleted before saving, and search hits you visited, no longer stay in the saved file.
+  * Reading:
+    * Pages render at your screen's resolution, so text is sharp at every zoom, and zooming shows less blur.
+    * Keep Image Colors in Dark Pages, on by default, keeps photos in their real colors while text, line art and scans invert.
+    * Reading Mode is chosen from a grid of animated previews.
+    * Background Around Pages: match the interface, match the pages, or pick any color.
+    * The Dual Page action cycles through Dual Page, First Page Alone and single page.
+    * Remember Fullscreen Settings offers to restore your last Zoom Lock, Horizontal Lock, Rotation Lock and brightness when you enter fullscreen.
+    * Share and Print in the fullscreen buttons.
+    * Fullscreen draws under the camera cutout on Android 9 to 15, and its buttons clear a side cutout in landscape.
+    * Scroll Handle Moves by Page moves the scroll handle by whole pages, or rows in Dual Page.
+    * Browser-Like Scrolling locks sideways swipes to the horizontal axis.
+    * Page Up and Page Down turn pages, for presenter remotes and keyboards.
+    * The mouse wheel scrolls smoothly.
+    * Pages fit the screen when it changes size while a PDF opens, such as with Open in Fullscreen.
+    * Rotate explains itself on screens the system will not turn, such as tablets and unfolded phones.
+    * Zoom Lock and Horizontal Lock keep their state across rotation.
+    * The All Pages grid stays in place on rotation.
+    * Short pages rest snapped at the start and end of the document.
+    * Go To Page accepts Arabic and Persian digits.
+    * The page stays in place when the keyboard opens for a dialog.
+    * The Back to popup can be hidden for the session, or turned off with Back To Popup.
+    * Documents open with less waiting.
+  * Search, links and Table of Contents:
+    * Links, Table of Contents entries and the Links list land on the exact spot they point to, not the top of its page, and briefly light up the target line.
+    * Search marks every match on the visible pages, the current one in orange and the others in light yellow, without writing into the PDF.
+    * The search bar stays below the status bar and the toolbar, through fullscreen and rotation.
+    * The Table of Contents has flat rows, sections, level guides and the current entry marked.
+    * Searching the Table of Contents marks the matching text, and entries without a title show their page.
+    * The Table of Contents opens without section outlines, and Show Borders in its menu turns them on.
+  * Reader menu:
+    * Opens with the most used actions and a More button for every action, grouped as Read, View, Tools, File and App.
+    * Reader Menu Actions in Customize Controls chooses and orders the short menu. Always Open the Full Menu, also offered by a long press on More, skips it.
+    * One Navigation History tile opens Jump Back, the history and Jump Forward.
+    * The menu shows six columns on wide screens.
+    * Save a copy writes the open PDF, with unsaved highlights and signatures, to a place you pick, leaving the original as it was.
+  * Settings:
+    * Web Search Engine: phone default, Google, DuckDuckGo, Bing, Startpage, Brave Search or your own URL.
+    * Translation app: always use one app, or pick one each time in an MJ PDF picker. When no translation app is installed, the dialog opens this setting directly.
+    * The text selection is kept after a trip to Settings.
+    * Settings switches no longer store their default value when a page is first shown.
+    * The settings list stays where it was when a setting changes the page.
+  * Files:
+    * The intro asks for all files access on its second page, with an Allow access button, and recommends it before you go on.
+    * Keep Copies of Shared Files has Never keep a copy, and the copy question has Remember my choice.
+    * Copies made without file access can be removed once access is granted and the originals are found.
+    * With file access, a shared file is linked to its original on the device instead of copied.
+    * Update the same file saves back to a PDF shared by another app, such as Dropbox, when that app allows writing.
+    * After updating the kept copy of a shared file, Send back shares it with the app it came from.
+    * Sharing a PDF opened from another app sends MJ PDF's own copy, so apps like Nextcloud accept it.
+    * A moved document shows its new name once located.
+    * A failed online PDF keeps the open document, and downloads continue through rotation.
+    * Storage permissions are given back when a document leaves the history.
+    * Two imports of files with the same name no longer overwrite each other.
+  * Privacy:
+    * In incognito, highlights, notes, forms and signatures explain why they are off and offer Exit Incognito.
+    * Incognito readers show the app name in the Recents screen and leave it when closed.
+    * Incognito keeps the reading direction through rotation.
+  * PDF engine:
+    * Images with arithmetic coded JPEG no longer render black.
+    * Slovak and other Central European letters show in PDFs that do not embed their fonts.
+    * A page whose content expands past 100 MB no longer crashes the app on every launch.
+  * Japanese and Czech translations, and every new text in all 18 languages.
+  * About:
+    * A Report a Bug or Request a Feature row opens GitHub issues.
+    * A Who's behind MJ PDF? card opens the about page on mudlej.com.
+    * App Info is split into Discover and Open Source and Privacy.
+  * The APK is about 0.5 MB smaller.
 * 3.1.0
   * A correctness and stability release. A few new reading options, much safer saving and backups, and a long list of fixes.
   * New:

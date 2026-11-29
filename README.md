@@ -5,7 +5,7 @@
 **MJ PDF** is a fast, simple, powerful and totally private PDF reader made by [Mudlej](https://mudlej.com).
 
 [![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.1.0-2ea44f.svg)](change_log.md)
+[![Version](https://img.shields.io/badge/Version-3.2.0-2ea44f.svg)](change_log.md)
 [![API](https://img.shields.io/badge/API-23%2B-brightgreen.svg)](https://developer.android.com/about/versions/marshmallow)
 [![Google Play](https://img.shields.io/badge/Google_Play-Available-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.gitlab.mudlej.MjPdfReader)
 [![F-Droid](https://img.shields.io/f-droid/v/com.gitlab.mudlej.MjPdfReader?logo=f-droid&label=F-Droid)](https://f-droid.org/packages/com.gitlab.mudlej.MjPdfReader/)
@@ -33,20 +33,28 @@
 
 More screenshots are in the [MJ PDF Gallery](http://mudlej.com/projects/mj-pdf/supplements/gallery/).
 
-## What's new in 3.1
-Version 3.1 is a correctness and stability release: a few new reading options, much safer saving and backups, and a long list of fixes.
+## What's new in 3.2
+Version 3.2 brings a new look and many of your requests.
 
-- Single Page Mode shows one full page per screen and turns pages like a book, with taps on the screen edges flipping the page.
-- Pick a page fit policy: fit pages by width, by height, or show the whole page.
-- One Reading Mode setting gathers continuous, horizontal, single page, and dual page.
-- Search happens without leaving the document, and results wrap around at both ends.
-- Files shared by other apps ask before a copy is kept, or always keep one, your choice.
-- Saving is far safer: every write is verified, failed saves keep a rescue copy, and saved files no longer grow.
-- Documents are identified more reliably, so two similar files never share reading history.
-- The theme toggle stays visible when the PDF theme follows the system, and lets you pick a theme on the spot.
-- Dozens of fixes across search, gestures, backups, rotation, and right to left reading.
+- Tens of user requests granted.
+- UI: the whole app is redesigned in Material 3 Expressive, with a new icon and color themes.
+- Text Mode v3: headings, code, images, charts and scanned pages, and faster opening.
+- Markup: sticky notes anywhere on a page.
+- Markup: underline text, and highlight in any color.
+- Library: sort by date, size, pages or progress.
+- Library: filter for books not started, bookmarked or with notes.
+- Rendering: higher resolution for sharper text.
+- Rendering: the dark theme no longer inverts photos by default.
+- UX: shared files can skip the keep a copy question for good.
+- UX: the shortcut bar is now a bottom bar, within thumb reach.
+- Navigation: links and Table of Contents entries land on the exact line.
+- Features: Save a copy, and Add to Home Screen to pin a PDF.
+- Settings: choose the web search engine and the translation app.
+- Settings: customize the Reader menu.
+- Stability: a large test suite, and a long list of stability improvements.
+- Languages: Japanese and Czech translations.
 
-The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.0 added on the [v3.0 release page](http://mudlej.com/projects/mj-pdf/supplements/v3.0.0-release/).
+The full tour is on the [v3.2 release page](https://mudlej.com/projects/mj-pdf/supplements/v3.2.0-release/), and the full list is in the [changelog](change_log.md).
 
 ## MJ PDF Features
 
@@ -54,7 +62,10 @@ The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.
 - Home screen with three tabs: Recent, Library, and Folders.
 - Continue reading right where you left off, with a detailed reading history.
 - Reading statuses: to-read, reading, on-hold, completed, abandoned.
-- Cover grid or list view, with adjustable grid size and sorting.
+- Cover grid or list view, with adjustable grid size.
+- Sort by name, last opened, date modified, size, page count or progress.
+- Filter for books not started, bookmarked or with notes.
+- Pin a PDF to your home screen.
 - The Folders tab is a real file manager with breadcrumbs and SD-card support.
 - Search every PDF on your device.
 - Reading progress and statuses survive file moves and renames.
@@ -62,6 +73,7 @@ The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.
 **Reader**
 - Fast, simple, and very lightweight.
 - Dark mode for the app and for the PDF itself.
+- Color themes, including your device's dynamic colors.
 - True full screen with configurable buttons, reading progress, time, and page info.
 - Rotate, brightness bar, auto-scroll with adjustable speed, zoom lock, screenshots.
 - Dual page mode that pairs pages like an open book.
@@ -69,13 +81,13 @@ The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.
 - Hide PDF margins to make the page fill your screen.
 - Right-to-left reading with automatic detection.
 - Open password-protected PDFs and online PDFs through links.
-- Share and print PDFs. Open multiple instances at the same time.
-- Mouse wheel and mouse button support, volume-key page turning.
+- Share, print or save a copy of PDFs. Open multiple instances at the same time.
+- Smooth mouse wheel scrolling, mouse buttons, volume keys, and Page Up and Page Down for presenter remotes.
 
 **Highlights, signatures, and forms**
-- Highlight text and save the highlights into the PDF file.
-- Attach notes to highlights, browse them in My Notes and My Highlights pages.
-- Edit highlights that already exist in the document.
+- Highlight or underline text and save the marks into the PDF file, in any color.
+- Attach notes to highlights or place sticky notes anywhere, and browse them in My Notes and My Highlights.
+- Edit highlights and notes that already exist in the document, including those made by other apps.
 - Draw a handwritten signature once, reuse it anywhere, saved as sharp vector strokes.
 - Fill PDF forms.
 - Select text inline with copy, share, web-search, translate, and dictionary actions.
@@ -91,7 +103,7 @@ The full list is in the [changelog](change_log.md). Coming from 2.x? See what 3.
 
 **Text Mode**
 - Read any PDF like an e-book.
-- Text reflow, multiple fonts, themes, and adjustable line length.
+- Text reflow with headings, code, images and charts, multiple fonts, themes, and adjustable line length.
 
 **Privacy**
 - Open source with total privacy.
