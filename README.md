@@ -31,85 +31,74 @@
 ## Screenshots
 <img src="assets/screenshots/store_overview.webp" alt="MJ PDF screenshots: the reader in light and dark, Recent, Library, highlights, the reader menu, Text Mode and the dictionary"/>
 
-More screenshots are in the [MJ PDF Gallery](http://mudlej.com/projects/mj-pdf/supplements/gallery/).
+More screenshots are in the [MJ PDF Gallery](https://mudlej.com/projects/mj-pdf/supplements/gallery/).
+
+## Features
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Library**<br/>
+Recent, Library and Folders tabs, with covers and reading statuses. Sort, filter and search every PDF on your device. Your progress follows a file through moves and renames.
+
+</td>
+<td width="50%" valign="top">
+
+**Reader**<br/>
+Continuous, horizontal, single page and dual page modes, right to left included. Dark pages, color themes and true full screen. Auto scroll, Zoom Lock, hidden margins and presenter remotes.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Highlights and notes**<br/>
+Highlight or underline in any color, saved inside the PDF. Sticky notes anywhere on a page, signatures and forms. Marks made by other apps can be edited too.
+
+</td>
+<td valign="top">
+
+**Search and navigation**<br/>
+Fast search with live results. Table of Contents, links and bookmarks that land on the exact line. Back and forward history, like a browser.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Text Mode**<br/>
+Read any PDF like an e-book, with headings, images and charts. Your font, colors and line length.
+
+</td>
+<td valign="top">
+
+**Privacy**<br/>
+Open source, with no ads, no tracking and no data collection. Incognito mode keeps nothing about what you read.
+
+</td>
+</tr>
+</table>
 
 ## What's new in 3.2
 Version 3.2 brings a new look and many of your requests.
 
-- Tens of user requests granted.
-- UI: the whole app is redesigned in Material 3 Expressive, with a new icon and color themes.
-- Text Mode v3: headings, code, images, charts and scanned pages, and faster opening.
-- Markup: sticky notes anywhere on a page.
-- Markup: underline text, and highlight in any color.
-- Library: sort by date, size, pages or progress.
-- Library: filter for books not started, bookmarked or with notes.
-- Rendering: higher resolution for sharper text.
-- Rendering: the dark theme no longer inverts photos by default.
-- UX: shared files can skip the keep a copy question for good.
-- UX: the shortcut bar is now a bottom bar, within thumb reach.
-- Navigation: links and Table of Contents entries land on the exact line.
-- Features: Save a copy, and Add to Home Screen to pin a PDF.
-- Settings: choose the web search engine and the translation app.
-- Settings: customize the Reader menu.
-- Stability: a large test suite, and a long list of stability improvements.
-- Languages: Japanese and Czech translations.
+**Tens of user requests granted.**
+
+| Area | What's new |
+|---|---|
+| UI | The whole app is redesigned in Material 3 Expressive, with a new icon and color themes. |
+| Text Mode v3 | Headings, code, images, charts and scanned pages, and faster opening. |
+| Markup | Sticky notes anywhere on a page. Underline text, and highlight in any color. |
+| Library | Sort by date, size, pages or progress. Filter for books not started, bookmarked or with notes. |
+| Rendering | Higher resolution for sharper text. The dark theme no longer inverts photos by default. |
+| UX | Shared files can skip the keep a copy question for good. The shortcut bar is now a bottom bar, within thumb reach. |
+| Navigation | Links and Table of Contents entries land on the exact line. |
+| Features | Save a copy, and Add to Home Screen to pin a PDF. |
+| Settings | Choose the web search engine and the translation app. Customize the Reader menu. |
+| Stability | A large test suite, and a long list of stability improvements. |
+| Languages | Japanese and Czech translations. |
 
 The full tour is on the [v3.2 release page](https://mudlej.com/projects/mj-pdf/supplements/v3.2.0-release/), and the full list is in the [changelog](change_log.md).
-
-## MJ PDF Features
-
-**Library**
-- Home screen with three tabs: Recent, Library, and Folders.
-- Continue reading right where you left off, with a detailed reading history.
-- Reading statuses: to-read, reading, on-hold, completed, abandoned.
-- Cover grid or list view, with adjustable grid size.
-- Sort by name, last opened, date modified, size, page count or progress.
-- Filter for books not started, bookmarked or with notes.
-- Pin a PDF to your home screen.
-- The Folders tab is a real file manager with breadcrumbs and SD-card support.
-- Search every PDF on your device.
-- Reading progress and statuses survive file moves and renames.
-
-**Reader**
-- Fast, simple, and very lightweight.
-- Dark mode for the app and for the PDF itself.
-- Color themes, including your device's dynamic colors.
-- True full screen with configurable buttons, reading progress, time, and page info.
-- Rotate, brightness bar, auto-scroll with adjustable speed, zoom lock, screenshots.
-- Dual page mode that pairs pages like an open book.
-- Single Page Mode and a page fit policy: by width, by height, or whole page.
-- Hide PDF margins to make the page fill your screen.
-- Right-to-left reading with automatic detection.
-- Open password-protected PDFs and online PDFs through links.
-- Share, print or save a copy of PDFs. Open multiple instances at the same time.
-- Smooth mouse wheel scrolling, mouse buttons, volume keys, and Page Up and Page Down for presenter remotes.
-
-**Highlights, signatures, and forms**
-- Highlight or underline text and save the marks into the PDF file, in any color.
-- Attach notes to highlights or place sticky notes anywhere, and browse them in My Notes and My Highlights.
-- Edit highlights and notes that already exist in the document, including those made by other apps.
-- Draw a handwritten signature once, reuse it anywhere, saved as sharp vector strokes.
-- Fill PDF forms.
-- Select text inline with copy, share, web-search, translate, and dictionary actions.
-- Share quotes as images, with the book's name and a choice of themes.
-
-**Search and navigation**
-- Very fast and powerful search with live streaming results.
-- Next and previous result navigation from inside the reader.
-- A page for the full Table of Contents, with search.
-- A page for all the links embedded in the PDF.
-- User bookmarks with custom names and chapter context.
-- Browser-like back and forward navigation history.
-
-**Text Mode**
-- Read any PDF like an e-book.
-- Text reflow with headings, code, images and charts, multiple fonts, themes, and adjustable line length.
-
-**Privacy**
-- Open source with total privacy.
-- No data collection, no ads, no tracking.
-- Incognito mode that saves nothing about what you read.
-- Shared files offer three copy modes: Ask each time (default), Always keep a copy, or Never keep a copy.
 
 ## Permissions and privacy
 Your data stay on your device. MJ PDF has no ads or tracking of any kind. All files access is optional. Without it, you can open files and reopen files picked with the system picker from Recent, but the Library cannot find your PDFs. By default, a file shared by another app asks before a copy is kept when MJ PDF cannot reopen it reliably.
@@ -119,6 +108,7 @@ If the app crashes, you can choose to send a technical report to help diagnose i
 Permissions:
 - **Internet**: open PDFs from links and send crash reports only if you approve
 - **All files access**: discover, open, rename, delete, and manage PDFs across device and removable storage
+- **Install shortcuts** (Android 7.1 and older only): Add to Home Screen
 
 ## How to build
 ```sh
@@ -128,81 +118,46 @@ cd mj_pdf_reader
 just build-debug
 ```
 
-Native libraries are generated locally, not included in Git. Gradle packages them
-but does not run the native dependency build automatically.
+The native libraries are built locally with `just build-native`. [SETUP.md](SETUP.md) covers a fresh Linux setup, every recipe and the PDFium patches.
 
-- To set up a build environment from a fresh Linux install, see [SETUP.md](SETUP.md).
-- Use `just build-native` to build the native libraries. Add `arm64-v8a` for one architecture, or run `just preview-native-build` to inspect the build without changing files.
-- PDFium's pinned revision, Android build settings and local Arabic patches live together in [build_dependencies/patches/pdfium](build_dependencies/patches/pdfium/README.md). Source builds apply them automatically and refuse unexpected local source changes.
-- After editing the JNI sources in `PdfiumAndroid/src/main/jni/src`, run `just build-jni` to rebuild JNI using the existing dependency libraries.
+The code is in four modules: `app` (the application), `AndroidPdfViewer` (rendering, gestures, selection and highlights), `PdfiumAndroid` (the PDFium bindings) and `macrobenchmark` (performance benchmarks).
 
-The repository is three modules:
+## Testing
+MJ PDF has **4,182 tests** in all:
+- **1,693 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
+- **1,979 unit tests** check the logic underneath in seconds.
+- **62 golden screenshots** catch any rendering change, pixel by pixel.
 
-| Module | Role |
-|---|---|
-| `app` | The MJ PDF application |
-| `AndroidPdfViewer` | MJ PDF's viewer library: rendering, gestures, text selection, highlights |
-| `PdfiumAndroid` | MJ PDF's bindings to the PDFium engine |
-
-## The test suite
-MJ PDF is tested end to end on real Android, not mocked. The suite drives the actual app on emulators the way a person does: it taps, scrolls, rotates the screen, kills the process mid-task, swaps files underneath the reader, and then checks what ended up on screen, in the database and on disk.
-
-- **1,463 end to end tests** in 353 classes, covering all 14 areas of the app:
-
-  | Area | Tests | Area | Tests |
-  |---|--:|---|--:|
-  | History, settings and backup | 207 | Reader navigation | 98 |
-  | Reader display and gestures | 155 | App entry and onboarding | 87 |
-  | Home and library | 139 | Rendering and performance | 66 |
-  | Annotations and forms | 116 | Localization and layout | 59 |
-  | Text mode and selection | 114 | Document intake | 55 |
-  | Saving and produced artifacts | 109 | Search | 52 |
-  | Privacy and security | 105 | Reliability and resource use | 101 |
-
-- **Android 9 to the newest release:** the suite runs on emulators at API 28, 33, 34, 35, 36 and 37, with both GPU and software rendering.
-- **Generated fixtures:** 185 fixture PDFs come from scripts, byte for byte identical on every run. They range from malformed, encrypted and hostile files to Arabic text, huge documents and a 100,000-file library. One real book, [The Linux Command Line](https://linuxcommand.org/tlcl.php), anchors the rendering baselines.
-- **Pixel checked rendering:** pages are compared against 62 reviewed golden screenshots.
-- **Process death and restarts:** 12 multi-process scenarios kill the app mid-task, revoke storage access between runs or force a cold start, and check what survives.
-- **A purpose built runner** in Python. It shards the suite across many emulators in parallel, balances them by test duration, and pins screen size, density, locale and time zone. It isolates every test with Android Test Orchestrator and fails a run that leaves files behind in shared storage.
-- **1,142 JVM unit tests** underneath the screens, running in seconds without an emulator: 805 for the app, 306 for the viewer library and 31 for the PDFium bindings. They pin the decisions the E2E suite cannot reach one input at a time: page layout and coordinate math, the tile cache and render queue, crop margin detection, the backup codec and import validation, document identity hashing, search snippets, text mode reflow, reader history, settings search and the Arabic text normalization. 57 of them document suspected bugs that await a decision and are skipped until then. See [testing/jvm-tests.md](testing/jvm-tests.md).
-- **More layers of tests:** 19 macrobenchmarks, 28 PDFium C++ tests for MJ PDF's own engine patches, and 258 tests for the runner and the build tooling.
-
-The full suite passed five times in a row on ten emulators, with zero failures.
-
-To run it:
-```sh
-python3 testing/fixtures/generate.py
-python3 testing/runner/run.py
-```
-The second command opens an interactive setup for picking emulators and areas. See [testing/runner/README.md](testing/runner/README.md) for running single classes, multi-process scenarios and every option.
+[TESTING.md](TESTING.md) has the full suite, its areas and how to run it.
 
 ## Code size
 Lines of code at each layer of MJ PDF, from the app down to the PDF engine, as of November 2026:
 
 | Layer | Language | Code | Tests | Total |
 |---|---|--:|--:|--:|
-| App | Kotlin | 35,500 | 104,148 | 139,648 |
-| Viewer library | Java | 11,535 | 5,049 | 16,584 |
-| PDFium bindings | Java, C++ | 3,782 | 296 | 4,078 |
-| PDFium patches | C++ | 1,476 | 1,415 | 2,891 |
-| **Total** | | **52,293** | **110,908** | **163,201** |
-
-The tooling around them adds 21,906 more lines, mostly Python: 19,902 for the test runner and fixture generators, and 2,004 for the native build and its tests. That's 185,107 lines in all.
+| App | Kotlin | 47,591 | 123,784 | 171,375 |
+| Viewer library | Java | 14,265 | 6,531 | 20,796 |
+| PDFium bindings | Java, C++ | 6,050 | 323 | 6,373 |
+| PDFium patches | C++ | 1,699 | 3,960 | 5,659 |
+| Tooling | Python | 22,424 | 8,280 | 30,704 |
+| **Total** | | **92,029** | **142,878** | **234,907** |
 
 Counts are non-blank, non-comment lines in the repository. They leave out upstream PDFium and its public headers, and the PDFium patches count only the lines they add.
 
 ## Contributing
-- **Bugs and requests**: open an issue on [GitLab](https://gitlab.com/mudlej_android/mj_pdf_reader/-/issues). If you do not have a GitLab account, use the [GitHub mirror](https://github.com/mudlej/mj_pdf/).
-- **Translations**: MJ PDF is available in 15 languages: Arabic, Chinese, Dutch, English, French, German, Hindi, Italian, Persian, Polish, Portuguese (Brazil), Russian, Spanish, Ukrainian and Turkish. To add or improve one, edit `app/src/main/res/values-<lang>/strings.xml` and open a merge request.
+- **Bugs and requests**: open an issue on [GitHub](https://github.com/mudlej/mj_pdf/issues), the same place the app's Report a Bug or Request a Feature row opens.
+- **Translations**: MJ PDF is available in 18 languages: Arabic, Chinese (Simplified), Chinese (Traditional), Czech, Dutch, English, French, German, Hindi, Italian, Japanese, Persian, Polish, Portuguese (Brazil), Russian, Spanish, Turkish and Ukrainian. To add or improve one, edit `app/src/main/res/values-<lang>/strings.xml` and open a merge request.
 
 ## Authors and acknowledgment
 - MJ PDF is made by [Mudlej](https://mudlej.com). The full story is on the [official page](https://mudlej.com/projects/mj-pdf).
+- Community translators brought the app to 18 languages.
+- The test suite renders [The Linux Command Line](https://linuxcommand.org/tlcl.php) by William Shotts as a real world PDF fixture.
+
+Historical:
 - MJ PDF v1 and v2 were based on PDF Viewer Plus by Gokul Swaminathan ([@JavaCafe01](https://github.com/JavaCafe01)), who discontinued his app and recommended MJ PDF as its replacement. The app in v3.0.0 since been entirely rewritten.
 - [@barteksc](https://github.com/barteksc) wrote the original viewer and PDFium binding libraries that MJ PDF's PDF stack grew from.
 - Credits to [@Derekelkins](https://github.com/Derekelkins) for adding the ability to remember the last opened page to the original app.
 - Big thanks to [Bnyro](https://gitlab.com/Bnyro) (LibreTube's dev) for helping me with the colors and the migration to M3. (MJ PDF v2.1)
-- Community translators brought the app to 15 languages.
-- The test suite renders [The Linux Command Line](https://linuxcommand.org/tlcl.php) by William Shotts as a real world PDF fixture.
 
 ## License
 MJ PDF uses the GPLv3 license. The original app (PDF Viewer Plus) was under the MIT license.
