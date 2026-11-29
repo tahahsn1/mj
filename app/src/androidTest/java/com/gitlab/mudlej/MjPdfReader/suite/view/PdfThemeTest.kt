@@ -183,6 +183,36 @@ class PdfThemeTest : ViewTestCase() {
         settledFullQuality()
     }
 
+    @Test
+    @TestId("VIEW-73")
+    fun aDarkInterfaceSurroundsDarkPagesWithALighterColorThanThePages() {
+        seedDarkInterfaceWithGraphite(Preferences.themeDark)
+        openReader()
+
+        ViewUi.awaitPdfViewBackgroundColor(GRAPHITE_BESIDE_DARK_PAGES)
+    }
+
+    @Test
+    @TestId("VIEW-74")
+    fun aDarkInterfaceSurroundsLightPagesWithItsDarkestColor() {
+        seedDarkInterfaceWithGraphite(Preferences.themeLight)
+        openReader()
+
+        ViewUi.awaitPdfViewBackgroundColor(GRAPHITE_BESIDE_LIGHT_PAGES)
+    }
+
+    private fun seedDarkInterfaceWithGraphite(pagesTheme: String) {
+        seedPdfTheme(pagesTheme)
+        SettingsSeeder.seedAll(
+            mapOf(
+                Preferences.interfaceThemeKey to Preferences.themeDark,
+                Preferences.appFollowSystemThemeKey to false,
+                Preferences.pageBackgroundModeKey to PageBackgroundMode.APP_THEME.name,
+                Preferences.colorThemeKey to ColorTheme.GRAPHITE.name,
+            )
+        )
+    }
+
     private fun seedPdfTheme(mode: String) {
         SettingsSeeder.seedAll(
             mapOf(
@@ -197,6 +227,8 @@ class PdfThemeTest : ViewTestCase() {
 
     private companion object {
         val LIGHT_SURROUND = 0xFFE3E8E8.toInt()
-        val DARK_SURROUND = 0xFF111415.toInt()
+        val DARK_SURROUND = 0xFF2A2E2F.toInt()
+        val GRAPHITE_BESIDE_DARK_PAGES = 0xFF2A2A2A.toInt()
+        val GRAPHITE_BESIDE_LIGHT_PAGES = 0xFF0E0E0E.toInt()
     }
 }
