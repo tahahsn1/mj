@@ -189,6 +189,44 @@ def play_release_exists(edit, version: Version, bundle: Path) -> bool:
     return True
 
 
+def update_listings(edit, apply: bool = True) -> list[str]:
+    done = []
+    for listing in store_listings():
+        current = edit.listing(listing.language) or {}
+        if (current.get("title"), current.get("shortDescription"), current.get("fullDescription")) != \
+                (listing.title, listing.short, listing.full):
+            if apply:
+                edit.set_listing(listing.language, listing.title, listing.short, listing.full)
+            done.append(f"updated the {listing.language} store listing")
+    for directory in sorted(path for path in project.FASTLANE.iterdir() if path.is_dir()):
+        paths = screenshots.screenshot_paths(directory)
+        if paths and screenshots.changed(paths, edit.images(directory.name, screenshots.PHONE_SCREENSHOTS)):
+            if apply:
+                edit.replace_images(directory.name, screenshots.PHONE_SCREENSHOTS, paths)
+            done.append(f"replaced the {directory.name} phone screenshots with {len(paths)} new ones")
+        graphic = screenshots.feature_graphic_path(directory)
+        if graphic and screenshots.changed([graphic], edit.images(directory.name, screenshots.FEATURE_GRAPHIC)):
+            if apply:
+                edit.replace_images(directory.name, screenshots.FEATURE_GRAPHIC, [graphic])
+            done.append(f"replaced the {directory.name} feature graphic with {graphic.name}")
+    return done
+
+
+def update_store_listing(key_path: Path, apply: bool) -> list[str]:
+    from releasing import play
+    session = play.session(key_path)
+    session.headers()
+    with play.Edit(session) as edit:
+        done = update_listings(edit, apply)
+        if not done:
+            return ["the Play store listing already matches fastlane/metadata, nothing to change"]
+        if not apply:
+            return [line.replace("updated", "would update").replace("replaced", "would replace") for line in done] + \
+                ["dry run, nothing changed on Play; run again with --apply"]
+        edit.commit()
+    return done + ["committed the Play edit, the store listing changes without a new release"]
+
+
 def prepare_play(edit, version: Version, signed: Path, fraction: float) -> list[str]:
     from releasing import play
     code = edit.upload_bundle(signed / verify.BUNDLE_NAME)
@@ -197,17 +235,7 @@ def prepare_play(edit, version: Version, signed: Path, fraction: float) -> list[
     edit.upload_deobfuscation(code, "nativeCode", signed / verify.SYMBOLS_NAME)
     edit.upload_deobfuscation(code, "proguard", signed / verify.BUNDLE_MAPPING_NAME)
     done = [f"uploaded the bundle, its native debug symbols and its R8 mapping for version code {code}"]
-    for listing in store_listings():
-        current = edit.listing(listing.language) or {}
-        if (current.get("title"), current.get("shortDescription"), current.get("fullDescription")) != \
-                (listing.title, listing.short, listing.full):
-            edit.set_listing(listing.language, listing.title, listing.short, listing.full)
-            done.append(f"updated the {listing.language} store listing")
-    for directory in sorted(path for path in project.FASTLANE.iterdir() if path.is_dir()):
-        paths = screenshots.screenshot_paths(directory)
-        if paths and screenshots.changed(paths, edit.images(directory.name, screenshots.PHONE_SCREENSHOTS)):
-            edit.replace_images(directory.name, screenshots.PHONE_SCREENSHOTS, paths)
-            done.append(f"replaced the {directory.name} phone screenshots with {len(paths)} new ones")
+    done += update_listings(edit)
     notes = store_notes(version)
     release = play.release_body(play.release_name(version.name, code), [code], notes, fraction)
     edit.set_track("production", play.track_releases(edit.track("production"), release))

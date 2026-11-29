@@ -66,6 +66,10 @@ release-verify:
 release-publish:
     @python3 {{ quote(root / "tools/release.py") }} publish
 
+# Any time: updates the Play store texts, screenshots and feature graphic without a new release, a dry run without --apply.
+release-listing *flags:
+    @python3 {{ quote(root / "tools/release.py") }} listing {{ flags }}
+
 # Daily after publishing: holds the Play rollout or, after 3 clean days, rolls out to everyone.
 release-rollout *flags:
     @python3 {{ quote(root / "tools/release.py") }} rollout {{ flags }}

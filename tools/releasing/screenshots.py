@@ -5,6 +5,8 @@ import struct
 from pathlib import Path
 
 PHONE_SCREENSHOTS = "phoneScreenshots"
+FEATURE_GRAPHIC = "featureGraphic"
+FEATURE_GRAPHIC_FILES = ("featureGraphic.png", "feature_graphic.png")
 MINIMUM_COUNT = 2
 MAXIMUM_COUNT = 8
 MINIMUM_SIDE = 320
@@ -70,6 +72,11 @@ def screenshot_problems(fastlane: Path, listing_languages: set[str]) -> list[str
         for path in paths:
             problems += image_problems(path)
     return problems
+
+
+def feature_graphic_path(directory: Path) -> Path | None:
+    return next((directory / "images" / name for name in FEATURE_GRAPHIC_FILES
+                 if (directory / "images" / name).is_file()), None)
 
 
 def sha256(path: Path) -> str:

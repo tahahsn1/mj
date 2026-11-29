@@ -103,6 +103,13 @@ def command_publish(options: argparse.Namespace) -> int:
     return 0
 
 
+def command_listing(options: argparse.Namespace) -> int:
+    from releasing import publish
+    for line in publish.update_store_listing(options.play_key, options.apply):
+        print(line)
+    return 0
+
+
 def command_rollout(options: argparse.Namespace) -> int:
     from releasing import rollout
     if options.halt:
@@ -243,6 +250,12 @@ def parser() -> argparse.ArgumentParser:
     add_play_key(publish_parser)
     publish_parser.set_defaults(handler=command_publish)
 
+    listing_parser = commands.add_parser(
+        "listing", help="update the Play store texts, phone screenshots and feature graphic from fastlane/metadata "
+                        "without a new release; a dry run without --apply")
+    listing_parser.add_argument("--apply", action="store_true", help="commit the changes to Play")
+    add_play_key(listing_parser)
+    listing_parser.set_defaults(handler=command_listing)
     rollout_parser = commands.add_parser(
         "rollout", help="read Play vitals for the version rolling out; exit 0 when 3 days have passed and its "
                         "user perceived crash and ANR rates are under Play's bad behavior limits and at most "
