@@ -128,9 +128,9 @@ e2e-restart-scenario serial id: _require-native
 e2e-full *serials: _require-native
     @python3 {{ quote(root / "testing/runner/fleet.py") }} --full {{ prepend("--serial ", serials) }}
 
-# After merging translations: redraws the README translation progress card in assets/translations/.
-translation-progress:
-    @python3 {{ quote(root / "tools/translation-progress.py") }}
+# After adding a language: redraws the README languages card in assets/translations/.
+translation-languages:
+    @python3 {{ quote(root / "tools/translation-languages.py") }}
 
 # ---------------------------------------------------------------- screenshots --
 

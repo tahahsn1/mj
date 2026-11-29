@@ -151,7 +151,7 @@ Counts are non-blank, non-comment lines in the repository. They leave out upstre
 ## Translations
 <div align="center">
 
-<a href="https://crowdin.com/project/mj_pdf"><img src="assets/translations/progress.svg" width="720" alt="Translation progress for each of MJ PDF's languages"/></a>
+<a href="https://crowdin.com/project/mj_pdf"><img src="assets/translations/languages.svg" width="640" alt="MJ PDF is available in 18 languages"/></a>
 
 </div>
 
