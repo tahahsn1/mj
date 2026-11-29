@@ -149,11 +149,7 @@ Counts are non-blank, non-comment lines in the repository. They leave out upstre
 - **Translations**: see [Translations](#translations) below.
 
 ## Translations
-<div align="center">
-
 <a href="https://crowdin.com/project/mj_pdf"><img src="assets/translations/languages.svg" width="640" alt="MJ PDF is available in 18 languages"/></a>
-
-</div>
 
 MJ PDF is translated by its community on [Crowdin](https://crowdin.com/project/mj_pdf). You only need a browser, no git or coding.
 
