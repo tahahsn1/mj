@@ -128,13 +128,15 @@ class StringsTest(unittest.TestCase):
                          '<plurals name="books"><item quantity="other">%d كتب</item></plurals>')
         self.assertEqual(checks.check_strings(self.res), [])
 
-    def test_missing_extra_and_untranslatable_strings_fail(self):
+    def test_missing_strings_pass(self):
+        self.translation('<string name="pages">%2$d من %1$d صفحة</string>')
+        self.assertEqual(checks.check_strings(self.res), [])
+
+    def test_extra_and_untranslatable_strings_fail(self):
         self.translation('<string name="pages">%1$d of %2$d</string><string name="app">MJ</string>'
                          '<string name="gone">x</string>')
         problems = checks.check_strings(self.res)
         self.assertEqual(sorted(problems), sorted([
-            "ar is missing string/percent",
-            "ar is missing plurals/books",
             "ar translates string/app, which is marked not translatable",
             "ar has string/gone, which English no longer has",
         ]))

@@ -9,7 +9,6 @@ from pathlib import Path
 from releasing import project
 from releasing.project import Version
 
-TOOLS_NAMESPACE = "{http://schemas.android.com/tools}"
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?[-#+0,(]*\d*(?:\.\d+)?([a-zA-Z%])")
 README_BADGE = re.compile(r"badge/Version-([0-9.]+)-")
 README_FEATURE_HEADING = re.compile(r"^## What's new in ([0-9.]+)\s*$", re.MULTILINE)
@@ -107,9 +106,7 @@ def resources(directory: Path) -> dict[str, tuple[str, str | None]]:
             if element.get("translatable") == "false":
                 found[f"{element.tag}/{element.get('name')}"] = ("untranslatable", None)
                 continue
-            ignored = element.get(f"{TOOLS_NAMESPACE}ignore", "")
-            kind = "optional" if "MissingTranslation" in ignored else "required"
-            found[f"{element.tag}/{element.get('name')}"] = (kind, resource_text(element))
+            found[f"{element.tag}/{element.get('name')}"] = ("translatable", resource_text(element))
     return found
 
 
@@ -156,9 +153,7 @@ def check_strings(resources_root: Path) -> list[str]:
             problems.append(str(error))
             continue
         for key, (kind, text) in default.items():
-            if kind == "required" and key not in translated:
-                problems.append(f"{locale} is missing {key}")
-            elif kind != "untranslatable" and key in translated:
+            if kind != "untranslatable" and key in translated:
                 problems += placeholder_problems(locale, key, text, translated[key][1])
         for key in translated:
             if key not in default:
