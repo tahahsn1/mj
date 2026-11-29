@@ -55,10 +55,12 @@ STYLE = """
 
 
 def languages(resources_root: Path) -> list[str]:
-    found = [LANGUAGES[code] for code in (directory.name.removeprefix("values-")
-                                          for directory in checks.locale_directories(resources_root))
-             if code in LANGUAGES]
-    return ["English"] + [native for _, native in sorted(found)]
+    codes = [directory.name.removeprefix("values-") for directory in checks.locale_directories(resources_root)]
+    unnamed = [code for code in codes if code not in LANGUAGES]
+    if unnamed:
+        raise ValueError(f"add {', '.join(unnamed)} to LANGUAGES in tools/translation-languages.py "
+                         f"with its English and native names")
+    return ["English"] + [native for _, native in sorted(LANGUAGES[code] for code in codes)]
 
 
 def render(names: list[str]) -> str:
@@ -92,9 +94,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Draw the README languages card from the string resources.")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     arguments = parser.parse_args()
+    try:
+        names = languages(project.RESOURCES)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
     arguments.output.parent.mkdir(parents=True, exist_ok=True)
-    arguments.output.write_text(render(languages(project.RESOURCES)), encoding="utf-8")
-    print(arguments.output.relative_to(project.REPOSITORY_ROOT))
+    arguments.output.write_text(render(names), encoding="utf-8")
+    print(arguments.output)
     return 0
 
 
