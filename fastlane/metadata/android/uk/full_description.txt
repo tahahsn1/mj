@@ -1,55 +1,55 @@
-<i>MJ PDF</i> це швидкий, простий, але потужний і цілком безплатний читач PDF. Він поєднує потужний читач із повним керуванням бібліотекою і поважає вашу приватність.
+<i>MJ PDF</i> is a fast, simple, yet powerful and totally free PDF reader. It pairs a powerful reader with a full library manager, and it respects your privacy.
 
-<b>Бібліотека</b>
+<b>Library</b>
 
-* Головний екран із вкладками Нещодавні, Бібліотека й Теки.
-* Продовжити читання з того місця, де ви зупинилися, з докладною історією читання.
-* Упорядковуйте за станом читання (до прочитання, читаю, прочитано та інші).
-* Переглядайте пристрій, як у файловому менеджері, включно з SD-картами.
-* Шукайте серед усіх PDF на вашому пристрої.
-* Сортуйте за датою, розміром, кількістю сторінок або прогресом і фільтруйте книги, не розпочаті, з закладками чи з нотатками.
-* Закріпіть PDF на головному екрані.
+* Home screen with Recent, Library and Folders tabs.
+* Continue reading right where you left off, with a detailed reading history.
+* Organize with reading statuses (to-read, reading, completed and more).
+* Browse your device like a file manager, including SD cards.
+* Search every PDF on your device.
+* Sort by date, size, pages or progress, and filter for books not started, bookmarked or with notes.
+* Pin a PDF to your home screen.
 
-<b>Читач</b>
+<b>Reader</b>
 
-* Швидкий і плавний, із чітким текстом і темним режимом для застосунку й самого PDF.
-* Дизайн Material 3 Expressive з кольоровими темами, зокрема динамічними кольорами вашого пристрою.
-* Справжній повний екран із налаштовуваними кнопками швидкого доступу.
-* Виділяйте або підкреслюйте текст, додавайте нотатки й стікери та зберігайте їх у PDF.
-* Малюйте рукописні підписи й зберігайте їх у PDF як чіткі векторні штрихи.
-* Заповнюйте форми PDF.
-* Вибір тексту з діями копіювання, поширення, пошуку в мережі, перекладу й словника.
-* Діліться цитатами як зображеннями, з назвою книги й вибором теми.
-* Текстовий режим: читайте будь-який PDF як електронну книгу, із заголовками, зображеннями, графіками, шрифтами й темами.
-* Режим двох сторінок, який поєднує сторінки, як розгорнута книга.
-* Потужний пошук із живими результатами й переходом далі й назад усередині читача.
-* Зміст, закладки користувача, вбудовані посилання й історія навігації, як у браузері.
-* Читання справа наліво, приховування полів, автопрокрутка, керування яскравістю, блокування масштабу.
-* Відкривайте захищені паролем і онлайн-PDF, діліться, друкуйте й зберігайте копію.
-* Режим інкогніто, який нічого не зберігає про те, що ви читаєте.
-* Резервне копіювання й відновлення налаштувань і прогресу читання.
+* Fast and smooth, with sharp text and dark mode for the app and the PDF itself.
+* Material 3 Expressive design with color themes, including your device's dynamic colors.
+* True full screen with configurable shortcut buttons.
+* Highlight or underline text, add notes and sticky notes, and save them into the PDF.
+* Draw handwritten signatures and save them into the PDF as sharp vector strokes.
+* Fill PDF forms.
+* Select text with copy, share, web search, translate, and dictionary actions.
+* Share quotes as images, with the book's name and a choice of themes.
+* Text Mode: read any PDF like an e-book, with headings, images, charts, fonts and themes.
+* Dual page mode that pairs pages like an open book.
+* Powerful search with live results and next/previous navigation inside the reader.
+* Table of contents, user bookmarks, embedded links, and browser-like navigation history.
+* Right-to-left reading, hide margins, auto-scroll, brightness control, zoom lock.
+* Open password-protected and online PDFs, share, print and save a copy.
+* Incognito mode that saves nothing about what you read.
+* Backup and restore your settings and reading progress.
 
-<b>Дозволи й приватність</b>
+<b>Permissions and privacy</b>
 
-Ваші PDF і дані читання лишаються на вашому пристрої. MJ PDF не має реклами чи будь-якого відстеження.
+Your PDFs and reading data stay on your device. MJ PDF has no ads or tracking of any kind.
 
-Якщо застосунок аварійно завершується, ви можете надіслати технічний звіт, щоб допомогти діагностувати проблему. Звіт містить трасування стека, версію застосунку, час збою, назву пакета, версію Android, модель телефона, logcat і доступну пам'ять. Він не містить ваших PDF-документів і ніколи не надсилається без вашого схвалення.
+If the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.
 
-Для надання окремих функцій потрібні такі дозволи:
+The following permissions are required to provide specific features:
 
-* Інтернет: відкриття PDF за посиланнями й надсилання звітів про збої лише з вашого схвалення.
-* Сховище / доступ до всіх файлів: пошук, відкриття, перейменування, видалення й керування PDF на пристрої та змінних носіях.
+* Internet: open PDFs from links and send crash reports only if you approve.
+* Storage / all-files access: discover, open, rename, delete, and manage PDFs across device and removable storage.
 
-<b>Посилання</b>
+<b>Links</b>
 
-* Офіційна сторінка: https://mudlej.com/projects/mj-pdf
-* Вихідний код: https://gitlab.com/mudlej_android/mj_pdf_reader
-* Проблеми й запити: https://github.com/mudlej/mj_pdf/
+* Official page: https://mudlej.com/projects/mj-pdf
+* Source code: https://gitlab.com/mudlej_android/mj_pdf_reader
+* Issues and requests: https://github.com/mudlej/mj_pdf/
 
-<b>Автор</b>
+<b>Author</b>
 
-* MJ PDF створено Mudlej (https://mudlej.com).
+* MJ PDF is made by Mudlej (https://mudlej.com).
 
-<b>Ліцензія</b>
+<b>License</b>
 
-MJ PDF використовує ліцензію GPLv3.
+MJ PDF uses the GPLv3 license.
