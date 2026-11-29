@@ -1,1 +1,1 @@
-Jednoduchá čtečka PDF
+A simple PDF viewer
