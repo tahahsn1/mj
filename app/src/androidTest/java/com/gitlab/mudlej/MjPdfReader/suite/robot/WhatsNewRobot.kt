@@ -47,8 +47,12 @@ class WhatsNewRobot : Robot() {
 
     fun isIntroCardDisplayed(): Boolean = isDisplayed(R.id.introCard)
 
+    fun isPickThemeButtonDisplayed(): Boolean = isDisplayed(R.id.pickThemeButton)
+
+    fun isReleasePageButtonDisplayed(): Boolean = isDisplayed(R.id.releasePageButton)
+
     fun areReleaseActionsDisplayed(): Boolean =
-        isDisplayed(R.id.pickThemeButton) || isDisplayed(R.id.releasePageButton)
+        isPickThemeButtonDisplayed() || isReleasePageButtonDisplayed()
 
     fun pickThemeButtonText(): String = readView(R.id.pickThemeButton) { (it as TextView).text.toString() }
 

@@ -265,7 +265,8 @@ class WhatsNewTest {
         Screens.awaitResumed(WhatsNewActivity::class.java, Await.LONG_TIMEOUT_MS)
         whatsNew.awaitShown()
         assertEquals("the What's New version chip", "Version 3.2.0", whatsNew.versionChipText())
-        assertTrue("the 3.2.0 page offers Pick a theme and the release page", whatsNew.areReleaseActionsDisplayed())
+        assertTrue("the 3.2.0 page offers Pick a theme", whatsNew.isPickThemeButtonDisplayed())
+        assertTrue("the 3.2.0 page offers the release page", whatsNew.isReleasePageButtonDisplayed())
 
         whatsNew.scrollToBottom()
 
