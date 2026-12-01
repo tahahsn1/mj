@@ -38,7 +38,7 @@ class HomeLibraryControllerSortTest {
     @Test fun eachTabKeepsItsOwnSortAndDirection() {
         pref.setTabSort(HomeTab.FOLDERS, HomeSort(HomeSortOrder.SIZE, reversed = true))
 
-        assertEquals(HomeSort(HomeSortOrder.NAME), controller.librarySort())
+        assertEquals(HomeSort(HomeSortOrder.DATE_MODIFIED), controller.librarySort())
         assertEquals(HomeSort(HomeSortOrder.SIZE, reversed = true), controller.folderSort())
 
         pref.setTabSort(HomeTab.LIBRARY, HomeSort(HomeSortOrder.PROGRESS))

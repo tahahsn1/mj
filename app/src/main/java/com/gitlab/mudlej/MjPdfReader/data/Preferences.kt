@@ -309,7 +309,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeTitleEllipsizeDefault = "END"
         const val tableOfContentsBordersDefault = false
         const val homeBadgeDefault = true
-        const val homeSortDefault = "NAME"
+        const val homeSortDefault = "DATE_MODIFIED"
         const val homeFolderSortDefault = "NAME"
         const val homeSortReversedDefault = false
         const val libraryFilterDefault = "NONE"
