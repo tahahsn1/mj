@@ -45,8 +45,16 @@
     <string name="intro_get_started">شروع کنید</string>
     <string name="privacy">سیاست حریم خصوصی</string>
     <string name="whats_new_title">چه چیز تازه است</string>
-    <string name="whats_new_intro">ظاهری تازه و بسیاری از خواسته‌های شما: بازطراحی کامل، حالت متنی با تصویرها، یادداشت در هر جای صفحه و کتابخانه‌ای هوشمندتر.</string>
-    <string name="whats_new_v3_intro">بزرگ‌ترین به‌روزرسانی تا امروز. یک صفحه اصلی تازه، ابزارهای حاشیه‌نویسی، و بازسازی تقریباً هر بخش از برنامه.</string>
+    <string name="whats_new_release_link">صفحه رسمی انتشار را ببینید</string>
+    <string name="whats_new_section_update">در این به‌روزرسانی</string>
+    <string name="whats_new_fullscreen_memory_title">تمام‌صفحه هر PDF را به یاد می‌سپارد</string>
+    <string name="whats_new_fullscreen_memory_body">هر PDF چرخش، قفل‌ها، بزرگنمایی، پنهان کردن حاشیه‌ها و پیمایش خودکار خود را نگه می‌دارد و با ورود دوباره به تمام‌صفحه پیشنهاد بازگرداندن آن‌ها را می‌دهد.</string>
+    <string name="whats_new_newest_first_title">جدیدترین اول</string>
+    <string name="whats_new_newest_first_body">کتابخانه جدیدترین PDFهای شما را اول نشان می‌دهد، مگر اینکه ترتیب دیگری انتخاب کرده باشید.</string>
+    <string name="whats_new_one_scan_title">یک دکمه پویش</string>
+    <string name="whats_new_one_scan_body">پویش برای PDF در منوی کتابخانه اکنون پویش کامل دوباره را هم دربر دارد.</string>
+    <string name="whats_new_update_fixes_title">رفع اشکال</string>
+    <string name="whats_new_update_fixes_body">در پوسته‌های تیره لبه‌های صفحات تیره دیده می‌شوند، و پویش پوشه‌های انتخابی پس از کل دستگاه همه PDFهای آن‌ها را پیدا می‌کند.</string>
     <string name="whats_new_section_reading">خواندن</string>
     <string name="whats_new_section_performance">کارایی و رفع اشکال</string>
     <string name="whats_new_fixes_title">فهرستی بلند از رفع اشکال</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">جستجوی همه چیز</string>
     <string name="features_home_search_body">جستجوی خانه کل دستگاه شما را پوشش می‌دهد.\nمطابقت‌های کتابخانه ابتدا فهرست می‌شوند، PDFهایی که هرگز باز نکرده‌اید پس از آن‌ها.</string>
     <string name="features_home_scan_title">پویشی که خودتان کنترل می‌کنید</string>
-    <string name="features_home_scan_body">کل دستگاه یا فقط پوشه‌هایی که انتخاب می‌کنید را پویش کنید.\nهر زمان زیر مکان‌های پویش در منوی خانه آن را تغییر دهید.\nکتابخانه سپس خودش را به‌طور خودکار به‌روز نگه می‌دارد.</string>
+    <string name="features_home_scan_body">کل دستگاه یا فقط پوشه‌هایی که انتخاب می‌کنید را پویش کنید.\nهر زمان با «پویش برای PDF» در «منوی کتابخانه» آن را تغییر دهید.\nکتابخانه سپس خودش را به‌طور خودکار به‌روز نگه می‌دارد.</string>
     <string name="features_home_hidden_title">کتاب‌های پنهان</string>
     <string name="features_home_hidden_body">کتابی را پنهان کنید تا بدون دست‌زدن به پرونده از کتابخانه حذف شود.\nکتاب‌های پنهان در صفحه تاریخچه خواندن فهرست‌شده باقی می‌مانند.</string>
     <string name="features_home_stats_title">آمار کتابخانه</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">حالت متنی</string>
     <string name="features_reading_text_mode_body">متن را استخراج می‌کند و در بندهای تمیز با سرتیتر، کد و متن توپر و کج بازچینی می‌کند.\nتصویرها، نمودارها و صفحه‌های اسکن‌شده درون‌خطی نشان داده می‌شوند و با یک ضربه تمام‌صفحه باز می‌شوند.\nسرصفحه و پاصفحه تکراری پنهان می‌شوند.\nاندازه قلم، رنگ‌ها، طول خط و پیوستن بندها قابل تنظیم است.\nباز کردن در حالت متنی به‌طور پیش‌گزیده آن را نمای استاندارد می‌کند.</string>
     <string name="features_reading_fullscreen_title">تمام‌صفحه</string>
-    <string name="features_reading_fullscreen_body">خواندن بی‌حواس‌پرتی تا لبه‌های صفحه با لایه‌ای از دکمه‌های سریع شامل لغزنده روشنایی، قفل بزرگنمایی، هم‌رسانی پرونده و چاپ پرونده.\nبه‌خاطر سپردن تنظیمات تمام‌صفحه پیشنهاد می‌کند قفل‌ها و روشنایی آخرین بار بازگردانده شوند.\nتمام‌صفحه خودکار به‌طور خودکار به آن سوئیچ می‌کند.</string>
+    <string name="features_reading_fullscreen_body">خواندن بی‌حواس‌پرتی تا لبه‌های صفحه با لایه‌ای از دکمه‌های سریع شامل لغزنده روشنایی، قفل بزرگنمایی، هم‌رسانی پرونده و چاپ پرونده.\nبه‌خاطر سپردن تنظیمات تمام‌صفحه پیشنهاد می‌کند قفل‌ها، بزرگنمایی، حاشیه‌ها و پیمایش خودکار هر پرونده بازگردانده شوند.\nتمام‌صفحه خودکار به‌طور خودکار به آن سوئیچ می‌کند.</string>
     <string name="features_reading_info_card_title">کارت اطلاعات پیمایش</string>
     <string name="features_reading_info_card_body">یک کارت کوچک با زمان، شماره صفحه و درصد خواندن هنگام پیمایش و در تمام‌صفحه نمایش داده می‌شود.\nدقیقاً آنچه نمایش می‌دهد را در تنظیمات انتخاب کنید.</string>
     <string name="features_reading_goto_title">برو به صفحه</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">تمام‌صفحه خودکار</string>
     <string name="auto_full_screen_summary">هنگامی که سندی باز می‌شود، به طور خودکار حالت تمام‌صفحه روشن شود.</string>
     <string name="remember_fullscreen_settings">به‌خاطر سپردن تنظیمات تمام‌صفحه</string>
-    <string name="remember_fullscreen_settings_summary">هنگام ورود به حالت تمام‌صفحه، بازنشانی آخرین قفل‌ها و روشنایی پیشنهاد شود.</string>
+    <string name="remember_fullscreen_settings_summary">هنگام ورود دوباره به حالت تمام‌صفحه در هر PDF، بازنشانی تنظیمات خودِ آن پیشنهاد شود.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s بازنشانی شود؟</string>
     <string name="fullscreen_memory_item_separator">"، "</string>
     <string name="fullscreen_memory_rotation_lock">قفل چرخش</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">مکان‌های پویش</string>
     <string name="home_scan_locations_save">ذخیره</string>
     <string name="home_scan_locations_up">بالا</string>
-    <string name="home_menu_scan_locations">مکان‌های پویش</string>
     <string name="home_menu_full_rescan">پویش کامل دوباره</string>
     <string name="home_search_hint">جستجوی کتابخانه شما</string>
     <string name="home_tab_recent">اخیر</string>

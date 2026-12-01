@@ -6,6 +6,8 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
@@ -100,6 +102,14 @@ object AnnotationDialogs {
     fun editorSelectionStart(): Int = capture(editorMatcher()) { (it as EditText).selectionStart }
 
     fun editorSelectionEnd(): Int = capture(editorMatcher()) { (it as EditText).selectionEnd }
+
+    fun awaitKeyboardShown(timeoutMs: Long = Await.DEFAULT_TIMEOUT_MS) {
+        Await.until("the keyboard is shown for the dialog's text box", timeoutMs) {
+            capture(editorMatcher()) {
+                ViewCompat.getRootWindowInsets(it)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            }
+        }
+    }
 
     fun typeIntoEditor(text: String) {
         onView(editorMatcher()).inRoot(isDialog()).perform(ViewActions.replaceText(text))

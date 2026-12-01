@@ -44,8 +44,16 @@
     <string name="intro_get_started">使い始める</string>
     <string name="privacy">プライバシーポリシー</string>
     <string name="whats_new_title">新機能と変更点</string>
-    <string name="whats_new_intro">新しいデザインと皆さんの要望を多数反映しました。全面的な刷新、画像付きのテキストモード、ページのどこにでも置けるメモ、賢くなったライブラリなどです。</string>
-    <string name="whats_new_v3_intro">これまでで最大のアップデートです。新しいホーム画面と注釈ツールを追加し、アプリのほぼ全体を作り直しました。</string>
+    <string name="whats_new_release_link">公式リリースページを見る</string>
+    <string name="whats_new_section_update">今回のアップデート</string>
+    <string name="whats_new_fullscreen_memory_title">全画面表示がPDFごとに記憶</string>
+    <string name="whats_new_fullscreen_memory_body">各PDFの回転、ロック、ズーム、余白を非表示、自動スクロールを個別に保持し、全画面表示に戻ると復元するか確認します。</string>
+    <string name="whats_new_newest_first_title">新しい順</string>
+    <string name="whats_new_newest_first_body">ライブラリは新しいPDFを先頭に並べます。別の順序を選んでいる場合を除きます。</string>
+    <string name="whats_new_one_scan_title">スキャンボタンは1つ</string>
+    <string name="whats_new_one_scan_body">ライブラリメニューのPDFをスキャンに、すべて再スキャンも含まれました。</string>
+    <string name="whats_new_update_fixes_title">修正</string>
+    <string name="whats_new_update_fixes_body">ダークテーマで暗いページの縁が見えるようになり、端末全体の後に選んだフォルダをスキャンすると中のPDFをすべて見つけます。</string>
     <string name="whats_new_section_reading">読書</string>
     <string name="whats_new_section_performance">パフォーマンスと不具合修正</string>
     <string name="whats_new_fixes_title">多数の不具合を修正</string>
@@ -105,7 +113,7 @@
     <string name="features_home_search_title">端末全体を検索</string>
     <string name="features_home_search_body">ホーム画面から端末全体を検索できます。\nライブラリ内の検索結果が先に表示され、その後に未閲覧のPDFが表示されます。</string>
     <string name="features_home_scan_title">スキャン範囲を指定</string>
-    <string name="features_home_scan_body">端末全体、または選んだフォルダーだけをスキャンできます。\nホームメニューの「スキャンする場所」からいつでも変更できます。\n以後、ライブラリは自動で最新の状態に保たれます。</string>
+    <string name="features_home_scan_body">端末全体、または選んだフォルダーだけをスキャンできます。\n「ライブラリメニュー」の「PDFをスキャン」からいつでも変更できます。\n以後、ライブラリは自動で最新の状態に保たれます。</string>
     <string name="features_home_hidden_title">非表示の本</string>
     <string name="features_home_hidden_body">ファイルを変更せずに、ライブラリで本を非表示にできます。\n非表示にした本も「閲覧履歴」画面には表示されます。</string>
     <string name="features_home_stats_title">ライブラリの統計</string>
@@ -133,7 +141,7 @@
     <string name="features_reading_text_mode_title">テキストモード</string>
     <string name="features_reading_text_mode_body">テキストを抽出し、見出し、コード、太字、斜体を含む読みやすい段落に整えます。\n画像、図表、スキャンページはその場に表示され、タップすると全画面で開きます。\n繰り返し表示されるヘッダーとフッターは非表示になります。\n文字サイズ、色、行の長さ、段落の連結は設定できます。\n常にテキストモードで開くをオンにすると標準の表示になります。</string>
     <string name="features_reading_fullscreen_title">全画面表示</string>
-    <string name="features_reading_fullscreen_body">気が散らない端から端までの表示で、明るさスライダー、拡大率を固定、共有、印刷などのクイックボタンが重なって表示されます。\n全画面表示の設定を記憶をオンにすると、最後の固定設定と明るさを復元するか確認されます。\n全画面表示で開くをオンにすると自動で全画面表示になります。</string>
+    <string name="features_reading_fullscreen_body">気が散らない端から端までの表示で、明るさスライダー、拡大率を固定、共有、印刷などのクイックボタンが重なって表示されます。\n全画面表示の設定を記憶をオンにすると、PDF ごとの固定設定、拡大率、余白、自動スクロールを復元するか確認されます。\n全画面表示で開くをオンにすると自動で全画面表示になります。</string>
     <string name="features_reading_info_card_title">スクロール中の情報カード</string>
     <string name="features_reading_info_card_body">スクロール中や全画面表示中に、時刻、ページ番号、読んだ割合を小さなカードで表示します。\n表示する項目は設定で選べます。</string>
     <string name="features_reading_goto_title">指定ページへ移動</string>
@@ -814,7 +822,7 @@
     <string name="auto_full_screen">全画面表示で開く</string>
     <string name="auto_full_screen_summary">文書を開くと自動で全画面表示にします。</string>
     <string name="remember_fullscreen_settings">全画面表示の設定を記憶</string>
-    <string name="remember_fullscreen_settings_summary">全画面表示にするときに、前回のロックと明るさを復元するか確認します。</string>
+    <string name="remember_fullscreen_settings_summary">PDF で再び全画面表示にするときに、その PDF 自身の前回の設定を復元するか確認します。</string>
     <string name="fullscreen_memory_restore_prompt">「%1$s」を復元しますか？</string>
     <string name="fullscreen_memory_item_separator">"、"</string>
     <string name="fullscreen_memory_rotation_lock">回転を固定</string>
@@ -888,7 +896,6 @@
     <string name="home_scan_locations_title">スキャンする場所</string>
     <string name="home_scan_locations_save">保存</string>
     <string name="home_scan_locations_up">上のフォルダーへ</string>
-    <string name="home_menu_scan_locations">スキャンする場所</string>
     <string name="home_menu_full_rescan">すべて再スキャン</string>
     <string name="home_search_hint">ライブラリを検索</string>
     <string name="home_tab_recent">最近</string>

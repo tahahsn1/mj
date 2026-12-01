@@ -124,6 +124,7 @@ object BackupCodec {
         record.textModeCodeBlocks?.let { json.addProperty(canonical.recordTextModeCodeBlocks, it) }
         record.textModeHidePageHeadersAndFooters?.let { json.addProperty(canonical.recordTextModeHidePageHeadersAndFooters, it) }
         record.textModeShowImages?.let { json.addProperty(canonical.recordTextModeShowImages, it) }
+        record.fullscreenSettings?.let { json.addProperty(canonical.recordFullscreenSettings, it) }
         json.addProperty(canonical.recordHidden, record.hidden)
         record.sourceUri?.let { json.addProperty(canonical.recordSourceUri, it) }
         return json
@@ -152,6 +153,7 @@ object BackupCodec {
             textModeCodeBlocks = json.nullableBooleanMember(names.recordTextModeCodeBlocks),
             textModeHidePageHeadersAndFooters = json.nullableBooleanMember(names.recordTextModeHidePageHeadersAndFooters),
             textModeShowImages = json.nullableBooleanMember(names.recordTextModeShowImages),
+            fullscreenSettings = json.stringMember(names.recordFullscreenSettings),
             hidden = json.booleanMember(names.recordHidden, false),
             sourceUri = json.stringMember(names.recordSourceUri),
         )
@@ -242,6 +244,7 @@ object BackupCodec {
         val recordTextModeCodeBlocks: String,
         val recordTextModeHidePageHeadersAndFooters: String,
         val recordTextModeShowImages: String,
+        val recordFullscreenSettings: String,
         val recordHidden: String,
         val recordSourceUri: String,
         val bookmarkFileHash: String,
@@ -294,6 +297,7 @@ object BackupCodec {
         recordTextModeCodeBlocks = "textModeCodeBlocks",
         recordTextModeHidePageHeadersAndFooters = "textModeHidePageHeadersAndFooters",
         recordTextModeShowImages = "textModeShowImages",
+        recordFullscreenSettings = "fullscreenSettings",
         recordHidden = "hidden",
         recordSourceUri = "sourceUri",
         bookmarkFileHash = "fileHash",
@@ -333,6 +337,7 @@ object BackupCodec {
         recordTextModeCodeBlocks = "r",
         recordTextModeHidePageHeadersAndFooters = "u",
         recordTextModeShowImages = "v",
+        recordFullscreenSettings = "w",
         recordHidden = "s",
         recordSourceUri = "t",
         bookmarkFileHash = "a",

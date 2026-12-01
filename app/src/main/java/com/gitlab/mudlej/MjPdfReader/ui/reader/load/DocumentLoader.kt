@@ -247,6 +247,11 @@ class DocumentLoader(
                 return@launch
             }
 
+            val fullscreenSettings = hash?.let { pdfRepository.findFullscreenSettings(it) }
+            if (!vm.isCurrent(loadToken, documentUri)) {
+                return@launch
+            }
+
             val readingDirectionState = readingDirectionResolver.resolve(hash, documentUri)
             if (!vm.isCurrent(loadToken, documentUri)) {
                 return@launch
@@ -263,6 +268,10 @@ class DocumentLoader(
                 vm.clearPositionPersistSuppression()
             }
             doc.autoScrollSpeed = doc.autoScrollSpeed ?: autoScrollSpeed
+            if (hash != null && !doc.fullscreenSettingsLoaded) {
+                doc.fullscreenSettings = fullscreenSettings
+                doc.fullscreenSettingsLoaded = true
+            }
             doc.readingDirectionOverride = readingDirectionState.overrideDirection
             doc.detectedReadingDirection = readingDirectionState.detectedDirection
             doc.effectiveReadingDirection = readingDirectionState.effectiveDirection

@@ -24,6 +24,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.robot.WhatsNewRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
+import com.gitlab.mudlej.MjPdfReader.ui.about.VERSION_3_2_VERSION_CODE
 import com.gitlab.mudlej.MjPdfReader.ui.about.WhatsNewActivity
 import com.gitlab.mudlej.MjPdfReader.ui.home.HomeActivity
 import com.gitlab.mudlej.MjPdfReader.ui.intro.MainIntroActivity
@@ -71,7 +72,7 @@ class WhatsNewTest {
     @Test
     @TestId("ABOUT-63")
     fun pickAThemeOpensTheColorThemes() {
-        Onboarding.seedSettled(lastSeenVersionCode = BuildConfig.VERSION_CODE - 1)
+        Onboarding.seedSettled(lastSeenVersionCode = VERSION_3_2_VERSION_CODE - 1)
 
         home.startFromLauncher()
         Screens.awaitResumed(WhatsNewActivity::class.java, Await.LONG_TIMEOUT_MS)
@@ -232,11 +233,11 @@ class WhatsNewTest {
             "Version ${BuildConfig.VERSION_NAME}",
             whatsNew.versionChipText(),
         )
-
         assertTrue("the intro card must be displayed", whatsNew.isIntroCardDisplayed())
-        val titleBeforeTap = Screens.resumedName()
-        whatsNew.tapIntroCard()
-        assertEquals("tapping the intro card must do nothing", titleBeforeTap, Screens.resumedName())
+        assertFalse(
+            "the current release page shows no Pick a theme or release page button",
+            whatsNew.areReleaseActionsDisplayed(),
+        )
 
         whatsNew.scrollToBottom()
 
@@ -245,14 +246,40 @@ class WhatsNewTest {
             SECTION_TITLE_RES.map { string(it) },
             whatsNew.sectionTitles(),
         )
-        assertEquals("the rows per section", listOf(3, 4, 3, 4, 2), whatsNew.rowCountsPerSection())
+        assertEquals("the rows per section", listOf(4), whatsNew.rowCountsPerSection())
 
         val rows = whatsNew.rows()
-        assertEquals("the total number of change rows", 16, rows.size)
+        assertEquals("the total number of change rows", 4, rows.size)
         rows.forEachIndexed { index, (title, body) ->
             assertTrue("change row $index has an empty title", title.isNotBlank())
             assertTrue("change row $index has an empty body", body.isNotBlank())
         }
+    }
+
+    @Test
+    @TestId("ABOUT-65")
+    fun anUpgradeFromBeforeVersion32ShowsTheVersion32Page() {
+        Onboarding.seedSettled(lastSeenVersionCode = VERSION_3_2_VERSION_CODE - 1)
+
+        home.startFromLauncher()
+        Screens.awaitResumed(WhatsNewActivity::class.java, Await.LONG_TIMEOUT_MS)
+        whatsNew.awaitShown()
+        assertEquals("the What's New version chip", "Version 3.2.0", whatsNew.versionChipText())
+        assertTrue("the 3.2.0 page offers Pick a theme and the release page", whatsNew.areReleaseActionsDisplayed())
+
+        whatsNew.scrollToBottom()
+
+        assertEquals(
+            "the What's New section titles",
+            VERSION_3_2_SECTION_TITLE_RES.map { string(it) },
+            whatsNew.sectionTitles(),
+        )
+        assertEquals("the rows per section", listOf(3, 4, 3, 4, 2), whatsNew.rowCountsPerSection())
+        assertEquals(
+            "the seen version code must be advanced to the installed one",
+            BuildConfig.VERSION_CODE,
+            Onboarding.lastSeenVersionCode(),
+        )
     }
 
     @Test
@@ -287,13 +314,14 @@ class WhatsNewTest {
     }
 
     private fun assertChangeListShape() {
-        assertEquals("the number of sections", 5, whatsNew.sectionCount())
-        assertEquals("the total number of change rows", 16, whatsNew.rows().size)
+        assertEquals("the number of sections", 1, whatsNew.sectionCount())
+        assertEquals("the total number of change rows", 4, whatsNew.rows().size)
         assertEquals(
             "the What's New version chip",
             "Version ${BuildConfig.VERSION_NAME}",
             whatsNew.versionChipText(),
         )
+        assertFalse("the current release page buttons stay hidden", whatsNew.areReleaseActionsDisplayed())
     }
 
     private fun openWhatsNewFromAbout(reachAbout: Boolean = true) {
@@ -324,6 +352,10 @@ class WhatsNewTest {
         val DOCUMENTS_UI: Pattern = Pattern.compile(".*\\.documentsui")
 
         val SECTION_TITLE_RES = listOf(
+            R.string.whats_new_section_update,
+        )
+
+        val VERSION_3_2_SECTION_TITLE_RES = listOf(
             R.string.whats_new_section_look,
             R.string.whats_new_section_reading,
             R.string.whats_new_section_notes,

@@ -45,8 +45,16 @@
     <string name="intro_get_started">Začít</string>
     <string name="privacy">Zásady ochrany soukromí</string>
     <string name="whats_new_title">Co je nového</string>
-    <string name="whats_new_intro">Nový vzhled a spousta vašich přání: kompletní redesign, textový režim s obrázky, poznámky kamkoli na stránce a chytřejší knihovna.</string>
-    <string name="whats_new_v3_intro">Dosud největší aktualizace. Nová domovská obrazovka, anotační nástroje a přepracování téměř všech částí aplikace.</string>
+    <string name="whats_new_release_link">Přejít na oficiální stránku vydání</string>
+    <string name="whats_new_section_update">V této aktualizaci</string>
+    <string name="whats_new_fullscreen_memory_title">Celá obrazovka si pamatuje každé PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Každé PDF si uchová své otočení, zámky, přiblížení, Skrýt okraje a Automatické posouvání a znovu je nabídne při přechodu na celou obrazovku.</string>
+    <string name="whats_new_newest_first_title">Nejnovější první</string>
+    <string name="whats_new_newest_first_body">Knihovna řadí nejnovější PDF jako první, pokud jste nezvolili jiné pořadí.</string>
+    <string name="whats_new_one_scan_title">Jedno tlačítko hledání</string>
+    <string name="whats_new_one_scan_body">Vyhledat soubory PDF v Nabídce knihovny nyní zahrnuje i Znovu vše prohledat.</string>
+    <string name="whats_new_update_fixes_title">Opravy</string>
+    <string name="whats_new_update_fixes_body">Tmavé stránky v tmavých motivech ukazují okraje a prohledání vybraných složek po celém zařízení najde všechny PDF v nich.</string>
     <string name="whats_new_section_reading">Čtení</string>
     <string name="whats_new_section_performance">Výkon a opravy</string>
     <string name="whats_new_fixes_title">Dlouhý seznam oprav</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Hledání všude</string>
     <string name="features_home_search_body">Hledání na domovské stránce prohledává celé zařízení.\nNejprve se zobrazí shody v knihovně a po nich PDF, která jste nikdy neotevřeli.</string>
     <string name="features_home_scan_title">Prohledávání pod vaší kontrolou</string>
-    <string name="features_home_scan_body">Prohledejte celé zařízení nebo jen vybrané složky.\nVolbu můžete kdykoli změnit v části Prohledávaná umístění v domovské nabídce.\nKnihovna se pak automaticky udržuje aktuální.</string>
+    <string name="features_home_scan_body">Prohledejte celé zařízení nebo jen vybrané složky.\nVolbu můžete kdykoli změnit pomocí Vyhledat soubory PDF v Nabídce knihovny.\nKnihovna se pak automaticky udržuje aktuální.</string>
     <string name="features_home_hidden_title">Skryté knihy</string>
     <string name="features_home_hidden_body">Skrytím odeberete knihu z knihovny bez změny souboru.\nSkryté knihy zůstávají uvedeny na obrazovce Historie čtení.</string>
     <string name="features_home_stats_title">Statistiky knihovny</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Textový režim</string>
     <string name="features_reading_text_mode_body">Vytáhne text a přeformátuje ho do přehledných odstavců s nadpisy, kódem, tučným a kurzívou.\nObrázky, grafy a naskenované stránky se zobrazí přímo v textu a klepnutím je otevřete na celou obrazovku.\nOpakující se záhlaví a zápatí stránek se skryjí.\nVelikost písma, barvy, délka řádků a spojování odstavců jsou konfigurovatelné.\nVe výchozím stavu otevírat v textovém režimu z něj udělá standardní zobrazení.</string>
     <string name="features_reading_fullscreen_title">Celá obrazovka</string>
-    <string name="features_reading_fullscreen_body">Čtení bez rušivých prvků od okraje k okraji s překryvem rychlých tlačítek, včetně posuvníku jasu, Uzamčení přiblížení, Sdílet a Tisknout.\nPamatovat si nastavení celé obrazovky nabídne obnovení posledních uzamčení a jasu.\nOtevírat na celé obrazovce na ni přepne automaticky.</string>
+    <string name="features_reading_fullscreen_body">Čtení bez rušivých prvků od okraje k okraji s překryvem rychlých tlačítek, včetně posuvníku jasu, Uzamčení přiblížení, Sdílet a Tisknout.\nPamatovat si nastavení celé obrazovky nabídne obnovení uzamčení, přiblížení, okrajů a automatického posouvání každého PDF.\nOtevírat na celé obrazovce na ni přepne automaticky.</string>
     <string name="features_reading_info_card_title">Informační karta při posouvání</string>
     <string name="features_reading_info_card_body">Při posouvání a na celé obrazovce se zobrazuje malá karta s časem, číslem stránky a procentem přečtení.\nV nastavení přesně zvolíte její obsah.</string>
     <string name="features_reading_goto_title">Přejít na stránku</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Otevírat na celé obrazovce</string>
     <string name="auto_full_screen_summary">Při otevření dokumentu automaticky přejít do režimu celé obrazovky.</string>
     <string name="remember_fullscreen_settings">Pamatovat si nastavení celé obrazovky</string>
-    <string name="remember_fullscreen_settings_summary">Při přechodu na celou obrazovku nabídnout obnovení posledních zámků a jasu.</string>
+    <string name="remember_fullscreen_settings_summary">Při opětovném přechodu na celou obrazovku u PDF nabídnout obnovení jeho vlastních posledních nastavení.</string>
     <string name="fullscreen_memory_restore_prompt">Obnovit: %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Uzamčení otočení</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Prohledávaná umístění</string>
     <string name="home_scan_locations_save">Uložit</string>
     <string name="home_scan_locations_up">O úroveň výš</string>
-    <string name="home_menu_scan_locations">Prohledávaná umístění</string>
     <string name="home_menu_full_rescan">Znovu vše prohledat</string>
     <string name="home_search_hint">Hledat v knihovně</string>
     <string name="home_tab_recent">Nedávné</string>

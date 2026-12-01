@@ -116,6 +116,18 @@ class BackupCodecTest {
     }
 
     @Test
+    fun fullscreenSettingsRoundTripAndAreOmittedWhenUnset() {
+        val set = BackupPdfRecord(hash = "abc", fullscreenSettings = "zoomLock=1;zoom=2.5")
+        val encoded = BackupCodec.encode(BackupData(1, pdfRecords = listOf(set, set.copy(fullscreenSettings = null))))
+        val records = encoded.getAsJsonArray("pdfRecords")
+
+        assertEquals("zoomLock=1;zoom=2.5", records[0].asJsonObject.get("fullscreenSettings").asString)
+        assertEquals(false, records[1].asJsonObject.has("fullscreenSettings"))
+        assertEquals("zoomLock=1;zoom=2.5",
+            BackupCodec.decode(encoded.toString()).pdfRecords!!.first().fullscreenSettings)
+    }
+
+    @Test
     fun emptyListsStayDistinctFromAbsentLists() {
         val empty = BackupData(1, settings = emptyList(), pdfRecords = emptyList(), userBookmarks = emptyList())
         val absent = BackupData(1)

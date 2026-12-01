@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.annotation
 import android.app.Activity
 import android.text.InputType
 import android.view.MotionEvent
+import android.view.WindowManager
 import com.github.barteksc.pdfviewer.PDFView
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.annotation.AnnotationEdit
@@ -50,12 +51,14 @@ class FormFieldController(
         }
         input.setText(field.value)
         input.setSelection(field.value.length)
-        builder
+        val dialog = builder
             .setTitle(fieldTitle(field))
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.ok) { _, _ -> applyText(field, input.text.toString()) }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        dialog.show()
         input.requestFocus()
     }
 

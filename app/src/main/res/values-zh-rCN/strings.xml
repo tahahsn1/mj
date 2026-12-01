@@ -45,8 +45,16 @@
     <string name="intro_get_started">开始使用</string>
     <string name="privacy">隐私政策</string>
     <string name="whats_new_title">新功能</string>
-    <string name="whats_new_intro">全新外观，还有你提出的许多需求：完整重新设计、带图片的文字模式、页面任意位置放笔记，以及更智能的资料库。</string>
-    <string name="whats_new_v3_intro">迄今为止最大的一次更新。全新的主页、批注工具，以及几乎应用中每个部分的重新设计。</string>
+    <string name="whats_new_release_link">访问官方发布页面</string>
+    <string name="whats_new_section_update">本次更新</string>
+    <string name="whats_new_fullscreen_memory_title">全屏会记住每个 PDF</string>
+    <string name="whats_new_fullscreen_memory_body">每个 PDF 都会保留自己的旋转、锁定、缩放、隐藏页边距和自动滚动设置，再次进入全屏时会询问是否恢复。</string>
+    <string name="whats_new_newest_first_title">最新在前</string>
+    <string name="whats_new_newest_first_body">除非你选择了其他排序，资料库会先列出最新的 PDF。</string>
+    <string name="whats_new_one_scan_title">一个扫描按钮</string>
+    <string name="whats_new_one_scan_body">资料库菜单中的扫描 PDF 现在也包含完整重新扫描。</string>
+    <string name="whats_new_update_fixes_title">修复</string>
+    <string name="whats_new_update_fixes_body">深色主题下深色页面能显示边缘，全设备扫描之后再扫描所选文件夹能找到其中的所有 PDF。</string>
     <string name="whats_new_section_reading">阅读</string>
     <string name="whats_new_section_performance">性能与修复</string>
     <string name="whats_new_fixes_title">大量问题修复</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">全面搜索</string>
     <string name="features_home_search_body">主页搜索覆盖整个设备。\n资料库中匹配的结果排在前面，您从未打开过的 PDF 排在后面。</string>
     <string name="features_home_scan_title">自主控制的扫描</string>
-    <string name="features_home_scan_body">扫描整个设备，或仅扫描您选择的文件夹。\n可随时在主页菜单的扫描位置中更改。\n此后资料库会自动保持最新。</string>
+    <string name="features_home_scan_body">扫描整个设备，或仅扫描您选择的文件夹。\n可随时通过资料库菜单中的扫描 PDF 更改。\n此后资料库会自动保持最新。</string>
     <string name="features_home_hidden_title">隐藏的书籍</string>
     <string name="features_home_hidden_body">隐藏一本书可将其从资料库中移除，但不会改动文件本身。\n隐藏的书籍仍会列在阅读历史屏幕中。</string>
     <string name="features_home_stats_title">资料库统计</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">文字模式</string>
     <string name="features_reading_text_mode_body">提取文字并重排为清晰段落，支持标题、代码、粗体和斜体。\n图片、图表和扫描页内嵌显示，点按即可全屏查看。\n重复的页眉和页脚会隐藏。\n字体大小、颜色、行宽和段落合并均可设置。\n默认以文字模式打开可把它设为标准视图。</string>
     <string name="features_reading_fullscreen_title">全屏</string>
-    <string name="features_reading_fullscreen_body">无干扰的全屏阅读，叠加显示快捷按钮，包括亮度滑块、缩放锁定、分享文档和打印文档。\n记住全屏设置会提示恢复上次的锁定和亮度。\n自动全屏会自动切换到全屏。</string>
+    <string name="features_reading_fullscreen_body">无干扰的全屏阅读，叠加显示快捷按钮，包括亮度滑块、缩放锁定、分享文档和打印文档。\n记住全屏设置会提示恢复每个 PDF 各自的锁定、缩放、边距和自动滚动。\n自动全屏会自动切换到全屏。</string>
     <string name="features_reading_info_card_title">滚动信息卡</string>
     <string name="features_reading_info_card_body">滚动时和全屏模式下会显示一个包含时间、页码和阅读百分比的小卡片。\n可在设置中选择具体显示的内容。</string>
     <string name="features_reading_goto_title">跳转到页面</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">自动全屏</string>
     <string name="auto_full_screen_summary">当文档被打开时，自动切换至全屏模式。</string>
     <string name="remember_fullscreen_settings">记住全屏设置</string>
-    <string name="remember_fullscreen_settings_summary">进入全屏时，提示恢复上次的锁定和亮度设置。</string>
+    <string name="remember_fullscreen_settings_summary">再次进入某个 PDF 的全屏时，提示恢复该 PDF 自己的上次设置。</string>
     <string name="fullscreen_memory_restore_prompt">恢复%1$s？</string>
     <string name="fullscreen_memory_item_separator">"、"</string>
     <string name="fullscreen_memory_rotation_lock">旋转锁定</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">扫描位置</string>
     <string name="home_scan_locations_save">保存</string>
     <string name="home_scan_locations_up">上一级</string>
-    <string name="home_menu_scan_locations">扫描位置</string>
     <string name="home_menu_full_rescan">完整重新扫描</string>
     <string name="home_search_hint">搜索您的资料库</string>
     <string name="home_tab_recent">最近</string>

@@ -45,8 +45,16 @@
     <string name="intro_get_started">ابدأ الآن</string>
     <string name="privacy">سياسة الخصوصية</string>
     <string name="whats_new_title">ما الجديد</string>
-    <string name="whats_new_intro">مظهر جديد وكثير من طلباتكم: تصميم كامل من جديد، ووضع النص مع الصور، وملاحظات في أي مكان على الصفحة، ومكتبة أذكى.</string>
-    <string name="whats_new_v3_intro">أكبر تحديث حتى الآن. شاشة رئيسية جديدة، أدوات تعليق، وإعادة عمل لكل جزء تقريبًا من التطبيق.</string>
+    <string name="whats_new_release_link">زيارة صفحة الإصدار الرسمية</string>
+    <string name="whats_new_section_update">في هذا التحديث</string>
+    <string name="whats_new_fullscreen_memory_title">الشاشة الكاملة تتذكر كل ملف PDF</string>
+    <string name="whats_new_fullscreen_memory_body">يحتفظ كل ملف PDF بدورانه وأقفاله وتكبيره وإخفاء الهوامش والتصفح التلقائي، ويعرضها من جديد عند دخولك الشاشة الكاملة.</string>
+    <string name="whats_new_newest_first_title">الأحدث أولاً</string>
+    <string name="whats_new_newest_first_body">تعرض المكتبة أحدث ملفات PDF أولاً، إلا إذا اخترت ترتيباً آخر.</string>
+    <string name="whats_new_one_scan_title">زر بحث واحد</string>
+    <string name="whats_new_one_scan_body">أصبح البحث عن ملفات PDF في قائمة المكتبة يتضمن إعادة فحص كاملة أيضاً.</string>
+    <string name="whats_new_update_fixes_title">إصلاحات</string>
+    <string name="whats_new_update_fixes_body">تظهر حواف الصفحات الداكنة في السمات الداكنة، ويجد فحص المجلدات المختارة بعد فحص الجهاز كله كل ملفات PDF فيها.</string>
     <string name="whats_new_section_reading">القراءة</string>
     <string name="whats_new_section_performance">الأداء والإصلاحات</string>
     <string name="whats_new_fixes_title">قائمة طويلة من الإصلاحات</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">البحث عن كل شيء</string>
     <string name="features_home_search_body">يغطي بحث الرئيسية جهازك بالكامل.\nتُدرج مطابقات المكتبة أولاً، ثم ملفات PDF التي لم تفتحها من قبل.</string>
     <string name="features_home_scan_title">فحص تتحكم فيه أنت</string>
-    <string name="features_home_scan_body">افحص الجهاز بالكامل أو المجلدات التي تختارها فقط.\nغيّر ذلك في أي وقت من مواقع الفحص في قائمة الرئيسية.\nتحافظ المكتبة بعدها على تحديث نفسها تلقائيًا.</string>
+    <string name="features_home_scan_body">افحص الجهاز بالكامل أو المجلدات التي تختارها فقط.\nغيّر ذلك في أي وقت من خلال «البحث عن ملفات PDF» في «قائمة المكتبة».\nتحافظ المكتبة بعدها على تحديث نفسها تلقائيًا.</string>
     <string name="features_home_hidden_title">الكتب المخفية</string>
     <string name="features_home_hidden_body">أخفِ كتابًا لإزالته من المكتبة دون المساس بالملف.\nتبقى الكتب المخفية مدرجة في شاشة سجل القراءة.</string>
     <string name="features_home_stats_title">إحصاءات المكتبة</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">وضع النص</string>
     <string name="features_reading_text_mode_body">يستخرج النص ويعيد تنسيقه في فقرات مرتبة مع العناوين والشيفرة والنص العريض والمائل.\nتظهر الصور والرسوم البيانية والصفحات الممسوحة داخل النص، ولمسة واحدة تفتحها بملء الشاشة.\nتُخفى رؤوس الصفحات وتذييلاتها المتكررة.\nحجم الخط والألوان وطول السطر ودمج الفقرات قابلة للتعديل.\nالفتح في وضع النص افتراضيًا يجعله العرض المعتاد.</string>
     <string name="features_reading_fullscreen_title">الشاشة الكاملة</string>
-    <string name="features_reading_fullscreen_body">قراءة بلا مشتتات من الحافة إلى الحافة مع طبقة أزرار سريعة تشمل شريط السطوع وقفل التكبير ومشاركة الملف وطباعة الملف.\nتذكّر إعدادات الشاشة الكاملة يعرض استعادة آخر أقفال وسطوع.\nالشاشة الكاملة تلقائيًا ينتقل إليها تلقائيًا.</string>
+    <string name="features_reading_fullscreen_body">قراءة بلا مشتتات من الحافة إلى الحافة مع طبقة أزرار سريعة تشمل شريط السطوع وقفل التكبير ومشاركة الملف وطباعة الملف.\nتذكّر إعدادات الشاشة الكاملة يعرض استعادة أقفال كل ملف PDF وتكبيره وحدوده وتمريره التلقائي.\nالشاشة الكاملة تلقائيًا ينتقل إليها تلقائيًا.</string>
     <string name="features_reading_info_card_title">بطاقة معلومات التمرير</string>
     <string name="features_reading_info_card_body">تظهر بطاقة صغيرة بالوقت ورقم الصفحة ونسبة القراءة أثناء التمرير وفي الشاشة الكاملة.\nاختر بالضبط ما تعرضه من الإعدادات.</string>
     <string name="features_reading_goto_title">الذهاب إلى الصفحة</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">الشاشة الكاملة تلقائيًا</string>
     <string name="auto_full_screen_summary">عند فتح ملف، يتم تفعيل وضع الشاشة الكاملة بشكل تلقائي.</string>
     <string name="remember_fullscreen_settings">تذكّر إعدادات الشاشة الكاملة</string>
-    <string name="remember_fullscreen_settings_summary">عرض استعادة آخر أقفال وسطوع للشاشة الكاملة عند الدخول إلى وضع الشاشة الكاملة.</string>
+    <string name="remember_fullscreen_settings_summary">عرض استعادة إعدادات الشاشة الكاملة الخاصّة بكل ملف PDF عند الدخول إلى وضع الشاشة الكاملة فيه مجددًا.</string>
     <string name="fullscreen_memory_restore_prompt">استعادة %1$s؟</string>
     <string name="fullscreen_memory_item_separator">"، "</string>
     <string name="fullscreen_memory_rotation_lock">قفل التدوير</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">مواقع الفحص</string>
     <string name="home_scan_locations_save">حفظ</string>
     <string name="home_scan_locations_up">أعلى</string>
-    <string name="home_menu_scan_locations">مواقع الفحص</string>
     <string name="home_menu_full_rescan">إعادة فحص كاملة</string>
     <string name="home_search_hint">ابحث في مكتبتك</string>
     <string name="home_tab_recent">الأخيرة</string>

@@ -62,6 +62,7 @@ data class BackupPdfRecord(
     val textModeShowImages: Boolean? = null,
     val hidden: Boolean = false,
     val sourceUri: String? = null,
+    val fullscreenSettings: String? = null,
 )
 
 data class BackupUserBookmark(

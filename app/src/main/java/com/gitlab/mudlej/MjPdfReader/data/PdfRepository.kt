@@ -316,6 +316,12 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
+    suspend fun findFullscreenSettings(fileHash: String): String? {
+        return withContext(Dispatchers.IO) {
+            database.pdfRecordDao().findFullscreenSettings(fileHash)
+        }
+    }
+
     suspend fun findReadingDirectionOverride(fileHash: String): String? {
         return withContext(Dispatchers.IO) {
             database.pdfRecordDao().findReadingDirectionOverride(fileHash)
@@ -612,6 +618,18 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
+    suspend fun setFullscreenSettings(
+        fileHash: String,
+        settings: String?,
+        order: Long = nextFullscreenSettingsOrder(),
+    ) {
+        fullscreenSettingsWriteOrder.writeIfNewest(fileHash, order) {
+            safeWrite {
+                database.pdfRecordDao().updateFullscreenSettings(fileHash, settings)
+            }
+        }
+    }
+
     suspend fun setReadingDirectionOverride(fileHash: String, direction: String?) {
         safeWrite {
             database.pdfRecordDao().updateReadingDirectionOverride(fileHash, direction)
@@ -648,6 +666,10 @@ class PdfRepository(private val database: AppDatabase) {
         private const val DELETE_CHUNK = 500
         private val positionWriteOrder = PositionWriteOrder()
 
+        private val fullscreenSettingsWriteOrder = PositionWriteOrder()
+
         fun nextPositionOrder(): Long = positionWriteOrder.next()
+
+        fun nextFullscreenSettingsOrder(): Long = fullscreenSettingsWriteOrder.next()
     }
 }

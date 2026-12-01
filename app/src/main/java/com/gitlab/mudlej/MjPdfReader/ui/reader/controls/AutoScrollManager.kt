@@ -75,6 +75,13 @@ class AutoScrollManager(
         vm.isAutoScrollClicked = false
     }
 
+    fun resume() {
+        showControls()
+        if (!vm.isAutoScrolling) {
+            toggleAutoScroll()
+        }
+    }
+
     fun handleUserInteraction(motionEvent: MotionEvent) {
         when (motionEvent.actionMasked) {
             MotionEvent.ACTION_DOWN,

@@ -10,16 +10,16 @@ class FullscreenMemoryPromptTest {
     @Test
     fun englishNamesAreJoinedWithoutDirectionMarks() {
         assertEquals(
-            "Restore Zoom Lock, Brightness?",
-            restorePrompt("Restore %1\$s?", listOf("Zoom Lock", "Brightness"), ", ", rtl = false),
+            "Restore Zoom Lock, Hide Margins?",
+            restorePrompt("Restore %1\$s?", listOf("Zoom Lock", "Hide Margins"), ", ", rtl = false),
         )
     }
 
     @Test
     fun arabicNamesInAnArabicPromptNeedNoMarks() {
         assertEquals(
-            "استعادة قفل التكبير، السطوع؟",
-            restorePrompt("استعادة %1\$s؟", listOf("قفل التكبير", "السطوع"), "، ", rtl = true),
+            "استعادة قفل التكبير، التمرير التلقائي؟",
+            restorePrompt("استعادة %1\$s؟", listOf("قفل التكبير", "التمرير التلقائي"), "، ", rtl = true),
         )
     }
 
@@ -34,8 +34,8 @@ class FullscreenMemoryPromptTest {
     @Test
     fun anArabicNameInsideAnEnglishPromptIsEmbeddedRightToLeft() {
         assertEquals(
-            "Restore \u202Bالسطوع\u202C\u200E?",
-            restorePrompt("Restore %1\$s?", listOf("السطوع"), ", ", rtl = false),
+            "Restore \u202Bالتمرير التلقائي\u202C\u200E?",
+            restorePrompt("Restore %1\$s?", listOf("التمرير التلقائي"), ", ", rtl = false),
         )
     }
 }

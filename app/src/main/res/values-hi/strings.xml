@@ -45,8 +45,16 @@
     <string name="intro_get_started">शुरू करें</string>
     <string name="privacy">गोपनीयता नीति</string>
     <string name="whats_new_title">नया क्या है</string>
-    <string name="whats_new_intro">नया रूप और आपके कई अनुरोध: पूरा नया डिज़ाइन, चित्रों के साथ टेक्स्ट मोड, पेज पर कहीं भी नोट्स और ज़्यादा समझदार लाइब्रेरी।</string>
-    <string name="whats_new_v3_intro">अब तक का सबसे बड़ा अपडेट। एक नई होम स्क्रीन, एनोटेशन टूल्स, और ऐप के लगभग हर हिस्से का पुनर्निर्माण।</string>
+    <string name="whats_new_release_link">आधिकारिक रिलीज़ पेज पर जाएं</string>
+    <string name="whats_new_section_update">इस अपडेट में</string>
+    <string name="whats_new_fullscreen_memory_title">पूर्ण स्क्रीन हर PDF को याद रखती है</string>
+    <string name="whats_new_fullscreen_memory_body">हर PDF अपना रोटेशन, लॉक, ज़ूम, मार्जिन छुपाएँ और स्वचालित स्क्रॉल रखती है, और दोबारा पूर्ण स्क्रीन में जाने पर उन्हें वापस लाने का विकल्प देती है।</string>
+    <string name="whats_new_newest_first_title">नवीनतम पहले</string>
+    <string name="whats_new_newest_first_body">लाइब्रेरी आपकी नवीनतम PDF पहले दिखाती है, जब तक आपने कोई और क्रम न चुना हो।</string>
+    <string name="whats_new_one_scan_title">एक स्कैन बटन</string>
+    <string name="whats_new_one_scan_body">लाइब्रेरी मेनू में PDF के लिए स्कैन करें अब पूरी तरह दोबारा स्कैन करें को भी शामिल करता है।</string>
+    <string name="whats_new_update_fixes_title">सुधार</string>
+    <string name="whats_new_update_fixes_body">गहरे थीम में गहरे पेजों के किनारे दिखते हैं, और पूरे डिवाइस के बाद चुने हुए फ़ोल्डर स्कैन करने पर उनमें हर PDF मिलती है।</string>
     <string name="whats_new_section_reading">पढ़ना</string>
     <string name="whats_new_section_performance">प्रदर्शन और सुधार</string>
     <string name="whats_new_fixes_title">सुधारों की एक लंबी सूची</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">सब कुछ खोजें</string>
     <string name="features_home_search_body">होम खोज आपके पूरे डिवाइस को कवर करती है।\nलाइब्रेरी के मिलान पहले सूचीबद्ध होते हैं, उनके बाद वे PDF जिन्हें आपने कभी नहीं खोला।</string>
     <string name="features_home_scan_title">स्कैनिंग जो आप नियंत्रित करते हैं</string>
-    <string name="features_home_scan_body">पूरे डिवाइस को स्कैन करें या केवल उन फ़ोल्डरों को जिन्हें आप चुनते हैं।\nहोम मेनू में स्कैन स्थान के तहत इसे कभी भी बदलें।\nफिर लाइब्रेरी खुद को स्वचालित रूप से अद्यतन रखती है।</string>
+    <string name="features_home_scan_body">पूरे डिवाइस को स्कैन करें या केवल उन फ़ोल्डरों को जिन्हें आप चुनते हैं।\nलाइब्रेरी मेनू में PDF के लिए स्कैन करें से इसे कभी भी बदलें।\nफिर लाइब्रेरी खुद को स्वचालित रूप से अद्यतन रखती है।</string>
     <string name="features_home_hidden_title">छुपी हुई किताबें</string>
     <string name="features_home_hidden_body">फ़ाइल को छुए बिना किसी किताब को लाइब्रेरी से हटाने के लिए उसे छुपाएं।\nछुपी हुई किताबें पढ़ने का इतिहास स्क्रीन में सूचीबद्ध रहती हैं।</string>
     <string name="features_home_stats_title">लाइब्रेरी आँकड़े</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">टेक्स्ट मोड</string>
     <string name="features_reading_text_mode_body">टेक्स्ट निकालकर उसे शीर्षक, कोड, बोल्ड और इटैलिक के साथ साफ़ अनुच्छेदों में बदलता है।\nचित्र, चार्ट और स्कैन किए पेज सीधे दिखते हैं, और टैप करने पर पूरी स्क्रीन पर खुलते हैं।\nहर पेज पर दोहराए जाने वाले हेडर और फुटर छिप जाते हैं।\nफ़ॉन्ट आकार, रंग, लाइन की लंबाई और अनुच्छेद जोड़ना सेट किया जा सकता है।\nडिफ़ॉल्ट रूप से टेक्स्ट मोड में खोलें इसे सामान्य दृश्य बना देता है।</string>
     <string name="features_reading_fullscreen_title">फुलस्क्रीन</string>
-    <string name="features_reading_fullscreen_body">बिना किसी बाधा के, किनारे तक पढ़ें, साथ में तेज़ बटनों की परत जिसमें चमक स्लाइडर, ज़ूम लॉक, फाइल साझा करें और फाइल प्रिंट करें हैं।\nपूर्ण स्क्रीन सेटिंग याद रखें आपके अंतिम लॉक और चमक बहाल करने का विकल्प देता है।\nस्वचालित पूर्ण स्क्रीन इसे अपने आप चालू कर देता है।</string>
+    <string name="features_reading_fullscreen_body">बिना किसी बाधा के, किनारे तक पढ़ें, साथ में तेज़ बटनों की परत जिसमें चमक स्लाइडर, ज़ूम लॉक, फाइल साझा करें और फाइल प्रिंट करें हैं।\nपूर्ण स्क्रीन सेटिंग याद रखें हर पीडीएफ के अपने लॉक, ज़ूम, मार्जिन और ऑटो स्क्रॉल बहाल करने का विकल्प देता है।\nस्वचालित पूर्ण स्क्रीन इसे अपने आप चालू कर देता है।</string>
     <string name="features_reading_info_card_title">स्क्रॉलिंग जानकारी कार्ड</string>
     <string name="features_reading_info_card_body">समय, पेज नंबर और पढ़ने का प्रतिशत दिखाने वाला एक छोटा कार्ड स्क्रॉल करते समय और फुलस्क्रीन में दिखाई देता है।\nसेटिंग्स में चुनें कि यह वास्तव में क्या दिखाता है।</string>
     <string name="features_reading_goto_title">पेज पर जाएं</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">स्वचालित पूर्ण स्क्रीन</string>
     <string name="auto_full_screen_summary">जब कोई दस्तावेज़ खोला जाता है, स्वचालित रूप से पूर्ण स्क्रीन मोड को टॉगल करें।</string>
     <string name="remember_fullscreen_settings">पूर्ण स्क्रीन सेटिंग याद रखें</string>
-    <string name="remember_fullscreen_settings_summary">पूर्ण स्क्रीन में जाते समय पिछले लॉक और ब्राइटनेस को पुनर्स्थापित करने का विकल्प दें।</string>
+    <string name="remember_fullscreen_settings_summary">किसी PDF में फिर से पूर्ण स्क्रीन में जाते समय उस PDF की अपनी पिछली सेटिंग्स को पुनर्स्थापित करने का विकल्प दें।</string>
     <string name="fullscreen_memory_restore_prompt">%1$s पुनर्स्थापित करें?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">रोटेशन लॉक</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">स्कैन स्थान</string>
     <string name="home_scan_locations_save">सहेजें</string>
     <string name="home_scan_locations_up">ऊपर</string>
-    <string name="home_menu_scan_locations">स्कैन स्थान</string>
     <string name="home_menu_full_rescan">पूरी तरह दोबारा स्कैन करें</string>
     <string name="home_search_hint">अपनी लाइब्रेरी खोजें</string>
     <string name="home_tab_recent">हाल ही में</string>

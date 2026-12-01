@@ -26,6 +26,17 @@ class Preferences(private val prefMan: SharedPreferences) {
     init {
         migrateLegacyKey("spaceBetweenPagesKey", spaceBetweenPagesKey)
         migrateLegacyKey("alwaysHorizontalKey", alwaysHorizontalKey)
+        removeRetiredKeys(retiredKeys)
+    }
+
+    private fun removeRetiredKeys(keys: List<String>) {
+        val present = keys.filter(prefMan::contains)
+        if (present.isEmpty()) {
+            return
+        }
+        val editor = prefMan.edit()
+        present.forEach(editor::remove)
+        editor.apply()
     }
 
     private fun migrateLegacyKey(legacyKey: String, key: String) {
@@ -171,10 +182,10 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val alwaysOpenAtFirstPageKey = "alwaysOpenAtFirstPage"
         const val autoFullScreenKey = "autoFullScreenSwitch"
         const val rememberFullscreenSettingsKey = "rememberFullscreenSettings"
-        const val savedFullscreenZoomLockKey = "savedFullscreenZoomLock"
-        const val savedFullscreenHorizontalLockKey = "savedFullscreenHorizontalLock"
-        const val savedFullscreenRotationLockKey = "savedFullscreenRotationLock"
-        const val savedFullscreenBrightnessKey = "savedFullscreenBrightness"
+        internal val retiredKeys = listOf(
+            "savedFullscreenZoomLock", "savedFullscreenHorizontalLock",
+            "savedFullscreenRotationLock", "savedFullscreenBrightness",
+        )
         const val alwaysHorizontalKey = "alwaysHorizontal"
         const val scrollSpeedKey = "scrollSpeed"
         const val listFilterKey = "listFilter"
@@ -309,7 +320,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeTitleEllipsizeDefault = "END"
         const val tableOfContentsBordersDefault = false
         const val homeBadgeDefault = true
-        const val homeSortDefault = "NAME"
+        const val homeSortDefault = "DATE_MODIFIED"
         const val homeFolderSortDefault = "NAME"
         const val homeSortReversedDefault = false
         const val libraryFilterDefault = "NONE"
@@ -377,7 +388,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey, tableOfContentsBordersKey,
                 homeSortReversedKey, homeFolderSortReversedKey, showJumpBackPopupKey,
-                rememberFullscreenSettingsKey, savedFullscreenZoomLockKey, savedFullscreenHorizontalLockKey,
+                rememberFullscreenSettingsKey,
             ).forEach { put(it, kindBoolean) }
             listOf(
                 hideDelayKey, goToPageGridColumnsKey, scrollSpeedKey, homeListTitleLinesKey,
@@ -389,7 +400,6 @@ class Preferences(private val prefMan: SharedPreferences) {
             ).forEach { put(it, kindLong) }
             listOf(
                 partSizeKey, maxZoomKey, textModeFontSizeKey, textModeLineSpacingKey,
-                savedFullscreenBrightnessKey,
             ).forEach { put(it, kindFloat) }
             listOf(
                 interfaceThemeKey, pdfPagesThemeKey, primaryButtonActionKey,
@@ -402,7 +412,6 @@ class Preferences(private val prefMan: SharedPreferences) {
                 webSearchEngineKey, webSearchCustomUrlKey,
                 importResultPendingKey, textModeThemeKey, textModeFontFamilyKey,
                 sharedCopyModeKey, pageBackgroundModeKey, colorThemeKey, highlightAuthorKey,
-                savedFullscreenRotationLockKey,
             ).forEach { put(it, kindString) }
             listOf(
                 fullScreenOverlayActionsKey, bottomBarActionsKey, readerMenuQuickActionsKey, scanLocationsKey,
@@ -567,11 +576,6 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getAutoFullScreen() = safeGetBoolean(autoFullScreenKey, autoFullScreenDefault)
     fun getRememberFullscreenSettings() =
         safeGetBoolean(rememberFullscreenSettingsKey, rememberFullscreenSettingsDefault)
-    fun getSavedFullscreenZoomLock() = safeGetBoolean(savedFullscreenZoomLockKey, false)
-    fun getSavedFullscreenHorizontalLock() = safeGetBoolean(savedFullscreenHorizontalLockKey, false)
-    fun getSavedFullscreenRotationLock() = safeGetString(savedFullscreenRotationLockKey, null)
-    fun getSavedFullscreenBrightness(): Float? =
-        safeGetFloat(savedFullscreenBrightnessKey, -1f).takeIf { prefMan.contains(savedFullscreenBrightnessKey) }
     fun getAlwaysHorizontal() = safeGetBoolean(alwaysHorizontalKey, alwaysHorizontalDefault)
     fun getEnableReloadButton() = safeGetBoolean(enableReloadButtonKey, enableReloadButtonDefault)
     fun getPrimaryButtonAction() = safeGetString(
@@ -773,46 +777,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setOpenPdfsInSeparateWindows(value: Boolean) = prefMan.edit().putBoolean(openPdfsInSeparateWindowsKey, value).apply()
     fun setOpenFullMenu(value: Boolean) = prefMan.edit().putBoolean(openFullMenuKey, value).apply()
     fun setAutoFullScreen(value: Boolean) = prefMan.edit().putBoolean(autoFullScreenKey, value).apply()
-    fun setRememberFullscreenSettings(value: Boolean) {
-        prefMan.edit().putBoolean(rememberFullscreenSettingsKey, value).apply()
-        if (!value) {
-            clearSavedFullscreenSettings()
-        }
-    }
-
-    fun setSavedFullscreenSettings(zoomLock: Boolean, horizontalLock: Boolean, rotationLock: String?, brightness: Float?) {
-        val editor = prefMan.edit()
-        if (zoomLock) {
-            editor.putBoolean(savedFullscreenZoomLockKey, true)
-        } else {
-            editor.remove(savedFullscreenZoomLockKey)
-        }
-        if (horizontalLock) {
-            editor.putBoolean(savedFullscreenHorizontalLockKey, true)
-        } else {
-            editor.remove(savedFullscreenHorizontalLockKey)
-        }
-        if (rotationLock != null) {
-            editor.putString(savedFullscreenRotationLockKey, rotationLock)
-        } else {
-            editor.remove(savedFullscreenRotationLockKey)
-        }
-        if (brightness != null) {
-            editor.putFloat(savedFullscreenBrightnessKey, brightness)
-        } else {
-            editor.remove(savedFullscreenBrightnessKey)
-        }
-        editor.apply()
-    }
-
-    fun clearSavedFullscreenSettings() {
-        prefMan.edit()
-            .remove(savedFullscreenZoomLockKey)
-            .remove(savedFullscreenHorizontalLockKey)
-            .remove(savedFullscreenRotationLockKey)
-            .remove(savedFullscreenBrightnessKey)
-            .apply()
-    }
+    fun setRememberFullscreenSettings(value: Boolean) = prefMan.edit().putBoolean(rememberFullscreenSettingsKey, value).apply()
     fun setAlwaysHorizontal(value: Boolean) = prefMan.edit().putBoolean(alwaysHorizontalKey, value).apply()
     fun setHideButtonsLabels(value: Boolean) = prefMan.edit().putBoolean(hideButtonsLabelsKey, value).apply()
     fun setFullScreenInfoShowTime(value: Boolean) = prefMan.edit().putBoolean(fullScreenInfoShowTimeKey, value).apply()

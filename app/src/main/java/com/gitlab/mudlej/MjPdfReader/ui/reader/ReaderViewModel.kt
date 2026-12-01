@@ -127,6 +127,8 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         doc.pageRangeStart = 0
         doc.pageRangeEnd = 0
         doc.autoScrollSpeed = null
+        doc.fullscreenSettings = null
+        doc.fullscreenSettingsLoaded = false
         doc.readingDirectionResolved = false
         doc.readingDirectionOverride = null
         doc.detectedReadingDirection = null
@@ -170,6 +172,8 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         out.putBoolean(PDF.isFullScreenToggledKey, isFullScreenToggled)
         out.putBoolean(PDF.incognitoKey, incognito)
         doc.autoScrollSpeed?.let { out.putInt(PDF.autoScrollSpeedKey, it) }
+        doc.fullscreenSettings?.let { out.putString(PDF.fullscreenSettingsKey, it) }
+        out.putBoolean(KEY_FULLSCREEN_SETTINGS_LOADED, doc.fullscreenSettingsLoaded)
         out.putBoolean(PDF.cropMarginsEnabledKey, cropMarginsEnabled)
         pendingViewState?.let { viewState ->
             out.putBoolean(PDF.viewStateSavedKey, true)
@@ -230,6 +234,8 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         incognito = saved.getBoolean(PDF.incognitoKey, false)
         doc.autoScrollSpeed = saved.takeIf { it.containsKey(PDF.autoScrollSpeedKey) }
             ?.getInt(PDF.autoScrollSpeedKey)
+        doc.fullscreenSettings = saved.getString(PDF.fullscreenSettingsKey)
+        doc.fullscreenSettingsLoaded = saved.getBoolean(KEY_FULLSCREEN_SETTINGS_LOADED, false)
         cropMarginsEnabled = saved.getBoolean(PDF.cropMarginsEnabledKey, false)
         if (saved.getBoolean(PDF.viewStateSavedKey, false)) {
             pendingViewState = PDFView.ViewState(
@@ -278,6 +284,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
 
     private companion object {
         const val KEY_READING_DIRECTION_RESOLVED = "readingDirectionResolved"
+        const val KEY_FULLSCREEN_SETTINGS_LOADED = "fullscreenSettingsLoaded"
         const val KEY_REVALIDATE_DOCUMENT = "revalidateDocumentOnLoad"
         const val STATE_KEY = "readerViewModelState"
         const val KEY_LOADED_ANNOTATION_URI = "loadedAnnotationDocumentUri"

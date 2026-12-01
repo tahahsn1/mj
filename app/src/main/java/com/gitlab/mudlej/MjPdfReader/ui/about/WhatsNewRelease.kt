@@ -3,9 +3,11 @@
 package com.gitlab.mudlej.MjPdfReader.ui.about
 
 internal const val VERSION_3_VERSION_CODE = 57
+internal const val VERSION_3_2_VERSION_CODE = 59
 
 internal enum class WhatsNewRelease {
     VERSION_3,
+    VERSION_3_2,
     CURRENT,
 }
 
@@ -16,12 +18,9 @@ internal fun whatsNewReleaseForUpgrade(
     if (lastSeenVersionCode >= currentVersionCode) {
         return null
     }
-    return if (
-        lastSeenVersionCode < VERSION_3_VERSION_CODE &&
-        currentVersionCode >= VERSION_3_VERSION_CODE
-    ) {
-        WhatsNewRelease.VERSION_3
-    } else {
-        WhatsNewRelease.CURRENT
+    return when {
+        lastSeenVersionCode < VERSION_3_VERSION_CODE -> WhatsNewRelease.VERSION_3
+        lastSeenVersionCode < VERSION_3_2_VERSION_CODE -> WhatsNewRelease.VERSION_3_2
+        else -> WhatsNewRelease.CURRENT
     }
 }

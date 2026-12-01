@@ -14,8 +14,10 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.data.Records
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -63,6 +65,7 @@ class OrientationTest : ViewTestCase() {
         seedLongOverlayDelay()
         for (start in listOf(Configuration.ORIENTATION_PORTRAIT, Configuration.ORIENTATION_LANDSCAPE)) {
             val file = openReader()
+            val fileHash = reader.awaitFileHashResolved()
             if (start == Configuration.ORIENTATION_LANDSCAPE) {
                 TestEnvironment.uiDevice.setOrientationLeft()
             } else {
@@ -72,6 +75,9 @@ class OrientationTest : ViewTestCase() {
             lockToLandscape()
 
             finishReader()
+            Records.awaitRow(fileHash, "leaving the reader in fullscreen stores the rotation lock") {
+                it?.fullscreenSettings?.contains(ROTATION_LANDSCAPE_PAIR) == true
+            }
             launchAt(file)
 
             awaitRequestedOrientation(
@@ -100,10 +106,9 @@ class OrientationTest : ViewTestCase() {
         val orientationKeys = SettingsSeeder.preferences.all.keys.filter {
             it.contains("orient", ignoreCase = true) || it.contains("rotat", ignoreCase = true)
         }
-        assertEquals(
-            "the only key holding an orientation lock is the saved fullscreen configuration",
-            listOf(Preferences.savedFullscreenRotationLockKey),
-            orientationKeys,
+        assertTrue(
+            "no preference may hold an orientation lock, but the store holds $orientationKeys",
+            orientationKeys.isEmpty(),
         )
     }
 
@@ -211,5 +216,9 @@ class OrientationTest : ViewTestCase() {
             timeoutMs = Await.LONG_TIMEOUT_MS,
             read = { ViewUi.configurationOrientation() },
         ) { it == expected }
+    }
+
+    private companion object {
+        const val ROTATION_LANDSCAPE_PAIR = "rotation=LANDSCAPE"
     }
 }

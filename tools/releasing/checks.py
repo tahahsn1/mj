@@ -13,7 +13,9 @@ PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?[-#+0,(]*\d*(?:\.\d+)?([a-zA-Z%])")
 README_BADGE = re.compile(r"badge/Version-([0-9.]+)-")
 README_FEATURE_HEADING = re.compile(r"^## What's new in ([0-9.]+)\s*$", re.MULTILINE)
 CHANGELOG_HEADING = re.compile(r"^\* ([0-9]+\.[0-9]+\.[0-9]+)\s*$", re.MULTILINE)
-WHATS_NEW_INTRO = "whats_new_intro"
+WHATS_NEW_PREFIX = "whats_new_"
+WHATS_NEW_ACTIVITY = (project.REPOSITORY_ROOT / "app" / "src" / "main" / "java" / "com" / "gitlab" / "mudlej"
+                      / "MjPdfReader" / "ui" / "about" / "WhatsNewActivity.kt")
 
 
 def check_versions(version: Version, gradle_text: str, changelog_text: str, readme_text: str) -> list[str]:
@@ -174,20 +176,29 @@ def string_value(path: Path, name: str, text: str | None = None) -> str | None:
     return None
 
 
-def check_whats_new(previous_tag: str | None, resources_root: Path, previous_text) -> list[str]:
-    if previous_tag is None:
-        return []
+def whats_new_strings(text: str) -> dict[str, str]:
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError:
+        return {}
+    return {element.get("name"): text_of(element) for element in root.iter("string")
+            if element.get("name", "").startswith(WHATS_NEW_PREFIX)}
+
+
+def check_whats_new(version: Version, previous_tag: str | None, resources_root: Path, previous_text,
+                    activity_text: str) -> list[str]:
     problems = []
-    for directory in [resources_root / "values", *locale_directories(resources_root)]:
-        strings = directory / "strings.xml"
-        old_text = previous_text(strings)
-        if old_text is None:
-            continue
-        old = string_value(strings, WHATS_NEW_INTRO, old_text)
-        new = string_value(strings, WHATS_NEW_INTRO)
-        if old is not None and old == new:
-            problems.append(f"{directory.name} {WHATS_NEW_INTRO} is unchanged since {previous_tag}, "
-                            f"What's New still describes the last release")
+    page = f"v{version.feature_line}.0-release"
+    linked = re.search(r'CURRENT_RELEASE_URL\s*=\s*"([^"]*)"', activity_text)
+    if linked is None or not linked.group(1).rstrip("/").endswith(page):
+        problems.append(f"WhatsNewActivity.kt does not link the {page} page")
+    if previous_tag is None:
+        return problems
+    strings = resources_root / "values" / "strings.xml"
+    old_text = previous_text(strings)
+    if old_text is not None and whats_new_strings(old_text) == whats_new_strings(strings.read_text(encoding="utf-8")):
+        problems.append(f"the What's New strings are unchanged since {previous_tag}, "
+                        f"What's New still describes the last release")
     return problems
 
 
@@ -214,6 +225,7 @@ def run_all(publishing: bool = False) -> list[str]:
     problems += check_changelog_entry(version, changelog)
     problems += check_store_notes(version, project.FASTLANE)
     problems += check_strings(project.RESOURCES)
-    problems += check_whats_new(previous, project.RESOURCES,
-                                lambda path: project.file_at(previous, path) if previous else None)
+    problems += check_whats_new(version, previous, project.RESOURCES,
+                                lambda path: project.file_at(previous, path) if previous else None,
+                                WHATS_NEW_ACTIVITY.read_text(encoding="utf-8"))
     return problems

@@ -289,6 +289,10 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
                         )
                 )
             },
+            onFullRescan = {
+                rendering.invalidateAvailability()
+                libraryScanner.refresh(ScanRefreshReason.FULL_RESCAN)
+            },
         )
         return initialAccess
     }
@@ -396,10 +400,6 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             onShowStats = { rendering.showStats() },
             hasFullAccess = { permissionManager.hasFullAccess() },
             onScanLocations = { scanSetupDialog.show() },
-            onFullRescan = {
-                rendering.invalidateAvailability()
-                libraryScanner.refresh(ScanRefreshReason.FULL_RESCAN)
-            },
         )
         onBackPressedDispatcher.addCallback(this, homeBackCallback)
         binding.searchBar.inflateMenu(R.menu.home_search_bar)

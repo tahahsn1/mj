@@ -47,8 +47,16 @@
     <string name="privacy">Privacy Policy</string>
 
     <string name="whats_new_title">What\'s New</string>
-    <string name="whats_new_intro">A new look and many of your requests: a full redesign, Text Mode with images, notes anywhere on a page and a smarter library.</string>
-    <string name="whats_new_v3_intro">The largest update so far. A new home screen, annotation tools, and a rework of nearly every part of the app.</string>
+    <string name="whats_new_release_link">Visit the official release page</string>
+    <string name="whats_new_section_update">In this update</string>
+    <string name="whats_new_fullscreen_memory_title">Fullscreen remembers each PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Each PDF keeps its own rotation, locks, zoom, Hide Margins and Auto Scroll, and offers them back when you enter fullscreen again.</string>
+    <string name="whats_new_newest_first_title">Newest first</string>
+    <string name="whats_new_newest_first_body">The Library lists your newest PDFs first, unless you picked another order.</string>
+    <string name="whats_new_one_scan_title">One Scan button</string>
+    <string name="whats_new_one_scan_body">Scan for PDFs in the Library Menu now holds Full rescan too.</string>
+    <string name="whats_new_update_fixes_title">Fixes</string>
+    <string name="whats_new_update_fixes_body">Dark pages show their edges in dark themes, and scanning chosen folders after the whole device finds every PDF in them.</string>
     <string name="whats_new_section_reading">Reading</string>
     <string name="whats_new_section_performance">Performance and fixes</string>
     <string name="whats_new_fixes_title">A long list of fixes</string>
@@ -110,7 +118,7 @@
     <string name="features_home_search_title">Search everything</string>
     <string name="features_home_search_body">The home search covers your whole device.\nLibrary matches are listed first, PDFs you never opened after them.</string>
     <string name="features_home_scan_title">Scanning you control</string>
-    <string name="features_home_scan_body">Scan the whole device or only folders you pick.\nChange it any time under Scan locations in the home menu.\nThe library then keeps itself up to date automatically.</string>
+    <string name="features_home_scan_body">Scan the whole device or only folders you pick.\nChange it any time with Scan for PDFs in the Library Menu.\nThe library then keeps itself up to date automatically.</string>
     <string name="features_home_hidden_title">Hidden books</string>
     <string name="features_home_hidden_body">Hide a book to remove it from the library without touching the file.\nHidden books remain listed in the Reading History screen.</string>
     <string name="features_home_stats_title">Library stats</string>
@@ -139,7 +147,7 @@
     <string name="features_reading_text_mode_title">Text Mode</string>
     <string name="features_reading_text_mode_body">Extracts the text and reflows it into clean paragraphs with headings, code, bold and italic text.\nImages, charts and scanned pages show inline, and a tap opens them full screen.\nRepeating page headers and footers are hidden.\nFont size, colors, line length and paragraph joining are configurable.\nOpen in Text Mode by Default makes it the standard view.</string>
     <string name="features_reading_fullscreen_title">Fullscreen</string>
-    <string name="features_reading_fullscreen_body">Distraction free, edge to edge reading with an overlay of quick buttons including a brightness slider, Zoom Lock, Share and Print.\nRemember Fullscreen Settings offers to restore your last locks and brightness.\nOpen in Fullscreen switches to it automatically.</string>
+    <string name="features_reading_fullscreen_body">Distraction free, edge to edge reading with an overlay of quick buttons including a brightness slider, Zoom Lock, Share and Print.\nRemember Fullscreen Settings offers to restore each PDF\'s own locks, zoom, margins and auto scroll.\nOpen in Fullscreen switches to it automatically.</string>
     <string name="features_reading_info_card_title">Scrolling Info Card</string>
     <string name="features_reading_info_card_body">A small card with the time, page number and reading percentage shows while scrolling and in fullscreen.\nChoose exactly what it displays in the settings.</string>
     <string name="features_reading_goto_title">Go To Page</string>
@@ -849,7 +857,7 @@
     <string name="auto_full_screen">Open in Fullscreen</string>
     <string name="auto_full_screen_summary">Enter fullscreen automatically when opening a document.</string>
     <string name="remember_fullscreen_settings">Remember Fullscreen Settings</string>
-    <string name="remember_fullscreen_settings_summary">Offer to bring back your last fullscreen locks and brightness when entering fullscreen.</string>
+    <string name="remember_fullscreen_settings_summary">Offer to bring back each PDF\'s own fullscreen settings when you enter fullscreen in it again.</string>
     <string name="fullscreen_memory_restore_prompt">Restore %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Rotation Lock</string>
@@ -924,7 +932,6 @@
     <string name="home_scan_locations_title">Scan locations</string>
     <string name="home_scan_locations_save">Save</string>
     <string name="home_scan_locations_up">Up</string>
-    <string name="home_menu_scan_locations">Scan locations</string>
     <string name="home_menu_full_rescan">Full rescan</string>
     <string name="home_search_hint">Search your library</string>
     <string name="home_tab_recent">Recent</string>

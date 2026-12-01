@@ -12,6 +12,7 @@ class ScanSetupDialog(
     private val pref: Preferences,
     private val onWholeDeviceChosen: () -> Unit,
     private val onPickLocationsChosen: () -> Unit,
+    private val onFullRescan: () -> Unit,
 ) {
 
     fun show() {
@@ -29,6 +30,7 @@ class ScanSetupDialog(
                 if (selected == 0) onWholeDeviceChosen() else onPickLocationsChosen()
             }
             .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.home_menu_full_rescan) { _, _ -> onFullRescan() }
             .show()
     }
 }
