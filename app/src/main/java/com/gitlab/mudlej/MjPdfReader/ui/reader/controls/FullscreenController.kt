@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.reader.controls
 
+import android.graphics.PointF
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
@@ -103,13 +104,19 @@ internal class FullscreenController(
         }
         if (settings.zoomLock) {
             binding.pdfView.post {
-                settings.zoom?.let { zoom -> binding.pdfView.zoomWithAnimation(zoom) }
+                settings.zoom?.let(::zoomAroundCenter)
                 zoomSwipeLockController.disableZooming()
             }
         }
         if (settings.autoScroll) {
             autoScrollManager.resume()
         }
+    }
+
+    private fun zoomAroundCenter(zoom: Float) {
+        val pdfView = binding.pdfView
+        pdfView.zoomCenteredTo(zoom.coerceIn(pdfView.minZoom, pdfView.maxZoom), PointF(pdfView.width / 2f, pdfView.height / 2f))
+        pdfView.loadPages()
     }
 
     private fun currentSettings() = FullscreenSettings(

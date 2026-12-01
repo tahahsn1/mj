@@ -73,11 +73,11 @@ class OrientationTest : ViewTestCase() {
             }
             awaitConfigurationOrientation(start)
             lockToLandscape()
-            Records.awaitRow(fileHash, "the record stores the rotation lock") {
-                it?.fullscreenSettings?.contains(ROTATION_LANDSCAPE_PAIR) == true
-            }
 
             finishReader()
+            Records.awaitRow(fileHash, "leaving the reader in fullscreen stores the rotation lock") {
+                it?.fullscreenSettings?.contains(ROTATION_LANDSCAPE_PAIR) == true
+            }
             launchAt(file)
 
             awaitRequestedOrientation(

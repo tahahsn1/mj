@@ -618,9 +618,15 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
-    suspend fun setFullscreenSettings(fileHash: String, settings: String?) {
-        safeWrite {
-            database.pdfRecordDao().updateFullscreenSettings(fileHash, settings)
+    suspend fun setFullscreenSettings(
+        fileHash: String,
+        settings: String?,
+        order: Long = nextFullscreenSettingsOrder(),
+    ) {
+        fullscreenSettingsWriteOrder.writeIfNewest(fileHash, order) {
+            safeWrite {
+                database.pdfRecordDao().updateFullscreenSettings(fileHash, settings)
+            }
         }
     }
 
@@ -660,6 +666,10 @@ class PdfRepository(private val database: AppDatabase) {
         private const val DELETE_CHUNK = 500
         private val positionWriteOrder = PositionWriteOrder()
 
+        private val fullscreenSettingsWriteOrder = PositionWriteOrder()
+
         fun nextPositionOrder(): Long = positionWriteOrder.next()
+
+        fun nextFullscreenSettingsOrder(): Long = fullscreenSettingsWriteOrder.next()
     }
 }

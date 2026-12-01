@@ -482,7 +482,8 @@ class ReaderComposition(
                 doc.fullscreenSettings = value
                 val hash = doc.fileHash
                 if (hash != null && historyPolicy.canRecord()) {
-                    backgroundSaveScope.launch { pdfRepository.setFullscreenSettings(hash, value) }
+                    val order = PdfRepository.nextFullscreenSettingsOrder()
+                    backgroundSaveScope.launch { pdfRepository.setFullscreenSettings(hash, value, order) }
                 }
             },
         ),

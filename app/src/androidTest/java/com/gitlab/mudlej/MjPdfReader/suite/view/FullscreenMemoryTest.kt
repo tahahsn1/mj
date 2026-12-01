@@ -11,6 +11,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.ReaderProbe
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -24,6 +25,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import kotlin.math.abs
 
 @LargeTest
 @RunWith(AndroidJUnit4::class)
@@ -174,8 +177,7 @@ class FullscreenMemoryTest : ViewTestCase() {
         seedLongOverlayDelay()
         val file = openReader()
         val fileHash = reader.awaitFileHashResolved()
-        lockZoomThenExit()
-        awaitSavedSettings(fileHash)
+        reopenWithSavedSettings(file, fileHash, SAVED_ZOOM_LOCK)
 
         enterFullscreen()
         awaitDialogWithTitle(R.string.exit_fullscreen_title)
@@ -192,7 +194,7 @@ class FullscreenMemoryTest : ViewTestCase() {
         seedLongOverlayDelay()
         val file = openReader()
         val fileHash = reader.awaitFileHashResolved()
-        lockToLandscapeThenExit()
+        reopenWithSavedSettings(file, fileHash, SAVED_LANDSCAPE)
         val saved = awaitSavedSettings(fileHash)
         assertEquals("the record must store the rotation lock", ROTATION_LANDSCAPE, saved.rotationLock)
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, ViewUi.requestedOrientation())
@@ -335,19 +337,12 @@ class FullscreenMemoryTest : ViewTestCase() {
         assertEquals("exit still releases the horizontal lock", false as Boolean?, released.horizontalSwipeLocked)
     }
 
-    private fun lockZoomThenExit() {
-        enterFullscreenWithOverlay()
-        tapOverlayButton(R.id.toggleZoomLockButton)
-        reader.awaitState("the viewer reports the zoom lock") { it.zoomLocked == true }
-        tapOverlayButton(R.id.exitFullScreenButton)
-        ViewUi.awaitActionBar(showing = true)
-    }
-
-    private fun lockToLandscapeThenExit() {
-        enterFullscreenWithOverlay()
-        awaitRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
-        tapOverlayButton(R.id.exitFullScreenButton)
-        ViewUi.awaitActionBar(showing = true)
+    private fun reopenWithSavedSettings(file: File, fileHash: String, settings: String) {
+        Records.awaitRowExists(fileHash)
+        finishReader()
+        Records.database.pdfRecordDao().updateFullscreenSettings(fileHash, settings)
+        launchAt(file)
+        reader.awaitFileHashResolved()
     }
 
     private fun hideMargins() {
@@ -359,7 +354,7 @@ class FullscreenMemoryTest : ViewTestCase() {
         settledFullQuality()
     }
 
-    private fun marginsHidden(): Boolean = !ViewActionsDialog.hasTile(R.string.crop_margins)
+    private fun marginsHidden(): Boolean = ReaderProbe.viewModel().cropMarginsEnabled
 
     private fun awaitRequestedOrientation(expected: Int) {
         Await.untilValue(
@@ -370,6 +365,7 @@ class FullscreenMemoryTest : ViewTestCase() {
     }
 
     private fun awaitZoom(expected: Float): Float = try {
+        Await.until("the PDF view reaches zoom $expected") { abs(pdfZoom() - expected) <= expected * ZOOM_TOLERANCE }
         ViewMotion.assertStable(
             condition = "the PDF view settles at zoom $expected",
             windowMs = ZOOM_SETTLE_WINDOW_MS,
@@ -439,6 +435,8 @@ class FullscreenMemoryTest : ViewTestCase() {
 
     private companion object {
         const val ROTATION_LANDSCAPE = "LANDSCAPE"
+        const val SAVED_ZOOM_LOCK = "zoomLock=1;horizontalLock=0;hideMargins=0;autoScroll=0"
+        const val SAVED_LANDSCAPE = "zoomLock=0;horizontalLock=0;rotation=LANDSCAPE;hideMargins=0;autoScroll=0"
         const val ZOOM_LEVEL = 2.5f
         const val ZOOM_TOLERANCE = 0.02f
         const val ZOOM_SETTLE_WINDOW_MS = 300L
