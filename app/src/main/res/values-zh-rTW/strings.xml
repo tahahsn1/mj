@@ -105,7 +105,7 @@
     <string name="features_home_search_title">搜尋所有內容</string>
     <string name="features_home_search_body">首頁搜尋涵蓋整個裝置。\n書庫中符合的項目會先列出，接著才是您從未開啟過的 PDF。</string>
     <string name="features_home_scan_title">自訂掃描範圍</string>
-    <string name="features_home_scan_body">掃描整個裝置，或只掃描您選擇的資料夾。\n隨時可在首頁選單的「掃描位置」中變更。\n之後書庫會自動保持最新狀態。</string>
+    <string name="features_home_scan_body">掃描整個裝置，或只掃描您選擇的資料夾。\n隨時可透過書庫選單中的掃描 PDF 變更。\n之後書庫會自動保持最新狀態。</string>
     <string name="features_home_hidden_title">隱藏的書籍</string>
     <string name="features_home_hidden_body">隱藏書籍可將其從書庫中移除，但不會動到檔案本身。\n隱藏的書籍仍會列在「閱讀記錄」畫面中。</string>
     <string name="features_home_stats_title">書庫統計</string>

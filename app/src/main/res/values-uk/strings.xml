@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Шукайте все</string>
     <string name="features_home_search_body">Пошук з домівки охоплює весь ваш пристрій.\nЗбіги з бібліотеки перелічуються першими, а PDF, які ви ніколи не відкривали, після них.</string>
     <string name="features_home_scan_title">Сканування під вашим контролем</string>
-    <string name="features_home_scan_body">Скануйте весь пристрій або лише вибрані вами теки.\nЗмінюйте це будь-коли в розділі «Місця сканування» в меню домівки.\nБібліотека потім автоматично підтримує себе в актуальному стані.</string>
+    <string name="features_home_scan_body">Скануйте весь пристрій або лише вибрані вами теки.\nЗмінюйте це будь-коли за допомогою пункту «Сканувати PDF» у «Меню бібліотеки».\nБібліотека потім автоматично підтримує себе в актуальному стані.</string>
     <string name="features_home_hidden_title">Приховані книги</string>
     <string name="features_home_hidden_body">Приховайте книгу, щоб прибрати її з бібліотеки, не торкаючись файлу.\nПриховані книги залишаються в списку на екрані історії читання.</string>
     <string name="features_home_stats_title">Статистика бібліотеки</string>

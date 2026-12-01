@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Doorzoek alles</string>
     <string name="features_home_search_body">De zoekfunctie op het startscherm doorzoekt je hele apparaat.\nTreffers uit de bibliotheek staan bovenaan, PDF\'s die je nog nooit hebt geopend daaronder.</string>
     <string name="features_home_scan_title">Scannen dat jij bepaalt</string>
-    <string name="features_home_scan_body">Scan het hele apparaat of alleen de mappen die je kiest.\nWijzig dit op elk moment bij Scanlocaties in het startmenu.\nDe bibliotheek houdt zichzelf daarna automatisch bijgewerkt.</string>
+    <string name="features_home_scan_body">Scan het hele apparaat of alleen de mappen die je kiest.\nWijzig dit op elk moment met Scannen naar PDF\'s in het Bibliotheekmenu.\nDe bibliotheek houdt zichzelf daarna automatisch bijgewerkt.</string>
     <string name="features_home_hidden_title">Verborgen boeken</string>
     <string name="features_home_hidden_body">Verberg een boek om het uit de bibliotheek te halen zonder het bestand aan te raken.\nVerborgen boeken blijven vermeld in het scherm Leesgeschiedenis.</string>
     <string name="features_home_stats_title">Bibliotheekstatistieken</string>

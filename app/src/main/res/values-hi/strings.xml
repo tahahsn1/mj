@@ -105,7 +105,7 @@
     <string name="features_home_search_title">सब कुछ खोजें</string>
     <string name="features_home_search_body">होम खोज आपके पूरे डिवाइस को कवर करती है।\nलाइब्रेरी के मिलान पहले सूचीबद्ध होते हैं, उनके बाद वे PDF जिन्हें आपने कभी नहीं खोला।</string>
     <string name="features_home_scan_title">स्कैनिंग जो आप नियंत्रित करते हैं</string>
-    <string name="features_home_scan_body">पूरे डिवाइस को स्कैन करें या केवल उन फ़ोल्डरों को जिन्हें आप चुनते हैं।\nहोम मेनू में स्कैन स्थान के तहत इसे कभी भी बदलें।\nफिर लाइब्रेरी खुद को स्वचालित रूप से अद्यतन रखती है।</string>
+    <string name="features_home_scan_body">पूरे डिवाइस को स्कैन करें या केवल उन फ़ोल्डरों को जिन्हें आप चुनते हैं।\nलाइब्रेरी मेनू में PDF के लिए स्कैन करें से इसे कभी भी बदलें।\nफिर लाइब्रेरी खुद को स्वचालित रूप से अद्यतन रखती है।</string>
     <string name="features_home_hidden_title">छुपी हुई किताबें</string>
     <string name="features_home_hidden_body">फ़ाइल को छुए बिना किसी किताब को लाइब्रेरी से हटाने के लिए उसे छुपाएं।\nछुपी हुई किताबें पढ़ने का इतिहास स्क्रीन में सूचीबद्ध रहती हैं।</string>
     <string name="features_home_stats_title">लाइब्रेरी आँकड़े</string>

@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Szukaj wszystkiego</string>
     <string name="features_home_search_body">Wyszukiwanie z ekranu głównego obejmuje całe urządzenie.\nNajpierw wyświetlane są trafienia z biblioteki, a po nich pliki PDF, których nigdy nie otwierałeś.</string>
     <string name="features_home_scan_title">Skanowanie pod Twoją kontrolą</string>
-    <string name="features_home_scan_body">Skanuj całe urządzenie lub tylko wybrane foldery.\nZmień to w dowolnym momencie w sekcji Lokalizacje skanowania w menu głównym.\nBiblioteka aktualizuje się później automatycznie.</string>
+    <string name="features_home_scan_body">Skanuj całe urządzenie lub tylko wybrane foldery.\nZmień to w dowolnym momencie za pomocą opcji Skanuj w poszukiwaniu plików PDF w Menu biblioteki.\nBiblioteka aktualizuje się później automatycznie.</string>
     <string name="features_home_hidden_title">Ukryte książki</string>
     <string name="features_home_hidden_body">Ukryj książkę, aby usunąć ją z biblioteki bez naruszania pliku.\nUkryte książki nadal widnieją na ekranie Historia czytania.</string>
     <string name="features_home_stats_title">Statystyki biblioteki</string>

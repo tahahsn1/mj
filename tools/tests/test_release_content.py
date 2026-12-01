@@ -176,6 +176,11 @@ class WhatsNewTest(unittest.TestCase):
         problems = self.problems("3.3.0", self.OLD.replace("Old", "New"))
         self.assertEqual(problems, ["WhatsNewActivity.kt does not link the v3.3.0-release page"])
 
+    def test_the_page_named_only_outside_the_release_url_fails(self):
+        activity = self.LINKED + '\nval note = "v3.3.0-release"'
+        problems = self.problems("3.3.0", self.OLD.replace("Old", "New"), activity)
+        self.assertEqual(problems, ["WhatsNewActivity.kt does not link the v3.3.0-release page"])
+
 
 if __name__ == "__main__":
     unittest.main()

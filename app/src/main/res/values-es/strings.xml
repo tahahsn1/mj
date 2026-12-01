@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Buscar en todo</string>
     <string name="features_home_search_body">La búsqueda de inicio cubre todo su dispositivo.\nLas coincidencias de la biblioteca se listan primero, y los PDF que nunca ha abierto después.</string>
     <string name="features_home_scan_title">Escaneo bajo su control</string>
-    <string name="features_home_scan_body">Escanee todo el dispositivo o solo las carpetas que elija.\nCámbielo en cualquier momento en Ubicaciones de escaneo en el menú de inicio.\nLa biblioteca luego se mantiene actualizada automáticamente.</string>
+    <string name="features_home_scan_body">Escanee todo el dispositivo o solo las carpetas que elija.\nCámbielo en cualquier momento con Buscar PDF en el Menú de la Biblioteca.\nLa biblioteca luego se mantiene actualizada automáticamente.</string>
     <string name="features_home_hidden_title">Libros ocultos</string>
     <string name="features_home_hidden_body">Oculte un libro para quitarlo de la biblioteca sin tocar el archivo.\nLos libros ocultos siguen apareciendo en la pantalla de Historial de Lectura.</string>
     <string name="features_home_stats_title">Estadísticas de la biblioteca</string>

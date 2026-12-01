@@ -189,7 +189,8 @@ def check_whats_new(version: Version, previous_tag: str | None, resources_root: 
                     activity_text: str) -> list[str]:
     problems = []
     page = f"v{version.feature_line}.0-release"
-    if page not in activity_text:
+    linked = re.search(r'CURRENT_RELEASE_URL\s*=\s*"([^"]*)"', activity_text)
+    if linked is None or not linked.group(1).rstrip("/").endswith(page):
         problems.append(f"WhatsNewActivity.kt does not link the {page} page")
     if previous_tag is None or project.version_parts(version.name)[2] != 0:
         return problems

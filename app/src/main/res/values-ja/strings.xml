@@ -104,7 +104,7 @@
     <string name="features_home_search_title">端末全体を検索</string>
     <string name="features_home_search_body">ホーム画面から端末全体を検索できます。\nライブラリ内の検索結果が先に表示され、その後に未閲覧のPDFが表示されます。</string>
     <string name="features_home_scan_title">スキャン範囲を指定</string>
-    <string name="features_home_scan_body">端末全体、または選んだフォルダーだけをスキャンできます。\nホームメニューの「スキャンする場所」からいつでも変更できます。\n以後、ライブラリは自動で最新の状態に保たれます。</string>
+    <string name="features_home_scan_body">端末全体、または選んだフォルダーだけをスキャンできます。\n「ライブラリメニュー」の「PDFをスキャン」からいつでも変更できます。\n以後、ライブラリは自動で最新の状態に保たれます。</string>
     <string name="features_home_hidden_title">非表示の本</string>
     <string name="features_home_hidden_body">ファイルを変更せずに、ライブラリで本を非表示にできます。\n非表示にした本も「閲覧履歴」画面には表示されます。</string>
     <string name="features_home_stats_title">ライブラリの統計</string>

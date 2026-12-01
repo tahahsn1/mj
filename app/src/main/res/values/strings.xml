@@ -109,7 +109,7 @@
     <string name="features_home_search_title">Search everything</string>
     <string name="features_home_search_body">The home search covers your whole device.\nLibrary matches are listed first, PDFs you never opened after them.</string>
     <string name="features_home_scan_title">Scanning you control</string>
-    <string name="features_home_scan_body">Scan the whole device or only folders you pick.\nChange it any time under Scan locations in the home menu.\nThe library then keeps itself up to date automatically.</string>
+    <string name="features_home_scan_body">Scan the whole device or only folders you pick.\nChange it any time with Scan for PDFs in the Library Menu.\nThe library then keeps itself up to date automatically.</string>
     <string name="features_home_hidden_title">Hidden books</string>
     <string name="features_home_hidden_body">Hide a book to remove it from the library without touching the file.\nHidden books remain listed in the Reading History screen.</string>
     <string name="features_home_stats_title">Library stats</string>

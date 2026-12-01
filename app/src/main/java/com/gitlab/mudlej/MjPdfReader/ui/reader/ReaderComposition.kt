@@ -480,6 +480,7 @@ class ReaderComposition(
             read = { doc.fullscreenSettings },
             write = { value ->
                 doc.fullscreenSettings = value
+                doc.fullscreenSettingsLoaded = true
                 val hash = doc.fileHash
                 if (hash != null && historyPolicy.canRecord()) {
                     val order = PdfRepository.nextFullscreenSettingsOrder()

@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Hledání všude</string>
     <string name="features_home_search_body">Hledání na domovské stránce prohledává celé zařízení.\nNejprve se zobrazí shody v knihovně a po nich PDF, která jste nikdy neotevřeli.</string>
     <string name="features_home_scan_title">Prohledávání pod vaší kontrolou</string>
-    <string name="features_home_scan_body">Prohledejte celé zařízení nebo jen vybrané složky.\nVolbu můžete kdykoli změnit v části Prohledávaná umístění v domovské nabídce.\nKnihovna se pak automaticky udržuje aktuální.</string>
+    <string name="features_home_scan_body">Prohledejte celé zařízení nebo jen vybrané složky.\nVolbu můžete kdykoli změnit pomocí Vyhledat soubory PDF v Nabídce knihovny.\nKnihovna se pak automaticky udržuje aktuální.</string>
     <string name="features_home_hidden_title">Skryté knihy</string>
     <string name="features_home_hidden_body">Skrytím odeberete knihu z knihovny bez změny souboru.\nSkryté knihy zůstávají uvedeny na obrazovce Historie čtení.</string>
     <string name="features_home_stats_title">Statistiky knihovny</string>

@@ -19,6 +19,7 @@ class DocumentState(
     var length: Int = 0,
     var autoScrollSpeed: Int? = null,
     var fullscreenSettings: String? = null,
+    var fullscreenSettingsLoaded: Boolean = false,
     var fileHash: String? = null,
     var readingDirectionResolved: Boolean = false,
     var readingDirectionOverride: ReadingDirection? = null,

@@ -268,7 +268,10 @@ class DocumentLoader(
                 vm.clearPositionPersistSuppression()
             }
             doc.autoScrollSpeed = doc.autoScrollSpeed ?: autoScrollSpeed
-            doc.fullscreenSettings = doc.fullscreenSettings ?: fullscreenSettings
+            if (hash != null && !doc.fullscreenSettingsLoaded) {
+                doc.fullscreenSettings = fullscreenSettings
+                doc.fullscreenSettingsLoaded = true
+            }
             doc.readingDirectionOverride = readingDirectionState.overrideDirection
             doc.detectedReadingDirection = readingDirectionState.detectedDirection
             doc.effectiveReadingDirection = readingDirectionState.effectiveDirection

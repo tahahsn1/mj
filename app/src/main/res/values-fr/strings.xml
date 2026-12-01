@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Tout rechercher</string>
     <string name="features_home_search_body">La recherche depuis l\'accueil couvre tout votre appareil.\nLes correspondances de la bibliothèque sont listées en premier, puis les PDF que vous n\'avez jamais ouverts.</string>
     <string name="features_home_scan_title">Une analyse que vous contrôlez</string>
-    <string name="features_home_scan_body">Analysez tout l\'appareil ou seulement les dossiers que vous choisissez.\nChangez-le à tout moment sous Emplacements d\'analyse dans le menu d\'accueil.\nLa bibliothèque se tient ensuite à jour automatiquement.</string>
+    <string name="features_home_scan_body">Analysez tout l\'appareil ou seulement les dossiers que vous choisissez.\nChangez-le à tout moment avec Rechercher des PDF dans le Menu de la bibliothèque.\nLa bibliothèque se tient ensuite à jour automatiquement.</string>
     <string name="features_home_hidden_title">Livres masqués</string>
     <string name="features_home_hidden_body">Masquez un livre pour le retirer de la bibliothèque sans toucher au fichier.\nLes livres masqués restent listés dans l\'écran Historique de lecture.</string>
     <string name="features_home_stats_title">Statistiques de la bibliothèque</string>

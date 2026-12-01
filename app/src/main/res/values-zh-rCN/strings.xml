@@ -105,7 +105,7 @@
     <string name="features_home_search_title">全面搜索</string>
     <string name="features_home_search_body">主页搜索覆盖整个设备。\n资料库中匹配的结果排在前面，您从未打开过的 PDF 排在后面。</string>
     <string name="features_home_scan_title">自主控制的扫描</string>
-    <string name="features_home_scan_body">扫描整个设备，或仅扫描您选择的文件夹。\n可随时在主页菜单的扫描位置中更改。\n此后资料库会自动保持最新。</string>
+    <string name="features_home_scan_body">扫描整个设备，或仅扫描您选择的文件夹。\n可随时通过资料库菜单中的扫描 PDF 更改。\n此后资料库会自动保持最新。</string>
     <string name="features_home_hidden_title">隐藏的书籍</string>
     <string name="features_home_hidden_body">隐藏一本书可将其从资料库中移除，但不会改动文件本身。\n隐藏的书籍仍会列在阅读历史屏幕中。</string>
     <string name="features_home_stats_title">资料库统计</string>

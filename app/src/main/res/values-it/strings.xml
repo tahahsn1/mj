@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Cerca ovunque</string>
     <string name="features_home_search_body">La ricerca dalla home copre l\'intero dispositivo.\nLe corrispondenze della libreria vengono elencate per prime, seguite dai PDF che non hai mai aperto.</string>
     <string name="features_home_scan_title">Scansione sotto il tuo controllo</string>
-    <string name="features_home_scan_body">Scansiona l\'intero dispositivo o solo le cartelle che scegli.\nCambia impostazione in qualsiasi momento in Posizioni di scansione nel menu home.\nLa libreria si mantiene poi aggiornata automaticamente.</string>
+    <string name="features_home_scan_body">Scansiona l\'intero dispositivo o solo le cartelle che scegli.\nCambia impostazione in qualsiasi momento con Cerca PDF nel Menu della libreria.\nLa libreria si mantiene poi aggiornata automaticamente.</string>
     <string name="features_home_hidden_title">Libri nascosti</string>
     <string name="features_home_hidden_body">Nascondi un libro per rimuoverlo dalla libreria senza toccare il file.\nI libri nascosti restano elencati nella schermata Cronologia di lettura.</string>
     <string name="features_home_stats_title">Statistiche della libreria</string>

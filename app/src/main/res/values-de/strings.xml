@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Alles durchsuchen</string>
     <string name="features_home_search_body">Die Startsuche erfasst Ihr gesamtes Gerät.\nTreffer aus der Bibliothek werden zuerst aufgelistet, nie geöffnete PDFs danach.</string>
     <string name="features_home_scan_title">Scannen unter Ihrer Kontrolle</string>
-    <string name="features_home_scan_body">Scannen Sie das gesamte Gerät oder nur ausgewählte Ordner.\nÄndern Sie dies jederzeit unter Scan-Orte im Startmenü.\nDie Bibliothek hält sich danach automatisch aktuell.</string>
+    <string name="features_home_scan_body">Scannen Sie das gesamte Gerät oder nur ausgewählte Ordner.\nÄndern Sie dies jederzeit über Nach PDFs suchen im Bibliotheksmenü.\nDie Bibliothek hält sich danach automatisch aktuell.</string>
     <string name="features_home_hidden_title">Ausgeblendete Bücher</string>
     <string name="features_home_hidden_body">Blenden Sie ein Buch aus, um es aus der Bibliothek zu entfernen, ohne die Datei zu verändern.\nAusgeblendete Bücher bleiben im Leseverlauf-Bildschirm aufgelistet.</string>
     <string name="features_home_stats_title">Bibliotheksstatistik</string>

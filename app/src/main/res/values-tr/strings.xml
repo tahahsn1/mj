@@ -105,7 +105,7 @@
     <string name="features_home_search_title">Her şeyi ara</string>
     <string name="features_home_search_body">Ana sayfa araması tüm cihazınızı kapsar.\nÖnce kitaplık eşleşmeleri, ardından hiç açmadığınız PDF\'ler listelenir.</string>
     <string name="features_home_scan_title">Kontrolünüzde tarama</string>
-    <string name="features_home_scan_body">Tüm cihazı veya yalnızca seçtiğiniz klasörleri tarayın.\nBunu ana sayfa menüsündeki Tarama konumları altından istediğiniz zaman değiştirin.\nKitaplık ardından kendini otomatik olarak güncel tutar.</string>
+    <string name="features_home_scan_body">Tüm cihazı veya yalnızca seçtiğiniz klasörleri tarayın.\nBunu Kitaplık Menüsü içindeki PDF\'leri Tara ile istediğiniz zaman değiştirin.\nKitaplık ardından kendini otomatik olarak güncel tutar.</string>
     <string name="features_home_hidden_title">Gizli kitaplar</string>
     <string name="features_home_hidden_body">Dosyaya dokunmadan kitaplıktan kaldırmak için bir kitabı gizleyin.\nGizli kitaplar Okuma Geçmişi ekranında listelenmeye devam eder.</string>
     <string name="features_home_stats_title">Kitaplık istatistikleri</string>
