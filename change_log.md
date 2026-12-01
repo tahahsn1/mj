@@ -1,3 +1,19 @@
+* 3.2.1
+  * Fullscreen:
+    * Each PDF keeps its own fullscreen settings: rotation, zoom lock with the zoom level, horizontal lock, Hide Margins and Auto Scroll.
+    * Brightness is no longer remembered, and the shared fullscreen settings from 3.2.0 are removed.
+  * Library:
+    * The Library lists the newest PDFs first when no sort was chosen. Folders View stays sorted by name.
+    * Scan for PDFs in the Library Menu holds Full rescan as a button in its dialog, in place of two separate tiles.
+  * What's New:
+    * The 3.2.0 page links the official release page, and its top card is simpler.
+  * Fixes:
+    * Dark pages show their edges in dark themes.
+    * After narrowing Scan locations from the whole device, PDFs reach the Library without a Full rescan.
+    * The keyboard opens as soon as a form text field dialog opens.
+    * The Cannot load page message no longer shows quote marks.
+    * The Russian fullscreen help names every lock.
+  * Translation updates in 16 languages from Crowdin.
 * 3.2.0
   * A new look and many of your requests. Every screen is redesigned in Material 3 Expressive, Text Mode shows images and headings, and notes can go anywhere on a page.
   * New look:

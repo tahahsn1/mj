@@ -4,15 +4,15 @@ MJ PDF is tested end to end on real Android, not mocked. The suite drives the ac
 
 ## End to end tests
 
-**1,693 end to end tests** in 381 classes, covering all 14 areas of the app:
+**1,702 end to end tests** in 381 classes, covering all 14 areas of the app:
 
 | Area | Tests | Area | Tests |
 |---|--:|---|--:|
 | History, settings and backup | 229 | Privacy and security | 110 |
-| Reader display and gestures | 188 | Reader navigation | 107 |
-| Text mode and selection | 175 | App entry and onboarding | 97 |
+| Reader display and gestures | 195 | Reader navigation | 107 |
+| Text mode and selection | 175 | App entry and onboarding | 98 |
 | Home and library | 171 | Rendering and performance | 70 |
-| Annotations and forms | 140 | Document intake | 63 |
+| Annotations and forms | 141 | Document intake | 63 |
 | Saving and produced artifacts | 122 | Localization and layout | 59 |
 | Reliability and resource use | 110 | Search | 52 |
 
@@ -26,13 +26,13 @@ In November 2026, the full suite passed five times in a row on ten emulators, wi
 
 ## Unit tests
 
-**1,979 JVM unit tests** underneath the screens, running in seconds without an emulator: 1,506 for the app, 439 for the viewer library and 34 for the PDFium bindings. They pin the decisions the end to end suite cannot reach one input at a time: page layout and coordinate math, the tile cache and render queue, crop margin detection, the backup codec and import validation, document identity hashing, search snippets, text mode reflow, reader history, settings search and the Arabic text normalization. 57 of them document suspected bugs that await a decision and are skipped until then. See [testing/jvm-tests.md](testing/jvm-tests.md).
+**1,995 JVM unit tests** underneath the screens, running in seconds without an emulator: 1,522 for the app, 439 for the viewer library and 34 for the PDFium bindings. They pin the decisions the end to end suite cannot reach one input at a time: page layout and coordinate math, the tile cache and render queue, crop margin detection, the backup codec and import validation, document identity hashing, search snippets, text mode reflow, reader history, settings search and the Arabic text normalization. 57 of them document suspected bugs that await a decision and are skipped until then. See [testing/jvm-tests.md](testing/jvm-tests.md).
 
 ## More layers
 
 - 19 macrobenchmarks for startup, scrolling and the library.
 - 45 PDFium C++ tests for MJ PDF's own engine patches.
-- 446 tests for the runner, the build and the release tooling.
+- 467 tests for the runner, the build and the release tooling.
 
 ## Running the tests
 

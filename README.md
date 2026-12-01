@@ -5,7 +5,7 @@
 **MJ PDF** is a fast, simple, powerful and totally private PDF reader made by [Mudlej](https://mudlej.com).
 
 [![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.2.0-2ea44f.svg)](change_log.md)
+[![Version](https://img.shields.io/badge/Version-3.2.1-2ea44f.svg)](change_log.md)
 [![API](https://img.shields.io/badge/API-23%2B-brightgreen.svg)](https://developer.android.com/about/versions/marshmallow)
 [![Google Play](https://img.shields.io/badge/Google_Play-Available-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.gitlab.mudlej.MjPdfReader)
 [![F-Droid](https://img.shields.io/f-droid/v/com.gitlab.mudlej.MjPdfReader?logo=f-droid&label=F-Droid)](https://f-droid.org/packages/com.gitlab.mudlej.MjPdfReader/)
@@ -123,24 +123,24 @@ The native libraries are built locally with `just build-native`. [SETUP.md](SETU
 The code is in four modules: `app` (the application), `AndroidPdfViewer` (rendering, gestures, selection and highlights), `PdfiumAndroid` (the PDFium bindings) and `macrobenchmark` (performance benchmarks).
 
 ## Testing
-MJ PDF has **4,182 tests** in all:
-- **1,693 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
-- **1,979 unit tests** check the logic underneath in seconds.
+MJ PDF has **4,228 tests** in all:
+- **1,702 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
+- **1,995 unit tests** check the logic underneath in seconds.
 - **62 golden screenshots** catch any rendering change, pixel by pixel.
 
 [TESTING.md](TESTING.md) has the full suite, its areas and how to run it.
 
 ## Code size
-Lines of code at each layer of MJ PDF, from the app down to the PDF engine, as of November 2026:
+Lines of code at each layer of MJ PDF, from the app down to the PDF engine, as of December 2026:
 
 | Layer | Language | Code | Tests | Total |
 |---|---|--:|--:|--:|
-| App | Kotlin | 47,591 | 123,784 | 171,375 |
+| App | Kotlin | 47,760 | 124,307 | 172,067 |
 | Viewer library | Java | 14,265 | 6,531 | 20,796 |
 | PDFium bindings | Java, C++ | 6,050 | 323 | 6,373 |
 | PDFium patches | C++ | 1,699 | 3,960 | 5,659 |
-| Tooling | Python | 22,424 | 8,280 | 30,704 |
-| **Total** | | **92,029** | **142,878** | **234,907** |
+| Tooling | Python | 23,052 | 8,377 | 31,429 |
+| **Total** | | **92,826** | **143,498** | **236,324** |
 
 Counts are non-blank, non-comment lines in the repository. They leave out upstream PDFium and its public headers, and the PDFium patches count only the lines they add.
 
