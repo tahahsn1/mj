@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Locais de busca</string>
     <string name="home_scan_locations_save">Salvar</string>
     <string name="home_scan_locations_up">Acima</string>
-    <string name="home_menu_scan_locations">Locais de busca</string>
     <string name="home_menu_full_rescan">Refazer busca completa</string>
     <string name="home_search_hint">Buscar em sua biblioteca</string>
     <string name="home_tab_recent">Recentes</string>

@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Місця сканування</string>
     <string name="home_scan_locations_save">Зберегти</string>
     <string name="home_scan_locations_up">Вгору</string>
-    <string name="home_menu_scan_locations">Місця сканування</string>
     <string name="home_menu_full_rescan">Повне повторне сканування</string>
     <string name="home_search_hint">Пошук у вашій бібліотеці</string>
     <string name="home_tab_recent">Нещодавні</string>

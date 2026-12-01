@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">掃描位置</string>
     <string name="home_scan_locations_save">儲存</string>
     <string name="home_scan_locations_up">上一層</string>
-    <string name="home_menu_scan_locations">掃描位置</string>
     <string name="home_menu_full_rescan">完整重新掃描</string>
     <string name="home_search_hint">搜尋您的書庫</string>
     <string name="home_tab_recent">最近</string>

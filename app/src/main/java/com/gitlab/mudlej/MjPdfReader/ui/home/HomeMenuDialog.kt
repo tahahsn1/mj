@@ -28,7 +28,6 @@ class HomeMenuDialog(
     private val onShowStats: () -> Unit,
     private val hasFullAccess: () -> Boolean,
     private val onScanLocations: () -> Unit,
-    private val onFullRescan: () -> Unit,
 ) {
 
     fun show() {
@@ -63,11 +62,9 @@ class HomeMenuDialog(
             run()
         }
         binding.scanLocationsRow.isVisible = hasFullAccess()
-        binding.fullRescanRow.isVisible = hasFullAccess()
-        binding.rescanTileRow.isVisible = binding.fullRescanRow.isVisible || binding.openOnlineRow.isVisible
+        binding.openOnlineTileRow.isVisible = binding.openOnlineRow.isVisible
         action(binding.statsRow) { onShowStats() }
         action(binding.scanLocationsRow) { onScanLocations() }
-        action(binding.fullRescanRow) { onFullRescan() }
         action(binding.openOnlineRow) {
             activity.startActivity(
                 Intent(activity, MainActivity::class.java).putExtra(HomeActivity.EXTRA_OPEN_ONLINE_DIALOG, true)

@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Lokalizacje skanowania</string>
     <string name="home_scan_locations_save">Zapisz</string>
     <string name="home_scan_locations_up">W górę</string>
-    <string name="home_menu_scan_locations">Lokalizacje skanowania</string>
     <string name="home_menu_full_rescan">Pełne ponowne skanowanie</string>
     <string name="home_search_hint">Przeszukaj swoją bibliotekę</string>
     <string name="home_tab_recent">Ostatnie</string>

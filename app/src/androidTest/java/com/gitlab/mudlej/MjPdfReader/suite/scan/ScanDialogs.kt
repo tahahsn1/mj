@@ -62,6 +62,12 @@ object ScanDialogs {
         awaitChoiceDialogGone()
     }
 
+    fun fullRescan() {
+        onView(withId(android.R.id.button3)).inRoot(isDialog()).perform(ViewActions.click())
+        TestEnvironment.waitForIdleSync()
+        awaitChoiceDialogGone()
+    }
+
     private fun checkedStateOf(view: View): Boolean? {
         if (view is Checkable) return view.isChecked
         var parent = view.parent

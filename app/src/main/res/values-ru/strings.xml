@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Места сканирования</string>
     <string name="home_scan_locations_save">Сохранить</string>
     <string name="home_scan_locations_up">Вверх</string>
-    <string name="home_menu_scan_locations">Места сканирования</string>
     <string name="home_menu_full_rescan">Полное повторное сканирование</string>
     <string name="home_search_hint">Поиск по библиотеке</string>
     <string name="home_tab_recent">Недавние</string>

@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">स्कैन स्थान</string>
     <string name="home_scan_locations_save">सहेजें</string>
     <string name="home_scan_locations_up">ऊपर</string>
-    <string name="home_menu_scan_locations">स्कैन स्थान</string>
     <string name="home_menu_full_rescan">पूरी तरह दोबारा स्कैन करें</string>
     <string name="home_search_hint">अपनी लाइब्रेरी खोजें</string>
     <string name="home_tab_recent">हाल ही में</string>

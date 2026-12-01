@@ -923,7 +923,6 @@
     <string name="home_scan_locations_title">Scan locations</string>
     <string name="home_scan_locations_save">Save</string>
     <string name="home_scan_locations_up">Up</string>
-    <string name="home_menu_scan_locations">Scan locations</string>
     <string name="home_menu_full_rescan">Full rescan</string>
     <string name="home_search_hint">Search your library</string>
     <string name="home_tab_recent">Recent</string>

@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Scanlocaties</string>
     <string name="home_scan_locations_save">Opslaan</string>
     <string name="home_scan_locations_up">Omhoog</string>
-    <string name="home_menu_scan_locations">Scanlocaties</string>
     <string name="home_menu_full_rescan">Volledig opnieuw scannen</string>
     <string name="home_search_hint">Doorzoek je bibliotheek</string>
     <string name="home_tab_recent">Recent</string>

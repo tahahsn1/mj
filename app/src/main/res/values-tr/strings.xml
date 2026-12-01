@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Tarama konumları</string>
     <string name="home_scan_locations_save">Kaydet</string>
     <string name="home_scan_locations_up">Yukarı</string>
-    <string name="home_menu_scan_locations">Tarama konumları</string>
     <string name="home_menu_full_rescan">Tam yeniden tarama</string>
     <string name="home_search_hint">Kitaplığınızda arayın</string>
     <string name="home_tab_recent">Son</string>

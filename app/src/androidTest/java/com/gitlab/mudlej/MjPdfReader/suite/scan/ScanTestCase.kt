@@ -102,7 +102,8 @@ abstract class ScanTestCase {
 
     protected fun fullRescanLibrary(): ScanBaseline {
         val baseline = scanBaseline()
-        home.openOverflowMenu().tapMenuRow(R.id.fullRescanRow)
+        openScanSetupDialogFromMenu()
+        ScanDialogs.fullRescan()
         return baseline
     }
 

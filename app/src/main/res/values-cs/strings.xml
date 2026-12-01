@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Prohledávaná umístění</string>
     <string name="home_scan_locations_save">Uložit</string>
     <string name="home_scan_locations_up">O úroveň výš</string>
-    <string name="home_menu_scan_locations">Prohledávaná umístění</string>
     <string name="home_menu_full_rescan">Znovu vše prohledat</string>
     <string name="home_search_hint">Hledat v knihovně</string>
     <string name="home_tab_recent">Nedávné</string>

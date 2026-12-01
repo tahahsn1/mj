@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">مواقع الفحص</string>
     <string name="home_scan_locations_save">حفظ</string>
     <string name="home_scan_locations_up">أعلى</string>
-    <string name="home_menu_scan_locations">مواقع الفحص</string>
     <string name="home_menu_full_rescan">إعادة فحص كاملة</string>
     <string name="home_search_hint">ابحث في مكتبتك</string>
     <string name="home_tab_recent">الأخيرة</string>

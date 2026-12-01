@@ -887,7 +887,6 @@
     <string name="home_scan_locations_title">スキャンする場所</string>
     <string name="home_scan_locations_save">保存</string>
     <string name="home_scan_locations_up">上のフォルダーへ</string>
-    <string name="home_menu_scan_locations">スキャンする場所</string>
     <string name="home_menu_full_rescan">すべて再スキャン</string>
     <string name="home_search_hint">ライブラリを検索</string>
     <string name="home_tab_recent">最近</string>

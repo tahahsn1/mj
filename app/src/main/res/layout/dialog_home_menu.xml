@@ -225,27 +225,13 @@
 
                     <TextView
                         style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/home_menu_scan_locations" />
+                        android:text="@string/home_scan_choice_title" />
                 </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/rescanTileRow"
+                android:id="@+id/openOnlineTileRow"
                 style="@style/Widget.App.Home.MenuTileRow">
-
-                <LinearLayout
-                    android:id="@+id/fullRescanRow"
-                    style="@style/Widget.App.Home.MenuTile"
-                    android:visibility="gone">
-
-                    <ImageView
-                        style="@style/Widget.App.Home.MenuTile.Icon"
-                        android:src="@drawable/ic_refresh" />
-
-                    <TextView
-                        style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/home_menu_full_rescan" />
-                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/openOnlineRow"

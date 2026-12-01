@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Scan-Orte</string>
     <string name="home_scan_locations_save">Speichern</string>
     <string name="home_scan_locations_up">Nach oben</string>
-    <string name="home_menu_scan_locations">Scan-Orte</string>
     <string name="home_menu_full_rescan">Vollständig neu scannen</string>
     <string name="home_search_hint">Ihre Bibliothek durchsuchen</string>
     <string name="home_tab_recent">Zuletzt</string>

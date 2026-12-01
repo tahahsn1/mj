@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">Emplacements d\'analyse</string>
     <string name="home_scan_locations_save">Enregistrer</string>
     <string name="home_scan_locations_up">Haut</string>
-    <string name="home_menu_scan_locations">Emplacements d\'analyse</string>
     <string name="home_menu_full_rescan">Relancer une analyse complète</string>
     <string name="home_search_hint">Rechercher dans votre bibliothèque</string>
     <string name="home_tab_recent">Récents</string>

@@ -890,7 +890,6 @@
     <string name="home_scan_locations_title">مکان‌های پویش</string>
     <string name="home_scan_locations_save">ذخیره</string>
     <string name="home_scan_locations_up">بالا</string>
-    <string name="home_menu_scan_locations">مکان‌های پویش</string>
     <string name="home_menu_full_rescan">پویش کامل دوباره</string>
     <string name="home_search_hint">جستجوی کتابخانه شما</string>
     <string name="home_tab_recent">اخیر</string>
