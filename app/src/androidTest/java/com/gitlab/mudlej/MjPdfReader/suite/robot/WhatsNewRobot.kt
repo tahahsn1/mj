@@ -45,14 +45,10 @@ class WhatsNewRobot : Robot() {
         }
     }
 
-    fun tapIntroCard(): WhatsNewRobot {
-        bringIntoView(R.id.introCard)
-        view(R.id.introCard).perform(ViewActions.click())
-        waitForIdle()
-        return this
-    }
-
     fun isIntroCardDisplayed(): Boolean = isDisplayed(R.id.introCard)
+
+    fun areReleaseActionsDisplayed(): Boolean =
+        isDisplayed(R.id.pickThemeButton) || isDisplayed(R.id.releasePageButton)
 
     fun pickThemeButtonText(): String = readView(R.id.pickThemeButton) { (it as TextView).text.toString() }
 

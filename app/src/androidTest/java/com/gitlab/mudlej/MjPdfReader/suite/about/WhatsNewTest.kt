@@ -72,7 +72,7 @@ class WhatsNewTest {
     @Test
     @TestId("ABOUT-63")
     fun pickAThemeOpensTheColorThemes() {
-        Onboarding.seedSettled(lastSeenVersionCode = BuildConfig.VERSION_CODE - 1)
+        Onboarding.seedSettled(lastSeenVersionCode = VERSION_3_2_VERSION_CODE - 1)
 
         home.startFromLauncher()
         Screens.awaitResumed(WhatsNewActivity::class.java, Await.LONG_TIMEOUT_MS)
@@ -233,11 +233,11 @@ class WhatsNewTest {
             "Version ${BuildConfig.VERSION_NAME}",
             whatsNew.versionChipText(),
         )
-
         assertTrue("the intro card must be displayed", whatsNew.isIntroCardDisplayed())
-        val titleBeforeTap = Screens.resumedName()
-        whatsNew.tapIntroCard()
-        assertEquals("tapping the intro card must do nothing", titleBeforeTap, Screens.resumedName())
+        assertFalse(
+            "the current release page shows no Pick a theme or release page button",
+            whatsNew.areReleaseActionsDisplayed(),
+        )
 
         whatsNew.scrollToBottom()
 
@@ -265,6 +265,7 @@ class WhatsNewTest {
         Screens.awaitResumed(WhatsNewActivity::class.java, Await.LONG_TIMEOUT_MS)
         whatsNew.awaitShown()
         assertEquals("the What's New version chip", "Version 3.2.0", whatsNew.versionChipText())
+        assertTrue("the 3.2.0 page offers Pick a theme and the release page", whatsNew.areReleaseActionsDisplayed())
 
         whatsNew.scrollToBottom()
 
@@ -320,6 +321,7 @@ class WhatsNewTest {
             "Version ${BuildConfig.VERSION_NAME}",
             whatsNew.versionChipText(),
         )
+        assertFalse("the current release page buttons stay hidden", whatsNew.areReleaseActionsDisplayed())
     }
 
     private fun openWhatsNewFromAbout(reachAbout: Boolean = true) {

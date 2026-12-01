@@ -10,6 +10,7 @@ import android.view.MenuItem
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.io.linkIntent
@@ -45,6 +46,9 @@ class WhatsNewActivity : AppCompatActivity() {
         title = getString(R.string.whats_new_title)
 
         val release = requestedRelease()
+        val showReleaseActions = release != WhatsNewRelease.CURRENT
+        binding.pickThemeButton.isVisible = showReleaseActions
+        binding.releasePageButton.isVisible = showReleaseActions
         binding.versionChip.text = when (release) {
             WhatsNewRelease.VERSION_3 -> "Version 3.0.0"
             WhatsNewRelease.VERSION_3_2 -> "Version 3.2.0"
