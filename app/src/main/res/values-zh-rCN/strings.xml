@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">文字模式</string>
     <string name="features_reading_text_mode_body">提取文字并重排为清晰段落，支持标题、代码、粗体和斜体。\n图片、图表和扫描页内嵌显示，点按即可全屏查看。\n重复的页眉和页脚会隐藏。\n字体大小、颜色、行宽和段落合并均可设置。\n默认以文字模式打开可把它设为标准视图。</string>
     <string name="features_reading_fullscreen_title">全屏</string>
-    <string name="features_reading_fullscreen_body">无干扰的全屏阅读，叠加显示快捷按钮，包括亮度滑块、缩放锁定、分享文档和打印文档。\n记住全屏设置会提示恢复上次的锁定和亮度。\n自动全屏会自动切换到全屏。</string>
+    <string name="features_reading_fullscreen_body">无干扰的全屏阅读，叠加显示快捷按钮，包括亮度滑块、缩放锁定、分享文档和打印文档。\n记住全屏设置会提示恢复每个 PDF 各自的锁定、缩放、边距和自动滚动。\n自动全屏会自动切换到全屏。</string>
     <string name="features_reading_info_card_title">滚动信息卡</string>
     <string name="features_reading_info_card_body">滚动时和全屏模式下会显示一个包含时间、页码和阅读百分比的小卡片。\n可在设置中选择具体显示的内容。</string>
     <string name="features_reading_goto_title">跳转到页面</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">自动全屏</string>
     <string name="auto_full_screen_summary">当文档被打开时，自动切换至全屏模式。</string>
     <string name="remember_fullscreen_settings">记住全屏设置</string>
-    <string name="remember_fullscreen_settings_summary">进入全屏时，提示恢复上次的锁定和亮度设置。</string>
+    <string name="remember_fullscreen_settings_summary">再次进入某个 PDF 的全屏时，提示恢复该 PDF 自己的上次设置。</string>
     <string name="fullscreen_memory_restore_prompt">恢复%1$s？</string>
     <string name="fullscreen_memory_item_separator">"、"</string>
     <string name="fullscreen_memory_rotation_lock">旋转锁定</string>

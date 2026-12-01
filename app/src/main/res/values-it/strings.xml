@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Modalità testo</string>
     <string name="features_reading_text_mode_body">Estrae il testo e lo ricompone in paragrafi puliti con titoli, codice, grassetto e corsivo.\nImmagini, grafici e pagine scansionate compaiono nel testo, e un tocco le apre a schermo intero.\nIntestazioni e piè di pagina ripetuti vengono nascosti.\nDimensione del carattere, colori, lunghezza delle righe e unione dei paragrafi sono configurabili.\nApri in modalità testo per impostazione predefinita la rende la vista standard.</string>
     <string name="features_reading_fullscreen_title">Schermo intero</string>
-    <string name="features_reading_fullscreen_body">Lettura a schermo intero, senza distrazioni, con una barra di pulsanti rapidi tra cui un cursore della luminosità, Blocco dello zoom, Condividi file e Stampa file.\nRicorda le impostazioni a schermo intero propone di ripristinare gli ultimi blocchi e la luminosità.\nSchermo intero automatico passa subito a questa modalità.</string>
+    <string name="features_reading_fullscreen_body">Lettura a schermo intero, senza distrazioni, con una barra di pulsanti rapidi tra cui un cursore della luminosità, Blocco dello zoom, Condividi file e Stampa file.\nRicorda le impostazioni a schermo intero propone di ripristinare i blocchi, lo zoom, i margini e lo scorrimento automatico di ogni PDF.\nSchermo intero automatico passa subito a questa modalità.</string>
     <string name="features_reading_info_card_title">Scheda informativa durante lo scorrimento</string>
     <string name="features_reading_info_card_body">Una piccola scheda con ora, numero di pagina e percentuale di lettura viene mostrata durante lo scorrimento e a schermo intero.\nScegli esattamente cosa visualizzare nelle impostazioni.</string>
     <string name="features_reading_goto_title">Vai alla pagina</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Schermo intero automatico</string>
     <string name="auto_full_screen_summary">Quando si apre un documento, attiva automaticamente la modalità a schermo intero.</string>
     <string name="remember_fullscreen_settings">Ricorda le impostazioni a schermo intero</string>
-    <string name="remember_fullscreen_settings_summary">Quando si passa a schermo intero, offri di ripristinare gli ultimi blocchi e la luminosità.</string>
+    <string name="remember_fullscreen_settings_summary">Quando si torna a schermo intero in un PDF, offri di ripristinare le sue ultime impostazioni.</string>
     <string name="fullscreen_memory_restore_prompt">Ripristinare %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Blocco della rotazione</string>

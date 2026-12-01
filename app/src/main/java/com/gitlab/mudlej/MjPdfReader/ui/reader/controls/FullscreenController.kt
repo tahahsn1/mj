@@ -16,7 +16,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.ui.reader.showHowToExitFullscreenDialog
 import com.gitlab.mudlej.MjPdfReader.core.ui.WindowChrome
 
-class FullscreenController(
+internal class FullscreenController(
     private val activity: AppCompatActivity,
     private val binding: ActivityMainBinding,
     private val vm: ReaderViewModel,
@@ -28,11 +28,13 @@ class FullscreenController(
     private val updateBottomBarVisibility: () -> Unit,
     private val applyPageCorners: () -> Unit,
     private val lockOrientation: (Int) -> Unit,
+    private val documentFullscreenSettingsStore: FullscreenSettingsStore,
+    private val setHideMargins: (Boolean) -> Unit,
     private val setAsideJumpBackPopups: () -> () -> Unit,
 ) {
 
     private var searchBarTopBottomInWindow = 0
-    private val memory = FullscreenMemory(PreferencesFullscreenSettingsStore(pref), vm.fullscreenMemoryEntry)
+    private val memory = FullscreenMemory(documentFullscreenSettingsStore, vm.fullscreenMemoryEntry)
     private val memoryBar = FullscreenMemoryBar(binding.root)
 
     init {
@@ -92,21 +94,31 @@ class FullscreenController(
     }
 
     private fun applySettings(settings: FullscreenSettings) {
-        if (settings.zoomLock) {
-            zoomSwipeLockController.disableZooming()
+        settings.rotationLock?.let { lockOrientation(it.orientation) }
+        if (settings.hideMargins != vm.cropMarginsEnabled) {
+            setHideMargins(settings.hideMargins)
         }
         if (settings.horizontalLock) {
             zoomSwipeLockController.disableHorizontalSwiping()
         }
-        settings.rotationLock?.let { lockOrientation(it.orientation) }
-        settings.brightness?.let(brightnessController::applyBrightnessOverride)
+        if (settings.zoomLock) {
+            binding.pdfView.post {
+                settings.zoom?.let { zoom -> binding.pdfView.zoomWithAnimation(zoom) }
+                zoomSwipeLockController.disableZooming()
+            }
+        }
+        if (settings.autoScroll) {
+            autoScrollManager.resume()
+        }
     }
 
     private fun currentSettings() = FullscreenSettings(
         zoomLock = vm.zoomLocked,
+        zoom = binding.pdfView.zoom.takeIf { vm.zoomLocked },
         horizontalLock = vm.horizontalSwipeLocked,
         rotationLock = RotationLock.of(vm.userOrientationLock),
-        brightness = brightnessController.brightnessOverride(),
+        hideMargins = vm.cropMarginsEnabled,
+        autoScroll = vm.isAutoScrolling || vm.isAutoScrollClicked,
     )
 
     fun exitFullscreen() {

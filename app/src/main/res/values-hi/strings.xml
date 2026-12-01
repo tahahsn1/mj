@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">टेक्स्ट मोड</string>
     <string name="features_reading_text_mode_body">टेक्स्ट निकालकर उसे शीर्षक, कोड, बोल्ड और इटैलिक के साथ साफ़ अनुच्छेदों में बदलता है।\nचित्र, चार्ट और स्कैन किए पेज सीधे दिखते हैं, और टैप करने पर पूरी स्क्रीन पर खुलते हैं।\nहर पेज पर दोहराए जाने वाले हेडर और फुटर छिप जाते हैं।\nफ़ॉन्ट आकार, रंग, लाइन की लंबाई और अनुच्छेद जोड़ना सेट किया जा सकता है।\nडिफ़ॉल्ट रूप से टेक्स्ट मोड में खोलें इसे सामान्य दृश्य बना देता है।</string>
     <string name="features_reading_fullscreen_title">फुलस्क्रीन</string>
-    <string name="features_reading_fullscreen_body">बिना किसी बाधा के, किनारे तक पढ़ें, साथ में तेज़ बटनों की परत जिसमें चमक स्लाइडर, ज़ूम लॉक, फाइल साझा करें और फाइल प्रिंट करें हैं।\nपूर्ण स्क्रीन सेटिंग याद रखें आपके अंतिम लॉक और चमक बहाल करने का विकल्प देता है।\nस्वचालित पूर्ण स्क्रीन इसे अपने आप चालू कर देता है।</string>
+    <string name="features_reading_fullscreen_body">बिना किसी बाधा के, किनारे तक पढ़ें, साथ में तेज़ बटनों की परत जिसमें चमक स्लाइडर, ज़ूम लॉक, फाइल साझा करें और फाइल प्रिंट करें हैं।\nपूर्ण स्क्रीन सेटिंग याद रखें हर पीडीएफ के अपने लॉक, ज़ूम, मार्जिन और ऑटो स्क्रॉल बहाल करने का विकल्प देता है।\nस्वचालित पूर्ण स्क्रीन इसे अपने आप चालू कर देता है।</string>
     <string name="features_reading_info_card_title">स्क्रॉलिंग जानकारी कार्ड</string>
     <string name="features_reading_info_card_body">समय, पेज नंबर और पढ़ने का प्रतिशत दिखाने वाला एक छोटा कार्ड स्क्रॉल करते समय और फुलस्क्रीन में दिखाई देता है।\nसेटिंग्स में चुनें कि यह वास्तव में क्या दिखाता है।</string>
     <string name="features_reading_goto_title">पेज पर जाएं</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">स्वचालित पूर्ण स्क्रीन</string>
     <string name="auto_full_screen_summary">जब कोई दस्तावेज़ खोला जाता है, स्वचालित रूप से पूर्ण स्क्रीन मोड को टॉगल करें।</string>
     <string name="remember_fullscreen_settings">पूर्ण स्क्रीन सेटिंग याद रखें</string>
-    <string name="remember_fullscreen_settings_summary">पूर्ण स्क्रीन में जाते समय पिछले लॉक और ब्राइटनेस को पुनर्स्थापित करने का विकल्प दें।</string>
+    <string name="remember_fullscreen_settings_summary">किसी PDF में फिर से पूर्ण स्क्रीन में जाते समय उस PDF की अपनी पिछली सेटिंग्स को पुनर्स्थापित करने का विकल्प दें।</string>
     <string name="fullscreen_memory_restore_prompt">%1$s पुनर्स्थापित करें?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">रोटेशन लॉक</string>

@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">حالت متنی</string>
     <string name="features_reading_text_mode_body">متن را استخراج می‌کند و در بندهای تمیز با سرتیتر، کد و متن توپر و کج بازچینی می‌کند.\nتصویرها، نمودارها و صفحه‌های اسکن‌شده درون‌خطی نشان داده می‌شوند و با یک ضربه تمام‌صفحه باز می‌شوند.\nسرصفحه و پاصفحه تکراری پنهان می‌شوند.\nاندازه قلم، رنگ‌ها، طول خط و پیوستن بندها قابل تنظیم است.\nباز کردن در حالت متنی به‌طور پیش‌گزیده آن را نمای استاندارد می‌کند.</string>
     <string name="features_reading_fullscreen_title">تمام‌صفحه</string>
-    <string name="features_reading_fullscreen_body">خواندن بی‌حواس‌پرتی تا لبه‌های صفحه با لایه‌ای از دکمه‌های سریع شامل لغزنده روشنایی، قفل بزرگنمایی، هم‌رسانی پرونده و چاپ پرونده.\nبه‌خاطر سپردن تنظیمات تمام‌صفحه پیشنهاد می‌کند قفل‌ها و روشنایی آخرین بار بازگردانده شوند.\nتمام‌صفحه خودکار به‌طور خودکار به آن سوئیچ می‌کند.</string>
+    <string name="features_reading_fullscreen_body">خواندن بی‌حواس‌پرتی تا لبه‌های صفحه با لایه‌ای از دکمه‌های سریع شامل لغزنده روشنایی، قفل بزرگنمایی، هم‌رسانی پرونده و چاپ پرونده.\nبه‌خاطر سپردن تنظیمات تمام‌صفحه پیشنهاد می‌کند قفل‌ها، بزرگنمایی، حاشیه‌ها و پیمایش خودکار هر پرونده بازگردانده شوند.\nتمام‌صفحه خودکار به‌طور خودکار به آن سوئیچ می‌کند.</string>
     <string name="features_reading_info_card_title">کارت اطلاعات پیمایش</string>
     <string name="features_reading_info_card_body">یک کارت کوچک با زمان، شماره صفحه و درصد خواندن هنگام پیمایش و در تمام‌صفحه نمایش داده می‌شود.\nدقیقاً آنچه نمایش می‌دهد را در تنظیمات انتخاب کنید.</string>
     <string name="features_reading_goto_title">برو به صفحه</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">تمام‌صفحه خودکار</string>
     <string name="auto_full_screen_summary">هنگامی که سندی باز می‌شود، به طور خودکار حالت تمام‌صفحه روشن شود.</string>
     <string name="remember_fullscreen_settings">به‌خاطر سپردن تنظیمات تمام‌صفحه</string>
-    <string name="remember_fullscreen_settings_summary">هنگام ورود به حالت تمام‌صفحه، بازنشانی آخرین قفل‌ها و روشنایی پیشنهاد شود.</string>
+    <string name="remember_fullscreen_settings_summary">هنگام ورود دوباره به حالت تمام‌صفحه در هر PDF، بازنشانی تنظیمات خودِ آن پیشنهاد شود.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s بازنشانی شود؟</string>
     <string name="fullscreen_memory_item_separator">"، "</string>
     <string name="fullscreen_memory_rotation_lock">قفل چرخش</string>

@@ -77,6 +77,9 @@ data class PdfRecord(
 
     @ColumnInfo(defaultValue = UNSET_SOURCE_URI)
     val sourceUri: String? = null,
+
+    @ColumnInfo(defaultValue = UNSET_FULLSCREEN_SETTINGS)
+    val fullscreenSettings: String? = null,
 ) {
 
     companion object {
@@ -111,5 +114,6 @@ data class PdfRecord(
         const val UNSET_HIDDEN = "false"
         const val UNSET_TEXT_MODE_REFLOW = "NULL"
         const val UNSET_SOURCE_URI = "NULL"
+        const val UNSET_FULLSCREEN_SETTINGS = "NULL"
     }
 }

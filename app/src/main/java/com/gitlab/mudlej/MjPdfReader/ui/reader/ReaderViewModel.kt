@@ -127,6 +127,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         doc.pageRangeStart = 0
         doc.pageRangeEnd = 0
         doc.autoScrollSpeed = null
+        doc.fullscreenSettings = null
         doc.readingDirectionResolved = false
         doc.readingDirectionOverride = null
         doc.detectedReadingDirection = null
@@ -170,6 +171,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         out.putBoolean(PDF.isFullScreenToggledKey, isFullScreenToggled)
         out.putBoolean(PDF.incognitoKey, incognito)
         doc.autoScrollSpeed?.let { out.putInt(PDF.autoScrollSpeedKey, it) }
+        doc.fullscreenSettings?.let { out.putString(PDF.fullscreenSettingsKey, it) }
         out.putBoolean(PDF.cropMarginsEnabledKey, cropMarginsEnabled)
         pendingViewState?.let { viewState ->
             out.putBoolean(PDF.viewStateSavedKey, true)
@@ -230,6 +232,7 @@ class ReaderViewModel(state: SavedStateHandle) : ViewModel() {
         incognito = saved.getBoolean(PDF.incognitoKey, false)
         doc.autoScrollSpeed = saved.takeIf { it.containsKey(PDF.autoScrollSpeedKey) }
             ?.getInt(PDF.autoScrollSpeedKey)
+        doc.fullscreenSettings = saved.getString(PDF.fullscreenSettingsKey)
         cropMarginsEnabled = saved.getBoolean(PDF.cropMarginsEnabledKey, false)
         if (saved.getBoolean(PDF.viewStateSavedKey, false)) {
             pendingViewState = PDFView.ViewState(

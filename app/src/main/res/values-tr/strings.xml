@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Metin Modu</string>
     <string name="features_reading_text_mode_body">Metni çıkarır ve başlıklar, kod, kalın ve italik metinle temiz paragraflara yerleştirir.\nGörseller, grafikler ve taranmış sayfalar satır içinde görünür; dokununca tam ekran açılır.\nTekrarlayan sayfa üstbilgileri ve altbilgileri gizlenir.\nYazı tipi boyutu, renkler, satır uzunluğu ve paragraf birleştirme ayarlanabilir.\nVarsayılan olarak metin modunda aç, onu standart görünüm yapar.</string>
     <string name="features_reading_fullscreen_title">Tam Ekran</string>
-    <string name="features_reading_fullscreen_body">Parlaklık kaydırıcısı, Yakınlaştırma Kilidi, Dosya Paylaş ve Dosya Yazdır dahil hızlı düğmelerin katmanıyla dikkat dağıtmayan, ekranı kaplayan okuma.\nTam Ekran Ayarlarını Hatırla son kilitlerinizi ve parlaklığınızı geri yüklemeyi önerir.\nOtomatik Tam Ekran otomatik olarak ona geçer.</string>
+    <string name="features_reading_fullscreen_body">Parlaklık kaydırıcısı, Yakınlaştırma Kilidi, Dosya Paylaş ve Dosya Yazdır dahil hızlı düğmelerin katmanıyla dikkat dağıtmayan, ekranı kaplayan okuma.\nTam Ekran Ayarlarını Hatırla her PDF\'nin kilitlerini, yakınlaştırmasını, kenar boşluklarını ve otomatik kaydırmasını geri yüklemeyi önerir.\nOtomatik Tam Ekran otomatik olarak ona geçer.</string>
     <string name="features_reading_info_card_title">Kaydırma Bilgi Kartı</string>
     <string name="features_reading_info_card_body">Kaydırırken ve tam ekranda saat, sayfa numarası ve okuma yüzdesini gösteren küçük bir kart görünür.\nAyarlarda tam olarak neyin görüntüleneceğini seçin.</string>
     <string name="features_reading_goto_title">Sayfaya Git</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Otomatik Tam Ekran</string>
     <string name="auto_full_screen_summary">Bir belge açıldığında, otomatik olarak Tam Ekran moduna geçiş yapar.</string>
     <string name="remember_fullscreen_settings">Tam Ekran Ayarlarını Hatırla</string>
-    <string name="remember_fullscreen_settings_summary">Tam Ekrana girerken son kilitleri ve parlaklığı geri yüklemeyi öner.</string>
+    <string name="remember_fullscreen_settings_summary">Bir PDF\'te yeniden Tam Ekrana girerken o PDF\'e özgü son ayarları geri yüklemeyi öner.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s geri yüklensin mi?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Döndürme Kilidi</string>

@@ -81,7 +81,8 @@ internal class FullscreenMemoryBar(private val root: View) {
         FullscreenSetting.ZOOM_LOCK -> R.string.zoom_lock
         FullscreenSetting.HORIZONTAL_LOCK -> R.string.horizontal_lock_action
         FullscreenSetting.ROTATION_LOCK -> R.string.fullscreen_memory_rotation_lock
-        FullscreenSetting.BRIGHTNESS -> R.string.brightness
+        FullscreenSetting.HIDE_MARGINS -> R.string.crop_margins
+        FullscreenSetting.AUTO_SCROLL -> R.string.auto_scroll
     }
 }
 

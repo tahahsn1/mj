@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Tryb tekstowy</string>
     <string name="features_reading_text_mode_body">Wyodrębnia tekst i układa go w czytelne akapity z nagłówkami, kodem, pogrubieniem i kursywą.\nObrazy, wykresy i zeskanowane strony pokazują się w treści, a dotknięcie otwiera je na pełnym ekranie.\nPowtarzające się nagłówki i stopki stron są ukrywane.\nRozmiar czcionki, kolory, długość wiersza i łączenie akapitów można ustawić.\nOpcja Otwieraj domyślnie w trybie tekstowym ustawia go jako widok standardowy.</string>
     <string name="features_reading_fullscreen_title">Pełny ekran</string>
-    <string name="features_reading_fullscreen_body">Czytanie bez rozpraszaczy, od krawędzi do krawędzi, z nakładką szybkich przycisków, w tym suwakiem jasności, Blokadą powiększenia, Udostępnij plik i Drukuj plik.\nZapamiętaj ustawienia pełnego ekranu proponuje przywrócenie ostatnich blokad i jasności.\nAutomatyczny pełny ekran włącza go automatycznie.</string>
+    <string name="features_reading_fullscreen_body">Czytanie bez rozpraszaczy, od krawędzi do krawędzi, z nakładką szybkich przycisków, w tym suwakiem jasności, Blokadą powiększenia, Udostępnij plik i Drukuj plik.\nZapamiętaj ustawienia pełnego ekranu proponuje przywrócenie blokad, powiększenia, marginesów i automatycznego przewijania każdego PDF-a.\nAutomatyczny pełny ekran włącza go automatycznie.</string>
     <string name="features_reading_info_card_title">Karta informacyjna przewijania</string>
     <string name="features_reading_info_card_body">Mała karta z godziną, numerem strony i procentem czytania pojawia się podczas przewijania i w pełnym ekranie.\nWybierz dokładnie, co wyświetla, w ustawieniach.</string>
     <string name="features_reading_goto_title">Idź do strony</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Automatyczny pełny ekran</string>
     <string name="auto_full_screen_summary">Po otwarciu dokumentu automatycznie przełącz tryb pełnoekranowy.</string>
     <string name="remember_fullscreen_settings">Zapamiętaj ustawienia pełnego ekranu</string>
-    <string name="remember_fullscreen_settings_summary">Po przejściu do pełnego ekranu proponuj przywrócenie ostatnich blokad i jasności.</string>
+    <string name="remember_fullscreen_settings_summary">Po ponownym przejściu do pełnego ekranu w danym PDF proponuj przywrócenie jego własnych ostatnich ustawień.</string>
     <string name="fullscreen_memory_restore_prompt">Przywrócić: %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Blokada obrotu</string>

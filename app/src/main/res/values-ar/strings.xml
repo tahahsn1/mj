@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">وضع النص</string>
     <string name="features_reading_text_mode_body">يستخرج النص ويعيد تنسيقه في فقرات مرتبة مع العناوين والشيفرة والنص العريض والمائل.\nتظهر الصور والرسوم البيانية والصفحات الممسوحة داخل النص، ولمسة واحدة تفتحها بملء الشاشة.\nتُخفى رؤوس الصفحات وتذييلاتها المتكررة.\nحجم الخط والألوان وطول السطر ودمج الفقرات قابلة للتعديل.\nالفتح في وضع النص افتراضيًا يجعله العرض المعتاد.</string>
     <string name="features_reading_fullscreen_title">الشاشة الكاملة</string>
-    <string name="features_reading_fullscreen_body">قراءة بلا مشتتات من الحافة إلى الحافة مع طبقة أزرار سريعة تشمل شريط السطوع وقفل التكبير ومشاركة الملف وطباعة الملف.\nتذكّر إعدادات الشاشة الكاملة يعرض استعادة آخر أقفال وسطوع.\nالشاشة الكاملة تلقائيًا ينتقل إليها تلقائيًا.</string>
+    <string name="features_reading_fullscreen_body">قراءة بلا مشتتات من الحافة إلى الحافة مع طبقة أزرار سريعة تشمل شريط السطوع وقفل التكبير ومشاركة الملف وطباعة الملف.\nتذكّر إعدادات الشاشة الكاملة يعرض استعادة أقفال كل ملف PDF وتكبيره وحدوده وتمريره التلقائي.\nالشاشة الكاملة تلقائيًا ينتقل إليها تلقائيًا.</string>
     <string name="features_reading_info_card_title">بطاقة معلومات التمرير</string>
     <string name="features_reading_info_card_body">تظهر بطاقة صغيرة بالوقت ورقم الصفحة ونسبة القراءة أثناء التمرير وفي الشاشة الكاملة.\nاختر بالضبط ما تعرضه من الإعدادات.</string>
     <string name="features_reading_goto_title">الذهاب إلى الصفحة</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">الشاشة الكاملة تلقائيًا</string>
     <string name="auto_full_screen_summary">عند فتح ملف، يتم تفعيل وضع الشاشة الكاملة بشكل تلقائي.</string>
     <string name="remember_fullscreen_settings">تذكّر إعدادات الشاشة الكاملة</string>
-    <string name="remember_fullscreen_settings_summary">عرض استعادة آخر أقفال وسطوع للشاشة الكاملة عند الدخول إلى وضع الشاشة الكاملة.</string>
+    <string name="remember_fullscreen_settings_summary">عرض استعادة إعدادات الشاشة الكاملة الخاصّة بكل ملف PDF عند الدخول إلى وضع الشاشة الكاملة فيه مجددًا.</string>
     <string name="fullscreen_memory_restore_prompt">استعادة %1$s؟</string>
     <string name="fullscreen_memory_item_separator">"، "</string>
     <string name="fullscreen_memory_rotation_lock">قفل التدوير</string>

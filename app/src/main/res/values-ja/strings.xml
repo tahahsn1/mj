@@ -132,7 +132,7 @@
     <string name="features_reading_text_mode_title">テキストモード</string>
     <string name="features_reading_text_mode_body">テキストを抽出し、見出し、コード、太字、斜体を含む読みやすい段落に整えます。\n画像、図表、スキャンページはその場に表示され、タップすると全画面で開きます。\n繰り返し表示されるヘッダーとフッターは非表示になります。\n文字サイズ、色、行の長さ、段落の連結は設定できます。\n常にテキストモードで開くをオンにすると標準の表示になります。</string>
     <string name="features_reading_fullscreen_title">全画面表示</string>
-    <string name="features_reading_fullscreen_body">気が散らない端から端までの表示で、明るさスライダー、拡大率を固定、共有、印刷などのクイックボタンが重なって表示されます。\n全画面表示の設定を記憶をオンにすると、最後の固定設定と明るさを復元するか確認されます。\n全画面表示で開くをオンにすると自動で全画面表示になります。</string>
+    <string name="features_reading_fullscreen_body">気が散らない端から端までの表示で、明るさスライダー、拡大率を固定、共有、印刷などのクイックボタンが重なって表示されます。\n全画面表示の設定を記憶をオンにすると、PDF ごとの固定設定、拡大率、余白、自動スクロールを復元するか確認されます。\n全画面表示で開くをオンにすると自動で全画面表示になります。</string>
     <string name="features_reading_info_card_title">スクロール中の情報カード</string>
     <string name="features_reading_info_card_body">スクロール中や全画面表示中に、時刻、ページ番号、読んだ割合を小さなカードで表示します。\n表示する項目は設定で選べます。</string>
     <string name="features_reading_goto_title">指定ページへ移動</string>
@@ -813,7 +813,7 @@
     <string name="auto_full_screen">全画面表示で開く</string>
     <string name="auto_full_screen_summary">文書を開くと自動で全画面表示にします。</string>
     <string name="remember_fullscreen_settings">全画面表示の設定を記憶</string>
-    <string name="remember_fullscreen_settings_summary">全画面表示にするときに、前回のロックと明るさを復元するか確認します。</string>
+    <string name="remember_fullscreen_settings_summary">PDF で再び全画面表示にするときに、その PDF 自身の前回の設定を復元するか確認します。</string>
     <string name="fullscreen_memory_restore_prompt">「%1$s」を復元しますか？</string>
     <string name="fullscreen_memory_item_separator">"、"</string>
     <string name="fullscreen_memory_rotation_lock">回転を固定</string>

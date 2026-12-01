@@ -63,8 +63,10 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.AutoScrollManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.AutoScrollSpeedStore
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.BrightnessController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.CropMarginsController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.DocumentFullscreenSettingsStore
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullScreenOptionsManager
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullscreenController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullscreenSettings
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.ZoomSwipeLockController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.readingdirection.ReadingDirectionController
@@ -460,7 +462,7 @@ class ReaderComposition(
     ) { vm.isFullScreenToggled }
     val readerMenu: ReaderMenu =
         ReaderMenu(activity, actionResolver, doc::hasFile, pref, navigationHistorySnackbar, ::toggleBottomBar)
-    val fullscreenController: FullscreenController = FullscreenController(
+    internal val fullscreenController: FullscreenController = FullscreenController(
         activity,
         binding,
         vm,
@@ -472,6 +474,19 @@ class ReaderComposition(
         updateBottomBarVisibility = { bottomBarController.updateVisibility() },
         applyPageCorners = { pdfThemeController.applyPageCorners() },
         lockOrientation = activity::lockOrientation,
+        documentFullscreenSettingsStore = DocumentFullscreenSettingsStore(
+            isEnabled = pref::getRememberFullscreenSettings,
+            currentBaseline = { FullscreenSettings(hideMargins = pref.getAlwaysHideMargins()) },
+            read = { doc.fullscreenSettings },
+            write = { value ->
+                doc.fullscreenSettings = value
+                val hash = doc.fileHash
+                if (hash != null && historyPolicy.canRecord()) {
+                    backgroundSaveScope.launch { pdfRepository.setFullscreenSettings(hash, value) }
+                }
+            },
+        ),
+        setHideMargins = { enabled -> if (vm.cropMarginsEnabled != enabled) activity.toggleCropMargins() },
         setAsideJumpBackPopups = readerNavigationController::setAsideJumpBackPopups,
     )
 

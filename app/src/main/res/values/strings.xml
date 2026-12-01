@@ -138,7 +138,7 @@
     <string name="features_reading_text_mode_title">Text Mode</string>
     <string name="features_reading_text_mode_body">Extracts the text and reflows it into clean paragraphs with headings, code, bold and italic text.\nImages, charts and scanned pages show inline, and a tap opens them full screen.\nRepeating page headers and footers are hidden.\nFont size, colors, line length and paragraph joining are configurable.\nOpen in Text Mode by Default makes it the standard view.</string>
     <string name="features_reading_fullscreen_title">Fullscreen</string>
-    <string name="features_reading_fullscreen_body">Distraction free, edge to edge reading with an overlay of quick buttons including a brightness slider, Zoom Lock, Share and Print.\nRemember Fullscreen Settings offers to restore your last locks and brightness.\nOpen in Fullscreen switches to it automatically.</string>
+    <string name="features_reading_fullscreen_body">Distraction free, edge to edge reading with an overlay of quick buttons including a brightness slider, Zoom Lock, Share and Print.\nRemember Fullscreen Settings offers to restore each PDF\'s own locks, zoom, margins and auto scroll.\nOpen in Fullscreen switches to it automatically.</string>
     <string name="features_reading_info_card_title">Scrolling Info Card</string>
     <string name="features_reading_info_card_body">A small card with the time, page number and reading percentage shows while scrolling and in fullscreen.\nChoose exactly what it displays in the settings.</string>
     <string name="features_reading_goto_title">Go To Page</string>
@@ -848,7 +848,7 @@
     <string name="auto_full_screen">Open in Fullscreen</string>
     <string name="auto_full_screen_summary">Enter fullscreen automatically when opening a document.</string>
     <string name="remember_fullscreen_settings">Remember Fullscreen Settings</string>
-    <string name="remember_fullscreen_settings_summary">Offer to bring back your last fullscreen locks and brightness when entering fullscreen.</string>
+    <string name="remember_fullscreen_settings_summary">Offer to bring back each PDF\'s own fullscreen settings when you enter fullscreen in it again.</string>
     <string name="fullscreen_memory_restore_prompt">Restore %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Rotation Lock</string>

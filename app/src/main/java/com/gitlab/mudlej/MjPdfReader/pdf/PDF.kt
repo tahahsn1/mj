@@ -40,6 +40,7 @@ object PDF {
     const val viewStateFirstPageAloneKey = "viewStateFirstPageAlone"
     const val isFullScreenToggledKey = "isFullScreenToggled"
     const val autoScrollSpeedKey = "autoScrollSpeedKey"
+    const val fullscreenSettingsKey = "fullscreenSettingsKey"
     const val cropMarginsEnabledKey = "cropMarginsEnabled"
     const val readingDirectionOverrideKey = "readingDirectionOverride"
     const val detectedReadingDirectionKey = "detectedReadingDirection"

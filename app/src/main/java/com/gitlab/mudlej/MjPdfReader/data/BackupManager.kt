@@ -257,6 +257,7 @@ class BackupManager(
             textModeCodeBlocks = textModeCodeBlocks,
             textModeHidePageHeadersAndFooters = textModeHidePageHeadersAndFooters,
             textModeShowImages = textModeShowImages,
+            fullscreenSettings = fullscreenSettings,
             hidden = hidden,
             sourceUri = sourceUri,
         )
@@ -310,10 +311,6 @@ class BackupManager(
             Preferences.autoBackupErrorAcknowledgedRunKey,
             Preferences.autoBackupEnabledAtKey,
             Preferences.importResultPendingKey,
-            Preferences.savedFullscreenZoomLockKey,
-            Preferences.savedFullscreenHorizontalLockKey,
-            Preferences.savedFullscreenRotationLockKey,
-            Preferences.savedFullscreenBrightnessKey,
         )
 
         internal fun validateSchemaVersion(schemaVersion: Int) {
@@ -417,6 +414,7 @@ internal object BackupImportMapping {
                 textModeCodeBlocks = backup.textModeCodeBlocks,
                 textModeHidePageHeadersAndFooters = backup.textModeHidePageHeadersAndFooters,
                 textModeShowImages = backup.textModeShowImages,
+                fullscreenSettings = backup.fullscreenSettings,
                 hidden = backup.hidden,
                 sourceUri = backup.sourceUri,
             )

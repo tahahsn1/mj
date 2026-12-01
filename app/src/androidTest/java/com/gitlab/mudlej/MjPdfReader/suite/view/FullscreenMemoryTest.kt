@@ -3,18 +3,22 @@
 package com.gitlab.mudlej.MjPdfReader.suite.view
 
 import android.content.pm.ActivityInfo
+import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.data.Records
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullscreenMemorySession
+import com.github.barteksc.pdfviewer.PDFView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,9 +35,11 @@ class FullscreenMemoryTest : ViewTestCase() {
     fun restoreBringsBackTheLocksSavedOnTheLastExit() {
         seedLongOverlayDelay()
         openReader()
+        val fileHash = reader.awaitFileHashResolved()
         lockZoomAndHorizontalThenExit()
-        assertEquals(true, SettingsSeeder.preferences.all[Preferences.savedFullscreenZoomLockKey])
-        assertEquals(true, SettingsSeeder.preferences.all[Preferences.savedFullscreenHorizontalLockKey])
+        val saved = awaitSavedSettings(fileHash)
+        assertEquals("the record must store the zoom lock", true, saved.zoomLock)
+        assertEquals("the record must store the horizontal lock", true, saved.horizontalLock)
 
         enterFullscreen()
         Snackbars.awaitText(locksPrompt())
@@ -54,7 +60,9 @@ class FullscreenMemoryTest : ViewTestCase() {
     fun startFreshClearsTheSavedConfigurationAndKeepsTheDefaults() {
         seedLongOverlayDelay()
         openReader()
+        val fileHash = reader.awaitFileHashResolved()
         lockZoomAndHorizontalThenExit()
+        awaitSavedSettings(fileHash)
 
         enterFullscreen()
         Snackbars.awaitText(locksPrompt())
@@ -64,7 +72,7 @@ class FullscreenMemoryTest : ViewTestCase() {
         val state = state()
         assertEquals(false as Boolean?, state.zoomLocked)
         assertEquals(false as Boolean?, state.horizontalSwipeLocked)
-        assertNoSavedConfiguration()
+        assertNoSavedConfiguration(fileHash)
 
         exitFullscreenFromOverlay()
         enterFullscreen()
@@ -76,7 +84,9 @@ class FullscreenMemoryTest : ViewTestCase() {
     fun hideForThisSessionSuppressesTheBarUntilANewSessionWithoutClearing() {
         seedLongOverlayDelay()
         openReader()
+        val fileHash = reader.awaitFileHashResolved()
         lockZoomAndHorizontalThenExit()
+        awaitSavedSettings(fileHash)
 
         enterFullscreen()
         Snackbars.awaitText(locksPrompt())
@@ -84,8 +94,9 @@ class FullscreenMemoryTest : ViewTestCase() {
         Snackbars.awaitGone()
 
         exitFullscreenFromOverlay()
-        assertEquals(true, SettingsSeeder.preferences.all[Preferences.savedFullscreenZoomLockKey])
-        assertEquals(true, SettingsSeeder.preferences.all[Preferences.savedFullscreenHorizontalLockKey])
+        val saved = awaitSavedSettings(fileHash)
+        assertEquals("hiding the bar must keep the saved zoom lock", true, saved.zoomLock)
+        assertEquals("hiding the bar must keep the saved horizontal lock", true, saved.horizontalLock)
         enterFullscreen()
         Snackbars.assertNoneWithin()
 
@@ -98,25 +109,21 @@ class FullscreenMemoryTest : ViewTestCase() {
     @Test
     @TestId("VIEW-68")
     fun withTheSettingOffNothingIsSavedAndNoBarIsShown() {
-        SettingsSeeder.seedAll(
-            mapOf(
-                Preferences.rememberFullscreenSettingsKey to false,
-                Preferences.savedFullscreenZoomLockKey to true,
-            )
-        )
+        SettingsSeeder.seed(Preferences.rememberFullscreenSettingsKey, false)
         seedLongOverlayDelay()
         openReader()
+        val fileHash = reader.awaitFileHashResolved()
 
         enterFullscreen()
         Snackbars.assertNoneWithin()
-        assertNoSavedConfiguration()
+        assertNoSavedConfiguration(fileHash)
 
         revealOverlay()
         tapOverlayButton(R.id.toggleZoomLockButton)
         reader.awaitState("the viewer reports the zoom lock") { it.zoomLocked == true }
         tapOverlayButton(R.id.exitFullScreenButton)
         ViewUi.awaitActionBar(showing = true)
-        assertNoSavedConfiguration()
+        assertNoSavedConfiguration(fileHash)
 
         enterFullscreen()
         Snackbars.assertNoneWithin()
@@ -128,12 +135,13 @@ class FullscreenMemoryTest : ViewTestCase() {
     fun noBarIsShownWithoutASavedConfiguration() {
         seedLongOverlayDelay()
         openReader()
+        val fileHash = reader.awaitFileHashResolved()
 
         enterFullscreen()
         Snackbars.assertNoneWithin()
 
         exitFullscreenFromOverlay()
-        assertNoSavedConfiguration()
+        assertNoSavedConfiguration(fileHash)
         enterFullscreen()
         Snackbars.assertNoneWithin()
     }
@@ -143,12 +151,15 @@ class FullscreenMemoryTest : ViewTestCase() {
     fun leavingTheReaderInFullscreenSavesAndTheNextEntryOffersIt() {
         seedLongOverlayDelay()
         val file = openReader()
+        val fileHash = reader.awaitFileHashResolved()
         enterFullscreenWithOverlay()
         tapOverlayButton(R.id.toggleZoomLockButton)
         reader.awaitState("the viewer reports the zoom lock") { it.zoomLocked == true }
 
         finishReader()
-        Await.untilPreference(Preferences.savedFullscreenZoomLockKey) { it == true }
+        Records.awaitRow(fileHash, "the record stores the zoom lock after leaving in fullscreen") {
+            it?.fullscreenSettings?.contains("zoomLock=1") == true
+        }
         launchAt(file)
         assertFalse("a relaunch must not apply the saved lock by itself", state().zoomLocked == true)
 
@@ -160,9 +171,11 @@ class FullscreenMemoryTest : ViewTestCase() {
     @TestId("VIEW-71")
     fun theExitTipComesFirstAndTheBarFollowsWhenItCloses() {
         SettingsSeeder.remove(Preferences.showExitFullscreenTipKey)
-        SettingsSeeder.seed(Preferences.savedFullscreenZoomLockKey, true)
         seedLongOverlayDelay()
-        openReader()
+        val file = openReader()
+        val fileHash = reader.awaitFileHashResolved()
+        lockZoomThenExit()
+        awaitSavedSettings(fileHash)
 
         enterFullscreen()
         awaitDialogWithTitle(R.string.exit_fullscreen_title)
@@ -175,27 +188,138 @@ class FullscreenMemoryTest : ViewTestCase() {
 
     @Test
     @TestId("VIEW-72")
-    fun restoreBringsBackTheRotationLockAndTheBrightness() {
-        SettingsSeeder.seedAll(
-            mapOf(
-                Preferences.savedFullscreenRotationLockKey to "LANDSCAPE",
-                Preferences.savedFullscreenBrightnessKey to SAVED_BRIGHTNESS,
-            )
-        )
+    fun restoreBringsBackTheRotationLock() {
         seedLongOverlayDelay()
-        openReader()
+        val file = openReader()
+        val fileHash = reader.awaitFileHashResolved()
+        lockToLandscapeThenExit()
+        val saved = awaitSavedSettings(fileHash)
+        assertEquals("the record must store the rotation lock", ROTATION_LANDSCAPE, saved.rotationLock)
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, ViewUi.requestedOrientation())
 
         enterFullscreen()
-        Snackbars.awaitText(prompt(R.string.fullscreen_memory_rotation_lock, R.string.brightness))
+        Snackbars.awaitText(prompt(R.string.fullscreen_memory_rotation_lock))
         tapFullscreenMemoryButton(R.id.fullscreen_memory_restore)
 
         Await.untilValue("the reader requests landscape", read = { ViewUi.requestedOrientation() }) {
             it == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
-        Await.untilValue("the window carries the saved brightness", read = { ViewUi.screenBrightness() }) {
-            it == SAVED_BRIGHTNESS
+        assertBrightnessNotOffered()
+        assertTrue("Restore must not change the window brightness", ViewUi.screenBrightness() == NO_BRIGHTNESS_OVERRIDE)
+        assertTrue("no saved settings may mention brightness, but the record holds $saved", !saved.mentionsBrightness)
+        assertNoBrightnessKeys()
+
+        finishReader()
+        launchAt(file)
+        enterFullscreen()
+        Snackbars.awaitText(prompt(R.string.fullscreen_memory_rotation_lock))
+        assertBrightnessNotOffered()
+    }
+
+    @Test
+    @TestId("VIEW-75")
+    @TestDuration(DurationCategory.LONG)
+    fun eachPdfKeepsItsOwnFullscreenSettings() {
+        seedLongOverlayDelay()
+        openReader(ViewFixtures.NORMAL)
+        val normalHash = reader.awaitFileHashResolved()
+        lockZoomAndHorizontalThenExit()
+        val normal = awaitSavedSettings(normalHash)
+        assertEquals("the first book must store the zoom lock", true, normal.zoomLock)
+        assertEquals("the first book must store the horizontal lock", true, normal.horizontalLock)
+
+        val threePage = fixture(ViewFixtures.THREE_PAGE)
+        launchAt(threePage)
+        reader.awaitState("the second document is the one on screen", Await.LONG_TIMEOUT_MS) {
+            it.pageCount == ViewFixtures.THREE_PAGE_PAGE_COUNT
         }
+        val threePageHash = reader.awaitFileHashResolved()
+        enterFullscreen()
+        Snackbars.assertNoneWithin()
+        exitFullscreenFromOverlay()
+
+        enterFullscreenWithOverlay()
+        tapOverlayButton(R.id.toggleHorizontalSwipeButton)
+        reader.awaitState("the viewer reports the horizontal swipe lock") { it.horizontalSwipeLocked == true }
+        tapOverlayButton(R.id.exitFullScreenButton)
+        ViewUi.awaitActionBar(showing = true)
+        val threePageSaved = awaitSavedSettings(threePageHash)
+        assertEquals("the second book must store the horizontal lock", true, threePageSaved.horizontalLock)
+        assertEquals("the second book must not hold the zoom lock", false, threePageSaved.zoomLock)
+
+        launchAt(fixture(ViewFixtures.NORMAL))
+        enterFullscreen()
+        Snackbars.awaitText(locksPrompt())
+        exitFullscreenFromOverlay()
+
+        launchAt(threePage)
+        enterFullscreen()
+        Snackbars.awaitText(prompt(R.string.horizontal_lock_action))
+    }
+
+    @Test
+    @TestId("VIEW-76")
+    @TestDuration(DurationCategory.NORMAL)
+    fun restoreBringsBackTheZoomLevelWithTheZoomLock() {
+        seedLongOverlayDelay()
+        val file = openReader()
+        val fileHash = reader.awaitFileHashResolved()
+        enterFullscreenWithOverlay()
+        ViewUi.onView(R.id.pdfView) { (it as PDFView).debugSetZoomAtPageOrigin(0, ZOOM_LEVEL) }
+        reader.awaitMotionSettled()
+        tapOverlayButton(R.id.toggleZoomLockButton)
+        reader.awaitState("the viewer reports the zoom lock") { it.zoomLocked == true }
+        val zoomBeforeExit = awaitZoom(ZOOM_LEVEL)
+
+        exitFullscreenFromOverlay()
+        finishReader()
+        Records.awaitRow(fileHash, "the record stores the zoom lock with its level") {
+            it?.fullscreenSettings?.contains("zoomLock=1") == true
+        }
+        launchAt(file)
+        enterFullscreen()
+        Snackbars.awaitText(prompt(R.string.zoom_lock))
+        tapFullscreenMemoryButton(R.id.fullscreen_memory_restore)
+
+        reader.awaitState("the zoom lock is back") { it.zoomLocked == true }
+        awaitZoom(zoomBeforeExit)
+        revealOverlay()
+        assertTrue("the zoom lock button reports checked", ViewUi.isChecked(R.id.toggleZoomLockButton))
+    }
+
+    @Test
+    @TestId("VIEW-77")
+    @TestDuration(DurationCategory.NORMAL)
+    fun restoreBringsBackHideMarginsAndAutoScroll() {
+        seedLongOverlayDelay()
+        val file = openReader(ViewFixtures.MARGINS)
+        val fileHash = reader.awaitFileHashResolved()
+        hideMargins()
+        enterFullscreenWithOverlay()
+        tapOverlayButton(R.id.autoScrollButton)
+        ViewUi.awaitVisibility(R.id.autoScrollLayout, View.VISIBLE)
+
+        exitFullscreenFromOverlay()
+        val saved = awaitSavedSettings(fileHash)
+        assertEquals("the record must store Hide Margins", true, saved.hideMargins)
+        assertEquals("the record must store Auto Scroll", true, saved.autoScroll)
+
+        finishReader()
+        launchAt(file)
+        enterFullscreen()
+        Snackbars.awaitText(prompt(R.string.crop_margins, R.string.auto_scroll))
+        assertFalse("the reopened reader must start with the margins showing", marginsHidden())
+        assertEquals(
+            "the reopened reader must not scroll by itself",
+            false as Boolean?,
+            state().autoScrolling,
+        )
+
+        tapFullscreenMemoryButton(R.id.fullscreen_memory_restore)
+
+        Await.until("Hide Margins is back") { marginsHidden() }
+        Await.until("Auto Scroll is back and running") { state().autoScrolling == true }
+        ViewUi.awaitVisibility(R.id.autoScrollLayout, View.VISIBLE)
     }
 
     private fun lockZoomAndHorizontalThenExit() {
@@ -211,25 +335,113 @@ class FullscreenMemoryTest : ViewTestCase() {
         assertEquals("exit still releases the horizontal lock", false as Boolean?, released.horizontalSwipeLocked)
     }
 
-    private fun assertNoSavedConfiguration() {
-        val held = SettingsSeeder.preferences.all.keys.filter { it in SAVED_KEYS }
-        assertTrue("no saved fullscreen configuration may remain, but the store holds $held", held.isEmpty())
+    private fun lockZoomThenExit() {
+        enterFullscreenWithOverlay()
+        tapOverlayButton(R.id.toggleZoomLockButton)
+        reader.awaitState("the viewer reports the zoom lock") { it.zoomLocked == true }
+        tapOverlayButton(R.id.exitFullScreenButton)
+        ViewUi.awaitActionBar(showing = true)
+    }
+
+    private fun lockToLandscapeThenExit() {
+        enterFullscreenWithOverlay()
+        awaitRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+        tapOverlayButton(R.id.exitFullScreenButton)
+        ViewUi.awaitActionBar(showing = true)
+    }
+
+    private fun hideMargins() {
+        val runsBefore = ViewCrop.runsSoFar()
+        ViewActionsDialog.openAndTapWithoutAwaitingClose(R.string.crop_margins)
+        Await.until("the reader reports Hide Margins") { marginsHidden() }
+        ViewCrop.awaitDetectionFinished(runsBefore)
+        ViewCrop.awaitStatusCardGone()
+        settledFullQuality()
+    }
+
+    private fun marginsHidden(): Boolean = !ViewActionsDialog.hasTile(R.string.crop_margins)
+
+    private fun awaitRequestedOrientation(expected: Int) {
+        Await.untilValue(
+            condition = "the reader requests orientation $expected",
+            timeoutMs = Await.LONG_TIMEOUT_MS,
+            read = { ViewUi.requestedOrientation() },
+        ) { it == expected }
+    }
+
+    private fun awaitZoom(expected: Float): Float = try {
+        ViewMotion.assertStable(
+            condition = "the PDF view settles at zoom $expected",
+            windowMs = ZOOM_SETTLE_WINDOW_MS,
+            tolerance = expected * ZOOM_TOLERANCE,
+        ) { pdfZoom() }
+    } catch (timeout: ConditionTimeoutException) {
+        throw ConditionTimeoutException("${timeout.message}, the PDF view zoom reads ${pdfZoom()}")
+    }
+
+    private fun pdfZoom(): Float = ViewUi.onView(R.id.pdfView) { (it as PDFView).zoom }
+
+    private fun assertBrightnessNotOffered() {
+        val shown = Snackbars.currentText() ?: return
+        assertTrue(
+            "the restore bar must not offer brightness, but reads \"$shown\"",
+            !shown.contains(ViewUi.string(R.string.brightness)),
+        )
+    }
+
+    private fun assertNoBrightnessKeys() {
+        val brightnessKeys = SettingsSeeder.preferences.all.keys.filter { it.contains("bright", ignoreCase = true) }
+        assertTrue(
+            "no preference may hold a brightness value, but the store holds $brightnessKeys",
+            brightnessKeys.isEmpty(),
+        )
+    }
+
+    private fun awaitSavedSettings(fileHash: String): SavedSettings =
+        Records.awaitRow(fileHash, "the record for $fileHash stores fullscreen settings") {
+            it?.fullscreenSettings?.let(::SavedSettings)?.let { saved -> !saved.isEmpty } == true
+        }!!.fullscreenSettings!!.let(::SavedSettings)
+
+    private fun assertNoSavedConfiguration(fileHash: String) {
+        Records.assertRowKeeps(fileHash, "the record for $fileHash holds no saved fullscreen settings") {
+            it?.fullscreenSettings == null
+        }
     }
 
     private fun locksPrompt(): String = prompt(R.string.zoom_lock, R.string.horizontal_lock_action)
 
-    private fun prompt(vararg names: Int): String = ViewUi.string(
-        R.string.fullscreen_memory_restore_prompt,
-        names.joinToString(ViewUi.string(R.string.fullscreen_memory_item_separator)) { ViewUi.string(it) },
+    private fun stringOf(resId: Int): String = ViewUi.string(resId)
+
+    private fun prompt(vararg names: Int): String = stringOf(R.string.fullscreen_memory_restore_prompt).format(
+        names.joinToString(stringOf(R.string.fullscreen_memory_item_separator)) { stringOf(it) },
     )
 
+    private class SavedSettings(private val text: String) {
+        private val pairs: Map<String, String> = text.split(";").mapNotNull { pair ->
+            val separator = pair.indexOf("=")
+            if (separator < 0) null else pair.substring(0, separator) to pair.substring(separator + 1)
+        }.toMap()
+
+        val isEmpty: Boolean get() = text.isBlank()
+        val zoomLock: Boolean? get() = flag("zoomLock")
+        val horizontalLock: Boolean? get() = flag("horizontalLock")
+        val rotationLock: String? get() = pairs["rotation"]
+        val hideMargins: Boolean? get() = flag("hideMargins")
+        val autoScroll: Boolean? get() = flag("autoScroll")
+        val mentionsBrightness: Boolean get() = pairs.keys.any { it.contains("bright", ignoreCase = true) }
+
+        private fun flag(key: String): Boolean? = when (pairs[key]) {
+            "1" -> true
+            "0" -> false
+            else -> null
+        }
+    }
+
     private companion object {
-        const val SAVED_BRIGHTNESS = 0.2f
-        val SAVED_KEYS = setOf(
-            Preferences.savedFullscreenZoomLockKey,
-            Preferences.savedFullscreenHorizontalLockKey,
-            Preferences.savedFullscreenRotationLockKey,
-            Preferences.savedFullscreenBrightnessKey,
-        )
+        const val ROTATION_LANDSCAPE = "LANDSCAPE"
+        const val ZOOM_LEVEL = 2.5f
+        const val ZOOM_TOLERANCE = 0.02f
+        const val ZOOM_SETTLE_WINDOW_MS = 300L
+        const val NO_BRIGHTNESS_OVERRIDE = -1f
     }
 }

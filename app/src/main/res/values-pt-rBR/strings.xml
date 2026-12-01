@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Modo Texto</string>
     <string name="features_reading_text_mode_body">Extrai o texto e o reorganiza em parágrafos limpos com títulos, código, texto em negrito e itálico.\nImagens, gráficos e páginas digitalizadas aparecem na linha, e um toque os abre em tela cheia.\nCabeçalhos e rodapés repetidos são ocultados.\nTamanho da fonte, cores, largura das linhas e junção de parágrafos são configuráveis.\nAbrir no modo texto por padrão torna essa a visualização padrão.</string>
     <string name="features_reading_fullscreen_title">Tela cheia</string>
-    <string name="features_reading_fullscreen_body">Leitura sem distrações, de ponta a ponta, com uma sobreposição de botões rápidos incluindo controle de brilho, Bloqueio de Zoom, Compartilhar Arquivo e Imprimir Arquivo.\nLembrar Configurações de Tela Cheia oferece restaurar seus últimos bloqueios e brilho.\nTela Cheia Automática muda para ela sozinho.</string>
+    <string name="features_reading_fullscreen_body">Leitura sem distrações, de ponta a ponta, com uma sobreposição de botões rápidos incluindo controle de brilho, Bloqueio de Zoom, Compartilhar Arquivo e Imprimir Arquivo.\nLembrar Configurações de Tela Cheia oferece restaurar os bloqueios, o zoom, as margens e a rolagem automática de cada PDF.\nTela Cheia Automática muda para ela sozinho.</string>
     <string name="features_reading_info_card_title">Cartão de Informações de Rolagem</string>
     <string name="features_reading_info_card_body">Um pequeno cartão com a hora, o número da página e a porcentagem de leitura aparece durante a rolagem e em tela cheia.\nEscolha exatamente o que ele exibe nas configurações.</string>
     <string name="features_reading_goto_title">Ir para a Página</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Tela Cheia Automática</string>
     <string name="auto_full_screen_summary">Quando um documento é aberto, alternar automaticamente para o modo de Tela Cheia.</string>
     <string name="remember_fullscreen_settings">Lembrar Configurações de Tela Cheia</string>
-    <string name="remember_fullscreen_settings_summary">Ao entrar em Tela Cheia, oferecer a restauração dos últimos bloqueios e do brilho.</string>
+    <string name="remember_fullscreen_settings_summary">Ao entrar novamente em Tela Cheia em um PDF, oferecer a restauração das configurações próprias dele.</string>
     <string name="fullscreen_memory_restore_prompt">Restaurar %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Bloqueio de Rotação</string>

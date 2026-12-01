@@ -48,6 +48,9 @@ interface PdfRecordDao {
     @Query("SELECT autoScrollSpeed FROM PdfRecord WHERE hash = :fileHash")
     fun findAutoScrollSpeed(fileHash: String): Int?
 
+    @Query("SELECT fullscreenSettings FROM PdfRecord WHERE hash = :fileHash")
+    fun findFullscreenSettings(fileHash: String): String?
+
     @Query("SELECT readingDirectionOverride FROM PdfRecord WHERE hash = :fileHash")
     fun findReadingDirectionOverride(fileHash: String): String?
 
@@ -107,6 +110,9 @@ interface PdfRecordDao {
 
     @Query("UPDATE PdfRecord SET autoScrollSpeed = :speed WHERE hash = :fileHash")
     fun updateAutoScrollSpeed(fileHash: String, speed: Int): Int
+
+    @Query("UPDATE PdfRecord SET fullscreenSettings = :settings WHERE hash = :fileHash")
+    fun updateFullscreenSettings(fileHash: String, settings: String?): Int
 
     @Query("UPDATE PdfRecord SET readingDirectionOverride = :direction WHERE hash = :fileHash")
     fun updateReadingDirectionOverride(fileHash: String, direction: String?): Int

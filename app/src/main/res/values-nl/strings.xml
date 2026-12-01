@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Tekstmodus</string>
     <string name="features_reading_text_mode_body">Haalt de tekst eruit en zet die om in nette alinea\'s met koppen, code, vetgedrukte en cursieve tekst.\nAfbeeldingen, grafieken en gescande pagina\'s verschijnen in de tekst, en een tik opent ze op het volledige scherm.\nTerugkerende paginakoppen en -voeten worden verborgen.\nLettergrootte, kleuren, regellengte en het samenvoegen van alinea\'s zijn in te stellen.\nMet Standaard openen in Tekstmodus wordt dit de standaardweergave.</string>
     <string name="features_reading_fullscreen_title">Volledig scherm</string>
-    <string name="features_reading_fullscreen_body">Afleidingsvrij lezen van rand tot rand, met een overlay van snelle knoppen waaronder een helderheidsschuif, Zoom-vergrendeling, Bestand delen en Bestand afdrukken.\nInstellingen voor volledig scherm onthouden biedt aan je laatste vergrendelingen en helderheid te herstellen.\nAutom. Volledig scherm schakelt er automatisch naartoe.</string>
+    <string name="features_reading_fullscreen_body">Afleidingsvrij lezen van rand tot rand, met een overlay van snelle knoppen waaronder een helderheidsschuif, Zoom-vergrendeling, Bestand delen en Bestand afdrukken.\nInstellingen voor volledig scherm onthouden biedt aan de vergrendelingen, de zoom, de marges en het automatisch scrollen van elke PDF te herstellen.\nAutom. Volledig scherm schakelt er automatisch naartoe.</string>
     <string name="features_reading_info_card_title">Infokaart tijdens bladeren</string>
     <string name="features_reading_info_card_body">Een klein kaartje met de tijd, het paginanummer en het leespercentage verschijnt tijdens het bladeren en in volledig scherm.\nKies in de instellingen precies wat het toont.</string>
     <string name="features_reading_goto_title">Ga naar pagina</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Autom. Volledig scherm</string>
     <string name="auto_full_screen_summary">Wanneer een document wordt geopend, schakelt het automatisch naar de modus Volledig scherm.</string>
     <string name="remember_fullscreen_settings">Instellingen voor volledig scherm onthouden</string>
-    <string name="remember_fullscreen_settings_summary">Bied bij het openen van volledig scherm aan om je laatste vergrendelingen en helderheid te herstellen.</string>
+    <string name="remember_fullscreen_settings_summary">Bied bij het opnieuw openen van volledig scherm in een PDF aan om de eigen laatste instellingen ervan te herstellen.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s herstellen?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Rotatievergrendeling</string>

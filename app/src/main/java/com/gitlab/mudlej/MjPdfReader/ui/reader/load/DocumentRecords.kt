@@ -107,6 +107,10 @@ internal class DocumentRecords(
         if (!vm.isCurrent(loadToken, documentUri)) {
             return
         }
+        doc.fullscreenSettings?.let { pdfRepository.setFullscreenSettings(fileHash, it) }
+        if (!vm.isCurrent(loadToken, documentUri)) {
+            return
+        }
         readingDirectionResolver.saveState(fileHash)
         if (!vm.isCurrent(loadToken, documentUri)) {
             return
@@ -140,6 +144,10 @@ internal class DocumentRecords(
             return
         }
         doc.autoScrollSpeed?.let { pdfRepository.setAutoScrollSpeed(fileHash, it) }
+        if (!vm.isCurrent(loadToken, documentUri)) {
+            return
+        }
+        doc.fullscreenSettings?.let { pdfRepository.setFullscreenSettings(fileHash, it) }
         if (!vm.isCurrent(loadToken, documentUri)) {
             return
         }

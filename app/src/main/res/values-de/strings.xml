@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Textmodus</string>
     <string name="features_reading_text_mode_body">Extrahiert den Text und setzt ihn in saubere Absätze mit Überschriften, Code, fettem und kursivem Text um.\nBilder, Diagramme und gescannte Seiten erscheinen direkt im Text, und ein Tippen öffnet sie im Vollbild.\nSich wiederholende Kopf- und Fußzeilen werden ausgeblendet.\nSchriftgröße, Farben, Zeilenlänge und Absatzverbindung sind konfigurierbar.\nStandardmäßig im Textmodus öffnen macht ihn zur Standardansicht.</string>
     <string name="features_reading_fullscreen_title">Vollbild</string>
-    <string name="features_reading_fullscreen_body">Ablenkungsfreies Lesen von Rand zu Rand mit einer Ebene aus Schnellschaltflächen, darunter ein Helligkeitsregler, Zoomsperre, Datei teilen und Datei drucken.\nVollbild-Einstellungen merken bietet an, Ihre letzten Sperren und die Helligkeit wiederherzustellen.\nAutomatischer Vollbildmodus wechselt automatisch dorthin.</string>
+    <string name="features_reading_fullscreen_body">Ablenkungsfreies Lesen von Rand zu Rand mit einer Ebene aus Schnellschaltflächen, darunter ein Helligkeitsregler, Zoomsperre, Datei teilen und Datei drucken.\nVollbild-Einstellungen merken bietet an, die Sperren, den Zoom, die Ränder und das automatische Scrollen jedes PDFs wiederherzustellen.\nAutomatischer Vollbildmodus wechselt automatisch dorthin.</string>
     <string name="features_reading_info_card_title">Scroll-Infokarte</string>
     <string name="features_reading_info_card_body">Eine kleine Karte mit Uhrzeit, Seitenzahl und Leseprozent wird beim Scrollen und im Vollbild angezeigt.\nWählen Sie in den Einstellungen genau aus, was sie anzeigt.</string>
     <string name="features_reading_goto_title">Gehe zu Seite</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Automatischer Vollbildmodus</string>
     <string name="auto_full_screen_summary">Wenn ein Dokument geöffnet wird, automatisch in den Vollbildmodus wechseln.</string>
     <string name="remember_fullscreen_settings">Vollbild-Einstellungen merken</string>
-    <string name="remember_fullscreen_settings_summary">Beim Wechsel in den Vollbildmodus anbieten, die letzten Sperren und die Helligkeit wiederherzustellen.</string>
+    <string name="remember_fullscreen_settings_summary">Beim erneuten Wechsel in den Vollbildmodus eines PDFs anbieten, dessen eigene letzte Einstellungen wiederherzustellen.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s wiederherstellen?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Drehsperre</string>

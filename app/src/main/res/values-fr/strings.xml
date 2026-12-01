@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Mode texte</string>
     <string name="features_reading_text_mode_body">Extrait le texte et le redistribue en paragraphes propres avec titres, code, gras et italique.\nLes images, graphiques et pages scannées s\'affichent dans le texte, et un appui les ouvre en plein écran.\nLes en-têtes et pieds de page répétés sont masqués.\nLa taille de police, les couleurs, la longueur des lignes et la fusion des paragraphes sont configurables.\nOuvrir en mode texte par défaut en fait la vue standard.</string>
     <string name="features_reading_fullscreen_title">Plein écran</string>
-    <string name="features_reading_fullscreen_body">Lecture sans distraction, d\'un bord à l\'autre, avec une surcouche de boutons rapides dont un curseur de luminosité, Verrouillage du zoom, Partager le fichier et Imprimer le fichier.\nMémoriser les réglages du plein écran propose de restaurer vos derniers verrouillages et votre luminosité.\nPlein écran automatique y passe tout seul.</string>
+    <string name="features_reading_fullscreen_body">Lecture sans distraction, d\'un bord à l\'autre, avec une surcouche de boutons rapides dont un curseur de luminosité, Verrouillage du zoom, Partager le fichier et Imprimer le fichier.\nMémoriser les réglages du plein écran propose de restaurer les verrouillages, le zoom, les marges et le défilement automatique de chaque PDF.\nPlein écran automatique y passe tout seul.</string>
     <string name="features_reading_info_card_title">Carte d\'information de défilement</string>
     <string name="features_reading_info_card_body">Une petite carte avec l\'heure, le numéro de page et le pourcentage de lecture s\'affiche pendant le défilement et en plein écran.\nChoisissez exactement ce qu\'elle affiche dans les réglages.</string>
     <string name="features_reading_goto_title">Aller à la page</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Plein écran automatique</string>
     <string name="auto_full_screen_summary">À l\'ouverture d\'un document, activer automatiquement le mode plein écran.</string>
     <string name="remember_fullscreen_settings">Mémoriser les réglages du plein écran</string>
-    <string name="remember_fullscreen_settings_summary">Proposer de restaurer vos derniers verrouillages et la luminosité à l\'entrée en plein écran.</string>
+    <string name="remember_fullscreen_settings_summary">Proposer de restaurer les derniers réglages propres à chaque PDF lors du retour en plein écran.</string>
     <string name="fullscreen_memory_restore_prompt">Restaurer %1$s ?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Verrouillage de la rotation</string>

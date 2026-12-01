@@ -361,7 +361,7 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 page = SettingsPage.CUSTOMIZE_CONTROLS,
                 titleRes = R.string.remember_fullscreen_settings,
                 summaryRes = R.string.remember_fullscreen_settings_summary,
-                keywords = listOf("fullscreen", "restore", "zoom lock", "horizontal lock", "rotation", "brightness"),
+                keywords = listOf("fullscreen", "restore", "zoom lock", "horizontal lock", "rotation", "margins", "auto scroll"),
             ) { breadcrumb ->
                 switchPreference(
                     titleRes = R.string.remember_fullscreen_settings,
@@ -369,14 +369,7 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                     defaultValue = Preferences.rememberFullscreenSettingsDefault,
                     summaryRes = R.string.remember_fullscreen_settings_summary,
                     breadcrumb = breadcrumb,
-                ).apply {
-                    setOnPreferenceChangeListener { _, newValue ->
-                        if (newValue == false) {
-                            preferences.clearSavedFullscreenSettings()
-                        }
-                        true
-                    }
-                }
+                )
             },
             SettingEntry(
                 page = SettingsPage.CUSTOMIZE_CONTROLS,

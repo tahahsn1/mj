@@ -133,7 +133,7 @@
     <string name="features_reading_text_mode_title">Textový režim</string>
     <string name="features_reading_text_mode_body">Vytáhne text a přeformátuje ho do přehledných odstavců s nadpisy, kódem, tučným a kurzívou.\nObrázky, grafy a naskenované stránky se zobrazí přímo v textu a klepnutím je otevřete na celou obrazovku.\nOpakující se záhlaví a zápatí stránek se skryjí.\nVelikost písma, barvy, délka řádků a spojování odstavců jsou konfigurovatelné.\nVe výchozím stavu otevírat v textovém režimu z něj udělá standardní zobrazení.</string>
     <string name="features_reading_fullscreen_title">Celá obrazovka</string>
-    <string name="features_reading_fullscreen_body">Čtení bez rušivých prvků od okraje k okraji s překryvem rychlých tlačítek, včetně posuvníku jasu, Uzamčení přiblížení, Sdílet a Tisknout.\nPamatovat si nastavení celé obrazovky nabídne obnovení posledních uzamčení a jasu.\nOtevírat na celé obrazovce na ni přepne automaticky.</string>
+    <string name="features_reading_fullscreen_body">Čtení bez rušivých prvků od okraje k okraji s překryvem rychlých tlačítek, včetně posuvníku jasu, Uzamčení přiblížení, Sdílet a Tisknout.\nPamatovat si nastavení celé obrazovky nabídne obnovení uzamčení, přiblížení, okrajů a automatického posouvání každého PDF.\nOtevírat na celé obrazovce na ni přepne automaticky.</string>
     <string name="features_reading_info_card_title">Informační karta při posouvání</string>
     <string name="features_reading_info_card_body">Při posouvání a na celé obrazovce se zobrazuje malá karta s časem, číslem stránky a procentem přečtení.\nV nastavení přesně zvolíte její obsah.</string>
     <string name="features_reading_goto_title">Přejít na stránku</string>
@@ -816,7 +816,7 @@
     <string name="auto_full_screen">Otevírat na celé obrazovce</string>
     <string name="auto_full_screen_summary">Při otevření dokumentu automaticky přejít do režimu celé obrazovky.</string>
     <string name="remember_fullscreen_settings">Pamatovat si nastavení celé obrazovky</string>
-    <string name="remember_fullscreen_settings_summary">Při přechodu na celou obrazovku nabídnout obnovení posledních zámků a jasu.</string>
+    <string name="remember_fullscreen_settings_summary">Při opětovném přechodu na celou obrazovku u PDF nabídnout obnovení jeho vlastních posledních nastavení.</string>
     <string name="fullscreen_memory_restore_prompt">Obnovit: %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Uzamčení otočení</string>

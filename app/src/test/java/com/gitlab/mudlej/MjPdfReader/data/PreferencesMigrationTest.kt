@@ -46,6 +46,22 @@ class PreferencesMigrationTest {
         }
     }
 
+    @Test fun theRetiredAppWideFullscreenSettingsAreRemovedSoBackupsNeverCarryThem() {
+        val stored = InMemorySharedPreferences(
+            mapOf(
+                "savedFullscreenZoomLock" to true,
+                "savedFullscreenHorizontalLock" to true,
+                "savedFullscreenRotationLock" to "LANDSCAPE",
+                "savedFullscreenBrightness" to 0.4f,
+                Preferences.rememberFullscreenSettingsKey to true,
+            )
+        )
+
+        Preferences(stored)
+
+        assertEquals(mapOf(Preferences.rememberFullscreenSettingsKey to true), stored.snapshot())
+    }
+
     @Ignore("Pending ruling: malformed legacy spacing migrates as false, expected the current default true")
     @Test fun wronglyTypedLegacySpacingUsesTheCurrentDefault() {
         val stored = InMemorySharedPreferences(mapOf("spaceBetweenPagesKey" to "invalid"))

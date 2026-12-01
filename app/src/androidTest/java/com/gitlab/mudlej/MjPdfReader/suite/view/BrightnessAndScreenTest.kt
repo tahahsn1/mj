@@ -14,6 +14,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.data.Records
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,10 +69,23 @@ class BrightnessAndScreenTest : ViewTestCase() {
     fun theBrightnessOverrideDoesNotLeakIntoTheNextReaderWindow() {
         seedLongOverlayDelay()
         val file = openReader()
+        val fileHash = reader.awaitFileHashResolved()
         openBrightnessControl()
         dragBrightnessTo(LOW_ON_TRACK)
         val applied = ViewUi.screenBrightness()
         assertTrue("the drag must install an override before the reopen, but reads $applied", applied != NO_OVERRIDE)
+
+        exitFullscreenFromOverlay()
+        assertEquals(
+            "leaving fullscreen must save nothing about brightness, but the record holds " +
+                "${Records.byHash(fileHash)?.fullscreenSettings}",
+            null,
+            Records.byHash(fileHash)?.fullscreenSettings,
+        )
+        Records.assertRowKeeps(fileHash, "the record keeps no fullscreen settings after the exit") {
+            it?.fullscreenSettings == null
+        }
+        assertNoBrightnessKeys()
 
         finishReader()
         launchAt(file)
@@ -82,25 +96,14 @@ class BrightnessAndScreenTest : ViewTestCase() {
             ViewUi.screenBrightness(),
             BRIGHTNESS_TOLERANCE,
         )
-        val brightnessKeys = SettingsSeeder.preferences.all.keys.filter { it.contains("bright", ignoreCase = true) }
-        assertEquals(
-            "the only key holding a brightness value is the saved fullscreen configuration",
-            listOf(Preferences.savedFullscreenBrightnessKey),
-            brightnessKeys,
-        )
+        assertNoBrightnessKeys()
 
         enterFullscreen()
-        Snackbars.awaitText(
-            ViewUi.string(R.string.fullscreen_memory_restore_prompt, ViewUi.string(R.string.brightness))
-        )
+        Snackbars.assertNoneWithin()
         Await.assertThroughout(
-            condition = "the brightness override stays absent in fullscreen until Restore is tapped",
+            condition = "the brightness override stays absent in fullscreen",
             windowMs = DIALOG_ABSENCE_WINDOW_MS,
         ) { ViewUi.screenBrightness() == NO_OVERRIDE }
-        tapFullscreenMemoryButton(R.id.fullscreen_memory_restore)
-        Await.until("Restore brings the saved brightness back") {
-            Math.abs(ViewUi.screenBrightness() - applied) < BRIGHTNESS_TOLERANCE
-        }
     }
 
     @Test
@@ -147,6 +150,14 @@ class BrightnessAndScreenTest : ViewTestCase() {
         Await.until("the percentage label settles on the seek bar progress") {
             ViewUi.textOf(R.id.brightnessPercentage) == "${ViewUi.seekBarProgress(R.id.brightnessSeekBar)}%"
         }
+    }
+
+    private fun assertNoBrightnessKeys() {
+        val brightnessKeys = SettingsSeeder.preferences.all.keys.filter { it.contains("bright", ignoreCase = true) }
+        assertTrue(
+            "no preference may hold a brightness value, but the store holds $brightnessKeys",
+            brightnessKeys.isEmpty(),
+        )
     }
 
     private fun percentToLinear(percent: Int): Float {

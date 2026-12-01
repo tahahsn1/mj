@@ -316,6 +316,12 @@ class PdfRepository(private val database: AppDatabase) {
         }
     }
 
+    suspend fun findFullscreenSettings(fileHash: String): String? {
+        return withContext(Dispatchers.IO) {
+            database.pdfRecordDao().findFullscreenSettings(fileHash)
+        }
+    }
+
     suspend fun findReadingDirectionOverride(fileHash: String): String? {
         return withContext(Dispatchers.IO) {
             database.pdfRecordDao().findReadingDirectionOverride(fileHash)
@@ -609,6 +615,12 @@ class PdfRepository(private val database: AppDatabase) {
     suspend fun setAutoScrollSpeed(fileHash: String, speed: Int) {
         safeWrite {
             database.pdfRecordDao().updateAutoScrollSpeed(fileHash, speed)
+        }
+    }
+
+    suspend fun setFullscreenSettings(fileHash: String, settings: String?) {
+        safeWrite {
+            database.pdfRecordDao().updateFullscreenSettings(fileHash, settings)
         }
     }
 
