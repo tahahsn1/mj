@@ -27,6 +27,12 @@ Debian/Ubuntu:
 sudo apt install openjdk-17-jdk python3 python3-requests python3-cryptography git build-essential cmake
 ```
 
+SLES/openSUSE:
+
+```bash
+sudo zypper install java-17-openjdk-devel python3 python3-requests python3-cryptography git gcc gcc-c++ make cmake
+```
+
 Then install Android Studio, add `Android SDK Command-line Tools` in its SDK Manager, and point to the SDK:
 
 ```bash
