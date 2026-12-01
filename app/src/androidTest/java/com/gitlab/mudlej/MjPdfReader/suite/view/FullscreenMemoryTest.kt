@@ -4,12 +4,17 @@ package com.gitlab.mudlej.MjPdfReader.suite.view
 
 import android.content.pm.ActivityInfo
 import android.view.View
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.ConditionTimeoutException
+import com.gitlab.mudlej.MjPdfReader.suite.core.Dialogs
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.ReaderProbe
 import com.gitlab.mudlej.MjPdfReader.suite.core.Snackbars
@@ -351,6 +356,38 @@ class FullscreenMemoryTest : ViewTestCase() {
         assertEquals("an incognito Start Fresh must keep the saved zoom lock", true, saved.zoomLock)
         enterFullscreen()
         Snackbars.awaitText(locksPrompt())
+    }
+
+    @Test
+    @TestId("VIEW-79")
+    fun leavingIncognitoInFullscreenKeepsTheSavedSettings() {
+        seedLongOverlayDelay()
+        openReader()
+        val fileHash = reader.awaitFileHashResolved()
+        lockZoomAndHorizontalThenExit()
+        awaitSavedSettings(fileHash)
+
+        val privacy = PrivacyReader(reader)
+        privacy.toggleIncognito()
+        privacy.awaitIncognitoIcon(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
+        awaitReaderReady()
+        enterFullscreen()
+        Snackbars.awaitText(locksPrompt())
+        tapFullscreenMemoryButton(R.id.fullscreen_memory_start_fresh)
+        Snackbars.awaitGone()
+
+        privacy.selectTextOnCurrentPage()
+        privacy.tapFirstSwatch()
+        Dialogs.awaitText(stringOf(R.string.edit_incognito_blocked_message))
+        onView(withText(stringOf(R.string.incognito_exit))).inRoot(isDialog()).perform(click())
+        Await.until("incognito is off", Await.LONG_TIMEOUT_MS) {
+            ReaderProbe.resumedReaderOrNull()?.let { ReaderProbe.viewModel(it).incognito } == false
+        }
+        awaitReaderReady()
+
+        Records.assertRowKeeps(fileHash, "leaving incognito keeps the saved zoom lock") { record ->
+            record?.fullscreenSettings?.let(::SavedSettings)?.zoomLock == true
+        }
     }
 
     private fun lockZoomAndHorizontalThenExit() {

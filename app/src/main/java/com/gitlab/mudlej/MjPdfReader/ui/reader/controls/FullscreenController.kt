@@ -62,7 +62,7 @@ internal class FullscreenController(
     }
 
     fun rememberWhileLeavingReader() {
-        if (vm.isFullScreenToggled) {
+        if (vm.isFullScreenToggled && !activity.isChangingConfigurations) {
             memory.remember(currentSettings())
         }
     }
