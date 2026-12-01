@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.about
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -11,12 +12,15 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.io.linkIntent
+import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.core.ui.setupScreenChrome
 import com.gitlab.mudlej.MjPdfReader.core.ui.updateListGroupPositions
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityWhatsNewBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.WhatsNewRowItemBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.WhatsNewSectionBinding
 import com.gitlab.mudlej.MjPdfReader.ui.settings.ColorThemeDialogFragment
+import com.google.android.material.snackbar.Snackbar
 
 class WhatsNewActivity : AppCompatActivity() {
 
@@ -45,14 +49,21 @@ class WhatsNewActivity : AppCompatActivity() {
             WhatsNewRelease.VERSION_3 -> "Version 3.0.0"
             WhatsNewRelease.CURRENT -> "Version ${BuildConfig.VERSION_NAME}"
         }
-        binding.introText.setText(
-            when (release) {
-                WhatsNewRelease.VERSION_3 -> R.string.whats_new_v3_intro
-                WhatsNewRelease.CURRENT -> R.string.whats_new_intro
-            }
-        )
         bindSections(release)
         binding.pickThemeButton.setOnClickListener { showColorThemes() }
+        binding.releasePageButton.setOnClickListener { openReleasePage(release) }
+    }
+
+    private fun openReleasePage(release: WhatsNewRelease) {
+        val url = when (release) {
+            WhatsNewRelease.VERSION_3 -> VERSION_3_RELEASE_URL
+            WhatsNewRelease.CURRENT -> CURRENT_RELEASE_URL
+        }
+        try {
+            startActivity(linkIntent(url))
+        } catch (e: ActivityNotFoundException) {
+            AppSnackbar.make(binding.root, url, Snackbar.LENGTH_SHORT).show()
+        }
     }
 
     private fun showColorThemes() {
@@ -190,6 +201,8 @@ class WhatsNewActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_RELEASE = "whats_new_release"
+        private const val VERSION_3_RELEASE_URL = "https://mudlej.com/projects/mj-pdf/supplements/v3.0.0-release/"
+        private const val CURRENT_RELEASE_URL = "https://mudlej.com/projects/mj-pdf/supplements/v3.2.0-release/"
 
         internal fun createIntent(context: Context, release: WhatsNewRelease): Intent {
             return Intent(context, WhatsNewActivity::class.java)

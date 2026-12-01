@@ -152,15 +152,29 @@ class StringsTest(unittest.TestCase):
 
 
 class WhatsNewTest(unittest.TestCase):
-    def test_unchanged_intro_since_the_last_tag_fails(self):
+    OLD = '<resources><string name="whats_new_home_title">Old</string></resources>'
+    LINKED = 'const val CURRENT_RELEASE_URL = "https://mudlej.com/projects/mj-pdf/supplements/v3.2.0-release/"'
+
+    def problems(self, name: str, current: str, activity: str = LINKED) -> list[str]:
         with tempfile.TemporaryDirectory() as directory:
             res = Path(directory) / "res"
-            old = '<resources><string name="whats_new_intro">Old</string></resources>'
-            write(res / "values" / "strings.xml", '<resources><string name="whats_new_intro">New</string></resources>')
-            write(res / "values-ar" / "strings.xml", old)
-            problems = checks.check_whats_new("V3.1.0", res, lambda path: old)
-            self.assertEqual(len(problems), 1)
-            self.assertIn("values-ar", problems[0])
+            write(res / "values" / "strings.xml", current)
+            return checks.check_whats_new(Version(name, 59), "V3.1.0", res, lambda path: self.OLD, activity)
+
+    def test_unchanged_strings_since_the_last_tag_fail_a_minor_release(self):
+        problems = self.problems("3.2.0", self.OLD)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("unchanged since V3.1.0", problems[0])
+
+    def test_changed_strings_pass(self):
+        self.assertEqual(self.problems("3.2.0", self.OLD.replace("Old", "New")), [])
+
+    def test_a_patch_release_keeps_the_last_release_strings(self):
+        self.assertEqual(self.problems("3.2.1", self.OLD), [])
+
+    def test_the_release_page_link_must_name_the_feature_release(self):
+        problems = self.problems("3.3.0", self.OLD.replace("Old", "New"))
+        self.assertEqual(problems, ["WhatsNewActivity.kt does not link the v3.3.0-release page"])
 
 
 if __name__ == "__main__":

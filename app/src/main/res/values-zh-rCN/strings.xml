@@ -45,8 +45,7 @@
     <string name="intro_get_started">开始使用</string>
     <string name="privacy">隐私政策</string>
     <string name="whats_new_title">新功能</string>
-    <string name="whats_new_intro">全新外观，还有你提出的许多需求：完整重新设计、带图片的文字模式、页面任意位置放笔记，以及更智能的资料库。</string>
-    <string name="whats_new_v3_intro">迄今为止最大的一次更新。全新的主页、批注工具，以及几乎应用中每个部分的重新设计。</string>
+    <string name="whats_new_release_link">访问官方发布页面</string>
     <string name="whats_new_section_reading">阅读</string>
     <string name="whats_new_section_performance">性能与修复</string>
     <string name="whats_new_fixes_title">大量问题修复</string>

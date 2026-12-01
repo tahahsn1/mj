@@ -45,8 +45,7 @@
     <string name="intro_get_started">शुरू करें</string>
     <string name="privacy">गोपनीयता नीति</string>
     <string name="whats_new_title">नया क्या है</string>
-    <string name="whats_new_intro">नया रूप और आपके कई अनुरोध: पूरा नया डिज़ाइन, चित्रों के साथ टेक्स्ट मोड, पेज पर कहीं भी नोट्स और ज़्यादा समझदार लाइब्रेरी।</string>
-    <string name="whats_new_v3_intro">अब तक का सबसे बड़ा अपडेट। एक नई होम स्क्रीन, एनोटेशन टूल्स, और ऐप के लगभग हर हिस्से का पुनर्निर्माण।</string>
+    <string name="whats_new_release_link">आधिकारिक रिलीज़ पेज पर जाएं</string>
     <string name="whats_new_section_reading">पढ़ना</string>
     <string name="whats_new_section_performance">प्रदर्शन और सुधार</string>
     <string name="whats_new_fixes_title">सुधारों की एक लंबी सूची</string>

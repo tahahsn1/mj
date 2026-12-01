@@ -45,8 +45,7 @@
     <string name="intro_get_started">開始使用</string>
     <string name="privacy">隱私政策</string>
     <string name="whats_new_title">全新功能</string>
-    <string name="whats_new_intro">全新風貌與您提出的眾多需求：全面重新設計、可顯示圖片的文字模式、頁面上隨處可放的筆記，以及更聰明的書庫。</string>
-    <string name="whats_new_v3_intro">至今最大的一次更新。全新首頁畫面、標註工具，幾乎重寫了應用程式的每個部分。</string>
+    <string name="whats_new_release_link">前往官方發行頁面</string>
     <string name="whats_new_section_reading">閱讀</string>
     <string name="whats_new_section_performance">效能與修正</string>
     <string name="whats_new_fixes_title">大量問題修正</string>

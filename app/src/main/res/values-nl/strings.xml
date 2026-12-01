@@ -45,8 +45,7 @@
     <string name="intro_get_started">Aan de slag</string>
     <string name="privacy">Privacybeleid</string>
     <string name="whats_new_title">Wat is er nieuw</string>
-    <string name="whats_new_intro">Een nieuwe look en veel van jullie wensen: een volledig nieuw ontwerp, Tekstmodus met afbeeldingen, notities overal op een pagina en een slimmere bibliotheek.</string>
-    <string name="whats_new_v3_intro">De grootste update tot nu toe. Een nieuw startscherm, annotatiehulpmiddelen en een herziening van bijna elk onderdeel van de app.</string>
+    <string name="whats_new_release_link">Bezoek de officiële releasepagina</string>
     <string name="whats_new_section_reading">Lezen</string>
     <string name="whats_new_section_performance">Prestaties en reparaties</string>
     <string name="whats_new_fixes_title">Een lange lijst reparaties</string>

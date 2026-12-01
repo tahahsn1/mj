@@ -47,8 +47,7 @@
     <string name="privacy">Privacy Policy</string>
 
     <string name="whats_new_title">What\'s New</string>
-    <string name="whats_new_intro">A new look and many of your requests: a full redesign, Text Mode with images, notes anywhere on a page and a smarter library.</string>
-    <string name="whats_new_v3_intro">The largest update so far. A new home screen, annotation tools, and a rework of nearly every part of the app.</string>
+    <string name="whats_new_release_link">Visit the official release page</string>
     <string name="whats_new_section_reading">Reading</string>
     <string name="whats_new_section_performance">Performance and fixes</string>
     <string name="whats_new_fixes_title">A long list of fixes</string>

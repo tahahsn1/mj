@@ -45,8 +45,7 @@
     <string name="intro_get_started">Начать</string>
     <string name="privacy">Политика конфиденциальности</string>
     <string name="whats_new_title">Что нового</string>
-    <string name="whats_new_intro">Новый вид и многое из ваших просьб: полная переделка, текстовый режим с изображениями, заметки в любом месте страницы и более умная библиотека.</string>
-    <string name="whats_new_v3_intro">Самое крупное обновление на сегодняшний день. Новый главный экран, инструменты аннотаций и переработка почти каждой части приложения.</string>
+    <string name="whats_new_release_link">Открыть официальную страницу выпуска</string>
     <string name="whats_new_section_reading">Чтение</string>
     <string name="whats_new_section_performance">Производительность и исправления</string>
     <string name="whats_new_fixes_title">Длинный список исправлений</string>

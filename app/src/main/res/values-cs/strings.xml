@@ -45,8 +45,7 @@
     <string name="intro_get_started">Začít</string>
     <string name="privacy">Zásady ochrany soukromí</string>
     <string name="whats_new_title">Co je nového</string>
-    <string name="whats_new_intro">Nový vzhled a spousta vašich přání: kompletní redesign, textový režim s obrázky, poznámky kamkoli na stránce a chytřejší knihovna.</string>
-    <string name="whats_new_v3_intro">Dosud největší aktualizace. Nová domovská obrazovka, anotační nástroje a přepracování téměř všech částí aplikace.</string>
+    <string name="whats_new_release_link">Přejít na oficiální stránku vydání</string>
     <string name="whats_new_section_reading">Čtení</string>
     <string name="whats_new_section_performance">Výkon a opravy</string>
     <string name="whats_new_fixes_title">Dlouhý seznam oprav</string>

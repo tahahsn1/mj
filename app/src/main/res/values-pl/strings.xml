@@ -45,8 +45,7 @@
     <string name="intro_get_started">Zaczynajmy</string>
     <string name="privacy">Polityka prywatności</string>
     <string name="whats_new_title">Co nowego</string>
-    <string name="whats_new_intro">Nowy wygląd i wiele waszych próśb: pełny redesign, tryb tekstowy z obrazami, notatki w dowolnym miejscu strony i mądrzejsza biblioteka.</string>
-    <string name="whats_new_v3_intro">Największa aktualizacja do tej pory. Nowy ekran główny, narzędzia do adnotacji i przebudowa niemal każdej części aplikacji.</string>
+    <string name="whats_new_release_link">Odwiedź oficjalną stronę wydania</string>
     <string name="whats_new_section_reading">Czytanie</string>
     <string name="whats_new_section_performance">Wydajność i poprawki</string>
     <string name="whats_new_fixes_title">Długa lista poprawek</string>

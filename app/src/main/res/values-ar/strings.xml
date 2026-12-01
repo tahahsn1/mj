@@ -45,8 +45,7 @@
     <string name="intro_get_started">ابدأ الآن</string>
     <string name="privacy">سياسة الخصوصية</string>
     <string name="whats_new_title">ما الجديد</string>
-    <string name="whats_new_intro">مظهر جديد وكثير من طلباتكم: تصميم كامل من جديد، ووضع النص مع الصور، وملاحظات في أي مكان على الصفحة، ومكتبة أذكى.</string>
-    <string name="whats_new_v3_intro">أكبر تحديث حتى الآن. شاشة رئيسية جديدة، أدوات تعليق، وإعادة عمل لكل جزء تقريبًا من التطبيق.</string>
+    <string name="whats_new_release_link">زيارة صفحة الإصدار الرسمية</string>
     <string name="whats_new_section_reading">القراءة</string>
     <string name="whats_new_section_performance">الأداء والإصلاحات</string>
     <string name="whats_new_fixes_title">قائمة طويلة من الإصلاحات</string>

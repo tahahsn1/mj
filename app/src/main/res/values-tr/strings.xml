@@ -45,8 +45,7 @@
     <string name="intro_get_started">Başlayın</string>
     <string name="privacy">Gizlilik Politikası</string>
     <string name="whats_new_title">Yenilikler</string>
-    <string name="whats_new_intro">Yeni bir görünüm ve birçok isteğiniz: baştan sona yenilenen bir tasarım, görselli metin modu, sayfanın her yerine not ve daha akıllı bir kitaplık.</string>
-    <string name="whats_new_v3_intro">Şimdiye kadarki en büyük güncelleme. Yeni bir ana ekran, açıklama araçları ve uygulamanın hemen hemen her bölümünün yeniden ele alınması.</string>
+    <string name="whats_new_release_link">Resmi sürüm sayfasını ziyaret edin</string>
     <string name="whats_new_section_reading">Okuma</string>
     <string name="whats_new_section_performance">Performans ve düzeltmeler</string>
     <string name="whats_new_fixes_title">Uzun bir düzeltme listesi</string>

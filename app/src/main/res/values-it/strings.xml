@@ -45,8 +45,7 @@
     <string name="intro_get_started">Inizia</string>
     <string name="privacy">Politica sulla privacy</string>
     <string name="whats_new_title">Novità</string>
-    <string name="whats_new_intro">Un nuovo aspetto e molte delle vostre richieste: grafica completamente rinnovata, Modalità testo con immagini, note ovunque nella pagina e una libreria più intelligente.</string>
-    <string name="whats_new_v3_intro">L\'aggiornamento più grande finora. Una nuova schermata home, strumenti di annotazione e una revisione di quasi ogni parte dell\'app.</string>
+    <string name="whats_new_release_link">Visita la pagina ufficiale delle versioni</string>
     <string name="whats_new_section_reading">Lettura</string>
     <string name="whats_new_section_performance">Prestazioni e correzioni</string>
     <string name="whats_new_fixes_title">Un lungo elenco di correzioni</string>

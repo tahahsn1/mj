@@ -45,8 +45,7 @@
     <string name="intro_get_started">Loslegen</string>
     <string name="privacy">Datenschutzbestimmungen</string>
     <string name="whats_new_title">Was ist neu</string>
-    <string name="whats_new_intro">Ein neues Aussehen und viele Ihrer Wünsche: ein komplettes Redesign, Textmodus mit Bildern, Notizen an jeder Stelle einer Seite und eine klügere Bibliothek.</string>
-    <string name="whats_new_v3_intro">Das bisher größte Update. Ein neuer Startbildschirm, Annotationswerkzeuge und eine Überarbeitung fast jedes Teils der App.</string>
+    <string name="whats_new_release_link">Offizielle Release-Seite besuchen</string>
     <string name="whats_new_section_reading">Lesen</string>
     <string name="whats_new_section_performance">Leistung und Fehlerbehebungen</string>
     <string name="whats_new_fixes_title">Eine lange Liste von Fehlerbehebungen</string>

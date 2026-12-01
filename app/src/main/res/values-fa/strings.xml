@@ -45,8 +45,7 @@
     <string name="intro_get_started">شروع کنید</string>
     <string name="privacy">سیاست حریم خصوصی</string>
     <string name="whats_new_title">چه چیز تازه است</string>
-    <string name="whats_new_intro">ظاهری تازه و بسیاری از خواسته‌های شما: بازطراحی کامل، حالت متنی با تصویرها، یادداشت در هر جای صفحه و کتابخانه‌ای هوشمندتر.</string>
-    <string name="whats_new_v3_intro">بزرگ‌ترین به‌روزرسانی تا امروز. یک صفحه اصلی تازه، ابزارهای حاشیه‌نویسی، و بازسازی تقریباً هر بخش از برنامه.</string>
+    <string name="whats_new_release_link">صفحه رسمی انتشار را ببینید</string>
     <string name="whats_new_section_reading">خواندن</string>
     <string name="whats_new_section_performance">کارایی و رفع اشکال</string>
     <string name="whats_new_fixes_title">فهرستی بلند از رفع اشکال</string>
