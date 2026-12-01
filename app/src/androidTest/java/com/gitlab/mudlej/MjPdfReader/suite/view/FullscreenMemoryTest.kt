@@ -17,6 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.data.Records
+import com.gitlab.mudlej.MjPdfReader.suite.privacy.PrivacyReader
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.FullscreenMemorySession
 import com.github.barteksc.pdfviewer.PDFView
@@ -322,6 +323,34 @@ class FullscreenMemoryTest : ViewTestCase() {
         Await.until("Hide Margins is back") { marginsHidden() }
         Await.until("Auto Scroll is back and running") { state().autoScrolling == true }
         ViewUi.awaitVisibility(R.id.autoScrollLayout, View.VISIBLE)
+    }
+
+    @Test
+    @TestId("VIEW-78")
+    fun startFreshInIncognitoLeavesTheSavedSettingsForAfterIncognito() {
+        seedLongOverlayDelay()
+        openReader()
+        val fileHash = reader.awaitFileHashResolved()
+        lockZoomAndHorizontalThenExit()
+        awaitSavedSettings(fileHash)
+
+        val privacy = PrivacyReader(reader)
+        privacy.toggleIncognito()
+        privacy.awaitIncognitoIcon(visible = true, timeoutMs = Await.LONG_TIMEOUT_MS)
+        awaitReaderReady()
+        enterFullscreen()
+        Snackbars.awaitText(locksPrompt())
+        tapFullscreenMemoryButton(R.id.fullscreen_memory_start_fresh)
+        Snackbars.awaitGone()
+        exitFullscreenFromOverlay()
+
+        privacy.toggleIncognito()
+        privacy.awaitIncognitoIcon(visible = false, timeoutMs = Await.LONG_TIMEOUT_MS)
+        awaitReaderReady()
+        val saved = awaitSavedSettings(fileHash)
+        assertEquals("an incognito Start Fresh must keep the saved zoom lock", true, saved.zoomLock)
+        enterFullscreen()
+        Snackbars.awaitText(locksPrompt())
     }
 
     private fun lockZoomAndHorizontalThenExit() {

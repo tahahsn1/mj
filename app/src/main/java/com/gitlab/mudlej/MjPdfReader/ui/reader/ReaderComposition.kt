@@ -872,6 +872,10 @@ class ReaderComposition(
     private fun toggleIncognito() {
         vm.incognito = !vm.incognito
         vm.pendingIncognitoNotice = vm.incognito
+        if (!vm.incognito) {
+            doc.fullscreenSettings = null
+            doc.fullscreenSettingsLoaded = false
+        }
         annotationController.discardUnrecoverableDirtyState()
         activity.recreate()
     }
