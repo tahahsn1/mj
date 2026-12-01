@@ -192,7 +192,7 @@ def check_whats_new(version: Version, previous_tag: str | None, resources_root: 
     linked = re.search(r'CURRENT_RELEASE_URL\s*=\s*"([^"]*)"', activity_text)
     if linked is None or not linked.group(1).rstrip("/").endswith(page):
         problems.append(f"WhatsNewActivity.kt does not link the {page} page")
-    if previous_tag is None or project.version_parts(version.name)[2] != 0:
+    if previous_tag is None:
         return problems
     strings = resources_root / "values" / "strings.xml"
     old_text = previous_text(strings)

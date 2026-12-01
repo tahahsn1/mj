@@ -46,6 +46,15 @@
     <string name="privacy">Política de Privacidade</string>
     <string name="whats_new_title">Novidades</string>
     <string name="whats_new_release_link">Visite a página oficial de lançamento</string>
+    <string name="whats_new_section_update">Nesta atualização</string>
+    <string name="whats_new_fullscreen_memory_title">A Tela Cheia lembra cada PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Cada PDF mantém sua rotação, bloqueios, zoom, Ocultar margens e Rolar Automaticamente, e os oferece de novo ao voltar para Tela Cheia.</string>
+    <string name="whats_new_newest_first_title">Mais recentes primeiro</string>
+    <string name="whats_new_newest_first_body">A Biblioteca mostra seus PDFs mais recentes primeiro, a menos que você escolha outra ordem.</string>
+    <string name="whats_new_one_scan_title">Um só botão de busca</string>
+    <string name="whats_new_one_scan_body">Buscar PDFs no Menu da Biblioteca agora inclui também Refazer busca completa.</string>
+    <string name="whats_new_update_fixes_title">Correções</string>
+    <string name="whats_new_update_fixes_body">Páginas escuras mostram as bordas em temas escuros, e a busca em pastas escolhidas depois do aparelho inteiro encontra todos os PDFs nelas.</string>
     <string name="whats_new_section_reading">Leitura</string>
     <string name="whats_new_section_performance">Desempenho e correções</string>
     <string name="whats_new_fixes_title">Uma longa lista de correções</string>

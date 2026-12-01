@@ -48,6 +48,15 @@
 
     <string name="whats_new_title">What\'s New</string>
     <string name="whats_new_release_link">Visit the official release page</string>
+    <string name="whats_new_section_update">In this update</string>
+    <string name="whats_new_fullscreen_memory_title">Fullscreen remembers each PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Each PDF keeps its own rotation, locks, zoom, Hide Margins and Auto Scroll, and offers them back when you enter fullscreen again.</string>
+    <string name="whats_new_newest_first_title">Newest first</string>
+    <string name="whats_new_newest_first_body">The Library lists your newest PDFs first, unless you picked another order.</string>
+    <string name="whats_new_one_scan_title">One Scan button</string>
+    <string name="whats_new_one_scan_body">Scan for PDFs in the Library Menu now holds Full rescan too.</string>
+    <string name="whats_new_update_fixes_title">Fixes</string>
+    <string name="whats_new_update_fixes_body">Dark pages show their edges in dark themes, and scanning chosen folders after the whole device finds every PDF in them.</string>
     <string name="whats_new_section_reading">Reading</string>
     <string name="whats_new_section_performance">Performance and fixes</string>
     <string name="whats_new_fixes_title">A long list of fixes</string>

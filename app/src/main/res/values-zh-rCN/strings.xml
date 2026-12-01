@@ -46,6 +46,15 @@
     <string name="privacy">隐私政策</string>
     <string name="whats_new_title">新功能</string>
     <string name="whats_new_release_link">访问官方发布页面</string>
+    <string name="whats_new_section_update">本次更新</string>
+    <string name="whats_new_fullscreen_memory_title">全屏会记住每个 PDF</string>
+    <string name="whats_new_fullscreen_memory_body">每个 PDF 都会保留自己的旋转、锁定、缩放、隐藏页边距和自动滚动设置，再次进入全屏时会询问是否恢复。</string>
+    <string name="whats_new_newest_first_title">最新在前</string>
+    <string name="whats_new_newest_first_body">除非你选择了其他排序，资料库会先列出最新的 PDF。</string>
+    <string name="whats_new_one_scan_title">一个扫描按钮</string>
+    <string name="whats_new_one_scan_body">资料库菜单中的扫描 PDF 现在也包含完整重新扫描。</string>
+    <string name="whats_new_update_fixes_title">修复</string>
+    <string name="whats_new_update_fixes_body">深色主题下深色页面能显示边缘，全设备扫描之后再扫描所选文件夹能找到其中的所有 PDF。</string>
     <string name="whats_new_section_reading">阅读</string>
     <string name="whats_new_section_performance">性能与修复</string>
     <string name="whats_new_fixes_title">大量问题修复</string>

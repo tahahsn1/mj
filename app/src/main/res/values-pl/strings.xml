@@ -46,6 +46,15 @@
     <string name="privacy">Polityka prywatności</string>
     <string name="whats_new_title">Co nowego</string>
     <string name="whats_new_release_link">Odwiedź oficjalną stronę wydania</string>
+    <string name="whats_new_section_update">W tej aktualizacji</string>
+    <string name="whats_new_fullscreen_memory_title">Pełny ekran pamięta każdy PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Każdy PDF zachowuje obrót, blokady, powiększenie, Ukryj marginesy i Automatyczne przewijanie, i proponuje ich przywrócenie po powrocie na pełny ekran.</string>
+    <string name="whats_new_newest_first_title">Najnowsze pierwsze</string>
+    <string name="whats_new_newest_first_body">Biblioteka pokazuje najpierw najnowsze pliki PDF, chyba że wybrano inną kolejność.</string>
+    <string name="whats_new_one_scan_title">Jeden przycisk skanowania</string>
+    <string name="whats_new_one_scan_body">Skanuj w poszukiwaniu plików PDF w Menu biblioteki obejmuje teraz także Pełne ponowne skanowanie.</string>
+    <string name="whats_new_update_fixes_title">Poprawki</string>
+    <string name="whats_new_update_fixes_body">Ciemne strony pokazują krawędzie w ciemnych motywach, a skanowanie wybranych folderów po całym urządzeniu znajduje w nich każdy PDF.</string>
     <string name="whats_new_section_reading">Czytanie</string>
     <string name="whats_new_section_performance">Wydajność i poprawki</string>
     <string name="whats_new_fixes_title">Długa lista poprawek</string>

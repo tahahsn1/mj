@@ -46,6 +46,15 @@
     <string name="privacy">Gizlilik Politikası</string>
     <string name="whats_new_title">Yenilikler</string>
     <string name="whats_new_release_link">Resmi sürüm sayfasını ziyaret edin</string>
+    <string name="whats_new_section_update">Bu güncellemede</string>
+    <string name="whats_new_fullscreen_memory_title">Tam ekran her PDF\'i hatırlar</string>
+    <string name="whats_new_fullscreen_memory_body">Her PDF kendi döndürmesini, kilitlerini, yakınlaştırmasını, Kenar boşluklarını gizle ve Otomatik Kaydırma ayarını korur ve tam ekrana tekrar girdiğinizde geri sunar.</string>
+    <string name="whats_new_newest_first_title">En yeniler önce</string>
+    <string name="whats_new_newest_first_body">Kitaplık, başka bir sıra seçmediyseniz en yeni PDF\'lerinizi önce gösterir.</string>
+    <string name="whats_new_one_scan_title">Tek Tara düğmesi</string>
+    <string name="whats_new_one_scan_body">Kitaplık Menüsü\'ndeki PDF\'leri Tara artık Tam yeniden taramayı da içeriyor.</string>
+    <string name="whats_new_update_fixes_title">Düzeltmeler</string>
+    <string name="whats_new_update_fixes_body">Koyu sayfalar koyu temalarda kenarlarını gösterir ve tüm cihazdan sonra seçilen klasörlerin taranması içlerindeki tüm PDF\'leri bulur.</string>
     <string name="whats_new_section_reading">Okuma</string>
     <string name="whats_new_section_performance">Performans ve düzeltmeler</string>
     <string name="whats_new_fixes_title">Uzun bir düzeltme listesi</string>

@@ -46,6 +46,15 @@
     <string name="privacy">隱私政策</string>
     <string name="whats_new_title">全新功能</string>
     <string name="whats_new_release_link">前往官方發行頁面</string>
+    <string name="whats_new_section_update">本次更新</string>
+    <string name="whats_new_fullscreen_memory_title">全螢幕會記住每個 PDF</string>
+    <string name="whats_new_fullscreen_memory_body">每個 PDF 都會保留自己的旋轉、鎖定、縮放、隱藏邊距和自動捲動設定，再次進入全螢幕時會詢問是否恢復。</string>
+    <string name="whats_new_newest_first_title">最新在前</string>
+    <string name="whats_new_newest_first_body">除非你選擇了其他排序，書庫會先列出最新的 PDF。</string>
+    <string name="whats_new_one_scan_title">一個掃描按鈕</string>
+    <string name="whats_new_one_scan_body">書庫選單中的掃描 PDF 現在也包含完整重新掃描。</string>
+    <string name="whats_new_update_fixes_title">修正</string>
+    <string name="whats_new_update_fixes_body">深色主題下深色頁面能顯示邊緣，整台裝置掃描之後再掃描所選資料夾能找到其中的所有 PDF。</string>
     <string name="whats_new_section_reading">閱讀</string>
     <string name="whats_new_section_performance">效能與修正</string>
     <string name="whats_new_fixes_title">大量問題修正</string>

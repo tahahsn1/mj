@@ -46,6 +46,15 @@
     <string name="privacy">سیاست حریم خصوصی</string>
     <string name="whats_new_title">چه چیز تازه است</string>
     <string name="whats_new_release_link">صفحه رسمی انتشار را ببینید</string>
+    <string name="whats_new_section_update">در این به‌روزرسانی</string>
+    <string name="whats_new_fullscreen_memory_title">تمام‌صفحه هر PDF را به یاد می‌سپارد</string>
+    <string name="whats_new_fullscreen_memory_body">هر PDF چرخش، قفل‌ها، بزرگنمایی، پنهان کردن حاشیه‌ها و پیمایش خودکار خود را نگه می‌دارد و با ورود دوباره به تمام‌صفحه پیشنهاد بازگرداندن آن‌ها را می‌دهد.</string>
+    <string name="whats_new_newest_first_title">جدیدترین اول</string>
+    <string name="whats_new_newest_first_body">کتابخانه جدیدترین PDFهای شما را اول نشان می‌دهد، مگر اینکه ترتیب دیگری انتخاب کرده باشید.</string>
+    <string name="whats_new_one_scan_title">یک دکمه پویش</string>
+    <string name="whats_new_one_scan_body">پویش برای PDF در منوی کتابخانه اکنون پویش کامل دوباره را هم دربر دارد.</string>
+    <string name="whats_new_update_fixes_title">رفع اشکال</string>
+    <string name="whats_new_update_fixes_body">در پوسته‌های تیره لبه‌های صفحات تیره دیده می‌شوند، و پویش پوشه‌های انتخابی پس از کل دستگاه همه PDFهای آن‌ها را پیدا می‌کند.</string>
     <string name="whats_new_section_reading">خواندن</string>
     <string name="whats_new_section_performance">کارایی و رفع اشکال</string>
     <string name="whats_new_fixes_title">فهرستی بلند از رفع اشکال</string>

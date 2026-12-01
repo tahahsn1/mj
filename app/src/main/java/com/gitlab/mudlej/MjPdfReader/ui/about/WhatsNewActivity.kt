@@ -47,6 +47,7 @@ class WhatsNewActivity : AppCompatActivity() {
         val release = requestedRelease()
         binding.versionChip.text = when (release) {
             WhatsNewRelease.VERSION_3 -> "Version 3.0.0"
+            WhatsNewRelease.VERSION_3_2 -> "Version 3.2.0"
             WhatsNewRelease.CURRENT -> "Version ${BuildConfig.VERSION_NAME}"
         }
         bindSections(release)
@@ -57,7 +58,7 @@ class WhatsNewActivity : AppCompatActivity() {
     private fun openReleasePage(release: WhatsNewRelease) {
         val url = when (release) {
             WhatsNewRelease.VERSION_3 -> VERSION_3_RELEASE_URL
-            WhatsNewRelease.CURRENT -> CURRENT_RELEASE_URL
+            WhatsNewRelease.VERSION_3_2, WhatsNewRelease.CURRENT -> CURRENT_RELEASE_URL
         }
         try {
             startActivity(linkIntent(url))
@@ -75,6 +76,7 @@ class WhatsNewActivity : AppCompatActivity() {
     private fun bindSections(release: WhatsNewRelease) {
         val sections = when (release) {
             WhatsNewRelease.VERSION_3 -> version3Sections()
+            WhatsNewRelease.VERSION_3_2 -> version32Sections()
             WhatsNewRelease.CURRENT -> currentSections()
         }
         for (section in sections) {
@@ -93,6 +95,18 @@ class WhatsNewActivity : AppCompatActivity() {
     }
 
     private fun currentSections(): List<Section> = listOf(
+        Section(
+            R.string.whats_new_section_update,
+            listOf(
+                Change(R.drawable.ic_fullscreen_grey, R.string.whats_new_fullscreen_memory_title, R.string.whats_new_fullscreen_memory_body),
+                Change(R.drawable.ic_sort, R.string.whats_new_newest_first_title, R.string.whats_new_newest_first_body),
+                Change(R.drawable.ic_refresh, R.string.whats_new_one_scan_title, R.string.whats_new_one_scan_body),
+                Change(R.drawable.info_icon, R.string.whats_new_update_fixes_title, R.string.whats_new_update_fixes_body),
+            ),
+        ),
+    )
+
+    private fun version32Sections(): List<Section> = listOf(
         Section(
             R.string.whats_new_section_look,
             listOf(

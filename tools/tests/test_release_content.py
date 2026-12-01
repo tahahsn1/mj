@@ -169,8 +169,10 @@ class WhatsNewTest(unittest.TestCase):
     def test_changed_strings_pass(self):
         self.assertEqual(self.problems("3.2.0", self.OLD.replace("Old", "New")), [])
 
-    def test_a_patch_release_keeps_the_last_release_strings(self):
-        self.assertEqual(self.problems("3.2.1", self.OLD), [])
+    def test_a_patch_release_needs_its_own_strings_too(self):
+        problems = self.problems("3.2.1", self.OLD)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("unchanged since V3.1.0", problems[0])
 
     def test_the_release_page_link_must_name_the_feature_release(self):
         problems = self.problems("3.3.0", self.OLD.replace("Old", "New"))

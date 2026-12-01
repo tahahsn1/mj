@@ -46,6 +46,15 @@
     <string name="privacy">Політика приватності</string>
     <string name="whats_new_title">Що нового</string>
     <string name="whats_new_release_link">Відвідати офіційну сторінку випуску</string>
+    <string name="whats_new_section_update">У цьому оновленні</string>
+    <string name="whats_new_fullscreen_memory_title">Повний екран пам\'ятає кожен PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Кожен PDF зберігає поворот, блокування, масштаб, приховування полів і автогортання та пропонує повернути їх під час повернення на повний екран.</string>
+    <string name="whats_new_newest_first_title">Спочатку нові</string>
+    <string name="whats_new_newest_first_body">Бібліотека показує нові PDF першими, якщо не вибрано інший порядок.</string>
+    <string name="whats_new_one_scan_title">Одна кнопка пошуку</string>
+    <string name="whats_new_one_scan_body">Сканувати PDF у Меню бібліотеки тепер також включає повне повторне сканування.</string>
+    <string name="whats_new_update_fixes_title">Виправлення</string>
+    <string name="whats_new_update_fixes_body">Темні сторінки показують краї в темних темах, а сканування вибраних тек після всього пристрою знаходить у них усі PDF.</string>
     <string name="whats_new_section_reading">Читання</string>
     <string name="whats_new_section_performance">Продуктивність і виправлення</string>
     <string name="whats_new_fixes_title">Довгий список виправлень</string>

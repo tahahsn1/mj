@@ -46,6 +46,15 @@
     <string name="privacy">गोपनीयता नीति</string>
     <string name="whats_new_title">नया क्या है</string>
     <string name="whats_new_release_link">आधिकारिक रिलीज़ पेज पर जाएं</string>
+    <string name="whats_new_section_update">इस अपडेट में</string>
+    <string name="whats_new_fullscreen_memory_title">पूर्ण स्क्रीन हर PDF को याद रखती है</string>
+    <string name="whats_new_fullscreen_memory_body">हर PDF अपना रोटेशन, लॉक, ज़ूम, मार्जिन छुपाएँ और स्वचालित स्क्रॉल रखती है, और दोबारा पूर्ण स्क्रीन में जाने पर उन्हें वापस लाने का विकल्प देती है।</string>
+    <string name="whats_new_newest_first_title">नवीनतम पहले</string>
+    <string name="whats_new_newest_first_body">लाइब्रेरी आपकी नवीनतम PDF पहले दिखाती है, जब तक आपने कोई और क्रम न चुना हो।</string>
+    <string name="whats_new_one_scan_title">एक स्कैन बटन</string>
+    <string name="whats_new_one_scan_body">लाइब्रेरी मेनू में PDF के लिए स्कैन करें अब पूरी तरह दोबारा स्कैन करें को भी शामिल करता है।</string>
+    <string name="whats_new_update_fixes_title">सुधार</string>
+    <string name="whats_new_update_fixes_body">गहरे थीम में गहरे पेजों के किनारे दिखते हैं, और पूरे डिवाइस के बाद चुने हुए फ़ोल्डर स्कैन करने पर उनमें हर PDF मिलती है।</string>
     <string name="whats_new_section_reading">पढ़ना</string>
     <string name="whats_new_section_performance">प्रदर्शन और सुधार</string>
     <string name="whats_new_fixes_title">सुधारों की एक लंबी सूची</string>

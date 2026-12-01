@@ -46,6 +46,15 @@
     <string name="privacy">Politica sulla privacy</string>
     <string name="whats_new_title">Novità</string>
     <string name="whats_new_release_link">Visita la pagina ufficiale delle versioni</string>
+    <string name="whats_new_section_update">In questo aggiornamento</string>
+    <string name="whats_new_fullscreen_memory_title">Lo schermo intero ricorda ogni PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Ogni PDF conserva rotazione, blocchi, zoom, Nascondi margini e Scorrimento automatico, e li ripropone al rientro a schermo intero.</string>
+    <string name="whats_new_newest_first_title">Prima i più recenti</string>
+    <string name="whats_new_newest_first_body">La Libreria mostra prima i PDF più recenti, a meno che tu non abbia scelto un altro ordine.</string>
+    <string name="whats_new_one_scan_title">Un solo pulsante Cerca</string>
+    <string name="whats_new_one_scan_body">Cerca PDF nel Menu della libreria ora include anche Ripeti scansione completa.</string>
+    <string name="whats_new_update_fixes_title">Correzioni</string>
+    <string name="whats_new_update_fixes_body">Le pagine scure mostrano i bordi nei temi scuri, e la scansione delle cartelle scelte dopo tutto il dispositivo trova ogni PDF al loro interno.</string>
     <string name="whats_new_section_reading">Lettura</string>
     <string name="whats_new_section_performance">Prestazioni e correzioni</string>
     <string name="whats_new_fixes_title">Un lungo elenco di correzioni</string>

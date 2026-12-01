@@ -46,6 +46,15 @@
     <string name="privacy">Datenschutzbestimmungen</string>
     <string name="whats_new_title">Was ist neu</string>
     <string name="whats_new_release_link">Offizielle Release-Seite besuchen</string>
+    <string name="whats_new_section_update">In diesem Update</string>
+    <string name="whats_new_fullscreen_memory_title">Vollbild merkt sich jedes PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Jedes PDF behält seine Drehung, Sperren, Zoom, Ränder ausblenden und Automatisches Scrollen und bietet sie beim nächsten Vollbild wieder an.</string>
+    <string name="whats_new_newest_first_title">Neueste zuerst</string>
+    <string name="whats_new_newest_first_body">Die Bibliothek zeigt deine neuesten PDFs zuerst, außer du hast eine andere Reihenfolge gewählt.</string>
+    <string name="whats_new_one_scan_title">Ein Such-Button</string>
+    <string name="whats_new_one_scan_body">Nach PDFs suchen im Bibliotheksmenü enthält jetzt auch Vollständig neu scannen.</string>
+    <string name="whats_new_update_fixes_title">Fehlerbehebungen</string>
+    <string name="whats_new_update_fixes_body">Dunkle Seiten zeigen in dunklen Designs ihre Ränder, und das Suchen in gewählten Ordnern nach dem ganzen Gerät findet alle PDFs darin.</string>
     <string name="whats_new_section_reading">Lesen</string>
     <string name="whats_new_section_performance">Leistung und Fehlerbehebungen</string>
     <string name="whats_new_fixes_title">Eine lange Liste von Fehlerbehebungen</string>

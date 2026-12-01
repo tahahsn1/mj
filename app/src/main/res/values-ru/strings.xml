@@ -46,6 +46,15 @@
     <string name="privacy">Политика конфиденциальности</string>
     <string name="whats_new_title">Что нового</string>
     <string name="whats_new_release_link">Открыть официальную страницу выпуска</string>
+    <string name="whats_new_section_update">В этом обновлении</string>
+    <string name="whats_new_fullscreen_memory_title">Полный экран запоминает каждый PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Каждый PDF сохраняет поворот, блокировки, масштаб, скрытие полей и Автопрокрутку и предлагает вернуть их при возврате в полноэкранный режим.</string>
+    <string name="whats_new_newest_first_title">Сначала новые</string>
+    <string name="whats_new_newest_first_body">Библиотека показывает новые PDF первыми, если не выбран другой порядок.</string>
+    <string name="whats_new_one_scan_title">Одна кнопка поиска</string>
+    <string name="whats_new_one_scan_body">Сканировать PDF в Меню библиотеки теперь включает и полное повторное сканирование.</string>
+    <string name="whats_new_update_fixes_title">Исправления</string>
+    <string name="whats_new_update_fixes_body">Тёмные страницы показывают края в тёмных темах, а сканирование выбранных папок после всего устройства находит в них все PDF.</string>
     <string name="whats_new_section_reading">Чтение</string>
     <string name="whats_new_section_performance">Производительность и исправления</string>
     <string name="whats_new_fixes_title">Длинный список исправлений</string>

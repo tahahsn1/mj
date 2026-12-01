@@ -10,27 +10,30 @@ class WhatsNewReleaseTest {
 
     @Test
     fun missingLegacyPreferenceRoutesToVersion3() {
-        assertEquals(WhatsNewRelease.VERSION_3, whatsNewReleaseForUpgrade(0, 58))
+        assertEquals(WhatsNewRelease.VERSION_3, whatsNewReleaseForUpgrade(0, 60))
     }
 
     @Test
     fun version2UpgradeRoutesToVersion3() {
-        assertEquals(WhatsNewRelease.VERSION_3, whatsNewReleaseForUpgrade(56, 58))
+        assertEquals(WhatsNewRelease.VERSION_3, whatsNewReleaseForUpgrade(56, 60))
     }
 
     @Test
-    fun version3UpgradeRoutesToCurrentRelease() {
-        assertEquals(WhatsNewRelease.CURRENT, whatsNewReleaseForUpgrade(57, 58))
+    fun upgradesFromBeforeVersion32RouteToTheVersion32Page() {
+        assertEquals(WhatsNewRelease.VERSION_3_2, whatsNewReleaseForUpgrade(57, 60))
+        assertEquals(WhatsNewRelease.VERSION_3_2, whatsNewReleaseForUpgrade(58, 60))
+        assertEquals(WhatsNewRelease.VERSION_3_2, whatsNewReleaseForUpgrade(58, 59))
     }
 
     @Test
-    fun futureMinorUpgradeRoutesToCurrentRelease() {
-        assertEquals(WhatsNewRelease.CURRENT, whatsNewReleaseForUpgrade(58, 59))
+    fun upgradesFromVersion32RouteToTheCurrentRelease() {
+        assertEquals(WhatsNewRelease.CURRENT, whatsNewReleaseForUpgrade(59, 60))
+        assertEquals(WhatsNewRelease.CURRENT, whatsNewReleaseForUpgrade(60, 61))
     }
 
     @Test
     fun currentOrNewerVersionDoesNotShowWhatsNew() {
-        assertNull(whatsNewReleaseForUpgrade(58, 58))
-        assertNull(whatsNewReleaseForUpgrade(59, 58))
+        assertNull(whatsNewReleaseForUpgrade(60, 60))
+        assertNull(whatsNewReleaseForUpgrade(61, 60))
     }
 }

@@ -46,6 +46,15 @@
     <string name="privacy">Zásady ochrany soukromí</string>
     <string name="whats_new_title">Co je nového</string>
     <string name="whats_new_release_link">Přejít na oficiální stránku vydání</string>
+    <string name="whats_new_section_update">V této aktualizaci</string>
+    <string name="whats_new_fullscreen_memory_title">Celá obrazovka si pamatuje každé PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Každé PDF si uchová své otočení, zámky, přiblížení, Skrýt okraje a Automatické posouvání a znovu je nabídne při přechodu na celou obrazovku.</string>
+    <string name="whats_new_newest_first_title">Nejnovější první</string>
+    <string name="whats_new_newest_first_body">Knihovna řadí nejnovější PDF jako první, pokud jste nezvolili jiné pořadí.</string>
+    <string name="whats_new_one_scan_title">Jedno tlačítko hledání</string>
+    <string name="whats_new_one_scan_body">Vyhledat soubory PDF v Nabídce knihovny nyní zahrnuje i Znovu vše prohledat.</string>
+    <string name="whats_new_update_fixes_title">Opravy</string>
+    <string name="whats_new_update_fixes_body">Tmavé stránky v tmavých motivech ukazují okraje a prohledání vybraných složek po celém zařízení najde všechny PDF v nich.</string>
     <string name="whats_new_section_reading">Čtení</string>
     <string name="whats_new_section_performance">Výkon a opravy</string>
     <string name="whats_new_fixes_title">Dlouhý seznam oprav</string>
