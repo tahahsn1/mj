@@ -57,6 +57,17 @@ class FormFieldTest : AnnotationTestCase() {
     }
 
     @Test
+    @TestId("ANN-91")
+    fun oneTapOnATextFieldOpensTheKeyboard() {
+        openReader(AnnotationFixtures.FORMS) { _, _ ->
+            tapPdfRect(AnnotationFixtures.fullNameRect)
+            AnnotationDialogs.awaitTitle(AnnotationFixtures.FULL_NAME_ALTERNATE)
+
+            AnnotationDialogs.awaitKeyboardShown()
+        }
+    }
+
+    @Test
     @TestId("ANN-40")
     fun aFieldWithNoAlternateNameFallsBackToItsOwnName() {
         openReader(AnnotationFixtures.FORMS) { _, _ ->
