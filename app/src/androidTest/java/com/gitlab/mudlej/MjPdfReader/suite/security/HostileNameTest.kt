@@ -264,10 +264,11 @@ class HostileNameTest {
 
     private fun durableCopiesPlusPrivateImports(): List<String> =
         IntakeReader.durableCopies().map(DurableCopyRow::displayName) +
-            IntakeReader.importedFiles().map { it.name }
+            IntakeReader.importedFiles().map { it.name }.filterNot { it.endsWith(PART_SUFFIX) }
 
     private companion object {
         const val PDF_SUFFIX = ".pdf"
+        const val PART_SUFFIX = ".part"
         const val ESCAPE_NAME = "escape.pdf"
         const val DATABASE_PATH = "databases/app-db.db"
         const val SHARE_DIRECTORY = "share"

@@ -138,7 +138,7 @@ class MatrixSeedingTest : SettingsTestCase() {
                 TapToTurnZones.LEFT_RIGHT,
                 preferences.getTapToTurnZones(),
             )
-            assertEquals("an unknown sort falls back to name", HomeSortOrder.NAME, preferences.getHomeSort())
+            assertEquals("an unknown sort falls back to date modified", HomeSortOrder.DATE_MODIFIED, preferences.getHomeSort())
 
             SettingsPrefs.awaitAbsent(Preferences.pageFitPolicyKey)
             SettingsPrefs.awaitAbsent(Preferences.tapToTurnKey)

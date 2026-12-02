@@ -6,6 +6,7 @@ import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.fixtures.Fixtures
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
+import com.gitlab.mudlej.MjPdfReader.ui.home.HomeSortOrder
 import com.gitlab.mudlej.MjPdfReader.ui.home.ScanMode
 import java.io.File
 
@@ -66,6 +67,7 @@ object HomeBaselines {
             mapOf(
                 Preferences.scanModeKey to ScanMode.SELECTED_LOCATIONS.name,
                 Preferences.scanLocationsKey to setOf(directory.absolutePath),
+                Preferences.homeSortKey to HomeSortOrder.NAME.name,
             )
         )
         return library
