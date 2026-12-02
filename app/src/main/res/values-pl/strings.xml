@@ -45,8 +45,16 @@
     <string name="intro_get_started">Zaczynajmy</string>
     <string name="privacy">Polityka prywatności</string>
     <string name="whats_new_title">Co nowego</string>
-    <string name="whats_new_intro">Nowy wygląd i wiele waszych próśb: pełny redesign, tryb tekstowy z obrazami, notatki w dowolnym miejscu strony i mądrzejsza biblioteka.</string>
-    <string name="whats_new_v3_intro">Największa aktualizacja do tej pory. Nowy ekran główny, narzędzia do adnotacji i przebudowa niemal każdej części aplikacji.</string>
+    <string name="whats_new_release_link">Odwiedź oficjalną stronę wydania</string>
+    <string name="whats_new_section_update">W tej aktualizacji</string>
+    <string name="whats_new_fullscreen_memory_title">Pełny ekran pamięta każdy PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Każdy PDF zachowuje obrót, blokady, powiększenie, Ukryj marginesy i Automatyczne przewijanie, i proponuje ich przywrócenie po powrocie na pełny ekran.</string>
+    <string name="whats_new_newest_first_title">Najnowsze pierwsze</string>
+    <string name="whats_new_newest_first_body">Biblioteka pokazuje najpierw najnowsze pliki PDF, chyba że wybrano inną kolejność.</string>
+    <string name="whats_new_one_scan_title">Jeden przycisk skanowania</string>
+    <string name="whats_new_one_scan_body">Skanuj w poszukiwaniu plików PDF w Menu biblioteki obejmuje teraz także Pełne ponowne skanowanie.</string>
+    <string name="whats_new_update_fixes_title">Poprawki</string>
+    <string name="whats_new_update_fixes_body">Ciemne strony pokazują krawędzie w ciemnych motywach, a skanowanie wybranych folderów po całym urządzeniu znajduje w nich każdy PDF.</string>
     <string name="whats_new_section_reading">Czytanie</string>
     <string name="whats_new_section_performance">Wydajność i poprawki</string>
     <string name="whats_new_fixes_title">Długa lista poprawek</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Szukaj wszystkiego</string>
     <string name="features_home_search_body">Wyszukiwanie z ekranu głównego obejmuje całe urządzenie.\nNajpierw wyświetlane są trafienia z biblioteki, a po nich pliki PDF, których nigdy nie otwierałeś.</string>
     <string name="features_home_scan_title">Skanowanie pod Twoją kontrolą</string>
-    <string name="features_home_scan_body">Skanuj całe urządzenie lub tylko wybrane foldery.\nZmień to w dowolnym momencie w sekcji Lokalizacje skanowania w menu głównym.\nBiblioteka aktualizuje się później automatycznie.</string>
+    <string name="features_home_scan_body">Skanuj całe urządzenie lub tylko wybrane foldery.\nZmień to w dowolnym momencie za pomocą opcji Skanuj w poszukiwaniu plików PDF w Menu biblioteki.\nBiblioteka aktualizuje się później automatycznie.</string>
     <string name="features_home_hidden_title">Ukryte książki</string>
     <string name="features_home_hidden_body">Ukryj książkę, aby usunąć ją z biblioteki bez naruszania pliku.\nUkryte książki nadal widnieją na ekranie Historia czytania.</string>
     <string name="features_home_stats_title">Statystyki biblioteki</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Tryb tekstowy</string>
     <string name="features_reading_text_mode_body">Wyodrębnia tekst i układa go w czytelne akapity z nagłówkami, kodem, pogrubieniem i kursywą.\nObrazy, wykresy i zeskanowane strony pokazują się w treści, a dotknięcie otwiera je na pełnym ekranie.\nPowtarzające się nagłówki i stopki stron są ukrywane.\nRozmiar czcionki, kolory, długość wiersza i łączenie akapitów można ustawić.\nOpcja Otwieraj domyślnie w trybie tekstowym ustawia go jako widok standardowy.</string>
     <string name="features_reading_fullscreen_title">Pełny ekran</string>
-    <string name="features_reading_fullscreen_body">Czytanie bez rozpraszaczy, od krawędzi do krawędzi, z nakładką szybkich przycisków, w tym suwakiem jasności, Blokadą powiększenia, Udostępnij plik i Drukuj plik.\nZapamiętaj ustawienia pełnego ekranu proponuje przywrócenie ostatnich blokad i jasności.\nAutomatyczny pełny ekran włącza go automatycznie.</string>
+    <string name="features_reading_fullscreen_body">Czytanie bez rozpraszaczy, od krawędzi do krawędzi, z nakładką szybkich przycisków, w tym suwakiem jasności, Blokadą powiększenia, Udostępnij plik i Drukuj plik.\nZapamiętaj ustawienia pełnego ekranu proponuje przywrócenie blokad, powiększenia, marginesów i automatycznego przewijania każdego PDF-a.\nAutomatyczny pełny ekran włącza go automatycznie.</string>
     <string name="features_reading_info_card_title">Karta informacyjna przewijania</string>
     <string name="features_reading_info_card_body">Mała karta z godziną, numerem strony i procentem czytania pojawia się podczas przewijania i w pełnym ekranie.\nWybierz dokładnie, co wyświetla, w ustawieniach.</string>
     <string name="features_reading_goto_title">Idź do strony</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Automatyczny pełny ekran</string>
     <string name="auto_full_screen_summary">Po otwarciu dokumentu automatycznie przełącz tryb pełnoekranowy.</string>
     <string name="remember_fullscreen_settings">Zapamiętaj ustawienia pełnego ekranu</string>
-    <string name="remember_fullscreen_settings_summary">Po przejściu do pełnego ekranu proponuj przywrócenie ostatnich blokad i jasności.</string>
+    <string name="remember_fullscreen_settings_summary">Po ponownym przejściu do pełnego ekranu w danym PDF proponuj przywrócenie jego własnych ostatnich ustawień.</string>
     <string name="fullscreen_memory_restore_prompt">Przywrócić: %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Blokada obrotu</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Lokalizacje skanowania</string>
     <string name="home_scan_locations_save">Zapisz</string>
     <string name="home_scan_locations_up">W górę</string>
-    <string name="home_menu_scan_locations">Lokalizacje skanowania</string>
     <string name="home_menu_full_rescan">Pełne ponowne skanowanie</string>
     <string name="home_search_hint">Przeszukaj swoją bibliotekę</string>
     <string name="home_tab_recent">Ostatnie</string>
