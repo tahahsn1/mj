@@ -45,8 +45,16 @@
     <string name="intro_get_started">Aan de slag</string>
     <string name="privacy">Privacybeleid</string>
     <string name="whats_new_title">Wat is er nieuw</string>
-    <string name="whats_new_intro">Een nieuwe look en veel van jullie wensen: een volledig nieuw ontwerp, Tekstmodus met afbeeldingen, notities overal op een pagina en een slimmere bibliotheek.</string>
-    <string name="whats_new_v3_intro">De grootste update tot nu toe. Een nieuw startscherm, annotatiehulpmiddelen en een herziening van bijna elk onderdeel van de app.</string>
+    <string name="whats_new_release_link">Bezoek de officiële releasepagina</string>
+    <string name="whats_new_section_update">In deze update</string>
+    <string name="whats_new_fullscreen_memory_title">Volledig scherm onthoudt elke PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Elke PDF behoudt zijn draaiing, vergrendelingen, zoom, Marges verbergen en Automatisch bladeren, en biedt ze weer aan bij terugkeer naar volledig scherm.</string>
+    <string name="whats_new_newest_first_title">Nieuwste eerst</string>
+    <string name="whats_new_newest_first_body">De Bibliotheek toont je nieuwste PDF\'s eerst, tenzij je een andere volgorde koos.</string>
+    <string name="whats_new_one_scan_title">Één Scan-knop</string>
+    <string name="whats_new_one_scan_body">Scannen naar PDF\'s in het Bibliotheekmenu bevat nu ook Volledig opnieuw scannen.</string>
+    <string name="whats_new_update_fixes_title">Reparaties</string>
+    <string name="whats_new_update_fixes_body">Donkere pagina\'s tonen hun randen in donkere thema\'s, en het scannen van gekozen mappen na het hele apparaat vindt alle PDF\'s daarin.</string>
     <string name="whats_new_section_reading">Lezen</string>
     <string name="whats_new_section_performance">Prestaties en reparaties</string>
     <string name="whats_new_fixes_title">Een lange lijst reparaties</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Doorzoek alles</string>
     <string name="features_home_search_body">De zoekfunctie op het startscherm doorzoekt je hele apparaat.\nTreffers uit de bibliotheek staan bovenaan, PDF\'s die je nog nooit hebt geopend daaronder.</string>
     <string name="features_home_scan_title">Scannen dat jij bepaalt</string>
-    <string name="features_home_scan_body">Scan het hele apparaat of alleen de mappen die je kiest.\nWijzig dit op elk moment bij Scanlocaties in het startmenu.\nDe bibliotheek houdt zichzelf daarna automatisch bijgewerkt.</string>
+    <string name="features_home_scan_body">Scan het hele apparaat of alleen de mappen die je kiest.\nWijzig dit op elk moment met Scannen naar PDF\'s in het Bibliotheekmenu.\nDe bibliotheek houdt zichzelf daarna automatisch bijgewerkt.</string>
     <string name="features_home_hidden_title">Verborgen boeken</string>
     <string name="features_home_hidden_body">Verberg een boek om het uit de bibliotheek te halen zonder het bestand aan te raken.\nVerborgen boeken blijven vermeld in het scherm Leesgeschiedenis.</string>
     <string name="features_home_stats_title">Bibliotheekstatistieken</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Tekstmodus</string>
     <string name="features_reading_text_mode_body">Haalt de tekst eruit en zet die om in nette alinea\'s met koppen, code, vetgedrukte en cursieve tekst.\nAfbeeldingen, grafieken en gescande pagina\'s verschijnen in de tekst, en een tik opent ze op het volledige scherm.\nTerugkerende paginakoppen en -voeten worden verborgen.\nLettergrootte, kleuren, regellengte en het samenvoegen van alinea\'s zijn in te stellen.\nMet Standaard openen in Tekstmodus wordt dit de standaardweergave.</string>
     <string name="features_reading_fullscreen_title">Volledig scherm</string>
-    <string name="features_reading_fullscreen_body">Afleidingsvrij lezen van rand tot rand, met een overlay van snelle knoppen waaronder een helderheidsschuif, Zoom-vergrendeling, Bestand delen en Bestand afdrukken.\nInstellingen voor volledig scherm onthouden biedt aan je laatste vergrendelingen en helderheid te herstellen.\nAutom. Volledig scherm schakelt er automatisch naartoe.</string>
+    <string name="features_reading_fullscreen_body">Afleidingsvrij lezen van rand tot rand, met een overlay van snelle knoppen waaronder een helderheidsschuif, Zoom-vergrendeling, Bestand delen en Bestand afdrukken.\nInstellingen voor volledig scherm onthouden biedt aan de vergrendelingen, de zoom, de marges en het automatisch scrollen van elke PDF te herstellen.\nAutom. Volledig scherm schakelt er automatisch naartoe.</string>
     <string name="features_reading_info_card_title">Infokaart tijdens bladeren</string>
     <string name="features_reading_info_card_body">Een klein kaartje met de tijd, het paginanummer en het leespercentage verschijnt tijdens het bladeren en in volledig scherm.\nKies in de instellingen precies wat het toont.</string>
     <string name="features_reading_goto_title">Ga naar pagina</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Autom. Volledig scherm</string>
     <string name="auto_full_screen_summary">Wanneer een document wordt geopend, schakelt het automatisch naar de modus Volledig scherm.</string>
     <string name="remember_fullscreen_settings">Instellingen voor volledig scherm onthouden</string>
-    <string name="remember_fullscreen_settings_summary">Bied bij het openen van volledig scherm aan om je laatste vergrendelingen en helderheid te herstellen.</string>
+    <string name="remember_fullscreen_settings_summary">Bied bij het opnieuw openen van volledig scherm in een PDF aan om de eigen laatste instellingen ervan te herstellen.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s herstellen?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Rotatievergrendeling</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Scanlocaties</string>
     <string name="home_scan_locations_save">Opslaan</string>
     <string name="home_scan_locations_up">Omhoog</string>
-    <string name="home_menu_scan_locations">Scanlocaties</string>
     <string name="home_menu_full_rescan">Volledig opnieuw scannen</string>
     <string name="home_search_hint">Doorzoek je bibliotheek</string>
     <string name="home_tab_recent">Recent</string>
