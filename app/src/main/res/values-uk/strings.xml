@@ -45,8 +45,16 @@
     <string name="intro_get_started">Почати</string>
     <string name="privacy">Політика приватності</string>
     <string name="whats_new_title">Що нового</string>
-    <string name="whats_new_intro">Новий вигляд і багато ваших прохань: повна переробка, текстовий режим із зображеннями, нотатки будь-де на сторінці й розумніша бібліотека.</string>
-    <string name="whats_new_v3_intro">Найбільше оновлення на сьогодні. Новий домашній екран, інструменти анотацій і переробка майже кожної частини застосунку.</string>
+    <string name="whats_new_release_link">Відвідати офіційну сторінку випуску</string>
+    <string name="whats_new_section_update">У цьому оновленні</string>
+    <string name="whats_new_fullscreen_memory_title">Повний екран пам\'ятає кожен PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Кожен PDF зберігає поворот, блокування, масштаб, приховування полів і автогортання та пропонує повернути їх під час повернення на повний екран.</string>
+    <string name="whats_new_newest_first_title">Спочатку нові</string>
+    <string name="whats_new_newest_first_body">Бібліотека показує нові PDF першими, якщо не вибрано інший порядок.</string>
+    <string name="whats_new_one_scan_title">Одна кнопка пошуку</string>
+    <string name="whats_new_one_scan_body">Сканувати PDF у Меню бібліотеки тепер також включає повне повторне сканування.</string>
+    <string name="whats_new_update_fixes_title">Виправлення</string>
+    <string name="whats_new_update_fixes_body">Темні сторінки показують краї в темних темах, а сканування вибраних тек після всього пристрою знаходить у них усі PDF.</string>
     <string name="whats_new_section_reading">Читання</string>
     <string name="whats_new_section_performance">Продуктивність і виправлення</string>
     <string name="whats_new_fixes_title">Довгий список виправлень</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Шукайте все</string>
     <string name="features_home_search_body">Пошук з домівки охоплює весь ваш пристрій.\nЗбіги з бібліотеки перелічуються першими, а PDF, які ви ніколи не відкривали, після них.</string>
     <string name="features_home_scan_title">Сканування під вашим контролем</string>
-    <string name="features_home_scan_body">Скануйте весь пристрій або лише вибрані вами теки.\nЗмінюйте це будь-коли в розділі «Місця сканування» в меню домівки.\nБібліотека потім автоматично підтримує себе в актуальному стані.</string>
+    <string name="features_home_scan_body">Скануйте весь пристрій або лише вибрані вами теки.\nЗмінюйте це будь-коли за допомогою пункту «Сканувати PDF» у «Меню бібліотеки».\nБібліотека потім автоматично підтримує себе в актуальному стані.</string>
     <string name="features_home_hidden_title">Приховані книги</string>
     <string name="features_home_hidden_body">Приховайте книгу, щоб прибрати її з бібліотеки, не торкаючись файлу.\nПриховані книги залишаються в списку на екрані історії читання.</string>
     <string name="features_home_stats_title">Статистика бібліотеки</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Текстовий режим</string>
     <string name="features_reading_text_mode_body">Витягує текст і переверстує його в чисті абзаци із заголовками, кодом, жирним і курсивним текстом.\nЗображення, графіки та скановані сторінки показуються в тексті, а дотик відкриває їх на весь екран.\nПовторювані колонтитули приховуються.\nРозмір шрифту, кольори, довжину рядків і з\'єднання абзаців можна налаштувати.\nТипово відкривати в текстовому режимі робить його стандартним виглядом.</string>
     <string name="features_reading_fullscreen_title">Повний екран</string>
-    <string name="features_reading_fullscreen_body">Читання без відволікань, на весь екран, з накладкою швидких кнопок, зокрема повзунком яскравості, Блокуванням масштабу, Поділитися й Надрукувати.\nПам\'ятати налаштування повноекранного режиму пропонує відновити останні блокування й яскравість.\nВідкрити в повноекранному режимі перемикає на нього автоматично.</string>
+    <string name="features_reading_fullscreen_body">Читання без відволікань, на весь екран, з накладкою швидких кнопок, зокрема повзунком яскравості, Блокуванням масштабу, Поділитися й Надрукувати.\nПам\'ятати налаштування повноекранного режиму пропонує відновити блокування, масштаб, поля й автопрокручування кожного PDF.\nВідкрити в повноекранному режимі перемикає на нього автоматично.</string>
     <string name="features_reading_info_card_title">Картка інформації прокручування</string>
     <string name="features_reading_info_card_body">Невелика картка з часом, номером сторінки та відсотком прочитаного показується під час прокручування та в повноекранному режимі.\nОберіть точно, що вона відображає, у налаштуваннях.</string>
     <string name="features_reading_goto_title">Перейти до сторінки</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Відкрити в повноекранному режимі</string>
     <string name="auto_full_screen_summary">При відкритті документа автоматично вмикає повноекранний режим.</string>
     <string name="remember_fullscreen_settings">Пам\'ятати налаштування повноекранного режиму</string>
-    <string name="remember_fullscreen_settings_summary">Під час входу в повноекранний режим пропонувати відновити останні блокування та яскравість.</string>
+    <string name="remember_fullscreen_settings_summary">Під час повторного входу в повноекранний режим у PDF пропонувати відновити його власні останні налаштування.</string>
     <string name="fullscreen_memory_restore_prompt">Відновити: %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Блокування повороту</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Місця сканування</string>
     <string name="home_scan_locations_save">Зберегти</string>
     <string name="home_scan_locations_up">Вгору</string>
-    <string name="home_menu_scan_locations">Місця сканування</string>
     <string name="home_menu_full_rescan">Повне повторне сканування</string>
     <string name="home_search_hint">Пошук у вашій бібліотеці</string>
     <string name="home_tab_recent">Нещодавні</string>
