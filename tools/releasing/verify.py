@@ -26,7 +26,7 @@ SYMBOLS_NAME = "mj-pdf-native-debug-symbols.zip"
 BUNDLE_NAME = "mj-pdf.aab"
 APK_MAPPING_NAME = "mj-pdf-mapping.txt"
 BUNDLE_MAPPING_NAME = "mj-pdf-bundle-mapping.txt"
-CERTIFICATE_DIGEST = re.compile(r"^Signer #(\d+) certificate SHA-256 digest: ([0-9a-f]+)$", re.MULTILINE)
+CERTIFICATE_DIGEST = re.compile(r"^(Signer #\d+|V[\d.]+ Signer:) certificate SHA-256 digest: ([0-9a-f]+)$", re.MULTILINE)
 V2_VERIFIED = re.compile(r"^Verified using v2 scheme \(APK Signature Scheme v2\): true$", re.MULTILINE)
 BADGING_PACKAGE = re.compile(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", re.MULTILINE)
 BADGING_NATIVE = re.compile(r"^native-code: (.+)$", re.MULTILINE)
