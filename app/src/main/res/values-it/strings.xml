@@ -45,8 +45,16 @@
     <string name="intro_get_started">Inizia</string>
     <string name="privacy">Politica sulla privacy</string>
     <string name="whats_new_title">Novità</string>
-    <string name="whats_new_intro">Un nuovo aspetto e molte delle vostre richieste: grafica completamente rinnovata, Modalità testo con immagini, note ovunque nella pagina e una libreria più intelligente.</string>
-    <string name="whats_new_v3_intro">L\'aggiornamento più grande finora. Una nuova schermata home, strumenti di annotazione e una revisione di quasi ogni parte dell\'app.</string>
+    <string name="whats_new_release_link">Visita la pagina ufficiale delle versioni</string>
+    <string name="whats_new_section_update">In questo aggiornamento</string>
+    <string name="whats_new_fullscreen_memory_title">Lo schermo intero ricorda ogni PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Ogni PDF conserva rotazione, blocchi, zoom, Nascondi margini e Scorrimento automatico, e li ripropone al rientro a schermo intero.</string>
+    <string name="whats_new_newest_first_title">Prima i più recenti</string>
+    <string name="whats_new_newest_first_body">La Libreria mostra prima i PDF più recenti, a meno che tu non abbia scelto un altro ordine.</string>
+    <string name="whats_new_one_scan_title">Un solo pulsante Cerca</string>
+    <string name="whats_new_one_scan_body">Cerca PDF nel Menu della libreria ora include anche Ripeti scansione completa.</string>
+    <string name="whats_new_update_fixes_title">Correzioni</string>
+    <string name="whats_new_update_fixes_body">Le pagine scure mostrano i bordi nei temi scuri, e la scansione delle cartelle scelte dopo tutto il dispositivo trova ogni PDF al loro interno.</string>
     <string name="whats_new_section_reading">Lettura</string>
     <string name="whats_new_section_performance">Prestazioni e correzioni</string>
     <string name="whats_new_fixes_title">Un lungo elenco di correzioni</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Cerca ovunque</string>
     <string name="features_home_search_body">La ricerca dalla home copre l\'intero dispositivo.\nLe corrispondenze della libreria vengono elencate per prime, seguite dai PDF che non hai mai aperto.</string>
     <string name="features_home_scan_title">Scansione sotto il tuo controllo</string>
-    <string name="features_home_scan_body">Scansiona l\'intero dispositivo o solo le cartelle che scegli.\nCambia impostazione in qualsiasi momento in Posizioni di scansione nel menu home.\nLa libreria si mantiene poi aggiornata automaticamente.</string>
+    <string name="features_home_scan_body">Scansiona l\'intero dispositivo o solo le cartelle che scegli.\nCambia impostazione in qualsiasi momento con Cerca PDF nel Menu della libreria.\nLa libreria si mantiene poi aggiornata automaticamente.</string>
     <string name="features_home_hidden_title">Libri nascosti</string>
     <string name="features_home_hidden_body">Nascondi un libro per rimuoverlo dalla libreria senza toccare il file.\nI libri nascosti restano elencati nella schermata Cronologia di lettura.</string>
     <string name="features_home_stats_title">Statistiche della libreria</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Modalità testo</string>
     <string name="features_reading_text_mode_body">Estrae il testo e lo ricompone in paragrafi puliti con titoli, codice, grassetto e corsivo.\nImmagini, grafici e pagine scansionate compaiono nel testo, e un tocco le apre a schermo intero.\nIntestazioni e piè di pagina ripetuti vengono nascosti.\nDimensione del carattere, colori, lunghezza delle righe e unione dei paragrafi sono configurabili.\nApri in modalità testo per impostazione predefinita la rende la vista standard.</string>
     <string name="features_reading_fullscreen_title">Schermo intero</string>
-    <string name="features_reading_fullscreen_body">Lettura a schermo intero, senza distrazioni, con una barra di pulsanti rapidi tra cui un cursore della luminosità, Blocco dello zoom, Condividi file e Stampa file.\nRicorda le impostazioni a schermo intero propone di ripristinare gli ultimi blocchi e la luminosità.\nSchermo intero automatico passa subito a questa modalità.</string>
+    <string name="features_reading_fullscreen_body">Lettura a schermo intero, senza distrazioni, con una barra di pulsanti rapidi tra cui un cursore della luminosità, Blocco dello zoom, Condividi file e Stampa file.\nRicorda le impostazioni a schermo intero propone di ripristinare i blocchi, lo zoom, i margini e lo scorrimento automatico di ogni PDF.\nSchermo intero automatico passa subito a questa modalità.</string>
     <string name="features_reading_info_card_title">Scheda informativa durante lo scorrimento</string>
     <string name="features_reading_info_card_body">Una piccola scheda con ora, numero di pagina e percentuale di lettura viene mostrata durante lo scorrimento e a schermo intero.\nScegli esattamente cosa visualizzare nelle impostazioni.</string>
     <string name="features_reading_goto_title">Vai alla pagina</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Schermo intero automatico</string>
     <string name="auto_full_screen_summary">Quando si apre un documento, attiva automaticamente la modalità a schermo intero.</string>
     <string name="remember_fullscreen_settings">Ricorda le impostazioni a schermo intero</string>
-    <string name="remember_fullscreen_settings_summary">Quando si passa a schermo intero, offri di ripristinare gli ultimi blocchi e la luminosità.</string>
+    <string name="remember_fullscreen_settings_summary">Quando si torna a schermo intero in un PDF, offri di ripristinare le sue ultime impostazioni.</string>
     <string name="fullscreen_memory_restore_prompt">Ripristinare %1$s?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Blocco della rotazione</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Posizioni di scansione</string>
     <string name="home_scan_locations_save">Salva</string>
     <string name="home_scan_locations_up">Su</string>
-    <string name="home_menu_scan_locations">Posizioni di scansione</string>
     <string name="home_menu_full_rescan">Ripeti scansione completa</string>
     <string name="home_search_hint">Cerca nella tua libreria</string>
     <string name="home_tab_recent">Recenti</string>
