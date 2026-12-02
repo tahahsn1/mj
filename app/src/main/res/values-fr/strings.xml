@@ -45,8 +45,16 @@
     <string name="intro_get_started">Commencer</string>
     <string name="privacy">Politique de vie privée</string>
     <string name="whats_new_title">Nouveautés</string>
-    <string name="whats_new_intro">Un nouveau look et beaucoup de vos demandes : une refonte complète, le Mode texte avec images, des notes partout sur une page et une bibliothèque plus intelligente.</string>
-    <string name="whats_new_v3_intro">La plus grande mise à jour à ce jour. Un nouvel écran d\'accueil, des outils d\'annotation, et une refonte de presque toutes les parties de l\'application.</string>
+    <string name="whats_new_release_link">Consulter la page officielle des versions</string>
+    <string name="whats_new_section_update">Dans cette mise à jour</string>
+    <string name="whats_new_fullscreen_memory_title">Le plein écran retient chaque PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Chaque PDF garde sa rotation, ses verrouillages, son zoom, Masquer les marges et le Défilement automatique, et les repropose au retour en plein écran.</string>
+    <string name="whats_new_newest_first_title">Les plus récents d’abord</string>
+    <string name="whats_new_newest_first_body">La Bibliothèque affiche vos PDF les plus récents en premier, sauf si vous avez choisi un autre ordre.</string>
+    <string name="whats_new_one_scan_title">Un seul bouton de recherche</string>
+    <string name="whats_new_one_scan_body">Rechercher des PDF dans le Menu de la bibliothèque inclut désormais aussi Relancer une analyse complète.</string>
+    <string name="whats_new_update_fixes_title">Corrections</string>
+    <string name="whats_new_update_fixes_body">Les pages sombres montrent leurs bords dans les thèmes sombres, et l’analyse des dossiers choisis après tout l’appareil y trouve chaque PDF.</string>
     <string name="whats_new_section_reading">Lecture</string>
     <string name="whats_new_section_performance">Performances et corrections</string>
     <string name="whats_new_fixes_title">Une longue liste de corrections</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Tout rechercher</string>
     <string name="features_home_search_body">La recherche depuis l\'accueil couvre tout votre appareil.\nLes correspondances de la bibliothèque sont listées en premier, puis les PDF que vous n\'avez jamais ouverts.</string>
     <string name="features_home_scan_title">Une analyse que vous contrôlez</string>
-    <string name="features_home_scan_body">Analysez tout l\'appareil ou seulement les dossiers que vous choisissez.\nChangez-le à tout moment sous Emplacements d\'analyse dans le menu d\'accueil.\nLa bibliothèque se tient ensuite à jour automatiquement.</string>
+    <string name="features_home_scan_body">Analysez tout l\'appareil ou seulement les dossiers que vous choisissez.\nChangez-le à tout moment avec Rechercher des PDF dans le Menu de la bibliothèque.\nLa bibliothèque se tient ensuite à jour automatiquement.</string>
     <string name="features_home_hidden_title">Livres masqués</string>
     <string name="features_home_hidden_body">Masquez un livre pour le retirer de la bibliothèque sans toucher au fichier.\nLes livres masqués restent listés dans l\'écran Historique de lecture.</string>
     <string name="features_home_stats_title">Statistiques de la bibliothèque</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Mode texte</string>
     <string name="features_reading_text_mode_body">Extrait le texte et le redistribue en paragraphes propres avec titres, code, gras et italique.\nLes images, graphiques et pages scannées s\'affichent dans le texte, et un appui les ouvre en plein écran.\nLes en-têtes et pieds de page répétés sont masqués.\nLa taille de police, les couleurs, la longueur des lignes et la fusion des paragraphes sont configurables.\nOuvrir en mode texte par défaut en fait la vue standard.</string>
     <string name="features_reading_fullscreen_title">Plein écran</string>
-    <string name="features_reading_fullscreen_body">Lecture sans distraction, d\'un bord à l\'autre, avec une surcouche de boutons rapides dont un curseur de luminosité, Verrouillage du zoom, Partager le fichier et Imprimer le fichier.\nMémoriser les réglages du plein écran propose de restaurer vos derniers verrouillages et votre luminosité.\nPlein écran automatique y passe tout seul.</string>
+    <string name="features_reading_fullscreen_body">Lecture sans distraction, d\'un bord à l\'autre, avec une surcouche de boutons rapides dont un curseur de luminosité, Verrouillage du zoom, Partager le fichier et Imprimer le fichier.\nMémoriser les réglages du plein écran propose de restaurer les verrouillages, le zoom, les marges et le défilement automatique de chaque PDF.\nPlein écran automatique y passe tout seul.</string>
     <string name="features_reading_info_card_title">Carte d\'information de défilement</string>
     <string name="features_reading_info_card_body">Une petite carte avec l\'heure, le numéro de page et le pourcentage de lecture s\'affiche pendant le défilement et en plein écran.\nChoisissez exactement ce qu\'elle affiche dans les réglages.</string>
     <string name="features_reading_goto_title">Aller à la page</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Plein écran automatique</string>
     <string name="auto_full_screen_summary">À l\'ouverture d\'un document, activer automatiquement le mode plein écran.</string>
     <string name="remember_fullscreen_settings">Mémoriser les réglages du plein écran</string>
-    <string name="remember_fullscreen_settings_summary">Proposer de restaurer vos derniers verrouillages et la luminosité à l\'entrée en plein écran.</string>
+    <string name="remember_fullscreen_settings_summary">Proposer de restaurer les derniers réglages propres à chaque PDF lors du retour en plein écran.</string>
     <string name="fullscreen_memory_restore_prompt">Restaurer %1$s ?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Verrouillage de la rotation</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Emplacements d\'analyse</string>
     <string name="home_scan_locations_save">Enregistrer</string>
     <string name="home_scan_locations_up">Haut</string>
-    <string name="home_menu_scan_locations">Emplacements d\'analyse</string>
     <string name="home_menu_full_rescan">Relancer une analyse complète</string>
     <string name="home_search_hint">Rechercher dans votre bibliothèque</string>
     <string name="home_tab_recent">Récents</string>
