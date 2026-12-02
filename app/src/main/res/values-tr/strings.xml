@@ -45,8 +45,16 @@
     <string name="intro_get_started">Başlayın</string>
     <string name="privacy">Gizlilik Politikası</string>
     <string name="whats_new_title">Yenilikler</string>
-    <string name="whats_new_intro">Yeni bir görünüm ve birçok isteğiniz: baştan sona yenilenen bir tasarım, görselli metin modu, sayfanın her yerine not ve daha akıllı bir kitaplık.</string>
-    <string name="whats_new_v3_intro">Şimdiye kadarki en büyük güncelleme. Yeni bir ana ekran, açıklama araçları ve uygulamanın hemen hemen her bölümünün yeniden ele alınması.</string>
+    <string name="whats_new_release_link">Resmi sürüm sayfasını ziyaret edin</string>
+    <string name="whats_new_section_update">Bu güncellemede</string>
+    <string name="whats_new_fullscreen_memory_title">Tam ekran her PDF\'i hatırlar</string>
+    <string name="whats_new_fullscreen_memory_body">Her PDF kendi döndürmesini, kilitlerini, yakınlaştırmasını, Kenar boşluklarını gizle ve Otomatik Kaydırma ayarını korur ve tam ekrana tekrar girdiğinizde geri sunar.</string>
+    <string name="whats_new_newest_first_title">En yeniler önce</string>
+    <string name="whats_new_newest_first_body">Kitaplık, başka bir sıra seçmediyseniz en yeni PDF\'lerinizi önce gösterir.</string>
+    <string name="whats_new_one_scan_title">Tek Tara düğmesi</string>
+    <string name="whats_new_one_scan_body">Kitaplık Menüsü\'ndeki PDF\'leri Tara artık Tam yeniden taramayı da içeriyor.</string>
+    <string name="whats_new_update_fixes_title">Düzeltmeler</string>
+    <string name="whats_new_update_fixes_body">Koyu sayfalar koyu temalarda kenarlarını gösterir ve tüm cihazdan sonra seçilen klasörlerin taranması içlerindeki tüm PDF\'leri bulur.</string>
     <string name="whats_new_section_reading">Okuma</string>
     <string name="whats_new_section_performance">Performans ve düzeltmeler</string>
     <string name="whats_new_fixes_title">Uzun bir düzeltme listesi</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Her şeyi ara</string>
     <string name="features_home_search_body">Ana sayfa araması tüm cihazınızı kapsar.\nÖnce kitaplık eşleşmeleri, ardından hiç açmadığınız PDF\'ler listelenir.</string>
     <string name="features_home_scan_title">Kontrolünüzde tarama</string>
-    <string name="features_home_scan_body">Tüm cihazı veya yalnızca seçtiğiniz klasörleri tarayın.\nBunu ana sayfa menüsündeki Tarama konumları altından istediğiniz zaman değiştirin.\nKitaplık ardından kendini otomatik olarak güncel tutar.</string>
+    <string name="features_home_scan_body">Tüm cihazı veya yalnızca seçtiğiniz klasörleri tarayın.\nBunu Kitaplık Menüsü içindeki PDF\'leri Tara ile istediğiniz zaman değiştirin.\nKitaplık ardından kendini otomatik olarak güncel tutar.</string>
     <string name="features_home_hidden_title">Gizli kitaplar</string>
     <string name="features_home_hidden_body">Dosyaya dokunmadan kitaplıktan kaldırmak için bir kitabı gizleyin.\nGizli kitaplar Okuma Geçmişi ekranında listelenmeye devam eder.</string>
     <string name="features_home_stats_title">Kitaplık istatistikleri</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Metin Modu</string>
     <string name="features_reading_text_mode_body">Metni çıkarır ve başlıklar, kod, kalın ve italik metinle temiz paragraflara yerleştirir.\nGörseller, grafikler ve taranmış sayfalar satır içinde görünür; dokununca tam ekran açılır.\nTekrarlayan sayfa üstbilgileri ve altbilgileri gizlenir.\nYazı tipi boyutu, renkler, satır uzunluğu ve paragraf birleştirme ayarlanabilir.\nVarsayılan olarak metin modunda aç, onu standart görünüm yapar.</string>
     <string name="features_reading_fullscreen_title">Tam Ekran</string>
-    <string name="features_reading_fullscreen_body">Parlaklık kaydırıcısı, Yakınlaştırma Kilidi, Dosya Paylaş ve Dosya Yazdır dahil hızlı düğmelerin katmanıyla dikkat dağıtmayan, ekranı kaplayan okuma.\nTam Ekran Ayarlarını Hatırla son kilitlerinizi ve parlaklığınızı geri yüklemeyi önerir.\nOtomatik Tam Ekran otomatik olarak ona geçer.</string>
+    <string name="features_reading_fullscreen_body">Parlaklık kaydırıcısı, Yakınlaştırma Kilidi, Dosya Paylaş ve Dosya Yazdır dahil hızlı düğmelerin katmanıyla dikkat dağıtmayan, ekranı kaplayan okuma.\nTam Ekran Ayarlarını Hatırla her PDF\'nin kilitlerini, yakınlaştırmasını, kenar boşluklarını ve otomatik kaydırmasını geri yüklemeyi önerir.\nOtomatik Tam Ekran otomatik olarak ona geçer.</string>
     <string name="features_reading_info_card_title">Kaydırma Bilgi Kartı</string>
     <string name="features_reading_info_card_body">Kaydırırken ve tam ekranda saat, sayfa numarası ve okuma yüzdesini gösteren küçük bir kart görünür.\nAyarlarda tam olarak neyin görüntüleneceğini seçin.</string>
     <string name="features_reading_goto_title">Sayfaya Git</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Otomatik Tam Ekran</string>
     <string name="auto_full_screen_summary">Bir belge açıldığında, otomatik olarak Tam Ekran moduna geçiş yapar.</string>
     <string name="remember_fullscreen_settings">Tam Ekran Ayarlarını Hatırla</string>
-    <string name="remember_fullscreen_settings_summary">Tam Ekrana girerken son kilitleri ve parlaklığı geri yüklemeyi öner.</string>
+    <string name="remember_fullscreen_settings_summary">Bir PDF\'te yeniden Tam Ekrana girerken o PDF\'e özgü son ayarları geri yüklemeyi öner.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s geri yüklensin mi?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Döndürme Kilidi</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Tarama konumları</string>
     <string name="home_scan_locations_save">Kaydet</string>
     <string name="home_scan_locations_up">Yukarı</string>
-    <string name="home_menu_scan_locations">Tarama konumları</string>
     <string name="home_menu_full_rescan">Tam yeniden tarama</string>
     <string name="home_search_hint">Kitaplığınızda arayın</string>
     <string name="home_tab_recent">Son</string>
