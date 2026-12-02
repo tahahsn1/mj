@@ -45,8 +45,16 @@
     <string name="intro_get_started">Loslegen</string>
     <string name="privacy">Datenschutzbestimmungen</string>
     <string name="whats_new_title">Was ist neu</string>
-    <string name="whats_new_intro">Ein neues Aussehen und viele Ihrer Wünsche: ein komplettes Redesign, Textmodus mit Bildern, Notizen an jeder Stelle einer Seite und eine klügere Bibliothek.</string>
-    <string name="whats_new_v3_intro">Das bisher größte Update. Ein neuer Startbildschirm, Annotationswerkzeuge und eine Überarbeitung fast jedes Teils der App.</string>
+    <string name="whats_new_release_link">Offizielle Release-Seite besuchen</string>
+    <string name="whats_new_section_update">In diesem Update</string>
+    <string name="whats_new_fullscreen_memory_title">Vollbild merkt sich jedes PDF</string>
+    <string name="whats_new_fullscreen_memory_body">Jedes PDF behält seine Drehung, Sperren, Zoom, Ränder ausblenden und Automatisches Scrollen und bietet sie beim nächsten Vollbild wieder an.</string>
+    <string name="whats_new_newest_first_title">Neueste zuerst</string>
+    <string name="whats_new_newest_first_body">Die Bibliothek zeigt deine neuesten PDFs zuerst, außer du hast eine andere Reihenfolge gewählt.</string>
+    <string name="whats_new_one_scan_title">Ein Such-Button</string>
+    <string name="whats_new_one_scan_body">Nach PDFs suchen im Bibliotheksmenü enthält jetzt auch Vollständig neu scannen.</string>
+    <string name="whats_new_update_fixes_title">Fehlerbehebungen</string>
+    <string name="whats_new_update_fixes_body">Dunkle Seiten zeigen in dunklen Designs ihre Ränder, und das Suchen in gewählten Ordnern nach dem ganzen Gerät findet alle PDFs darin.</string>
     <string name="whats_new_section_reading">Lesen</string>
     <string name="whats_new_section_performance">Leistung und Fehlerbehebungen</string>
     <string name="whats_new_fixes_title">Eine lange Liste von Fehlerbehebungen</string>
@@ -106,7 +114,7 @@
     <string name="features_home_search_title">Alles durchsuchen</string>
     <string name="features_home_search_body">Die Startsuche erfasst Ihr gesamtes Gerät.\nTreffer aus der Bibliothek werden zuerst aufgelistet, nie geöffnete PDFs danach.</string>
     <string name="features_home_scan_title">Scannen unter Ihrer Kontrolle</string>
-    <string name="features_home_scan_body">Scannen Sie das gesamte Gerät oder nur ausgewählte Ordner.\nÄndern Sie dies jederzeit unter Scan-Orte im Startmenü.\nDie Bibliothek hält sich danach automatisch aktuell.</string>
+    <string name="features_home_scan_body">Scannen Sie das gesamte Gerät oder nur ausgewählte Ordner.\nÄndern Sie dies jederzeit über Nach PDFs suchen im Bibliotheksmenü.\nDie Bibliothek hält sich danach automatisch aktuell.</string>
     <string name="features_home_hidden_title">Ausgeblendete Bücher</string>
     <string name="features_home_hidden_body">Blenden Sie ein Buch aus, um es aus der Bibliothek zu entfernen, ohne die Datei zu verändern.\nAusgeblendete Bücher bleiben im Leseverlauf-Bildschirm aufgelistet.</string>
     <string name="features_home_stats_title">Bibliotheksstatistik</string>
@@ -134,7 +142,7 @@
     <string name="features_reading_text_mode_title">Textmodus</string>
     <string name="features_reading_text_mode_body">Extrahiert den Text und setzt ihn in saubere Absätze mit Überschriften, Code, fettem und kursivem Text um.\nBilder, Diagramme und gescannte Seiten erscheinen direkt im Text, und ein Tippen öffnet sie im Vollbild.\nSich wiederholende Kopf- und Fußzeilen werden ausgeblendet.\nSchriftgröße, Farben, Zeilenlänge und Absatzverbindung sind konfigurierbar.\nStandardmäßig im Textmodus öffnen macht ihn zur Standardansicht.</string>
     <string name="features_reading_fullscreen_title">Vollbild</string>
-    <string name="features_reading_fullscreen_body">Ablenkungsfreies Lesen von Rand zu Rand mit einer Ebene aus Schnellschaltflächen, darunter ein Helligkeitsregler, Zoomsperre, Datei teilen und Datei drucken.\nVollbild-Einstellungen merken bietet an, Ihre letzten Sperren und die Helligkeit wiederherzustellen.\nAutomatischer Vollbildmodus wechselt automatisch dorthin.</string>
+    <string name="features_reading_fullscreen_body">Ablenkungsfreies Lesen von Rand zu Rand mit einer Ebene aus Schnellschaltflächen, darunter ein Helligkeitsregler, Zoomsperre, Datei teilen und Datei drucken.\nVollbild-Einstellungen merken bietet an, die Sperren, den Zoom, die Ränder und das automatische Scrollen jedes PDFs wiederherzustellen.\nAutomatischer Vollbildmodus wechselt automatisch dorthin.</string>
     <string name="features_reading_info_card_title">Scroll-Infokarte</string>
     <string name="features_reading_info_card_body">Eine kleine Karte mit Uhrzeit, Seitenzahl und Leseprozent wird beim Scrollen und im Vollbild angezeigt.\nWählen Sie in den Einstellungen genau aus, was sie anzeigt.</string>
     <string name="features_reading_goto_title">Gehe zu Seite</string>
@@ -817,7 +825,7 @@
     <string name="auto_full_screen">Automatischer Vollbildmodus</string>
     <string name="auto_full_screen_summary">Wenn ein Dokument geöffnet wird, automatisch in den Vollbildmodus wechseln.</string>
     <string name="remember_fullscreen_settings">Vollbild-Einstellungen merken</string>
-    <string name="remember_fullscreen_settings_summary">Beim Wechsel in den Vollbildmodus anbieten, die letzten Sperren und die Helligkeit wiederherzustellen.</string>
+    <string name="remember_fullscreen_settings_summary">Beim erneuten Wechsel in den Vollbildmodus eines PDFs anbieten, dessen eigene letzte Einstellungen wiederherzustellen.</string>
     <string name="fullscreen_memory_restore_prompt">%1$s wiederherstellen?</string>
     <string name="fullscreen_memory_item_separator">", "</string>
     <string name="fullscreen_memory_rotation_lock">Drehsperre</string>
@@ -891,7 +899,6 @@
     <string name="home_scan_locations_title">Scan-Orte</string>
     <string name="home_scan_locations_save">Speichern</string>
     <string name="home_scan_locations_up">Nach oben</string>
-    <string name="home_menu_scan_locations">Scan-Orte</string>
     <string name="home_menu_full_rescan">Vollständig neu scannen</string>
     <string name="home_search_hint">Ihre Bibliothek durchsuchen</string>
     <string name="home_tab_recent">Zuletzt</string>
