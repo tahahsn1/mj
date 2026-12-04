@@ -249,12 +249,11 @@ def version_release(track: dict, name: str, code: int) -> dict | None:
 
 
 def track_releases(track: dict, release: dict) -> list[dict]:
-    codes = set(release.get("versionCodes", []))
-    others = [other for other in track.get("releases", []) if not codes & set(other.get("versionCodes", []))]
     if release["status"] == "completed":
-        others = [other for other in others if other.get("status") != "completed"]
-    else:
-        others = [other for other in others if other.get("status") == "completed"]
+        return [release]
+    codes = set(release.get("versionCodes", []))
+    others = [other for other in track.get("releases", [])
+              if not codes & set(other.get("versionCodes", [])) and other.get("status") == "completed"]
     return others + [release]
 
 
