@@ -32,6 +32,11 @@ class SignerTest(unittest.TestCase):
         self.assertEqual(len(verify.signer_problems("a.apk", apksigner_output(PINNED, PINNED))), 1)
         self.assertEqual(len(verify.signer_problems("a.apk", apksigner_output(PINNED, v2=False))), 1)
 
+    def test_build_tools_37_signer_lines_pass(self):
+        output = ("Verified using v2 scheme (APK Signature Scheme v2): true\n"
+                  f"V3.0 Signer: certificate SHA-256 digest: {PINNED}")
+        self.assertEqual(verify.signer_problems("a.apk", output), [])
+
 
 class BadgingTest(unittest.TestCase):
     def test_abi_apk_with_its_code_passes(self):

@@ -50,6 +50,11 @@ class TrackTest(unittest.TestCase):
         completed = {"name": "3.2.0", "status": "completed", "versionCodes": ["2059"]}
         self.assertEqual(play.track_releases({"releases": [self.old, staged]}, completed), [completed])
 
+    def test_full_release_replaces_an_older_staged_release(self):
+        staged = {"name": "3.2.0", "status": "inProgress", "userFraction": 0.2, "versionCodes": ["2059"]}
+        new = play.release_body("3.2.1", [2060], {}, 1.0)
+        self.assertEqual(play.track_releases({"releases": [self.old, staged]}, new), [new])
+
 
 class StatusTest(unittest.TestCase):
     def test_an_unchecked_channel_does_not_fail_the_status(self):
