@@ -3,7 +3,6 @@
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import org.junit.Assert.assertEquals
-import org.junit.Ignore
 import org.junit.Test
 
 class CoverCacheKeysTest {
@@ -27,9 +26,22 @@ class CoverCacheKeysTest {
         assertEquals(1, CoverCache.coverHeight(160, 1000, 1))
     }
 
-    @Ignore("Pending ruling: a 1:100 page requests 64000 rows instead of capping the cover height at 640")
     @Test fun extremelyTallPagesCapTheRenderedHeight() {
-        assertEquals(640, CoverCache.coverHeight(640, 1, 100))
+        assertEquals(1280, CoverCache.coverHeight(640, 1, 100))
+        assertEquals(1280, CoverCache.coverHeight(640, 20, 14400))
+        assertEquals(320, CoverCache.coverHeight(160, 20, 14400))
+    }
+
+    @Test fun commonPageShapesKeepTheirFullHeight() {
+        assertEquals(905, CoverCache.coverHeight(640, 595, 842))
+        assertEquals(828, CoverCache.coverHeight(640, 612, 792))
+        assertEquals(1054, CoverCache.coverHeight(640, 612, 1008))
+        assertEquals(1280, CoverCache.coverHeight(640, 100, 200))
+    }
+
+    @Test fun tallPagesDrawAtFullHeightSoTheCoverKeepsTheTopOfThePage() {
+        assertEquals(460800, CoverCache.pageDrawHeight(640, 20, 14400))
+        assertEquals(905, CoverCache.pageDrawHeight(640, 595, 842))
     }
 
     @Test fun trimDeletesOldestFirstAndStopsExactlyAtTheBudget() {
