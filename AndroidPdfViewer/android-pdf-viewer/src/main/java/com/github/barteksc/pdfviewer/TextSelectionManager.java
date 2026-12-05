@@ -66,6 +66,7 @@ final class TextSelectionManager {
     private boolean startHandleRtl;
     private boolean endHandleRtl;
     private int activePage = -1;
+    private int startRequest = 0;
     private Handle dragging = Handle.NONE;
     private float dragOffsetX;
     private float dragOffsetY;
@@ -302,6 +303,39 @@ final class TextSelectionManager {
         }
 
         clear();
+        Boolean started = pdfFile.queryWithinMainThreadBudget(
+                () -> startWordSelectionNow(pdfFile, page, docX, docY), null);
+        if (started != null) {
+            return publishStartedSelection(started);
+        }
+        int request = ++startRequest;
+        float zoom = pdfView.getZoom();
+        pdfFile.prepareTextPageLater(page, () -> {
+            if (request != startRequest || pdfView.pdfFile != pdfFile || selection != null
+                    || pdfView.getZoom() != zoom) {
+                return;
+            }
+            Boolean retried = pdfFile.queryWithinMainThreadBudget(
+                    () -> startWordSelectionNow(pdfFile, page, docX, docY), null);
+            if (retried != null) {
+                publishStartedSelection(retried);
+            }
+        });
+        return true;
+    }
+
+    private boolean publishStartedSelection(boolean started) {
+        if (started) {
+            notifyChanged();
+            pdfView.invalidate();
+        }
+        return started;
+    }
+
+    private Boolean startWordSelectionNow(PdfFile pdfFile, int page, float docX, float docY) {
+        if (PdfFile.isMainThread() && !pdfFile.isTextPageReady(page)) {
+            return null;
+        }
         pdfFile.ensureTextPage(page);
         activePage = page;
         if (pdfFile.pageCharCount(page) <= 0) {
@@ -327,8 +361,6 @@ final class TextSelectionManager {
             clear();
             return false;
         }
-        notifyChanged();
-        pdfView.invalidate();
         return hasSelection();
     }
 
@@ -441,8 +473,9 @@ final class TextSelectionManager {
         boolean hadSelection = selection != null;
         PdfFile pdfFile = pdfView.pdfFile;
         if (pdfFile != null && activePage >= 0) {
-            pdfFile.closeTextPage(activePage);
+            pdfFile.closeTextPageLater(activePage);
         }
+        startRequest++;
         activePage = -1;
         selection = null;
         dragging = Handle.NONE;
@@ -470,9 +503,6 @@ final class TextSelectionManager {
         dismissMagnifier();
         if (hadSelection) {
             pdfView.callbacks.callOnTextSelectionCleared();
-        }
-        if (pdfView.pdfFile != null) {
-            pdfView.pdfFile.closeAllTextPages();
         }
     }
 

@@ -2573,6 +2573,7 @@ public class PDFView extends RelativeLayout {
             Log.e(TAG, "loadComplete: pdfFile is nul!!");
             return;
         }
+        pdfFile.setPageOpenRequester(this::requestPrewarm);
         if (pdfFile.needsLayoutFor(getWidth(), getHeight())) {
             pdfFile.recalculatePageSizes(new Size(getWidth(), getHeight()));
         }
@@ -2852,6 +2853,14 @@ public class PDFView extends RelativeLayout {
     }
 
     public LinkTapEvent findLinkAt(float x, float y) {
+        PdfFile file = pdfFile;
+        if (file == null) {
+            return null;
+        }
+        return file.queryWithinMainThreadBudget(() -> findLinkAtNow(x, y), null);
+    }
+
+    private LinkTapEvent findLinkAtNow(float x, float y) {
         if (pdfFile == null) {
             return null;
         }
@@ -3285,6 +3294,14 @@ public class PDFView extends RelativeLayout {
     }
 
     public HighlightAnnotation findHighlightAnnotationAt(float viewX, float viewY) {
+        PdfFile file = pdfFile;
+        if (file == null) {
+            return null;
+        }
+        return file.queryWithinMainThreadBudget(() -> findHighlightAnnotationAtNow(viewX, viewY), null);
+    }
+
+    private HighlightAnnotation findHighlightAnnotationAtNow(float viewX, float viewY) {
         if (pdfFile == null) {
             return null;
         }
@@ -3570,6 +3587,14 @@ public class PDFView extends RelativeLayout {
     }
 
     public PageNote findNoteAt(float viewX, float viewY) {
+        PdfFile file = pdfFile;
+        if (file == null) {
+            return null;
+        }
+        return file.queryWithinMainThreadBudget(() -> findNoteAtNow(viewX, viewY), null);
+    }
+
+    private PageNote findNoteAtNow(float viewX, float viewY) {
         if (pdfFile == null) {
             return null;
         }
@@ -3834,6 +3859,14 @@ public class PDFView extends RelativeLayout {
     }
 
     public FormField findFormFieldAt(float viewX, float viewY) {
+        PdfFile file = pdfFile;
+        if (file == null) {
+            return null;
+        }
+        return file.queryWithinMainThreadBudget(() -> findFormFieldAtNow(viewX, viewY), null);
+    }
+
+    private FormField findFormFieldAtNow(float viewX, float viewY) {
         if (pdfFile == null) {
             return null;
         }

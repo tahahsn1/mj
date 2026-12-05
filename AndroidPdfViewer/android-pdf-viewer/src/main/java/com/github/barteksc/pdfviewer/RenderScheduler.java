@@ -98,7 +98,11 @@ class RenderScheduler {
             return;
         }
         try {
-            current.join();
+            if (PdfFile.isMainThread()) {
+                current.join(PdfFile.MAIN_THREAD_LOCK_BUDGET_MS);
+            } else {
+                current.join();
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

@@ -19,6 +19,7 @@ import android.graphics.Bitmap;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
@@ -46,6 +47,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReferenceArray;
@@ -54,11 +58,30 @@ import java.util.concurrent.locks.ReentrantLock;
 class PdfFile implements ViewportMath.Layout {
 
     private static final String TAG = PdfFile.class.getSimpleName();
-    private static final Object lock = new Object();
+    private static final ReentrantLock lock = new ReentrantLock(true);
     private static volatile boolean debugChecksEnabled = false;
     private static volatile boolean mainThreadChecksEnabled = false;
     private static volatile PDFView.MainThreadViolationReporter mainThreadViolationReporter = null;
     private static final int MAIN_THREAD_VIOLATION_REPORT_LIMIT = 3;
+    static final long MAIN_THREAD_LOCK_BUDGET_MS = 100L;
+    private static final long MAIN_THREAD_BUSY_WINDOW_MS = 500L;
+    private static long mainThreadBusyUntilMillis = 0L;
+    private static final AtomicInteger mainThreadBusyQueries = new AtomicInteger();
+    private static final ExecutorService maintenance = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "pdfium-maintenance");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static volatile Handler mainHandler;
+
+    private static Handler mainHandler() {
+        Handler handler = mainHandler;
+        if (handler == null) {
+            handler = new Handler(Looper.getMainLooper());
+            mainHandler = handler;
+        }
+        return handler;
+    }
     private static final ConcurrentHashMap<String, AtomicInteger> mainThreadViolationCounts = new ConcurrentHashMap<>();
     private final ReentrantLock renderGate = new ReentrantLock(true);
     private volatile AtomicBoolean activeRenderCancel = null;
@@ -88,6 +111,7 @@ class PdfFile implements ViewportMath.Layout {
     private final Object pageNoteCacheLock = new Object();
     private long pageNoteGeneration;
     private final Map<Integer, float[]> formFieldRectCache = new ConcurrentHashMap<>();
+    private final Map<Integer, Integer> textPageGenerations = new ConcurrentHashMap<>();
     private final Map<Integer, float[]> imageRegionCache = new ConcurrentHashMap<>();
     private final Map<Integer, Map<String, List<PdfDocument.HighlightAnnotation>>> highlightGroupCache =
             new ConcurrentHashMap<>();
@@ -641,16 +665,112 @@ class PdfFile implements ViewportMath.Layout {
         }
     }
 
+    static boolean isMainThread() {
+        try {
+            Looper mainLooper = Looper.getMainLooper();
+            return mainLooper != null && mainLooper.isCurrentThread();
+        } catch (RuntimeException notOnAndroid) {
+            return false;
+        }
+    }
+
+    interface LockedQuery<T> {
+        T run();
+    }
+
+    interface PageOpenRequester {
+        void request(int pageIndex);
+    }
+
+    private static final class PageNotOpenOnMainThread extends RuntimeException {
+        PageNotOpenOnMainThread() {
+            super(null, null, false, false);
+        }
+    }
+
+    private boolean mainThreadQueryActive = false;
+    private int mainThreadQueryMissingPage = -1;
+    private volatile PageOpenRequester pageOpenRequester;
+
+    void setPageOpenRequester(PageOpenRequester requester) {
+        pageOpenRequester = requester;
+    }
+
+    private void requireOpenOnMainThreadQuery(int pageIndex, int docPage) {
+        if (mainThreadQueryActive && isMainThread()
+                && !openedPages.containsKey(docPage)) {
+            mainThreadQueryMissingPage = pageIndex;
+            throw new PageNotOpenOnMainThread();
+        }
+    }
+
+    private static void markMainThreadBusy() {
+        mainThreadBusyUntilMillis = SystemClock.uptimeMillis() + MAIN_THREAD_BUSY_WINDOW_MS;
+        mainThreadBusyQueries.incrementAndGet();
+    }
+
+    static int debugMainThreadBusyQueries() {
+        return mainThreadBusyQueries.get();
+    }
+
+    <T> T queryWithinMainThreadBudget(LockedQuery<T> query, T busy) {
+        if (!isMainThread()) {
+            return query.run();
+        }
+        long startMillis = SystemClock.uptimeMillis();
+        long budget = startMillis < mainThreadBusyUntilMillis ? 0L : MAIN_THREAD_LOCK_BUDGET_MS;
+        boolean fileLocked;
+        try {
+            fileLocked = lock.tryLock(budget, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return busy;
+        }
+        if (!fileLocked) {
+            markMainThreadBusy();
+            return busy;
+        }
+        try {
+            long remaining = Math.max(0L, budget - (SystemClock.uptimeMillis() - startMillis));
+            if (!PdfiumCore.tryAcquireNativeLock(remaining)) {
+                markMainThreadBusy();
+                return busy;
+            }
+            boolean outerQuery = !mainThreadQueryActive;
+            mainThreadQueryActive = true;
+            try {
+                return query.run();
+            } catch (PageNotOpenOnMainThread notOpen) {
+                return busy;
+            } finally {
+                if (outerQuery) {
+                    mainThreadQueryActive = false;
+                    int missingPage = mainThreadQueryMissingPage;
+                    mainThreadQueryMissingPage = -1;
+                    PageOpenRequester requester = pageOpenRequester;
+                    if (missingPage >= 0 && requester != null) {
+                        mainHandler().post(() -> requester.request(missingPage));
+                    }
+                }
+                PdfiumCore.releaseNativeLock();
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
     public boolean openPage(int pageIndex) throws PageRenderingException {
         int docPage = documentPage(pageIndex);
         if (docPage < 0) {
             return false;
         }
 
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return false;
             }
+            requireOpenOnMainThreadQuery(pageIndex, docPage);
             if (openedPages.containsKey(docPage)) {
                 if (Boolean.TRUE.equals(openedPages.get(docPage))) {
                     textOpenedPages.remove(docPage);
@@ -672,6 +792,8 @@ class PdfFile implements ViewportMath.Layout {
                 openedPages.put(docPage, false);
                 throw new PageRenderingException(pageIndex, e);
             }
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -710,7 +832,10 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
+            requireOpenOnMainThreadQuery(pageIndex, docPage);
+            textPageGenerations.put(docPage, textPageGeneration(docPage) + 1);
             if (!openedPages.containsKey(docPage)) {
                 try {
                     pdfiumCore.openPage(pdfDocument, docPage);
@@ -725,6 +850,8 @@ class PdfFile implements ViewportMath.Layout {
             }
             capturePageGeometry(pageIndex, docPage);
             pdfiumCore.openTextPage(pdfDocument, docPage);
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -744,10 +871,12 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return;
             }
+            requireOpenOnMainThreadQuery(pageIndex, docPage);
             if (!openedPages.containsKey(docPage)) {
                 try {
                     pdfiumCore.openPage(pdfDocument, docPage);
@@ -760,7 +889,45 @@ class PdfFile implements ViewportMath.Layout {
                 return;
             }
             capturePageGeometry(pageIndex, docPage);
+        } finally {
+            lock.unlock();
         }
+    }
+
+    public void closeTextPageLater(int pageIndex) {
+        if (!isMainThread()) {
+            closeTextPage(pageIndex);
+            return;
+        }
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return;
+        }
+        int generation = textPageGeneration(docPage);
+        maintenance.execute(() -> {
+            lock.lock();
+            try {
+                if (!disposed && textPageGeneration(docPage) == generation) {
+                    closeTextPage(pageIndex);
+                }
+            } finally {
+                lock.unlock();
+            }
+        });
+    }
+
+    public void prepareTextPageLater(int pageIndex, Runnable onPreparedOnMainThread) {
+        maintenance.execute(() -> {
+            if (!disposed) {
+                ensureTextPage(pageIndex);
+            }
+            mainHandler().post(onPreparedOnMainThread);
+        });
+    }
+
+    private int textPageGeneration(int docPage) {
+        Integer generation = textPageGenerations.get(docPage);
+        return generation == null ? 0 : generation;
     }
 
     public void closeTextPage(int pageIndex) {
@@ -771,9 +938,12 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             pdfiumCore.closeTextPage(pdfDocument, docPage);
             closeTextOwnedPage(docPage);
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -781,9 +951,12 @@ class PdfFile implements ViewportMath.Layout {
         if (pdfiumCore == null || pdfDocument == null) {
             return;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             pdfiumCore.closeTextPages(pdfDocument);
             closeTextOwnedPages();
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -829,8 +1002,11 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return false;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             return Boolean.TRUE.equals(openedPages.get(docPage)) && hasOpenTextPage(docPage);
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -843,7 +1019,8 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return;
             }
@@ -854,11 +1031,14 @@ class PdfFile implements ViewportMath.Layout {
             pdfiumCore.closePage(pdfDocument, docPage);
             openedPages.remove(docPage);
             renderPageOrder.remove(docPage);
+        } finally {
+            lock.unlock();
         }
     }
 
     int[] debugPageStats() {
-        synchronized (lock) {
+        lock.lock();
+        try {
             int open = 0;
             for (boolean opened : openedPages.values()) {
                 if (opened) {
@@ -873,6 +1053,8 @@ class PdfFile implements ViewportMath.Layout {
                     pinnedRenderPage,
                     MAX_OPEN_RENDER_PAGES
             };
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -970,7 +1152,8 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return null;
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return null;
             }
@@ -995,6 +1178,8 @@ class PdfFile implements ViewportMath.Layout {
             }
             return new LinkTarget(pageIndex, LinkTarget.bandRect(pdfY, geometry.left, geometry.right),
                     LinkTarget.KIND_BAND, 0L);
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -1203,12 +1388,15 @@ class PdfFile implements ViewportMath.Layout {
         Rect renderBounds = mapCropRenderBoundsToFullPage(pageIndex, bounds.left, bounds.top, bounds.width(), bounds.height());
         renderGate.lock();
         try {
-            synchronized (lock) {
+            lock.lock();
+            try {
                 if (disposed || pdfDocument == null) {
                     return;
                 }
                 pdfiumCore.renderPageBitmap(pdfDocument, bitmap, docPage,
                         renderBounds.left, renderBounds.top, renderBounds.width(), renderBounds.height(), annotationRendering);
+            } finally {
+                lock.unlock();
             }
         } finally {
             renderGate.unlock();
@@ -1345,7 +1533,8 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return "";
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return "";
             }
@@ -1359,6 +1548,8 @@ class PdfFile implements ViewportMath.Layout {
             } catch (PageTextTooLargeException e) {
                 return "";
             }
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -1375,7 +1566,8 @@ class PdfFile implements ViewportMath.Layout {
         if (docPage < 0) {
             return PdfiumCore.emptyTextBounds(starts.length);
         }
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return PdfiumCore.emptyTextBounds(starts.length);
             }
@@ -1385,6 +1577,8 @@ class PdfFile implements ViewportMath.Layout {
                 return PdfiumCore.emptyTextBounds(starts.length);
             }
             return pdfiumCore.getPageTextBounds(pdfDocument, docPage, starts, counts);
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -1508,11 +1702,14 @@ class PdfFile implements ViewportMath.Layout {
             return new ArrayList<>();
         }
         List<PdfDocument.HighlightAnnotation> annotations;
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return new ArrayList<>();
             }
             annotations = pdfiumCore.getHighlightAnnotations(pdfDocument, docPage);
+        } finally {
+            lock.unlock();
         }
         List<PdfDocument.HighlightAnnotation> snapshot = annotations == null
                 ? Collections.<PdfDocument.HighlightAnnotation>emptyList()
@@ -1539,11 +1736,14 @@ class PdfFile implements ViewportMath.Layout {
             return new ArrayList<>();
         }
         List<PdfDocument.PageNote> notes;
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return new ArrayList<>();
             }
             notes = pdfiumCore.getPageNotes(pdfDocument, docPage);
+        } finally {
+            lock.unlock();
         }
         List<PdfDocument.PageNote> snapshot = notes == null
                 ? Collections.<PdfDocument.PageNote>emptyList()
@@ -1617,13 +1817,16 @@ class PdfFile implements ViewportMath.Layout {
         List<PdfDocument.HighlightAnnotation> annotations;
         List<PdfDocument.PageNote> notes;
         float[] rects;
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return false;
             }
             annotations = pdfiumCore.getHighlightAnnotations(pdfDocument, docPage);
             notes = pdfiumCore.getPageNotes(pdfDocument, docPage);
             rects = pdfiumCore.getFormFieldRects(pdfDocument, docPage);
+        } finally {
+            lock.unlock();
         }
         publishPageNotes(pageIndex, generation, notes == null
                 ? Collections.<PdfDocument.PageNote>emptyList()
@@ -1698,11 +1901,14 @@ class PdfFile implements ViewportMath.Layout {
             return none;
         }
         float[] values;
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return new float[0];
             }
             values = pdfiumCore.getPageImageRegions(pdfDocument, docPage);
+        } finally {
+            lock.unlock();
         }
         float[] regions = NightModeImageRegions.fromNative(getPageGeometry(pageIndex), values);
         imageRegionCache.put(pageIndex, regions);
@@ -1990,11 +2196,14 @@ class PdfFile implements ViewportMath.Layout {
             return new float[0];
         }
         float[] rects;
-        synchronized (lock) {
+        lock.lock();
+        try {
             if (disposed || pdfDocument == null) {
                 return new float[0];
             }
             rects = pdfiumCore.getFormFieldRects(pdfDocument, docPage);
+        } finally {
+            lock.unlock();
         }
         formFieldRectCache.put(pageIndex, rects);
         return rects;
@@ -2180,9 +2389,22 @@ class PdfFile implements ViewportMath.Layout {
 
     public void dispose() {
         disposed = true;
+        if (isMainThread()) {
+            AtomicBoolean cancel = activeRenderCancel;
+            if (cancel != null) {
+                cancel.set(true);
+            }
+            maintenance.execute(this::disposeNow);
+            return;
+        }
+        disposeNow();
+    }
+
+    private void disposeNow() {
         fenceRenders();
         try {
-            synchronized (lock) {
+            lock.lock();
+            try {
                 if (pdfiumCore != null && pdfDocument != null) {
                     closeAllTextPages();
                     pdfiumCore.closeDocument(pdfDocument);
@@ -2209,6 +2431,8 @@ class PdfFile implements ViewportMath.Layout {
                 rowOffsets.clear();
                 rowLengths.clear();
                 rowIndexesByOffset.clear();
+            } finally {
+                lock.unlock();
             }
         } finally {
             renderGate.unlock();
