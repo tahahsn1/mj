@@ -141,6 +141,9 @@ class CoverCache private constructor(private val context: Context) {
         persist: Boolean,
     ): Bitmap? {
         val file = coverFile(hash, bucket)
+        if (file.exists() && !fitsCover(file, bucket)) {
+            file.delete()
+        }
         if (file.exists()) {
             BitmapFactory.decodeFile(file.absolutePath)?.let { decoded ->
                 file.setLastModified(System.currentTimeMillis())
@@ -188,7 +191,7 @@ class CoverCache private constructor(private val context: Context) {
                 }
                 val height = coverHeight(bucket, pageWidth, pageHeight)
                 val bitmap = Bitmap.createBitmap(bucket, height, Bitmap.Config.RGB_565)
-                pdfium.renderPageBitmap(document, bitmap, 0, 0, 0, bucket, height)
+                pdfium.renderPageBitmap(document, bitmap, 0, 0, 0, bucket, pageDrawHeight(bucket, pageWidth, pageHeight))
                 bitmap
             } finally {
                 pdfium.closeDocument(document)
@@ -196,6 +199,12 @@ class CoverCache private constructor(private val context: Context) {
         } catch (throwable: Throwable) {
             null
         }
+    }
+
+    private fun fitsCover(file: File, bucket: Int): Boolean {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        return bounds.outWidth in 1..bucket && bounds.outHeight in 1..maxCoverHeight(bucket)
     }
 
     private fun trimDisk() {
@@ -218,13 +227,19 @@ class CoverCache private constructor(private val context: Context) {
         private const val RENDER_MARKER_SUFFIX = ".rendering"
         private const val MAX_KILLED_RENDERS = 2
         private val BUCKETS = listOf(160, 320, 640)
+        private const val MAX_COVER_ASPECT = 2
 
         internal fun key(hash: String, bucket: Int) = "$hash-w$bucket"
 
         internal fun bucketFor(widthPx: Int) = BUCKETS.firstOrNull { it >= widthPx } ?: BUCKETS.last()
 
-        internal fun coverHeight(bucket: Int, pageWidth: Int, pageHeight: Int) =
+        internal fun pageDrawHeight(bucket: Int, pageWidth: Int, pageHeight: Int) =
             (bucket.toFloat() * pageHeight / pageWidth).toInt().coerceAtLeast(1)
+
+        internal fun maxCoverHeight(bucket: Int) = bucket * MAX_COVER_ASPECT
+
+        internal fun coverHeight(bucket: Int, pageWidth: Int, pageHeight: Int) =
+            pageDrawHeight(bucket, pageWidth, pageHeight).coerceAtMost(maxCoverHeight(bucket))
 
         internal fun <T> renderUnlessKilledTwice(marker: File, render: () -> T?): T? {
             val killedRenders = runCatching { marker.readText().trim().toInt() }.getOrDefault(0)
