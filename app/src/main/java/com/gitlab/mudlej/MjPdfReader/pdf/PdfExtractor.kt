@@ -246,9 +246,9 @@ class PdfExtractor(
                 if (pageWidth <= 0 || pageHeight <= 0 || widthPx <= 0) {
                     return null
                 }
-                val heightPx = (widthPx.toFloat() * pageHeight / pageWidth).toInt().coerceAtLeast(1)
-                val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.RGB_565)
-                pdfiumCore.renderPageBitmap(pdfDocument, bitmap, pageIndex, 0, 0, widthPx, heightPx)
+                val size = PageThumbnailSize.fit(widthPx, pageWidth, pageHeight)
+                val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.RGB_565)
+                pdfiumCore.renderPageBitmap(pdfDocument, bitmap, pageIndex, 0, 0, size.width, size.height)
                 bitmap
             }
             finally {
