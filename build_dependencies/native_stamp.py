@@ -13,6 +13,8 @@ STAMP_NAME = "native-build.json"
 SERIES = Path("build_dependencies/patches/pdfium/series.json")
 DEPENDENCY_DIR = Path("PdfiumAndroid/src/main/jni/lib")
 INSTALLED_DIR = Path("PdfiumAndroid/src/main/libs")
+JNI_DIR = Path("PdfiumAndroid/src/main/jni")
+JNI_SOURCES = ("Android.mk", "Application.mk", "src", "include")
 FIX_COMMAND = "just build-native"
 
 
@@ -25,6 +27,25 @@ def expected_fingerprint(root=PROJECT_ROOT, pdfium="from-source"):
         "libpng": LIBPNG_VERSION,
         "freetype": FREETYPE_VERSION,
     }
+
+
+def jni_sources_sha256(root=PROJECT_ROOT):
+    base = Path(root) / JNI_DIR
+    files = []
+    for name in JNI_SOURCES:
+        path = base / name
+        files += sorted(item for item in path.rglob("*") if item.is_file()) if path.is_dir() else [path]
+    digest = hashlib.sha256()
+    for path in files:
+        if path.is_file():
+            content = path.read_bytes()
+            digest.update(f"{path.relative_to(base).as_posix()}\0{len(content)}\0".encode())
+            digest.update(content)
+    return digest.hexdigest()
+
+
+def installed_fingerprint(dependencies, root=PROJECT_ROOT):
+    return None if dependencies is None else {**dependencies, "jni_sources_sha256": jni_sources_sha256(root)}
 
 
 def read_stamp(directory):
@@ -57,11 +78,12 @@ def stamp_dependency_libraries(arches, pdfium="from-source", root=PROJECT_ROOT):
 
 def stamp_installed_libraries(arches, root=PROJECT_ROOT):
     built = read_stamp(Path(root) / DEPENDENCY_DIR)
-    write_stamp(Path(root) / INSTALLED_DIR, {ARCH_NAMES[arch]: built.get(ARCH_NAMES[arch]) for arch in arches})
+    write_stamp(Path(root) / INSTALLED_DIR,
+                {ARCH_NAMES[arch]: installed_fingerprint(built.get(ARCH_NAMES[arch]), root) for arch in arches})
 
 
 def stale_abis(abis, root=PROJECT_ROOT):
-    expected = expected_fingerprint(root)
+    expected = installed_fingerprint(expected_fingerprint(root), root)
     installed = read_stamp(Path(root) / INSTALLED_DIR)
     return [abi for abi in abis if installed.get(abi) != expected]
 
@@ -69,12 +91,13 @@ def stale_abis(abis, root=PROJECT_ROOT):
 def prebuilt_abis(abis, root=PROJECT_ROOT):
     prebuilt = expected_fingerprint(root, "prebuilt")
     installed = read_stamp(Path(root) / INSTALLED_DIR)
-    return [abi for abi in abis if installed.get(abi) == prebuilt]
+    return [abi for abi in abis
+            if isinstance(installed.get(abi), dict) and prebuilt.items() <= installed[abi].items()]
 
 
 def stale_message(abis):
     return (f"Native libraries for {' '.join(abis)} in {INSTALLED_DIR} were not built from the current "
-            f"series.json, libpng and FreeType versions, run {FIX_COMMAND}.")
+            f"series.json, libpng and FreeType versions and JNI sources, run {FIX_COMMAND}.")
 
 
 def prebuilt_message(abis):

@@ -90,6 +90,37 @@ class NativeStampTests(unittest.TestCase):
         native_stamp.stamp_installed_libraries([Arch.x86], root=self.root)
         self.assertEqual(native_stamp.stale_abis(ABI_CHOICES, self.root), ["x86"])
 
+    def write_jni_source(self, text):
+        source = self.root / native_stamp.JNI_DIR / "src" / "jni_notes.cpp"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(text)
+
+    def test_a_jni_source_edit_after_the_install_makes_every_abi_stale(self):
+        self.write_jni_source("int before;")
+        self.build_all()
+        self.assertEqual(native_stamp.check(ABI_CHOICES, self.root), [])
+        self.write_jni_source("int after;")
+        self.assertEqual(native_stamp.stale_abis(ABI_CHOICES, self.root), list(ABI_CHOICES))
+        self.assertIn("JNI sources", native_stamp.check(ABI_CHOICES, self.root)[0])
+
+    def test_a_new_jni_header_makes_every_abi_stale(self):
+        self.build_all()
+        header = self.root / native_stamp.JNI_DIR / "include" / "utils" / "new.h"
+        header.parent.mkdir(parents=True)
+        header.write_text("")
+        self.assertEqual(native_stamp.stale_abis(ABI_CHOICES, self.root), list(ABI_CHOICES))
+
+    def test_a_jni_rebuild_after_a_source_edit_passes_again(self):
+        self.build_all()
+        self.write_jni_source("int after;")
+        native_stamp.stamp_installed_libraries(ALL_ARCHES, root=self.root)
+        self.assertEqual(native_stamp.check(ABI_CHOICES, self.root), [])
+
+    def test_the_built_libraries_under_the_jni_folder_do_not_change_the_fingerprint(self):
+        before = native_stamp.jni_sources_sha256(self.root)
+        native_stamp.stamp_dependency_libraries(ALL_ARCHES, root=self.root)
+        self.assertEqual(native_stamp.jni_sources_sha256(self.root), before)
+
     def test_an_unreadable_stamp_counts_as_missing(self):
         installed = self.root / native_stamp.INSTALLED_DIR
         installed.mkdir(parents=True)

@@ -104,6 +104,21 @@ class BenchmarkClassTimeLimitTest(unittest.TestCase):
         self.assertEqual(["ScrollBenchmark: no result after 5 seconds, stopped"], problems)
         self.assertEqual(["ScrollBenchmark", "HomeBenchmark"], [call.args[1] for call in run.call_args_list])
 
+    def test_reports_of_an_earlier_run_are_removed_before_the_classes_run(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(gate, "MACROBENCHMARK_FIXTURES", ()), \
+                mock.patch.object(gate, "adb", return_value=""), \
+                mock.patch.object(gate.time, "sleep"), \
+                mock.patch.object(gate, "macrobenchmark_classes", return_value=["HomeBenchmark"]), \
+                mock.patch.object(gate, "run_macrobenchmark_class", return_value="OK (0 tests)\n"):
+            output = Path(directory)
+            (output / "ScrollBenchmark-old-benchmarkData.json").write_text("{}")
+            (output / "ScrollBenchmark-instrumentation.log").write_text("old")
+            (output / "notes.txt").write_text("kept")
+            gate.run_macrobenchmarks("emulator-5554", output, 5)
+            self.assertEqual(["HomeBenchmark-instrumentation.log", "notes.txt"],
+                             sorted(path.name for path in output.iterdir()))
+
 
 if __name__ == "__main__":
     unittest.main()

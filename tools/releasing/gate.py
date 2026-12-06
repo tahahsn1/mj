@@ -271,6 +271,8 @@ def run_macrobenchmarks(serial: str, output: Path, class_timeout: int = MACROBEN
             time.sleep(FIRST_LAUNCH_SECONDS)
             adb(serial, "shell", "am", "force-stop", APP_PACKAGE)
         output.mkdir(parents=True, exist_ok=True)
+        for stale in [*output.glob("*benchmarkData.json"), *output.glob("*-instrumentation.log")]:
+            stale.unlink()
         problems = []
         for benchmark in macrobenchmark_classes():
             adb(serial, "shell", "rm", "-rf", MACROBENCHMARK_OUTPUT)

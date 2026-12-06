@@ -30,7 +30,7 @@ class NativeLibrariesCheckTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("native_stamp_for_test", script)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return module.expected_fingerprint(self.root)
+        return module.installed_fingerprint(module.expected_fingerprint(self.root), self.root)
 
     def test_missing_stamp_is_a_release_problem(self):
         problems = checks.check_native_libraries(self.root)
