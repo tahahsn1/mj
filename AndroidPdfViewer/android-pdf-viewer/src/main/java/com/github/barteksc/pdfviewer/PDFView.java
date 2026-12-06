@@ -865,6 +865,7 @@ public class PDFView extends RelativeLayout {
     private float noteMarkerReachPx;
     private float density;
     private float[] waveStrokes = new float[256];
+    private final Rect waveClip = new Rect();
 
     private Paint underlinePaint;
 
@@ -2244,14 +2245,19 @@ public class PDFView extends RelativeLayout {
     }
 
     private void drawWave(Canvas canvas, float left, float right, float centerY, float width, int color) {
-        int values = UnderlineMarker.waveStrokeValues(left, right, width);
+        if (!canvas.getClipBounds(waveClip)) {
+            return;
+        }
+        float visibleLeft = waveClip.left - width;
+        float visibleRight = waveClip.right + width;
+        int values = UnderlineMarker.waveStrokeValues(left, right, visibleLeft, visibleRight, width);
         if (values == 0) {
             return;
         }
         if (waveStrokes.length < values) {
-            waveStrokes = new float[values * 2];
+            waveStrokes = new float[values];
         }
-        UnderlineMarker.waveStrokes(waveStrokes, 0, left, right, centerY, width);
+        UnderlineMarker.waveStrokes(waveStrokes, 0, left, right, visibleLeft, visibleRight, centerY, width);
         underlineWavePaint.setColor(color);
         underlineWavePaint.setStrokeWidth(width);
         canvas.drawLines(waveStrokes, 0, values, underlineWavePaint);

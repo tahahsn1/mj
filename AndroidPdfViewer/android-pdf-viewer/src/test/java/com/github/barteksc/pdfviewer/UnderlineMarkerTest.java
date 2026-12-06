@@ -3,9 +3,13 @@ package com.github.barteksc.pdfviewer;
 
 import com.shockwave.pdfium.UnderlineInk;
 import org.junit.Test;
+import java.util.Arrays;
 import static org.junit.Assert.*;
 
 public class UnderlineMarkerTest {
+
+    private static final float EVERYWHERE_LEFT = Float.NEGATIVE_INFINITY;
+    private static final float EVERYWHERE_RIGHT = Float.POSITIVE_INFINITY;
     private static final int YELLOW = 0xFFFFF176;
 
     @Test
@@ -82,9 +86,9 @@ public class UnderlineMarkerTest {
 
     @Test
     public void anEmptySpanHasNoWave() {
-        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, 5f, 2f));
-        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, 50f, 0f));
-        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, Float.NaN, 2f));
+        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, 5f, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 2f));
+        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, 50f, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 0f));
+        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, Float.NaN, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 2f));
     }
 
     @Test
@@ -100,17 +104,56 @@ public class UnderlineMarkerTest {
 
     @Test
     public void waveStrokesAreWrittenAfterTheOnesAlreadyInTheBuffer() {
-        int values = UnderlineMarker.waveStrokeValues(0f, 12f, 2f);
+        int values = UnderlineMarker.waveStrokeValues(0f, 12f, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 2f);
         float[] buffer = new float[values + 4];
-        int end = UnderlineMarker.waveStrokes(buffer, 4, 0f, 12f, 50f, 2f);
+        int end = UnderlineMarker.waveStrokes(buffer, 4, 0f, 12f, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 50f, 2f);
         assertEquals(values + 4, end);
         assertEquals(0f, buffer[0], 0f);
         assertEquals(50f, buffer[5], 0f);
     }
 
+    @Test
+    public void onlyTheVisiblePartOfAWaveIsBuiltAndItKeepsItsPlaceInTheWave() {
+        float[] whole = strokes(0f, 120f, 50f, 2f);
+        float[] visible = visibleStrokes(0f, 120f, 40f, 70f, 50f, 2f);
+        int perBend = UnderlineMarker.WAVE_STROKES_PER_BEND;
+        assertEquals(3 * perBend * 4, visible.length);
+        assertArrayEquals(Arrays.copyOfRange(whole, 3 * perBend * 4, 6 * perBend * 4), visible, 0f);
+    }
+
+    @Test
+    public void aWaveOutsideTheVisiblePartHasNoStrokes() {
+        assertEquals(0, UnderlineMarker.waveStrokeValues(0f, 120f, 200f, 300f, 2f));
+        assertEquals(0, UnderlineMarker.waveStrokeValues(0f, 120f, -300f, -200f, 2f));
+    }
+
+    @Test
+    public void aWaveFarLongerThanTheScreenBuildsOnlyWhatIsVisible() {
+        float[] visible = visibleStrokes(-1e9f, 1e9f, 0f, 1080f, 50f, 2f);
+        assertEquals(90 * UnderlineMarker.WAVE_STROKES_PER_BEND * 4, visible.length, 2 * UnderlineMarker.WAVE_STROKES_PER_BEND * 4);
+        for (int i = 0; i < visible.length; i += 2) {
+            assertTrue(visible[i] >= -1100f && visible[i] <= 2200f);
+        }
+    }
+
+    @Test
+    public void aWaveNeverBuildsMoreThanTheBendLimit() {
+        int limit = UnderlineMarker.MAX_WAVE_BENDS * UnderlineMarker.WAVE_STROKES_PER_BEND * 4;
+        assertEquals(limit, UnderlineMarker.waveStrokeValues(-1e9f, 1e9f, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 2f));
+        assertEquals(limit, UnderlineMarker.waveStrokeValues(0f, Float.MAX_VALUE, 0f, Float.MAX_VALUE, 0.001f));
+        float[] strokes = new float[limit];
+        assertEquals(limit, UnderlineMarker.waveStrokes(strokes, 0, -1e9f, 1e9f, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, 50f, 2f));
+    }
+
     private static float[] strokes(float left, float right, float centerY, float width) {
-        float[] strokes = new float[UnderlineMarker.waveStrokeValues(left, right, width)];
-        assertEquals(strokes.length, UnderlineMarker.waveStrokes(strokes, 0, left, right, centerY, width));
+        return visibleStrokes(left, right, EVERYWHERE_LEFT, EVERYWHERE_RIGHT, centerY, width);
+    }
+
+    private static float[] visibleStrokes(float left, float right, float visibleLeft, float visibleRight,
+                                          float centerY, float width) {
+        float[] strokes = new float[UnderlineMarker.waveStrokeValues(left, right, visibleLeft, visibleRight, width)];
+        assertEquals(strokes.length,
+                UnderlineMarker.waveStrokes(strokes, 0, left, right, visibleLeft, visibleRight, centerY, width));
         return strokes;
     }
 }
