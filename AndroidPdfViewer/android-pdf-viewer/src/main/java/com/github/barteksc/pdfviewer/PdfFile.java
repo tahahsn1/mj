@@ -67,7 +67,7 @@ class PdfFile implements ViewportMath.Layout {
     private static final long MAIN_THREAD_BUSY_WINDOW_MS = 500L;
     private static long mainThreadBusyUntilMillis = 0L;
     private static final AtomicInteger mainThreadBusyQueries = new AtomicInteger();
-    private static final ExecutorService maintenance = Executors.newSingleThreadExecutor(runnable -> {
+    static final ExecutorService maintenance = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "pdfium-maintenance");
         thread.setDaemon(true);
         return thread;
@@ -991,6 +991,26 @@ class PdfFile implements ViewportMath.Layout {
             pdfiumCore.closePage(pdfDocument, docPage);
             openedPages.remove(docPage);
             order.remove();
+        }
+    }
+
+    boolean claimTextPage(int pageIndex) {
+        if (disposed || pdfiumCore == null || pdfDocument == null) {
+            return false;
+        }
+        int docPage = documentPage(pageIndex);
+        if (docPage < 0) {
+            return false;
+        }
+        lock.lock();
+        try {
+            if (!Boolean.TRUE.equals(openedPages.get(docPage)) || !hasOpenTextPage(docPage)) {
+                return false;
+            }
+            textPageGenerations.put(docPage, textPageGeneration(docPage) + 1);
+            return true;
+        } finally {
+            lock.unlock();
         }
     }
 
