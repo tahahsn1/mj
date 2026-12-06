@@ -42,6 +42,7 @@ snapshot supplies every architecture in the invocation, so an edit to
 | `content-stream-budget.patch` | Refuse page content above 100 MiB decoded, per page and per form, and stop Flate and LZW decoding at that size instead of materialising the whole stream. |
 | `missing-glyph-fallback.patch` | Draw a letter that a non-embedded Type 1 font's substitute lacks, such as Č in the built-in Helvetica, with a fallback font and its width, and use Roboto, Noto Serif or Droid Sans Mono as that fallback on Android. |
 | `page-without-content.patch` | Add `FPDF_LoadPageWithoutContent`, which loads a page from its dictionary without parsing its content, so a page's annotations can be read at a small fraction of the cost. |
+| `tounicode-compact-maps.patch` | Store a font's ToUnicode map as two sorted arrays instead of two `std::map`s, so a full 65,536 code map takes about 1 MB instead of about 13 MB and many such fonts no longer exhaust memory. |
 
 The shared-library patch replaces the previous build/header/toolchain patch
 collection. At this revision, the tested standalone build needs only changes in
