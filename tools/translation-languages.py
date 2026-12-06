@@ -21,6 +21,7 @@ LANGUAGES = {
     "hi": ("Hindi", "हिन्दी"),
     "it": ("Italian", "Italiano"),
     "ja": ("Japanese", "日本語"),
+    "ko": ("Korean", "한국어"),
     "nl": ("Dutch", "Nederlands"),
     "pl": ("Polish", "Polski"),
     "pt-rBR": ("Portuguese (Brazil)", "Português (BR)"),

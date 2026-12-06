@@ -149,7 +149,7 @@ Counts are non-blank, non-comment lines in the repository. They leave out upstre
 - **Translations**: see [Translations](#translations) below.
 
 ## Translations
-<a href="https://crowdin.com/project/mj_pdf"><img src="assets/translations/languages.svg" width="640" alt="MJ PDF is available in 18 languages"/></a>
+<a href="https://crowdin.com/project/mj_pdf"><img src="assets/translations/languages.svg" width="640" alt="MJ PDF is available in 19 languages"/></a>
 
 MJ PDF is translated by its community on [Crowdin](https://crowdin.com/project/mj_pdf). You only need a browser, no git or coding.
 
@@ -161,7 +161,7 @@ Missing your language? [Open an issue](https://github.com/mudlej/mj_pdf/issues) 
 
 ## Authors and acknowledgment
 - MJ PDF is made by [Mudlej](https://mudlej.com). The full story is on the [official page](https://mudlej.com/projects/mj-pdf).
-- Community translators brought the app to 18 languages.
+- Community translators brought the app to 19 languages.
 - The test suite renders [The Linux Command Line](https://linuxcommand.org/tlcl.php) by William Shotts as a real world PDF fixture.
 
 Historical:
