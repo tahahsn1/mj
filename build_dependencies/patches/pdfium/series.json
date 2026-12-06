@@ -64,6 +64,10 @@
     {
       "file": "page-without-content.patch",
       "sha256": "bab7d0e727008ca9d715bf9810b7ffb7bd2201bf6961ad0b611b32ee833b7531"
+    },
+    {
+      "file": "tounicode-compact-maps.patch",
+      "sha256": "1e11b64864404cdeebab97b520f35487c327b4973cff21f05915ceae3865e12f"
     }
   ]
 }
