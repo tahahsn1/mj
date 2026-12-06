@@ -19,6 +19,14 @@ class PreferencesDerivedValuesTest {
         assertEquals(false, Preferences(stored).getRoundedPageCorners())
     }
 
+    @Test fun removePageBordersDefaultsToOffAndFollowsTheStoredValue() {
+        assertEquals(false, Preferences(InMemorySharedPreferences(emptyMap())).getRemovePageBorders())
+
+        val stored = InMemorySharedPreferences(mapOf(Preferences.removePageBordersKey to true))
+
+        assertTrue(Preferences(stored).getRemovePageBorders())
+    }
+
     @Test fun colorThemeDefaultsToDynamicFollowsTheStoredValueAndDropsAnUnknownOne() {
         assertEquals(ColorTheme.DYNAMIC, Preferences(InMemorySharedPreferences(emptyMap())).getColorTheme())
 

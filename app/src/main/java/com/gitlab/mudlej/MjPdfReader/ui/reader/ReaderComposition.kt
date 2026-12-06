@@ -472,7 +472,7 @@ class ReaderComposition(
         zoomSwipeLockController,
         brightnessController,
         updateBottomBarVisibility = { bottomBarController.updateVisibility() },
-        applyPageCorners = { pdfThemeController.applyPageCorners() },
+        applyPageFrame = { pdfThemeController.applyPageFrame() },
         lockOrientation = activity::lockOrientation,
         documentFullscreenSettingsStore = DocumentFullscreenSettingsStore(
             isEnabled = pref::getRememberFullscreenSettings,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import re
 import textwrap
 import xml.etree.ElementTree as ElementTree
@@ -214,6 +215,14 @@ def release_order_problems(version: Version, tags: list[str], previous: str | No
     return problems
 
 
+def check_native_libraries(root: Path = project.REPOSITORY_ROOT) -> list[str]:
+    script = project.REPOSITORY_ROOT / "build_dependencies" / "native_stamp.py"
+    spec = importlib.util.spec_from_file_location("native_stamp", script)
+    stamp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(stamp)
+    return stamp.check(stamp.ABI_CHOICES, root)
+
+
 def run_all(publishing: bool = False) -> list[str]:
     version = project.current_version()
     gradle = project.BUILD_GRADLE.read_text(encoding="utf-8")
@@ -228,4 +237,5 @@ def run_all(publishing: bool = False) -> list[str]:
     problems += check_whats_new(version, previous, project.RESOURCES,
                                 lambda path: project.file_at(previous, path) if previous else None,
                                 WHATS_NEW_ACTIVITY.read_text(encoding="utf-8"))
+    problems += check_native_libraries()
     return problems

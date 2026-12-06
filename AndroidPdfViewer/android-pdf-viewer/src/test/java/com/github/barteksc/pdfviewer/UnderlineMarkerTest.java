@@ -73,5 +73,32 @@ public class UnderlineMarkerTest {
     @Test
     public void anEmptySpanHasNoWave() {
         assertEquals(0, UnderlineMarker.waveSegments(5f, 5f, 50f, 2f).length);
+        assertEquals(0, UnderlineMarker.waveStrokes(5f, 5f, 50f, 2f).length);
+    }
+
+    @Test
+    public void waveStrokesFollowTheWaveFromEndToEndWithoutGaps() {
+        float[] strokes = UnderlineMarker.waveStrokes(0f, 36f, 50f, 2f);
+        int perBend = UnderlineMarker.WAVE_STROKES_PER_BEND;
+        assertEquals(3 * perBend * 4, strokes.length);
+        assertEquals(0f, strokes[0], 0f);
+        assertEquals(50f, strokes[1], 0f);
+        assertEquals(36f, strokes[strokes.length - 2], 0.001f);
+        assertEquals(50f, strokes[strokes.length - 1], 0.001f);
+        for (int i = 4; i < strokes.length; i += 4) {
+            assertEquals(strokes[i - 2], strokes[i], 0f);
+            assertEquals(strokes[i - 1], strokes[i + 1], 0f);
+        }
+    }
+
+    @Test
+    public void waveStrokesBendHalfwayToTheControlPointOfEachBend() {
+        float[] strokes = UnderlineMarker.waveStrokes(0f, 36f, 50f, 2f);
+        int middle = (UnderlineMarker.WAVE_STROKES_PER_BEND / 2 - 1) * 4;
+        assertEquals(6f, strokes[middle + 2], 0.001f);
+        assertEquals(49f, strokes[middle + 3], 0.001f);
+        int secondBend = UnderlineMarker.WAVE_STROKES_PER_BEND * 4;
+        assertEquals(18f, strokes[secondBend + middle + 2], 0.001f);
+        assertEquals(51f, strokes[secondBend + middle + 3], 0.001f);
     }
 }

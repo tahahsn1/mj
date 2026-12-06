@@ -17,7 +17,7 @@ MJ PDF is tested end to end on real Android, not mocked. The suite drives the ac
 | Reliability and resource use | 110 | Search | 52 |
 
 - **Android 9 to the newest release:** the suite runs on emulators at API 28, 33, 34, 35, 36 and 37, with both GPU and software rendering.
-- **Generated fixtures:** 216 fixtures come from scripts, byte for byte identical on every run. They range from malformed, encrypted and hostile files to Arabic text, huge documents and a 100,000-file library. One real book, [The Linux Command Line](https://linuxcommand.org/tlcl.php), anchors the rendering baselines.
+- **Generated fixtures:** 217 fixtures come from scripts, byte for byte identical on every run. They range from malformed, encrypted and hostile files to Arabic text, huge documents and a 100,000-file library. One real book, [The Linux Command Line](https://linuxcommand.org/tlcl.php), anchors the rendering baselines.
 - **Pixel checked rendering:** pages are compared against 62 reviewed golden screenshots.
 - **Process death and restarts:** 11 multi-process scenarios kill the app mid-task, revoke storage access between runs or force a cold start, and check what survives.
 - **A purpose built runner** in Python. It shards the suite across many emulators in parallel, balances them by test duration, and pins screen size, density, locale and time zone. It isolates every test with Android Test Orchestrator and fails a run that leaves files behind in shared storage.
@@ -30,7 +30,8 @@ In November 2026, the full suite passed five times in a row on ten emulators, wi
 
 ## More layers
 
-- 19 macrobenchmarks for startup, scrolling and the library.
+- 19 macrobenchmarks for startup, scrolling and the library, checked against budgets in every release gate.
+- A side by side timing of the last release against the new build, also in the release gate: list opens on a real book with 150 highlights, handle drags, the selection card, scrolling and tapping highlights with notes, the reader menu and Text Mode. Run it with `just perf-compare <old.apk> <new.apk> <serial>`.
 - 45 PDFium C++ tests for MJ PDF's own engine patches.
 - 467 tests for the runner, the build and the release tooling.
 

@@ -69,6 +69,7 @@ class AnnotationController(
     }
 
     fun recordEdit(edit: AnnotationEdit) {
+        vm.editedPages.record(edit)
         val uri = pdf.uri ?: return
         applyContentTag(edit)
         if (historyPolicy.canRecord()) {
@@ -132,6 +133,7 @@ class AnnotationController(
             return false
         }
         withContext(Dispatchers.Main) {
+            edits.forEach(vm.editedPages::record)
             if (BuildConfig.DEBUG && PDFView.isDebugStateEnabled()) {
                 replayMeasuredEdits(edits)
             } else {

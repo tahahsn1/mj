@@ -27,7 +27,7 @@ internal class FullscreenController(
     private val zoomSwipeLockController: ZoomSwipeLockController,
     private val brightnessController: BrightnessController,
     private val updateBottomBarVisibility: () -> Unit,
-    private val applyPageCorners: () -> Unit,
+    private val applyPageFrame: () -> Unit,
     private val lockOrientation: (Int) -> Unit,
     private val documentFullscreenSettingsStore: FullscreenSettingsStore,
     private val setHideMargins: (Boolean) -> Unit,
@@ -184,8 +184,7 @@ internal class FullscreenController(
         binding.appBarBottomShadow.visibility = View.VISIBLE
         updateBottomBarVisibility()
         binding.pdfView.scrollHandle?.setTopReachLimit(0)
-        applyDeskMargin(activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin))
-        applyPageCorners()
+        applyPageFrame()
         applyOverlayColumnInsets()
     }
 
@@ -195,19 +194,8 @@ internal class FullscreenController(
         binding.bottomBar.visibility = View.GONE
         WindowChrome.enterFullscreen(activity.window, drawUnderCutout = true)
         binding.pdfView.scrollHandle?.setTopReachLimit(statusBarInset())
-        applyDeskMargin(0)
-        applyPageCorners()
+        applyPageFrame()
         applyOverlayColumnInsets()
-    }
-
-    private fun applyDeskMargin(margin: Int) {
-        val params = binding.pdfView.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        if (params.leftMargin == margin && params.rightMargin == margin) {
-            return
-        }
-        params.leftMargin = margin
-        params.rightMargin = margin
-        binding.pdfView.layoutParams = params
     }
 
     private fun statusBarInset(): Int {

@@ -152,6 +152,15 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             ),
             switchEntry(
                 page = SettingsPage.APPEARANCE,
+                titleRes = R.string.remove_page_borders,
+                key = Preferences.removePageBordersKey,
+                defaultValue = Preferences.removePageBordersDefault,
+                summaryRes = R.string.remove_page_borders_summary,
+                keywords = listOf("border", "margin", "edge", "frame", "full width"),
+                sectionRes = R.string.appearance_section_page,
+            ),
+            switchEntry(
+                page = SettingsPage.APPEARANCE,
                 titleRes = R.string.always_hide_margins,
                 key = Preferences.alwaysHideMarginsKey,
                 defaultValue = Preferences.alwaysHideMarginsDefault,

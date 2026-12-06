@@ -9,6 +9,7 @@ final class UnderlineMarker {
     static final float MAX_WIDTH_DP = 2.5f;
     static final float WAVE_LENGTH_FACTOR = 12f;
     static final float WAVE_AMPLITUDE_FACTOR = 0.5f;
+    static final int WAVE_STROKES_PER_BEND = 6;
 
     private UnderlineMarker() {}
 
@@ -51,5 +52,32 @@ final class UnderlineMarker {
             x = end;
         }
         return segments;
+    }
+
+    static float[] waveStrokes(float left, float right, float centerY, float width) {
+        float[] segments = waveSegments(left, right, centerY, width);
+        float[] strokes = new float[segments.length * WAVE_STROKES_PER_BEND];
+        float startX = left;
+        float startY = centerY;
+        int at = 0;
+        for (int i = 0; i + 3 < segments.length; i += 4) {
+            float fromX = startX;
+            float fromY = startY;
+            for (int step = 1; step <= WAVE_STROKES_PER_BEND; step++) {
+                float t = step / (float) WAVE_STROKES_PER_BEND;
+                float keep = 1f - t;
+                float toX = keep * keep * startX + 2f * keep * t * segments[i] + t * t * segments[i + 2];
+                float toY = keep * keep * startY + 2f * keep * t * segments[i + 1] + t * t * segments[i + 3];
+                strokes[at++] = fromX;
+                strokes[at++] = fromY;
+                strokes[at++] = toX;
+                strokes[at++] = toY;
+                fromX = toX;
+                fromY = toY;
+            }
+            startX = segments[i + 2];
+            startY = segments[i + 3];
+        }
+        return strokes;
     }
 }

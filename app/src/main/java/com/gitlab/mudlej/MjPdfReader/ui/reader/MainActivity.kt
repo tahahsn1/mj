@@ -638,7 +638,7 @@ class MainActivity : AppCompatActivity(), ReaderUi {
     public override fun onResume() {
         super.onResume()
         if (::reader.isInitialized) {
-            reader.pdfThemeController.applyPageCorners()
+            reader.pdfThemeController.applyPageFrame()
         }
         closeOtherReaderWindows()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -549,6 +549,8 @@
     <string name="space_between_pages">Ruimte tussen pagina\'s</string>
     <string name="rounded_page_corners">Paginahoeken afronden</string>
     <string name="rounded_page_corners_summary">Wordt automatisch uitgeschakeld in volledig scherm en terwijl marges verborgen zijn</string>
+    <string name="remove_page_borders">Paginaranden verwijderen</string>
+    <string name="remove_page_borders_summary">Pagina\'s vullen het scherm van rand tot rand met rechte hoeken, zoals voor versie 3.2</string>
     <string name="privacy_info">Je PDF\'s en leesgegevens blijven op je apparaat. MJ PDF bevat geen advertenties of enige vorm van tracking.\n\nAls de app crasht, kun je ervoor kiezen een technisch rapport te verzenden om het probleem te helpen diagnosticeren. Het rapport bevat een stacktrace, appversie, crashtijd, pakketnaam, Android-versie, telefoonmodel, logcat en beschikbaar geheugen. Het bevat je PDF-documenten niet en wordt nooit zonder jouw toestemming verzonden.\n\nMachtigingen:\n- Internet: PDF\'s via links openen en crashrapporten alleen met jouw toestemming verzenden\n- Opslag / Toegang tot alle bestanden: PDF\'s op apparaat- en verwisselbare opslag vinden, openen, hernoemen, verwijderen en beheren</string>
     <string name="switch_theme">PDF-thema schakelen</string>
     <string name="switch_to_light_mode">Lichte modus</string>

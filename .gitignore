@@ -37,6 +37,7 @@ PdfiumAndroid/src/main/jni/lib/arm64-v8a/**
 PdfiumAndroid/src/main/jni/lib/armeabi-v7a/**
 PdfiumAndroid/src/main/jni/lib/x86/**
 PdfiumAndroid/src/main/jni/lib/x86_64/**
+PdfiumAndroid/src/main/jni/lib/native-build.json
 PdfiumAndroid/src/main/libs/**
 PdfiumAndroid/src/main/obj/**
 PdfiumAndroid/*.iml

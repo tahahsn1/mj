@@ -3,6 +3,7 @@
 package com.gitlab.mudlej.MjPdfReader.pdf
 
 import android.graphics.RectF
+import com.shockwave.pdfium.PdfDocument
 
 data class SweptHighlight(
     val pageIndex: Int,
@@ -17,8 +18,13 @@ data class SweptHighlight(
     val pageNote: Boolean = false,
 )
 
-fun sweepPageNotes(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight> {
-    return extractor.getPageNotes(pageIndex).map { note ->
+fun sweepPageAnnotations(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight>? {
+    val annotations = extractor.getPageAnnotations(pageIndex) ?: return null
+    return sweepHighlights(pageIndex, annotations.highlights) + sweepNotes(pageIndex, annotations.notes)
+}
+
+private fun sweepNotes(pageIndex: Int, notes: List<PdfDocument.PageNote>): List<SweptHighlight> {
+    return notes.map { note ->
         SweptHighlight(
             pageIndex = pageIndex,
             annotationIndex = note.annotationIndex,
@@ -33,10 +39,13 @@ fun sweepPageNotes(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight
     }
 }
 
-fun sweepPageHighlights(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight> {
+private fun sweepHighlights(
+    pageIndex: Int,
+    annotations: List<PdfDocument.HighlightAnnotation>,
+): List<SweptHighlight> {
     val seenGroups = mutableSetOf<String>()
     val swept = mutableListOf<SweptHighlight>()
-    for (annotation in extractor.getPageHighlights(pageIndex)) {
+    for (annotation in annotations) {
         val group = annotation.groupKey
         if (group.isNotEmpty() && !seenGroups.add(group)) {
             continue

@@ -10,6 +10,7 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.CrashGate
+import com.gitlab.mudlej.MjPdfReader.suite.core.LayoutPasses
 import com.gitlab.mudlej.MjPdfReader.suite.core.Shell
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
@@ -75,6 +76,35 @@ class FlingTest : ZoomTestCase() {
                 abs(stopped.offsetY!! - interrupted.offsetY!!) < STOPPED_DRIFT_PX,
             )
             assertEquals("the interrupted fling must not turn another page", interrupted.page, stopped.page)
+        }
+    }
+
+    @Test
+    @TestId("ZOOM-56")
+    fun aSettlingFlingDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        openReader(ZoomFixtures.LARGE) {
+            Swipe.fling(ReaderCanvas.at(0.5f, FLING_START_FRACTION), 0f, -FLING_STEP_PX)
+            reader.awaitState("the fling is running") { it.flinging == true }
+            SystemClock.sleep(FLING_SETTLE_MS)
+            val start = state()
+
+            val layouts = LayoutPasses.start()
+            SystemClock.sleep(COUNTED_FLING_MS)
+            val end = state()
+            val counted = layouts.stop()
+
+            assertEquals("the fling must still be coasting when counting stops", true as Boolean?, end.flinging)
+            assertTrue(
+                "the fling must move the viewport while counting, from ${start.offsetY} to ${end.offsetY}",
+                start.offsetY!! - end.offsetY!! >= COUNTED_COAST_PX,
+            )
+            assertEquals(
+                "a settling fling laid the reader screen out again: ${counted.describe()}",
+                0,
+                counted.passes,
+            )
         }
     }
 
@@ -228,5 +258,9 @@ class FlingTest : ZoomTestCase() {
         const val PINCH_AFTER_TURN_TOLERANCE = 0.3f
         const val SNAP_TOLERANCE_PX = 2f
         const val THREADTIME_PID_FIELD = 2
+        const val LONG_HIDE_DELAY_MS = 120_000
+        const val FLING_SETTLE_MS = 50L
+        const val COUNTED_FLING_MS = 300L
+        const val COUNTED_COAST_PX = 100f
     }
 }

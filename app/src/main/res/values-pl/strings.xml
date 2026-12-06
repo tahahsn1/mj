@@ -549,6 +549,8 @@
     <string name="space_between_pages">Odstęp między stronami</string>
     <string name="rounded_page_corners">Zaokrąglaj rogi stron</string>
     <string name="rounded_page_corners_summary">Wyłączane automatycznie na pełnym ekranie i gdy marginesy są ukryte</string>
+    <string name="remove_page_borders">Usuń obramowanie stron</string>
+    <string name="remove_page_borders_summary">Strony wypełniają ekran od krawędzi do krawędzi i mają proste rogi, jak przed wersją 3.2</string>
     <string name="privacy_info">Twoje pliki PDF i dane czytania pozostają na Twoim urządzeniu. MJ PDF nie zawiera reklam ani żadnego śledzenia.\n\nJeśli aplikacja ulegnie awarii, możesz wysłać raport techniczny, aby pomóc zdiagnozować problem. Raport zawiera ślad stosu, wersję aplikacji, czas awarii, nazwę pakietu, wersję Androida, model telefonu, logcat i dostępną pamięć. Nie zawiera Twoich dokumentów PDF i nigdy nie jest wysyłany bez Twojej zgody.\n\nUprawnienia:\n- Internet: otwieranie plików PDF z linków i wysyłanie raportów o awariach tylko za Twoją zgodą\n- Pamięć / Dostęp do wszystkich plików: znajdowanie, otwieranie, zmienianie nazw, usuwanie i zarządzanie plikami PDF w pamięci urządzenia i wymiennej</string>
     <string name="switch_theme">Przełącz motyw PDF</string>
     <string name="switch_to_light_mode">Tryb jasny</string>

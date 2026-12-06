@@ -141,10 +141,36 @@ def command_size_check(options: argparse.Namespace) -> int:
     return report(problems, detail)
 
 
+def command_perf_compare(options: argparse.Namespace) -> int:
+    from releasing import gate
+    return gate.perf_compare(options.serial, options.lease_script, options.lease_agent, options.runs)
+
+
+def command_perf_budgets(options: argparse.Namespace) -> int:
+    from releasing import gate
+    return gate.perf_budgets(options.serial, options.lease_script, options.lease_agent, options.output,
+                             options.report_only, options.class_timeout)
+
+
+def positive_seconds(value: str) -> int:
+    seconds = int(value)
+    if seconds <= 0:
+        raise argparse.ArgumentTypeError("must be positive")
+    return seconds
+
+
+def add_emulator(command: argparse.ArgumentParser) -> None:
+    command.add_argument("--serial", metavar="SERIAL", help="emulator to lease and run on, default the first in "
+                                                             "testing/runner/fleet.local.txt")
+    command.add_argument("--lease-script", type=Path, metavar="PATH",
+                         help="lease-an-emulator.sh, default ../Scripts/android-emulator next to the repository")
+    command.add_argument("--lease-agent", metavar="NAME", help="name to hold the lease under, default mjpdf-gate-<pid>")
+
+
 def command_gate(options: argparse.Namespace) -> int:
     from releasing import gate
     passed, summary = gate.run(gate.Options(serials=options.serial, lease_script=options.lease_script,
-                                            lease_agent=options.lease_agent))
+                                            lease_agent=options.lease_agent, class_timeout=options.class_timeout))
     print(f"{'PASS' if passed else 'FAIL'}, report in {display(summary)}")
     return 0 if passed else 1
 
@@ -219,14 +245,38 @@ def parser() -> argparse.ArgumentParser:
                            "release's")
     size_parser.set_defaults(handler=command_size_check)
 
+    perf_compare_parser = commands.add_parser(
+        "perf-compare", help="build the benchmark APK and time list opens, handle drags, the selection card, the "
+                             "reader menu and Text Mode against the last release's archived APK; fail above 1.5 "
+                             "times the old median, warn above 1.15")
+    add_emulator(perf_compare_parser)
+    perf_compare_parser.add_argument("--runs", type=int, default=5, help="measured repeats per action, default 5")
+    perf_compare_parser.set_defaults(handler=command_perf_compare)
+
+    perf_budgets_parser = commands.add_parser(
+        "perf-budgets", help="build the benchmark and macrobenchmark APKs, run the macrobenchmarks on one emulator "
+                             "and fail when a result breaks a budget in PerfBudgets.kt")
+    add_emulator(perf_budgets_parser)
+    perf_budgets_parser.add_argument("--output", type=Path, metavar="DIRECTORY",
+                                     help="where to keep benchmarkData.json, default the gate report directory")
+    perf_budgets_parser.add_argument("--report-only", action="store_true",
+                                     help="print the comparison and exit zero on a breach, for calibration")
+    perf_budgets_parser.add_argument("--class-timeout", type=positive_seconds, default=900, metavar="SECONDS",
+                                     help="stop a benchmark class with no result after this long, default 900")
+    perf_budgets_parser.set_defaults(handler=command_perf_budgets)
+
     gate_parser = commands.add_parser(
         "gate", help="run every release stage in order: content check, unit tests, lint, release build, debug "
-                     "hook guard, APK size, screenshot baselines audit, full end to end run; stop at the first "
-                     "failure and fix nothing")
+                     "hook guard, APK size, performance against the last release, macrobenchmark budgets, "
+                     "screenshot baselines audit, full end to end run; stop at the first failure and fix nothing")
     gate_parser.add_argument("--serial", action="append", default=[], metavar="SERIAL",
-                             help="emulator for the end to end run, repeatable, default the fleet file")
-    gate_parser.add_argument("--lease-script", type=Path, metavar="PATH", help="passed on to fleet.py")
-    gate_parser.add_argument("--lease-agent", metavar="NAME", help="passed on to fleet.py")
+                             help="emulator for the end to end run, repeatable, default the fleet file; the "
+                                  "performance stages use the first")
+    gate_parser.add_argument("--lease-script", type=Path, metavar="PATH",
+                             help="passed on to fleet.py and the performance stages")
+    gate_parser.add_argument("--lease-agent", metavar="NAME", help="passed on to fleet.py and the performance stages")
+    gate_parser.add_argument("--class-timeout", type=positive_seconds, default=900, metavar="SECONDS",
+                             help="time limit per macrobenchmark class, default 900")
     gate_parser.set_defaults(handler=command_gate)
 
     verify_parser = commands.add_parser(

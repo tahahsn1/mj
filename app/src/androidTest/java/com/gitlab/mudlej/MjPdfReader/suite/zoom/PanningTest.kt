@@ -10,6 +10,9 @@ import android.view.ViewConfiguration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.actions.FullScreenOverlay
+import com.gitlab.mudlej.MjPdfReader.suite.core.GestureLayouts
+import com.gitlab.mudlej.MjPdfReader.suite.core.LayoutCount
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.suite.state.ReaderState
@@ -419,6 +422,63 @@ class PanningTest : ZoomTestCase() {
         }
     }
 
+    @Test
+    @TestId("ZOOM-54")
+    fun scrollingByDraggingDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        openReader(ZoomFixtures.LARGE) {
+            val before = settledFullQuality()
+
+            val layouts = dragThroughAPageBoundary()
+            val after = settled()
+
+            assertTrue(
+                "the drag must scroll past the first page, from ${before.page} to ${after.page}",
+                after.page!! > before.page!!,
+            )
+            assertEquals(
+                "scrolling by dragging laid the reader screen out again: ${layouts.describe()}",
+                0,
+                layouts.passes,
+            )
+        }
+    }
+
+    @Test
+    @TestId("ZOOM-55")
+    fun scrollingWithTheFullscreenOverlayShowingDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        openReader(ZoomFixtures.LARGE) {
+            enterFullscreen()
+            revealFullscreenOverlay()
+            settledFullQuality()
+
+            var overlayShownWhileCounting = false
+            val layouts = dragThroughAPageBoundary { overlayShownWhileCounting = FullScreenOverlay.isColumnVisible() }
+
+            assertTrue("the overlay buttons must still be showing when counting stops", overlayShownWhileCounting)
+            assertEquals(
+                "scrolling with the fullscreen overlay showing laid the reader screen out again: " +
+                    layouts.describe(),
+                0,
+                layouts.passes,
+            )
+        }
+    }
+
+    private fun dragThroughAPageBoundary(whileCounting: () -> Unit = {}): LayoutCount =
+        GestureLayouts.drag(
+            from = ReaderCanvas.at(0.5f, LAYOUT_DRAG_FROM_FRACTION),
+            engage = ReaderCanvas.at(0.5f, LAYOUT_DRAG_ENGAGE_FRACTION),
+            legs = listOf(
+                ReaderCanvas.at(0.5f, LAYOUT_DRAG_FAR_FRACTION),
+                ReaderCanvas.at(0.5f, LAYOUT_DRAG_BACK_FRACTION),
+            ),
+            whileCounting = whileCounting,
+        )
+
     private fun touchSlop(): Int = ViewConfiguration.get(TestEnvironment.targetContext).scaledTouchSlop
 
     private fun roll(gesture: PointerGesture, dx: Float, dy: Float) = steps(gesture, ROLL_STEPS, dx, dy)
@@ -476,5 +536,10 @@ class PanningTest : ZoomTestCase() {
         const val DIAGONAL_PX = 360f
         const val DIAGONAL_STEPS = 60
         const val DIAGONAL_TOLERANCE_PX = 30f
+        const val LONG_HIDE_DELAY_MS = 120_000
+        const val LAYOUT_DRAG_FROM_FRACTION = 0.9f
+        const val LAYOUT_DRAG_ENGAGE_FRACTION = 0.8f
+        const val LAYOUT_DRAG_FAR_FRACTION = 0.1f
+        const val LAYOUT_DRAG_BACK_FRACTION = 0.3f
     }
 }

@@ -10,10 +10,15 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.filters.LargeTest
+import android.os.SystemClock
 import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.LayoutPasses
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
+import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
 import com.gitlab.mudlej.MjPdfReader.suite.state.ReaderState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -54,6 +59,35 @@ class AutoScrollGestureTest : ZoomTestCase() {
         }
     }
 
+    @Test
+    @TestId("ZOOM-58")
+    fun runningAutoScrollDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        openReader(ZoomFixtures.LARGE) {
+            startAutoScroll()
+            awaitAutoScrollProgress()
+            TestEnvironment.waitForIdleSync()
+            val start = state()
+
+            val layouts = LayoutPasses.start()
+            SystemClock.sleep(COUNTED_AUTO_SCROLL_MS)
+            val end = state()
+            val counted = layouts.stop()
+
+            assertEquals("auto scroll must still be running when counting stops", true as Boolean?, end.autoScrolling)
+            assertTrue(
+                "auto scroll must move the viewport while counting, from ${start.offsetY} to ${end.offsetY}",
+                end.offsetY!! < start.offsetY!! - PAUSE_TOLERANCE_PX,
+            )
+            assertEquals(
+                "running auto scroll laid the reader screen out again: ${counted.describe()}",
+                0,
+                counted.passes,
+            )
+        }
+    }
+
     private fun startAutoScroll() {
         enterFullscreen()
         revealFullscreenOverlay()
@@ -77,5 +111,7 @@ class AutoScrollGestureTest : ZoomTestCase() {
         const val PAUSE_TOLERANCE_PX = 2f
         const val PROGRESS_PX = 100f
         const val RESUME_TIMEOUT_MS = 3_000L
+        const val LONG_HIDE_DELAY_MS = 120_000
+        const val COUNTED_AUTO_SCROLL_MS = 2_000L
     }
 }

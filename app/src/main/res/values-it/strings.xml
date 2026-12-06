@@ -549,6 +549,8 @@
     <string name="space_between_pages">Spazio tra le pagine</string>
     <string name="rounded_page_corners">Arrotonda gli angoli delle pagine</string>
     <string name="rounded_page_corners_summary">Disattivato automaticamente a schermo intero e mentre i margini sono nascosti</string>
+    <string name="remove_page_borders">Rimuovi i bordi della pagina</string>
+    <string name="remove_page_borders_summary">Le pagine riempiono lo schermo da un lato all\'altro con angoli squadrati, come prima della versione 3.2</string>
     <string name="privacy_info">I tuoi PDF e i dati di lettura restano sul tuo dispositivo. MJ PDF non contiene pubblicità né tracciamento di alcun tipo.\n\nSe l\'app si arresta in modo anomalo, puoi scegliere di inviare un rapporto tecnico per aiutare a diagnosticare il problema. Il rapporto contiene traccia dello stack, versione dell\'app, ora dell\'arresto, nome del pacchetto, versione di Android, modello del telefono, logcat e memoria disponibile. Non include i tuoi documenti PDF e non viene mai inviato senza la tua approvazione.\n\nAutorizzazioni:\n- Internet: aprire PDF dai link e inviare segnalazioni di arresto anomalo solo con la tua approvazione\n- Archiviazione / Accesso a tutti i file: trovare, aprire, rinominare, eliminare e gestire PDF nella memoria del dispositivo e rimovibile</string>
     <string name="switch_theme">Cambia il tema del PDF</string>
     <string name="switch_to_light_mode">Modalità chiara</string>

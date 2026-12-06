@@ -549,6 +549,8 @@
     <string name="space_between_pages">Sayfalar Arası Boşluk</string>
     <string name="rounded_page_corners">Sayfa Köşelerini Yuvarla</string>
     <string name="rounded_page_corners_summary">Tam ekranda ve kenar boşlukları gizliyken otomatik olarak kapanır</string>
+    <string name="remove_page_borders">Sayfa Kenarlıklarını Kaldır</string>
+    <string name="remove_page_borders_summary">Sayfalar, 3.2 sürümünden önceki gibi köşeleri düz olacak şekilde kenardan kenara ekranı doldurur</string>
     <string name="privacy_info">PDF\'leriniz ve okuma verileriniz cihazınızda kalır. MJ PDF hiçbir reklam veya takip içermez.\n\nUygulama kilitlenirse sorunu teşhis etmeye yardımcı olmak için teknik bir rapor göndermeyi seçebilirsiniz. Rapor yığın izlemesi, uygulama sürümü, kilitlenme zamanı, paket adı, Android sürümü, telefon modeli, logcat ve kullanılabilir belleği içerir. PDF belgelerinizi içermez ve onayınız olmadan asla gönderilmez.\n\nİzinler:\n- İnternet: bağlantılardan PDF açmak ve kilitlenme raporlarını yalnızca onayınızla göndermek\n- Depolama / Tüm dosyalara erişim: cihaz ve çıkarılabilir depolamadaki PDF\'leri bulmak, açmak, yeniden adlandırmak, silmek ve yönetmek</string>
     <string name="switch_theme">PDF Temasını Değiştir</string>
     <string name="switch_to_light_mode">Açık Mod</string>

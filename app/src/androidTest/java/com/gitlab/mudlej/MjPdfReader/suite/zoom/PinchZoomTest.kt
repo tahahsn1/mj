@@ -4,10 +4,12 @@ package com.gitlab.mudlej.MjPdfReader.suite.zoom
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import android.graphics.PointF
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.LayoutPasses
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
@@ -16,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.math.min
@@ -159,6 +162,55 @@ class PinchZoomTest : ZoomTestCase() {
         }
     }
 
+    @Test
+    @TestId("ZOOM-57")
+    fun pinchingOutAndBackInDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        openReader {
+            val focus = ReaderCanvas.centre()
+            val engaging = TouchLimits.engagingSpan
+            val lead = engaging - TouchLimits.spanSlop - TouchLimits.SPAN_MARGIN
+            val widest = engaging * min(LAYOUT_PINCH_RATIO, Pinch.maxSpreadRatio(focus))
+            assertTrue("the screen must leave room to pinch out, read a widest span of $widest", widest > engaging * 1.2f)
+
+            val gesture = PointerGesture(spanPoints(focus, lead))
+            gesture.downFirst().downSecond()
+            spread(gesture, focus, lead, engaging)
+            gesture.hold(LAYOUT_PINCH_SETTLE_MS)
+            TestEnvironment.waitForIdleSync()
+            val before = zoom()
+
+            val layouts = LayoutPasses.start()
+            spread(gesture, focus, engaging, widest)
+            val zoomedIn = zoom()
+            spread(gesture, focus, widest, engaging)
+            val zoomedOut = zoom()
+            val counted = layouts.stop()
+            gesture.liftSecond().up()
+            settled()
+
+            assertTrue("pinching out must magnify, read $before then $zoomedIn", zoomedIn > before + CONTROL_MARGIN)
+            assertTrue("pinching back in must shrink again, read $zoomedIn then $zoomedOut", zoomedOut < zoomedIn)
+            assertEquals(
+                "pinch zoom laid the reader screen out again: ${counted.describe()}",
+                0,
+                counted.passes,
+            )
+        }
+    }
+
+    private fun spread(gesture: PointerGesture, focus: PointF, from: Float, to: Float) {
+        val frames = ceil(abs(to - from) / LAYOUT_PINCH_STEP_PX).toInt().coerceAtLeast(1)
+        for (frame in 1..frames) {
+            val points = spanPoints(focus, from + (to - from) * frame / frames)
+            gesture.placeAt(0, points[0]).placeAt(1, points[1]).frame()
+        }
+    }
+
+    private fun spanPoints(focus: PointF, span: Float): List<PointF> =
+        listOf(PointF(focus.x, focus.y - span / 2f), PointF(focus.x, focus.y + span / 2f))
+
     private companion object {
         const val SPREAD_RATIO = 2.0f
         const val THREE_TIMES = 3.0f
@@ -171,5 +223,9 @@ class PinchZoomTest : ZoomTestCase() {
         const val CONTROL_MARGIN = 0.5f
         const val FOCUS_FRACTION = 0.25f
         const val FOCUS_TOLERANCE_PX = 8f
+        const val LONG_HIDE_DELAY_MS = 120_000
+        const val LAYOUT_PINCH_RATIO = 2.0f
+        const val LAYOUT_PINCH_STEP_PX = 12f
+        const val LAYOUT_PINCH_SETTLE_MS = 600L
     }
 }

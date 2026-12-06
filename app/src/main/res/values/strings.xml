@@ -572,6 +572,8 @@
     <string name="space_between_pages">Show a Gap Between Pages</string>
     <string name="rounded_page_corners">Round Page Corners</string>
     <string name="rounded_page_corners_summary">Turned off automatically in fullscreen and while margins are hidden</string>
+    <string name="remove_page_borders">Remove Page Borders</string>
+    <string name="remove_page_borders_summary">Pages fill the screen from side to side with square corners, as before version 3.2</string>
     <string name="privacy_info">Your PDFs and reading data stay on your device. MJ PDF has no ads or tracking of any kind.\n\nIf the app crashes, you can choose to send a technical report to help diagnose it. The report contains a stack trace, app version, crash time, package name, Android version, phone model, logcat, and available memory. It does not include your PDF documents and is never sent without your approval.\n\nPermissions:\n- Internet: open PDFs from links and send crash reports only if you approve\n- Storage / All files access: discover, open, rename, delete, and manage PDFs across device and removable storage</string>
     <string name="switch_theme">Toggle PDF Theme</string>
     <string name="switch_to_light_mode">Light Mode</string>

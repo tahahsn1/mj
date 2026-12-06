@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.tableofcontents
 
 import android.app.Activity
 import android.net.Uri
+import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.pdf.TableOfContentsEntry
 import com.gitlab.mudlej.MjPdfReader.pdf.createPdfExtractor
 import kotlinx.coroutines.CancellationException
@@ -44,6 +45,17 @@ class TableOfContentsPathResolver private constructor(
                     } finally {
                         runCatching { extractor.close() }
                     }
+                } catch (throwable: Throwable) {
+                    if (throwable is CancellationException) throw throwable
+                    EMPTY
+                }
+            }
+        }
+
+        suspend fun load(extractor: PdfExtractor): TableOfContentsPathResolver {
+            return withContext(Dispatchers.IO) {
+                try {
+                    fromBookmarks(extractor.getTableOfContents())
                 } catch (throwable: Throwable) {
                     if (throwable is CancellationException) throw throwable
                     EMPTY

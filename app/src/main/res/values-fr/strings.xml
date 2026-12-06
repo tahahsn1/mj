@@ -549,6 +549,8 @@
     <string name="space_between_pages">Espacement entre les pages</string>
     <string name="rounded_page_corners">Arrondir les coins des pages</string>
     <string name="rounded_page_corners_summary">Désactivé automatiquement en plein écran et lorsque les marges sont masquées</string>
+    <string name="remove_page_borders">Supprimer les bordures des pages</string>
+    <string name="remove_page_borders_summary">Les pages remplissent l\'écran d\'un bord à l\'autre avec des coins carrés, comme avant la version 3.2</string>
     <string name="privacy_info">Vos PDF et vos données de lecture restent sur votre appareil. MJ PDF ne contient aucune publicité ni aucun suivi.\n\nSi l\'application plante, vous pouvez choisir d\'envoyer un rapport technique pour aider à diagnostiquer le problème. Le rapport contient une trace de pile, la version de l\'application, l\'heure du plantage, le nom du paquet, la version d\'Android, le modèle du téléphone, le logcat et la mémoire disponible. Il n\'inclut pas vos documents PDF et n\'est jamais envoyé sans votre autorisation.\n\nAutorisations :\n- Internet : ouvrir des PDF depuis des liens et envoyer des rapports de plantage uniquement si vous les approuvez\n- Stockage / Accès à tous les fichiers : découvrir, ouvrir, renommer, supprimer et gérer les PDF sur le stockage de l\'appareil et amovible</string>
     <string name="switch_theme">Permuter le thème du PDF</string>
     <string name="switch_to_light_mode">Mode clair</string>

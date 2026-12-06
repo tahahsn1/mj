@@ -549,6 +549,8 @@
     <string name="space_between_pages">页面之间的空白</string>
     <string name="rounded_page_corners">圆角页面</string>
     <string name="rounded_page_corners_summary">全屏及隐藏页边距时自动关闭</string>
+    <string name="remove_page_borders">去除页面边框</string>
+    <string name="remove_page_borders_summary">页面左右撑满屏幕并使用直角，与 3.2 版本之前一致</string>
     <string name="privacy_info">您的 PDF 和阅读数据保留在您的设备上。MJ PDF 没有广告，也不进行任何形式的跟踪。\n\n如果应用崩溃，您可以选择发送技术报告以帮助诊断问题。报告包含堆栈跟踪、应用版本、崩溃时间、软件包名称、Android 版本、手机型号、logcat 和可用内存。报告不包含您的 PDF 文档，未经您的同意绝不会发送。\n\n权限：\n- 网络：通过链接打开 PDF，并且仅在您同意时发送崩溃报告\n- 存储 / 所有文件访问权限：发现、打开、重命名、删除和管理设备及可移动存储中的 PDF</string>
     <string name="switch_theme">切换 PDF 主题</string>
     <string name="switch_to_light_mode">浅色模式</string>

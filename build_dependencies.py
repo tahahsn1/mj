@@ -14,6 +14,7 @@ from build_dependencies.libpng import build_libpng_libs
 from build_dependencies.freetype2 import build_freetype_libs
 from build_dependencies.shared_cpp_lib import copy_shared_cpp_libs
 from build_dependencies.native_code import build_native_code
+from build_dependencies.native_stamp import stamp_dependency_libraries
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
@@ -87,6 +88,7 @@ def clean_native_outputs():
         Path("PdfiumAndroid/src/main/obj"),
         Path("PdfiumAndroid/src/main/jni/libs"),
         Path("PdfiumAndroid/src/main/jni/obj"),
+        Path("PdfiumAndroid/src/main/jni/lib/native-build.json"),
     ]
     for path in paths_to_clean:
         if path.is_symlink() or path.is_file():
@@ -140,6 +142,7 @@ def main():
             build_libpng_libs(arches)
             build_freetype_libs(arches)
             copy_shared_cpp_libs(arches)
+            stamp_dependency_libraries(arches, pdfium=args.pdfium)
         build_native_code(arches)
     finally:
         os.chdir(previous)

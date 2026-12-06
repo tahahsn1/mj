@@ -12,6 +12,7 @@ import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.awaitVisib
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.flingContent
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.turnPagesBackward
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.turnPagesForward
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,12 +55,14 @@ class ScrollBenchmark {
     }
 
     @Test
+    @Ignore("Runs only with the last segment, which takes over an hour on an emulator")
     @PerfTest("PERF-50")
     fun sustainedSessionDegradationRatioFirstSegment() {
         measurePageTurns(warmUpTurns = 0)
     }
 
     @Test
+    @Ignore("Five iterations of 390 page turns take over an hour on an emulator")
     @PerfTest("PERF-50")
     fun sustainedSessionDegradationRatioLastSegment() {
         measurePageTurns(warmUpTurns = SUSTAINED_WARM_UP_TURNS)

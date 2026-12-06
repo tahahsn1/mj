@@ -31,8 +31,10 @@ import com.gitlab.mudlej.MjPdfReader.pdf.ExtractorScreen
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
-import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageHighlights
-import com.gitlab.mudlej.MjPdfReader.pdf.sweepPageNotes
+import com.gitlab.mudlej.MjPdfReader.pdf.AnnotationIndex
+import com.gitlab.mudlej.MjPdfReader.pdf.DocumentStamp
+import com.gitlab.mudlej.MjPdfReader.pdf.documentStamp
+import com.gitlab.mudlej.MjPdfReader.pdf.scanDocumentAnnotations
 import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import com.google.android.material.snackbar.Snackbar
@@ -40,7 +42,6 @@ import com.shockwave.pdfium.PdfDocument
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.yield
 import java.time.LocalDateTime
 
 class UserNotesActivity : AppCompatActivity() {
@@ -81,12 +82,20 @@ class UserNotesActivity : AppCompatActivity() {
         }
         binding.progressBar.visibility = View.VISIBLE
 
-        extractorScreen.open(getString(R.string.file_opening_error)) { extractor ->
-            pdfExtractor = extractor
-            documentMeta = withContext(Dispatchers.IO) { extractor.getMeta() }
-            loadTableOfContentsPaths()
-            scanNotes()
+        lifecycleScope.launch {
+            val stamp = withContext(Dispatchers.IO) { currentDocumentStamp() }
+            extractorScreen.open(getString(R.string.file_opening_error)) { extractor ->
+                pdfExtractor = extractor
+                documentMeta = withContext(Dispatchers.IO) { extractor.getMeta() }
+                val pageCount = withContext(Dispatchers.IO) { extractor.getPageCount() }
+                loadTableOfContentsPaths(extractor)
+                scanNotes(stamp, pageCount)
+            }
         }
+    }
+
+    private fun currentDocumentStamp(): DocumentStamp? {
+        return intent.getStringExtra(PDF.filePathKey)?.let { documentStamp(this, Uri.parse(it)) }
     }
 
     override fun onDestroy() {
@@ -94,58 +103,43 @@ class UserNotesActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun loadTableOfContentsPaths() {
+    private fun loadTableOfContentsPaths(extractor: PdfExtractor) {
         lifecycleScope.launch {
-            val resolver = TableOfContentsPathResolver.load(
-                this@UserNotesActivity,
-                intent.getStringExtra(PDF.filePathKey),
-                intent.getStringExtra(PDF.passwordKey),
-            )
+            val resolver = TableOfContentsPathResolver.load(extractor)
             if (resolver !== TableOfContentsPathResolver.EMPTY) {
                 noteAdapter.tableOfContentsPathResolver = resolver
             }
         }
     }
 
-    private fun scanNotes() {
-        val pageCount = pdfExtractor.getPageCount()
+    private fun scanNotes(stamp: DocumentStamp?, pageCount: Int) {
         binding.progressBar.visibility = View.GONE
-        binding.scanProgressBar.max = pageCount
-        binding.scanProgressBar.progress = 0
-        binding.scanProgressBar.visibility = View.VISIBLE
+        if (!AnnotationIndex.isIndexed(stamp)) {
+            binding.scanProgressBar.max = pageCount
+            binding.scanProgressBar.progress = 0
+            binding.scanProgressBar.visibility = View.VISIBLE
+        }
         scannedPageLiveData.observe(this) { pageNumber ->
             binding.scanProgressBar.progress = pageNumber
         }
 
-        lifecycleScope.launch(Dispatchers.Default) {
-            val collected = mutableListOf<SweptHighlight>()
-            var lastSubmittedCount = 0
-
-            for (pageIndex in 0 until pageCount) {
-                yield()
-                collected.addAll(sweepPageHighlights(pdfExtractor, pageIndex).filter { it.note.isNotBlank() })
-                collected.addAll(sweepPageNotes(pdfExtractor, pageIndex).filter { it.note.isNotBlank() })
-                scannedPageLiveData.postValue(pageIndex + 1)
-
-                val isBatchBoundary = pageIndex % SCAN_BATCH_PAGES == 0 || pageIndex == pageCount - 1
-                if (isBatchBoundary && collected.size > lastSubmittedCount) {
-                    lastSubmittedCount = collected.size
-                    val snapshot = collected.toList()
-                    withContext(Dispatchers.Main) {
-                        notes = snapshot
-                        refreshDisplayedNotes()
-                        refreshMenu()
-                    }
-                }
-            }
-
-            withContext(Dispatchers.Main) {
-                notes = collected.toList()
-                binding.scanProgressBar.visibility = View.GONE
-                refreshDisplayedNotes()
-                refreshMenu()
-            }
+        lifecycleScope.launch {
+            val scanned = scanDocumentAnnotations(
+                pdfExtractor,
+                stamp,
+                currentStamp = ::currentDocumentStamp,
+                onPageScanned = scannedPageLiveData::postValue,
+                onBatch = { batch -> withContext(Dispatchers.Main) { showNotes(batch) } },
+            )
+            binding.scanProgressBar.visibility = View.GONE
+            showNotes(scanned)
         }
+    }
+
+    private fun showNotes(annotations: List<SweptHighlight>) {
+        notes = annotations.filter { it.note.isNotBlank() }
+        refreshDisplayedNotes()
+        refreshMenu()
     }
 
     private fun refreshDisplayedNotes(): Int {
@@ -274,9 +268,5 @@ class UserNotesActivity : AppCompatActivity() {
             val messageRes = if (written) R.string.export_done else R.string.export_failed
             AppSnackbar.make(binding.root, getString(messageRes), Snackbar.LENGTH_SHORT).show()
         }
-    }
-
-    companion object {
-        private const val SCAN_BATCH_PAGES = 50
     }
 }

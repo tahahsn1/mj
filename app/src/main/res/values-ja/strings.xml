@@ -1114,6 +1114,8 @@
     </plurals>
     <string name="rounded_page_corners">ページの角を丸くする</string>
     <string name="rounded_page_corners_summary">全画面表示中と余白を非表示にしている間は自動的にオフになります</string>
+    <string name="remove_page_borders">ページの枠線を削除</string>
+    <string name="remove_page_borders_summary">バージョン3.2以前のように、ページが角を丸くせず画面の端から端まで表示されます</string>
     <string name="auto_scroll_reverse">方向を反転</string>
     <string name="auto_scroll_slower">遅くする</string>
     <string name="auto_scroll_faster">速くする</string>

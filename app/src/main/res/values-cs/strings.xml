@@ -549,6 +549,8 @@
     <string name="space_between_pages">Zobrazovat mezeru mezi stránkami</string>
     <string name="rounded_page_corners">Zaoblit rohy stránek</string>
     <string name="rounded_page_corners_summary">Automaticky vypnuto na celé obrazovce a když jsou okraje skryté</string>
+    <string name="remove_page_borders">Odstranit okraje stránek</string>
+    <string name="remove_page_borders_summary">Stránky vyplňují obrazovku od okraje k okraji a mají ostré rohy, jako před verzí 3.2</string>
     <string name="privacy_info">Vaše dokumenty PDF a údaje o čtení zůstávají ve vašem zařízení. MJ PDF neobsahuje reklamy ani žádné sledování.\n\nPokud aplikace selže, můžete odeslat technickou zprávu, která pomůže zjistit příčinu. Zpráva obsahuje trasování zásobníku, verzi aplikace, čas selhání, název balíčku, verzi Androidu, model telefonu, logcat a dostupnou paměť. Neobsahuje vaše dokumenty PDF a nikdy se neodesílá bez vašeho souhlasu.\n\nOprávnění:\n- Internet: otevírání PDF z odkazů a odesílání zpráv o selhání pouze s vaším souhlasem\n- Úložiště / přístup ke všem souborům: vyhledávání, otevírání, přejmenování, mazání a správa PDF v zařízení a na vyměnitelném úložišti</string>
     <string name="switch_theme">Přepnout motiv PDF</string>
     <string name="switch_to_light_mode">Světlý režim</string>
