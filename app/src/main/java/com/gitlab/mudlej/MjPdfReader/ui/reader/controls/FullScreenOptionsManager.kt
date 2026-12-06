@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,6 +15,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.children
 import androidx.transition.ChangeBounds
@@ -27,6 +29,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import com.gitlab.mudlej.MjPdfReader.core.ui.divideToPercent
 import com.google.android.material.button.MaterialButton
 import java.util.Date
+import kotlin.math.ceil
 import kotlin.reflect.KFunction1
 
 
@@ -45,6 +48,8 @@ class FullScreenOptionsManager(
     private var isHandleDragged = false
     private var buttonsVisible = false
     private var infoVisible = false
+    private var pageInfoWidthKey: String? = null
+    private var pageInfoWidth = 0
 
     private val viewsList: MutableList<View> = mutableListOf(
         binding.fullScreenButtonsLayout,
@@ -219,11 +224,14 @@ class FullScreenOptionsManager(
         val titleVisible = settings.showPdfName && vm.doc.name.isNotBlank()
         val pageInfo = getPageInfo(context, settings)
 
-        binding.fullScreenInfoTime.text = DateFormat.getTimeFormat(context).format(Date())
+        binding.fullScreenInfoTime.setTextIfChanged(DateFormat.getTimeFormat(context).format(Date()))
         binding.fullScreenInfoTime.visibility = if (settings.showTime) View.VISIBLE else View.GONE
-        binding.fullScreenInfoTitle.text = vm.doc.getTitle()
+        binding.fullScreenInfoTitle.setTextIfChanged(vm.doc.getTitle())
         binding.fullScreenInfoTitle.visibility = if (titleVisible) View.VISIBLE else View.GONE
-        binding.fullScreenInfoPage.text = pageInfo.orEmpty()
+        if (pageInfo != null) {
+            holdPageInfoWidth(getWidestPageInfo(context, settings).orEmpty(), pageInfo)
+        }
+        binding.fullScreenInfoPage.setTextIfChanged(pageInfo.orEmpty())
         binding.fullScreenInfoPage.visibility = if (pageInfo != null) View.VISIBLE else View.GONE
 
         return settings.showTime || titleVisible || pageInfo != null
@@ -235,6 +243,36 @@ class FullScreenOptionsManager(
             PageInfoFlags(settings.showPageNumber, settings.showReadingPercentage),
         ) ?: return null
         return context.getString(info.variant, *info.arguments.toTypedArray())
+    }
+
+    private fun getWidestPageInfo(context: Context, settings: FullScreenInfoSettings): String? {
+        val lastPage = vm.doc.length - 1
+        val rangeSpan = (vm.doc.pageRangeEnd - vm.doc.pageRangeStart).coerceAtLeast(0)
+        val info = pageInfo(
+            lastPage - rangeSpan, lastPage, lastPage, vm.doc.length,
+            PageInfoFlags(settings.showPageNumber, settings.showReadingPercentage),
+        ) ?: return null
+        return context.getString(info.variant, *info.arguments.toTypedArray())
+    }
+
+    private fun holdPageInfoWidth(widest: String, shown: String) {
+        val label = binding.fullScreenInfoPage
+        val textWidth = maxOf(label.paint.measureText(widest), label.paint.measureText(shown))
+        val wanted = ceil(textWidth).toInt() + label.compoundPaddingLeft + label.compoundPaddingRight
+        if (widest != pageInfoWidthKey) {
+            pageInfoWidthKey = widest
+            pageInfoWidth = wanted
+            label.width = wanted
+        } else if (wanted > pageInfoWidth) {
+            pageInfoWidth = wanted
+            label.width = wanted
+        }
+    }
+
+    private fun TextView.setTextIfChanged(value: CharSequence) {
+        if (!TextUtils.equals(text, value)) {
+            text = value
+        }
     }
 
 

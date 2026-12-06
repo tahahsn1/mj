@@ -36,6 +36,7 @@ GENERATOR_MODULES = [
     "generators.library",
     "generators.backups",
     "generators.perf_and_memory",
+    "generators.perf_book",
     "generators.assets",
 ]
 

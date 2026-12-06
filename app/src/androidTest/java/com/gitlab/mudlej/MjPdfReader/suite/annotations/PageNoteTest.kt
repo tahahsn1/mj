@@ -21,6 +21,8 @@ import com.gitlab.mudlej.MjPdfReader.suite.baseline.BaselineCapture
 import com.gitlab.mudlej.MjPdfReader.suite.baseline.PixelRegions
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
+import com.gitlab.mudlej.MjPdfReader.suite.core.GestureLayouts
+import com.gitlab.mudlej.MjPdfReader.suite.core.LayoutCount
 import com.gitlab.mudlej.MjPdfReader.suite.core.RawInput
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
@@ -355,6 +357,67 @@ class PageNoteTest : AnnotationTestCase() {
         }
     }
 
+    @Test
+    @TestId("ANN-93")
+    fun movingASelectedNoteDoesNotLayOutTheReaderScreen() {
+        openReader(AnnotationFixtures.NOTES_FOREIGN) { _, _ ->
+            val before = selectFigureNote()
+            val page = frame()
+            val view = page.toViewRect(before.rect)
+            val step = page.viewBounds.width() * LAYOUT_STEP_FRACTION
+
+            val layouts = countedDrag(PointF(view.centerX(), view.centerY()), step)
+
+            val after = awaitSelectedRectChange(before.rect)
+            assertTrue("the drag must move the note right, read ${before.rect} then $after", after.left > before.rect.left)
+            assertEquals(
+                "moving a sticky note laid the reader screen out again: ${layouts.describe()}",
+                0,
+                layouts.passes,
+            )
+        }
+    }
+
+    @Test
+    @TestId("ANN-94")
+    fun resizingASelectedNoteDoesNotLayOutTheReaderScreen() {
+        openReader(AnnotationFixtures.NOTES_FOREIGN) { _, _ ->
+            val before = selectFigureNote()
+            val page = frame()
+            val view = page.toViewRect(before.rect)
+            val corner = PointF(
+                view.right + FRAME_MARGIN_FRACTION * view.width(),
+                view.bottom + FRAME_MARGIN_FRACTION * view.height(),
+            )
+            val step = page.viewBounds.width() * LAYOUT_STEP_FRACTION
+
+            val layouts = countedDrag(corner, step)
+
+            val after = awaitSelectedRectChange(before.rect)
+            assertTrue("the drag must grow the note, read ${before.rect} then $after", after.width > before.rect.width + ONE_PDF_UNIT)
+            assertEquals("the top left corner stays put", before.rect.left, after.left, ONE_PDF_UNIT)
+            assertEquals(
+                "resizing a sticky note laid the reader screen out again: ${layouts.describe()}",
+                0,
+                layouts.passes,
+            )
+        }
+    }
+
+    private fun countedDrag(viewPoint: PointF, step: Float): LayoutCount {
+        val from = selection.toScreen(viewPoint)
+        val engage = PointF(from.x + step * LAYOUT_ENGAGE_SHARE, from.y + step * LAYOUT_ENGAGE_SHARE)
+        return GestureLayouts.drag(
+            from = from,
+            engage = engage,
+            legs = listOf(
+                PointF(engage.x + step, engage.y + step),
+                PointF(engage.x + step * LAYOUT_BACK_SHARE, engage.y + step),
+                PointF(engage.x + step, engage.y + step * LAYOUT_BACK_SHARE),
+            ),
+        )
+    }
+
     private fun selectFigureNote(): SelectedNote {
         tapPdfRect(AnnotationFixtures.figureNoteRect)
         AnnotationCard.awaitShown()
@@ -417,6 +480,9 @@ class PageNoteTest : AnnotationTestCase() {
         const val MOVE_FRACTION = 0.15f
         const val RESIZE_FRACTION = 0.08f
         const val FRAME_MARGIN_FRACTION = 0.2f
+        const val LAYOUT_STEP_FRACTION = 0.1f
+        const val LAYOUT_ENGAGE_SHARE = 0.25f
+        const val LAYOUT_BACK_SHARE = 0.5f
         const val EDITED_TEXT = "Figure checked, matches the scan."
         const val ADDED_TEXT = "Remember to compare this page."
         const val NOTE_COLOR_TOLERANCE = 24

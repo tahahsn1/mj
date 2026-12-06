@@ -10,8 +10,6 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.awaitStableChildCount
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.awaitVisible
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.flingContent
-import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.turnPagesBackward
-import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.turnPagesForward
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,18 +51,6 @@ class ScrollBenchmark {
         }
     }
 
-    @Test
-    @PerfTest("PERF-50")
-    fun sustainedSessionDegradationRatioFirstSegment() {
-        measurePageTurns(warmUpTurns = 0)
-    }
-
-    @Test
-    @PerfTest("PERF-50")
-    fun sustainedSessionDegradationRatioLastSegment() {
-        measurePageTurns(warmUpTurns = SUSTAINED_WARM_UP_TURNS)
-    }
-
     private fun measureFlings(fixture: String, flings: Int) {
         BenchmarkFixtures.requireFixture(fixture)
         benchmarkRule.measureRepeated(
@@ -82,37 +68,9 @@ class ScrollBenchmark {
         }
     }
 
-    private fun measurePageTurns(warmUpTurns: Int) {
-        BenchmarkFixtures.requireFixture(BenchmarkTargets.PAGES_500)
-        benchmarkRule.measureRepeated(
-            packageName = BenchmarkTargets.PACKAGE,
-            metrics = listOf(FrameTimingMetric()),
-            compilationMode = BenchmarkCompilation.AS_A_SHIPPED_APP_RUNS,
-            startupMode = StartupMode.WARM,
-            iterations = SUSTAINED_ITERATIONS,
-            setupBlock = {
-                startActivityAndWait(BenchmarkTargets.viewIntent(BenchmarkTargets.PAGES_500))
-                device.awaitVisible(BenchmarkTargets.PDF_VIEW)
-                device.turnPagesBackward(
-                    BenchmarkTargets.PDF_VIEW,
-                    warmUpTurns + SUSTAINED_MEASURED_TURNS + SUSTAINED_RETURN_MARGIN_TURNS,
-                )
-                if (warmUpTurns > 0) {
-                    device.turnPagesForward(BenchmarkTargets.PDF_VIEW, warmUpTurns)
-                }
-            },
-        ) {
-            device.turnPagesForward(BenchmarkTargets.PDF_VIEW, SUSTAINED_MEASURED_TURNS)
-        }
-    }
-
     private companion object {
         const val FRAME_ITERATIONS = 10
-        const val SUSTAINED_ITERATIONS = 5
         const val DOCUMENT_FLINGS = 8
         const val TEXT_MODE_FLINGS = 15
-        const val SUSTAINED_MEASURED_TURNS = 20
-        const val SUSTAINED_WARM_UP_TURNS = 180
-        const val SUSTAINED_RETURN_MARGIN_TURNS = 10
     }
 }

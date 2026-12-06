@@ -55,6 +55,29 @@ class HighlightJournalTest : AnnotationTestCase() {
     }
 
     @Test
+    @TestId("ANN-95")
+    fun theSaveButtonStaysClearOfTheCardEachTimeTheCardComesBack() {
+        openReader(AnnotationFixtures.NORMAL) { _, _ ->
+            val point = findSelectionPointOnNormalPage()
+            AnnotationCard.tapSwatch(HighlightPalette.YELLOW)
+            AnnotationReaderUi.awaitSaveFabVisible()
+
+            longPressViewPoint(point)
+            AnnotationCard.awaitShown()
+            Await.until("the save button moves clear of the card") { !AnnotationReaderUi.saveFabOverlapsTheCard() }
+            AnnotationCard.tapSwatch(HighlightPalette.GREEN)
+
+            tapViewPoint(point)
+            AnnotationCard.awaitShown()
+            TestEnvironment.waitForIdleSync()
+            assertFalse(
+                "the save button must not cover the card when the card comes back in the same place",
+                AnnotationReaderUi.saveFabOverlapsTheCard(),
+            )
+        }
+    }
+
+    @Test
     @TestId("ANN-87")
     fun deletingAHighlightThatWasInTheFileStillAsksToSave() {
         openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->

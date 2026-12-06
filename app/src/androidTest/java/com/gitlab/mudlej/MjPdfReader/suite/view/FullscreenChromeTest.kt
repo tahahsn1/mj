@@ -94,6 +94,34 @@ class FullscreenChromeTest : ViewTestCase() {
     }
 
     @Test
+    @TestId("VIEW-80")
+    fun removingPageBordersFillsTheScreenWidthWithSquarePagesInAndOutOfFullscreen() {
+        openReader()
+        val deskMargin = TestEnvironment.targetContext.resources.getDimensionPixelSize(R.dimen.reader_desk_margin)
+        assertEquals("pages sit inside the side margin by default", deskMargin, pdfViewLeft())
+        ViewUi.reader().finish()
+
+        SettingsSeeder.seed(Preferences.removePageBordersKey, true)
+        openReader()
+        assertEquals("pages are square with the borders removed", 0f, settledFullQuality().cornerRadius)
+        assertEquals("pages start at the screen edge with the borders removed", 0, pdfViewLeft())
+        assertEquals("pages end at the screen edge with the borders removed", screenWidth(), pdfViewRight())
+
+        enterFullscreen()
+        revealOverlay()
+        tapOverlayButton(R.id.exitFullScreenButton)
+        ViewUi.awaitActionBar(showing = true)
+        assertEquals("leaving fullscreen does not round the pages", 0f, settledFullQuality().cornerRadius)
+        assertEquals("leaving fullscreen does not bring the side margin back", 0, pdfViewLeft())
+    }
+
+    private fun pdfViewLeft(): Int = ViewUi.onView(R.id.pdfView) { it.left }
+
+    private fun pdfViewRight(): Int = ViewUi.onView(R.id.pdfView) { it.right }
+
+    private fun screenWidth(): Int = ViewUi.onView(R.id.pdfView) { (it.parent as View).width }
+
+    @Test
     @TestId("VIEW-06")
     fun aDisabledBottomBarStaysHiddenAfterLeavingFullscreen() {
         openReader()

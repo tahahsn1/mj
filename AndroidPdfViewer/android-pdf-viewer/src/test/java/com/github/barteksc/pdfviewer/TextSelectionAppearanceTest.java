@@ -1,8 +1,6 @@
 package com.github.barteksc.pdfviewer;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import android.graphics.RectF;
 
@@ -95,23 +93,6 @@ public class TextSelectionAppearanceTest {
         assertEquals(18f, second.top, 0f);
         assertEquals(40f, second.bottom, 0f);
         assertEquals(40f, third.top, 0f);
-    }
-
-    @Test
-    public void unchangedRectsMatchTheirStoredEdges() {
-        List<RectF> rects = Arrays.asList(rect(0f, 0f, 40f, 20f), rect(0f, 24f, 40f, 44f));
-        float[] edges = TextSelectionManager.edgesOf(rects);
-        assertTrue(TextSelectionManager.matchesEdges(rects, edges));
-    }
-
-    @Test
-    public void movedOrAddedRectsDoNotMatchTheStoredEdges() {
-        RectF moving = rect(0f, 0f, 40f, 20f);
-        float[] edges = TextSelectionManager.edgesOf(Arrays.asList(moving));
-        moving.top = 5f;
-        assertFalse(TextSelectionManager.matchesEdges(Arrays.asList(moving), edges));
-        assertFalse(TextSelectionManager.matchesEdges(Arrays.asList(moving, rect(0f, 24f, 40f, 44f)), edges));
-        assertFalse(TextSelectionManager.matchesEdges(Arrays.asList(moving), new float[0]));
     }
 
     private static RectF rect(float left, float top, float right, float bottom) {

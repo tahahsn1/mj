@@ -132,6 +132,10 @@ e2e-restart-scenario serial id: _require-native
 e2e-full *serials: _require-native
     @python3 {{ quote(root / "testing/runner/fleet.py") }} --full {{ prepend("--serial ", serials) }}
 
+# After a change that may slow the app: times lists, handle drags, the selection card, highlighted pages, the menu and Text Mode on two APKs, one emulator.
+perf-compare old new serial:
+    @python3 {{ quote(root / "testing/runner/perf-compare.py") }} --old {{ quote(old) }} --new {{ quote(new) }} --serial {{ quote(serial) }}
+
 # After adding a language and its names to LANGUAGES in tools/translation-languages.py: redraws the README languages card in assets/translations/.
 translation-languages:
     @python3 {{ quote(root / "tools/translation-languages.py") }}

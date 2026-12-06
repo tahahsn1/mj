@@ -28,6 +28,7 @@ object BenchmarkTargets {
     const val HIGHLIGHTS_ONE_PAGE = "perf-500-highlights-one-page.pdf"
 
     const val HOME_TABS = "homeTabs"
+    const val INTRO_SKIP = "skipButton"
     const val HOME_PAGER = "homePager"
     const val PDF_VIEW = "pdfView"
     const val PAGE_GRID = "pageGrid"

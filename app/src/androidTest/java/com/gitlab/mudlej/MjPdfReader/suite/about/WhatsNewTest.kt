@@ -246,10 +246,10 @@ class WhatsNewTest {
             SECTION_TITLE_RES.map { string(it) },
             whatsNew.sectionTitles(),
         )
-        assertEquals("the rows per section", listOf(4), whatsNew.rowCountsPerSection())
+        assertEquals("the rows per section", listOf(5), whatsNew.rowCountsPerSection())
 
         val rows = whatsNew.rows()
-        assertEquals("the total number of change rows", 4, rows.size)
+        assertEquals("the total number of change rows", 5, rows.size)
         rows.forEachIndexed { index, (title, body) ->
             assertTrue("change row $index has an empty title", title.isNotBlank())
             assertTrue("change row $index has an empty body", body.isNotBlank())
@@ -316,7 +316,7 @@ class WhatsNewTest {
 
     private fun assertChangeListShape() {
         assertEquals("the number of sections", 1, whatsNew.sectionCount())
-        assertEquals("the total number of change rows", 4, whatsNew.rows().size)
+        assertEquals("the total number of change rows", 5, whatsNew.rows().size)
         assertEquals(
             "the What's New version chip",
             "Version ${BuildConfig.VERSION_NAME}",

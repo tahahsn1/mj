@@ -18,7 +18,10 @@ import androidx.core.net.toUri
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
 import com.gitlab.mudlej.MjPdfReader.ui.reader.load.PreviewDiskCoordinator
+import com.gitlab.mudlej.MjPdfReader.pdf.AnnotationIndex
+import com.gitlab.mudlej.MjPdfReader.pdf.DocumentStamp
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
+import com.gitlab.mudlej.MjPdfReader.pdf.documentStamp
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.data.HistoryPolicy
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
@@ -62,6 +65,8 @@ sealed interface SaveOutcome {
         val isCurrent: Boolean,
         val saveDestinationDurable: Boolean,
         val updatedCopyOfSharedFile: Boolean = false,
+        val editMark: Long = 0L,
+        val indexChain: AnnotationIndexChain? = null,
     ) : SaveOutcome
 
     data class Failure(
@@ -70,6 +75,8 @@ sealed interface SaveOutcome {
         val sourceMayBeIncomplete: Boolean = false,
     ) : SaveOutcome
 }
+
+data class AnnotationIndexChain(val base: DocumentStamp, val saved: DocumentStamp)
 
 internal sealed interface WriteResult {
     data class Success(val hash: String, val identity: String, val sizeBytes: Long) : WriteResult
@@ -353,6 +360,7 @@ class AnnotationSaveController(
         updateDirtyUi()
         val loadToken = vm.currentLoadToken
         val oldHash = pdf.fileHash
+        val editMark = vm.editedPages.mark()
         val overwritesSource = resolvesToSameDocument(activity, destinationUri, sourceUri)
 
         backgroundSaveScope.launch {
@@ -361,8 +369,13 @@ class AnnotationSaveController(
             try {
                 val updatesCopyOfSharedFile = overwritesSource &&
                     runCatching { standsInForSharedFile(sourceUri, oldHash) }.getOrDefault(false)
+                val indexBase = if (overwritesSource) annotationIndexBase(sourceUri, oldHash) else null
                 val writeResult = writeDocumentToSaf(destinationUri, fault)
                 if (writeResult is WriteResult.Success) {
+                    val indexChain = indexBase?.let { base ->
+                        withContext(Dispatchers.IO) { documentStamp(activity, destinationUri) }
+                            ?.let { saved -> AnnotationIndexChain(base, saved) }
+                    }
                     val destinationName = getFileName(activity, destinationUri)
                     val newHash = writeResult.identity
                     val isCurrent = vm.isCurrent(loadToken, sourceUri)
@@ -406,6 +419,8 @@ class AnnotationSaveController(
                         isCurrent = isCurrent,
                         saveDestinationDurable = saveDestinationDurably,
                         updatedCopyOfSharedFile = updatesCopyOfSharedFile,
+                        editMark = editMark,
+                        indexChain = indexChain,
                     )
                 } else if (writeResult is WriteResult.Failure) {
                     outcome = SaveOutcome.Failure(
@@ -432,6 +447,9 @@ class AnnotationSaveController(
         when (outcome) {
             is SaveOutcome.Success -> onSaveSucceeded(outcome)
             is SaveOutcome.Failure -> {
+                if (outcome.sourceMayBeIncomplete) {
+                    AnnotationIndex.drop()
+                }
                 vm.pendingPostSaveAction = null
                 vm.pendingPostSaveActionUri = null
                 showSaveFailed(outcome)
@@ -441,10 +459,12 @@ class AnnotationSaveController(
 
     private fun onSaveSucceeded(outcome: SaveOutcome.Success) {
         if (!outcome.isCurrent) {
+            AnnotationIndex.drop()
             vm.pendingPostSaveAction = null
             vm.pendingPostSaveActionUri = null
             return
         }
+        updateAnnotationIndex(outcome)
         pdf.uri = outcome.destinationUri
         pdf.name = outcome.destinationName
         pdf.fileHash = outcome.newHash
@@ -475,6 +495,28 @@ class AnnotationSaveController(
         vm.pendingPostSaveAction = null
         vm.pendingPostSaveActionUri = null
         postSaveAction?.let { runPostSaveAction(it, postSaveActionUri) }
+    }
+
+    private fun updateAnnotationIndex(outcome: SaveOutcome.Success) {
+        val editedPages = vm.editedPages.takeSaved(outcome.editMark)
+        val chain = outcome.indexChain
+        if (chain == null || editedPages == null) {
+            AnnotationIndex.drop()
+        } else {
+            AnnotationIndex.advance(chain.base, chain.saved, editedPages)
+        }
+    }
+
+    private suspend fun annotationIndexBase(sourceUri: Uri, readerHash: String?): DocumentStamp? {
+        if (readerHash == null || DocumentIdentity.isLegacy(readerHash)) {
+            return null
+        }
+        return withContext(Dispatchers.IO) {
+            val before = documentStamp(activity, sourceUri) ?: return@withContext null
+            val identity = DocumentIdentity.of(activity, sourceUri)?.identity
+            val after = documentStamp(activity, sourceUri)
+            before.takeIf { identity == readerHash && after == before }
+        }
     }
 
     private suspend fun refreshOnlineCacheCopy(destinationUri: Uri, sourceUri: Uri) = withContext(Dispatchers.IO) {
