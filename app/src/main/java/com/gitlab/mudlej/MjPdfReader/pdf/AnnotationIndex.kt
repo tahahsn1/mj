@@ -24,7 +24,11 @@ fun documentStamp(context: Context, uri: Uri): DocumentStamp? {
     return runCatching {
         UriSource.openReadDescriptor(context, uri).use { descriptor ->
             val stat = Os.fstat(descriptor.fileDescriptor)
-            val nanos = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) stat.st_mtim.tv_nsec else 0L
+            val precise = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1
+            if (!precise && stat.st_mtime >= System.currentTimeMillis() / MILLIS_PER_SECOND) {
+                return@use null
+            }
+            val nanos = if (precise) stat.st_mtim.tv_nsec else 0L
             DocumentStamp(uri.toString(), stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime, nanos)
         }
     }.getOrNull()
@@ -84,7 +88,25 @@ object AnnotationIndex {
     }
 }
 
-suspend fun scanDocumentAnnotations(
+class DocumentAnnotationScan(private val context: Context, private val uri: Uri?) {
+    private var stamp: DocumentStamp? = null
+
+    val isIndexed: Boolean get() = AnnotationIndex.isIndexed(stamp)
+
+    suspend fun readStamp() {
+        stamp = withContext(Dispatchers.IO) { currentStamp() }
+    }
+
+    suspend fun run(
+        extractor: PdfExtractor,
+        onPageScanned: (scannedPages: Int) -> Unit,
+        onBatch: suspend (List<SweptHighlight>) -> Unit,
+    ): List<SweptHighlight> = scanDocumentAnnotations(extractor, stamp, ::currentStamp, onPageScanned, onBatch)
+
+    private fun currentStamp(): DocumentStamp? = uri?.let { documentStamp(context, it) }
+}
+
+private suspend fun scanDocumentAnnotations(
     extractor: PdfExtractor,
     stamp: DocumentStamp?,
     currentStamp: () -> DocumentStamp?,
@@ -124,3 +146,4 @@ suspend fun scanDocumentAnnotations(
 }
 
 private const val SCAN_BATCH_PAGES = 50
+private const val MILLIS_PER_SECOND = 1000L

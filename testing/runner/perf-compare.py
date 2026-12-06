@@ -23,10 +23,27 @@ TEXT_DOCUMENT = "perf-500p.pdf"
 HIGHLIGHT_DOCUMENT = "highlights_mj_authored.pdf"
 DOCUMENTS = (LIST_DOCUMENT, TEXT_DOCUMENT, HIGHLIGHT_DOCUMENT)
 CARD = "textSelectionActionCard"
+SAVE_BUTTON = "saveAnnotationsFab"
+DISCARD_BUTTON = "discardAnnotationsFab"
+SAVE_IN_PLACE = "Update the same file"
+EMPTY_LIST_SCAN_SECONDS = 8
+MENU_MORE = "moreActionsButton"
+MENU_SCROLLS = 4
+ADD_NOTE = "add note"
+NOTE_DRAG_PX = 250
 LIST_TIMEOUT_SECONDS = 180
 ACTION_TIMEOUT_SECONDS = 15
 SLOW_FRAME_MS = 25.0
 FRAME_BURST_MS = 200
+TIMER_STEP_MS = 10.0
+MIN_GESTURE_FRAMES = 10
+FIRST_RUN_SCREENS = 2
+FIRST_RUN_SCREEN_SECONDS = 5
+PINCH_NEAR_PX = 250
+PINCH_FAR_PX = 450
+PINCH_STEPS = 40
+PINCH_TRACKING_ID = 100
+PINCH_PRESSURE = 200
 SETTLE_SECONDS = 10
 DRAG_ATTEMPTS = 3
 LONG_PRESS_HOLD_MS = 900
@@ -145,13 +162,17 @@ def install(device, apk):
     return version.group(1) if version else "unknown"
 
 
+def push_fixture(device, name):
+    source = FIXTURES / name
+    if not source.is_file():
+        raise RuntimeError(f"{source} is missing, run just generate-test-pdfs")
+    device.adb("push", str(source), f"{DEVICE_DIRECTORY}/{name}")
+
+
 def push_fixtures(device):
     device.shell("mkdir", "-p", DEVICE_DIRECTORY)
     for name in DOCUMENTS:
-        source = FIXTURES / name
-        if not source.is_file():
-            raise RuntimeError(f"{source} is missing, run just generate-test-pdfs")
-        device.adb("push", str(source), f"{DEVICE_DIRECTORY}/{name}")
+        push_fixture(device, name)
 
 
 def file_uri(document):
@@ -167,18 +188,67 @@ def open_reader(device, document):
     time.sleep(2.5)
 
 
-def time_list_open(device, activity):
-    start = (f"am start -n {activity} --es filePathKey {file_uri(LIST_DOCUMENT)} "
-             f"--es name {LIST_DOCUMENT} >/dev/null")
+def time_list_open(device, activity, document=LIST_DOCUMENT):
+    start = (f"am start -n {activity} --es filePathKey {file_uri(document)} "
+             f"--es name {document} >/dev/null")
     elapsed = device.timed(start, list_done_condition(activity), LIST_TIMEOUT_SECONDS)
     if elapsed is None:
-        raise RuntimeError(f"{activity} never finished listing {LIST_DOCUMENT}")
+        raise RuntimeError(f"{activity} never finished listing {document}")
     return elapsed
 
 
 def close_activity(device):
     device.shell("input", "keyevent", "BACK")
     time.sleep(1.0)
+
+
+def find_node(device, matches):
+    for node in device.ui_nodes():
+        if matches(node):
+            return node
+    return None
+
+
+def tap_node(device, what, matches):
+    node = find_node(device, matches)
+    if node is None:
+        raise NotAvailable(f"the screen shows no {what}")
+    x, y = centre(node)
+    device.shell("input", "tap", str(x), str(y))
+    time.sleep(1.0)
+
+
+def has_id_of(package, view_id):
+    return lambda node: attribute(node, "resource-id") == f"{package}:id/{view_id}"
+
+
+def has_id(view_id):
+    return has_id_of(PACKAGE, view_id)
+
+
+def measure_list_after_edit(device):
+    push_fixture(device, TEXT_DOCUMENT)
+    try:
+        open_reader(device, TEXT_DOCUMENT)
+        device.shell("am", "start", "-W", "-n", HIGHLIGHTS, "--es", "filePathKey", file_uri(TEXT_DOCUMENT),
+                     "--es", "name", TEXT_DOCUMENT)
+        time.sleep(EMPTY_LIST_SCAN_SECONDS)
+        close_activity(device)
+        select_word(device)
+        tap_node(device, "yellow highlight swatch", lambda node: "yellow" in attribute(node, "content-desc").lower())
+        tap_node(device, "save button", has_id(SAVE_BUTTON))
+        tap_node(device, "choice to update the same file", lambda node: attribute(node, "text") == SAVE_IN_PLACE)
+        deadline = time.monotonic() + ACTION_TIMEOUT_SECONDS
+        while find_node(device, has_id(SAVE_BUTTON)) is not None:
+            if time.monotonic() > deadline:
+                raise NotAvailable("the save never finished")
+            time.sleep(0.5)
+        elapsed = time_list_open(device, HIGHLIGHTS, TEXT_DOCUMENT)
+        close_activity(device)
+        return {"highlights_after_edit": elapsed}
+    finally:
+        device.shell("am", "force-stop", PACKAGE)
+        push_fixture(device, TEXT_DOCUMENT)
 
 
 def measure_lists(device):
@@ -316,6 +386,7 @@ class Probe:
         self.press = None
         self.highlight = None
         self.menu = None
+        self.touch = None
 
 
 def measure_long_press(device, probe):
@@ -379,8 +450,7 @@ def measure_highlight_tap(device, probe):
     return {"highlight_tap_card": elapsed, "highlight_tap_frames": frames}
 
 
-def measure_highlight_scroll(device):
-    open_reader(device, HIGHLIGHT_DOCUMENT)
+def swipe_frames(device, what):
     width, height = device.size()
     up = ("input", "swipe", str(width // 2), str(int(height * 0.55)), str(width // 2), str(int(height * 0.45)), "1200")
     back = ("input", "swipe", str(width // 2), str(int(height * 0.45)), str(width // 2), str(int(height * 0.55)), "300")
@@ -391,12 +461,119 @@ def measure_highlight_scroll(device):
     device.shell(*up)
     time.sleep(0.5)
     frames = frame_durations(device)
-    if len(frames) < 10:
-        raise NotAvailable(f"scrolling the highlighted page drew {len(frames)} frames")
-    return {
-        "highlight_scroll_p50": percentile(frames, 0.50),
-        "highlight_scroll_p90": percentile(frames, 0.90),
-    }
+    if len(frames) < MIN_GESTURE_FRAMES:
+        raise NotAvailable(f"scrolling {what} drew {len(frames)} frames")
+    return percentile(frames, 0.50), percentile(frames, 0.90)
+
+
+def measure_highlight_scroll(device):
+    open_reader(device, HIGHLIGHT_DOCUMENT)
+    median, high = swipe_frames(device, "the highlighted page")
+    return {"highlight_scroll_p50": median, "highlight_scroll_p90": high}
+
+
+def measure_page_scroll(device):
+    open_reader(device, TEXT_DOCUMENT)
+    median, high = swipe_frames(device, "a plain page")
+    return {"page_scroll_p50": median, "page_scroll_p90": high}
+
+
+def launcher(device):
+    found = re.search(rf"{re.escape(PACKAGE)}/\S+", device.shell(
+        "cmd", "package", "resolve-activity", "--brief", "-c", "android.intent.category.LAUNCHER", PACKAGE))
+    if found is None:
+        raise NotAvailable("the build has no launcher activity")
+    return found.group(0)
+
+
+def total_time(output):
+    found = re.search(r"TotalTime: (\d+)", output)
+    return float(found.group(1)) if found else None
+
+
+def cold_start(device, *start):
+    device.shell("am", "force-stop", PACKAGE)
+    time.sleep(1.0)
+    elapsed = total_time(device.shell("am", "start", "-W", *start))
+    time.sleep(2.0)
+    return elapsed
+
+
+def measure_startup(device, probe):
+    component = launcher(device)
+    for _ in range(FIRST_RUN_SCREENS):
+        device.shell("am", "start", "-W", "-n", component)
+        time.sleep(FIRST_RUN_SCREEN_SECONDS)
+        device.shell("input", "keyevent", "BACK")
+        device.shell("am", "force-stop", PACKAGE)
+    home = cold_start(device, "-n", component)
+    reader = cold_start(device, "-n", READER, "-a", "android.intent.action.VIEW",
+                        "-d", file_uri(TEXT_DOCUMENT), "-t", "application/pdf")
+    if home is None or reader is None:
+        raise NotAvailable("am start reported no total time")
+    return {"home_cold_start": home, "reader_cold_start": reader}
+
+
+def touch_screen(device):
+    screens = []
+    for block in re.split(r"(?m)^add device \d+: ", device.shell("getevent", "-lp"))[1:]:
+        name = re.search(r'name:\s+"([^"]*)"', block)
+        across = re.search(r"ABS_MT_POSITION_X .*max (\d+)", block)
+        down = re.search(r"ABS_MT_POSITION_Y .*max (\d+)", block)
+        if name and across and down:
+            order = [int(number) for number in re.findall(r"\d+", name.group(1))] or [0]
+            screens.append((order[-1], block.split()[0], int(across.group(1)), int(down.group(1))))
+    return min(screens)[1:] if screens else None
+
+
+def pinch_commands(touch, size, centre, start_reach, end_reach, steps):
+    name, max_x, max_y = touch
+    width, height = size
+    x = centre[0] * max_x // width
+
+    def y(reach):
+        return (centre[1] + reach) * max_y // height
+
+    def send(*event):
+        return f"sendevent {name} {' '.join(str(value) for value in event)}"
+
+    commands = []
+    for slot, direction in ((0, -1), (1, 1)):
+        commands += [send(3, 47, slot), send(3, 57, PINCH_TRACKING_ID + slot), send(3, 53, x),
+                     send(3, 54, y(direction * start_reach)), send(3, 58, PINCH_PRESSURE)]
+    commands += [send(1, 330, 1), send(0, 0, 0), "sleep 0.05"]
+    for step in range(1, steps + 1):
+        reach = start_reach + (end_reach - start_reach) * step // steps
+        commands += [send(3, 47, 0), send(3, 54, y(-reach)), send(3, 47, 1), send(3, 54, y(reach)),
+                     send(0, 0, 0), "sleep 0.016"]
+    commands += ["sleep 0.05", send(3, 47, 0), send(3, 57, -1), send(3, 47, 1), send(3, 57, -1),
+                 send(1, 330, 0), send(0, 0, 0)]
+    return "; ".join(commands)
+
+
+def measure_pinch(device, probe):
+    open_reader(device, TEXT_DOCUMENT)
+    if probe.touch is None:
+        probe.touch = touch_screen(device)
+        if probe.touch is None:
+            raise NotAvailable("the emulator has no multi touch screen to script")
+    width, height = device.size()
+    centre = (width // 2, height // 2)
+    spread = pinch_commands(probe.touch, (width, height), centre, PINCH_NEAR_PX, PINCH_FAR_PX, PINCH_STEPS)
+    close = pinch_commands(probe.touch, (width, height), centre, PINCH_FAR_PX, PINCH_NEAR_PX, PINCH_STEPS)
+    device.shell(spread)
+    device.shell(close)
+    time.sleep(1.0)
+    before = device.screenshot()
+    device.shell("dumpsys", "gfxinfo", PACKAGE, "reset")
+    device.shell(spread)
+    time.sleep(0.5)
+    frames = frame_durations(device)
+    zoomed = ImageChops.difference(before, device.screenshot()).getbbox() is not None
+    device.shell(close)
+    if len(frames) < MIN_GESTURE_FRAMES or not zoomed:
+        raise NotAvailable(f"the pinch drew {len(frames)} frames and {'zoomed' if zoomed else 'did not zoom'} the page")
+    return {"pinch_p50": percentile(frames, 0.50), "pinch_p90": percentile(frames, 0.90)}
 
 
 def find_menu_button(device):
@@ -426,6 +603,61 @@ def measure_menu(device, probe):
     return {"menu_open": elapsed}
 
 
+def changed_centre(before, after, band):
+    difference = ImageChops.difference(before.crop(band), after.crop(band)).convert("L").point(
+        lambda value: 255 if value > 24 else 0)
+    box = difference.getbbox()
+    if box is None:
+        return None
+    return band[0] + (box[0] + box[2]) // 2, band[1] + (box[1] + box[3]) // 2
+
+
+def add_note(device, probe):
+    if probe.menu is None:
+        probe.menu = find_menu_button(device)
+        if probe.menu is None:
+            raise NotAvailable("the reader shows no Actions or More options button")
+    width, height = device.size()
+    device.shell("input", "tap", str(probe.menu[0]), str(probe.menu[1]))
+    time.sleep(1.0)
+    tap_node(device, "More button in the menu", has_id(MENU_MORE))
+    for _ in range(MENU_SCROLLS):
+        if find_node(device, lambda node: attribute(node, "text").lower() == ADD_NOTE) is not None:
+            break
+        device.shell("input", "swipe", str(width // 2), str(int(height * 0.8)),
+                     str(width // 2), str(int(height * 0.4)), "400")
+        time.sleep(0.8)
+    tap_node(device, "Add note action", lambda node: attribute(node, "text").lower() == ADD_NOTE)
+    device.shell("input", "text", "note")
+    time.sleep(0.5)
+    tap_node(device, "Save button of the note", has_id_of("android", "button1"))
+    time.sleep(1.5)
+
+
+def measure_note_drag(device, probe):
+    open_reader(device, TEXT_DOCUMENT)
+    width, height = device.size()
+    band = (0, int(height * 0.15), width, int(height * 0.7))
+    before = device.screenshot()
+    add_note(device, probe)
+    placed = device.screenshot()
+    note = changed_centre(before, placed, band)
+    if note is None:
+        raise NotAvailable("adding a note drew nothing on the page")
+    device.shell("dumpsys", "gfxinfo", PACKAGE, "reset")
+    device.shell("input", "swipe", str(note[0]), str(note[1]),
+                 str(note[0] - NOTE_DRAG_PX), str(note[1] - NOTE_DRAG_PX), "1200")
+    time.sleep(0.5)
+    frames = frame_durations(device)
+    moved = changed_centre(placed, device.screenshot(), band)
+    tap_node(device, "button to discard the note", has_id(DISCARD_BUTTON))
+    tap_node(device, "confirmation to discard the note", has_id_of("android", "button1"))
+    if len(frames) < MIN_GESTURE_FRAMES or moved is None:
+        raise NotAvailable(f"dragging the note drew {len(frames)} frames and "
+                           f"{'moved' if moved else 'did not move'} it")
+    return {"note_drag_p50": percentile(frames, 0.50), "note_drag_p90": percentile(frames, 0.90)}
+
+
 def measure_text_mode(device, probe):
     open_reader(device, TEXT_DOCUMENT)
     start = (f"am start -n {TEXT_MODE} --es filePathKey {file_uri(TEXT_DOCUMENT)} "
@@ -433,48 +665,71 @@ def measure_text_mode(device, probe):
     elapsed = device.timed(start, text_mode_done_condition(), 30)
     if elapsed is None:
         raise NotAvailable("Text Mode never showed the text of the first page")
+    time.sleep(1.0)
+    median, high = swipe_frames(device, "Text Mode")
     close_activity(device)
-    return {"text_mode_enter": elapsed}
+    return {"text_mode_enter": elapsed, "text_mode_scroll_p50": median, "text_mode_scroll_p90": high}
 
 
 ACTIONS = [
+    ("startup", measure_startup),
+    ("page-scroll", lambda device, probe: measure_page_scroll(device)),
+    ("pinch", measure_pinch),
     ("lists", lambda device, probe: measure_lists(device)),
+    ("list-after-edit", lambda device, probe: measure_list_after_edit(device)),
     ("drag", lambda device, probe: measure_drag(device)),
     ("long-press", measure_long_press),
     ("highlight-tap", measure_highlight_tap),
     ("highlight-scroll", lambda device, probe: measure_highlight_scroll(device)),
     ("menu", measure_menu),
     ("text-mode", measure_text_mode),
+    ("note-drag", measure_note_drag),
 ]
 
 METRICS = [
-    ("highlights_first_open", "My Highlights, first open", "ms", 30.0),
-    ("notes_first_open", "My Notes, first open", "ms", 30.0),
-    ("notes_after_highlights", "My Notes, after My Highlights", "ms", 30.0),
-    ("highlights_again", "My Highlights, opened again", "ms", 30.0),
+    ("home_cold_start", "Cold start to Home", "ms", TIMER_STEP_MS),
+    ("reader_cold_start", "Cold start into a PDF", "ms", TIMER_STEP_MS),
+    ("page_scroll_p50", "Scroll a plain page, median frame", "ms", 1.5),
+    ("page_scroll_p90", "Scroll a plain page, 90th percentile frame", "ms", 2.5),
+    ("pinch_p50", "Pinch zoom, median frame", "ms", 1.5),
+    ("pinch_p90", "Pinch zoom, 90th percentile frame", "ms", 2.5),
+    ("highlights_first_open", "My Highlights, first open", "ms", TIMER_STEP_MS),
+    ("notes_first_open", "My Notes, first open", "ms", TIMER_STEP_MS),
+    ("notes_after_highlights", "My Notes, after My Highlights", "ms", TIMER_STEP_MS),
+    ("highlights_again", "My Highlights, opened again", "ms", TIMER_STEP_MS),
+    ("highlights_after_edit", "My Highlights, opened after a saved highlight", "ms", TIMER_STEP_MS),
     ("drag_frame_p50", "Handle drag, median frame", "ms", 1.5),
     ("drag_frame_p90", "Handle drag, 90th percentile frame", "ms", 2.5),
     ("drag_frame_p99", "Handle drag, 99th percentile frame", "ms", 8.0),
     ("drag_slow_frames_percent", "Handle drag, frames over 25 ms", "%", 3.0),
-    ("long_press_card", "Long press to selection card shown", "ms", 20.0),
-    ("release_card_drawn", "Release to selection card drawn", "ms", 20.0),
-    ("highlight_tap_card", "Tap a highlight to its card drawn", "ms", 20.0),
+    ("note_drag_p50", "Sticky note drag, median frame", "ms", 1.5),
+    ("note_drag_p90", "Sticky note drag, 90th percentile frame", "ms", 2.5),
+    ("long_press_card", "Long press to selection card shown", "ms", TIMER_STEP_MS),
+    ("release_card_drawn", "Release to selection card drawn", "ms", TIMER_STEP_MS),
+    ("highlight_tap_card", "Tap a highlight to its card drawn", "ms", TIMER_STEP_MS),
     ("highlight_tap_frames", "Tap a highlight again, frames until its card is drawn", "ms", 8.0),
     ("highlight_scroll_p50", "Scroll a page of highlights with notes, median frame", "ms", 1.5),
     ("highlight_scroll_p90", "Scroll a page of highlights with notes, 90th percentile frame", "ms", 2.5),
-    ("menu_open", "Reader menu open", "ms", 20.0),
-    ("text_mode_enter", "Text Mode enter", "ms", 30.0),
+    ("menu_open", "Reader menu open", "ms", TIMER_STEP_MS),
+    ("text_mode_enter", "Text Mode enter", "ms", TIMER_STEP_MS),
+    ("text_mode_scroll_p50", "Text Mode scroll, median frame", "ms", 1.5),
+    ("text_mode_scroll_p90", "Text Mode scroll, 90th percentile frame", "ms", 2.5),
 ]
 
 
 ACTION_METRICS = {
+    "startup": ("home_cold_start", "reader_cold_start"),
+    "page-scroll": ("page_scroll_p50", "page_scroll_p90"),
+    "pinch": ("pinch_p50", "pinch_p90"),
     "lists": ("highlights_first_open", "notes_first_open", "notes_after_highlights", "highlights_again"),
+    "list-after-edit": ("highlights_after_edit",),
     "drag": ("drag_frame_p50", "drag_frame_p90", "drag_frame_p99", "drag_slow_frames_percent"),
+    "note-drag": ("note_drag_p50", "note_drag_p90"),
     "long-press": ("long_press_card", "release_card_drawn"),
     "highlight-tap": ("highlight_tap_card", "highlight_tap_frames"),
     "highlight-scroll": ("highlight_scroll_p50", "highlight_scroll_p90"),
     "menu": ("menu_open",),
-    "text-mode": ("text_mode_enter",),
+    "text-mode": ("text_mode_enter", "text_mode_scroll_p50", "text_mode_scroll_p90"),
 }
 
 
@@ -565,11 +820,15 @@ def report(old_label, old, new_label, new, warn_ratio, fail_ratio, only=None):
     return "\n".join(lines), overall
 
 
-def positive(text):
-    value = float(text)
+def positive(text, number=float):
+    value = number(text)
     if value <= 0:
         raise argparse.ArgumentTypeError("must be above 0")
     return value
+
+
+def positive_int(text):
+    return positive(text, int)
 
 
 def main():
@@ -581,7 +840,7 @@ def main():
     parser.add_argument("--old", type=Path, required=True, metavar="APK", help="the last release APK")
     parser.add_argument("--new", type=Path, required=True, metavar="APK", help="the APK about to ship")
     parser.add_argument("--serial", required=True, help="a leased emulator that allows adb root")
-    parser.add_argument("--runs", type=int, default=5, help="measured repeats per action after one warm up, default 5")
+    parser.add_argument("--runs", type=positive_int, default=5, help="measured repeats per action after one warm up, default 5")
     parser.add_argument("--warn-ratio", type=positive, default=1.15, help="warn above this new over old, default 1.15")
     parser.add_argument("--fail-ratio", type=positive, default=1.5, help="fail above this new over old, default 1.5")
     parser.add_argument("--report", type=Path, metavar="PATH", help="also write the table to this file")

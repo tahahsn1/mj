@@ -84,17 +84,6 @@ class LayoutPasses private constructor(private val activity: Activity) {
         fun start(activity: Activity = requireResumed()): LayoutPasses =
             LayoutPasses(activity).also { it.begin() }
 
-        fun during(block: () -> Unit): LayoutCount {
-            val counter = start()
-            try {
-                block()
-            } catch (error: Throwable) {
-                runCatching { counter.stop() }
-                throw error
-            }
-            return counter.stop()
-        }
-
         private fun requireResumed(): Activity =
             TestEnvironment.resumedActivity()
                 ?: throw ConditionTimeoutException("No activity is resumed, so there is no window to count layouts of")

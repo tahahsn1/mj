@@ -32,6 +32,6 @@ object PerfBudgets {
     const val LARGE_LIBRARY_RATIO = 1.4
     const val LARGE_LIBRARY_ABSOLUTE_MS = 350L
     const val WARM_BELOW_COLD_FRACTION = 0.6
-    const val HIGHLIGHT_CONTROL_RATIO = 2.2
+    const val HIGHLIGHT_CONTROL_RATIO = 1.5
     const val SUSTAINED_DEGRADATION_RATIO = 1.3
 }

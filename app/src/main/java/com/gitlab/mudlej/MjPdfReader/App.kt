@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader
 import android.app.Application
 import android.content.Context
 import android.os.StrictMode
+import android.os.Trace
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
 import com.gitlab.mudlej.MjPdfReader.core.crash.CrashReporting
@@ -22,7 +23,16 @@ import kotlin.concurrent.thread
 
 class App : Application() {
     override fun onCreate() {
-        super.onCreate()
+        Trace.beginSection(ON_CREATE_TRACE_SECTION)
+        try {
+            super.onCreate()
+            startUp()
+        } finally {
+            Trace.endSection()
+        }
+    }
+
+    private fun startUp() {
         if (AppProcess.isPdfMetadata(this)) {
             return
         }
@@ -69,3 +79,5 @@ class App : Application() {
         ACRA.init(this, CrashReporting.configuration(this, getString(R.string.CRASH_REPORT_API_URI)))
     }
 }
+
+private const val ON_CREATE_TRACE_SECTION = "App.onCreate"

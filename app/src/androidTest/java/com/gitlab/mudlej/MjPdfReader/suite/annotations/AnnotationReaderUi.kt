@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.annotations
 
+import android.graphics.Rect
 import android.view.View
 import android.widget.ProgressBar
 import com.github.barteksc.pdfviewer.PDFView
@@ -40,6 +41,15 @@ object AnnotationReaderUi {
             condition = "neither annotation button appears",
             windowMs = windowMs,
         ) { !saveFab().visible && !discardFab().visible }
+    }
+
+    fun saveFabOverlapsTheCard(): Boolean = TestEnvironment.onMainThread {
+        val activity = TestEnvironment.resumedActivityOfType(MainActivity::class.java) ?: return@onMainThread false
+        val fab = Rect()
+        val card = Rect()
+        val fabShown = activity.findViewById<View>(R.id.saveAnnotationsFab).getGlobalVisibleRect(fab)
+        val cardShown = activity.findViewById<View>(R.id.textSelectionActionCard).getGlobalVisibleRect(card)
+        fabShown && cardShown && Rect.intersects(fab, card)
     }
 
     fun tapSaveFab() = clickFab(R.id.saveAnnotationsFab)

@@ -13,26 +13,20 @@ import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemColorSwatchBinding
 import com.gitlab.mudlej.MjPdfReader.ui.settings.formatHexColor
 
+internal enum class CardAction { COPY, SHARE, SEARCH_WEB, NOTE, TRANSLATE, READ_ALOUD, DELETE, DISCARD, STYLE, SWATCHES }
+
+internal val SELECTION_ACTIONS: Set<CardAction> = CardAction.values().toSet() - CardAction.DELETE
+
 internal data class SelectionCardState(
     val visible: Boolean = false,
     val atTop: Boolean = false,
-    val copy: Boolean = true,
-    val share: Boolean = true,
-    val searchWeb: Boolean = true,
-    val note: Boolean = true,
-    val translate: Boolean = true,
-    val readAloud: Boolean = true,
-    val delete: Boolean = false,
-    val discard: Boolean = true,
-    val style: Boolean = true,
-    val swatches: Boolean = true,
+    val actions: Set<CardAction> = SELECTION_ACTIONS,
     val underline: Boolean = false,
     val hasNote: Boolean = false,
     val hasLink: Boolean = false,
     val activeColor: Int? = null,
 ) {
-    fun shape(): List<Boolean> =
-        listOf(visible, copy, share, searchWeb, note, translate, readAloud, delete, discard, style, swatches)
+    val showsSelection: Boolean get() = visible && CardAction.DISCARD in actions
 }
 
 internal class SelectionCard(
@@ -45,6 +39,12 @@ internal class SelectionCard(
     private var rendered: SelectionCardState? = null
     private val swatchIds = mutableListOf<Int>()
     private val swatchColors = mutableMapOf<Int, Int>()
+
+    init {
+        binding.textSelectionActionCard.addOnLayoutChangeListener { card, _, _, _, _, _, _, _, _ ->
+            card.post(onPlacementChanged)
+        }
+    }
 
     fun rebuildSwatches(colors: List<Int>, onColorPicked: (Int) -> Unit) {
         val container = binding.textSelectionActionContent
@@ -76,17 +76,8 @@ internal class SelectionCard(
         rendered = next
         fun <T> changed(read: (SelectionCardState) -> T): Boolean = previous == null || read(previous) != read(next)
 
-        if (changed { it.copy }) binding.textSelectionCopyButton.visibility = visibilityOf(next.copy)
-        if (changed { it.share }) binding.textSelectionShareButton.visibility = visibilityOf(next.share)
-        if (changed { it.searchWeb }) binding.textSelectionSearchWebButton.visibility = visibilityOf(next.searchWeb)
-        if (changed { it.note }) binding.textSelectionNoteButton.visibility = visibilityOf(next.note)
-        if (changed { it.translate }) binding.textSelectionTranslateButton.visibility = visibilityOf(next.translate)
-        if (changed { it.readAloud }) binding.textSelectionReadAloudButton.visibility = visibilityOf(next.readAloud)
-        if (changed { it.delete }) binding.textSelectionDeleteHighlightButton.visibility = visibilityOf(next.delete)
-        if (changed { it.discard }) binding.textSelectionDiscardButton.visibility = visibilityOf(next.discard)
-        if (changed { it.style }) binding.textSelectionStyleButton.visibility = visibilityOf(next.style)
-        if (changed { it.swatches }) {
-            swatchIds.forEach { id -> swatch(id)?.visibility = visibilityOf(next.swatches) }
+        CardAction.values().forEach { action ->
+            if (changed { action in it.actions }) show(action, action in next.actions)
         }
         if (changed { it.underline }) showStyle(next.underline)
         if (changed { it.hasNote }) showNoteButton(next.hasNote)
@@ -102,25 +93,26 @@ internal class SelectionCard(
         }
         if (changed { it.visible }) card.visibility = visibilityOf(next.visible)
 
-        if (previous == null) {
-            if (next.visible) settle()
-        } else if (previous.shape() != next.shape()) {
-            if (next.visible) settle() else onPlacementChanged()
-        } else if (previous.atTop != next.atTop) {
+        val hidden = previous != null && previous.visible && !next.visible
+        val moved = previous != null && previous.atTop != next.atTop
+        if (hidden || moved) {
             onPlacementChanged()
         }
     }
 
-    fun settle() {
-        val card = binding.textSelectionActionCard
-        card.requestLayout()
-        card.invalidate()
-        binding.root.invalidate()
-        card.post {
-            card.requestLayout()
-            card.invalidate()
-            binding.root.invalidate()
-            onPlacementChanged()
+    private fun show(action: CardAction, shown: Boolean) {
+        val visibility = visibilityOf(shown)
+        when (action) {
+            CardAction.COPY -> binding.textSelectionCopyButton.visibility = visibility
+            CardAction.SHARE -> binding.textSelectionShareButton.visibility = visibility
+            CardAction.SEARCH_WEB -> binding.textSelectionSearchWebButton.visibility = visibility
+            CardAction.NOTE -> binding.textSelectionNoteButton.visibility = visibility
+            CardAction.TRANSLATE -> binding.textSelectionTranslateButton.visibility = visibility
+            CardAction.READ_ALOUD -> binding.textSelectionReadAloudButton.visibility = visibility
+            CardAction.DELETE -> binding.textSelectionDeleteHighlightButton.visibility = visibility
+            CardAction.DISCARD -> binding.textSelectionDiscardButton.visibility = visibility
+            CardAction.STYLE -> binding.textSelectionStyleButton.visibility = visibility
+            CardAction.SWATCHES -> swatchIds.forEach { id -> swatch(id)?.visibility = visibility }
         }
     }
 

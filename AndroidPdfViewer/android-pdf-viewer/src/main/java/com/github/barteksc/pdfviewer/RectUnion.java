@@ -11,22 +11,18 @@ final class RectUnion {
 
     private static final int VALUES_PER_RECT = 4;
 
-    private float[] added = new float[8 * VALUES_PER_RECT];
-    private int addedCount;
+    private float[] rects = new float[8 * VALUES_PER_RECT];
+    private int rectCount;
     private float[] pieces = new float[16 * VALUES_PER_RECT];
     private int pieceCount;
     private float[] rows = new float[16];
     private float[] spans = new float[16];
-    private boolean split;
+    private boolean piecesCurrent;
 
     void clear() {
-        addedCount = 0;
+        rectCount = 0;
         pieceCount = 0;
-        split = false;
-    }
-
-    boolean isEmpty() {
-        return addedCount == 0;
+        piecesCurrent = false;
     }
 
     void addOnPixels(RectF rect, float offsetX, float offsetY) {
@@ -47,20 +43,20 @@ final class RectUnion {
         if (!(right > left) || !(bottom > top)) {
             return;
         }
-        int start = addedCount * VALUES_PER_RECT;
-        if (start + VALUES_PER_RECT > added.length) {
-            added = Arrays.copyOf(added, added.length * 2);
+        int start = rectCount * VALUES_PER_RECT;
+        if (start + VALUES_PER_RECT > rects.length) {
+            rects = Arrays.copyOf(rects, rects.length * 2);
         }
-        added[start] = left;
-        added[start + 1] = top;
-        added[start + 2] = right;
-        added[start + 3] = bottom;
-        addedCount++;
-        split = false;
+        rects[start] = left;
+        rects[start + 1] = top;
+        rects[start + 2] = right;
+        rects[start + 3] = bottom;
+        rectCount++;
+        piecesCurrent = false;
     }
 
     void drawOnPixels(Canvas canvas, Paint paint, float offsetX, float offsetY) {
-        if (addedCount == 0) {
+        if (rectCount == 0) {
             return;
         }
         int saved = canvas.save();
@@ -78,13 +74,13 @@ final class RectUnion {
     }
 
     float[] pieces() {
-        if (split) {
+        if (piecesCurrent) {
             return pieces;
         }
-        split = true;
+        piecesCurrent = true;
         pieceCount = 0;
-        if (addedCount == 1) {
-            appendPiece(added[0], added[1], added[2], added[3]);
+        if (rectCount == 1) {
+            appendPiece(rects[0], rects[1], rects[2], rects[3]);
             return pieces;
         }
         int rowCount = sortedRows();
@@ -95,16 +91,16 @@ final class RectUnion {
     }
 
     private int sortedRows() {
-        if (rows.length < addedCount * 2) {
-            rows = new float[addedCount * 4];
+        if (rows.length < rectCount * 2) {
+            rows = new float[rectCount * 4];
         }
-        for (int i = 0; i < addedCount; i++) {
-            rows[i * 2] = added[i * VALUES_PER_RECT + 1];
-            rows[i * 2 + 1] = added[i * VALUES_PER_RECT + 3];
+        for (int i = 0; i < rectCount; i++) {
+            rows[i * 2] = rects[i * VALUES_PER_RECT + 1];
+            rows[i * 2 + 1] = rects[i * VALUES_PER_RECT + 3];
         }
-        Arrays.sort(rows, 0, addedCount * 2);
+        Arrays.sort(rows, 0, rectCount * 2);
         int unique = 1;
-        for (int i = 1; i < addedCount * 2; i++) {
+        for (int i = 1; i < rectCount * 2; i++) {
             if (rows[i] != rows[unique - 1]) {
                 rows[unique++] = rows[i];
             }
@@ -113,22 +109,22 @@ final class RectUnion {
     }
 
     private void appendRowPieces(float top, float bottom) {
-        if (spans.length < addedCount * 2) {
-            spans = new float[addedCount * 4];
+        if (spans.length < rectCount * 2) {
+            spans = new float[rectCount * 4];
         }
         int spanCount = 0;
-        for (int i = 0; i < addedCount * VALUES_PER_RECT; i += VALUES_PER_RECT) {
-            if (added[i + 1] > top || added[i + 3] < bottom) {
+        for (int i = 0; i < rectCount * VALUES_PER_RECT; i += VALUES_PER_RECT) {
+            if (rects[i + 1] > top || rects[i + 3] < bottom) {
                 continue;
             }
             int slot = spanCount * 2;
-            while (slot > 0 && spans[slot - 2] > added[i]) {
+            while (slot > 0 && spans[slot - 2] > rects[i]) {
                 spans[slot] = spans[slot - 2];
                 spans[slot + 1] = spans[slot - 1];
                 slot -= 2;
             }
-            spans[slot] = added[i];
-            spans[slot + 1] = added[i + 2];
+            spans[slot] = rects[i];
+            spans[slot + 1] = rects[i + 2];
             spanCount++;
         }
         if (spanCount == 0) {

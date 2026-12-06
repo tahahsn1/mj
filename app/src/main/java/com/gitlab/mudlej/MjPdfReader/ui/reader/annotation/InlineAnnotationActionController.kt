@@ -212,16 +212,12 @@ class InlineAnnotationActionController(
         return SelectionCardState(
             visible = true,
             atTop = isNearBottom(note.viewBounds),
-            copy = hasText,
-            share = false,
-            searchWeb = false,
-            note = hasText || note.editable,
-            translate = false,
-            readAloud = false,
-            delete = note.editable,
-            discard = false,
-            style = false,
-            swatches = note.editable,
+            actions = setOfNotNull(
+                CardAction.COPY.takeIf { hasText },
+                CardAction.NOTE.takeIf { hasText || note.editable },
+                CardAction.DELETE.takeIf { note.editable },
+                CardAction.SWATCHES.takeIf { note.editable },
+            ),
             underline = card.state.underline,
             hasNote = hasText,
             hasLink = false,
@@ -289,13 +285,12 @@ class InlineAnnotationActionController(
         activeHighlightAnnotation = null
         binding.pdfView.clearSelectedHighlightAnnotation()
         clearActiveNote()
-        val showsSelection = shown.visible && shown.discard
         card.render(
             SelectionCardState(
                 visible = true,
                 atTop = isNearBottom(viewBounds),
                 underline = getUnderlineStyle(),
-                hasLink = if (settling || !showsSelection) linkInSelection() != null else shown.hasLink,
+                hasLink = if (settling || !shown.showsSelection) linkInSelection() != null else shown.hasLink,
             )
         )
     }
@@ -322,7 +317,7 @@ class InlineAnnotationActionController(
         activeHighlightAnnotation = null
         binding.pdfView.clearSelectedHighlightAnnotation()
         clearActiveNote()
-        card.render(card.state.copy(visible = false, swatches = true))
+        card.render(card.state.copy(visible = false, actions = card.state.actions + CardAction.SWATCHES))
     }
 
     fun isCardAtBottom(): Boolean = card.state.visible && !card.state.atTop
@@ -342,16 +337,12 @@ class InlineAnnotationActionController(
             SelectionCardState(
                 visible = true,
                 atTop = isNearBottom(annotation.viewBounds),
-                copy = hasQuote,
-                share = hasQuote,
-                searchWeb = hasQuote,
-                note = true,
-                translate = hasQuote,
-                readAloud = hasQuote,
-                delete = true,
-                discard = false,
-                style = annotation.groupKey.isNotEmpty(),
-                swatches = true,
+                actions = setOfNotNull(
+                    CardAction.NOTE,
+                    CardAction.DELETE,
+                    CardAction.SWATCHES,
+                    CardAction.STYLE.takeIf { annotation.groupKey.isNotEmpty() },
+                ) + if (hasQuote) QUOTE_ACTIONS else emptySet(),
                 underline = annotation.underline,
                 hasNote = annotation.note.isNotBlank(),
                 hasLink = linkInSelection() != null,
@@ -423,7 +414,6 @@ class InlineAnnotationActionController(
         }
 
         binding.pdfView.clearTextSelection()
-        card.settle()
         onAnnotationEdit(
             AnnotationEdit.Add(
                 request.pageIndex, groupKey, request.pdfRects, color, request.selectedText, createdDate, author, underline,
@@ -534,7 +524,6 @@ class InlineAnnotationActionController(
             AppSnackbar.make(binding.root, R.string.note_failed, Snackbar.LENGTH_SHORT).show()
         }
         binding.pdfView.clearTextSelection()
-        card.settle()
     }
 
     private fun updateActiveHighlightAnnotationColor(annotation: PDFView.HighlightAnnotation, color: Int) {
@@ -688,6 +677,9 @@ class InlineAnnotationActionController(
     }
 
 }
+
+private val QUOTE_ACTIONS =
+    setOf(CardAction.COPY, CardAction.SHARE, CardAction.SEARCH_WEB, CardAction.TRANSLATE, CardAction.READ_ALOUD)
 
 internal fun dictionaryCandidate(text: String): String? {
     val word = text.trim { !it.isLetterOrDigit() }

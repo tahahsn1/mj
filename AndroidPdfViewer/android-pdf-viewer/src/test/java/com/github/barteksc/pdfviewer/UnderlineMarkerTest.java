@@ -53,38 +53,45 @@ public class UnderlineMarkerTest {
 
     @Test
     public void aWaveAlternatesAboveAndBelowTheLineAndEndsOnIt() {
-        float[] segments = UnderlineMarker.waveSegments(0f, 36f, 50f, 2f);
-        assertArrayEquals(new float[]{
-                6f, 48f, 12f, 50f,
-                18f, 52f, 24f, 50f,
-                30f, 48f, 36f, 50f,
-        }, segments, 0.001f);
+        float[] strokes = strokes(0f, 36f, 50f, 2f);
+        int perBend = UnderlineMarker.WAVE_STROKES_PER_BEND;
+        assertEquals(3 * perBend * 4, strokes.length);
+        float[] peaks = {49f, 51f, 49f};
+        float[] ends = {12f, 24f, 36f};
+        for (int bend = 0; bend < 3; bend++) {
+            int middle = (bend * perBend + perBend / 2 - 1) * 4;
+            int last = ((bend + 1) * perBend - 1) * 4;
+            assertEquals(ends[bend] - 6f, strokes[middle + 2], 0.001f);
+            assertEquals(peaks[bend], strokes[middle + 3], 0.001f);
+            assertEquals(ends[bend], strokes[last + 2], 0.001f);
+            assertEquals(50f, strokes[last + 3], 0.001f);
+        }
     }
 
     @Test
-    public void aShortLastStepIsFlattenedAndStopsAtTheRightEdge() {
-        float[] segments = UnderlineMarker.waveSegments(0f, 18f, 50f, 2f);
-        assertArrayEquals(new float[]{
-                6f, 48f, 12f, 50f,
-                15f, 51f, 18f, 50f,
-        }, segments, 0.001f);
+    public void aShortLastBendIsFlattenedAndStopsAtTheRightEdge() {
+        float[] strokes = strokes(0f, 18f, 50f, 2f);
+        int perBend = UnderlineMarker.WAVE_STROKES_PER_BEND;
+        assertEquals(2 * perBend * 4, strokes.length);
+        int middle = (perBend + perBend / 2 - 1) * 4;
+        assertEquals(15f, strokes[middle + 2], 0.001f);
+        assertEquals(50.5f, strokes[middle + 3], 0.001f);
+        assertEquals(18f, strokes[strokes.length - 2], 0.001f);
+        assertEquals(50f, strokes[strokes.length - 1], 0.001f);
     }
 
     @Test
     public void anEmptySpanHasNoWave() {
-        assertEquals(0, UnderlineMarker.waveSegments(5f, 5f, 50f, 2f).length);
-        assertEquals(0, UnderlineMarker.waveStrokes(5f, 5f, 50f, 2f).length);
+        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, 5f, 2f));
+        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, 50f, 0f));
+        assertEquals(0, UnderlineMarker.waveStrokeValues(5f, Float.NaN, 2f));
     }
 
     @Test
     public void waveStrokesFollowTheWaveFromEndToEndWithoutGaps() {
-        float[] strokes = UnderlineMarker.waveStrokes(0f, 36f, 50f, 2f);
-        int perBend = UnderlineMarker.WAVE_STROKES_PER_BEND;
-        assertEquals(3 * perBend * 4, strokes.length);
+        float[] strokes = strokes(0f, 36f, 50f, 2f);
         assertEquals(0f, strokes[0], 0f);
         assertEquals(50f, strokes[1], 0f);
-        assertEquals(36f, strokes[strokes.length - 2], 0.001f);
-        assertEquals(50f, strokes[strokes.length - 1], 0.001f);
         for (int i = 4; i < strokes.length; i += 4) {
             assertEquals(strokes[i - 2], strokes[i], 0f);
             assertEquals(strokes[i - 1], strokes[i + 1], 0f);
@@ -92,13 +99,18 @@ public class UnderlineMarkerTest {
     }
 
     @Test
-    public void waveStrokesBendHalfwayToTheControlPointOfEachBend() {
-        float[] strokes = UnderlineMarker.waveStrokes(0f, 36f, 50f, 2f);
-        int middle = (UnderlineMarker.WAVE_STROKES_PER_BEND / 2 - 1) * 4;
-        assertEquals(6f, strokes[middle + 2], 0.001f);
-        assertEquals(49f, strokes[middle + 3], 0.001f);
-        int secondBend = UnderlineMarker.WAVE_STROKES_PER_BEND * 4;
-        assertEquals(18f, strokes[secondBend + middle + 2], 0.001f);
-        assertEquals(51f, strokes[secondBend + middle + 3], 0.001f);
+    public void waveStrokesAreWrittenAfterTheOnesAlreadyInTheBuffer() {
+        int values = UnderlineMarker.waveStrokeValues(0f, 12f, 2f);
+        float[] buffer = new float[values + 4];
+        int end = UnderlineMarker.waveStrokes(buffer, 4, 0f, 12f, 50f, 2f);
+        assertEquals(values + 4, end);
+        assertEquals(0f, buffer[0], 0f);
+        assertEquals(50f, buffer[5], 0f);
+    }
+
+    private static float[] strokes(float left, float right, float centerY, float width) {
+        float[] strokes = new float[UnderlineMarker.waveStrokeValues(left, right, width)];
+        assertEquals(strokes.length, UnderlineMarker.waveStrokes(strokes, 0, left, right, centerY, width));
+        return strokes;
     }
 }

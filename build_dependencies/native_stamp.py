@@ -66,14 +66,26 @@ def stale_abis(abis, root=PROJECT_ROOT):
     return [abi for abi in abis if installed.get(abi) != expected]
 
 
+def prebuilt_abis(abis, root=PROJECT_ROOT):
+    prebuilt = expected_fingerprint(root, "prebuilt")
+    installed = read_stamp(Path(root) / INSTALLED_DIR)
+    return [abi for abi in abis if installed.get(abi) == prebuilt]
+
+
 def stale_message(abis):
     return (f"Native libraries for {' '.join(abis)} in {INSTALLED_DIR} were not built from the current "
             f"series.json, libpng and FreeType versions, run {FIX_COMMAND}.")
 
 
+def prebuilt_message(abis):
+    return (f"Native libraries for {' '.join(abis)} in {INSTALLED_DIR} hold the prebuilt PDFium, "
+            f"which lacks the patches the app calls, run {FIX_COMMAND}.")
+
+
 def check(abis, root=PROJECT_ROOT):
-    stale = stale_abis(abis, root)
-    return [stale_message(stale)] if stale else []
+    prebuilt = prebuilt_abis(abis, root)
+    stale = [abi for abi in stale_abis(abis, root) if abi not in prebuilt]
+    return ([prebuilt_message(prebuilt)] if prebuilt else []) + ([stale_message(stale)] if stale else [])
 
 
 def main(argv=None):

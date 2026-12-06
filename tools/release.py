@@ -152,11 +152,11 @@ def command_perf_budgets(options: argparse.Namespace) -> int:
                              options.report_only, options.class_timeout)
 
 
-def positive_seconds(value: str) -> int:
-    seconds = int(value)
-    if seconds <= 0:
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number <= 0:
         raise argparse.ArgumentTypeError("must be positive")
-    return seconds
+    return number
 
 
 def add_emulator(command: argparse.ArgumentParser) -> None:
@@ -250,7 +250,7 @@ def parser() -> argparse.ArgumentParser:
                              "reader menu and Text Mode against the last release's archived APK; fail above 1.5 "
                              "times the old median, warn above 1.15")
     add_emulator(perf_compare_parser)
-    perf_compare_parser.add_argument("--runs", type=int, default=5, help="measured repeats per action, default 5")
+    perf_compare_parser.add_argument("--runs", type=positive_int, default=5, help="measured repeats per action, default 5")
     perf_compare_parser.set_defaults(handler=command_perf_compare)
 
     perf_budgets_parser = commands.add_parser(
@@ -261,7 +261,7 @@ def parser() -> argparse.ArgumentParser:
                                      help="where to keep benchmarkData.json, default the gate report directory")
     perf_budgets_parser.add_argument("--report-only", action="store_true",
                                      help="print the comparison and exit zero on a breach, for calibration")
-    perf_budgets_parser.add_argument("--class-timeout", type=positive_seconds, default=900, metavar="SECONDS",
+    perf_budgets_parser.add_argument("--class-timeout", type=positive_int, default=900, metavar="SECONDS",
                                      help="stop a benchmark class with no result after this long, default 900")
     perf_budgets_parser.set_defaults(handler=command_perf_budgets)
 
@@ -275,7 +275,7 @@ def parser() -> argparse.ArgumentParser:
     gate_parser.add_argument("--lease-script", type=Path, metavar="PATH",
                              help="passed on to fleet.py and the performance stages")
     gate_parser.add_argument("--lease-agent", metavar="NAME", help="passed on to fleet.py and the performance stages")
-    gate_parser.add_argument("--class-timeout", type=positive_seconds, default=900, metavar="SECONDS",
+    gate_parser.add_argument("--class-timeout", type=positive_int, default=900, metavar="SECONDS",
                              help="time limit per macrobenchmark class, default 900")
     gate_parser.set_defaults(handler=command_gate)
 

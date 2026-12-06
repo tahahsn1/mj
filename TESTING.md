@@ -31,7 +31,7 @@ In November 2026, the full suite passed five times in a row on ten emulators, wi
 ## More layers
 
 - 19 macrobenchmarks for startup, scrolling and the library, checked against budgets in every release gate.
-- A side by side timing of the last release against the new build, also in the release gate: list opens on a real book with 150 highlights, handle drags, the selection card, scrolling and tapping highlights with notes, the reader menu and Text Mode. Run it with `just perf-compare <old.apk> <new.apk> <serial>`.
+- A timing of the last release against the new build on one emulator, also in the release gate: `just perf-compare <old.apk> <new.apk> <serial>`.
 - 45 PDFium C++ tests for MJ PDF's own engine patches.
 - 467 tests for the runner, the build and the release tooling.
 

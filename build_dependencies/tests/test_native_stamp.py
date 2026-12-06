@@ -65,6 +65,13 @@ class NativeStampTests(unittest.TestCase):
         self.build_all(pdfium="prebuilt")
         self.assertEqual(native_stamp.stale_abis(ABI_CHOICES, self.root), list(ABI_CHOICES))
 
+    def test_prebuilt_pdfium_is_named_as_the_reason(self):
+        self.build_all(pdfium="prebuilt")
+        problems = native_stamp.check(ABI_CHOICES, self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("prebuilt PDFium", problems[0])
+        self.assertIn(native_stamp.FIX_COMMAND, problems[0])
+
     def test_one_abi_rebuilt_leaves_the_others_stale(self):
         self.build_all()
         self.write_series({"revision": REVISION, "patches": [{"file": "new.patch", "sha256": "0" * 64}]})

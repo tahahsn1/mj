@@ -3,7 +3,6 @@ package com.github.barteksc.pdfviewer;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import android.graphics.RectF;
 
@@ -67,7 +66,6 @@ public class RectUnionTest {
         union.add(10f, 10f, 10f, 30f);
         union.add(30f, 40f, 20f, 50f);
         union.add(0f, Float.NaN, 20f, 50f);
-        assertTrue(union.isEmpty());
         assertEquals(0, union.pieceCount());
     }
 
@@ -77,7 +75,7 @@ public class RectUnionTest {
         union.add(0f, 0f, 10f, 10f);
         union.pieces();
         union.clear();
-        assertTrue(union.isEmpty());
+        assertEquals(0, union.pieceCount());
         union.add(5f, 5f, 8f, 8f);
         assertPieces(union, 5f, 5f, 8f, 8f);
     }

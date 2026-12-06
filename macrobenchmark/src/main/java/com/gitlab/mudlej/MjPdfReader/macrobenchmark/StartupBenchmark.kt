@@ -75,7 +75,6 @@ class StartupBenchmark {
 
     @OptIn(ExperimentalMetricApi::class)
     @Test
-    @Ignore("The app emits no App.onCreate trace section, so only the cold start time is reported")
     @PerfTest("PERF-06")
     fun applicationOnCreateDoesNotDominateStartup() {
         benchmarkRule.measureRepeated(

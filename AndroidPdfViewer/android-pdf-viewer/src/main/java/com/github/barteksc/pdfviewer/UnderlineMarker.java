@@ -33,41 +33,35 @@ final class UnderlineMarker {
         return Math.min(Math.max(lineHeight * LINE_HEIGHT_RATIO, MIN_WIDTH_DP * density), MAX_WIDTH_DP * density);
     }
 
-    static float[] waveSegments(float left, float right, float centerY, float width) {
+    static int waveBends(float left, float right, float width) {
         float halfWave = width * WAVE_LENGTH_FACTOR / 2f;
-        float reach = 2f * width * WAVE_AMPLITUDE_FACTOR;
-        if (halfWave <= 0f || right <= left) {
-            return new float[0];
+        if (!(halfWave > 0f) || !(right > left)) {
+            return 0;
         }
-        int count = (int) Math.ceil((right - left) / halfWave);
-        float[] segments = new float[count * 4];
-        float x = left;
-        for (int i = 0; i < count; i++) {
-            float end = Math.min(x + halfWave, right);
-            float direction = i % 2 == 0 ? -1f : 1f;
-            segments[i * 4] = (x + end) / 2f;
-            segments[i * 4 + 1] = centerY + direction * reach * ((end - x) / halfWave);
-            segments[i * 4 + 2] = end;
-            segments[i * 4 + 3] = centerY;
-            x = end;
-        }
-        return segments;
+        return (int) Math.ceil((right - left) / halfWave);
     }
 
-    static float[] waveStrokes(float left, float right, float centerY, float width) {
-        float[] segments = waveSegments(left, right, centerY, width);
-        float[] strokes = new float[segments.length * WAVE_STROKES_PER_BEND];
+    static int waveStrokeValues(float left, float right, float width) {
+        return waveBends(left, right, width) * WAVE_STROKES_PER_BEND * 4;
+    }
+
+    static int waveStrokes(float[] strokes, int at, float left, float right, float centerY, float width) {
+        int bends = waveBends(left, right, width);
+        float halfWave = width * WAVE_LENGTH_FACTOR / 2f;
+        float reach = 2f * width * WAVE_AMPLITUDE_FACTOR;
         float startX = left;
-        float startY = centerY;
-        int at = 0;
-        for (int i = 0; i + 3 < segments.length; i += 4) {
+        for (int bend = 0; bend < bends; bend++) {
+            float endX = Math.min(startX + halfWave, right);
+            float direction = bend % 2 == 0 ? -1f : 1f;
+            float controlX = (startX + endX) / 2f;
+            float controlY = centerY + direction * reach * ((endX - startX) / halfWave);
             float fromX = startX;
-            float fromY = startY;
+            float fromY = centerY;
             for (int step = 1; step <= WAVE_STROKES_PER_BEND; step++) {
                 float t = step / (float) WAVE_STROKES_PER_BEND;
                 float keep = 1f - t;
-                float toX = keep * keep * startX + 2f * keep * t * segments[i] + t * t * segments[i + 2];
-                float toY = keep * keep * startY + 2f * keep * t * segments[i + 1] + t * t * segments[i + 3];
+                float toX = keep * keep * startX + 2f * keep * t * controlX + t * t * endX;
+                float toY = keep * keep * centerY + 2f * keep * t * controlY + t * t * centerY;
                 strokes[at++] = fromX;
                 strokes[at++] = fromY;
                 strokes[at++] = toX;
@@ -75,9 +69,8 @@ final class UnderlineMarker {
                 fromX = toX;
                 fromY = toY;
             }
-            startX = segments[i + 2];
-            startY = segments[i + 3];
+            startX = endX;
         }
-        return strokes;
+        return at;
     }
 }

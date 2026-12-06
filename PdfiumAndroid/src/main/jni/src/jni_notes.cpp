@@ -36,6 +36,11 @@ static bool getNoteAnnotationColor(FPDF_ANNOTATION annot,
     return false;
 }
 
+static bool isNeverListedSubtype(FPDF_ANNOTATION_SUBTYPE subtype) {
+    return subtype == FPDF_ANNOT_POPUP || subtype == FPDF_ANNOT_WIDGET || subtype == FPDF_ANNOT_LINK
+            || subtype == FPDF_ANNOT_UNKNOWN;
+}
+
 static bool isListedNoteAnnotation(FPDF_ANNOTATION annot) {
     FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
     if ((FPDFAnnot_GetFlags(annot) & FPDF_ANNOT_FLAG_HIDDEN) != 0) {
@@ -44,8 +49,7 @@ static bool isListedNoteAnnotation(FPDF_ANNOTATION annot) {
     if (subtype == FPDF_ANNOT_TEXT) {
         return true;
     }
-    if (subtype == FPDF_ANNOT_POPUP || subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_WIDGET
-            || subtype == FPDF_ANNOT_LINK || subtype == FPDF_ANNOT_UNKNOWN) {
+    if (subtype == FPDF_ANNOT_HIGHLIGHT || isNeverListedSubtype(subtype)) {
         return false;
     }
     if (!getAnnotWideString(annot, "MJSearch").empty() || !getAnnotWideString(annot, "MJGroup").empty()) {
@@ -142,8 +146,7 @@ static bool mayBeListedAnnotation(FPDF_ANNOTATION annot) {
     if (subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_UNDERLINE || subtype == FPDF_ANNOT_TEXT) {
         return true;
     }
-    if (subtype == FPDF_ANNOT_POPUP || subtype == FPDF_ANNOT_WIDGET || subtype == FPDF_ANNOT_LINK
-            || subtype == FPDF_ANNOT_UNKNOWN) {
+    if (isNeverListedSubtype(subtype)) {
         return false;
     }
     return !getAnnotWideString(annot, "Contents").empty();

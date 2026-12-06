@@ -31,10 +31,7 @@ import com.gitlab.mudlej.MjPdfReader.pdf.ExtractorScreen
 import com.gitlab.mudlej.MjPdfReader.pdf.PDF
 import com.gitlab.mudlej.MjPdfReader.pdf.PdfExtractor
 import com.gitlab.mudlej.MjPdfReader.pdf.SweptHighlight
-import com.gitlab.mudlej.MjPdfReader.pdf.AnnotationIndex
-import com.gitlab.mudlej.MjPdfReader.pdf.DocumentStamp
-import com.gitlab.mudlej.MjPdfReader.pdf.documentStamp
-import com.gitlab.mudlej.MjPdfReader.pdf.scanDocumentAnnotations
+import com.gitlab.mudlej.MjPdfReader.pdf.DocumentAnnotationScan
 import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.ui.tableofcontents.TableOfContentsPathResolver
 import com.google.android.material.snackbar.Snackbar
@@ -49,6 +46,9 @@ class UserNotesActivity : AppCompatActivity() {
     private lateinit var binding: ActivityUserNotesBinding
     private lateinit var listState: ListStateView
     private lateinit var pdfExtractor: PdfExtractor
+    private val annotationScan by lazy {
+        DocumentAnnotationScan(applicationContext, intent.getStringExtra(PDF.filePathKey)?.let(Uri::parse))
+    }
     private val extractorScreen = ExtractorScreen(this)
     private val noteAdapter = UserNoteAdapter(::onNoteClicked, notesMode = true)
     private var notes: List<SweptHighlight> = listOf()
@@ -83,19 +83,15 @@ class UserNotesActivity : AppCompatActivity() {
         binding.progressBar.visibility = View.VISIBLE
 
         lifecycleScope.launch {
-            val stamp = withContext(Dispatchers.IO) { currentDocumentStamp() }
+            annotationScan.readStamp()
             extractorScreen.open(getString(R.string.file_opening_error)) { extractor ->
                 pdfExtractor = extractor
                 documentMeta = withContext(Dispatchers.IO) { extractor.getMeta() }
                 val pageCount = withContext(Dispatchers.IO) { extractor.getPageCount() }
                 loadTableOfContentsPaths(extractor)
-                scanNotes(stamp, pageCount)
+                scanNotes(pageCount)
             }
         }
-    }
-
-    private fun currentDocumentStamp(): DocumentStamp? {
-        return intent.getStringExtra(PDF.filePathKey)?.let { documentStamp(this, Uri.parse(it)) }
     }
 
     override fun onDestroy() {
@@ -112,9 +108,9 @@ class UserNotesActivity : AppCompatActivity() {
         }
     }
 
-    private fun scanNotes(stamp: DocumentStamp?, pageCount: Int) {
+    private fun scanNotes(pageCount: Int) {
         binding.progressBar.visibility = View.GONE
-        if (!AnnotationIndex.isIndexed(stamp)) {
+        if (!annotationScan.isIndexed) {
             binding.scanProgressBar.max = pageCount
             binding.scanProgressBar.progress = 0
             binding.scanProgressBar.visibility = View.VISIBLE
@@ -124,10 +120,8 @@ class UserNotesActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
-            val scanned = scanDocumentAnnotations(
+            val scanned = annotationScan.run(
                 pdfExtractor,
-                stamp,
-                currentStamp = ::currentDocumentStamp,
                 onPageScanned = scannedPageLiveData::postValue,
                 onBatch = { batch -> withContext(Dispatchers.Main) { showNotes(batch) } },
             )

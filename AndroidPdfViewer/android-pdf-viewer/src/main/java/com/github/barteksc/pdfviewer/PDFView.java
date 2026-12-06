@@ -863,6 +863,8 @@ public class PDFView extends RelativeLayout {
     private final RectUnion highlightAnnotationGroupShape = new RectUnion();
 
     private float noteMarkerReachPx;
+    private float density;
+    private float[] waveStrokes = new float[256];
 
     private Paint underlinePaint;
 
@@ -1055,7 +1057,7 @@ public class PDFView extends RelativeLayout {
         searchMatchPaint.setStyle(Style.FILL);
         currentSearchMatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         currentSearchMatchPaint.setStyle(Style.FILL);
-        float density = getResources().getDisplayMetrics().density;
+        density = getResources().getDisplayMetrics().density;
         noteMarkerReachPx = NOTE_MARKER_REACH_DP * density;
         underlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         underlinePaint.setStyle(Style.FILL);
@@ -2206,7 +2208,6 @@ public class PDFView extends RelativeLayout {
         }
         boolean hasNote = HighlightNoteMarker.groupHasNote(members);
         underlinePaint.setColor(UnderlineMarker.color(members.get(0).getColor(), nightMode));
-        float density = getResources().getDisplayMetrics().density;
         for (PdfDocument.HighlightAnnotation annotation : members) {
             RectF bounds = annotation.getBounds();
             if (bounds == null
@@ -2235,7 +2236,6 @@ public class PDFView extends RelativeLayout {
     }
 
     private void drawNoteUnderlines(Canvas canvas, int highlightColor) {
-        float density = getResources().getDisplayMetrics().density;
         int color = HighlightNoteMarker.underlineColor(highlightColor, nightMode);
         for (RectF rect : noteUnderlineRects) {
             float width = UnderlineMarker.width(rect.height(), density);
@@ -2244,13 +2244,17 @@ public class PDFView extends RelativeLayout {
     }
 
     private void drawWave(Canvas canvas, float left, float right, float centerY, float width, int color) {
-        float[] strokes = UnderlineMarker.waveStrokes(left, right, centerY, width);
-        if (strokes.length == 0) {
+        int values = UnderlineMarker.waveStrokeValues(left, right, width);
+        if (values == 0) {
             return;
         }
+        if (waveStrokes.length < values) {
+            waveStrokes = new float[values * 2];
+        }
+        UnderlineMarker.waveStrokes(waveStrokes, 0, left, right, centerY, width);
         underlineWavePaint.setColor(color);
         underlineWavePaint.setStrokeWidth(width);
-        canvas.drawLines(strokes, underlineWavePaint);
+        canvas.drawLines(waveStrokes, 0, values, underlineWavePaint);
     }
 
     private Paint highlightOverlayPaint(PdfDocument.HighlightAnnotation annotation) {

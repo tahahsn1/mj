@@ -57,6 +57,44 @@ class PerfCompareVerdictTests(unittest.TestCase):
     def test_no_frame_gives_no_burst(self):
         self.assertIsNone(self.compare.burst_span([]))
 
+    def test_the_first_touch_screen_is_chosen_whatever_order_they_are_listed_in(self):
+        listing = (
+            'add device 1: /dev/input/event12\n  name:     "virtio_input_multi_touch_11"\n'
+            "    ABS_MT_POSITION_X     : value 0, min 0, max 32767, fuzz 0\n"
+            "    ABS_MT_POSITION_Y     : value 0, min 0, max 16383, fuzz 0\n"
+            'add device 2: /dev/input/event2\n  name:     "virtio_input_multi_touch_1"\n'
+            "    ABS_MT_POSITION_X     : value 0, min 0, max 1079, fuzz 0\n"
+            "    ABS_MT_POSITION_Y     : value 0, min 0, max 2399, fuzz 0\n"
+            'add device 3: /dev/input/event0\n  name:     "Power Button"\n'
+        )
+
+        class Listing:
+            def shell(self, *arguments):
+                return listing
+
+        self.assertEqual(("/dev/input/event2", 1079, 2399), self.compare.touch_screen(Listing()))
+
+    def test_a_device_without_a_touch_screen_has_none(self):
+        class Listing:
+            def shell(self, *arguments):
+                return 'add device 1: /dev/input/event0\n  name:     "Power Button"\n'
+
+        self.assertIsNone(self.compare.touch_screen(Listing()))
+
+    def test_a_pinch_puts_two_fingers_down_moves_them_apart_and_lifts_both(self):
+        commands = self.compare.pinch_commands(("/dev/input/event2", 1000, 2000), (500, 1000), (250, 500), 100, 200, 2)
+        events = [command.split()[2:] for command in commands.split("; ") if command.startswith("sendevent")]
+        self.assertEqual(["3", "54", "800"], events[3])
+        self.assertEqual(["3", "54", "1200"], events[8])
+        moves = [int(event[2]) for event in events if event[:2] == ["3", "54"]]
+        self.assertEqual([800, 1200, 700, 1300, 600, 1400], moves)
+        self.assertEqual(2, sum(1 for event in events if event == ["3", "57", "-1"]))
+        self.assertEqual(["1", "330", "0"], events[-2])
+
+    def test_the_total_time_is_read_from_the_start_report(self):
+        self.assertEqual(412.0, self.compare.total_time("Status: ok\nTotalTime: 412\nWaitTime: 430\n"))
+        self.assertIsNone(self.compare.total_time("Error: Activity class does not exist"))
+
     def test_every_metric_belongs_to_exactly_one_action(self):
         owners = [action for key, _, _, _ in self.compare.METRICS
                   for action, keys in self.compare.ACTION_METRICS.items() if key in keys]
