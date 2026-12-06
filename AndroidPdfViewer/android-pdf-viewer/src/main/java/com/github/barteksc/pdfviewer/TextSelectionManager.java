@@ -344,7 +344,8 @@ final class TextSelectionManager {
 
     private void abandonPreparedPage(PdfFile pdfFile, int request, int page) {
         pendingStart.finish(request);
-        if (activePage != page && !pendingStart.waitsFor(page)) {
+        if (!pdfFile.sharesDocumentPage(activePage, page)
+                && !pdfFile.sharesDocumentPage(pendingStart.page(), page)) {
             pdfFile.closeTextPageLater(page);
         }
     }

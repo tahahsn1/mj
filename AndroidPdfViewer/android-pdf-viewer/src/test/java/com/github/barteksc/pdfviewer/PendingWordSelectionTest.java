@@ -12,8 +12,7 @@ public class PendingWordSelectionTest {
         int request = pending.begin(4);
         assertTrue(pending.isPending());
         assertTrue(pending.isCurrent(request));
-        assertTrue(pending.waitsFor(4));
-        assertFalse(pending.waitsFor(5));
+        assertEquals(4, pending.page());
     }
 
     @Test
@@ -22,7 +21,7 @@ public class PendingWordSelectionTest {
         pending.cancel();
         assertFalse(pending.isPending());
         assertFalse(pending.isCurrent(request));
-        assertFalse(pending.waitsFor(4));
+        assertEquals(-1, pending.page());
     }
 
     @Test
@@ -32,9 +31,9 @@ public class PendingWordSelectionTest {
         assertFalse(pending.isCurrent(older));
         assertTrue(pending.isCurrent(newer));
         pending.finish(older);
-        assertTrue(pending.waitsFor(4));
+        assertEquals(4, pending.page());
         pending.finish(newer);
-        assertFalse(pending.waitsFor(4));
+        assertEquals(-1, pending.page());
         assertFalse(pending.isCurrent(newer));
     }
 
@@ -42,6 +41,6 @@ public class PendingWordSelectionTest {
     public void nothingIsPendingBeforeTheFirstRequest() {
         assertFalse(pending.isPending());
         assertFalse(pending.isCurrent(0));
-        assertFalse(pending.waitsFor(-1));
+        assertEquals(-1, pending.page());
     }
 }

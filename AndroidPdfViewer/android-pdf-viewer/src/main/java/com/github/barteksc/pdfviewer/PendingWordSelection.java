@@ -29,7 +29,7 @@ final class PendingWordSelection {
         return page >= 0;
     }
 
-    boolean waitsFor(int page) {
-        return page >= 0 && this.page == page;
+    int page() {
+        return page;
     }
 }

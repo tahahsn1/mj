@@ -5,6 +5,8 @@ import com.github.barteksc.pdfviewer.support.PdfiumTestSupport;
 import com.shockwave.pdfium.util.Size;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class PdfFileLayoutTest extends PdfiumTestSupport.InitializedTest {
     @Test
@@ -113,5 +115,17 @@ public class PdfFileLayoutTest extends PdfiumTestSupport.InitializedTest {
     private PdfFile userPageFile() {
         return new PdfFileTestSupport(new Size(100, 200), new Size(100, 200), new Size(100, 200),
                 new Size(100, 200), new Size(100, 200), new Size(100, 200)).userPages(5, 3).build();
+    }
+
+    @Test
+    public void displayedPagesShareADocumentPageOnlyWhenBothMapToTheSameOne() {
+        PdfFile file = new PdfFileTestSupport(
+                new Size(100, 200), new Size(100, 200), new Size(100, 200)).userPages(2, 2, 0).build();
+        assertTrue(file.sharesDocumentPage(0, 1));
+        assertTrue(file.sharesDocumentPage(1, 1));
+        assertFalse(file.sharesDocumentPage(0, 2));
+        assertFalse(file.sharesDocumentPage(-1, 0));
+        assertFalse(file.sharesDocumentPage(-1, -1));
+        assertFalse(file.sharesDocumentPage(0, 3));
     }
 }

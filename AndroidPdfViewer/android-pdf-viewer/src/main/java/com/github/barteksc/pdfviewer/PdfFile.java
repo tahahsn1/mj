@@ -994,6 +994,11 @@ class PdfFile implements ViewportMath.Layout {
         }
     }
 
+    boolean sharesDocumentPage(int pageIndex, int otherPageIndex) {
+        int docPage = documentPage(pageIndex);
+        return docPage >= 0 && docPage == documentPage(otherPageIndex);
+    }
+
     boolean claimTextPage(int pageIndex) {
         if (disposed || pdfiumCore == null || pdfDocument == null) {
             return false;
