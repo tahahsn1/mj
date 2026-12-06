@@ -10,13 +10,16 @@ import java.util.Arrays;
 final class RectUnion {
 
     private static final int VALUES_PER_RECT = 4;
+    private static final int SWEEP_STEPS_PER_RECT = 32;
 
     private float[] rects = new float[8 * VALUES_PER_RECT];
     private int rectCount;
     private float[] pieces = new float[16 * VALUES_PER_RECT];
     private int pieceCount;
     private float[] rows = new float[16];
-    private float[] spans = new float[16];
+    private long[] byTop = new long[8];
+    private int[] active = new int[8];
+    private long[] spans = new long[8];
     private boolean piecesCurrent;
 
     void clear() {
@@ -79,15 +82,49 @@ final class RectUnion {
         }
         piecesCurrent = true;
         pieceCount = 0;
-        if (rectCount == 1) {
-            appendPiece(rects[0], rects[1], rects[2], rects[3]);
-            return pieces;
-        }
-        int rowCount = sortedRows();
-        for (int row = 0; row + 1 < rowCount; row++) {
-            appendRowPieces(rows[row], rows[row + 1]);
+        if (rectCount == 1 || !sweep()) {
+            copyRectsAsPieces();
         }
         return pieces;
+    }
+
+    private void copyRectsAsPieces() {
+        int values = rectCount * VALUES_PER_RECT;
+        if (pieces.length < values) {
+            pieces = new float[values];
+        }
+        System.arraycopy(rects, 0, pieces, 0, values);
+        pieceCount = rectCount;
+    }
+
+    private boolean sweep() {
+        int rowCount = sortedRows();
+        sortRectsByTop();
+        long budget = (long) rectCount * SWEEP_STEPS_PER_RECT;
+        int next = 0;
+        int activeCount = 0;
+        for (int row = 0; row + 1 < rowCount; row++) {
+            float top = rows[row];
+            while (next < rectCount && rects[(int) byTop[next] + 1] <= top) {
+                active[activeCount++] = (int) byTop[next++];
+            }
+            int kept = 0;
+            for (int i = 0; i < activeCount; i++) {
+                int rect = active[i];
+                if (rects[rect + 3] > top) {
+                    active[kept] = rect;
+                    spans[kept] = ((long) sortable(rects[rect]) << 32) | (sortable(rects[rect + 2]) & 0xFFFFFFFFL);
+                    kept++;
+                }
+            }
+            activeCount = kept;
+            budget -= kept + 1;
+            if (budget < 0) {
+                return false;
+            }
+            appendRowPieces(top, rows[row + 1], kept);
+        }
+        return true;
     }
 
     private int sortedRows() {
@@ -108,40 +145,47 @@ final class RectUnion {
         return unique;
     }
 
-    private void appendRowPieces(float top, float bottom) {
-        if (spans.length < rectCount * 2) {
-            spans = new float[rectCount * 4];
+    private void sortRectsByTop() {
+        if (byTop.length < rectCount) {
+            byTop = new long[rectCount * 2];
+            active = new int[rectCount * 2];
+            spans = new long[rectCount * 2];
         }
-        int spanCount = 0;
-        for (int i = 0; i < rectCount * VALUES_PER_RECT; i += VALUES_PER_RECT) {
-            if (rects[i + 1] > top || rects[i + 3] < bottom) {
-                continue;
-            }
-            int slot = spanCount * 2;
-            while (slot > 0 && spans[slot - 2] > rects[i]) {
-                spans[slot] = spans[slot - 2];
-                spans[slot + 1] = spans[slot - 1];
-                slot -= 2;
-            }
-            spans[slot] = rects[i];
-            spans[slot + 1] = rects[i + 2];
-            spanCount++;
+        for (int i = 0; i < rectCount; i++) {
+            int rect = i * VALUES_PER_RECT;
+            byTop[i] = ((long) sortable(rects[rect + 1]) << 32) | rect;
         }
+        Arrays.sort(byTop, 0, rectCount);
+    }
+
+    private void appendRowPieces(float top, float bottom, int spanCount) {
         if (spanCount == 0) {
             return;
         }
-        float left = spans[0];
-        float right = spans[1];
-        for (int i = 2; i < spanCount * 2; i += 2) {
-            if (spans[i] <= right) {
-                right = Math.max(right, spans[i + 1]);
+        Arrays.sort(spans, 0, spanCount);
+        float left = fromSortable((int) (spans[0] >> 32));
+        float right = fromSortable((int) spans[0]);
+        for (int i = 1; i < spanCount; i++) {
+            float spanLeft = fromSortable((int) (spans[i] >> 32));
+            float spanRight = fromSortable((int) spans[i]);
+            if (spanLeft <= right) {
+                right = Math.max(right, spanRight);
             } else {
                 appendPiece(left, top, right, bottom);
-                left = spans[i];
-                right = spans[i + 1];
+                left = spanLeft;
+                right = spanRight;
             }
         }
         appendPiece(left, top, right, bottom);
+    }
+
+    private static int sortable(float value) {
+        int bits = Float.floatToIntBits(value + 0f);
+        return bits >= 0 ? bits : bits ^ 0x7FFFFFFF;
+    }
+
+    private static float fromSortable(int sortable) {
+        return Float.intBitsToFloat(sortable >= 0 ? sortable : sortable ^ 0x7FFFFFFF);
     }
 
     private void appendPiece(float left, float top, float right, float bottom) {
