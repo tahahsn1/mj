@@ -138,5 +138,23 @@ class BudgetCheckerIgnoredTests(unittest.TestCase):
         self.assertEqual(["coldStart: no result in the benchmark report"], report.problems)
 
 
+class BudgetCheckerStartupTests(unittest.TestCase):
+    checker = load("check-perf-budgets")
+
+    def problems_for(self, on_create_ms):
+        budgets = self.checker.load_budgets(self.checker.BUDGETS_SOURCE)
+        entry = {"metrics": {"timeToInitialDisplayMs": {"median": 470.9},
+                             "App.onCreateFirstMs": {"median": on_create_ms}}}
+        report = self.checker.Report()
+        self.checker.check_absolute(report, {"applicationOnCreateDoesNotDominateStartup": entry}, budgets)
+        return [problem for problem in report.problems if "applicationOnCreateDoesNotDominateStartup" in problem]
+
+    def test_the_app_on_create_budget_is_held_against_the_app_on_create_section(self):
+        self.assertEqual([], self.problems_for(0.9))
+
+    def test_a_slow_app_on_create_section_exceeds_its_budget(self):
+        self.assertEqual(1, len(self.problems_for(500.0)))
+
+
 if __name__ == "__main__":
     unittest.main()

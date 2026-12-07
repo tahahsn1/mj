@@ -15,6 +15,7 @@ BUDGETS_SOURCE = os.path.join(
 BENCHMARK_SOURCES = os.path.dirname(BUDGETS_SOURCE)
 
 STARTUP_METRIC = "timeToInitialDisplayMs"
+APP_ON_CREATE_METRIC = "App.onCreateFirstMs"
 FRAME_DURATION_METRIC = "frameDurationCpuMs"
 FRAME_OVERRUN_METRIC = "frameOverrunMs"
 
@@ -26,6 +27,10 @@ STARTUP_BENCHMARKS = {
     "coldStartOfHomeWithALargeLibrary": "COLD_HOME_LARGE_LIBRARY",
     "coldStartIntoTheReaderViaAViewIntent": "COLD_READER_VIEW_INTENT",
     "applicationOnCreateDoesNotDominateStartup": "APP_ON_CREATE",
+}
+
+STARTUP_METRICS = {
+    "applicationOnCreateDoesNotDominateStartup": APP_ON_CREATE_METRIC,
 }
 
 FRAME_BENCHMARKS = {
@@ -178,7 +183,7 @@ def check_absolute(report, benchmarks, budgets):
         budget = budgets.startup[budget_name]
         report.check(
             "%s %s median" % (budget["id"], method),
-            metric_value(entry, STARTUP_METRIC, "median"),
+            metric_value(entry, STARTUP_METRICS.get(method, STARTUP_METRIC), "median"),
             budget["median_ms"],
         )
 
