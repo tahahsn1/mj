@@ -1,6 +1,6 @@
 {
-  "approvalBasis": "The maintainer approved the original 60 reviewed images, including the scanned-image captures, then VIS-56 and VIS-57 on 2026-09-17, then twelve edge-only changes on 2026-10-01.",
-  "approvalDate": "2026-10-01",
+  "approvalBasis": "The maintainer approved the original 60 reviewed images, including the scanned-image captures, then VIS-56 and VIS-57 on 2026-09-17, then twelve edge-only changes on 2026-10-01. Six highlight and search marker images were updated on 2026-12-07 for square edges on whole pixels.",
+  "approvalDate": "2026-12-07",
   "approvalStatus": "approved",
   "capture": {
     "applicationApkSha256": "e249f1e8e26d47ad38221828cb4bf59b4830b0fd9c36d535a98dc20557372ea4",
@@ -122,6 +122,25 @@
           "VIS-52-landscape-page41.png",
           "VIS-56-scanned-night-mode.png",
           "VIS-57-reader-chrome-dark.png"
+        ]
+      },
+      {
+        "approvalDate": "2026-12-07",
+        "approvalBasis": "The maintainer reviewed the old and new images side by side and approved the six on 2026-12-07.",
+        "change": "Highlights and search markers are drawn as rectangles on whole pixels with square corners instead of merged rounded paths (MR !107, version 3.2.2). Only the mark edges change.",
+        "runIds": [
+          "20261207-034831-574824"
+        ],
+        "applicationApkSha256": "efed8212afce2e0ce554810e2624aa5f69bbdab583466c50bae0cb1e41a09ff6",
+        "instrumentationApkSha256": "741fb79b130694398e64b22d9544d0b44e469c5685b54d1823aeb487f76f1820",
+        "gitHead": "8d1dc8e08841265c31c3d1d2abde3b5eaefd0ecc",
+        "images": [
+          "VIS-33-palette-all-six.png",
+          "VIS-34-highlight-created.png",
+          "VIS-35-highlight-multiline.png",
+          "VIS-36-highlight-night-mode.png",
+          "VIS-39-search-tlcl.png",
+          "VIS-41-search-ligature.png"
         ]
       }
     ]
@@ -323,25 +342,25 @@
     {
       "filename": "VIS-33-palette-all-six.png",
       "height": 2400,
-      "sha256": "a3a76f4a1a03e7fd6a3fb6b0e5699e8251add2c3ffbbe452b2721ba20af0b9f7",
+      "sha256": "273a61883eba315518ec112229566a69cd9e390bd00632efd0a649bc00f982b6",
       "width": 1080
     },
     {
       "filename": "VIS-34-highlight-created.png",
       "height": 2400,
-      "sha256": "42098ddac5fd451ee737c6419358c25722494ee5823392ff3701c6e593c9f3f9",
+      "sha256": "c3c209471aeb17f1d80f2ca090fcee2da39650c878a74c436367a549139deaf7",
       "width": 1080
     },
     {
       "filename": "VIS-35-highlight-multiline.png",
       "height": 2400,
-      "sha256": "44dc00e079ec5a9d2f136eb56b8657a87487cc6b5d95f0c816a9715a197a667a",
+      "sha256": "1519612675845fbeaf689ba0f50ae2e9b64e586ba7c4cb2e0fa0cbe1f82d46fa",
       "width": 1080
     },
     {
       "filename": "VIS-36-highlight-night-mode.png",
       "height": 2400,
-      "sha256": "d290d4fca07620bda80fd9a14f68bdc0ad319bda19423917b8edeec3f9c155c0",
+      "sha256": "9696cf61e4f2a0ae7e1a0a45ce5714745714b3698876759c248319c19cb0adf8",
       "width": 1080
     },
     {
@@ -359,13 +378,13 @@
     {
       "filename": "VIS-39-search-tlcl.png",
       "height": 2075,
-      "sha256": "5ded378aeec9203fbceb03fac1a82528f14fccbbf6338e209e432d3e40bcd6f1",
+      "sha256": "da184c62393402d3bfe34a4df417a80b07d8c49bd49d2a74d5bf10c3511d8a4c",
       "width": 1080
     },
     {
       "filename": "VIS-41-search-ligature.png",
       "height": 2075,
-      "sha256": "ad984e95623f9dd282fe2de6a275536c1e0213421fbde8c535f1011850ceaa7b",
+      "sha256": "6963db0cb9ce4e0e39275fd15041b530c148bdbbc24b5a5b79a1fa55bc18ba7e",
       "width": 1080
     },
     {
