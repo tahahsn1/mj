@@ -212,6 +212,8 @@ public class PdfiumCore {
 
     private native boolean nativeReadsNotesWithoutPageContent();
 
+    private native boolean nativePageMayHoldListedAnnotations(long docPtr, int pageIndex);
+
     private native boolean nativeCreateNoteAnnotation(long pagePtr, float[] rect, int r, int g, int b,
                                                       String contents, String groupKey, String creationDate);
 
@@ -1397,6 +1399,18 @@ public class PdfiumCore {
 
     public boolean readsNotesWithoutPageContent() {
         return nativeReadsNotesWithoutPageContent();
+    }
+
+    public boolean pageMayHoldListedAnnotations(PdfDocument doc, int pageIndex) {
+        lock.lock();
+        try {
+            if (doc.closed) {
+                return true;
+            }
+            return nativePageMayHoldListedAnnotations(doc.mNativeDocPtr, pageIndex);
+        } finally {
+            lock.unlock();
+        }
     }
 
     public boolean createNoteAnnotation(PdfDocument doc, int pageIndex, RectF rect, int color,

@@ -10,6 +10,7 @@ import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.awaitStableChildCount
+import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.awaitHome
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.awaitVisible
 import com.gitlab.mudlej.MjPdfReader.macrobenchmark.BenchmarkGestures.flingContent
 import org.junit.Ignore
@@ -51,7 +52,7 @@ class HomeBenchmark {
             iterations = FRAME_ITERATIONS,
             setupBlock = {
                 startActivityAndWait(BenchmarkTargets.launcherIntent())
-                device.awaitVisible(BenchmarkTargets.HOME_TABS)
+                device.awaitHome()
                 device.awaitStableChildCount(BenchmarkTargets.HOME_PAGER)
             },
         ) {
@@ -85,7 +86,7 @@ class HomeBenchmark {
                     )
                 }
                 startActivityAndWait(BenchmarkTargets.launcherIntent())
-                device.awaitVisible(BenchmarkTargets.HOME_TABS)
+                device.awaitHome()
                 device.awaitStableChildCount(BenchmarkTargets.HOME_PAGER)
             },
         ) {

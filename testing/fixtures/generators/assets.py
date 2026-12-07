@@ -43,6 +43,22 @@ GENERIC_REASON = ("committed source material, which means it cannot be "
                   "reproduced from a script in this directory")
 
 
+TLCL_NAME = "TLCL-25.12A.pdf"
+TLCL_BYTES = 6519800
+TLCL_SHA256 = "c6c564db237ea1d5f5758c5a0df5d8c804041ef483585259687d04d9ecf2cd05"
+
+
+def check_tlcl(data):
+    actual_sha256 = hashlib.sha256(data).hexdigest()
+    if len(data) != TLCL_BYTES or actual_sha256 != TLCL_SHA256:
+        raise ValueError(
+            "TLCL-25.12A.pdf must remain the exact unchanged 25.12A download: "
+            f"expected {TLCL_BYTES} bytes and SHA-256 {TLCL_SHA256}, "
+            f"found {len(data)} bytes and {actual_sha256}"
+        )
+    return data
+
+
 def _asset_files():
     """Every committed asset, in sorted order, with its path under assets/."""
     found = []
@@ -64,16 +80,8 @@ def build(root):
     for rel, src in _asset_files():
         name = os.path.basename(rel)
         data = open(src, "rb").read()
-        if rel == "TLCL-25.12A.pdf":
-            expected_size = 6519800
-            expected_sha256 = "c6c564db237ea1d5f5758c5a0df5d8c804041ef483585259687d04d9ecf2cd05"
-            actual_sha256 = hashlib.sha256(data).hexdigest()
-            if len(data) != expected_size or actual_sha256 != expected_sha256:
-                raise ValueError(
-                    "TLCL-25.12A.pdf must remain the exact unchanged 25.12A download: "
-                    f"expected {expected_size} bytes and SHA-256 {expected_sha256}, "
-                    f"found {len(data)} bytes and {actual_sha256}"
-                )
+        if rel == TLCL_NAME:
+            check_tlcl(data)
         dest = out_path(root, *rel.split(os.sep))
         shutil.copyfile(src, dest)
         manifest.register(

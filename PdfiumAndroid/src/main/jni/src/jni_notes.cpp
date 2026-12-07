@@ -36,6 +36,11 @@ static bool getNoteAnnotationColor(FPDF_ANNOTATION annot,
     return false;
 }
 
+static bool isNeverListedSubtype(FPDF_ANNOTATION_SUBTYPE subtype) {
+    return subtype == FPDF_ANNOT_POPUP || subtype == FPDF_ANNOT_WIDGET || subtype == FPDF_ANNOT_LINK
+            || subtype == FPDF_ANNOT_UNKNOWN;
+}
+
 static bool isListedNoteAnnotation(FPDF_ANNOTATION annot) {
     FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
     if ((FPDFAnnot_GetFlags(annot) & FPDF_ANNOT_FLAG_HIDDEN) != 0) {
@@ -44,8 +49,7 @@ static bool isListedNoteAnnotation(FPDF_ANNOTATION annot) {
     if (subtype == FPDF_ANNOT_TEXT) {
         return true;
     }
-    if (subtype == FPDF_ANNOT_POPUP || subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_WIDGET
-            || subtype == FPDF_ANNOT_LINK || subtype == FPDF_ANNOT_UNKNOWN) {
+    if (subtype == FPDF_ANNOT_HIGHLIGHT || isNeverListedSubtype(subtype)) {
         return false;
     }
     if (!getAnnotWideString(annot, "MJSearch").empty() || !getAnnotWideString(annot, "MJGroup").empty()) {
@@ -132,6 +136,42 @@ JNI_FUNC(jint, PdfiumCore, nativeFirstPageWithNote)(JNI_ARGS, jlong docPtr, jint
         }
     }
     return -1;
+}
+
+static bool mayBeListedAnnotation(FPDF_ANNOTATION annot) {
+    if (annot == NULL) {
+        return true;
+    }
+    FPDF_ANNOTATION_SUBTYPE subtype = FPDFAnnot_GetSubtype(annot);
+    if (subtype == FPDF_ANNOT_HIGHLIGHT || subtype == FPDF_ANNOT_UNDERLINE || subtype == FPDF_ANNOT_TEXT) {
+        return true;
+    }
+    if (isNeverListedSubtype(subtype)) {
+        return false;
+    }
+    return !getAnnotWideString(annot, "Contents").empty();
+}
+
+JNI_FUNC(jboolean, PdfiumCore, nativePageMayHoldListedAnnotations)(JNI_ARGS, jlong docPtr, jint pageIndex) {
+    DocumentFile *doc = reinterpret_cast<DocumentFile*>(docPtr);
+    if (doc == NULL || doc->pdfDocument == NULL || FPDF_LoadPageWithoutContent == NULL) {
+        return JNI_TRUE;
+    }
+    FPDF_PAGE page = FPDF_LoadPageWithoutContent(doc->pdfDocument, pageIndex);
+    if (page == NULL) {
+        return JNI_TRUE;
+    }
+    bool mayHold = false;
+    int annotCount = FPDFPage_GetAnnotCount(page);
+    for (int i = 0; i < annotCount && !mayHold; i++) {
+        FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
+        mayHold = mayBeListedAnnotation(annot);
+        if (annot != NULL) {
+            FPDFPage_CloseAnnot(annot);
+        }
+    }
+    FPDF_ClosePage(page);
+    return mayHold ? JNI_TRUE : JNI_FALSE;
 }
 
 static bool isEditableNoteAnnotation(FPDF_ANNOTATION annot, const std::vector<FPDF_WCHAR>& group) {

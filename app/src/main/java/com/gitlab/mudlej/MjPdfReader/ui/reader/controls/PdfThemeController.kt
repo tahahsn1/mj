@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.reader.controls
 
 import android.content.Context
 import android.content.res.Configuration
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.gitlab.mudlej.MjPdfReader.R
@@ -71,9 +72,21 @@ class PdfThemeController(
         WindowChrome.show(activity, activity.window, activity.supportActionBar, pageBackgroundColor(activity, pref))
     }
 
-    fun applyPageCorners() {
-        val radius = if (pref.getRoundedPageCorners() && !isFullscreen()) activity.resources.getDimension(R.dimen.corner_small) else 0f
+    fun applyPageFrame() {
+        val framed = !pref.getRemovePageBorders() && !isFullscreen()
+        val radius = if (framed && pref.getRoundedPageCorners()) activity.resources.getDimension(R.dimen.corner_small) else 0f
         binding.pdfView.setPageCornerRadius(radius)
+        applyDeskMargin(if (framed) activity.resources.getDimensionPixelSize(R.dimen.reader_desk_margin) else 0)
+    }
+
+    private fun applyDeskMargin(margin: Int) {
+        val params = binding.pdfView.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (params.leftMargin == margin && params.rightMargin == margin) {
+            return
+        }
+        params.leftMargin = margin
+        params.rightMargin = margin
+        binding.pdfView.layoutParams = params
     }
 
     private fun applyPageToneColors(darkPages: Boolean) {
@@ -96,7 +109,7 @@ class PdfThemeController(
         val desk = pageBackgroundColor(activity, pref)
         binding.pdfView.setBackgroundColor(desk)
         binding.root.setBackgroundColor(desk)
-        applyPageCorners()
+        applyPageFrame()
         applyPageToneColors(darkTheme)
         colorizeUnlessFullscreen()
         if (reloadPages) {

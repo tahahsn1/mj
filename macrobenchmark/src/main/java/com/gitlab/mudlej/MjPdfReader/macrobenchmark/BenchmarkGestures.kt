@@ -5,16 +5,17 @@ package com.gitlab.mudlej.MjPdfReader.macrobenchmark
 import android.graphics.Rect
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
 object BenchmarkGestures {
     const val WAIT_TIMEOUT_MS = 20_000L
+    const val FIRST_RUN_SCREENS = 3
+    const val FIRST_RUN_SCREEN_WAIT_MS = 4_000L
     const val DRAG_STEPS = 30
     const val PINCH_PERCENT = 0.6f
-    const val PINCH_STEPS = 60
+    const val PINCH_SPEED_PX_PER_SECOND = 2500
 
     fun selector(resourceName: String): BySelector = By.res(BenchmarkTargets.PACKAGE, resourceName)
 
@@ -28,6 +29,17 @@ object BenchmarkGestures {
 
     fun UiDevice.awaitVisible(resourceName: String, timeoutMs: Long = WAIT_TIMEOUT_MS) {
         awaitObject(resourceName, timeoutMs)
+    }
+
+    fun UiDevice.awaitHome(timeoutMs: Long = WAIT_TIMEOUT_MS) {
+        val home = selector(BenchmarkTargets.HOME_TABS)
+        repeat(FIRST_RUN_SCREENS) {
+            if (wait(Until.hasObject(home), FIRST_RUN_SCREEN_WAIT_MS)) {
+                return
+            }
+            findObject(selector(BenchmarkTargets.INTRO_SKIP))?.click() ?: pressBack()
+        }
+        awaitVisible(BenchmarkTargets.HOME_TABS, timeoutMs)
     }
 
     fun UiDevice.awaitStableChildCount(
@@ -50,9 +62,9 @@ object BenchmarkGestures {
 
     fun UiDevice.flingContent(resourceName: String, times: Int) {
         repeat(times) {
-            val target = awaitObject(resourceName)
-            target.setGestureMargin(target.visibleBounds.width() / GESTURE_MARGIN_DIVISOR)
-            target.fling(Direction.DOWN, FLING_SPEED)
+            val bounds = awaitObject(resourceName).visibleBounds
+            swipe(bounds.centerX(), bounds.top + bounds.height() * 4 / 5,
+                bounds.centerX(), bounds.top + bounds.height() / 5, FLING_STEPS)
             waitForIdle()
         }
     }
@@ -69,13 +81,13 @@ object BenchmarkGestures {
 
     fun UiDevice.pinchOpenOn(resourceName: String) {
         val target = awaitObject(resourceName)
-        target.pinchOpen(PINCH_PERCENT, PINCH_STEPS)
+        target.pinchOpen(PINCH_PERCENT, PINCH_SPEED_PX_PER_SECOND)
         waitForIdle()
     }
 
     fun UiDevice.pinchCloseOn(resourceName: String) {
         val target = awaitObject(resourceName)
-        target.pinchClose(PINCH_PERCENT, PINCH_STEPS)
+        target.pinchClose(PINCH_PERCENT, PINCH_SPEED_PX_PER_SECOND)
         waitForIdle()
     }
 
@@ -105,8 +117,7 @@ object BenchmarkGestures {
         }
     }
 
-    private const val FLING_SPEED = 5000
-    private const val GESTURE_MARGIN_DIVISOR = 5
+    private const val FLING_STEPS = 5
     private const val DRAG_FRACTION = 4
     private const val PAGE_SWIPE_FAR_FRACTION = 0.85
     private const val PAGE_SWIPE_NEAR_FRACTION = 0.15

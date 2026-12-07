@@ -7,6 +7,8 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import android.graphics.PointF
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.suite.core.LayoutPasses
+import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -46,6 +48,42 @@ class SelectionHandleTest : SelectionTestCase() {
                 "the clipboard must carry the four words the drag covered",
                 "quick brown fox jumps",
                 copyAndReadClipboard(),
+            )
+        }
+    }
+
+    @Test
+    @TestId("SEL-76")
+    fun draggingAHandleAlongALineDoesNotLayOutTheReaderScreen() {
+        openLatin { _, page ->
+            driver.longPressWord(page, "quick")
+            SelectionCard.awaitShown()
+            val projection = driver.projection(page.pageIndex)
+            val afterBrown = SelectionTargets.caretJustAfter(page, page.rangeOf("brown"), projection)
+            val afterJumps = SelectionTargets.caretJustAfter(page, page.rangeOf("jumps"), projection)
+
+            val drag = driver.beginCaretDrag(SelectionHandle.END)
+            drag.moveCaretTo(afterBrown)
+            TestEnvironment.waitForIdleSync()
+
+            val layouts = LayoutPasses.start()
+            val startEnd = drag.state().selectionEnd!!
+            drag.moveCaretTo(afterJumps)
+            val grownEnd = drag.state().selectionEnd!!
+            drag.moveCaretTo(afterBrown)
+            drag.moveCaretTo(afterJumps)
+            val whileDragging = layouts.stop()
+            drag.release()
+
+            assertTrue(
+                "the drag must move the selection end past $startEnd but it reads $grownEnd",
+                grownEnd > startEnd,
+            )
+            assertEquals(
+                "moving a handle along one line laid the reader screen out again, which makes the selection " +
+                    "fall behind the finger: ${whileDragging.describe()}",
+                0,
+                whileDragging.passes,
             )
         }
     }

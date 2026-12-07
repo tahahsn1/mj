@@ -1,3 +1,20 @@
+* 3.2.2
+  * Speed:
+    * My Highlights and My Notes read a PDF once and then open right away, also after a new highlight or note is saved.
+    * The first read of a long PDF is faster too: pages without highlights or notes are skipped.
+    * Dragging a selection handle follows the finger without lag, and the zoom preview stays on the handle.
+    * Pages full of highlights with notes scroll smoothly.
+    * The card of a tapped highlight shows faster.
+  * Settings:
+    * Remove Page Borders drops the small margin beside the pages and the rounded page corners, as before version 3.2.
+  * Look:
+    * A new app icon: two sheets of paper on a blue tile with the lowercase mj, also on the themed icon, the About screen and the intro.
+  * Fixes:
+    * PDFs with very tall pages no longer crash the Library covers or Go To Page.
+    * PDFs with many fonts no longer run out of memory.
+    * The reader stays responsive to taps and long presses while a heavy page loads.
+  * Languages:
+    * MJ PDF is available in Korean.
 * 3.2.1
   * Fullscreen:
     * Each PDF keeps its own fullscreen settings: rotation, zoom lock with the zoom level, horizontal lock, Hide Margins and Auto Scroll.

@@ -12,9 +12,13 @@ object PdfExtractorDebug {
 
     private val liveCount = AtomicInteger(0)
     private val extractionCount = AtomicInteger(0)
+    private val annotationPageReadCount = AtomicInteger(0)
 
     @Volatile
     private var failPageNumber = NO_PAGE
+
+    @Volatile
+    private var fullAnnotationPageReads = false
 
     private val setupGateLock = Any()
     private var setupGate: SetupGate? = null
@@ -79,6 +83,29 @@ object PdfExtractorDebug {
             return
         }
         extractionCount.set(0)
+    }
+
+    fun annotationPageReads(): Int {
+        if (!BuildConfig.DEBUG) {
+            return 0
+        }
+        return annotationPageReadCount.get()
+    }
+
+    fun forcesFullAnnotationPageReads(): Boolean = BuildConfig.DEBUG && fullAnnotationPageReads
+
+    fun forceFullAnnotationPageReads(forced: Boolean) {
+        if (!BuildConfig.DEBUG) {
+            return
+        }
+        fullAnnotationPageReads = forced
+    }
+
+    fun onAnnotationPageRead() {
+        if (!BuildConfig.DEBUG) {
+            return
+        }
+        annotationPageReadCount.incrementAndGet()
     }
 
     fun failNextPageTextByNumber(pageNumber: Int) {

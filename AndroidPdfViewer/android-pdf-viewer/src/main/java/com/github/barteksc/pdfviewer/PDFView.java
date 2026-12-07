@@ -29,7 +29,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
-import android.graphics.DashPathEffect;
 import android.graphics.DrawFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
@@ -151,8 +150,7 @@ public class PDFView extends RelativeLayout {
     public static final float NORMAL_SCALE = 1.0f;
 
     private static final float HIGHLIGHT_HIT_TOLERANCE = 2.5f;
-    private static final float NOTE_UNDERLINE_DOT_DP = 1.5f;
-    private static final float NOTE_UNDERLINE_SPACING_DP = 3.5f;
+    private static final float NOTE_MARKER_REACH_DP = 3f;
 
     private static final int SEARCH_MATCH_COLOR = 0xFFFFE57F;
     private static final int CURRENT_SEARCH_MATCH_COLOR = 0xFFFF9632;
@@ -807,7 +805,7 @@ public class PDFView extends RelativeLayout {
 
     private final PorterDuffXfermode multiplyMode = new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY);
 
-    private final Path searchMatchPath = new Path();
+    private final RectUnion searchMatchShape = new RectUnion();
 
     private static volatile Boolean previewLowTierCache;
 
@@ -862,15 +860,17 @@ public class PDFView extends RelativeLayout {
 
     private Paint highlightAnnotationMultiplyPaint;
 
-    private final Path highlightAnnotationGroupPath = new Path();
+    private final RectUnion highlightAnnotationGroupShape = new RectUnion();
 
-    private Paint noteUnderlinePaint;
+    private float noteMarkerReachPx;
+    private float density;
+    private float[] waveStrokes = new float[256];
+    private final Rect waveClip = new Rect();
 
     private Paint underlinePaint;
 
     private Paint underlineWavePaint;
 
-    private final Path underlineWavePath = new Path();
     private final float[] underlineStart = new float[2];
     private final float[] underlineEnd = new float[2];
     private final float[] underlineAbove = new float[2];
@@ -1058,19 +1058,13 @@ public class PDFView extends RelativeLayout {
         searchMatchPaint.setStyle(Style.FILL);
         currentSearchMatchPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         currentSearchMatchPaint.setStyle(Style.FILL);
-        float density = getResources().getDisplayMetrics().density;
-        noteUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        noteUnderlinePaint.setStyle(Style.STROKE);
-        noteUnderlinePaint.setStrokeWidth(NOTE_UNDERLINE_DOT_DP * density);
-        noteUnderlinePaint.setStrokeCap(Paint.Cap.ROUND);
-        noteUnderlinePaint.setPathEffect(new DashPathEffect(
-                new float[]{0.01f, NOTE_UNDERLINE_SPACING_DP * density}, 0f));
+        density = getResources().getDisplayMetrics().density;
+        noteMarkerReachPx = NOTE_MARKER_REACH_DP * density;
         underlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         underlinePaint.setStyle(Style.FILL);
         underlineWavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         underlineWavePaint.setStyle(Style.STROKE);
-        underlineWavePaint.setStrokeCap(Paint.Cap.ROUND);
-        underlineWavePaint.setStrokeJoin(Paint.Join.ROUND);
+        underlineWavePaint.setStrokeCap(Paint.Cap.SQUARE);
         formFieldFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         formFieldFillPaint.setStyle(Style.FILL);
         formFieldFillPaint.setColor(FORM_FIELD_FILL_COLOR);
@@ -1896,8 +1890,7 @@ public class PDFView extends RelativeLayout {
         if (rects == null || rects.length == 0) {
             return;
         }
-        searchMatchPath.rewind();
-        boolean hasRect = false;
+        searchMatchShape.clear();
         for (Rect rect : rects) {
             if (rect == null) {
                 continue;
@@ -1913,12 +1906,9 @@ public class PDFView extends RelativeLayout {
             if (docRect == null) {
                 continue;
             }
-            searchMatchPath.addRect(docRect, Path.Direction.CW);
-            hasRect = true;
+            searchMatchShape.addOnPixels(docRect, currentXOffset, currentYOffset);
         }
-        if (hasRect) {
-            canvas.drawPath(searchMatchPath, paint);
-        }
+        searchMatchShape.drawOnPixels(canvas, paint, currentXOffset, currentYOffset);
     }
 
     private void drawSelectedHighlightAnnotation(Canvas canvas) {
@@ -2185,9 +2175,8 @@ public class PDFView extends RelativeLayout {
                 if (overlayPaint == null && !hasNote) {
                     continue;
                 }
-                highlightAnnotationGroupPath.rewind();
+                highlightAnnotationGroupShape.clear();
                 noteUnderlineRects.clear();
-                boolean hasRect = false;
                 for (PdfDocument.HighlightAnnotation annotation : members) {
                     RectF bounds = annotation.getBounds();
                     RectF docRect = pdfFile.pdfRectToDocument(
@@ -2201,12 +2190,11 @@ public class PDFView extends RelativeLayout {
                     if (docRect == null) {
                         continue;
                     }
-                    highlightAnnotationGroupPath.addRect(docRect, Path.Direction.CW);
+                    highlightAnnotationGroupShape.addOnPixels(docRect, currentXOffset, currentYOffset);
                     noteUnderlineRects.add(docRect);
-                    hasRect = true;
                 }
-                if (hasRect && overlayPaint != null) {
-                    canvas.drawPath(highlightAnnotationGroupPath, overlayPaint);
+                if (overlayPaint != null) {
+                    highlightAnnotationGroupShape.drawOnPixels(canvas, overlayPaint, currentXOffset, currentYOffset);
                 }
                 if (hasNote) {
                     drawNoteUnderlines(canvas, members.get(0).getColor());
@@ -2221,7 +2209,6 @@ public class PDFView extends RelativeLayout {
         }
         boolean hasNote = HighlightNoteMarker.groupHasNote(members);
         underlinePaint.setColor(UnderlineMarker.color(members.get(0).getColor(), nightMode));
-        float density = getResources().getDisplayMetrics().density;
         for (PdfDocument.HighlightAnnotation annotation : members) {
             RectF bounds = annotation.getBounds();
             if (bounds == null
@@ -2243,28 +2230,37 @@ public class PDFView extends RelativeLayout {
             if (!hasNote) {
                 canvas.drawRect(0f, -width, length, 0f, underlinePaint);
             } else {
-                float centerY = width / 2f;
-                float[] segments = UnderlineMarker.waveSegments(0f, length, centerY, width);
-                underlineWavePath.rewind();
-                underlineWavePath.moveTo(0f, centerY);
-                for (int i = 0; i + 3 < segments.length; i += 4) {
-                    underlineWavePath.quadTo(segments[i], segments[i + 1], segments[i + 2], segments[i + 3]);
-                }
-                underlineWavePaint.setColor(underlinePaint.getColor());
-                underlineWavePaint.setStrokeWidth(width);
-                canvas.drawPath(underlineWavePath, underlineWavePaint);
+                drawWave(canvas, 0f, length, width / 2f, width, underlinePaint.getColor());
             }
             canvas.restore();
         }
     }
 
     private void drawNoteUnderlines(Canvas canvas, int highlightColor) {
-        noteUnderlinePaint.setColor(HighlightNoteMarker.underlineColor(highlightColor, nightMode));
-        float offset = noteUnderlinePaint.getStrokeWidth();
+        int color = HighlightNoteMarker.underlineColor(highlightColor, nightMode);
         for (RectF rect : noteUnderlineRects) {
-            float y = rect.bottom + offset;
-            canvas.drawLine(rect.left + offset, y, rect.right - offset, y, noteUnderlinePaint);
+            float width = UnderlineMarker.width(rect.height(), density);
+            drawWave(canvas, rect.left, rect.right, rect.bottom - width, width, color);
         }
+    }
+
+    private void drawWave(Canvas canvas, float left, float right, float centerY, float width, int color) {
+        if (!canvas.getClipBounds(waveClip)) {
+            return;
+        }
+        float visibleLeft = waveClip.left - width;
+        float visibleRight = waveClip.right + width;
+        int values = UnderlineMarker.waveStrokeValues(left, right, visibleLeft, visibleRight, width);
+        if (values == 0) {
+            return;
+        }
+        if (waveStrokes.length < values) {
+            waveStrokes = new float[values];
+        }
+        UnderlineMarker.waveStrokes(waveStrokes, 0, left, right, visibleLeft, visibleRight, centerY, width);
+        underlineWavePaint.setColor(color);
+        underlineWavePaint.setStrokeWidth(width);
+        canvas.drawLines(waveStrokes, 0, values, underlineWavePaint);
     }
 
     private Paint highlightOverlayPaint(PdfDocument.HighlightAnnotation annotation) {
@@ -3325,7 +3321,7 @@ public class PDFView extends RelativeLayout {
         }
         PointF point = pdfFile.documentToPdf(page, getZoom(), docX, docY);
         PointF noteReach = pdfFile.documentToPdf(page, getZoom(), docX,
-                docY + 2f * noteUnderlinePaint.getStrokeWidth());
+                docY + noteMarkerReachPx);
         float noteTolerance = HIGHLIGHT_HIT_TOLERANCE
                 + Math.abs(noteReach.x - point.x) + Math.abs(noteReach.y - point.y);
         PdfDocument.HighlightAnnotation hit = HighlightHitTesting.findHighlightAnnotationAt(
@@ -3944,6 +3940,10 @@ public class PDFView extends RelativeLayout {
             return false;
         }
         return pdfFile.saveDecryptedCopy(outputFile);
+    }
+
+    public boolean isDraggingSelectionHandle() {
+        return textSelectionManager != null && textSelectionManager.isDraggingHandle();
     }
 
     public void clearTextSelection() {

@@ -12,6 +12,8 @@ BUDGETS_SOURCE = os.path.join(
     "MjPdfReader", "macrobenchmark", "PerfBudgets.kt",
 )
 
+BENCHMARK_SOURCES = os.path.dirname(BUDGETS_SOURCE)
+
 STARTUP_METRIC = "timeToInitialDisplayMs"
 FRAME_DURATION_METRIC = "frameDurationCpuMs"
 FRAME_OVERRUN_METRIC = "frameOverrunMs"
@@ -94,6 +96,22 @@ def load_budgets(path):
     return Budgets(startup, frames, ratios)
 
 
+def ignored_benchmarks(directory):
+    ignored = {}
+    if not os.path.isdir(directory):
+        return ignored
+    for name in sorted(os.listdir(directory)):
+        if not name.endswith(".kt"):
+            continue
+        with open(os.path.join(directory, name), encoding="utf-8") as source:
+            text = source.read()
+        for reason, method in re.findall(
+            r'@Ignore\("([^"]*)"\)(?:\s*@\w+(?:\([^)]*\))?)*\s*fun (\w+)', text
+        ):
+            ignored[method] = reason
+    return ignored
+
+
 def find_reports(target):
     if os.path.isfile(target):
         return [target]
@@ -124,9 +142,17 @@ def metric_value(entry, metric, key):
 
 
 class Report:
-    def __init__(self):
+    def __init__(self, ignored=None):
         self.checks = []
         self.problems = []
+        self.ignored = ignored or {}
+        self.skipped = []
+
+    def missing(self, method):
+        if method in self.ignored:
+            self.skipped.append((method, self.ignored[method]))
+        else:
+            self.problems.append("%s: no result in the benchmark report" % method)
 
     def check(self, label, observed, limit, unit="ms"):
         if observed is None:
@@ -147,7 +173,7 @@ def check_absolute(report, benchmarks, budgets):
     for method, budget_name in sorted(STARTUP_BENCHMARKS.items()):
         entry = benchmarks.get(method)
         if entry is None:
-            report.note_problem("%s: no result in the benchmark report" % method)
+            report.missing(method)
             continue
         budget = budgets.startup[budget_name]
         report.check(
@@ -159,7 +185,7 @@ def check_absolute(report, benchmarks, budgets):
     for method, budget_name in sorted(FRAME_BENCHMARKS.items()):
         entry = benchmarks.get(method)
         if entry is None:
-            report.note_problem("%s: no result in the benchmark report" % method)
+            report.missing(method)
             continue
         budget = budgets.frames[budget_name]
         label = "%s %s" % (budget["id"], method)
@@ -285,6 +311,11 @@ def main():
         help="path to PerfBudgets.kt, the single source of every budget number",
     )
     parser.add_argument(
+        "--sources",
+        default=BENCHMARK_SOURCES,
+        help="the macrobenchmark sources; a benchmark marked @Ignore there is listed as skipped, not missing",
+    )
+    parser.add_argument(
         "--report-only",
         action="store_true",
         help="print the comparison and exit zero even on a breach",
@@ -304,7 +335,7 @@ def main():
     if not benchmarks:
         raise SystemExit("The report at %s carries no benchmarks." % ", ".join(paths))
 
-    report = Report()
+    report = Report(ignored_benchmarks(arguments.sources))
     check_absolute(report, benchmarks, budgets)
     check_relations(report, benchmarks, budgets)
     check_for_unmapped(report, benchmarks)
@@ -315,12 +346,15 @@ def main():
             "PASS" if ok else "FAIL", width, label, observed, unit, limit, unit,
         ))
 
+    for method, reason in report.skipped:
+        print("SKIP %s is marked @Ignore: %s" % (method, reason))
+
     for test_id, reason in sorted(UNIMPLEMENTED_VARIATIONS.items()):
         print("NOTE %s carries a variation that is not implemented: %s" % (test_id, reason))
 
     print()
-    print("%d comparisons, %d problems, from %s" % (
-        len(report.checks), len(report.problems), ", ".join(paths),
+    print("%d comparisons, %d skipped, %d problems, from %s" % (
+        len(report.checks), len(report.skipped), len(report.problems), ", ".join(paths),
     ))
     for problem in report.problems:
         print("  %s" % problem)

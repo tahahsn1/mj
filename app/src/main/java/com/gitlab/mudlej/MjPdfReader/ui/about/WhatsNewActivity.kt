@@ -102,9 +102,10 @@ class WhatsNewActivity : AppCompatActivity() {
         Section(
             R.string.whats_new_section_update,
             listOf(
-                Change(R.drawable.ic_fullscreen_grey, R.string.whats_new_fullscreen_memory_title, R.string.whats_new_fullscreen_memory_body),
-                Change(R.drawable.ic_sort, R.string.whats_new_newest_first_title, R.string.whats_new_newest_first_body),
-                Change(R.drawable.ic_refresh, R.string.whats_new_one_scan_title, R.string.whats_new_one_scan_body),
+                Change(R.drawable.ic_highlight, R.string.whats_new_fast_lists_title, R.string.whats_new_fast_lists_body),
+                Change(R.drawable.ic_text, R.string.whats_new_smooth_selection_title, R.string.whats_new_smooth_selection_body),
+                Change(R.drawable.ic_display_settings, R.string.whats_new_page_borders_title, R.string.whats_new_page_borders_body),
+                Change(R.drawable.ic_translate, R.string.whats_new_korean_icon_title, R.string.whats_new_korean_icon_body),
                 Change(R.drawable.info_icon, R.string.whats_new_update_fixes_title, R.string.whats_new_update_fixes_body),
             ),
         ),

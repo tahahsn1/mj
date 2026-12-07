@@ -49,6 +49,8 @@ object ListsFixtures {
 
     const val HUGE_PAGES = 600
     const val HUGE_GROUPS = 400
+    const val HUGE_ANNOTATED_PAGES = 100
+    const val RICH_ANNOTATED_PAGES = 5
 
     const val PART_ONE = "Part One"
     const val PART_ONE_ALLOCATION = "Part One ▶ Allocation"

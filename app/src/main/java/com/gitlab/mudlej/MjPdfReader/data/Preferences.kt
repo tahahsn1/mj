@@ -151,6 +151,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val screenOnKey = "screenOn"
         const val spaceBetweenPagesKey = "spaceBetweenPages"
         const val roundedPageCornersKey = "roundedPageCorners"
+        const val removePageBordersKey = "removePageBorders"
         const val hideDelayKey = "hideDelay"
         const val partSizeKey = "partSize"
         const val maxZoomKey = "maxZoom"
@@ -268,6 +269,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val screenOnDefault = false
         const val spaceBetweenPagesDefault = true
         const val roundedPageCornersDefault = true
+        const val removePageBordersDefault = false
         const val hideDelayDefault = 3000
         const val spacingDefault = 10           // in dp
         const val minZoomDefault = 0.5f         //0.5f
@@ -375,7 +377,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 pageFlingKey, browserScrollModeKey, singlePageModeKey, turnPageByMouseButtonsKey, pdfDarkThemeKey,
                 keepImageColorsInDarkThemeKey,
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
-                spaceBetweenPagesKey, roundedPageCornersKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
+                spaceBetweenPagesKey, roundedPageCornersKey, removePageBordersKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
                 turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
                 alwaysHideMarginsKey, bottomBarEnabledKey, hideButtonsLabelsKey,
@@ -476,6 +478,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getScreenOn() = safeGetBoolean(screenOnKey, screenOnDefault)
     fun getSpaceBetweenPages() = safeGetBoolean(spaceBetweenPagesKey, spaceBetweenPagesDefault)
     fun getRoundedPageCorners() = safeGetBoolean(roundedPageCornersKey, roundedPageCornersDefault)
+    fun getRemovePageBorders() = safeGetBoolean(removePageBordersKey, removePageBordersDefault)
     fun getHideDelay() = safeGetInt(hideDelayKey, hideDelayDefault)
     fun getPartSize() = safeGetFloat(partSizeKey, partSizeDefault)
 

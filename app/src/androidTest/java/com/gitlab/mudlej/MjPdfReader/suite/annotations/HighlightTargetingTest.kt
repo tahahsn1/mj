@@ -4,11 +4,13 @@ package com.gitlab.mudlej.MjPdfReader.suite.annotations
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import android.graphics.PointF
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.GestureLayouts
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.seed.SettingsSeeder
@@ -274,9 +276,53 @@ class HighlightTargetingTest : AnnotationTestCase() {
         }
     }
 
+    @Test
+    @TestId("ANN-92")
+    fun scrollingWhileAHighlightCardIsShowingDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        openReader(AnnotationFixtures.MJ_AUTHORED) { _, _ ->
+            tapPdfRect(AnnotationFixtures.singleLineRect)
+            AnnotationCard.awaitShown()
+            val before = reader.awaitMotionSettled()
+
+            val origin = selection.readerViewOriginOnScreen()
+            val width = before.viewWidth!!.toFloat()
+            val height = before.viewHeight!!.toFloat()
+            fun at(fractionY: Float) = PointF(origin.x + width * SCROLL_X_FRACTION, origin.y + height * fractionY)
+            var cardShownWhileCounting = false
+            var offsetWhileCounting: Float? = null
+            val layouts = GestureLayouts.drag(
+                from = at(SCROLL_FROM_FRACTION),
+                engage = at(SCROLL_ENGAGE_FRACTION),
+                legs = listOf(at(SCROLL_FAR_FRACTION), at(SCROLL_BACK_FRACTION)),
+            ) {
+                cardShownWhileCounting = AnnotationCard.isShown()
+                offsetWhileCounting = reader.readState().offsetY
+            }
+
+            assertTrue("the highlight card must still be showing when counting stops", cardShownWhileCounting)
+            assertTrue(
+                "the drag must scroll the page, read ${before.offsetY} then $offsetWhileCounting",
+                offsetWhileCounting!! < before.offsetY!! - SCROLL_MIN_TRAVEL_PX,
+            )
+            assertEquals(
+                "scrolling with a highlight card showing laid the reader screen out again: ${layouts.describe()}",
+                0,
+                layouts.passes,
+            )
+        }
+    }
+
     private fun string(resId: Int): String = TestEnvironment.targetContext.getString(resId)
 
     private companion object {
         const val LONG_HIDE_DELAY_MS = 60_000
+        const val SCROLL_X_FRACTION = 0.5f
+        const val SCROLL_FROM_FRACTION = 0.6f
+        const val SCROLL_ENGAGE_FRACTION = 0.55f
+        const val SCROLL_FAR_FRACTION = 0.15f
+        const val SCROLL_BACK_FRACTION = 0.3f
+        const val SCROLL_MIN_TRAVEL_PX = 100f
     }
 }

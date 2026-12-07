@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CLI_PATH = PROJECT_ROOT / "build_dependencies.py"
 BUILD_STAGES = (
     "build_pdfium_from_source", "fetch_prebuilt_pdfium", "build_libpng_libs",
-    "build_freetype_libs", "copy_shared_cpp_libs", "build_native_code",
+    "build_freetype_libs", "copy_shared_cpp_libs", "stamp_dependency_libraries", "build_native_code",
 )
 
 
@@ -59,7 +59,7 @@ class CliTests(unittest.TestCase):
         self.stderr = self.enterContext(redirect_stderr(io.StringIO()))
         self.events = []
         for name in BUILD_STAGES:
-            def record(arches, stage=name):
+            def record(arches, stage=name, **_):
                 self.events.append((stage, list(arches), Path.cwd()))
                 if stage == "build_native_code":
                     os.chdir(self.stage_cwd)
@@ -209,7 +209,8 @@ class CliTests(unittest.TestCase):
                         self.cli.main()
                 expected = ["build_native_code"]
                 if pdfium_stage:
-                    expected = [pdfium_stage, "build_libpng_libs", "build_freetype_libs", "copy_shared_cpp_libs", *expected]
+                    expected = [pdfium_stage, "build_libpng_libs", "build_freetype_libs", "copy_shared_cpp_libs",
+                                "stamp_dependency_libraries", *expected]
                 self.assertEqual(self.events, [
                     (stage, arches, PROJECT_ROOT / "build_dependencies") for stage in expected
                 ])
@@ -238,7 +239,8 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(Path.cwd(), self.caller)
                 expected = ["build_pdfium_from_source"]
                 if stage == "build_native_code":
-                    expected.extend(["build_libpng_libs", "build_freetype_libs", "copy_shared_cpp_libs", stage])
+                    expected.extend(["build_libpng_libs", "build_freetype_libs", "copy_shared_cpp_libs",
+                                     "stamp_dependency_libraries", stage])
                 self.assertEqual(self.events, [
                     (name, [Arch.arm64], PROJECT_ROOT / "build_dependencies") for name in expected
                 ])

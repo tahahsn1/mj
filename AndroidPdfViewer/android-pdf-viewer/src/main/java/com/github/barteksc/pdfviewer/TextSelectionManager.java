@@ -1,7 +1,6 @@
 package com.github.barteksc.pdfviewer;
 
 import android.graphics.Canvas;
-import android.graphics.CornerPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PointF;
@@ -22,7 +21,6 @@ import java.util.List;
 final class TextSelectionManager {
 
     private static final int DEFAULT_SELECTION_COLOR = 0x663F51B5;
-    private static final float SELECTION_CORNER_DP = 2f;
     private static final float HANDLE_OUTLINE_DP = 1.5f;
     private static final float HANDLE_SHADOW_RADIUS_DP = 2f;
     private static final float HANDLE_SHADOW_OFFSET_DP = 1f;
@@ -46,7 +44,7 @@ final class TextSelectionManager {
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handleOutlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path selectionPath = new Path();
+    private final RectUnion selectionShape = new RectUnion();
     private final Path runPath = new Path();
     private final Path handlePath = new Path();
     private final float[] boxScratch = new float[4];
@@ -59,7 +57,6 @@ final class TextSelectionManager {
     private final float handleHitTolerancePx;
 
     private int selectionColor;
-    private float[] selectionPathEdges = new float[0];
     private boolean enabled;
     private TextSelection selection;
     private int selectionCharCount;
@@ -82,7 +79,6 @@ final class TextSelectionManager {
         initialHitTolerancePx = INITIAL_HIT_TOLERANCE_DP * density;
         handleHitTolerancePx = HANDLE_HIT_TOLERANCE_DP * density;
         selectionPaint.setStyle(Paint.Style.FILL);
-        selectionPaint.setPathEffect(new CornerPathEffect(SELECTION_CORNER_DP * density));
         handlePaint.setStyle(Paint.Style.FILL);
         handlePaint.setShadowLayer(
                 HANDLE_SHADOW_RADIUS_DP * density, 0f, HANDLE_SHADOW_OFFSET_DP * density, HANDLE_SHADOW_COLOR);
@@ -146,32 +142,6 @@ final class TextSelectionManager {
                 }
             }
         }
-    }
-
-    static boolean matchesEdges(List<RectF> rects, float[] edges) {
-        if (edges.length != rects.size() * 4) {
-            return false;
-        }
-        for (int i = 0; i < rects.size(); i++) {
-            RectF rect = rects.get(i);
-            if (rect.left != edges[i * 4] || rect.top != edges[i * 4 + 1]
-                    || rect.right != edges[i * 4 + 2] || rect.bottom != edges[i * 4 + 3]) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    static float[] edgesOf(List<RectF> rects) {
-        float[] edges = new float[rects.size() * 4];
-        for (int i = 0; i < rects.size(); i++) {
-            RectF rect = rects.get(i);
-            edges[i * 4] = rect.left;
-            edges[i * 4 + 1] = rect.top;
-            edges[i * 4 + 2] = rect.right;
-            edges[i * 4 + 3] = rect.bottom;
-        }
-        return edges;
     }
 
     static int selectionFill(int color, boolean darkPage) {
@@ -554,18 +524,15 @@ final class TextSelectionManager {
             }
         }
         joinLineGaps(selectionDocRects);
-        if (!matchesEdges(selectionDocRects, selectionPathEdges)) {
-            selectionPath.rewind();
-            for (RectF docRect : selectionDocRects) {
-                runPath.rewind();
-                runPath.addRect(docRect, Path.Direction.CW);
-                selectionPath.op(runPath, Path.Op.UNION);
-            }
-            selectionPathEdges = edgesOf(selectionDocRects);
-        }
         if (!selectionDocRects.isEmpty()) {
+            float offsetX = pdfView.getCurrentXOffset();
+            float offsetY = pdfView.getCurrentYOffset();
+            selectionShape.clear();
+            for (RectF docRect : selectionDocRects) {
+                selectionShape.addOnPixels(docRect, offsetX, offsetY);
+            }
             selectionPaint.setColor(selectionFill(selectionColor, pdfView.isNightModeEnabled()));
-            canvas.drawPath(selectionPath, selectionPaint);
+            selectionShape.drawOnPixels(canvas, selectionPaint, offsetX, offsetY);
         }
         drawHandles(canvas, zoom);
     }
@@ -727,6 +694,7 @@ final class TextSelectionManager {
     private void endHandleDrag() {
         dragging = Handle.NONE;
         dismissMagnifier();
+        notifyChanged();
         pdfView.publishDebugState();
     }
 

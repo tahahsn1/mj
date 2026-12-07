@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.suite.navigation
 
 import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
+import android.graphics.PointF
 import android.view.View
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
@@ -16,6 +17,7 @@ import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
+import com.gitlab.mudlej.MjPdfReader.suite.core.GestureLayouts
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
@@ -109,6 +111,43 @@ class ScrollHandleTest {
             val top = reader.awaitMotionSettled()
             assertEquals("the top of the handle track must reach the first page", 0 as Int?, top.page)
             assertEquals("the top of the handle track must reach the document start", 0f, top.offsetY ?: Float.NaN, 0.5f)
+        }
+    }
+
+    @Test
+    @TestId("NAV-56")
+    fun draggingTheScrollHandleDoesNotLayOutTheReaderScreen() {
+        SettingsSeeder.seed(Preferences.hideDelayKey, LONG_HIDE_DELAY_MS)
+
+        launch(NavigationFixtures.LARGE).use {
+            navigation.awaitReady()
+            navigation.showReaderChrome()
+            navigation.awaitScrollHandleVisible()
+
+            val handle = navigation.scrollHandleBounds()
+            val page = ReaderRobot.pdfViewBounds()
+            val x = handle.exactCenterX()
+            val from = PointF(x, handle.exactCenterY())
+            var pageWhileCounting: Int? = null
+            val layouts = GestureLayouts.drag(
+                from = from,
+                engage = PointF(x, from.y + HANDLE_ENGAGE_PX),
+                legs = listOf(
+                    PointF(x, page.top + page.height() * HANDLE_FAR_FRACTION),
+                    PointF(x, page.top + page.height() * HANDLE_BACK_FRACTION),
+                ),
+            ) { pageWhileCounting = reader.readState().page }
+            reader.awaitMotionSettled()
+
+            assertTrue(
+                "the handle drag must move through the document, read page $pageWhileCounting",
+                (pageWhileCounting ?: 0) > 0,
+            )
+            assertEquals(
+                "dragging the scroll handle laid the reader screen out again: ${layouts.describe()}",
+                0,
+                layouts.passes,
+            )
         }
     }
 
@@ -214,5 +253,8 @@ class ScrollHandleTest {
         const val MIDDLE_UPPER = 0.6f
         const val LONG_HIDE_DELAY_MS = 120_000
         const val RATIO_TOLERANCE = 0.002f
+        const val HANDLE_ENGAGE_PX = 60f
+        const val HANDLE_FAR_FRACTION = 0.6f
+        const val HANDLE_BACK_FRACTION = 0.3f
     }
 }

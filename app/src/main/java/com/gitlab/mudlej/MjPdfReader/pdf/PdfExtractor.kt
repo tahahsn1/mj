@@ -20,6 +20,11 @@ class PageTextInputs(
     val hasObjectRegions: Boolean,
 )
 
+data class PageAnnotations(
+    val highlights: List<PdfDocument.HighlightAnnotation>,
+    val notes: List<PdfDocument.PageNote>,
+)
+
 class PdfExtractor(
     private val pdfiumCore: PdfiumCore,
     private val pdfDocument: PdfDocument
@@ -283,23 +288,43 @@ class PdfExtractor(
         }
     }
 
-    fun getPageNotes(pageIndex: Int): List<PdfDocument.PageNote> {
+    fun getPageAnnotations(pageIndex: Int): PageAnnotations? {
+        if (!PdfExtractorDebug.forcesFullAnnotationPageReads() && !pageMayHoldListedAnnotations(pageIndex)) {
+            return PageAnnotations(listOf(), listOf())
+        }
         var opened = false
         try {
-            pdfiumCore.openPage(pdfDocument, pageIndex)
-            opened = true
+            opened = pdfiumCore.openPage(pdfDocument, pageIndex) != 0L
         }
         catch (throwable: Throwable) {
-            Log.e(TAG, "getPageNotes: failed to open page $pageIndex", throwable)
-            return listOf()
+            Log.e(TAG, "getPageAnnotations: failed to open page $pageIndex", throwable)
+            return null
         }
+        if (!opened) {
+            Log.e(TAG, "getPageAnnotations: failed to open page $pageIndex")
+            return null
+        }
+        PdfExtractorDebug.onAnnotationPageRead()
         return try {
-            pdfiumCore.getPageNotes(pdfDocument, pageIndex)
+            PageAnnotations(
+                highlights = pdfiumCore.getHighlightAnnotations(pdfDocument, pageIndex),
+                notes = pdfiumCore.getPageNotes(pdfDocument, pageIndex),
+            )
         }
         finally {
             if (opened) {
                 pdfiumCore.closePage(pdfDocument, pageIndex)
             }
+        }
+    }
+
+    private fun pageMayHoldListedAnnotations(pageIndex: Int): Boolean {
+        return try {
+            pdfiumCore.pageMayHoldListedAnnotations(pdfDocument, pageIndex)
+        }
+        catch (throwable: Throwable) {
+            Log.e(TAG, "pageMayHoldListedAnnotations: failed on page $pageIndex", throwable)
+            true
         }
     }
 
@@ -313,6 +338,7 @@ class PdfExtractor(
             Log.e(TAG, "getPageHighlights: failed to open page $pageIndex", throwable)
             return listOf()
         }
+        PdfExtractorDebug.onAnnotationPageRead()
         return try {
             pdfiumCore.getHighlightAnnotations(pdfDocument, pageIndex)
         }
