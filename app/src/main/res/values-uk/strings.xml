@@ -474,7 +474,7 @@
     <string name="history_origin_dwell">Зупинити читання</string>
     <string name="history_origin_visited">Відвідано</string>
     <string name="history_current_page">Поточна сторінка</string>
-    <string name="search_result_counter">%1$d/%2$d</string>
+    <string name="search_result_counter">%1$d / %2$d</string>
     <string name="add_bookmark">Сторінка закладки</string>
     <string name="remove_bookmark">Видалити закладку</string>
     <string name="no_user_bookmarks">Закладок ще немає.\nВикористовуйте дію «Закладка» у переглядачі, щоб зберегти розташування сторінок.</string>
@@ -751,7 +751,7 @@
     <string name="text_mode_loading_page">Завантаження сторінки…</string>
     <string name="text_mode_previous_short">Попередня</string>
     <string name="text_mode_next_short">Наступна</string>
-    <string name="text_mode_page_counter">%1$d/%2$d</string>
+    <string name="text_mode_page_counter">%1$d / %2$d</string>
     <string name="text_mode_table_short">Таблиця</string>
     <string name="text_mode_settings_short">Налаштування</string>
     <string name="text_mode_pdf_short">PDF</string>
@@ -976,7 +976,7 @@
         <item quantity="many">%d сторінок</item>
         <item quantity="other">%d сторінки</item>
     </plurals>
-    <string name="home_percent_position_template">%1$d%% · %2$d/%3$d</string>
+    <string name="home_percent_position_template">%1$d%% · %2$d / %3$d</string>
     <string name="home_last_opened">Останнє відкриття: %1$s</string>
     <string name="home_relative_today">Сьогодні</string>
     <string name="home_relative_yesterday">Вчора</string>
