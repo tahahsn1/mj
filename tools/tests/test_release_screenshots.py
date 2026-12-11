@@ -56,6 +56,25 @@ class ScreenshotTest(unittest.TestCase):
         self.assertTrue(any("de-DE has phone screenshots but no store listing" in problem for problem in problems))
         self.assertTrue(any("de-DE has 1 phone screenshots" in problem for problem in problems))
 
+    def icon(self, language: str, data: bytes) -> None:
+        folder = self.fastlane / language / "images"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / screenshots.ICON_FILE).write_bytes(data)
+
+    def test_a_512_png_icon_passes(self):
+        self.icon("en-US", png(512, 512, 6))
+        self.assertEqual(screenshots.icon_problems(self.fastlane), [])
+
+    def test_a_wrong_size_jpeg_or_large_icon_fails(self):
+        self.icon("en-US", png(432, 432))
+        self.icon("de-DE", jpeg(512, 512))
+        self.icon("fr-FR", png(512, 512) + bytes(screenshots.ICON_MAXIMUM_BYTES))
+        problems = screenshots.icon_problems(self.fastlane)
+        self.assertEqual(len(problems), 3, problems)
+        self.assertTrue(any(problem.startswith("en-US icon.png: Play wants a 512x512 PNG") for problem in problems))
+        self.assertTrue(any(problem.startswith("de-DE icon.png: Play wants a 512x512 PNG") for problem in problems))
+        self.assertTrue(any(problem.startswith("fr-FR icon.png: is") for problem in problems))
+
     def test_upload_only_when_the_set_changed(self):
         self.shots("en-US", {"01.png": png(1440, 2880), "02.png": png(1440, 2881)})
         paths = screenshots.screenshot_paths(self.fastlane / "en-US")
