@@ -398,6 +398,10 @@
     <string name="reading_section_session">Session</string>
     <string name="appearance_section_theme">Thème</string>
     <string name="color_theme_title">Thème de couleurs</string>
+    <string name="app_icon_title">Icône de l\'application</string>
+    <string name="app_icon_current">Actuelle</string>
+    <string name="app_icon_version">Version %1$s</string>
+    <string name="app_icon_summary">Certains lanceurs retirent MJ PDF de l\'écran d\'accueil lorsque l\'icône change.</string>
     <string name="color_theme_dynamic">Dynamique</string>
     <string name="color_theme_ruby">Rubis</string>
     <string name="color_theme_sunset">Couchant</string>

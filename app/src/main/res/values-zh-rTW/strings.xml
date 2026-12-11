@@ -398,6 +398,10 @@
     <string name="reading_section_session">工作階段</string>
     <string name="appearance_section_theme">主題</string>
     <string name="color_theme_title">配色主題</string>
+    <string name="app_icon_title">應用程式圖示</string>
+    <string name="app_icon_current">目前</string>
+    <string name="app_icon_version">版本 %1$s</string>
+    <string name="app_icon_summary">某些啟動器在圖示變更後會將 MJ PDF 從主畫面移除。</string>
     <string name="color_theme_dynamic">動態</string>
     <string name="color_theme_ruby">紅寶石</string>
     <string name="color_theme_sunset">日落</string>

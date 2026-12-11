@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Mudlej. License is GPLv3. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_v32_shadow0" />
+    <item android:drawable="@drawable/ic_launcher_v32_card0" />
+    <item android:drawable="@drawable/ic_launcher_v32_shadow1" />
+    <item android:drawable="@drawable/ic_launcher_v32_card1" />
+    <item android:drawable="@drawable/ic_launcher_v32_shadow2" />
+    <item android:drawable="@drawable/ic_launcher_v32_card2" />
+</layer-list>

@@ -398,6 +398,10 @@
     <string name="reading_section_session">Oturum</string>
     <string name="appearance_section_theme">Tema</string>
     <string name="color_theme_title">Renk Teması</string>
+    <string name="app_icon_title">Uygulama Simgesi</string>
+    <string name="app_icon_current">Geçerli</string>
+    <string name="app_icon_version">Sürüm %1$s</string>
+    <string name="app_icon_summary">Bazı başlatıcılar simge değiştiğinde MJ PDF\'yi ana ekrandan kaldırır.</string>
     <string name="color_theme_dynamic">Dinamik</string>
     <string name="color_theme_ruby">Yakut</string>
     <string name="color_theme_sunset">Gün Batımı</string>

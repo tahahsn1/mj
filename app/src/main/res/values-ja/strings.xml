@@ -397,6 +397,10 @@
     <string name="reading_section_session">読書中の動作</string>
     <string name="appearance_section_theme">テーマ</string>
     <string name="color_theme_title">カラーテーマ</string>
+    <string name="app_icon_title">アプリアイコン</string>
+    <string name="app_icon_current">現在</string>
+    <string name="app_icon_version">バージョン %1$s</string>
+    <string name="app_icon_summary">一部のランチャーでは、アイコンを変更すると MJ PDF がホーム画面から削除されます。</string>
     <string name="color_theme_dynamic">ダイナミック</string>
     <string name="color_theme_ruby">ルビー</string>
     <string name="color_theme_sunset">サンセット</string>

@@ -398,6 +398,10 @@
     <string name="reading_section_session">Sessie</string>
     <string name="appearance_section_theme">Thema</string>
     <string name="color_theme_title">Kleurthema</string>
+    <string name="app_icon_title">App-pictogram</string>
+    <string name="app_icon_current">Huidig</string>
+    <string name="app_icon_version">Versie %1$s</string>
+    <string name="app_icon_summary">Sommige launchers verwijderen MJ PDF van het startscherm wanneer het pictogram verandert.</string>
     <string name="color_theme_dynamic">Dynamisch</string>
     <string name="color_theme_ruby">Robijn</string>
     <string name="color_theme_sunset">Avondrood</string>

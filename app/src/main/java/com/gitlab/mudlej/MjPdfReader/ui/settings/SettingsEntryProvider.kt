@@ -7,7 +7,10 @@ import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableAction
 
-internal class SettingsEntryProvider(private val preferences: Preferences) {
+internal class SettingsEntryProvider(
+    private val preferences: Preferences,
+    private val launcherIconsAvailable: Boolean = LauncherIcons.available,
+) {
 
     fun entries(): List<SettingEntry> {
         return listOf(
@@ -96,6 +99,7 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
                 pdfPagesThemePreference(breadcrumb = breadcrumb)
             },
             colorThemeEntry(),
+        ) + listOfNotNull(appIconEntry()) + listOf(
             switchEntry(
                 page = SettingsPage.APPEARANCE,
                 titleRes = R.string.keep_image_colors_title,
@@ -709,6 +713,19 @@ internal class SettingsEntryProvider(private val preferences: Preferences) {
             sectionRes = R.string.appearance_section_theme,
         ) { breadcrumb ->
             interfaceThemePreference(breadcrumb = breadcrumb)
+        }
+    }
+
+    private fun appIconEntry(): SettingEntry? {
+        if (!launcherIconsAvailable) return null
+        return SettingEntry(
+            page = SettingsPage.APPEARANCE,
+            titleRes = R.string.app_icon_title,
+            summaryRes = R.string.app_icon_summary,
+            keywords = listOf("icon", "launcher", "logo", "home screen", "old", "classic"),
+            sectionRes = R.string.appearance_section_theme,
+        ) { breadcrumb ->
+            appIconPreference(breadcrumb)
         }
     }
 

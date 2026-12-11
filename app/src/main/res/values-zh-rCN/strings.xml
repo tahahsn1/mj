@@ -398,6 +398,10 @@
     <string name="reading_section_session">会话</string>
     <string name="appearance_section_theme">主题</string>
     <string name="color_theme_title">配色主题</string>
+    <string name="app_icon_title">应用图标</string>
+    <string name="app_icon_current">当前</string>
+    <string name="app_icon_version">版本 %1$s</string>
+    <string name="app_icon_summary">某些启动器在图标更改后会将 MJ PDF 从主屏幕上移除。</string>
     <string name="color_theme_dynamic">动态</string>
     <string name="color_theme_ruby">红宝石</string>
     <string name="color_theme_sunset">日落</string>

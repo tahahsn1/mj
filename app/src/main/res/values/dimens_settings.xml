@@ -33,6 +33,7 @@
     <dimen name="title_lines_preview_bar_height">3dp</dimen>
     <dimen name="title_lines_preview_bar_gap">3dp</dimen>
     <dimen name="title_lines_preview_corner">3dp</dimen>
+    <dimen name="app_icon_preview_size">40dp</dimen>
     <dimen name="reading_mode_preview_height">112dp</dimen>
     <dimen name="reading_mode_preview_frame_stroke">1.5dp</dimen>
     <dimen name="reading_mode_tile_stroke">2dp</dimen>

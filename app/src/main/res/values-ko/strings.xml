@@ -700,6 +700,10 @@
     <string name="reading_mode_continuous_brief">아래로 스크롤하며 페이지 이동</string>
     <string name="reading_mode_horizontal_brief">좌우로 밀어 페이지 이동</string>
     <string name="color_theme_title">색상 테마</string>
+    <string name="app_icon_title">앱 아이콘</string>
+    <string name="app_icon_current">현재</string>
+    <string name="app_icon_version">버전 %1$s</string>
+    <string name="app_icon_summary">일부 런처는 아이콘이 변경되면 홈 화면에서 MJ PDF를 제거합니다.</string>
     <string name="color_theme_ruby">루비</string>
     <string name="color_theme_sunset">노을</string>
     <string name="color_theme_sand">모래색</string>

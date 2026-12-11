@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.settings
 
 import android.content.DialogInterface
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -11,6 +12,7 @@ import android.text.InputFilter
 import android.text.InputType
 import android.text.format.Formatter
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -119,6 +121,43 @@ internal class SettingsPreferenceFactory(
                 true
             }
         }
+    }
+
+    fun appIconPreference(breadcrumb: String?): Preference {
+        val host = fragment as? SettingsFragment
+        val icons = LauncherIcon.entries
+        val labels = icons.map { icon ->
+            icon.version?.let { context.getString(R.string.app_icon_version, it) } ?: getString(R.string.app_icon_current)
+        }
+        val current = LauncherIcons.current(context)
+        return SettingsRowPreference(context).apply {
+            title = getString(R.string.app_icon_title)
+            key = appIconPreferenceKey
+            summary = formatSummary(breadcrumb, "${labels[icons.indexOf(current)]}\n${getString(R.string.app_icon_summary)}")
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                showSingleChoiceDialog(
+                    title = getString(R.string.app_icon_title),
+                    items = labels,
+                    checkedIndex = icons.indexOf(LauncherIcons.current(context)),
+                    onReset = {
+                        LauncherIcons.select(context, LauncherIcon.CURRENT)
+                        host?.refreshPreferences()
+                    },
+                    previewOf = { themed, index -> launcherIconPreview(themed, icons[index]) },
+                ) { index ->
+                    LauncherIcons.select(context, icons[index])
+                    host?.refreshPreferences()
+                }
+                true
+            }
+        }
+    }
+
+    private fun launcherIconPreview(themed: Context, icon: LauncherIcon): Drawable {
+        val size = themed.resources.getDimensionPixelSize(R.dimen.app_icon_preview_size)
+        val drawable = requireNotNull(ContextCompat.getDrawable(themed, icon.iconRes))
+        return LayerDrawable(arrayOf(drawable)).apply { setLayerSize(0, size, size) }
     }
 
     fun pdfPagesThemePreference(breadcrumb: String?): Preference {

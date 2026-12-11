@@ -398,6 +398,10 @@
     <string name="reading_section_session">الجلسة</string>
     <string name="appearance_section_theme">الثيم</string>
     <string name="color_theme_title">سمة الألوان</string>
+    <string name="app_icon_title">أيقونة التطبيق</string>
+    <string name="app_icon_current">الحالية</string>
+    <string name="app_icon_version">الإصدار %1$s</string>
+    <string name="app_icon_summary">بعض مشغلات التطبيقات تزيل MJ PDF من الشاشة الرئيسية عندما تتغير الأيقونة.</string>
     <string name="color_theme_dynamic">ديناميكي</string>
     <string name="color_theme_ruby">ياقوتي</string>
     <string name="color_theme_sunset">الغروب</string>
