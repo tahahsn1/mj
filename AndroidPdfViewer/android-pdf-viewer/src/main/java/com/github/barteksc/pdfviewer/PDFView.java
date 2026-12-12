@@ -1792,9 +1792,12 @@ public class PDFView extends RelativeLayout {
         }
 
         if (settleZoom > 0f && (settleX < 1f || settleY < 1f)) {
+            int secondPass = canvas.saveLayerAlpha(-currentXOffset, -currentYOffset,
+                    getWidth() - currentXOffset, getHeight() - currentYOffset, SECOND_TAP_ALPHA);
             for (PagePart part : parts) {
                 drawPart(canvas, part, true);
             }
+            canvas.restoreToCount(secondPass);
         }
 
         for (Integer page : onDrawPagesNums) {
@@ -2514,17 +2517,9 @@ public class PDFView extends RelativeLayout {
                 return;
             }
 
-            boolean layered = secondTap && hasImageColorRegions(part.getPage());
-            int saved = layered ? canvas.saveLayerAlpha(dstRect, SECOND_TAP_ALPHA) : canvas.save();
-            paint.setAlpha(secondTap && !layered ? SECOND_TAP_ALPHA : 255);
-            try {
-                drawPageBitmap(canvas, renderedBitmap, srcRect, dstRect);
-                drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect, shiftX, shiftY,
-                        size.getWidth() * zoom, size.getHeight() * zoom);
-            } finally {
-                paint.setAlpha(255);
-                canvas.restoreToCount(saved);
-            }
+            drawPageBitmap(canvas, renderedBitmap, srcRect, dstRect);
+            drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect, shiftX, shiftY,
+                    size.getWidth() * zoom, size.getHeight() * zoom);
 
             if (Constants.DEBUG_MODE) {
                 debugPaint.setColor(part.getPage() % 2 == 0 ? Color.RED : Color.BLUE);
@@ -2534,14 +2529,6 @@ public class PDFView extends RelativeLayout {
             // Restore the canvas position
             canvas.translate(-localTranslationX, -localTranslationY);
         }
-    }
-
-    private boolean hasImageColorRegions(int page) {
-        if (!isKeepingImageColors()) {
-            return false;
-        }
-        float[] regions = pdfFile.peekImageRegions(page);
-        return regions != null && regions.length > 0;
     }
 
     private void drawImageColors(Canvas canvas, int page, Bitmap bitmap, Rect source, RectF destination,
