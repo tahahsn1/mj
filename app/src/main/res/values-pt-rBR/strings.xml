@@ -398,6 +398,15 @@
     <string name="reading_section_session">Sessão</string>
     <string name="appearance_section_theme">Tema</string>
     <string name="color_theme_title">Tema de cores</string>
+    <string name="app_icon_title">Ícone do app</string>
+    <string name="app_icon_current">Atual</string>
+    <string name="app_icon_version">Versão %1$s</string>
+    <string name="app_icon_summary">Alguns launchers removem o MJ PDF da tela inicial quando o ícone muda.</string>
+    <string name="app_icon_pending">Muda ao sair do MJ PDF</string>
+    <string name="app_icon_change_title">Alterar o ícone do app?</string>
+    <string name="app_icon_change_message">O MJ PDF fecha quando o ícone atual é alterado. Altere agora ou depois, ao sair do MJ PDF.</string>
+    <string name="app_icon_change_now">Agora</string>
+    <string name="app_icon_change_later">Depois</string>
     <string name="color_theme_dynamic">Dinâmico</string>
     <string name="color_theme_ruby">Rubi</string>
     <string name="color_theme_sunset">Pôr do sol</string>

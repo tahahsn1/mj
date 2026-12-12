@@ -398,6 +398,15 @@
     <string name="reading_section_session">نشست</string>
     <string name="appearance_section_theme">پوسته</string>
     <string name="color_theme_title">پوسته رنگی</string>
+    <string name="app_icon_title">نماد برنامه</string>
+    <string name="app_icon_current">کنونی</string>
+    <string name="app_icon_version">نسخه %1$s</string>
+    <string name="app_icon_summary">برخی از لانچرها هنگام تغییر نماد، MJ PDF را از صفحه اصلی حذف می‌کنند.</string>
+    <string name="app_icon_pending">هنگام خروج از MJ PDF اعمال می‌شود</string>
+    <string name="app_icon_change_title">نماد برنامه تغییر کند؟</string>
+    <string name="app_icon_change_message">هنگام تغییر نماد از نماد کنونی، MJ PDF بسته می‌شود. همین حالا تغییر دهید یا بعداً هنگام خروج از MJ PDF.</string>
+    <string name="app_icon_change_now">اکنون</string>
+    <string name="app_icon_change_later">بعداً</string>
     <string name="color_theme_dynamic">پویا</string>
     <string name="color_theme_ruby">یاقوتی</string>
     <string name="color_theme_sunset">غروب</string>

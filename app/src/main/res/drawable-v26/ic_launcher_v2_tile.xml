@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Mudlej. License is GPLv3. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="3401.6"
+    android:viewportHeight="3401.6">
+    <path
+        android:fillColor="#231F20"
+        android:pathData="M685.0444,685.0444H2732.3037V2732.3037H685.0444Z" />
+</vector>

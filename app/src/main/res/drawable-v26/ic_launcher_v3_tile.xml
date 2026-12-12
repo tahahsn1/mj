@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Mudlej. License is GPLv3. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="21.6"
+        android:translateY="21.6"
+        android:scaleX="0.063281"
+        android:scaleY="0.063281">
+        <path
+        android:fillColor="#231F20"
+        android:pathData="M170,0L854,0A170,170 0 0 1 1024,170L1024,854A170,170 0 0 1 854,1024L170,1024A170,170 0 0 1 0,854L0,170A170,170 0 0 1 170,0Z" />
+    </group>
+</vector>

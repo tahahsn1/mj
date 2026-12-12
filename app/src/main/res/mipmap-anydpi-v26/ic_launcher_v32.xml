@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Mudlej. License is GPLv3. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_v32_background" />
+    <foreground android:drawable="@drawable/ic_launcher_v32_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_v32_monochrome" />
+</adaptive-icon>
