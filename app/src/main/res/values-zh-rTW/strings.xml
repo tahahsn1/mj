@@ -238,7 +238,7 @@
     <string name="features_topic_custom">自訂</string>
     <string name="features_topic_custom_subtitle">主題、按鈕與個別文件記憶</string>
     <string name="features_custom_colors_title">主題與動態顏色</string>
-    <string name="features_custom_colors_body">淺色、深色或跟隨系統。可在 Android 12 以上裝置使用取自您裝置的動態顏色、保留 MJ PDF 配色，或選擇 12 種預設配色主題。</string>
+    <string name="features_custom_colors_body">淺色、深色或跟隨系統。可在 Android 12 以上裝置使用取自您裝置的動態顏色、保留 MJ PDF 配色，或選擇 13 種預設配色主題。</string>
     <string name="features_custom_toolbar_title">工具列按鈕</string>
     <string name="features_custom_toolbar_body">使用主要和次要工具列按鈕，選擇閱讀器工具列中的兩個動作。\n任何動作都能放在那裡，從截圖到無痕模式。\n閱讀器選單動作可選擇並排序閱讀器選單在更多之前顯示的動作。</string>
     <string name="features_bottom_bar_title">底部列</string>
@@ -398,6 +398,15 @@
     <string name="reading_section_session">工作階段</string>
     <string name="appearance_section_theme">主題</string>
     <string name="color_theme_title">配色主題</string>
+    <string name="app_icon_title">應用程式圖示</string>
+    <string name="app_icon_current">目前</string>
+    <string name="app_icon_version">版本 %1$s</string>
+    <string name="app_icon_summary">某些啟動器在圖示變更後會將 MJ PDF 從主畫面移除。</string>
+    <string name="app_icon_pending">離開 MJ PDF 後變更</string>
+    <string name="app_icon_change_title">要變更應用程式圖示嗎？</string>
+    <string name="app_icon_change_message">從目前圖示變更後，MJ PDF 將關閉。您可以立即變更，或在離開 MJ PDF 時稍後變更。</string>
+    <string name="app_icon_change_now">立即</string>
+    <string name="app_icon_change_later">稍後</string>
     <string name="color_theme_dynamic">動態</string>
     <string name="color_theme_ruby">紅寶石</string>
     <string name="color_theme_sunset">日落</string>
@@ -407,6 +416,7 @@
     <string name="color_theme_mint">薄荷</string>
     <string name="color_theme_lagoon">潟湖</string>
     <string name="color_theme_ocean">海洋</string>
+    <string name="color_theme_sapphire">藍寶石</string>
     <string name="color_theme_indigo">靛藍</string>
     <string name="color_theme_lavender">薰衣草</string>
     <string name="color_theme_rose">玫瑰</string>
