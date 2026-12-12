@@ -238,7 +238,7 @@
     <string name="features_topic_custom">カスタマイズ</string>
     <string name="features_topic_custom_subtitle">テーマ、ボタン、文書ごとの設定の記憶</string>
     <string name="features_custom_colors_title">テーマとダイナミックカラー</string>
-    <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では端末の配色を使うダイナミックカラーを選ぶか、MJ PDFの配色のまま使うか、用意された12種類のカラーテーマから選べます。</string>
+    <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では端末の配色を使うダイナミックカラーを選ぶか、MJ PDFの配色のまま使うか、用意された13種類のカラーテーマから選べます。</string>
     <string name="features_custom_toolbar_title">ツールバーのボタン</string>
     <string name="features_custom_toolbar_body">ツールバーのメインボタンとツールバーのサブボタンで、リーダーのツールバーに置く2つの操作を選べます。\nスクリーンショットからシークレットモードまで、どの操作でも置けます。\nリーダーメニューの操作で、Moreの前に表示する操作と順番を選べます。</string>
     <string name="features_bottom_bar_title">下部バー</string>
@@ -398,6 +398,15 @@
     <string name="reading_section_session">読書中の動作</string>
     <string name="appearance_section_theme">テーマ</string>
     <string name="color_theme_title">カラーテーマ</string>
+    <string name="app_icon_title">アプリアイコン</string>
+    <string name="app_icon_current">現在</string>
+    <string name="app_icon_version">バージョン %1$s</string>
+    <string name="app_icon_summary">一部のランチャーでは、アイコンを変更すると MJ PDF がホーム画面から削除されます。</string>
+    <string name="app_icon_pending">MJ PDF を終了すると変更されます</string>
+    <string name="app_icon_change_title">アプリアイコンを変更しますか？</string>
+    <string name="app_icon_change_message">現在のアイコンから変更すると MJ PDF が終了します。今すぐ変更するか、MJ PDF を終了するときに後で変更できます。</string>
+    <string name="app_icon_change_now">今すぐ</string>
+    <string name="app_icon_change_later">後で</string>
     <string name="color_theme_dynamic">ダイナミック</string>
     <string name="color_theme_ruby">ルビー</string>
     <string name="color_theme_sunset">サンセット</string>
@@ -407,6 +416,7 @@
     <string name="color_theme_mint">ミント</string>
     <string name="color_theme_lagoon">ラグーン</string>
     <string name="color_theme_ocean">オーシャン</string>
+    <string name="color_theme_sapphire">サファイア</string>
     <string name="color_theme_indigo">インディゴ</string>
     <string name="color_theme_lavender">ラベンダー</string>
     <string name="color_theme_rose">ローズ</string>
