@@ -45,7 +45,7 @@ class ColorThemeSettingsTest : SettingsTestCase() {
             val offered = SettingsScreen.colorThemeTiles()
             assertEquals("the themes in order", expected, offered)
             assertEquals("the first theme", defaultTheme.name, offered.first())
-            assertEquals("twelve presets are offered", 12, offered.count { it != ColorTheme.MJ_PDF.name && it != ColorTheme.DYNAMIC.name })
+            assertEquals("thirteen presets are offered", 13, offered.count { it != ColorTheme.MJ_PDF.name && it != ColorTheme.DYNAMIC.name })
             assertEquals(
                 "the selected theme on a clean install",
                 listOf(defaultTheme.name),
