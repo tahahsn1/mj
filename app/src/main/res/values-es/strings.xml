@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Personalización</string>
     <string name="features_topic_custom_subtitle">Temas, botones y memoria por documento</string>
     <string name="features_custom_colors_title">Temas y colores dinámicos</string>
-    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores, conserve los colores de MJ PDF o elija uno de los 12 temas de color predefinidos.</string>
+    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores, conserve los colores de MJ PDF o elija uno de los 13 temas de color predefinidos.</string>
     <string name="features_custom_toolbar_title">Botones de la barra de herramientas</string>
     <string name="features_custom_toolbar_body">Elija las dos acciones que aparecen en la barra de herramientas del lector con Botón primario y Botón secundario de la barra de herramientas.\nCualquier acción puede ir ahí, desde Captura de Pantalla hasta Incógnito.\nAcciones del menú del lector elige y ordena las acciones que el menú del lector muestra antes de Más.</string>
     <string name="features_bottom_bar_title">Barra inferior</string>
@@ -398,6 +398,15 @@
     <string name="reading_section_session">Sesión</string>
     <string name="appearance_section_theme">Tema</string>
     <string name="color_theme_title">Tema de color</string>
+    <string name="app_icon_title">Icono de la aplicación</string>
+    <string name="app_icon_current">Actual</string>
+    <string name="app_icon_version">Versión %1$s</string>
+    <string name="app_icon_summary">Algunos lanzadores quitan MJ PDF de la pantalla de inicio cuando cambia el icono.</string>
+    <string name="app_icon_pending">Se aplica al salir de MJ PDF</string>
+    <string name="app_icon_change_title">¿Cambiar el icono de la aplicación?</string>
+    <string name="app_icon_change_message">MJ PDF se cerrará al cambiar el icono actual. Puedes cambiarlo ahora o más tarde, al salir de MJ PDF.</string>
+    <string name="app_icon_change_now">Ahora</string>
+    <string name="app_icon_change_later">Más tarde</string>
     <string name="color_theme_dynamic">Dinámico</string>
     <string name="color_theme_ruby">Rubí</string>
     <string name="color_theme_sunset">Atardecer</string>
@@ -407,6 +416,7 @@
     <string name="color_theme_mint">Menta</string>
     <string name="color_theme_lagoon">Laguna</string>
     <string name="color_theme_ocean">Océano</string>
+    <string name="color_theme_sapphire">Zafiro</string>
     <string name="color_theme_indigo">Índigo</string>
     <string name="color_theme_lavender">Lavanda</string>
     <string name="color_theme_rose">Rosa</string>
