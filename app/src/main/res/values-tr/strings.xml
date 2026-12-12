@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Özelleştirme</string>
     <string name="features_topic_custom_subtitle">Temalar, düğmeler ve belgeye özel hafıza</string>
     <string name="features_custom_colors_title">Temalar ve dinamik renkler</string>
-    <string name="features_custom_colors_body">Açık, koyu veya sistemi takip et. Android 12 ve üzerinde cihazınızdan alınan dinamik renkleri kullanın, MJ PDF renklerini koruyun ya da 12 hazır renk temasından birini seçin.</string>
+    <string name="features_custom_colors_body">Açık, koyu veya sistemi takip et. Android 12 ve üzerinde cihazınızdan alınan dinamik renkleri kullanın, MJ PDF renklerini koruyun ya da 13 hazır renk temasından birini seçin.</string>
     <string name="features_custom_toolbar_title">Araç çubuğu düğmeleri</string>
     <string name="features_custom_toolbar_body">Birincil ve İkincil araç çubuğu düğmesi ile okuyucu araç çubuğunda duran iki eylemi seçin.\nEkran Görüntüsü\'nden Gizli Mod\'a kadar her eylem oraya konabilir.\nOkuyucu menüsü eylemleri, okuyucu menüsünün Daha fazla öncesinde gösterdiği eylemleri seçer ve sıralar.</string>
     <string name="features_bottom_bar_title">Alt çubuk</string>
@@ -407,6 +407,7 @@
     <string name="color_theme_mint">Nane</string>
     <string name="color_theme_lagoon">Lagün</string>
     <string name="color_theme_ocean">Okyanus</string>
+    <string name="color_theme_sapphire">Safir</string>
     <string name="color_theme_indigo">Çivit</string>
     <string name="color_theme_lavender">Lavanta</string>
     <string name="color_theme_rose">Gül</string>

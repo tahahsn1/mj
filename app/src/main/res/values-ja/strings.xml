@@ -237,7 +237,7 @@
     <string name="features_topic_custom">カスタマイズ</string>
     <string name="features_topic_custom_subtitle">テーマ、ボタン、文書ごとの設定の記憶</string>
     <string name="features_custom_colors_title">テーマとダイナミックカラー</string>
-    <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では端末の配色を使うダイナミックカラーを選ぶか、MJ PDFの配色のまま使うか、用意された12種類のカラーテーマから選べます。</string>
+    <string name="features_custom_colors_body">「ライト」「ダーク」「システム設定に合わせる」から選べます。Android 12以降では端末の配色を使うダイナミックカラーを選ぶか、MJ PDFの配色のまま使うか、用意された13種類のカラーテーマから選べます。</string>
     <string name="features_custom_toolbar_title">ツールバーのボタン</string>
     <string name="features_custom_toolbar_body">ツールバーのメインボタンとツールバーのサブボタンで、リーダーのツールバーに置く2つの操作を選べます。\nスクリーンショットからシークレットモードまで、どの操作でも置けます。\nリーダーメニューの操作で、Moreの前に表示する操作と順番を選べます。</string>
     <string name="features_bottom_bar_title">下部バー</string>
@@ -406,6 +406,7 @@
     <string name="color_theme_mint">ミント</string>
     <string name="color_theme_lagoon">ラグーン</string>
     <string name="color_theme_ocean">オーシャン</string>
+    <string name="color_theme_sapphire">サファイア</string>
     <string name="color_theme_indigo">インディゴ</string>
     <string name="color_theme_lavender">ラベンダー</string>
     <string name="color_theme_rose">ローズ</string>

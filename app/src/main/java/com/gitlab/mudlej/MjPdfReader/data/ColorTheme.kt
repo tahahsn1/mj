@@ -13,6 +13,7 @@ enum class ColorTheme {
     MINT,
     LAGOON,
     OCEAN,
+    SAPPHIRE,
     INDIGO,
     LAVENDER,
     ROSE,

@@ -298,6 +298,39 @@
         <item name="colorOutlineVariant">@color/palette_ocean_outlineVariant</item>
     </style>
 
+    <style name="ThemeOverlay.App.Palette.Sapphire" parent="">
+        <item name="colorPrimary">@color/palette_sapphire_primary</item>
+        <item name="colorOnPrimary">@color/palette_sapphire_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/palette_sapphire_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/palette_sapphire_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/palette_sapphire_inversePrimary</item>
+        <item name="colorSecondary">@color/palette_sapphire_secondary</item>
+        <item name="colorOnSecondary">@color/palette_sapphire_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/palette_sapphire_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/palette_sapphire_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/palette_sapphire_tertiary</item>
+        <item name="colorOnTertiary">@color/palette_sapphire_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/palette_sapphire_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/palette_sapphire_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/palette_sapphire_surface</item>
+        <item name="colorOnBackground">@color/palette_sapphire_onBackground</item>
+        <item name="colorSurface">@color/palette_sapphire_surface</item>
+        <item name="colorOnSurface">@color/palette_sapphire_onSurface</item>
+        <item name="colorSurfaceVariant">@color/palette_sapphire_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/palette_sapphire_onSurfaceVariant</item>
+        <item name="colorSurfaceContainerLowest">@color/palette_sapphire_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/palette_sapphire_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/palette_sapphire_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/palette_sapphire_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/palette_sapphire_surfaceContainerHighest</item>
+        <item name="colorSurfaceBright">@color/palette_sapphire_surface</item>
+        <item name="colorSurfaceDim">@color/palette_sapphire_surfaceContainerHigh</item>
+        <item name="colorSurfaceInverse">@color/palette_sapphire_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/palette_sapphire_inverseOnSurface</item>
+        <item name="colorOutline">@color/palette_sapphire_outline</item>
+        <item name="colorOutlineVariant">@color/palette_sapphire_outlineVariant</item>
+    </style>
+
     <style name="ThemeOverlay.App.Palette.Indigo" parent="">
         <item name="colorPrimary">@color/palette_indigo_primary</item>
         <item name="colorOnPrimary">@color/palette_indigo_onPrimary</item>

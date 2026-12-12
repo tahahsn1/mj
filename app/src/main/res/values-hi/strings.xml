@@ -238,7 +238,7 @@
     <string name="features_topic_custom">अनुकूलन</string>
     <string name="features_topic_custom_subtitle">थीम, बटन और प्रति दस्तावेज़ मेमोरी</string>
     <string name="features_custom_colors_title">थीम और डायनामिक रंग</string>
-    <string name="features_custom_colors_body">लाइट, डार्क या सिस्टम के अनुसार। Android 12 और नए संस्करणों पर अपने डिवाइस से लिए गए डायनामिक रंगों का उपयोग करें, MJ PDF के रंग रखें, या पहले से तय 12 कलर थीम में से कोई चुनें।</string>
+    <string name="features_custom_colors_body">लाइट, डार्क या सिस्टम के अनुसार। Android 12 और नए संस्करणों पर अपने डिवाइस से लिए गए डायनामिक रंगों का उपयोग करें, MJ PDF के रंग रखें, या पहले से तय 13 कलर थीम में से कोई चुनें।</string>
     <string name="features_custom_toolbar_title">टूलबार बटन</string>
     <string name="features_custom_toolbar_body">प्राथमिक और द्वितीयक टूलबार बटन से उन दो कार्रवाइयों को चुनें जो रीडर टूलबार में रहेंगी।\nस्क्रीनशॉट से लेकर गुप्त मोड तक कोई भी कार्रवाई वहाँ रखी जा सकती है।\nरीडर मेन्यू की कार्रवाइयाँ तय करता है कि More से पहले रीडर मेन्यू में कौन सी कार्रवाइयाँ और किस क्रम में दिखें।</string>
     <string name="features_bottom_bar_title">निचला बार</string>
@@ -407,6 +407,7 @@
     <string name="color_theme_mint">पुदीना</string>
     <string name="color_theme_lagoon">लैगून</string>
     <string name="color_theme_ocean">सागर</string>
+    <string name="color_theme_sapphire">नीलम</string>
     <string name="color_theme_indigo">नील</string>
     <string name="color_theme_lavender">लैवेंडर</string>
     <string name="color_theme_rose">गुलाब</string>

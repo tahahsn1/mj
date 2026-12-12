@@ -42,6 +42,7 @@ object ColorThemes {
         ColorTheme.MINT -> R.string.color_theme_mint
         ColorTheme.LAGOON -> R.string.color_theme_lagoon
         ColorTheme.OCEAN -> R.string.color_theme_ocean
+        ColorTheme.SAPPHIRE -> R.string.color_theme_sapphire
         ColorTheme.INDIGO -> R.string.color_theme_indigo
         ColorTheme.LAVENDER -> R.string.color_theme_lavender
         ColorTheme.ROSE -> R.string.color_theme_rose
@@ -114,6 +115,7 @@ object ColorThemes {
         ColorTheme.MINT -> R.style.ThemeOverlay_App_Palette_Mint
         ColorTheme.LAGOON -> R.style.ThemeOverlay_App_Palette_Lagoon
         ColorTheme.OCEAN -> R.style.ThemeOverlay_App_Palette_Ocean
+        ColorTheme.SAPPHIRE -> R.style.ThemeOverlay_App_Palette_Sapphire
         ColorTheme.INDIGO -> R.style.ThemeOverlay_App_Palette_Indigo
         ColorTheme.LAVENDER -> R.style.ThemeOverlay_App_Palette_Lavender
         ColorTheme.ROSE -> R.style.ThemeOverlay_App_Palette_Rose
