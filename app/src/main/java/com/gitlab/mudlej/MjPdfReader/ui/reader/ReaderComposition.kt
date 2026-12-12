@@ -474,6 +474,7 @@ class ReaderComposition(
         updateBottomBarVisibility = { bottomBarController.updateVisibility() },
         applyPageFrame = { pdfThemeController.applyPageFrame() },
         lockOrientation = activity::lockOrientation,
+        releaseOrientationLock = activity::releaseOrientationLock,
         documentFullscreenSettingsStore = DocumentFullscreenSettingsStore(
             isEnabled = pref::getRememberFullscreenSettings,
             currentBaseline = { FullscreenSettings(hideMargins = pref.getAlwaysHideMargins()) },
