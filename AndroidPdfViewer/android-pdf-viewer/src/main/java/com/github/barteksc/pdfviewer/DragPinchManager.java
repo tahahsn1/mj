@@ -302,8 +302,8 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             return true;
         }
 
-        int xOffset = (int) pdfView.getCurrentXOffset();
-        int yOffset = (int) pdfView.getCurrentYOffset();
+        float xOffset = pdfView.getCurrentXOffset();
+        float yOffset = pdfView.getCurrentYOffset();
 
         float minX, minY;
         PdfFile pdfFile = pdfView.pdfFile;
@@ -315,14 +315,14 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             minY = -(pdfView.toCurrentScale(pdfFile.getMaxPageHeight()) - pdfView.getHeight());
         }
 
-        animationManager.startFlingAnimation(xOffset, yOffset, (int) (velocityX), (int) (velocityY),
-                (int) minX, 0, (int) minY, 0);
+        animationManager.startFlingAnimation(xOffset, yOffset, velocityX, velocityY,
+                minX, 0, minY, 0);
         return true;
     }
 
     private void onBoundedFling(float velocityX, float velocityY) {
-        int xOffset = (int) pdfView.getCurrentXOffset();
-        int yOffset = (int) pdfView.getCurrentYOffset();
+        float xOffset = pdfView.getCurrentXOffset();
+        float yOffset = pdfView.getCurrentYOffset();
 
         PdfFile pdfFile = pdfView.pdfFile;
         if (pdfFile == null) {
@@ -345,8 +345,8 @@ class DragPinchManager implements GestureDetector.OnGestureListener, GestureDete
             maxY = 0;
         }
 
-        animationManager.startFlingAnimation(xOffset, yOffset, (int) (velocityX), (int) (velocityY),
-                (int) minX, (int) maxX, (int) minY, (int) maxY);
+        animationManager.startFlingAnimation(xOffset, yOffset, velocityX, velocityY,
+                minX, maxX, minY, maxY);
     }
 
     @Override
