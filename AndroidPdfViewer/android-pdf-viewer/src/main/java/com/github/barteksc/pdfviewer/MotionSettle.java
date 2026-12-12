@@ -46,14 +46,14 @@ final class MotionSettle {
         return settle * (Math.round(translation) - translation);
     }
 
-    static float firstTap(float translation, float settle, boolean steady) {
+    static float firstTap(float translation, float settle, boolean steady, float spreadWeight) {
         float phase = translation - Math.round(translation);
-        return -phase - (1f - settle) * (tapSpread(phase, steady) / 2f - phase);
+        return -settle * phase - (1f - settle) * spreadWeight * tapSpread(phase, steady) / 2f;
     }
 
-    static float secondTap(float translation, float settle, boolean steady) {
+    static float secondTap(float translation, float settle, boolean steady, float spreadWeight) {
         float phase = translation - Math.round(translation);
-        return -phase + (1f - settle) * (tapSpread(phase, steady) / 2f + phase);
+        return -settle * phase + (1f - settle) * spreadWeight * tapSpread(phase, steady) / 2f;
     }
 
     private static float tapSpread(float phase, boolean steady) {

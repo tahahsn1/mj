@@ -1791,7 +1791,7 @@ public class PDFView extends RelativeLayout {
             }
         }
 
-        if (settleX < 1f || settleY < 1f) {
+        if (settleZoom > 0f && (settleX < 1f || settleY < 1f)) {
             for (PagePart part : parts) {
                 drawPart(canvas, part, true);
             }
@@ -2495,24 +2495,15 @@ public class PDFView extends RelativeLayout {
             float translationX = currentXOffset + localTranslationX;
             float translationY = currentYOffset + localTranslationY;
             RectF dstRect = new RectF();
-            boolean unscaled = PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom, settleZoom,
-                    renderedBitmap.getWidth(), renderedBitmap.getHeight());
-            boolean twoTaps = unscaled && (settleX < 1f || settleY < 1f);
-            if (secondTap && !twoTaps) {
-                canvas.translate(-localTranslationX, -localTranslationY);
-                return;
-            }
+            PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom, settleZoom);
             float shiftX;
             float shiftY;
-            if (!twoTaps) {
-                shiftX = MotionSettle.pixelSnap(translationX, settleX);
-                shiftY = MotionSettle.pixelSnap(translationY, settleY);
-            } else if (secondTap) {
-                shiftX = MotionSettle.secondTap(translationX, settleX, steadyMotion);
-                shiftY = MotionSettle.secondTap(translationY, settleY, steadyMotion);
+            if (secondTap) {
+                shiftX = MotionSettle.secondTap(translationX, settleX, steadyMotion, settleZoom);
+                shiftY = MotionSettle.secondTap(translationY, settleY, steadyMotion, settleZoom);
             } else {
-                shiftX = MotionSettle.firstTap(translationX, settleX, steadyMotion);
-                shiftY = MotionSettle.firstTap(translationY, settleY, steadyMotion);
+                shiftX = MotionSettle.firstTap(translationX, settleX, steadyMotion, settleZoom);
+                shiftY = MotionSettle.firstTap(translationY, settleY, steadyMotion, settleZoom);
             }
             dstRect.offset(shiftX, shiftY);
 

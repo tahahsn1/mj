@@ -109,8 +109,8 @@ public class MotionSettleTest {
     public void theTwoTapsOfAMovingTileAverageToItsExactPlaceAtEveryPhase() {
         for (float translation = -12.5f; translation <= -11.5f; translation += 0.05f) {
             float whole = Math.round(translation);
-            float first = translation + MotionSettle.firstTap(translation, 0f, false) - whole;
-            float second = translation + MotionSettle.secondTap(translation, 0f, false) - whole;
+            float first = translation + MotionSettle.firstTap(translation, 0f, false, 1f) - whole;
+            float second = translation + MotionSettle.secondTap(translation, 0f, false, 1f) - whole;
 
             assertTrue(first <= 0.0001f && first >= -1f);
             assertTrue(second >= -0.0001f && second <= 1f);
@@ -123,10 +123,10 @@ public class MotionSettleTest {
     public void steadyMotionUsesNarrowerTapsThatStillAverageToTheExactPlace() {
         for (float translation = -12.5f; translation <= -11.5f; translation += 0.05f) {
             float whole = Math.round(translation);
-            float first = translation + MotionSettle.firstTap(translation, 0f, true) - whole;
-            float second = translation + MotionSettle.secondTap(translation, 0f, true) - whole;
-            float plainFirst = translation + MotionSettle.firstTap(translation, 0f, false) - whole;
-            float plainSecond = translation + MotionSettle.secondTap(translation, 0f, false) - whole;
+            float first = translation + MotionSettle.firstTap(translation, 0f, true, 1f) - whole;
+            float second = translation + MotionSettle.secondTap(translation, 0f, true, 1f) - whole;
+            float plainFirst = translation + MotionSettle.firstTap(translation, 0f, false, 1f) - whole;
+            float plainSecond = translation + MotionSettle.secondTap(translation, 0f, false, 1f) - whole;
             float mean = (first + second) / 2f;
             float spread = (second - first) / 2f - mean * mean;
 
@@ -139,9 +139,18 @@ public class MotionSettleTest {
     }
 
     @Test
+    public void whileTheZoomChangesTheTwoTapsCollapseOntoTheExactPlace() {
+        assertEquals(0f, MotionSettle.firstTap(-10.4f, 0f, false, 0f), 0f);
+        assertEquals(0f, MotionSettle.secondTap(-10.4f, 0f, false, 0f), 0f);
+        float halfSpread = MotionSettle.secondTap(-10.4f, 0f, false, 0.5f) - MotionSettle.firstTap(-10.4f, 0f, false, 0.5f);
+        float fullSpread = MotionSettle.secondTap(-10.4f, 0f, false, 1f) - MotionSettle.firstTap(-10.4f, 0f, false, 1f);
+        assertEquals(fullSpread / 2f, halfSpread, 0.0001f);
+    }
+
+    @Test
     public void halfwayBetweenPixelsTheTwoTapsAreTheTwoNeighbours() {
-        float first = -11.5f + MotionSettle.firstTap(-11.5f, 0f, false);
-        float second = -11.5f + MotionSettle.secondTap(-11.5f, 0f, false);
+        float first = -11.5f + MotionSettle.firstTap(-11.5f, 0f, false, 1f);
+        float second = -11.5f + MotionSettle.secondTap(-11.5f, 0f, false, 1f);
 
         assertEquals(1f, second - first, 0.0001f);
         assertEquals(first, Math.round(first), 0.0001f);
@@ -149,9 +158,9 @@ public class MotionSettleTest {
 
     @Test
     public void theTwoTapsMeetOnTheWholePixelAtRestAndFollowTheSnapOnTheWay() {
-        assertEquals(0.4f, MotionSettle.firstTap(-10.4f, 1f, false), 0.0001f);
-        assertEquals(0.4f, MotionSettle.secondTap(-10.4f, 1f, true), 0.0001f);
-        float middle = (MotionSettle.firstTap(-10.4f, 0.3f, false) + MotionSettle.secondTap(-10.4f, 0.3f, false)) / 2f;
+        assertEquals(0.4f, MotionSettle.firstTap(-10.4f, 1f, false, 1f), 0.0001f);
+        assertEquals(0.4f, MotionSettle.secondTap(-10.4f, 1f, true, 1f), 0.0001f);
+        float middle = (MotionSettle.firstTap(-10.4f, 0.3f, false, 1f) + MotionSettle.secondTap(-10.4f, 0.3f, false, 1f)) / 2f;
         assertEquals(MotionSettle.pixelSnap(-10.4f, 0.3f), middle, 0.0001f);
     }
 

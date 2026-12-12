@@ -173,16 +173,14 @@ class PagesLoader {
         return Math.max(0f, Math.min(1f, pixel / pageLength));
     }
 
-    static boolean tileDestination(RectF destination, RectF pageRelativeBounds, SizeF pageSize, float zoom,
-                                   float zoomSettle, int bitmapWidth, int bitmapHeight) {
+    static void tileDestination(RectF destination, RectF pageRelativeBounds, SizeF pageSize, float zoom,
+                                float zoomSettle) {
         float pageWidth = pageSize.getWidth();
         float pageHeight = pageSize.getHeight();
         destination.left = tileEdge(pageRelativeBounds.left, pageWidth, zoom, zoomSettle);
         destination.top = tileEdge(pageRelativeBounds.top, pageHeight, zoom, zoomSettle);
         destination.right = tileEdge(pageRelativeBounds.right, pageWidth, zoom, zoomSettle);
         destination.bottom = tileEdge(pageRelativeBounds.bottom, pageHeight, zoom, zoomSettle);
-        return tilePixelSpan(pageRelativeBounds.left, pageRelativeBounds.right, pageWidth, zoom) == bitmapWidth
-                && tilePixelSpan(pageRelativeBounds.top, pageRelativeBounds.bottom, pageHeight, zoom) == bitmapHeight;
     }
 
     static float tileEdge(float pageRelativeEdge, float pageLength, float zoom, float zoomSettle) {
