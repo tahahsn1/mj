@@ -129,29 +129,54 @@ internal class SettingsPreferenceFactory(
         val labels = icons.map { icon ->
             icon.version?.let { context.getString(R.string.app_icon_version, it) } ?: getString(R.string.app_icon_current)
         }
-        val current = LauncherIcons.current(context)
+        val pending = LauncherIcons.pending
+        val shown = pending ?: LauncherIcons.current(context)
+        val details = listOfNotNull(
+            labels[icons.indexOf(shown)],
+            pending?.let { getString(R.string.app_icon_pending) },
+            getString(R.string.app_icon_summary),
+        ).joinToString("\n")
         return SettingsRowPreference(context).apply {
             title = getString(R.string.app_icon_title)
             key = appIconPreferenceKey
-            summary = formatSummary(breadcrumb, "${labels[icons.indexOf(current)]}\n${getString(R.string.app_icon_summary)}")
+            summary = formatSummary(breadcrumb, details)
             isIconSpaceReserved = false
             setOnPreferenceClickListener {
                 showSingleChoiceDialog(
                     title = getString(R.string.app_icon_title),
                     items = labels,
-                    checkedIndex = icons.indexOf(LauncherIcons.current(context)),
-                    onReset = {
-                        LauncherIcons.select(context, LauncherIcon.CURRENT)
-                        host?.refreshPreferences()
-                    },
+                    checkedIndex = icons.indexOf(LauncherIcons.pending ?: LauncherIcons.current(context)),
+                    onReset = { chooseAppIcon(LauncherIcon.CURRENT, host) },
                     previewOf = { themed, index -> launcherIconPreview(themed, icons[index]) },
-                ) { index ->
-                    LauncherIcons.select(context, icons[index])
-                    host?.refreshPreferences()
-                }
+                ) { index -> chooseAppIcon(icons[index], host) }
                 true
             }
         }
+    }
+
+    private fun chooseAppIcon(chosen: LauncherIcon, host: SettingsFragment?) {
+        val applied = LauncherIcons.current(context)
+        val selectNow = {
+            LauncherIcons.pending = null
+            if (chosen != applied) {
+                LauncherIcons.select(context, chosen)
+            }
+            host?.refreshPreferences()
+        }
+        if (!LauncherIcons.switchClosesTask(fragment.requireActivity(), chosen)) {
+            selectNow()
+            return
+        }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.app_icon_change_title)
+            .setMessage(R.string.app_icon_change_message)
+            .setPositiveButton(R.string.app_icon_change_now) { _, _ -> selectNow() }
+            .setNeutralButton(R.string.app_icon_change_later) { _, _ ->
+                LauncherIcons.pending = chosen
+                host?.refreshPreferences()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun launcherIconPreview(themed: Context, icon: LauncherIcon): Drawable {

@@ -72,4 +72,31 @@ class LauncherIconsTest {
         assertTrue(withIcons.any { it.titleRes == R.string.app_icon_title })
         assertFalse(withoutIcons.any { it.titleRes == R.string.app_icon_title })
     }
+
+    @Test fun onlyLeavingTheCurrentIconClosesTheApp() {
+        assertTrue(switchClosesApp(LauncherIcon.CURRENT, LauncherIcon.VERSION_2, launchedFromCurrent = true))
+        assertFalse(switchClosesApp(LauncherIcon.CURRENT, LauncherIcon.CURRENT, launchedFromCurrent = true))
+        assertFalse(switchClosesApp(LauncherIcon.VERSION_2, LauncherIcon.VERSION_3_0, launchedFromCurrent = true))
+        assertFalse(switchClosesApp(LauncherIcon.VERSION_2, LauncherIcon.CURRENT, launchedFromCurrent = true))
+    }
+
+    @Test fun aWindowOpenedAnotherWayStaysOpen() {
+        assertFalse(switchClosesApp(LauncherIcon.CURRENT, LauncherIcon.VERSION_2, launchedFromCurrent = false))
+    }
+
+    @Test fun theAppIsLeftWhenItsLastActivityStops() {
+        val visits = AppVisits()
+        visits.started()
+        visits.started()
+        assertFalse(visits.stopped(changingConfigurations = false))
+        assertTrue(visits.stopped(changingConfigurations = false))
+    }
+
+    @Test fun aRotationIsNotLeavingTheApp() {
+        val visits = AppVisits()
+        visits.started()
+        assertFalse(visits.stopped(changingConfigurations = true))
+        visits.started()
+        assertTrue(visits.stopped(changingConfigurations = false))
+    }
 }

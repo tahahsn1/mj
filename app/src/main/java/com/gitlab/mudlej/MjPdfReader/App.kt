@@ -17,6 +17,7 @@ import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PrintController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.controls.PdfThemeController
+import com.gitlab.mudlej.MjPdfReader.ui.settings.LauncherIcons
 import com.shockwave.pdfium.PdfiumCore
 import org.acra.ACRA
 import kotlin.concurrent.thread
@@ -41,6 +42,9 @@ class App : Application() {
             val preferences = Preferences(PreferenceManager.getDefaultSharedPreferences(this))
             AppCompatDelegate.setDefaultNightMode(PdfThemeController.interfaceNightMode(preferences))
             ColorThemes.install(this)
+            if (LauncherIcons.available) {
+                LauncherIcons.selectWhenLeaving(this)
+            }
             if (preferences.getAutoBackupEnabled()) {
                 AutoBackupScheduler.ensureScheduled(this, preferences.getAutoBackupHour(), preferences.getAutoBackupMinute())
             }

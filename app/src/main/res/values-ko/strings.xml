@@ -704,6 +704,11 @@
     <string name="app_icon_current">현재</string>
     <string name="app_icon_version">버전 %1$s</string>
     <string name="app_icon_summary">일부 런처는 아이콘이 변경되면 홈 화면에서 MJ PDF를 제거합니다.</string>
+    <string name="app_icon_pending">MJ PDF를 나가면 변경됩니다</string>
+    <string name="app_icon_change_title">앱 아이콘을 변경할까요?</string>
+    <string name="app_icon_change_message">현재 아이콘에서 변경하면 MJ PDF가 종료됩니다. 지금 변경하거나 MJ PDF를 나갈 때 나중에 변경하세요.</string>
+    <string name="app_icon_change_now">지금</string>
+    <string name="app_icon_change_later">나중에</string>
     <string name="color_theme_ruby">루비</string>
     <string name="color_theme_sunset">노을</string>
     <string name="color_theme_sand">모래색</string>

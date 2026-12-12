@@ -402,6 +402,11 @@
     <string name="app_icon_current">الحالية</string>
     <string name="app_icon_version">الإصدار %1$s</string>
     <string name="app_icon_summary">بعض مشغلات التطبيقات تزيل MJ PDF من الشاشة الرئيسية عندما تتغير الأيقونة.</string>
+    <string name="app_icon_pending">يتغير عند مغادرة MJ PDF</string>
+    <string name="app_icon_change_title">تغيير أيقونة التطبيق؟</string>
+    <string name="app_icon_change_message">يُغلق MJ PDF عند تغيير أيقونته من الأيقونة الحالية. غيّرها الآن، أو لاحقًا عند مغادرة MJ PDF.</string>
+    <string name="app_icon_change_now">الآن</string>
+    <string name="app_icon_change_later">لاحقًا</string>
     <string name="color_theme_dynamic">ديناميكي</string>
     <string name="color_theme_ruby">ياقوتي</string>
     <string name="color_theme_sunset">الغروب</string>

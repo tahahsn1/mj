@@ -402,6 +402,11 @@
     <string name="app_icon_current">वर्तमान</string>
     <string name="app_icon_version">संस्करण %1$s</string>
     <string name="app_icon_summary">कुछ लॉन्चर आइकन बदलने पर MJ PDF को होम स्क्रीन से हटा देते हैं।</string>
+    <string name="app_icon_pending">MJ PDF छोड़ने पर लागू होगा</string>
+    <string name="app_icon_change_title">ऐप आइकन बदलें?</string>
+    <string name="app_icon_change_message">वर्तमान आइकन से बदलने पर MJ PDF बंद हो जाएगा। इसे अभी बदलें, या MJ PDF छोड़ते समय बाद में।</string>
+    <string name="app_icon_change_now">अभी</string>
+    <string name="app_icon_change_later">बाद में</string>
     <string name="color_theme_dynamic">डायनामिक</string>
     <string name="color_theme_ruby">माणिक</string>
     <string name="color_theme_sunset">सूर्यास्त</string>

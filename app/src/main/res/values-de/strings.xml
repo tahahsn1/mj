@@ -402,6 +402,11 @@
     <string name="app_icon_current">Aktuell</string>
     <string name="app_icon_version">Version %1$s</string>
     <string name="app_icon_summary">Einige Launcher entfernen MJ PDF vom Startbildschirm, wenn sich das Symbol ändert.</string>
+    <string name="app_icon_pending">Ändert sich, wenn du MJ PDF verlässt</string>
+    <string name="app_icon_change_title">App-Symbol ändern?</string>
+    <string name="app_icon_change_message">Wenn du das Symbol änderst, wird MJ PDF beendet. Jetzt ändern oder später, wenn du MJ PDF verlässt?</string>
+    <string name="app_icon_change_now">Jetzt</string>
+    <string name="app_icon_change_later">Später</string>
     <string name="color_theme_dynamic">Dynamisch</string>
     <string name="color_theme_ruby">Rubin</string>
     <string name="color_theme_sunset">Abendrot</string>

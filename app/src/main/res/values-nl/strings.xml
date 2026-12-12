@@ -402,6 +402,11 @@
     <string name="app_icon_current">Huidig</string>
     <string name="app_icon_version">Versie %1$s</string>
     <string name="app_icon_summary">Sommige launchers verwijderen MJ PDF van het startscherm wanneer het pictogram verandert.</string>
+    <string name="app_icon_pending">Wijzigt wanneer je MJ PDF verlaat</string>
+    <string name="app_icon_change_title">App-pictogram wijzigen?</string>
+    <string name="app_icon_change_message">Als je het pictogram wijzigt, sluit MJ PDF af. Nu wijzigen of later, wanneer je MJ PDF verlaat?</string>
+    <string name="app_icon_change_now">Nu</string>
+    <string name="app_icon_change_later">Later</string>
     <string name="color_theme_dynamic">Dynamisch</string>
     <string name="color_theme_ruby">Robijn</string>
     <string name="color_theme_sunset">Avondrood</string>

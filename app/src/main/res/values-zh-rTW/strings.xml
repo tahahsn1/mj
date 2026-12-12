@@ -402,6 +402,11 @@
     <string name="app_icon_current">目前</string>
     <string name="app_icon_version">版本 %1$s</string>
     <string name="app_icon_summary">某些啟動器在圖示變更後會將 MJ PDF 從主畫面移除。</string>
+    <string name="app_icon_pending">離開 MJ PDF 後變更</string>
+    <string name="app_icon_change_title">要變更應用程式圖示嗎？</string>
+    <string name="app_icon_change_message">從目前圖示變更後，MJ PDF 將關閉。您可以立即變更，或在離開 MJ PDF 時稍後變更。</string>
+    <string name="app_icon_change_now">立即</string>
+    <string name="app_icon_change_later">稍後</string>
     <string name="color_theme_dynamic">動態</string>
     <string name="color_theme_ruby">紅寶石</string>
     <string name="color_theme_sunset">日落</string>

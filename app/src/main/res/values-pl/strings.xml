@@ -402,6 +402,11 @@
     <string name="app_icon_current">Bieżąca</string>
     <string name="app_icon_version">Wersja %1$s</string>
     <string name="app_icon_summary">Niektóre launchery usuwają MJ PDF z ekranu głównego, gdy ikona się zmienia.</string>
+    <string name="app_icon_pending">Zmieni się po opuszczeniu MJ PDF</string>
+    <string name="app_icon_change_title">Zmienić ikonę aplikacji?</string>
+    <string name="app_icon_change_message">Po zmianie ikony bieżącej MJ PDF się zamknie. Zmienić ją teraz czy później, po opuszczeniu MJ PDF?</string>
+    <string name="app_icon_change_now">Teraz</string>
+    <string name="app_icon_change_later">Później</string>
     <string name="color_theme_dynamic">Dynamiczny</string>
     <string name="color_theme_ruby">Rubin</string>
     <string name="color_theme_sunset">Zachód</string>

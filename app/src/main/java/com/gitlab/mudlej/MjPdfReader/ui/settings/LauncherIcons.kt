@@ -2,10 +2,14 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.settings
 
+import android.app.Activity
+import android.app.ActivityManager
+import android.app.Application
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import com.gitlab.mudlej.MjPdfReader.R
 
 internal const val appIconPreferenceKey = "appIcon"
@@ -30,6 +34,9 @@ internal object LauncherIcons {
 
     val available: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
 
+    @Volatile
+    var pending: LauncherIcon? = null
+
     fun current(context: Context): LauncherIcon {
         val packageManager = context.packageManager
         return selectedIcon { icon -> packageManager.getComponentEnabledSetting(component(context, icon)) }
@@ -42,9 +49,59 @@ internal object LauncherIcons {
         }
     }
 
+    fun switchClosesTask(activity: Activity, chosen: LauncherIcon): Boolean {
+        val launcher = component(activity, LauncherIcon.CURRENT)
+        val launchedFromCurrent = activity.getSystemService(ActivityManager::class.java).appTasks.any { task ->
+            runCatching {
+                val info = task.taskInfo
+                val taskId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.taskId else @Suppress("DEPRECATION") info.id
+                taskId == activity.taskId && info.baseIntent.component == launcher
+            }.getOrDefault(false)
+        }
+        return switchClosesApp(current(activity), chosen, launchedFromCurrent)
+    }
+
+    fun selectWhenLeaving(application: Application) {
+        val visits = AppVisits()
+        application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) = visits.started()
+
+            override fun onActivityStopped(activity: Activity) {
+                if (visits.stopped(activity.isChangingConfigurations)) {
+                    pending?.let { icon ->
+                        pending = null
+                        select(activity.applicationContext, icon)
+                    }
+                }
+            }
+
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+            override fun onActivityResumed(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
+    }
+
     private fun component(context: Context, icon: LauncherIcon): ComponentName =
         ComponentName(context.packageName, "$aliasPackage.${icon.aliasName}")
 }
+
+internal class AppVisits {
+    private var started = 0
+
+    fun started() {
+        started++
+    }
+
+    fun stopped(changingConfigurations: Boolean): Boolean {
+        started = (started - 1).coerceAtLeast(0)
+        return started == 0 && !changingConfigurations
+    }
+}
+
+internal fun switchClosesApp(applied: LauncherIcon, chosen: LauncherIcon, launchedFromCurrent: Boolean): Boolean =
+    launchedFromCurrent && applied.enabledByDefault && chosen != applied
 
 internal fun selectedIcon(stateOf: (LauncherIcon) -> Int): LauncherIcon {
     val enabled = LauncherIcon.entries.filter { icon ->

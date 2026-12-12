@@ -402,6 +402,11 @@
     <string name="app_icon_current">Geçerli</string>
     <string name="app_icon_version">Sürüm %1$s</string>
     <string name="app_icon_summary">Bazı başlatıcılar simge değiştiğinde MJ PDF\'yi ana ekrandan kaldırır.</string>
+    <string name="app_icon_pending">MJ PDF\'den çıktığınızda değişir</string>
+    <string name="app_icon_change_title">Uygulama Simgesi Değiştirilsin mi?</string>
+    <string name="app_icon_change_message">Simge geçerli simgeden değiştirildiğinde MJ PDF kapanır. Şimdi ya da MJ PDF\'den çıkarken değiştirebilirsiniz.</string>
+    <string name="app_icon_change_now">Şimdi</string>
+    <string name="app_icon_change_later">Daha Sonra</string>
     <string name="color_theme_dynamic">Dinamik</string>
     <string name="color_theme_ruby">Yakut</string>
     <string name="color_theme_sunset">Gün Batımı</string>

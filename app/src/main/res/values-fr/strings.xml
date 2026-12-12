@@ -402,6 +402,11 @@
     <string name="app_icon_current">Actuelle</string>
     <string name="app_icon_version">Version %1$s</string>
     <string name="app_icon_summary">Certains lanceurs retirent MJ PDF de l\'écran d\'accueil lorsque l\'icône change.</string>
+    <string name="app_icon_pending">S\'applique en quittant MJ PDF</string>
+    <string name="app_icon_change_title">Changer l\'icône de l\'application ?</string>
+    <string name="app_icon_change_message">MJ PDF se ferme lorsque son icône change. Changez-la maintenant, ou plus tard en quittant MJ PDF.</string>
+    <string name="app_icon_change_now">Maintenant</string>
+    <string name="app_icon_change_later">Plus tard</string>
     <string name="color_theme_dynamic">Dynamique</string>
     <string name="color_theme_ruby">Rubis</string>
     <string name="color_theme_sunset">Couchant</string>

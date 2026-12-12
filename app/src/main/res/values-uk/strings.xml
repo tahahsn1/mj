@@ -402,6 +402,11 @@
     <string name="app_icon_current">Поточний</string>
     <string name="app_icon_version">Версія %1$s</string>
     <string name="app_icon_summary">Деякі лаунчери видаляють MJ PDF з головного екрана, коли значок змінюється.</string>
+    <string name="app_icon_pending">Зміниться після виходу з MJ PDF</string>
+    <string name="app_icon_change_title">Змінити значок застосунку?</string>
+    <string name="app_icon_change_message">Після зміни поточного значка MJ PDF закриється. Змінити зараз чи пізніше, після виходу з MJ PDF?</string>
+    <string name="app_icon_change_now">Зараз</string>
+    <string name="app_icon_change_later">Пізніше</string>
     <string name="color_theme_dynamic">Динамічна</string>
     <string name="color_theme_ruby">Рубін</string>
     <string name="color_theme_sunset">Захід</string>

@@ -401,6 +401,11 @@
     <string name="app_icon_current">現在</string>
     <string name="app_icon_version">バージョン %1$s</string>
     <string name="app_icon_summary">一部のランチャーでは、アイコンを変更すると MJ PDF がホーム画面から削除されます。</string>
+    <string name="app_icon_pending">MJ PDF を終了すると変更されます</string>
+    <string name="app_icon_change_title">アプリアイコンを変更しますか？</string>
+    <string name="app_icon_change_message">現在のアイコンから変更すると MJ PDF が終了します。今すぐ変更するか、MJ PDF を終了するときに後で変更できます。</string>
+    <string name="app_icon_change_now">今すぐ</string>
+    <string name="app_icon_change_later">後で</string>
     <string name="color_theme_dynamic">ダイナミック</string>
     <string name="color_theme_ruby">ルビー</string>
     <string name="color_theme_sunset">サンセット</string>
