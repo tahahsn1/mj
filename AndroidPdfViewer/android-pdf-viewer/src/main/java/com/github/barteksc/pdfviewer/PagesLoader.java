@@ -173,18 +173,19 @@ class PagesLoader {
         return Math.max(0f, Math.min(1f, pixel / pageLength));
     }
 
-    static float devicePixelSnap(float translation) {
-        return Math.round(translation) - translation;
+    static void tileDestination(RectF destination, RectF pageRelativeBounds, SizeF pageSize, float zoom,
+                                float zoomSettle) {
+        float pageWidth = pageSize.getWidth();
+        float pageHeight = pageSize.getHeight();
+        destination.left = tileEdge(pageRelativeBounds.left, pageWidth, zoom, zoomSettle);
+        destination.top = tileEdge(pageRelativeBounds.top, pageHeight, zoom, zoomSettle);
+        destination.right = tileEdge(pageRelativeBounds.right, pageWidth, zoom, zoomSettle);
+        destination.bottom = tileEdge(pageRelativeBounds.bottom, pageHeight, zoom, zoomSettle);
     }
 
-    static void tileDestination(RectF destination, RectF pageRelativeBounds, SizeF pageSize, float zoom,
-                                float translationX, float translationY) {
-        float snapX = devicePixelSnap(translationX);
-        float snapY = devicePixelSnap(translationY);
-        destination.left = tilePixelEdge(pageRelativeBounds.left, pageSize.getWidth(), zoom) + snapX;
-        destination.top = tilePixelEdge(pageRelativeBounds.top, pageSize.getHeight(), zoom) + snapY;
-        destination.right = tilePixelEdge(pageRelativeBounds.right, pageSize.getWidth(), zoom) + snapX;
-        destination.bottom = tilePixelEdge(pageRelativeBounds.bottom, pageSize.getHeight(), zoom) + snapY;
+    static float tileEdge(float pageRelativeEdge, float pageLength, float zoom, float zoomSettle) {
+        float exact = pageRelativeEdge * pageLength * zoom;
+        return exact + zoomSettle * (tilePixelEdge(pageRelativeEdge, pageLength, zoom) - exact);
     }
 
 

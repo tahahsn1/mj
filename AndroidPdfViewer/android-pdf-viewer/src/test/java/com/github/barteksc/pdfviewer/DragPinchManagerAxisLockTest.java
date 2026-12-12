@@ -3,6 +3,7 @@ package com.github.barteksc.pdfviewer;
 
 import static com.github.barteksc.pdfviewer.GestureTestSupport.event;
 
+import static org.mockito.AdditionalMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -110,7 +111,7 @@ public class DragPinchManagerAxisLockTest extends GestureTestSupport.GestureTest
 
         manager.onFling(down, up, -900f, 200f);
 
-        verify(animationManager).startFlingAnimation(0, 0, -900, 0, 0, 0, 0, 0);
+        verify(animationManager).startFlingAnimation(at(0), at(0), at(-900), at(0), at(0), at(0), at(0), at(0));
     }
 
     @Test
@@ -122,6 +123,10 @@ public class DragPinchManagerAxisLockTest extends GestureTestSupport.GestureTest
 
         manager.onFling(down, up, 200f, -900f);
 
-        verify(animationManager).startFlingAnimation(0, 0, 0, -900, 0, 0, 0, 0);
+        verify(animationManager).startFlingAnimation(at(0), at(0), at(0), at(-900), at(0), at(0), at(0), at(0));
+    }
+
+    private static float at(float value) {
+        return eq(value, 0f);
     }
 }

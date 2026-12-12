@@ -21,8 +21,11 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.animation.ValueAnimator.AnimatorUpdateListener;
 import android.graphics.PointF;
+import android.view.Choreographer;
+import android.view.Display;
+import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.animation.DecelerateInterpolator;
-import android.widget.OverScroller;
 
 
 /**
@@ -35,26 +38,80 @@ class AnimationManager {
 
     private enum AnimationKind { SCROLL, ZOOM }
 
+    interface FrameScheduler {
+        void post(Choreographer.FrameCallback callback);
+
+        void remove(Choreographer.FrameCallback callback);
+
+        long frameIntervalNanos();
+    }
+
+    private static final class ChoreographerFrames implements FrameScheduler {
+        private static final float FALLBACK_REFRESH_RATE = 60f;
+
+        private final View view;
+
+        ChoreographerFrames(View view) {
+            this.view = view;
+        }
+
+        @Override
+        public long frameIntervalNanos() {
+            Display display = view.getDisplay();
+            float refreshRate = display != null ? display.getRefreshRate() : FALLBACK_REFRESH_RATE;
+            if (!(refreshRate >= 1f)) {
+                refreshRate = FALLBACK_REFRESH_RATE;
+            }
+            return (long) (1_000_000_000.0 / refreshRate);
+        }
+
+        @Override
+        public void post(Choreographer.FrameCallback callback) {
+            Choreographer.getInstance().postFrameCallback(callback);
+        }
+
+        @Override
+        public void remove(Choreographer.FrameCallback callback) {
+            Choreographer.getInstance().removeFrameCallback(callback);
+        }
+    }
+
     private PDFView pdfView;
 
     private ValueAnimator animation;
 
     private AnimationKind animationKind;
 
-    private OverScroller scroller;
+    private final FrameScheduler frames;
+
+    private final FlingCurve flingX;
+
+    private final FlingCurve flingY;
+
+    private final Choreographer.FrameCallback flingFrame = this::onFlingFrame;
+
+    private long flingStartNanos = -1L;
 
     private boolean flinging = false;
 
     private boolean pageFlinging = false;
 
     public AnimationManager(PDFView pdfView) {
+        this(pdfView, new ChoreographerFrames(pdfView),
+                pdfView.getResources().getDisplayMetrics().density, ViewConfiguration.getScrollFriction());
+    }
+
+    AnimationManager(PDFView pdfView, FrameScheduler frames, float density, float friction) {
         this.pdfView = pdfView;
-        scroller = new OverScroller(pdfView.getContext());
+        this.frames = frames;
+        flingX = new FlingCurve(density, friction);
+        flingY = new FlingCurve(density, friction);
     }
 
     public void startXAnimation(float xFrom, float xTo) {
         stopAll();
         animationKind = AnimationKind.SCROLL;
+        xTo = pdfView.pixelAlignedOffsetX(xTo, pdfView.getCurrentYOffset());
         animation = ValueAnimator.ofFloat(xFrom, xTo);
         XAnimation xAnimation = new XAnimation();
         animation.setInterpolator(new DecelerateInterpolator());
@@ -68,6 +125,7 @@ class AnimationManager {
     public void startYAnimation(float yFrom, float yTo) {
         stopAll();
         animationKind = AnimationKind.SCROLL;
+        yTo = pdfView.pixelAlignedOffsetY(pdfView.getCurrentXOffset(), yTo);
         animation = ValueAnimator.ofFloat(yFrom, yTo);
         YAnimation yAnimation = new YAnimation();
         animation.setInterpolator(new DecelerateInterpolator());
@@ -95,11 +153,19 @@ class AnimationManager {
         pdfView.publishDebugState();
     }
 
-    public void startFlingAnimation(int startX, int startY, int velocityX, int velocityY, int minX, int maxX, int minY, int maxY) {
+    public void startFlingAnimation(float startX, float startY, float velocityX, float velocityY,
+                                    float minX, float maxX, float minY, float maxY) {
         stopAll();
+        flingX.start(startX, velocityX, minX, maxX);
+        flingY.start(startY, velocityY, minY, maxY);
+        float endX = flingX.end();
+        float endY = flingY.end();
+        flingX.endAt(pdfView.pixelAlignedOffsetX(endX, endY));
+        flingY.endAt(pdfView.pixelAlignedOffsetY(endX, endY));
+        flingStartNanos = -1L;
         flinging = true;
         notifyFlingState();
-        scroller.fling(startX, startY, velocityX, velocityY, minX, maxX, minY, maxY);
+        frames.post(flingFrame);
         pdfView.publishDebugState();
     }
 
@@ -114,18 +180,27 @@ class AnimationManager {
         pdfView.publishDebugState();
     }
 
-    void computeFling() {
-        if (scroller.computeScrollOffset()) {
-            pdfView.moveTo(scroller.getCurrX(), scroller.getCurrY());
-            pdfView.loadPageByOffset();
-        } else if (flinging) { // fling finished
-            flinging = false;
-            notifyFlingState();
-            pdfView.loadPages();
-            hideHandle();
-            pdfView.performPageSnap();
-            pdfView.publishDebugState();
+    void onFlingFrame(long frameTimeNanos) {
+        if (!flinging) {
+            return;
         }
+        if (flingStartNanos < 0L) {
+            flingStartNanos = frameTimeNanos - frames.frameIntervalNanos();
+        }
+        long elapsed = frameTimeNanos - flingStartNanos;
+        float y = flingY.positionAt(elapsed);
+        pdfView.moveTo(flingX.positionAt(elapsed), y);
+        pdfView.loadPageByOffset();
+        if (!flingX.isFinishedAt(elapsed) || !flingY.isFinishedAt(elapsed)) {
+            frames.post(flingFrame);
+            return;
+        }
+        flinging = false;
+        notifyFlingState();
+        pdfView.loadPages();
+        hideHandle();
+        pdfView.performPageSnap();
+        pdfView.publishDebugState();
     }
 
     public void stopAll() {
@@ -146,7 +221,7 @@ class AnimationManager {
     public void stopFling() {
         flinging = false;
         notifyFlingState();
-        scroller.forceFinished(true);
+        frames.remove(flingFrame);
     }
 
     public boolean isFlinging() {
@@ -154,7 +229,7 @@ class AnimationManager {
     }
 
     boolean isAnimating() {
-        return (animation != null && animation.isRunning()) || !scroller.isFinished();
+        return (animation != null && animation.isRunning()) || flinging;
     }
 
     private void notifyFlingState() {
@@ -250,7 +325,8 @@ class AnimationManager {
         public void onAnimationEnd(Animator animation) {
             if (endOffsets != null) {
                 pdfView.zoomTo(targetZoom);
-                pdfView.moveTo(endOffsets.x, endOffsets.y);
+                pdfView.moveTo(pdfView.pixelAlignedOffsetX(endOffsets.x, endOffsets.y),
+                        pdfView.pixelAlignedOffsetY(endOffsets.x, endOffsets.y));
                 pdfView.loadPages();
             } else {
                 pdfView.loadPages();
