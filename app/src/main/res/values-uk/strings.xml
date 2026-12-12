@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Налаштовуваність</string>
     <string name="features_topic_custom_subtitle">Теми, кнопки та пам\'ять для кожного документа</string>
     <string name="features_custom_colors_title">Теми та динамічні кольори</string>
-    <string name="features_custom_colors_body">Світла, темна або за системою. Використовуйте динамічні кольори з вашого пристрою на Android 12 і новіших, залиште кольори MJ PDF або виберіть одну з 12 готових кольорових тем.</string>
+    <string name="features_custom_colors_body">Світла, темна або за системою. Використовуйте динамічні кольори з вашого пристрою на Android 12 і новіших, залиште кольори MJ PDF або виберіть одну з 13 готових кольорових тем.</string>
     <string name="features_custom_toolbar_title">Кнопки панелі інструментів</string>
     <string name="features_custom_toolbar_body">Оберіть дві дії, що стоять на панелі читання, за допомогою Головної та Допоміжної кнопки панелі інструментів.\nБудь-яка дія може бути там, від Знімка екрана до Інкогніто.\nДії меню читання обирають і впорядковують дії, які показує меню читання перед пунктом Ще.</string>
     <string name="features_bottom_bar_title">Нижня панель</string>
@@ -398,6 +398,15 @@
     <string name="reading_section_session">Сеанс</string>
     <string name="appearance_section_theme">Тема</string>
     <string name="color_theme_title">Кольорова тема</string>
+    <string name="app_icon_title">Значок застосунку</string>
+    <string name="app_icon_current">Поточний</string>
+    <string name="app_icon_version">Версія %1$s</string>
+    <string name="app_icon_summary">Деякі лаунчери видаляють MJ PDF з головного екрана, коли значок змінюється.</string>
+    <string name="app_icon_pending">Зміниться після виходу з MJ PDF</string>
+    <string name="app_icon_change_title">Змінити значок застосунку?</string>
+    <string name="app_icon_change_message">Після зміни поточного значка MJ PDF закриється. Змінити зараз чи пізніше, після виходу з MJ PDF?</string>
+    <string name="app_icon_change_now">Зараз</string>
+    <string name="app_icon_change_later">Пізніше</string>
     <string name="color_theme_dynamic">Динамічна</string>
     <string name="color_theme_ruby">Рубін</string>
     <string name="color_theme_sunset">Захід</string>
@@ -407,6 +416,7 @@
     <string name="color_theme_mint">М\'ята</string>
     <string name="color_theme_lagoon">Лагуна</string>
     <string name="color_theme_ocean">Океан</string>
+    <string name="color_theme_sapphire">Сапфір</string>
     <string name="color_theme_indigo">Індиго</string>
     <string name="color_theme_lavender">Лаванда</string>
     <string name="color_theme_rose">Троянда</string>
