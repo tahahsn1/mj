@@ -35,15 +35,20 @@ class IntakeManifestTest {
 
     @Test
     @TestId("INTAKE-04")
-    fun onlyTheLauncherAliasAndTheReaderAreExported() {
+    fun onlyTheLauncherAliasesAndTheReaderAreExported() {
         val activities = declaredActivities()
 
         val exported = activities.values.filter { it.exported }.map { it.name }.sorted()
         assertEquals(
-            "exactly the launcher alias and the reader may be exported",
-            listOf("$appPackage.Launcher", "$appPackage.ui.reader.MainActivity").sorted(),
+            "exactly the launcher aliases and the reader may be exported",
+            (LAUNCHER_ALIASES.map { "$appPackage$it" } + "$appPackage.ui.reader.MainActivity").sorted(),
             exported,
         )
+        for (alias in LAUNCHER_ALIASES) {
+            val activity = activities.getValue("$appPackage$alias")
+            assertEquals("$alias must open home", "$appPackage.ui.home.HomeActivity", activity.targetActivity)
+            assertEquals("only .Launcher may be enabled in the manifest", alias == ".Launcher", activity.enabled)
+        }
 
         for (className in NOT_EXPORTED_CLASSES) {
             val info = activities[className]
@@ -89,6 +94,8 @@ class IntakeManifestTest {
     private companion object {
 
         const val PACKAGE = "com.gitlab.mudlej.MjPdfReader"
+
+        val LAUNCHER_ALIASES = listOf(".Launcher", ".LauncherV32", ".LauncherV3", ".LauncherV2", ".LauncherV1")
 
         val NOT_EXPORTED_CLASSES = listOf(
             "$PACKAGE.ui.text_mode.TextModeActivity",

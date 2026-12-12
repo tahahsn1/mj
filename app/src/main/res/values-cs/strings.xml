@@ -398,6 +398,15 @@
     <string name="reading_section_session">Relace</string>
     <string name="appearance_section_theme">Motiv</string>
     <string name="color_theme_title">Barevný motiv</string>
+    <string name="app_icon_title">Ikona aplikace</string>
+    <string name="app_icon_current">Aktuální</string>
+    <string name="app_icon_version">Verze %1$s</string>
+    <string name="app_icon_summary">Některé launchery odeberou MJ PDF z plochy, když se změní ikona.</string>
+    <string name="app_icon_pending">Změní se po ukončení MJ PDF</string>
+    <string name="app_icon_change_title">Změnit ikonu aplikace?</string>
+    <string name="app_icon_change_message">Když se změní ikona z aktuální, MJ PDF se zavře. Změnit teď, nebo později po ukončení MJ PDF?</string>
+    <string name="app_icon_change_now">Teď</string>
+    <string name="app_icon_change_later">Později</string>
     <string name="color_theme_dynamic">Dynamický</string>
     <string name="color_theme_ruby">Rubín</string>
     <string name="color_theme_sunset">Soumrak</string>

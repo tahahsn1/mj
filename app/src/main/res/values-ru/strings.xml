@@ -398,6 +398,15 @@
     <string name="reading_section_session">Сеанс</string>
     <string name="appearance_section_theme">Тема</string>
     <string name="color_theme_title">Цветовая тема</string>
+    <string name="app_icon_title">Значок приложения</string>
+    <string name="app_icon_current">Текущий</string>
+    <string name="app_icon_version">Версия %1$s</string>
+    <string name="app_icon_summary">Некоторые лаунчеры удаляют MJ PDF с главного экрана при смене значка.</string>
+    <string name="app_icon_pending">Изменится при выходе из MJ PDF</string>
+    <string name="app_icon_change_title">Изменить значок приложения?</string>
+    <string name="app_icon_change_message">При смене значка MJ PDF закроется. Изменить сейчас или позже, при выходе из MJ PDF?</string>
+    <string name="app_icon_change_now">Сейчас</string>
+    <string name="app_icon_change_later">Позже</string>
     <string name="color_theme_dynamic">Динамика</string>
     <string name="color_theme_ruby">Рубин</string>
     <string name="color_theme_sunset">Закат</string>
