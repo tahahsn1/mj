@@ -238,7 +238,7 @@
     <string name="features_topic_custom">التخصيص</string>
     <string name="features_topic_custom_subtitle">الثيمات، الأزرار، والذاكرة الخاصة بكل مستند</string>
     <string name="features_custom_colors_title">الثيمات والألوان الديناميكية</string>
-    <string name="features_custom_colors_body">فاتح أو داكن أو حسب النظام. استخدم ألوانًا ديناميكية مأخوذة من جهازك على Android 12 وما بعده، أو احتفظ بألوان MJ PDF، أو اختر أحد 12 من سمات الألوان الجاهزة.</string>
+    <string name="features_custom_colors_body">فاتح أو داكن أو حسب النظام. استخدم ألوانًا ديناميكية مأخوذة من جهازك على Android 12 وما بعده، أو احتفظ بألوان MJ PDF، أو اختر أحد 13 من سمات الألوان الجاهزة.</string>
     <string name="features_custom_toolbar_title">أزرار شريط الأدوات</string>
     <string name="features_custom_toolbar_body">اختر الإجراءين اللذين يظهران في شريط أدوات القراءة عبر الزر الرئيسي والزر الثانوي في شريط الأدوات.\nيمكن وضع أي إجراء هناك، من تصوير شاشة إلى الوضع الخفي.\nإجراءات قائمة القراءة تختار وترتب الإجراءات التي تعرضها قائمة القراءة قبل المزيد.</string>
     <string name="features_bottom_bar_title">الشريط السفلي</string>

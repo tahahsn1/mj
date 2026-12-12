@@ -238,7 +238,7 @@
     <string name="features_topic_custom">شخصی‌سازی</string>
     <string name="features_topic_custom_subtitle">پوسته‌ها، دکمه‌ها و حافظه مخصوص سند</string>
     <string name="features_custom_colors_title">پوسته‌ها و رنگ‌های پویا</string>
-    <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه. از رنگ‌های پویای گرفته‌شده از دستگاه خود در اندروید ۱۲ و جدیدتر استفاده کنید، رنگ‌های MJ PDF را نگه دارید یا یکی از ۱۲ پوسته رنگی از پیش تعیین‌شده را انتخاب کنید.</string>
+    <string name="features_custom_colors_body">روشن، تیره یا پیروی از سامانه. از رنگ‌های پویای گرفته‌شده از دستگاه خود در اندروید ۱۲ و جدیدتر استفاده کنید، رنگ‌های MJ PDF را نگه دارید یا یکی از ۱۳ پوسته رنگی از پیش تعیین‌شده را انتخاب کنید.</string>
     <string name="features_custom_toolbar_title">دکمه‌های نوار ابزار</string>
     <string name="features_custom_toolbar_body">دو کنشی را که در نوار ابزار خواننده می‌نشینند با دکمه نوار ابزار اولیه و دکمه نوار ابزار ثانویه انتخاب کنید.\nهر کنشی می‌تواند آنجا باشد، از تصویر صفحه تا ناشناس.\nکنش‌های منوی خواندن کنش‌هایی را که منوی خواندن پیش از More نشان می‌دهد انتخاب و مرتب می‌کند.</string>
     <string name="features_bottom_bar_title">نوار پایین</string>

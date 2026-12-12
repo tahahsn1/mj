@@ -605,7 +605,7 @@
     <string name="features_topic_custom">맞춤 설정</string>
     <string name="features_topic_custom_subtitle">테마, 버튼 및 문서별 설정 기억</string>
     <string name="features_custom_colors_title">테마 및 시스템 연동 색상</string>
-    <string name="features_custom_colors_body">라이트 모드, 다크 모드 또는 시스템 설정을 선택할 수 있습니다. 안드로이드 12 이상에서는 시스템 색상 연동을 사용하거나 MJ PDF 기본 색상 또는 12가지 기본 색상 테마 중 하나를 선택할 수 있습니다.</string>
+    <string name="features_custom_colors_body">라이트 모드, 다크 모드 또는 시스템 설정을 선택할 수 있습니다. 안드로이드 12 이상에서는 시스템 색상 연동을 사용하거나 MJ PDF 기본 색상 또는 13가지 기본 색상 테마 중 하나를 선택할 수 있습니다.</string>
     <string name="features_custom_toolbar_title">도구 모음 버튼</string>
     <string name="features_custom_toolbar_body">기본 및 보조 도구 모음 버튼 설정에서 PDF 뷰어 도구 모음에 표시할 기능 두 개를 선택할 수 있습니다.\n화면 캡처부터 시크릿 모드까지 원하는 기능을 지정할 수 있습니다.\nPDF 뷰어 메뉴 기능에서 더보기 앞에 표시할 기능과 순서를 설정할 수 있습니다.</string>
     <string name="features_bottom_bar_title">하단 도구 모음</string>

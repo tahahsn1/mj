@@ -248,7 +248,7 @@
     <string name="features_topic_custom">Customization</string>
     <string name="features_topic_custom_subtitle">Themes, buttons and per document memory</string>
     <string name="features_custom_colors_title">Themes and dynamic colors</string>
-    <string name="features_custom_colors_body">Light, dark or follow the system. Use dynamic colors taken from your device on Android 12 and newer, keep the MJ PDF colors, or pick one of twelve preset color themes.</string>
+    <string name="features_custom_colors_body">Light, dark or follow the system. Use dynamic colors taken from your device on Android 12 and newer, keep the MJ PDF colors, or pick one of thirteen preset color themes.</string>
     <string name="features_custom_toolbar_title">Toolbar buttons</string>
     <string name="features_custom_toolbar_body">Pick the two actions that sit in the reader toolbar with Primary and Secondary Toolbar Button.\nAny action can go there, from Screenshot to Incognito.\nReader Menu Actions chooses and orders the actions the Reader menu shows before More.</string>
     <string name="features_bottom_bar_title">Bottom bar</string>

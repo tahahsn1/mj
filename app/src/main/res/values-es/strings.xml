@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Personalización</string>
     <string name="features_topic_custom_subtitle">Temas, botones y memoria por documento</string>
     <string name="features_custom_colors_title">Temas y colores dinámicos</string>
-    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores, conserve los colores de MJ PDF o elija uno de los 12 temas de color predefinidos.</string>
+    <string name="features_custom_colors_body">Claro, oscuro o según el sistema. Use colores dinámicos tomados de su dispositivo en Android 12 y versiones posteriores, conserve los colores de MJ PDF o elija uno de los 13 temas de color predefinidos.</string>
     <string name="features_custom_toolbar_title">Botones de la barra de herramientas</string>
     <string name="features_custom_toolbar_body">Elija las dos acciones que aparecen en la barra de herramientas del lector con Botón primario y Botón secundario de la barra de herramientas.\nCualquier acción puede ir ahí, desde Captura de Pantalla hasta Incógnito.\nAcciones del menú del lector elige y ordena las acciones que el menú del lector muestra antes de Más.</string>
     <string name="features_bottom_bar_title">Barra inferior</string>

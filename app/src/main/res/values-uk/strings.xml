@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Налаштовуваність</string>
     <string name="features_topic_custom_subtitle">Теми, кнопки та пам\'ять для кожного документа</string>
     <string name="features_custom_colors_title">Теми та динамічні кольори</string>
-    <string name="features_custom_colors_body">Світла, темна або за системою. Використовуйте динамічні кольори з вашого пристрою на Android 12 і новіших, залиште кольори MJ PDF або виберіть одну з 12 готових кольорових тем.</string>
+    <string name="features_custom_colors_body">Світла, темна або за системою. Використовуйте динамічні кольори з вашого пристрою на Android 12 і новіших, залиште кольори MJ PDF або виберіть одну з 13 готових кольорових тем.</string>
     <string name="features_custom_toolbar_title">Кнопки панелі інструментів</string>
     <string name="features_custom_toolbar_body">Оберіть дві дії, що стоять на панелі читання, за допомогою Головної та Допоміжної кнопки панелі інструментів.\nБудь-яка дія може бути там, від Знімка екрана до Інкогніто.\nДії меню читання обирають і впорядковують дії, які показує меню читання перед пунктом Ще.</string>
     <string name="features_bottom_bar_title">Нижня панель</string>

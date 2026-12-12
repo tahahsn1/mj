@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Aanpassing</string>
     <string name="features_topic_custom_subtitle">Thema\'s, knoppen en geheugen per document</string>
     <string name="features_custom_colors_title">Thema\'s en dynamische kleuren</string>
-    <string name="features_custom_colors_body">Licht, donker of systeem volgen. Gebruik dynamische kleuren van je apparaat op Android 12 en nieuwer, behoud de MJ PDF-kleuren of kies een van de twaalf vooraf ingestelde kleurthema\'s.</string>
+    <string name="features_custom_colors_body">Licht, donker of systeem volgen. Gebruik dynamische kleuren van je apparaat op Android 12 en nieuwer, behoud de MJ PDF-kleuren of kies een van de dertien vooraf ingestelde kleurthema\'s.</string>
     <string name="features_custom_toolbar_title">Werkbalkknoppen</string>
     <string name="features_custom_toolbar_body">Kies met Primaire werkbalkknop en Secundaire werkbalkknop de twee acties die in de werkbalk van de lezer staan.\nElke actie kan daar staan, van Schermopname tot Incognito.\nActies leesmenu bepaalt welke acties het leesmenu toont voor Meer en in welke volgorde.</string>
     <string name="features_bottom_bar_title">Onderste balk</string>

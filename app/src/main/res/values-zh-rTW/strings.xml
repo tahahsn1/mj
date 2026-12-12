@@ -238,7 +238,7 @@
     <string name="features_topic_custom">自訂</string>
     <string name="features_topic_custom_subtitle">主題、按鈕與個別文件記憶</string>
     <string name="features_custom_colors_title">主題與動態顏色</string>
-    <string name="features_custom_colors_body">淺色、深色或跟隨系統。可在 Android 12 以上裝置使用取自您裝置的動態顏色、保留 MJ PDF 配色，或選擇 12 種預設配色主題。</string>
+    <string name="features_custom_colors_body">淺色、深色或跟隨系統。可在 Android 12 以上裝置使用取自您裝置的動態顏色、保留 MJ PDF 配色，或選擇 13 種預設配色主題。</string>
     <string name="features_custom_toolbar_title">工具列按鈕</string>
     <string name="features_custom_toolbar_body">使用主要和次要工具列按鈕，選擇閱讀器工具列中的兩個動作。\n任何動作都能放在那裡，從截圖到無痕模式。\n閱讀器選單動作可選擇並排序閱讀器選單在更多之前顯示的動作。</string>
     <string name="features_bottom_bar_title">底部列</string>
