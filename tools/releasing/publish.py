@@ -101,6 +101,7 @@ def store_text_problems(version: Version, fastlane: Path = project.FASTLANE) -> 
         problems.append(f"no {project.DEFAULT_NOTES_LOCALE} store notes for version code {version.code}")
     listed = {listing.language for listing in store_listings(fastlane)} | {project.DEFAULT_NOTES_LOCALE}
     problems += screenshots.screenshot_problems(fastlane, listed)
+    problems += screenshots.icon_problems(fastlane)
     return problems
 
 
@@ -209,6 +210,11 @@ def update_listings(edit, apply: bool = True) -> list[str]:
             if apply:
                 edit.replace_images(directory.name, screenshots.FEATURE_GRAPHIC, [graphic])
             done.append(f"replaced the {directory.name} feature graphic with {graphic.name}")
+        icon = screenshots.icon_path(directory)
+        if icon and screenshots.changed([icon], edit.images(directory.name, screenshots.ICON)):
+            if apply:
+                edit.replace_images(directory.name, screenshots.ICON, [icon])
+            done.append(f"replaced the {directory.name} store icon with {icon.name}")
     return done
 
 

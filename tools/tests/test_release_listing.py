@@ -40,6 +40,7 @@ class ListingTest(unittest.TestCase):
         (images / "phoneScreenshots").mkdir(parents=True)
         (images / "phoneScreenshots" / "01.png").write_bytes(b"one")
         (images / "feature_graphic.png").write_bytes(b"graphic")
+        (images / "icon.png").write_bytes(b"icon")
         return root
 
     def run_listing(self, uploaded, apply):
@@ -47,7 +48,8 @@ class ListingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             fastlane = self.fastlane(Path(folder))
             sums = {"one": screenshots.sha256(fastlane / "en-US/images/phoneScreenshots/01.png"),
-                    "graphic": screenshots.sha256(fastlane / "en-US/images/feature_graphic.png")}
+                    "graphic": screenshots.sha256(fastlane / "en-US/images/feature_graphic.png"),
+                    "icon": screenshots.sha256(fastlane / "en-US/images/icon.png")}
             uploaded.update({kind: [sums[value] for value in values] for kind, values in uploaded.items()})
             with (
                 mock.patch.object(project, "FASTLANE", fastlane),
@@ -59,19 +61,26 @@ class ListingTest(unittest.TestCase):
         return edit, lines
 
     def test_a_changed_feature_graphic_is_replaced_and_committed(self):
-        edit, lines = self.run_listing({"phoneScreenshots": ["one"]}, apply=True)
+        edit, lines = self.run_listing({"phoneScreenshots": ["one"], "icon": ["icon"]}, apply=True)
         self.assertEqual(edit.replaced, [("en-US", "featureGraphic", ["feature_graphic.png"])])
         self.assertTrue(edit.committed)
         self.assertIn("replaced the en-US feature graphic with feature_graphic.png", lines)
 
+    def test_a_changed_icon_is_replaced_and_committed(self):
+        edit, lines = self.run_listing({"phoneScreenshots": ["one"], "featureGraphic": ["graphic"]}, apply=True)
+        self.assertEqual(edit.replaced, [("en-US", "icon", ["icon.png"])])
+        self.assertTrue(edit.committed)
+        self.assertIn("replaced the en-US store icon with icon.png", lines)
+
     def test_a_dry_run_changes_nothing(self):
-        edit, lines = self.run_listing({"phoneScreenshots": ["one"]}, apply=False)
+        edit, lines = self.run_listing({"phoneScreenshots": ["one"], "icon": ["icon"]}, apply=False)
         self.assertEqual(edit.replaced, [])
         self.assertFalse(edit.committed)
         self.assertIn("would replace the en-US feature graphic with feature_graphic.png", lines)
 
     def test_a_matching_listing_commits_nothing(self):
-        edit, lines = self.run_listing({"phoneScreenshots": ["one"], "featureGraphic": ["graphic"]}, apply=True)
+        edit, lines = self.run_listing({"phoneScreenshots": ["one"], "featureGraphic": ["graphic"], "icon": ["icon"]},
+                                       apply=True)
         self.assertEqual(edit.replaced, [])
         self.assertFalse(edit.committed)
         self.assertEqual(lines, ["the Play store listing already matches fastlane/metadata, nothing to change"])

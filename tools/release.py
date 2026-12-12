@@ -301,7 +301,7 @@ def parser() -> argparse.ArgumentParser:
     publish_parser.set_defaults(handler=command_publish)
 
     listing_parser = commands.add_parser(
-        "listing", help="update the Play store texts, phone screenshots and feature graphic from fastlane/metadata "
+        "listing", help="update the Play store texts, phone screenshots, feature graphic and icon from fastlane/metadata "
                         "without a new release; a dry run without --apply")
     listing_parser.add_argument("--apply", action="store_true", help="commit the changes to Play")
     add_play_key(listing_parser)

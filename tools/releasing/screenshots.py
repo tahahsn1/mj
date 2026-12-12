@@ -7,11 +7,16 @@ from pathlib import Path
 PHONE_SCREENSHOTS = "phoneScreenshots"
 FEATURE_GRAPHIC = "featureGraphic"
 FEATURE_GRAPHIC_FILES = ("featureGraphic.png", "feature_graphic.png")
+ICON = "icon"
+ICON_FILE = "icon.png"
+ICON_SIDE = 512
+ICON_MAXIMUM_BYTES = 1 << 20
 MINIMUM_COUNT = 2
 MAXIMUM_COUNT = 8
 MINIMUM_SIDE = 320
 MAXIMUM_SIDE = 3840
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_END = b"\x00\x00\x00\x00IEND\xaeB`\x82"
 PNG_ALPHA_COLOR_TYPES = (4, 6)
 JPEG_FRAMES = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
 
@@ -77,6 +82,31 @@ def screenshot_problems(fastlane: Path, listing_languages: set[str]) -> list[str
 def feature_graphic_path(directory: Path) -> Path | None:
     return next((directory / "images" / name for name in FEATURE_GRAPHIC_FILES
                  if (directory / "images" / name).is_file()), None)
+
+
+def icon_path(directory: Path) -> Path | None:
+    path = directory / "images" / ICON_FILE
+    return path if path.is_file() else None
+
+
+def icon_problems(fastlane: Path) -> list[str]:
+    problems = []
+    for directory in sorted(path for path in fastlane.iterdir() if path.is_dir()):
+        path = icon_path(directory)
+        if path is None:
+            continue
+        data = path.read_bytes()
+        try:
+            kind, width, height, _ = image_size(data[:1 << 20])
+        except (ValueError, struct.error):
+            kind, width, height = "", 0, 0
+        if kind != "png" or (width, height) != (ICON_SIDE, ICON_SIDE):
+            problems.append(f"{directory.name} {ICON_FILE}: Play wants a {ICON_SIDE}x{ICON_SIDE} PNG")
+        elif b"IDAT" not in data or not data.endswith(PNG_END):
+            problems.append(f"{directory.name} {ICON_FILE}: is cut short, it has no image data or no PNG end")
+        if len(data) > ICON_MAXIMUM_BYTES:
+            problems.append(f"{directory.name} {ICON_FILE}: is {len(data)} bytes, Play allows at most 1 MB")
+    return problems
 
 
 def sha256(path: Path) -> str:
