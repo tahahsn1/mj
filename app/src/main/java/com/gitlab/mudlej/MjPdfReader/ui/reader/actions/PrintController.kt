@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.print.PrintManager
 import android.view.View
 import com.gitlab.mudlej.MjPdfReader.R
@@ -117,11 +118,9 @@ class PrintController(
         return runCatching {
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
                 PdfRenderer(fd).use { renderer ->
-                    if (renderer.pageCount <= 0) {
-                        return@runCatching false
+                    pagesOpen(renderer.pageCount, PAGE_CHECK_BUDGET_MILLIS, SystemClock::elapsedRealtime) { index ->
+                        renderer.openPage(index).use { }
                     }
-                    renderer.openPage(0).use { }
-                    true
                 }
             }
         }.getOrDefault(false)
@@ -142,6 +141,24 @@ class PrintController(
         }
 
         private const val STAGING_DIRECTORY = "print"
+        private const val PAGE_CHECK_BUDGET_MILLIS = 1500L
         private const val MAX_STAGING_AGE_MILLIS = 60L * 60 * 1000
     }
+}
+
+internal fun pagesOpen(pageCount: Int, budgetMillis: Long, now: () -> Long, openPage: (Int) -> Unit): Boolean {
+    if (pageCount <= 0) {
+        return false
+    }
+    val deadline = now() + budgetMillis
+    for (index in 0 until pageCount) {
+        if (index > 0 && now() >= deadline) {
+            return true
+        }
+        val opened = runCatching { openPage(index) }.isSuccess
+        if (!opened) {
+            return false
+        }
+    }
+    return true
 }
