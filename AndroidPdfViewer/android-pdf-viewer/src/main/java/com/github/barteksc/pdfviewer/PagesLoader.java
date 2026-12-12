@@ -174,23 +174,20 @@ class PagesLoader {
     }
 
     static boolean tileDestination(RectF destination, RectF pageRelativeBounds, SizeF pageSize, float zoom,
-                                   int bitmapWidth, int bitmapHeight) {
+                                   float zoomSettle, int bitmapWidth, int bitmapHeight) {
         float pageWidth = pageSize.getWidth();
         float pageHeight = pageSize.getHeight();
-        boolean unscaled = tilePixelSpan(pageRelativeBounds.left, pageRelativeBounds.right, pageWidth, zoom) == bitmapWidth
+        destination.left = tileEdge(pageRelativeBounds.left, pageWidth, zoom, zoomSettle);
+        destination.top = tileEdge(pageRelativeBounds.top, pageHeight, zoom, zoomSettle);
+        destination.right = tileEdge(pageRelativeBounds.right, pageWidth, zoom, zoomSettle);
+        destination.bottom = tileEdge(pageRelativeBounds.bottom, pageHeight, zoom, zoomSettle);
+        return tilePixelSpan(pageRelativeBounds.left, pageRelativeBounds.right, pageWidth, zoom) == bitmapWidth
                 && tilePixelSpan(pageRelativeBounds.top, pageRelativeBounds.bottom, pageHeight, zoom) == bitmapHeight;
-        if (unscaled) {
-            destination.left = tilePixelEdge(pageRelativeBounds.left, pageWidth, zoom);
-            destination.top = tilePixelEdge(pageRelativeBounds.top, pageHeight, zoom);
-            destination.right = tilePixelEdge(pageRelativeBounds.right, pageWidth, zoom);
-            destination.bottom = tilePixelEdge(pageRelativeBounds.bottom, pageHeight, zoom);
-            return true;
-        }
-        destination.left = pageRelativeBounds.left * pageWidth * zoom;
-        destination.top = pageRelativeBounds.top * pageHeight * zoom;
-        destination.right = pageRelativeBounds.right * pageWidth * zoom;
-        destination.bottom = pageRelativeBounds.bottom * pageHeight * zoom;
-        return false;
+    }
+
+    static float tileEdge(float pageRelativeEdge, float pageLength, float zoom, float zoomSettle) {
+        float exact = pageRelativeEdge * pageLength * zoom;
+        return exact + zoomSettle * (tilePixelEdge(pageRelativeEdge, pageLength, zoom) - exact);
     }
 
 

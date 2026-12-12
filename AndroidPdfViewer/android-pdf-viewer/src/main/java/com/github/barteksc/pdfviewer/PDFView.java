@@ -811,6 +811,12 @@ public class PDFView extends RelativeLayout {
 
     private final MotionSettle motionSettleY = new MotionSettle();
 
+    private final MotionSettle motionSettleZoom = new MotionSettle();
+
+    private float settleZoom = 1f;
+
+    private boolean wasSettling;
+
     private static final long STEADY_MOTION_MILLIS = 250L;
 
     private long steadyMotionUntilMillis;
@@ -1761,9 +1767,14 @@ public class PDFView extends RelativeLayout {
         steadyMotion = drawMillis < steadyMotionUntilMillis;
         settleX = motionSettleX.update(currentXOffset, zoom, drawMillis);
         settleY = motionSettleY.update(currentYOffset, zoom, drawMillis);
-        if (!motionSettleX.settled() || !motionSettleY.settled()) {
+        settleZoom = motionSettleZoom.update(0f, zoom, drawMillis);
+        boolean settling = !motionSettleX.settled() || !motionSettleY.settled() || !motionSettleZoom.settled();
+        if (settling) {
             postInvalidateOnAnimation();
+        } else if (wasSettling) {
+            publishDebugState();
         }
+        wasSettling = settling;
         canvas.translate(currentXOffset, currentYOffset);
         Set<Integer> visiblePages = new LinkedHashSet<>();
 
@@ -2417,7 +2428,7 @@ public class PDFView extends RelativeLayout {
             float width = toCurrentScale(size.getWidth());
             float height = toCurrentScale(size.getHeight());
             RectF dstRect = new RectF(0, 0,
-                    width + settleX * ((int) width - width), height + settleY * ((int) height - height));
+                    width + settleZoom * ((int) width - width), height + settleZoom * ((int) height - height));
 
             float translationX = currentXOffset + localTranslationX;
             float translationY = currentYOffset + localTranslationY;
@@ -2484,7 +2495,7 @@ public class PDFView extends RelativeLayout {
             float translationX = currentXOffset + localTranslationX;
             float translationY = currentYOffset + localTranslationY;
             RectF dstRect = new RectF();
-            boolean unscaled = PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom,
+            boolean unscaled = PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom, settleZoom,
                     renderedBitmap.getWidth(), renderedBitmap.getHeight());
             boolean twoTaps = unscaled && (settleX < 1f || settleY < 1f);
             if (secondTap && !twoTaps) {
@@ -2512,16 +2523,16 @@ public class PDFView extends RelativeLayout {
                 return;
             }
 
-            int alpha = secondTap ? SECOND_TAP_ALPHA : 255;
-            paint.setAlpha(alpha);
-            imageColorPaint.setAlpha(alpha);
+            boolean layered = secondTap && hasImageColorRegions(part.getPage());
+            int saved = layered ? canvas.saveLayerAlpha(dstRect, SECOND_TAP_ALPHA) : canvas.save();
+            paint.setAlpha(secondTap && !layered ? SECOND_TAP_ALPHA : 255);
             try {
                 drawPageBitmap(canvas, renderedBitmap, srcRect, dstRect);
                 drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect, shiftX, shiftY,
                         size.getWidth() * zoom, size.getHeight() * zoom);
             } finally {
                 paint.setAlpha(255);
-                imageColorPaint.setAlpha(255);
+                canvas.restoreToCount(saved);
             }
 
             if (Constants.DEBUG_MODE) {
@@ -2532,6 +2543,14 @@ public class PDFView extends RelativeLayout {
             // Restore the canvas position
             canvas.translate(-localTranslationX, -localTranslationY);
         }
+    }
+
+    private boolean hasImageColorRegions(int page) {
+        if (!isKeepingImageColors()) {
+            return false;
+        }
+        float[] regions = pdfFile.peekImageRegions(page);
+        return regions != null && regions.length > 0;
     }
 
     private void drawImageColors(Canvas canvas, int page, Bitmap bitmap, Rect source, RectF destination,
@@ -4729,7 +4748,8 @@ public class PDFView extends RelativeLayout {
         if (!"full".equals(debugQuality())) {
             return false;
         }
-        return motionSettleX.settled() && motionSettleY.settled() && !isAnimating() && !isFlinging();
+        return motionSettleX.settled() && motionSettleY.settled() && motionSettleZoom.settled()
+                && !isAnimating() && !isFlinging();
     }
 
     private String debugQuality() {

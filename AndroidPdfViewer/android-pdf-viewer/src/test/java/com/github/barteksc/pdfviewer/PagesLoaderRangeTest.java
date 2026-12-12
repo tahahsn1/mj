@@ -172,7 +172,7 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
             bounds.right = task.boundsRight;
             bounds.bottom = task.boundsBottom;
             RectF destination = new RectF();
-            assertTrue(PagesLoader.tileDestination(destination, bounds, file.getPageSize(task.page), zoom,
+            assertTrue(PagesLoader.tileDestination(destination, bounds, file.getPageSize(task.page), zoom, 1f,
                     Math.round(task.renderWidth), Math.round(task.renderHeight)));
             assertEquals(task.renderWidth, destination.right - destination.left, 0.001f);
             assertEquals(task.renderHeight, destination.bottom - destination.top, 0.001f);
@@ -190,13 +190,36 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
         RectF upperDestination = new RectF();
         RectF lowerDestination = new RectF();
 
-        assertFalse(PagesLoader.tileDestination(upperDestination, upper, page, zoom, 1080, 305));
-        assertFalse(PagesLoader.tileDestination(lowerDestination, lower, page, zoom, 1080, 305));
+        assertFalse(PagesLoader.tileDestination(upperDestination, upper, page, zoom, 0f, 1080, 305));
+        assertFalse(PagesLoader.tileDestination(lowerDestination, lower, page, zoom, 0f, 1080, 305));
 
         assertEquals(0.2f * 1527.81f * zoom, upperDestination.top, 0.001f);
         assertEquals(0.4f * 1527.81f * zoom, upperDestination.bottom, 0.001f);
         assertEquals(upperDestination.bottom, lowerDestination.top, 0f);
         assertEquals(1080.37f * zoom, upperDestination.right, 0.001f);
+    }
+
+    @Test
+    public void neighbouringTilesMeetWhenOnlyOneOfThemStillMatchesItsBitmap() {
+        SizeF page = new SizeF(1000f, 1000f);
+        float zoom = 1.001f;
+        RectF third = bounds(0.5f, 0f, 0.75f, 0.25f);
+        RectF fourth = bounds(0.75f, 0f, 1f, 0.25f);
+        for (float zoomSettle : new float[] {0f, 0.5f, 1f}) {
+            RectF thirdDestination = new RectF();
+            RectF fourthDestination = new RectF();
+
+            assertTrue(PagesLoader.tileDestination(thirdDestination, third, page, zoom, zoomSettle, 250, 250));
+            assertFalse(PagesLoader.tileDestination(fourthDestination, fourth, page, zoom, zoomSettle, 250, 250));
+
+            assertEquals(thirdDestination.right, fourthDestination.left, 0f);
+        }
+    }
+
+    @Test
+    public void tileEdgesAreExactWhileTheZoomChangesAndWholeOnceItHasSettled() {
+        assertEquals(750.75f, PagesLoader.tileEdge(0.75f, 1000f, 1.001f, 0f), 0.001f);
+        assertEquals(750f, PagesLoader.tileEdge(0.75f, 1000f, 1.001f, 1f), 0f);
     }
 
     @Test
@@ -206,7 +229,7 @@ public class PagesLoaderRangeTest extends PdfiumTestSupport.InitializedTest {
         int height = PagesLoader.tilePixelSpan(0.25f, 0.5f, 1527f, 1f);
         RectF destination = new RectF();
 
-        assertTrue(PagesLoader.tileDestination(destination, bounds, page, 1f, 1080, height));
+        assertTrue(PagesLoader.tileDestination(destination, bounds, page, 1f, 1f, 1080, height));
 
         assertEquals(PagesLoader.tilePixelEdge(0.25f, 1527f, 1f), destination.top, 0f);
         assertEquals(height, destination.bottom - destination.top, 0f);
