@@ -1,25 +1,28 @@
 // Written by Mudlej. License is GPLv3.
 package com.github.barteksc.pdfviewer;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import android.animation.Animator;
 import android.animation.ValueAnimator;
+import android.view.Choreographer;
 import android.view.animation.DecelerateInterpolator;
-import android.widget.OverScroller;
 
 import com.github.barteksc.pdfviewer.support.Rects;
 import org.junit.After;
@@ -30,69 +33,137 @@ import org.mockito.InOrder;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class AnimationManagerTest {
     private PDFView pdfView;
     private AnimationManager manager;
     private ValueAnimator animator;
-    private OverScroller scroller;
-    private MockedConstruction<OverScroller> scrollers;
+    private static final long FRAME_NANOS = 16_666_667L;
+
+    private final List<Choreographer.FrameCallback> frames = new ArrayList<>();
     private MockedConstruction<DecelerateInterpolator> interpolators;
     private MockedStatic<ValueAnimator> animators;
 
     @Before
     public void setUp() {
         pdfView = mock(PDFView.class);
+        when(pdfView.pixelAlignedOffsetX(anyFloat(), anyFloat())).thenAnswer(call -> call.getArgument(0));
+        when(pdfView.pixelAlignedOffsetY(anyFloat(), anyFloat())).thenAnswer(call -> call.getArgument(1));
         animator = mock(ValueAnimator.class);
-        scrollers = mockConstruction(OverScroller.class);
         interpolators = mockConstruction(DecelerateInterpolator.class);
         animators = mockStatic(ValueAnimator.class);
         animators.when(() -> ValueAnimator.ofFloat(any(float[].class))).thenReturn(animator);
-        manager = new AnimationManager(pdfView);
-        scroller = scrollers.constructed().get(0);
+        manager = new AnimationManager(pdfView, new AnimationManager.FrameScheduler() {
+            @Override
+            public void post(Choreographer.FrameCallback callback) {
+                frames.add(callback);
+            }
+
+            @Override
+            public void remove(Choreographer.FrameCallback callback) {
+                frames.remove(callback);
+            }
+
+            @Override
+            public long frameIntervalNanos() {
+                return FRAME_NANOS;
+            }
+        }, 1f, 0.015f);
     }
 
     @After
     public void tearDown() {
         animators.close();
         interpolators.close();
-        scrollers.close();
+    }
+
+    private void runFrame(long frameTimeNanos) {
+        List<Choreographer.FrameCallback> due = new ArrayList<>(frames);
+        frames.clear();
+        for (Choreographer.FrameCallback callback : due) {
+            callback.doFrame(frameTimeNanos);
+        }
     }
 
     @Test
     public void completedFlingLoadsPagesAndSnapsExactlyOnce() {
-        manager.startFlingAnimation(-10, -20, 100, -900, -300, 0, -2000, 0);
-        verify(scroller).fling(-10, -20, 100, -900, -300, 0, -2000, 0);
+        manager.startFlingAnimation(-10.5f, -20.25f, 100f, -900f, -300f, 0f, -2000f, 0f);
         assertTrue(manager.isFlinging());
+        assertTrue(manager.isAnimating());
         verify(pdfView).setRenderFlinging(true);
-        when(scroller.computeScrollOffset()).thenReturn(true, false, false);
-        when(scroller.getCurrX()).thenReturn(-30);
-        when(scroller.getCurrY()).thenReturn(-60);
+        assertEquals(1, frames.size());
         clearInvocations(pdfView);
 
-        manager.computeFling();
+        runFrame(5_000_000_000L);
 
-        verify(pdfView).moveTo(-30f, -60f);
+        FlingCurve expectedY = new FlingCurve(1f, 0.015f);
+        expectedY.start(-20.25f, -900f, -2000f, 0f);
+        ArgumentCaptor<Float> y = ArgumentCaptor.forClass(Float.class);
+        verify(pdfView).moveTo(anyFloat(), y.capture());
+        assertEquals(expectedY.positionAt(FRAME_NANOS), y.getValue(), 0.001f);
+        assertTrue(y.getValue() < -20.25f);
         verify(pdfView).loadPageByOffset();
         verify(pdfView, never()).loadPages();
         verify(pdfView, never()).performPageSnap();
         assertTrue(manager.isFlinging());
+        assertEquals(1, frames.size());
 
-        manager.computeFling();
-        manager.computeFling();
+        runFrame(5_000_000_000L + FRAME_NANOS);
+        verify(pdfView, times(2)).moveTo(anyFloat(), y.capture());
+        assertEquals(expectedY.positionAt(2 * FRAME_NANOS), y.getValue(), 0.001f);
+
+        runFrame(15_000_000_000L);
 
         assertFalse(manager.isFlinging());
+        assertFalse(manager.isAnimating());
+        assertTrue(frames.isEmpty());
         verify(pdfView).setRenderFlinging(false);
         verify(pdfView).loadPages();
         verify(pdfView).performPageSnap();
     }
 
     @Test
-    public void idleScrollerDoesNotLoadOrSnap() {
-        when(scroller.computeScrollOffset()).thenReturn(false);
+    public void aFreeFlingLandsOnTheWholePixelThePageAsksFor() {
+        FlingCurve free = new FlingCurve(1f, 0.015f);
+        free.start(-20.25f, -900f, -2000f, 0f);
+        float landing = free.end() + 0.3f;
+        when(pdfView.pixelAlignedOffsetY(anyFloat(), anyFloat())).thenReturn(landing);
+
+        manager.startFlingAnimation(-10.5f, -20.25f, 0f, -900f, -300f, 0f, -2000f, 0f);
+        runFrame(5_000_000_000L);
+        runFrame(15_000_000_000L);
+
+        ArgumentCaptor<Float> y = ArgumentCaptor.forClass(Float.class);
+        verify(pdfView, times(2)).moveTo(anyFloat(), y.capture());
+        assertEquals(landing, y.getValue(), 0f);
+        assertFalse(manager.isFlinging());
+    }
+
+    @Test
+    public void aFlingStoppedByTheDocumentEdgeEndsOnTheEdge() {
+        when(pdfView.pixelAlignedOffsetY(anyFloat(), anyFloat())).thenReturn(-39.6f);
+
+        manager.startFlingAnimation(-10.5f, -20.25f, 0f, -9000f, -300f, 0f, -40.25f, 0f);
+        runFrame(5_000_000_000L);
+        runFrame(15_000_000_000L);
+
+        ArgumentCaptor<Float> y = ArgumentCaptor.forClass(Float.class);
+        verify(pdfView, atLeastOnce()).moveTo(anyFloat(), y.capture());
+        assertEquals(-40.25f, y.getValue(), 0f);
+    }
+
+    @Test
+    public void stoppedFlingIgnoresALateFrame() {
+        manager.startFlingAnimation(-10f, -20f, 0f, -900f, -300f, 0f, -2000f, 0f);
+        Choreographer.FrameCallback pending = frames.get(0);
+
+        manager.stopFling();
         clearInvocations(pdfView);
+        pending.doFrame(1_000_000_000L);
 
-        manager.computeFling();
-
+        assertTrue(frames.isEmpty());
         assertFalse(manager.isFlinging());
         verifyNoInteractions(pdfView);
     }

@@ -807,6 +807,58 @@ public class PDFView extends RelativeLayout {
 
     private final RectUnion searchMatchShape = new RectUnion();
 
+    private final MotionSettle motionSettleX = new MotionSettle();
+
+    private final MotionSettle motionSettleY = new MotionSettle();
+
+    private final MotionSettle motionSettleZoom = new MotionSettle();
+
+    private float settleZoom = 1f;
+
+    private boolean wasSettling;
+
+    private static final long STEADY_MOTION_MILLIS = 250L;
+
+    private long steadyMotionUntilMillis;
+
+    private boolean steadyMotion;
+
+    private float settleX = 1f;
+
+    private float settleY = 1f;
+
+    float settleX() {
+        return settleX;
+    }
+
+    float settleY() {
+        return settleY;
+    }
+
+    float pixelAlignedOffsetX(float offsetX, float offsetY) {
+        if (pdfFile == null) {
+            return offsetX;
+        }
+        int page = centerPageAt(offsetX, offsetY);
+        float pageX = swipeVertical ? pdfFile.getSecondaryPageOffset(page, zoom) : pdfFile.getPageOffset(page, zoom);
+        return MotionSettle.alignedOffset(offsetX, pageX);
+    }
+
+    float pixelAlignedOffsetY(float offsetX, float offsetY) {
+        if (pdfFile == null) {
+            return offsetY;
+        }
+        int page = centerPageAt(offsetX, offsetY);
+        float pageY = swipeVertical ? pdfFile.getPageOffset(page, zoom) : pdfFile.getSecondaryPageOffset(page, zoom);
+        return MotionSettle.alignedOffset(offsetY, pageY);
+    }
+
+    private int centerPageAt(float offsetX, float offsetY) {
+        float along = swipeVertical ? getHeight() / 2f - offsetY : getWidth() / 2f - offsetX;
+        float across = swipeVertical ? getWidth() / 2f - offsetX : getHeight() / 2f - offsetY;
+        return pdfFile.getPageAtOffset(along, across, zoom);
+    }
+
     private static volatile Boolean previewLowTierCache;
 
     private volatile PreviewStore<Bitmap> previewStore;
@@ -916,6 +968,8 @@ public class PDFView extends RelativeLayout {
     private boolean nightMode = false;
 
     private boolean keepImageColorsInNightMode = true;
+
+    private static final int SECOND_TAP_ALPHA = 128;
 
     private final Paint imageColorPaint = new Paint();
 
@@ -1387,18 +1441,6 @@ public class PDFView extends RelativeLayout {
         return recycled;
     }
 
-    /**
-     * Handle fling animation
-     */
-    @Override
-    public void computeScroll() {
-        super.computeScroll();
-        if (isInEditMode()) {
-            return;
-        }
-        animationManager.computeFling();
-    }
-
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {
         if (pdfFile == null
@@ -1721,19 +1763,41 @@ public class PDFView extends RelativeLayout {
         // Moves the canvas before drawing any element
         float currentXOffset = this.currentXOffset;
         float currentYOffset = this.currentYOffset;
+        long drawMillis = SystemClock.uptimeMillis();
+        steadyMotion = drawMillis < steadyMotionUntilMillis;
+        settleX = motionSettleX.update(currentXOffset, zoom, drawMillis);
+        settleY = motionSettleY.update(currentYOffset, zoom, drawMillis);
+        settleZoom = motionSettleZoom.update(0f, zoom, drawMillis);
+        boolean settling = !motionSettleX.settled() || !motionSettleY.settled() || !motionSettleZoom.settled();
+        if (settling) {
+            postInvalidateOnAnimation();
+        } else if (wasSettling) {
+            publishDebugState();
+        }
+        wasSettling = settling;
         canvas.translate(currentXOffset, currentYOffset);
         Set<Integer> visiblePages = new LinkedHashSet<>();
 
         drawPreviews(canvas);
 
         // Draws parts
-        for (PagePart part : cacheManager.getPageParts()) {
+        List<PagePart> parts = cacheManager.getPageParts();
+        for (PagePart part : parts) {
             visiblePages.add(part.getPage());
-            drawPart(canvas, part);
+            drawPart(canvas, part, false);
             if (callbacks.getOnDrawAll() != null
                 && !onDrawPagesNums.contains(part.getPage())) {
                 onDrawPagesNums.add(part.getPage());
             }
+        }
+
+        if (settleZoom > 0f && (settleX < 1f || settleY < 1f)) {
+            int secondPass = canvas.saveLayerAlpha(-currentXOffset, -currentYOffset,
+                    getWidth() - currentXOffset, getHeight() - currentYOffset, SECOND_TAP_ALPHA);
+            for (PagePart part : parts) {
+                drawPart(canvas, part, true);
+            }
+            canvas.restoreToCount(secondPass);
         }
 
         for (Integer page : onDrawPagesNums) {
@@ -1906,7 +1970,7 @@ public class PDFView extends RelativeLayout {
             if (docRect == null) {
                 continue;
             }
-            searchMatchShape.addOnPixels(docRect, currentXOffset, currentYOffset);
+            searchMatchShape.addOnPixels(docRect, currentXOffset, currentYOffset, settleX, settleY);
         }
         searchMatchShape.drawOnPixels(canvas, paint, currentXOffset, currentYOffset);
     }
@@ -2190,7 +2254,7 @@ public class PDFView extends RelativeLayout {
                     if (docRect == null) {
                         continue;
                     }
-                    highlightAnnotationGroupShape.addOnPixels(docRect, currentXOffset, currentYOffset);
+                    highlightAnnotationGroupShape.addOnPixels(docRect, currentXOffset, currentYOffset, settleX, settleY);
                     noteUnderlineRects.add(docRect);
                 }
                 if (overlayPaint != null) {
@@ -2366,7 +2430,8 @@ public class PDFView extends RelativeLayout {
 
             float width = toCurrentScale(size.getWidth());
             float height = toCurrentScale(size.getHeight());
-            RectF dstRect = new RectF(0, 0, (int) width, (int) height);
+            RectF dstRect = new RectF(0, 0,
+                    width + settleZoom * ((int) width - width), height + settleZoom * ((int) height - height));
 
             float translationX = currentXOffset + localTranslationX;
             float translationY = currentYOffset + localTranslationY;
@@ -2387,7 +2452,8 @@ public class PDFView extends RelativeLayout {
             }
 
             Rect srcRect = new Rect(srcLeft, srcTop, srcRight, srcBottom);
-            dstRect.offset(PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY));
+            dstRect.offset(MotionSettle.pixelSnap(translationX, settleX),
+                    MotionSettle.pixelSnap(translationY, settleY));
             drawPageBitmap(canvas, bitmap, srcRect, dstRect);
             drawImageColors(canvas, page, bitmap, srcRect, dstRect, dstRect.left, dstRect.top, width, height);
 
@@ -2398,7 +2464,7 @@ public class PDFView extends RelativeLayout {
     /**
      * Draw a given PagePart on the canvas
      */
-    private void drawPart(Canvas canvas, PagePart part) {
+    private void drawPart(Canvas canvas, PagePart part, boolean secondTap) {
         // Can seem strange, but avoid lot of calls
         RectF pageRelativeBounds = part.getPageRelativeBounds();
         Bitmap renderedBitmap = part.getRenderedBitmap();
@@ -2432,7 +2498,17 @@ public class PDFView extends RelativeLayout {
             float translationX = currentXOffset + localTranslationX;
             float translationY = currentYOffset + localTranslationY;
             RectF dstRect = new RectF();
-            PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom, translationX, translationY);
+            PagesLoader.tileDestination(dstRect, pageRelativeBounds, size, zoom, settleZoom);
+            float shiftX;
+            float shiftY;
+            if (secondTap) {
+                shiftX = MotionSettle.secondTap(translationX, settleX, steadyMotion, settleZoom);
+                shiftY = MotionSettle.secondTap(translationY, settleY, steadyMotion, settleZoom);
+            } else {
+                shiftX = MotionSettle.firstTap(translationX, settleX, steadyMotion, settleZoom);
+                shiftY = MotionSettle.firstTap(translationY, settleY, steadyMotion, settleZoom);
+            }
+            dstRect.offset(shiftX, shiftY);
 
             // Check if bitmap is in the screen
             if (translationX + dstRect.left >= getWidth() || translationX + dstRect.right <= 0 ||
@@ -2442,8 +2518,7 @@ public class PDFView extends RelativeLayout {
             }
 
             drawPageBitmap(canvas, renderedBitmap, srcRect, dstRect);
-            drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect,
-                    PagesLoader.devicePixelSnap(translationX), PagesLoader.devicePixelSnap(translationY),
+            drawImageColors(canvas, part.getPage(), renderedBitmap, srcRect, dstRect, shiftX, shiftY,
                     size.getWidth() * zoom, size.getHeight() * zoom);
 
             if (Constants.DEBUG_MODE) {
@@ -2908,6 +2983,11 @@ public class PDFView extends RelativeLayout {
      */
     public void moveRelativeTo(float dx, float dy) {
         moveTo(currentXOffset + dx, currentYOffset + dy);
+    }
+
+    public void moveSteadilyRelativeTo(float dx, float dy) {
+        steadyMotionUntilMillis = SystemClock.uptimeMillis() + STEADY_MOTION_MILLIS;
+        moveRelativeTo(dx, dy);
     }
 
     /**
@@ -4646,7 +4726,8 @@ public class PDFView extends RelativeLayout {
         if (!"full".equals(debugQuality())) {
             return false;
         }
-        return !isAnimating() && !isFlinging();
+        return motionSettleX.settled() && motionSettleY.settled() && motionSettleZoom.settled()
+                && !isAnimating() && !isFlinging();
     }
 
     private String debugQuality() {

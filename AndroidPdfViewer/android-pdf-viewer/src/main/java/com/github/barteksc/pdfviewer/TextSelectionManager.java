@@ -529,7 +529,7 @@ final class TextSelectionManager {
             float offsetY = pdfView.getCurrentYOffset();
             selectionShape.clear();
             for (RectF docRect : selectionDocRects) {
-                selectionShape.addOnPixels(docRect, offsetX, offsetY);
+                selectionShape.addOnPixels(docRect, offsetX, offsetY, pdfView.settleX(), pdfView.settleY());
             }
             selectionPaint.setColor(selectionFill(selectionColor, pdfView.isNightModeEnabled()));
             selectionShape.drawOnPixels(canvas, selectionPaint, offsetX, offsetY);

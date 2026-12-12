@@ -185,10 +185,10 @@ class AutoScrollManager(
 
         state.frameDistance { distance ->
             if (resolveReadingLayout(preferences).swipeHorizontal) {
-                binding.pdfView.moveRelativeTo(distance, 0F)
+                binding.pdfView.moveSteadilyRelativeTo(distance, 0F)
             }
             else {
-                binding.pdfView.moveRelativeTo(0F, distance)
+                binding.pdfView.moveSteadilyRelativeTo(0F, distance)
             }
             loadPagesThrottled()
         }

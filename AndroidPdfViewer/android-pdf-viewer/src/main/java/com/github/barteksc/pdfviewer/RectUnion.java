@@ -29,10 +29,14 @@ final class RectUnion {
     }
 
     void addOnPixels(RectF rect, float offsetX, float offsetY) {
-        float left = Math.round(rect.left + offsetX);
-        float top = Math.round(rect.top + offsetY);
-        float right = Math.round(rect.right + offsetX);
-        float bottom = Math.round(rect.bottom + offsetY);
+        addOnPixels(rect, offsetX, offsetY, 1f, 1f);
+    }
+
+    void addOnPixels(RectF rect, float offsetX, float offsetY, float settleX, float settleY) {
+        float left = MotionSettle.pixelEdge(rect.left, offsetX, settleX);
+        float top = MotionSettle.pixelEdge(rect.top, offsetY, settleY);
+        float right = MotionSettle.pixelEdge(rect.right, offsetX, settleX);
+        float bottom = MotionSettle.pixelEdge(rect.bottom, offsetY, settleY);
         if (right <= left && rect.right > rect.left) {
             right = left + 1f;
         }
