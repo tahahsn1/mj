@@ -16,6 +16,7 @@ MAXIMUM_COUNT = 8
 MINIMUM_SIDE = 320
 MAXIMUM_SIDE = 3840
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_END = b"\x00\x00\x00\x00IEND\xaeB`\x82"
 PNG_ALPHA_COLOR_TYPES = (4, 6)
 JPEG_FRAMES = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
 
@@ -101,6 +102,8 @@ def icon_problems(fastlane: Path) -> list[str]:
             kind, width, height = "", 0, 0
         if kind != "png" or (width, height) != (ICON_SIDE, ICON_SIDE):
             problems.append(f"{directory.name} {ICON_FILE}: Play wants a {ICON_SIDE}x{ICON_SIDE} PNG")
+        elif b"IDAT" not in data or not data.endswith(PNG_END):
+            problems.append(f"{directory.name} {ICON_FILE}: is cut short, it has no image data or no PNG end")
         if len(data) > ICON_MAXIMUM_BYTES:
             problems.append(f"{directory.name} {ICON_FILE}: is {len(data)} bytes, Play allows at most 1 MB")
     return problems

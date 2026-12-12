@@ -17,6 +17,14 @@ def png(width: int, height: int, color_type: int = 2) -> bytes:
             + struct.pack(">I", zlib.crc32(chunk)))
 
 
+def complete_png(width: int, height: int, padding: int = 0) -> bytes:
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    rows = zlib.compress(bytes(1 + width * 3) * height)
+    return (png(width, height)
+            + chunk(b"IDAT", rows) + (chunk(b"prVt", bytes(padding)) if padding else b"") + chunk(b"IEND", b""))
+
+
 def jpeg(width: int, height: int) -> bytes:
     app0 = b"\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00" + bytes(9)
     sof = b"\xff\xc0" + struct.pack(">HBHHB", 17, 8, height, width, 3) + bytes(9)
@@ -62,13 +70,20 @@ class ScreenshotTest(unittest.TestCase):
         (folder / screenshots.ICON_FILE).write_bytes(data)
 
     def test_a_512_png_icon_passes(self):
-        self.icon("en-US", png(512, 512, 6))
+        self.icon("en-US", complete_png(512, 512))
         self.assertEqual(screenshots.icon_problems(self.fastlane), [])
+
+    def test_a_cut_short_icon_fails(self):
+        self.icon("en-US", complete_png(512, 512)[:-12])
+        self.icon("de-DE", png(512, 512))
+        problems = screenshots.icon_problems(self.fastlane)
+        self.assertEqual(len(problems), 2, problems)
+        self.assertTrue(all("is cut short" in problem for problem in problems))
 
     def test_a_wrong_size_jpeg_or_large_icon_fails(self):
         self.icon("en-US", png(432, 432))
         self.icon("de-DE", jpeg(512, 512))
-        self.icon("fr-FR", png(512, 512) + bytes(screenshots.ICON_MAXIMUM_BYTES))
+        self.icon("fr-FR", complete_png(512, 512, padding=screenshots.ICON_MAXIMUM_BYTES))
         problems = screenshots.icon_problems(self.fastlane)
         self.assertEqual(len(problems), 3, problems)
         self.assertTrue(any(problem.startswith("en-US icon.png: Play wants a 512x512 PNG") for problem in problems))
