@@ -238,7 +238,7 @@
     <string name="features_topic_custom">맞춤 설정</string>
     <string name="features_topic_custom_subtitle">테마, 버튼 및 문서별 설정 기억</string>
     <string name="features_custom_colors_title">테마 및 시스템 연동 색상</string>
-    <string name="features_custom_colors_body">라이트 모드, 다크 모드 또는 시스템 설정을 선택할 수 있습니다. 안드로이드 12 이상에서는 시스템 색상 연동을 사용하거나 MJ PDF 기본 색상 또는 12가지 기본 색상 테마 중 하나를 선택할 수 있습니다.</string>
+    <string name="features_custom_colors_body">라이트 모드, 다크 모드 또는 시스템 설정을 선택할 수 있습니다. 안드로이드 12 이상에서는 시스템 색상 연동을 사용하거나 MJ PDF 기본 색상 또는 13가지 기본 색상 테마 중 하나를 선택할 수 있습니다.</string>
     <string name="features_custom_toolbar_title">도구 모음 버튼</string>
     <string name="features_custom_toolbar_body">기본 및 보조 도구 모음 버튼 설정에서 PDF 뷰어 도구 모음에 표시할 기능 두 개를 선택할 수 있습니다.\n화면 캡처부터 시크릿 모드까지 원하는 기능을 지정할 수 있습니다.\nPDF 뷰어 메뉴 기능에서 더보기 앞에 표시할 기능과 순서를 설정할 수 있습니다.</string>
     <string name="features_bottom_bar_title">하단 도구 모음</string>
@@ -398,6 +398,15 @@
     <string name="reading_section_session">읽기 상태 유지</string>
     <string name="appearance_section_theme">테마</string>
     <string name="color_theme_title">색상 테마</string>
+    <string name="app_icon_title">앱 아이콘</string>
+    <string name="app_icon_current">현재</string>
+    <string name="app_icon_version">버전 %1$s</string>
+    <string name="app_icon_summary">일부 런처는 아이콘이 변경되면 홈 화면에서 MJ PDF를 제거합니다.</string>
+    <string name="app_icon_pending">MJ PDF를 나가면 변경됩니다</string>
+    <string name="app_icon_change_title">앱 아이콘을 변경할까요?</string>
+    <string name="app_icon_change_message">현재 아이콘에서 변경하면 MJ PDF가 종료됩니다. 지금 변경하거나 MJ PDF를 나갈 때 나중에 변경하세요.</string>
+    <string name="app_icon_change_now">지금</string>
+    <string name="app_icon_change_later">나중에</string>
     <string name="color_theme_dynamic">시스템 색상 연동</string>
     <string name="color_theme_ruby">루비</string>
     <string name="color_theme_sunset">노을</string>
@@ -407,6 +416,7 @@
     <string name="color_theme_mint">민트</string>
     <string name="color_theme_lagoon">청록</string>
     <string name="color_theme_ocean">바다</string>
+    <string name="color_theme_sapphire">사파이어</string>
     <string name="color_theme_indigo">남색</string>
     <string name="color_theme_lavender">라벤더</string>
     <string name="color_theme_rose">로즈</string>
