@@ -238,7 +238,7 @@
     <string name="features_topic_custom">Anpassung</string>
     <string name="features_topic_custom_subtitle">Themes, Schaltflächen und Speicher pro Dokument</string>
     <string name="features_custom_colors_title">Themes und dynamische Farben</string>
-    <string name="features_custom_colors_body">Hell, Dunkel oder Systemeinstellung folgen. Nutzen Sie dynamische Farben von Ihrem Gerät ab Android 12, behalten Sie die MJ PDF-Farben oder wählen Sie eines der 12 vorgegebenen Farbthemen.</string>
+    <string name="features_custom_colors_body">Hell, Dunkel oder Systemeinstellung folgen. Nutzen Sie dynamische Farben von Ihrem Gerät ab Android 12, behalten Sie die MJ PDF-Farben oder wählen Sie eines der 13 vorgegebenen Farbthemen.</string>
     <string name="features_custom_toolbar_title">Symbolleisten-Schaltflächen</string>
     <string name="features_custom_toolbar_body">Wählen Sie mit Primäre und Sekundäre Symbolleisten-Schaltfläche die beiden Aktionen, die in der Lesesymbolleiste stehen.\nJede Aktion kann dort stehen, von Screenshot bis Inkognito.\nAktionen des Lesemenüs wählt und ordnet die Aktionen, die das Lesemenü vor Mehr zeigt.</string>
     <string name="features_bottom_bar_title">Untere Leiste</string>
@@ -407,6 +407,7 @@
     <string name="color_theme_mint">Minze</string>
     <string name="color_theme_lagoon">Lagune</string>
     <string name="color_theme_ocean">Ozean</string>
+    <string name="color_theme_sapphire">Saphir</string>
     <string name="color_theme_indigo">Indigo</string>
     <string name="color_theme_lavender">Lavendel</string>
     <string name="color_theme_rose">Rose</string>
