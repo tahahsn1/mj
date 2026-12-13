@@ -26,7 +26,6 @@
     <dimen name="home_hero_min_height">132dp</dimen>
     <dimen name="home_hero_cover_width">78dp</dimen>
     <dimen name="home_hero_cover_height">104dp</dimen>
-    <dimen name="home_hero_title_size">18sp</dimen>
     <dimen name="home_hero_progress_thickness">8dp</dimen>
     <dimen name="home_hero_progress_corner">4dp</dimen>
 
