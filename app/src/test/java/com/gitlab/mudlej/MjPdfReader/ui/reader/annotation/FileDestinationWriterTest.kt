@@ -146,6 +146,28 @@ class FileDestinationWriterTest {
     }
 
     @Test
+    fun aFailedRetryKeepsTheAsideCopyWhenTheDocumentIsMissing() {
+        assertTrue(target.renameTo(aside))
+        val writer = FileDestinationWriter(target, movesOldAside = true) { _, _ -> false }
+
+        assertFalse(write(writer) { it.write(annotated) })
+
+        assertArrayEquals(original, aside.readBytes())
+        assertFalse(target.exists())
+        assertFalse(saving.exists())
+    }
+
+    @Test
+    fun aRetryWithTheDocumentMissingInstallsTheNewOneAndRemovesTheAsideCopy() {
+        assertTrue(target.renameTo(aside))
+
+        assertTrue(write(FileDestinationWriter(target, movesOldAside = true)) { it.write(annotated) })
+
+        assertArrayEquals(annotated, target.readBytes())
+        assertFalse(aside.exists())
+    }
+
+    @Test
     fun anInterruptedReplaceIsRestoredFromTheAsideCopy() {
         assertTrue(target.renameTo(aside))
         saving.writeBytes(annotated)

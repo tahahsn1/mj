@@ -44,12 +44,16 @@ internal class FileDestinationWriter(
         return true
     }
 
-    private fun replaceInSteps(sibling: File): Boolean {
+    private fun replaceInSteps(sibling: File): Boolean = synchronized(replaceLock) {
         val aside = asideOf(target) ?: return false
-        aside.delete()
         if (!target.exists()) {
-            return rename(sibling, target)
+            if (!rename(sibling, target)) {
+                return false
+            }
+            aside.delete()
+            return true
         }
+        aside.delete()
         if (!rename(target, aside)) {
             return false
         }
@@ -58,23 +62,24 @@ internal class FileDestinationWriter(
             return false
         }
         aside.delete()
-        return true
+        true
     }
 
     companion object {
         private const val SAVING_SUFFIX = ".saving"
         private const val ASIDE_SUFFIX = ".saving.old"
+        private val replaceLock = Any()
 
         private fun asideOf(target: File): File? =
             target.parentFile?.let { File(it, "${target.name}$ASIDE_SUFFIX") }
 
-        fun restoreInterruptedReplace(target: File): Boolean {
+        fun restoreInterruptedReplace(target: File): Boolean = synchronized(replaceLock) {
             val aside = asideOf(target) ?: return false
             if (target.exists() || !aside.isFile || !aside.renameTo(target)) {
                 return false
             }
             File(aside.parentFile, "${target.name}$SAVING_SUFFIX").delete()
-            return true
+            true
         }
     }
 }
