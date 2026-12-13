@@ -2,6 +2,7 @@
 
 package com.gitlab.mudlej.MjPdfReader.suite.performance
 
+import android.os.Build
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Printer
@@ -92,7 +93,7 @@ class MainThreadStalls private constructor() {
     private fun start() {
         TestEnvironment.onMainThread {
             lastFrameAt = SystemClock.uptimeMillis()
-            Looper.getMainLooper().setMessageLogging(printer)
+            if (MESSAGE_LOGGING_IS_SAFE) Looper.getMainLooper().setMessageLogging(printer)
             Choreographer.getInstance().postFrameCallback(frameCallback)
         }
         sampler.start()
@@ -102,7 +103,7 @@ class MainThreadStalls private constructor() {
         val report = TestEnvironment.onMainThread {
             noteFrame()
             running = false
-            Looper.getMainLooper().setMessageLogging(null)
+            if (MESSAGE_LOGGING_IS_SAFE) Looper.getMainLooper().setMessageLogging(null)
             Choreographer.getInstance().removeFrameCallback(frameCallback)
             Report(
                 longestMs, stalledMs, stalls,
@@ -127,6 +128,7 @@ class MainThreadStalls private constructor() {
         private const val SUITE_PACKAGE = ".suite."
         private const val TEST_SUPPORT = "androidx.test"
         private val IDLE_METHODS = setOf("nativePollOnce", "wait", "park")
+        private val MESSAGE_LOGGING_IS_SAFE = Build.VERSION.SDK_INT != Build.VERSION_CODES.P
         private val IDENTITY = Regex("\\{[0-9a-f]+\\}|@[0-9a-f]+")
 
         fun <T> during(block: () -> T): Pair<T, Report> {

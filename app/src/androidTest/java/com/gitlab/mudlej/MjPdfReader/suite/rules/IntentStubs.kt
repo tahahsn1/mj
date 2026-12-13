@@ -15,9 +15,12 @@ import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasComponent
 import androidx.test.espresso.intent.matcher.ComponentNameMatchers.hasPackageName
 import androidx.test.espresso.intent.matcher.IntentMatchers.isInternal
+import androidx.test.uiautomator.By
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.CoreMatchers.not
+import java.util.regex.Pattern
 
 object IntentStubs {
 
@@ -41,6 +44,13 @@ object IntentStubs {
             } else {
                 clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
             }
+        }
+    }
+
+    fun awaitSystemClipboardPreviewGone() {
+        val preview = By.pkg(SYSTEM_UI_PACKAGE).res(Pattern.compile(".*clipboard.*", Pattern.CASE_INSENSITIVE))
+        Await.until("the system clipboard preview has left the screen", Await.LONG_TIMEOUT_MS) {
+            !TestEnvironment.uiDevice.hasObject(preview)
         }
     }
 
@@ -72,4 +82,6 @@ object IntentStubs {
     private fun cancelledResult() = ActivityResult(Activity.RESULT_CANCELED, null)
 
     private fun okResult() = ActivityResult(Activity.RESULT_OK, null)
+
+    private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
 }

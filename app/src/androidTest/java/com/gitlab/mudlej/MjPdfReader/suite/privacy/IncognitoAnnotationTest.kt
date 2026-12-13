@@ -87,6 +87,7 @@ class IncognitoAnnotationTest {
                 read = { IntentStubs.clipboardText() },
             ) { !it.isNullOrBlank() }
             assertTrue("the clipboard must carry the selected text, it read $copied", !copied.isNullOrBlank())
+            IntentStubs.awaitSystemClipboardPreviewGone()
 
             reader.selectTextOnCurrentPage()
             reader.tapFirstSwatch()
