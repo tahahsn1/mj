@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Scannen unter Ihrer Kontrolle</string>
     <string name="features_home_scan_body">Scannen Sie das gesamte Gerät oder nur ausgewählte Ordner.\nÄndern Sie dies jederzeit über Nach PDFs suchen im Bibliotheksmenü.\nDie Bibliothek hält sich danach automatisch aktuell.</string>
     <string name="features_home_hidden_title">Ausgeblendete Bücher</string>
-    <string name="features_home_hidden_body">Blenden Sie ein Buch aus, um es aus der Bibliothek zu entfernen, ohne die Datei zu verändern.\nAusgeblendete Bücher bleiben im Leseverlauf-Bildschirm aufgelistet.</string>
+    <string name="features_home_hidden_body">Blenden Sie ein Buch aus, um es aus der Bibliothek zu entfernen, ohne die Datei zu verändern.\nAusgeblendete Bücher sind im Home-Menü unter Ausgeblendet aufgelistet, wo sie wieder angezeigt werden können.</string>
     <string name="features_home_stats_title">Bibliotheksstatistik</string>
     <string name="features_home_stats_body">Öffnen Sie Bibliotheksstatistik im Startmenü. Sie zeigt:\nVon Ihren PDFs belegten Speicher.\nGelesene Seiten.\nEine Anzahl für jeden Lesestatus.</string>
     <string name="features_home_disable_title">Startbildschirm überspringen</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Bibliotheksmenü</string>
     <string name="home_menu_view">Ansicht</string>
     <string name="home_menu_stats">Bibliotheksstatistik</string>
+    <string name="home_menu_action_stats">Statistik</string>
+    <string name="home_menu_action_scanning">Suchen</string>
     <string name="home_stats_on_device">PDFs auf dem Gerät</string>
     <string name="home_stats_in_library">In der Bibliothek</string>
     <string name="home_stats_section_device">Gerät</string>
@@ -1004,6 +1006,8 @@
     <string name="home_remove_from_recent">Aus Zuletzt entfernen</string>
     <string name="home_hide_from_library">Aus Bibliothek ausblenden</string>
     <string name="home_show_in_library">In Bibliothek anzeigen</string>
+    <string name="home_hidden_title">Ausgeblendet</string>
+    <string name="home_hidden_empty">Keine ausgeblendeten Bücher</string>
     <string name="home_view_grid">Rasteransicht</string>
     <string name="home_view_list">Listenansicht</string>
     <string name="home_grid_size">Rastergröße</string>

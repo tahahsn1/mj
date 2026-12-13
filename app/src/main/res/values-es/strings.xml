@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Escaneo bajo su control</string>
     <string name="features_home_scan_body">Escanee todo el dispositivo o solo las carpetas que elija.\nCámbielo en cualquier momento con Buscar PDF en el Menú de la Biblioteca.\nLa biblioteca luego se mantiene actualizada automáticamente.</string>
     <string name="features_home_hidden_title">Libros ocultos</string>
-    <string name="features_home_hidden_body">Oculte un libro para quitarlo de la biblioteca sin tocar el archivo.\nLos libros ocultos siguen apareciendo en la pantalla de Historial de Lectura.</string>
+    <string name="features_home_hidden_body">Oculte un libro para quitarlo de la biblioteca sin tocar el archivo.\nLos libros ocultos aparecen en Ocultos dentro del menú Inicio, donde se pueden volver a mostrar.</string>
     <string name="features_home_stats_title">Estadísticas de la biblioteca</string>
     <string name="features_home_stats_body">Abra Estadísticas de la Biblioteca desde el menú de inicio. Muestra:\nAlmacenamiento usado por sus PDF.\nPáginas leídas.\nUn conteo por cada estado de lectura.</string>
     <string name="features_home_disable_title">Omitir la pantalla de inicio</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Menú de la Biblioteca</string>
     <string name="home_menu_view">Vista</string>
     <string name="home_menu_stats">Estadísticas de la Biblioteca</string>
+    <string name="home_menu_action_stats">Estadísticas</string>
+    <string name="home_menu_action_scanning">Buscar</string>
     <string name="home_stats_on_device">PDF en el dispositivo</string>
     <string name="home_stats_in_library">En la biblioteca</string>
     <string name="home_stats_section_device">Dispositivo</string>
@@ -1004,6 +1006,8 @@
     <string name="home_remove_from_recent">Quitar de Recientes</string>
     <string name="home_hide_from_library">Ocultar de la Biblioteca</string>
     <string name="home_show_in_library">Mostrar en la Biblioteca</string>
+    <string name="home_hidden_title">Ocultos</string>
+    <string name="home_hidden_empty">No hay libros ocultos</string>
     <string name="home_view_grid">Vista de Cuadrícula</string>
     <string name="home_view_list">Vista de Lista</string>
     <string name="home_grid_size">Tamaño de Cuadrícula</string>

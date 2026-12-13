@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Prohledávání pod vaší kontrolou</string>
     <string name="features_home_scan_body">Prohledejte celé zařízení nebo jen vybrané složky.\nVolbu můžete kdykoli změnit pomocí Vyhledat soubory PDF v Nabídce knihovny.\nKnihovna se pak automaticky udržuje aktuální.</string>
     <string name="features_home_hidden_title">Skryté knihy</string>
-    <string name="features_home_hidden_body">Skrytím odeberete knihu z knihovny bez změny souboru.\nSkryté knihy zůstávají uvedeny na obrazovce Historie čtení.</string>
+    <string name="features_home_hidden_body">Skrytím odeberete knihu z knihovny bez změny souboru.\nSkryté knihy jsou uvedeny pod položkou Skryté v nabídce Domov, kde je lze znovu zobrazit.</string>
     <string name="features_home_stats_title">Statistiky knihovny</string>
     <string name="features_home_stats_body">V domovské nabídce otevřete Statistiky knihovny. Zobrazují:\nÚložiště využité vašimi PDF.\nPřečtené stránky.\nPočet pro každý stav čtení.</string>
     <string name="features_home_disable_title">Přeskočení domovské obrazovky</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Nabídka knihovny</string>
     <string name="home_menu_view">Zobrazení</string>
     <string name="home_menu_stats">Statistiky knihovny</string>
+    <string name="home_menu_action_stats">Statistiky</string>
+    <string name="home_menu_action_scanning">Vyhledat</string>
     <string name="home_stats_on_device">Dokumenty PDF v zařízení</string>
     <string name="home_stats_in_library">V knihovně</string>
     <string name="home_stats_section_device">Zařízení</string>
@@ -1014,6 +1016,8 @@
     <string name="home_remove_from_recent">Odebrat z nedávných</string>
     <string name="home_hide_from_library">Skrýt v knihovně</string>
     <string name="home_show_in_library">Zobrazit v knihovně</string>
+    <string name="home_hidden_title">Skryté</string>
+    <string name="home_hidden_empty">Žádné skryté knihy</string>
     <string name="home_view_grid">Zobrazení v mřížce</string>
     <string name="home_view_list">Zobrazení v seznamu</string>
     <string name="home_grid_size">Velikost mřížky</string>

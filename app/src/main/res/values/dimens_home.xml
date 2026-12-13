@@ -37,8 +37,11 @@
     <dimen name="home_options_progress_thickness">6dp</dimen>
 
     <dimen name="home_menu_choice_min_height">60dp</dimen>
-    <dimen name="home_menu_tile_icon">40dp</dimen>
-    <dimen name="home_menu_tile_icon_padding">8dp</dimen>
+    <dimen name="home_menu_action_row_padding">14dp</dimen>
+    <dimen name="home_menu_action_pill_width">56dp</dimen>
+    <dimen name="home_menu_action_pill_height">48dp</dimen>
+    <dimen name="home_menu_action_pill_padding_horizontal">16dp</dimen>
+    <dimen name="home_menu_action_pill_padding_vertical">12dp</dimen>
 
     <dimen name="home_empty_state_padding_top">48dp</dimen>
     <dimen name="home_crumb_separator">18dp</dimen>

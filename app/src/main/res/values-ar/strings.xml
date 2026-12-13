@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">فحص تتحكم فيه أنت</string>
     <string name="features_home_scan_body">افحص الجهاز بالكامل أو المجلدات التي تختارها فقط.\nغيّر ذلك في أي وقت من خلال «البحث عن ملفات PDF» في «قائمة المكتبة».\nتحافظ المكتبة بعدها على تحديث نفسها تلقائيًا.</string>
     <string name="features_home_hidden_title">الكتب المخفية</string>
-    <string name="features_home_hidden_body">أخفِ كتابًا لإزالته من المكتبة دون المساس بالملف.\nتبقى الكتب المخفية مدرجة في شاشة سجل القراءة.</string>
+    <string name="features_home_hidden_body">أخفِ كتابًا لإزالته من المكتبة دون المساس بالملف.\nتُدرج الكتب المخفية ضمن المخفية في قائمة الرئيسية، حيث يمكن إظهارها مرة أخرى.</string>
     <string name="features_home_stats_title">إحصاءات المكتبة</string>
     <string name="features_home_stats_body">افتح إحصاءات المكتبة من قائمة الرئيسية. تعرض:\nالمساحة التي تستخدمها ملفات PDF لديك.\nالصفحات المقروءة.\nعدد كل حالة قراءة.</string>
     <string name="features_home_disable_title">تخطي الشاشة الرئيسية</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">قائمة المكتبة</string>
     <string name="home_menu_view">العرض</string>
     <string name="home_menu_stats">إحصاءات المكتبة</string>
+    <string name="home_menu_action_stats">إحصاءات</string>
+    <string name="home_menu_action_scanning">البحث</string>
     <string name="home_stats_on_device">ملفات PDF على الجهاز</string>
     <string name="home_stats_in_library">في المكتبة</string>
     <string name="home_stats_section_device">الجهاز</string>
@@ -1024,6 +1026,8 @@
     <string name="home_remove_from_recent">إزالة من الأخيرة</string>
     <string name="home_hide_from_library">إخفاء من المكتبة</string>
     <string name="home_show_in_library">إظهار في المكتبة</string>
+    <string name="home_hidden_title">المخفية</string>
+    <string name="home_hidden_empty">لا توجد كتب مخفية</string>
     <string name="home_view_grid">عرض الشبكة</string>
     <string name="home_view_list">عرض القائمة</string>
     <string name="home_grid_size">حجم الشبكة</string>

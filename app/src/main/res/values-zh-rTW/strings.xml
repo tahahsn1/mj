@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">自訂掃描範圍</string>
     <string name="features_home_scan_body">掃描整個裝置，或只掃描您選擇的資料夾。\n隨時可透過書庫選單中的掃描 PDF 變更。\n之後書庫會自動保持最新狀態。</string>
     <string name="features_home_hidden_title">隱藏的書籍</string>
-    <string name="features_home_hidden_body">隱藏書籍可將其從書庫中移除，但不會動到檔案本身。\n隱藏的書籍仍會列在「閱讀記錄」畫面中。</string>
+    <string name="features_home_hidden_body">隱藏書籍可將其從書庫中移除，但不會動到檔案本身。\n隱藏的書籍會列在主選單的隱藏中，可在該處重新顯示。</string>
     <string name="features_home_stats_title">書庫統計</string>
     <string name="features_home_stats_body">從首頁選單開啟「書庫統計」，可查看：\nPDF 使用的儲存空間。\n已讀頁數。\n每個閱讀狀態的數量。</string>
     <string name="features_home_disable_title">略過首頁畫面</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">書庫選單</string>
     <string name="home_menu_view">檢視</string>
     <string name="home_menu_stats">書庫統計</string>
+    <string name="home_menu_action_stats">統計</string>
+    <string name="home_menu_action_scanning">掃描</string>
     <string name="home_stats_on_device">裝置上的 PDF</string>
     <string name="home_stats_in_library">書庫中</string>
     <string name="home_stats_section_device">裝置</string>
@@ -999,6 +1001,8 @@
     <string name="home_remove_from_recent">從最近項目中移除</string>
     <string name="home_hide_from_library">從書庫中隱藏</string>
     <string name="home_show_in_library">在書庫中顯示</string>
+    <string name="home_hidden_title">隱藏</string>
+    <string name="home_hidden_empty">沒有隱藏的書籍</string>
     <string name="home_view_grid">格狀檢視</string>
     <string name="home_view_list">列表檢視</string>
     <string name="home_grid_size">格狀大小</string>

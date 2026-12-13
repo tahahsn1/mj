@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Skanowanie pod Twoją kontrolą</string>
     <string name="features_home_scan_body">Skanuj całe urządzenie lub tylko wybrane foldery.\nZmień to w dowolnym momencie za pomocą opcji Skanuj w poszukiwaniu plików PDF w Menu biblioteki.\nBiblioteka aktualizuje się później automatycznie.</string>
     <string name="features_home_hidden_title">Ukryte książki</string>
-    <string name="features_home_hidden_body">Ukryj książkę, aby usunąć ją z biblioteki bez naruszania pliku.\nUkryte książki nadal widnieją na ekranie Historia czytania.</string>
+    <string name="features_home_hidden_body">Ukryj książkę, aby usunąć ją z biblioteki bez naruszania pliku.\nUkryte książki są wymienione w sekcji Ukryte w menu Głównym, gdzie można je ponownie pokazać.</string>
     <string name="features_home_stats_title">Statystyki biblioteki</string>
     <string name="features_home_stats_body">Otwórz Statystyki biblioteki z menu głównego. Pokazuje:\nMiejsce zajmowane przez Twoje pliki PDF.\nPrzeczytane strony.\nLiczbę dla każdego statusu czytania.</string>
     <string name="features_home_disable_title">Pomiń ekran główny</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Menu biblioteki</string>
     <string name="home_menu_view">Widok</string>
     <string name="home_menu_stats">Statystyki biblioteki</string>
+    <string name="home_menu_action_stats">Statystyki</string>
+    <string name="home_menu_action_scanning">Skanuj</string>
     <string name="home_stats_on_device">Pliki PDF na urządzeniu</string>
     <string name="home_stats_in_library">W bibliotece</string>
     <string name="home_stats_section_device">Urządzenie</string>
@@ -1014,6 +1016,8 @@
     <string name="home_remove_from_recent">Usuń z ostatnich</string>
     <string name="home_hide_from_library">Ukryj z biblioteki</string>
     <string name="home_show_in_library">Pokaż w bibliotece</string>
+    <string name="home_hidden_title">Ukryte</string>
+    <string name="home_hidden_empty">Brak ukrytych książek</string>
     <string name="home_view_grid">Widok siatki</string>
     <string name="home_view_list">Widok listy</string>
     <string name="home_grid_size">Rozmiar siatki</string>

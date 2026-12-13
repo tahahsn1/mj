@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Kontrolünüzde tarama</string>
     <string name="features_home_scan_body">Tüm cihazı veya yalnızca seçtiğiniz klasörleri tarayın.\nBunu Kitaplık Menüsü içindeki PDF\'leri Tara ile istediğiniz zaman değiştirin.\nKitaplık ardından kendini otomatik olarak güncel tutar.</string>
     <string name="features_home_hidden_title">Gizli kitaplar</string>
-    <string name="features_home_hidden_body">Dosyaya dokunmadan kitaplıktan kaldırmak için bir kitabı gizleyin.\nGizli kitaplar Okuma Geçmişi ekranında listelenmeye devam eder.</string>
+    <string name="features_home_hidden_body">Dosyaya dokunmadan kitaplıktan kaldırmak için bir kitabı gizleyin.\nGizli kitaplar Ana menüdeki Gizli altında listelenir ve oradan yeniden gösterilebilir.</string>
     <string name="features_home_stats_title">Kitaplık istatistikleri</string>
     <string name="features_home_stats_body">Ana sayfa menüsünden Kitaplık İstatistikleri\'ni açın. Şunları gösterir:\nPDF\'lerinizin kullandığı depolama alanı.\nOkunan sayfalar.\nHer okuma durumu için bir sayı.</string>
     <string name="features_home_disable_title">Ana ekranı atla</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Kitaplık Menüsü</string>
     <string name="home_menu_view">Görünüm</string>
     <string name="home_menu_stats">Kitaplık İstatistikleri</string>
+    <string name="home_menu_action_stats">İstatistikler</string>
+    <string name="home_menu_action_scanning">Tara</string>
     <string name="home_stats_on_device">Cihazdaki PDF\'ler</string>
     <string name="home_stats_in_library">Kitaplıkta</string>
     <string name="home_stats_section_device">Cihaz</string>
@@ -1004,6 +1006,8 @@
     <string name="home_remove_from_recent">Sonlardan Kaldır</string>
     <string name="home_hide_from_library">Kitaplıktan Gizle</string>
     <string name="home_show_in_library">Kitaplıkta Göster</string>
+    <string name="home_hidden_title">Gizli</string>
+    <string name="home_hidden_empty">Gizli kitap yok</string>
     <string name="home_view_grid">Izgara Görünümü</string>
     <string name="home_view_list">Liste Görünümü</string>
     <string name="home_grid_size">Izgara Boyutu</string>

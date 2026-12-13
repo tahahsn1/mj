@@ -122,7 +122,7 @@
     <string name="features_home_scan_title">Scanning you control</string>
     <string name="features_home_scan_body">Scan the whole device or only folders you pick.\nChange it any time with Scan for PDFs in the Library Menu.\nThe library then keeps itself up to date automatically.</string>
     <string name="features_home_hidden_title">Hidden books</string>
-    <string name="features_home_hidden_body">Hide a book to remove it from the library without touching the file.\nHidden books remain listed in the Reading History screen.</string>
+    <string name="features_home_hidden_body">Hide a book to remove it from the library without touching the file.\nHidden books are listed under Hidden in the Home menu, where they can be shown again.</string>
     <string name="features_home_stats_title">Library stats</string>
     <string name="features_home_stats_body">Open Library Stats from the home menu. It shows:\nStorage used by your PDFs.\nPages read.\nA count for every reading status.</string>
     <string name="features_home_disable_title">Skip the home screen</string>
@@ -986,6 +986,8 @@
     <string name="home_menu_title">Library Menu</string>
     <string name="home_menu_view">View</string>
     <string name="home_menu_stats">Library Stats</string>
+    <string name="home_menu_action_stats">Stats</string>
+    <string name="home_menu_action_scanning">Scanning</string>
     <string name="home_stats_on_device">PDFs on device</string>
     <string name="home_stats_in_library">In library</string>
     <string name="home_stats_section_device">Device</string>
@@ -1037,6 +1039,8 @@
     <string name="home_remove_from_recent">Remove from Recents</string>
     <string name="home_hide_from_library">Hide from Library</string>
     <string name="home_show_in_library">Show in Library</string>
+    <string name="home_hidden_title">Hidden</string>
+    <string name="home_hidden_empty">No hidden books</string>
     <string name="home_view_grid">Grid View</string>
     <string name="home_view_list">List View</string>
     <string name="home_grid_size">Grid Size</string>

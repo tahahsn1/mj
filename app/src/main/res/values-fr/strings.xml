@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Une analyse que vous contrôlez</string>
     <string name="features_home_scan_body">Analysez tout l\'appareil ou seulement les dossiers que vous choisissez.\nChangez-le à tout moment avec Rechercher des PDF dans le Menu de la bibliothèque.\nLa bibliothèque se tient ensuite à jour automatiquement.</string>
     <string name="features_home_hidden_title">Livres masqués</string>
-    <string name="features_home_hidden_body">Masquez un livre pour le retirer de la bibliothèque sans toucher au fichier.\nLes livres masqués restent listés dans l\'écran Historique de lecture.</string>
+    <string name="features_home_hidden_body">Masquez un livre pour le retirer de la bibliothèque sans toucher au fichier.\nLes livres masqués sont listés sous Masqués dans le menu Accueil, où ils peuvent être affichés à nouveau.</string>
     <string name="features_home_stats_title">Statistiques de la bibliothèque</string>
     <string name="features_home_stats_body">Ouvrez Statistiques de la bibliothèque depuis le menu d\'accueil. Elle affiche :\nLe stockage utilisé par vos PDF.\nLes pages lues.\nUn décompte pour chaque statut de lecture.</string>
     <string name="features_home_disable_title">Ignorer l\'écran d\'accueil</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Menu de la bibliothèque</string>
     <string name="home_menu_view">Affichage</string>
     <string name="home_menu_stats">Statistiques de la bibliothèque</string>
+    <string name="home_menu_action_stats">Statistiques</string>
+    <string name="home_menu_action_scanning">Rechercher</string>
     <string name="home_stats_on_device">PDF sur l\'appareil</string>
     <string name="home_stats_in_library">Dans la bibliothèque</string>
     <string name="home_stats_section_device">Appareil</string>
@@ -1004,6 +1006,8 @@
     <string name="home_remove_from_recent">Retirer des récents</string>
     <string name="home_hide_from_library">Masquer de la bibliothèque</string>
     <string name="home_show_in_library">Afficher dans la bibliothèque</string>
+    <string name="home_hidden_title">Masqués</string>
+    <string name="home_hidden_empty">Aucun livre masqué</string>
     <string name="home_view_grid">Vue en grille</string>
     <string name="home_view_list">Vue en liste</string>
     <string name="home_grid_size">Taille de la grille</string>

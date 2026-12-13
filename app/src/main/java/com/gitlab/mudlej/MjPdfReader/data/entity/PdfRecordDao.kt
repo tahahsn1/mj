@@ -27,6 +27,9 @@ interface PdfRecordDao {
     @Query("SELECT * FROM PdfRecord")
     fun observeAll(): Flow<List<PdfRecord>>
 
+    @Query("SELECT * FROM PdfRecord WHERE hidden = 1")
+    fun findHidden(): List<PdfRecord>
+
     @Query("SELECT * FROM PdfRecord WHERE hash = :fileHash LIMIT 1")
     fun findByHash(fileHash: String): PdfRecord?
 

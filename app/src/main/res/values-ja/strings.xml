@@ -117,7 +117,7 @@
     <string name="features_home_scan_title">スキャン範囲を指定</string>
     <string name="features_home_scan_body">端末全体、または選んだフォルダーだけをスキャンできます。\n「ライブラリメニュー」の「PDFをスキャン」からいつでも変更できます。\n以後、ライブラリは自動で最新の状態に保たれます。</string>
     <string name="features_home_hidden_title">非表示の本</string>
-    <string name="features_home_hidden_body">ファイルを変更せずに、ライブラリで本を非表示にできます。\n非表示にした本も「閲覧履歴」画面には表示されます。</string>
+    <string name="features_home_hidden_body">ファイルを変更せずに、ライブラリで本を非表示にできます。\n非表示にした本はホームメニューの「非表示」に一覧表示され、そこで再び表示できます。</string>
     <string name="features_home_stats_title">ライブラリの統計</string>
     <string name="features_home_stats_body">ホームメニューの「ライブラリの統計」で、次の情報を確認できます。\nPDFが使用しているストレージ容量。\n読んだページ数。\n読書状況ごとの本の数。</string>
     <string name="features_home_disable_title">ホーム画面をスキップ</string>
@@ -948,6 +948,8 @@
     <string name="home_menu_title">ライブラリメニュー</string>
     <string name="home_menu_view">表示</string>
     <string name="home_menu_stats">ライブラリの統計</string>
+    <string name="home_menu_action_stats">統計</string>
+    <string name="home_menu_action_scanning">スキャン</string>
     <string name="home_stats_on_device">端末内のPDF数</string>
     <string name="home_stats_in_library">ライブラリ内のPDF数</string>
     <string name="home_stats_section_device">端末</string>
@@ -994,6 +996,8 @@
     <string name="home_remove_from_recent">「最近」から削除</string>
     <string name="home_hide_from_library">ライブラリで非表示にする</string>
     <string name="home_show_in_library">ライブラリに表示</string>
+    <string name="home_hidden_title">非表示</string>
+    <string name="home_hidden_empty">非表示の本はありません</string>
     <string name="home_view_grid">グリッド表示</string>
     <string name="home_view_list">リスト表示</string>
     <string name="home_grid_size">グリッドのサイズ</string>

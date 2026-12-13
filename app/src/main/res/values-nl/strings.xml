@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Scannen dat jij bepaalt</string>
     <string name="features_home_scan_body">Scan het hele apparaat of alleen de mappen die je kiest.\nWijzig dit op elk moment met Scannen naar PDF\'s in het Bibliotheekmenu.\nDe bibliotheek houdt zichzelf daarna automatisch bijgewerkt.</string>
     <string name="features_home_hidden_title">Verborgen boeken</string>
-    <string name="features_home_hidden_body">Verberg een boek om het uit de bibliotheek te halen zonder het bestand aan te raken.\nVerborgen boeken blijven vermeld in het scherm Leesgeschiedenis.</string>
+    <string name="features_home_hidden_body">Verberg een boek om het uit de bibliotheek te halen zonder het bestand aan te raken.\nVerborgen boeken staan vermeld onder Verborgen in het Home-menu, waar ze weer getoond kunnen worden.</string>
     <string name="features_home_stats_title">Bibliotheekstatistieken</string>
     <string name="features_home_stats_body">Open Bibliotheekstatistieken via het startmenu. Dit toont:\nOpslag gebruikt door je PDF\'s.\nGelezen pagina\'s.\nEen aantal voor elke leesstatus.</string>
     <string name="features_home_disable_title">Startscherm overslaan</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Bibliotheekmenu</string>
     <string name="home_menu_view">Weergave</string>
     <string name="home_menu_stats">Bibliotheekstatistieken</string>
+    <string name="home_menu_action_stats">Statistieken</string>
+    <string name="home_menu_action_scanning">Scannen</string>
     <string name="home_stats_on_device">PDF\'s op apparaat</string>
     <string name="home_stats_in_library">In bibliotheek</string>
     <string name="home_stats_section_device">Apparaat</string>
@@ -1004,6 +1006,8 @@
     <string name="home_remove_from_recent">Verwijderen uit Recent</string>
     <string name="home_hide_from_library">Verbergen uit bibliotheek</string>
     <string name="home_show_in_library">Tonen in bibliotheek</string>
+    <string name="home_hidden_title">Verborgen</string>
+    <string name="home_hidden_empty">Geen verborgen boeken</string>
     <string name="home_view_grid">Rasterweergave</string>
     <string name="home_view_list">Lijstweergave</string>
     <string name="home_grid_size">Rastergrootte</string>

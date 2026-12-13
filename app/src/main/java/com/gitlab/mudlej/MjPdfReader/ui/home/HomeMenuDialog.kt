@@ -62,9 +62,9 @@ class HomeMenuDialog(
             run()
         }
         binding.scanLocationsRow.isVisible = hasFullAccess()
-        binding.openOnlineTileRow.isVisible = binding.openOnlineRow.isVisible
         action(binding.statsRow) { onShowStats() }
         action(binding.scanLocationsRow) { onScanLocations() }
+        action(binding.hiddenRow) { activity.startActivity(Intent(activity, HiddenBooksActivity::class.java)) }
         action(binding.openOnlineRow) {
             activity.startActivity(
                 Intent(activity, MainActivity::class.java).putExtra(HomeActivity.EXTRA_OPEN_ONLINE_DIALOG, true)

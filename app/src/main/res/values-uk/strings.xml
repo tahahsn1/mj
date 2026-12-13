@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Сканування під вашим контролем</string>
     <string name="features_home_scan_body">Скануйте весь пристрій або лише вибрані вами теки.\nЗмінюйте це будь-коли за допомогою пункту «Сканувати PDF» у «Меню бібліотеки».\nБібліотека потім автоматично підтримує себе в актуальному стані.</string>
     <string name="features_home_hidden_title">Приховані книги</string>
-    <string name="features_home_hidden_body">Приховайте книгу, щоб прибрати її з бібліотеки, не торкаючись файлу.\nПриховані книги залишаються в списку на екрані історії читання.</string>
+    <string name="features_home_hidden_body">Приховайте книгу, щоб прибрати її з бібліотеки, не торкаючись файлу.\nПриховані книги перелічено в розділі «Приховані» меню «Головна», де їх можна знову показати.</string>
     <string name="features_home_stats_title">Статистика бібліотеки</string>
     <string name="features_home_stats_body">Відкрийте «Статистика бібліотеки» з меню домівки. Вона показує:\nВикористане вашими PDF сховище.\nПрочитані сторінки.\nКількість для кожного статусу читання.</string>
     <string name="features_home_disable_title">Пропустити домашній екран</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Меню бібліотеки</string>
     <string name="home_menu_view">Переглянути</string>
     <string name="home_menu_stats">Статистика бібліотеки</string>
+    <string name="home_menu_action_stats">Статистика</string>
+    <string name="home_menu_action_scanning">Сканувати</string>
     <string name="home_stats_on_device">PDF-файли на пристрої</string>
     <string name="home_stats_in_library">У бібліотеці</string>
     <string name="home_stats_section_device">Пристрій</string>
@@ -1014,6 +1016,8 @@
     <string name="home_remove_from_recent">Видалити з нещодавніх</string>
     <string name="home_hide_from_library">Приховати з бібліотеки</string>
     <string name="home_show_in_library">Показати в бібліотеці</string>
+    <string name="home_hidden_title">Приховані</string>
+    <string name="home_hidden_empty">Немає прихованих книг</string>
     <string name="home_view_grid">Режим сітки</string>
     <string name="home_view_list">Режим списку</string>
     <string name="home_grid_size">Розмір сітки</string>

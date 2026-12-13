@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Busca sob seu controle</string>
     <string name="features_home_scan_body">Busque em todo o dispositivo ou apenas nas pastas que você escolher.\nAltere isso a qualquer momento com Buscar PDFs no Menu da Biblioteca.\nA biblioteca então se mantém atualizada automaticamente.</string>
     <string name="features_home_hidden_title">Livros ocultos</string>
-    <string name="features_home_hidden_body">Oculte um livro para removê-lo da biblioteca sem tocar no arquivo.\nOs livros ocultos permanecem listados na tela de Histórico de Leitura.</string>
+    <string name="features_home_hidden_body">Oculte um livro para removê-lo da biblioteca sem tocar no arquivo.\nOs livros ocultos ficam listados em Ocultos no menu Início, onde podem ser mostrados novamente.</string>
     <string name="features_home_stats_title">Estatísticas da biblioteca</string>
     <string name="features_home_stats_body">Abra Estatísticas da Biblioteca no menu inicial. Ela mostra:\nArmazenamento usado pelos seus PDFs.\nPáginas lidas.\nUma contagem para cada status de leitura.</string>
     <string name="features_home_disable_title">Pular a tela inicial</string>
@@ -953,6 +953,8 @@
     <string name="home_menu_title">Menu da Biblioteca</string>
     <string name="home_menu_view">Visualização</string>
     <string name="home_menu_stats">Estatísticas da Biblioteca</string>
+    <string name="home_menu_action_stats">Estatísticas</string>
+    <string name="home_menu_action_scanning">Buscar</string>
     <string name="home_stats_on_device">PDFs no dispositivo</string>
     <string name="home_stats_in_library">Na biblioteca</string>
     <string name="home_stats_section_device">Dispositivo</string>
@@ -1004,6 +1006,8 @@
     <string name="home_remove_from_recent">Remover dos Recentes</string>
     <string name="home_hide_from_library">Ocultar da Biblioteca</string>
     <string name="home_show_in_library">Mostrar na Biblioteca</string>
+    <string name="home_hidden_title">Ocultos</string>
+    <string name="home_hidden_empty">Nenhum livro oculto</string>
     <string name="home_view_grid">Visualização em Grade</string>
     <string name="home_view_list">Visualização em Lista</string>
     <string name="home_grid_size">Tamanho da Grade</string>
