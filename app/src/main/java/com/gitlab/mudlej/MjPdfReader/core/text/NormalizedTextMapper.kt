@@ -30,9 +30,18 @@ object NormalizedTextMapper {
                 count++
                 rawIndex = chunkEnd
             }
-            chunkStarts = starts
-            normalizedEnds = ends
-            chunkCount = count
+            val whole = normalize(rawText)
+            if (count == 0 || ends[count - 1] == whole.length) {
+                chunkStarts = starts
+                normalizedEnds = ends
+                chunkCount = count
+            } else {
+                val mergedStarts = IntArray(count)
+                val mergedEnds = IntArray(count)
+                chunkCount = alignChunks(rawText, whole, starts, ends, count, mergedStarts, mergedEnds)
+                chunkStarts = mergedStarts
+                normalizedEnds = mergedEnds
+            }
         }
 
         fun toRawRange(normalizedStart: Int, normalizedLength: Int): IntRange? {
@@ -63,6 +72,49 @@ object NormalizedTextMapper {
         }
     }
 
+    private fun alignChunks(
+        rawText: String,
+        whole: String,
+        starts: IntArray,
+        ends: IntArray,
+        count: Int,
+        mergedStarts: IntArray,
+        mergedEnds: IntArray,
+    ): Int {
+        var mergedCount = 0
+        var pos = 0
+        var i = 0
+        while (i < count) {
+            var length = -1
+            var groupSize = 1
+            for (k in 1..minOf(MAX_GROUP, count - i)) {
+                val groupEnd = if (i + k < count) starts[i + k] else rawText.length
+                val group = normalize(rawText.substring(starts[i], groupEnd))
+                if (!whole.startsWith(group, pos)) {
+                    continue
+                }
+                if (i + k < count) {
+                    val nextEnd = if (i + k + 1 < count) starts[i + k + 1] else rawText.length
+                    if (!normalize(rawText.substring(starts[i], nextEnd)).startsWith(group)) {
+                        continue
+                    }
+                }
+                length = group.length
+                groupSize = k
+                break
+            }
+            if (length < 0) {
+                length = ends[i] - (if (i > 0) ends[i - 1] else 0)
+            }
+            mergedStarts[mergedCount] = starts[i]
+            mergedEnds[mergedCount] = pos + length
+            mergedCount++
+            pos += length
+            i += groupSize
+        }
+        return mergedCount
+    }
+
     private fun chunkEnd(text: String, start: Int): Int {
         if (text[start] == '￾') {
             return when {
@@ -73,6 +125,15 @@ object NormalizedTextMapper {
         }
         if (text.startsWith("\r\n", start)) {
             return start + 2
+        }
+        if (text[start] == '\r') {
+            var next = start + 1
+            while (next < text.length && (text[next] == '\u200B' || text[next] == '\uFFFE')) {
+                next++
+            }
+            if (next < text.length && text[next] == '\n') {
+                return next + 1
+            }
         }
         var end = start + Character.charCount(text.codePointAt(start))
         while (end < text.length) {
@@ -92,8 +153,8 @@ object NormalizedTextMapper {
             type == Character.ENCLOSING_MARK.toInt()
     }
 
-    private fun normalizedLength(chunk: String): Int {
-        return Normalizer.normalize(PdfiumCore.mapPresentationFormMarks(chunk), Normalizer.Form.NFKC)
+    private fun normalize(text: String): String {
+        return Normalizer.normalize(PdfiumCore.mapPresentationFormMarks(text), Normalizer.Form.NFKC)
             .replace("\uFFFE\r\n", "")
             .replace("\uFFFE\n", "")
             .replace("\uFFFE\r", "")
@@ -101,6 +162,11 @@ object NormalizedTextMapper {
             .replace("\u200B", "")
             .replace("\r\n", "\n")
             .replace('\r', '\n')
-            .length
     }
+
+    private fun normalizedLength(chunk: String): Int {
+        return normalize(chunk).length
+    }
+
+    private const val MAX_GROUP = 8
 }

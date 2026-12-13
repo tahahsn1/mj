@@ -24,6 +24,10 @@ class NormalizedTextMapperTest {
         "line one\r\nline two",
         "ﬁrst word",
         "trailing ﬁ",
+        "\u1100\u1161X",
+        "\u1100\u1161\u11A8 then",
+        "a\r\u200B\nthen",
+        "a\r\uFFFE\nthen",
     )
 
     @Test
@@ -85,6 +89,16 @@ class NormalizedTextMapperTest {
         assertNull(NormalizedTextMapper.toRawRange("", 0, 1))
         assertNull(NormalizedTextMapper.toRawRange(raw, -1, 1))
         assertNull(NormalizedTextMapper.toRawRange(raw, 0, 0))
+    }
+
+    @Test
+    fun aMatchAfterSeparateJamoMapsToTheMatchingCharacter() {
+        val raw = "\u1100\u1161X"
+
+        val range = NormalizedTextMapper.toRawRange(raw, 1, 1)
+
+        assertEquals(2 until 3, range)
+        assertEquals("X", raw.substring(range!!.first, range.last + 1))
     }
 
     private fun normalize(raw: String): String {
