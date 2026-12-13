@@ -636,7 +636,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
                 | (blue & 0xFF);
         jstring groupString = wideToJString(env, getAnnotWideString(annot, "MJGroup"));
         std::vector<FPDF_WCHAR> quote = getAnnotWideString(annot, "MJQuote");
-        if (quote.empty()) {
+        if (quote.empty() && !isAppHighlightAnnotation(annot)) {
             if (!textPageTried) {
                 textPage = FPDFText_LoadPage(page);
                 textPageTried = true;
