@@ -3,8 +3,7 @@
 <resources>
     <dimen name="home_overline_padding_top">18dp</dimen>
     <dimen name="home_headline_padding_bottom">10dp</dimen>
-    <dimen name="home_tabs_height">76dp</dimen>
-    <dimen name="home_open_pdf_margin_bottom">92dp</dimen>
+    <dimen name="home_open_pdf_margin_bottom">80dp</dimen>
     <dimen name="home_page_bottom_inset">168dp</dimen>
 
     <dimen name="home_chip_min_height">40dp</dimen>
