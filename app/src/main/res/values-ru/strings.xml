@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Файл всё ещё определяется, попробуйте ещё раз через мгновение.</string>
     <string name="backup_folder_title">Папка резервных копий</string>
     <string name="backup_folder_summary_set">Резервные копии сохраняются в %1$s.</string>
-    <string name="backup_folder_summary_unset">Выберите, куда сохранять резервные копии. Внутри выбранного места будет создана папка MJ PDF.</string>
+    <string name="backup_folder_summary_unset">Выберите, куда сохранять резервные копии.</string>
     <string name="backup_export_saved_file">Сохранено %1$s.</string>
     <string name="backup_folder_unavailable">Папка резервных копий недоступна. Выберите папку, чтобы продолжить.</string>
     <string name="auto_backup_title">Автоматическое ежедневное резервное копирование</string>

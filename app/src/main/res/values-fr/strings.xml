@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Le fichier est encore en cours d\'identification, réessayez dans un instant.</string>
     <string name="backup_folder_title">Dossier de sauvegarde</string>
     <string name="backup_folder_summary_set">Les sauvegardes sont enregistrées dans %1$s.</string>
-    <string name="backup_folder_summary_unset">Choisissez où les sauvegardes sont enregistrées. Un dossier MJ PDF est créé dans l\'emplacement que vous choisissez.</string>
+    <string name="backup_folder_summary_unset">Choisissez où les sauvegardes sont enregistrées.</string>
     <string name="backup_export_saved_file">%1$s enregistré.</string>
     <string name="backup_folder_unavailable">Le dossier de sauvegarde n\'est pas disponible. Choisissez un dossier pour continuer.</string>
     <string name="auto_backup_title">Sauvegarde quotidienne automatique</string>

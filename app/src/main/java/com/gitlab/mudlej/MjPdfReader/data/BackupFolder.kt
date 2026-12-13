@@ -43,21 +43,32 @@ object BackupFolder {
         if (root.name == folderName) {
             return root
         }
-        root.findFile(folderName)?.let { existing ->
-            return if (existing.isDirectory) existing else null
-        }
-        return root.createDirectory(folderName)
+        val existing = root.findFile(folderName)
+        return if (existing != null && existing.isDirectory) existing else root
     }
 
-    fun describe(treeUriString: String?): String? {
+    fun resolve(context: Context, preferences: Preferences): DocumentFile? {
+        val treeUri = preferences.getBackupFolderTreeUri()
+        val folder = resolve(context, treeUri) ?: return null
+        preferences.setBackupFolderInSubfolder(folder.uri != DocumentFile.fromTreeUri(context, Uri.parse(treeUri))?.uri)
+        return folder
+    }
+
+    fun describe(treeUriString: String?, inSubfolder: Boolean): String? {
         if (treeUriString.isNullOrBlank()) {
             return null
         }
-        val path = runCatching {
+        val documentId = runCatching {
             DocumentsContract.getTreeDocumentId(Uri.parse(treeUriString))
-                .substringAfter(':')
-                .trim('/')
-        }.getOrNull() ?: return folderName
+        }.getOrNull() ?: return if (inSubfolder) folderName else null
+        return describePath(documentId, inSubfolder)
+    }
+
+    internal fun describePath(documentId: String, inSubfolder: Boolean): String {
+        val path = documentId.substringAfter(':').trim('/')
+        if (!inSubfolder) {
+            return path.ifBlank { documentId.substringBefore(':') }
+        }
         return when {
             path.isBlank() -> folderName
             path.endsWith(folderName) -> path

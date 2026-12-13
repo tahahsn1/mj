@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">O arquivo ainda está sendo identificado, tente novamente em instantes.</string>
     <string name="backup_folder_title">Pasta de Backup</string>
     <string name="backup_folder_summary_set">Os backups são salvos em %1$s.</string>
-    <string name="backup_folder_summary_unset">Escolha onde os backups são salvos. Uma pasta MJ PDF é criada dentro do local escolhido.</string>
+    <string name="backup_folder_summary_unset">Escolha onde os backups são salvos.</string>
     <string name="backup_export_saved_file">Salvo %1$s.</string>
     <string name="backup_folder_unavailable">A pasta de backup está indisponível. Escolha uma pasta para continuar.</string>
     <string name="auto_backup_title">Backup Diário Automático</string>

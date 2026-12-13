@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Het bestand wordt nog geïdentificeerd, probeer het straks opnieuw.</string>
     <string name="backup_folder_title">Back-upmap</string>
     <string name="backup_folder_summary_set">Back-ups worden opgeslagen in %1$s.</string>
-    <string name="backup_folder_summary_unset">Kies waar back-ups worden opgeslagen. Er wordt een map MJ PDF aangemaakt in de locatie die je kiest.</string>
+    <string name="backup_folder_summary_unset">Kies waar back-ups worden opgeslagen.</string>
     <string name="backup_export_saved_file">%1$s opgeslagen.</string>
     <string name="backup_folder_unavailable">De back-upmap is niet beschikbaar. Kies een map om verder te gaan.</string>
     <string name="auto_backup_title">Automatische dagelijkse back-up</string>

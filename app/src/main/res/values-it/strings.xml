@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Il file è ancora in fase di identificazione, riprova tra un momento.</string>
     <string name="backup_folder_title">Cartella di backup</string>
     <string name="backup_folder_summary_set">I backup vengono salvati in %1$s.</string>
-    <string name="backup_folder_summary_unset">Scegli dove salvare i backup. Verrà creata una cartella MJ PDF all\'interno della posizione scelta.</string>
+    <string name="backup_folder_summary_unset">Scegli dove salvare i backup.</string>
     <string name="backup_export_saved_file">Salvato %1$s.</string>
     <string name="backup_folder_unavailable">La cartella di backup non è disponibile. Scegli una cartella per continuare.</string>
     <string name="auto_backup_title">Backup automatico giornaliero</string>

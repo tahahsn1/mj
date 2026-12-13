@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Die Datei wird noch identifiziert, versuchen Sie es gleich noch einmal.</string>
     <string name="backup_folder_title">Sicherungsordner</string>
     <string name="backup_folder_summary_set">Sicherungen werden unter %1$s gespeichert.</string>
-    <string name="backup_folder_summary_unset">Wählen Sie, wo Sicherungen gespeichert werden. An dem gewählten Ort wird ein MJ-PDF-Ordner erstellt.</string>
+    <string name="backup_folder_summary_unset">Wählen Sie, wo Sicherungen gespeichert werden.</string>
     <string name="backup_export_saved_file">%1$s gespeichert.</string>
     <string name="backup_folder_unavailable">Der Sicherungsordner ist nicht verfügbar. Wählen Sie einen Ordner, um fortzufahren.</string>
     <string name="auto_backup_title">Automatische tägliche Sicherung</string>

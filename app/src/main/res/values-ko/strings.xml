@@ -756,7 +756,7 @@
     <string name="delete_bookmark_confirm_message">\"%1$s\" 북마크를 삭제하시겠습니까?</string>
     <string name="bookmark_hash_unavailable">파일을 확인하는 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="backup_folder_summary_set">백업은 %1$s에 저장됩니다.</string>
-    <string name="backup_folder_summary_unset">백업을 저장할 위치를 선택하세요. 선택한 위치에 MJ PDF 폴더가 생성됩니다.</string>
+    <string name="backup_folder_summary_unset">백업을 저장할 위치를 선택하세요.</string>
     <string name="backup_export_saved_file">%1$s에 저장했습니다.</string>
     <string name="backup_folder_unavailable">백업 폴더를 사용할 수 없습니다. 계속하려면 폴더를 선택하세요.</string>
     <string name="auto_backup_summary">매일 설정과 읽기 기록을 백업 폴더로 내보냅니다. 저장된 비밀번호는 포함되지 않습니다.</string>

@@ -209,6 +209,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val homeBadgeStatusKey = "homeBadgeStatus"
         const val goToPageGridColumnsKey = "goToPageGridColumns"
         const val backupFolderTreeUriKey = "backupFolderTreeUri"
+        const val backupFolderInSubfolderKey = "backupFolderInSubfolder"
         const val autoBackupEnabledKey = "autoBackupEnabled"
         const val autoBackupHourKey = "autoBackupHour"
         const val autoBackupMinuteKey = "autoBackupMinute"
@@ -390,7 +391,7 @@ class Preferences(private val prefMan: SharedPreferences) {
                 autoFullScreenKey, alwaysHorizontalKey, homeDisabledKey, homeShowPdfTitleKey,
                 homeFolderFlatKey, homeBadgePagesKey, homeBadgeProgressKey, homeBadgeLastOpenedKey,
                 homeBadgeFileSizeKey, homeBadgeStatusKey, historyEnabledKey, keepSharedCopiesKey,
-                dictionaryDefineWordsKey, autoBackupEnabledKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
+                dictionaryDefineWordsKey, autoBackupEnabledKey, backupFolderInSubfolderKey, openPdfsInSeparateWindowsKey, openFullMenuKey,
                 textModeReadableLineLengthKey, tableOfContentsBordersKey,
                 homeSortReversedKey, homeFolderSortReversedKey, showJumpBackPopupKey,
                 rememberFullscreenSettingsKey,
@@ -488,6 +489,8 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getGoToPageGridColumns() = safeGetInt(goToPageGridColumnsKey, goToPageGridColumnsDefault)
 
     fun getBackupFolderTreeUri(): String? = safeGetString(backupFolderTreeUriKey, null)
+
+    fun getBackupFolderInSubfolder(): Boolean = safeGetBoolean(backupFolderInSubfolderKey, true)
 
     fun getAutoBackupEnabled() = safeGetBoolean(autoBackupEnabledKey, autoBackupEnabledDefault)
 
@@ -712,6 +715,8 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setGoToPageGridColumns(value: Int) = prefMan.edit().putInt(goToPageGridColumnsKey, value).apply()
 
     fun setBackupFolderTreeUri(value: String?) = prefMan.edit().putString(backupFolderTreeUriKey, value).apply()
+
+    fun setBackupFolderInSubfolder(value: Boolean) = prefMan.edit().putBoolean(backupFolderInSubfolderKey, value).apply()
 
     fun setAutoBackupEnabled(value: Boolean) = prefMan.edit().putBoolean(autoBackupEnabledKey, value).apply()
 

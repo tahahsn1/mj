@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Soubor se stále identifikuje, zkuste to za chvíli znovu.</string>
     <string name="backup_folder_title">Složka záloh</string>
     <string name="backup_folder_summary_set">Zálohy se ukládají do %1$s.</string>
-    <string name="backup_folder_summary_unset">Vyberte, kam se budou zálohy ukládat. Ve vybraném umístění bude vytvořena složka MJ PDF.</string>
+    <string name="backup_folder_summary_unset">Vyberte, kam se budou zálohy ukládat.</string>
     <string name="backup_export_saved_file">Uloženo: %1$s.</string>
     <string name="backup_folder_unavailable">Složka záloh není dostupná. Chcete-li pokračovat, vyberte složku.</string>
     <string name="auto_backup_title">Automatická denní záloha</string>

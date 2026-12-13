@@ -516,7 +516,7 @@
     <string name="bookmark_hash_unavailable">The file is still being identified, try again in a moment.</string>
     <string name="backup_folder_title">Backup Folder</string>
     <string name="backup_folder_summary_set">Backups are saved to %1$s.</string>
-    <string name="backup_folder_summary_unset">Choose where backups are saved. An MJ PDF folder is created inside the location you pick.</string>
+    <string name="backup_folder_summary_unset">Choose where backups are saved.</string>
     <string name="backup_export_saved_file">Saved %1$s.</string>
     <string name="backup_folder_unavailable">The backup folder is unavailable. Pick a folder to continue.</string>
     <string name="auto_backup_title">Automatic Daily Backup</string>

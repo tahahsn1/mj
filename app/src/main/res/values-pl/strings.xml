@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Plik jest wciąż identyfikowany, spróbuj ponownie za chwilę.</string>
     <string name="backup_folder_title">Folder kopii zapasowej</string>
     <string name="backup_folder_summary_set">Kopie zapasowe są zapisywane w %1$s.</string>
-    <string name="backup_folder_summary_unset">Wybierz, gdzie zapisywane są kopie zapasowe. Folder MJ PDF zostanie utworzony w wybranej lokalizacji.</string>
+    <string name="backup_folder_summary_unset">Wybierz, gdzie zapisywane są kopie zapasowe.</string>
     <string name="backup_export_saved_file">Zapisano %1$s.</string>
     <string name="backup_folder_unavailable">Folder kopii zapasowej jest niedostępny. Wybierz folder, aby kontynuować.</string>
     <string name="auto_backup_title">Automatyczna codzienna kopia zapasowa</string>

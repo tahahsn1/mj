@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">文件仍在识别中，请稍后再试。</string>
     <string name="backup_folder_title">备份文件夹</string>
     <string name="backup_folder_summary_set">备份保存至 %1$s。</string>
-    <string name="backup_folder_summary_unset">选择备份的保存位置。将在您所选位置内创建一个 MJ PDF 文件夹。</string>
+    <string name="backup_folder_summary_unset">选择备份的保存位置。</string>
     <string name="backup_export_saved_file">已保存 %1$s。</string>
     <string name="backup_folder_unavailable">备份文件夹不可用，请选择一个文件夹以继续。</string>
     <string name="auto_backup_title">每日自动备份</string>

@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">پرونده هنوز در حال شناسایی است، لحظه‌ای دیگر دوباره تلاش کنید.</string>
     <string name="backup_folder_title">پوشه پشتیبان</string>
     <string name="backup_folder_summary_set">پشتیبان‌ها در %1$s ذخیره می‌شوند.</string>
-    <string name="backup_folder_summary_unset">انتخاب کنید پشتیبان‌ها کجا ذخیره شوند. یک پوشه MJ PDF درون مکانی که انتخاب می‌کنید ساخته می‌شود.</string>
+    <string name="backup_folder_summary_unset">انتخاب کنید پشتیبان‌ها کجا ذخیره شوند.</string>
     <string name="backup_export_saved_file">%1$s ذخیره شد.</string>
     <string name="backup_folder_unavailable">پوشه پشتیبان در دسترس نیست. برای ادامه یک پوشه انتخاب کنید.</string>
     <string name="auto_backup_title">پشتیبان‌گیری روزانه خودکار</string>

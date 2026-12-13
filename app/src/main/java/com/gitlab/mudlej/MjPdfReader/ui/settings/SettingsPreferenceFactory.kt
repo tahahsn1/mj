@@ -655,7 +655,10 @@ internal class SettingsPreferenceFactory(
 
     fun backupFolderPreference(breadcrumb: String?): Preference {
         val host = fragment as? SettingsFragment
-        val detail = BackupFolder.describe(appPreferences.getBackupFolderTreeUri())
+        val detail = BackupFolder.describe(
+            appPreferences.getBackupFolderTreeUri(),
+            appPreferences.getBackupFolderInSubfolder(),
+        )
             ?.let { fragment.getString(R.string.backup_folder_summary_set, it) }
             ?: getString(R.string.backup_folder_summary_unset)
         return SettingsRowPreference(context).apply {

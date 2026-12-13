@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">El archivo todavía se está identificando, inténtelo de nuevo en un momento.</string>
     <string name="backup_folder_title">Carpeta de Copia de Seguridad</string>
     <string name="backup_folder_summary_set">Las copias de seguridad se guardan en %1$s.</string>
-    <string name="backup_folder_summary_unset">Elija dónde se guardan las copias de seguridad. Se creará una carpeta MJ PDF dentro de la ubicación que elija.</string>
+    <string name="backup_folder_summary_unset">Elija dónde se guardan las copias de seguridad.</string>
     <string name="backup_export_saved_file">%1$s guardado.</string>
     <string name="backup_folder_unavailable">La carpeta de copia de seguridad no está disponible. Elija una carpeta para continuar.</string>
     <string name="auto_backup_title">Copia de Seguridad Diaria Automática</string>

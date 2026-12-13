@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Файл ще розпізнається, спробуйте ще раз трохи згодом.</string>
     <string name="backup_folder_title">Тека для резервних копій</string>
     <string name="backup_folder_summary_set">Резервні копії зберігаються в %1$s.</string>
-    <string name="backup_folder_summary_unset">Оберіть, де зберігаються резервні копії. Тека MJ PDF створюється всередині вибраного вами розташування.</string>
+    <string name="backup_folder_summary_unset">Оберіть, де зберігаються резервні копії.</string>
     <string name="backup_export_saved_file">Збережено %1$s.</string>
     <string name="backup_folder_unavailable">Тека для резервних копій недоступна. Оберіть теку, щоб продовжити.</string>
     <string name="auto_backup_title">Автоматичне щоденне резервне копіювання</string>

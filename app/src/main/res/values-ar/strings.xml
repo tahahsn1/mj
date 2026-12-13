@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">لا يزال يجري التعرف على الملف، حاول مرة أخرى بعد لحظة.</string>
     <string name="backup_folder_title">مجلد النسخ الاحتياطي</string>
     <string name="backup_folder_summary_set">تُحفظ النسخ الاحتياطية في %1$s.</string>
-    <string name="backup_folder_summary_unset">اختر مكان حفظ النسخ الاحتياطية. يُنشأ مجلد MJ PDF داخل الموقع الذي تختاره.</string>
+    <string name="backup_folder_summary_unset">اختر مكان حفظ النسخ الاحتياطية.</string>
     <string name="backup_export_saved_file">تم حفظ %1$s.</string>
     <string name="backup_folder_unavailable">مجلد النسخ الاحتياطي غير متاح. اختر مجلدًا للمتابعة.</string>
     <string name="auto_backup_title">نسخ احتياطي يومي تلقائي</string>
