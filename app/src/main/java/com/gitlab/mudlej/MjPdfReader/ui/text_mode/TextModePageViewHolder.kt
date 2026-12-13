@@ -257,7 +257,7 @@ class TextModePageViewHolder(
     private fun selectionActionModeCallback(): ActionMode.Callback {
         return object : ActionMode.Callback {
             override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-                menu.add(0, SEARCH_WEB_SELECTION_ID, 11, R.string.search_web)
+                menu.add(0, SEARCH_WEB_SELECTION_ID, 11, binding.root.context.getString(R.string.search_web))
                 binding.pageText.selectionMode = mode
                 return true
             }

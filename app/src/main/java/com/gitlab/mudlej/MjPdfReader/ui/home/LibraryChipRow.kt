@@ -2,10 +2,12 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.gitlab.mudlej.MjPdfReader.databinding.ItemHomeChipRowBinding
+import com.google.android.material.chip.Chip
 
 class LibraryChipRow(
     initial: ListFilter,
@@ -41,6 +43,9 @@ class LibraryChipRow(
             binding.chipAbandoned to ListFilter.ABANDONED,
         )
 
+        private val baseTextSizes = chips.associate { (chip, _) -> chip to chip.textSize }
+        private val lastWidths = mutableMapOf<Chip, Int>()
+
         init {
             chips.forEach { (chip, filter) ->
                 chip.setOnClickListener {
@@ -49,6 +54,17 @@ class LibraryChipRow(
                     onSelected(filter)
                 }
             }
+            itemView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                chips.forEach { (chip, _) -> fitLabel(chip) }
+            }
+        }
+
+        private fun fitLabel(chip: Chip) {
+            val baseTextSize = baseTextSizes[chip] ?: return
+            if (lastWidths[chip] == chip.width) return
+            lastWidths[chip] = chip.width
+            if (chip.textSize != baseTextSize) chip.setTextSize(TypedValue.COMPLEX_UNIT_PX, baseTextSize)
+            fitChipLabel(chip, baseTextSize)
         }
 
         fun bind() {

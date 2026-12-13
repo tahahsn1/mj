@@ -7,6 +7,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.BuildConfig
+import com.gitlab.mudlej.MjPdfReader.data.BackupFolder
 import com.gitlab.mudlej.MjPdfReader.data.BackupManager
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.entity.ReadingStatus
@@ -20,6 +21,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 
@@ -55,12 +57,13 @@ class ExportTest : BackupTestCase() {
             assertTrue("The persisted grant on $treeUri carries no write permission", granted.isWritePermission)
 
             val written = BackupTree.awaitManualBackup(tree)
-            assertTrue(
-                "The export did not create an MJ PDF directory inside ${tree.absolutePath}",
-                BackupTree.folderExists(tree),
+            assertFalse(
+                "The export created an ${BackupFolder.folderName} directory inside ${tree.absolutePath} " +
+                    "although the picked folder held none",
+                File(tree, BackupFolder.folderName).exists(),
             )
             assertEquals(
-                "The MJ PDF folder should hold exactly the one file this export wrote",
+                "The picked folder should hold exactly the one file this export wrote",
                 listOf(written.name),
                 BackupTree.fileNames(tree),
             )
@@ -325,6 +328,47 @@ class ExportTest : BackupTestCase() {
         }
     }
 
+    @Test
+    @TestId("BKP-62")
+    fun anExistingMjPdfSubfolderKeepsReceivingBackups() {
+        val tree = tree()
+        BackupTree.createFolderIn(tree)
+        BackupSeed.record(hash = BackupHashes.ONE, pageNumber = 3)
+        BackupSeed.record(hash = BackupHashes.TWO, pageNumber = 8)
+        BackupSeed.bookmark(BackupHashes.ONE, 4)
+        BackupSeed.bookmark(BackupHashes.ONE, 12)
+        BackupSeed.bookmark(BackupHashes.TWO, 7)
+
+        launchBackupPage().use {
+            BackupPage.startExport()
+            ExportOptions.export()
+            BackupTree.pick(tree)
+
+            val written = BackupTree.awaitManualBackup(tree)
+            awaitExportMessage()
+            assertEquals(
+                "The export must keep writing into the existing ${BackupFolder.folderName} directory",
+                File(tree, BackupFolder.folderName).absolutePath,
+                written.parentFile?.absolutePath,
+            )
+            assertTrue(
+                "The written file ${written.absolutePath} is not inside the existing " +
+                    "${BackupFolder.folderName} directory",
+                File(tree, BackupFolder.folderName).isDirectory,
+            )
+            assertEquals(
+                "The picked folder itself must hold no file when the ${BackupFolder.folderName} " +
+                    "directory already exists",
+                emptyList<String>(),
+                treeFiles(tree),
+            )
+            BackupTree.awaitNoTemporaryFiles(tree)
+        }
+    }
+
+    private fun treeFiles(tree: File): List<String> =
+        tree.listFiles()?.filter { it.isFile }?.map { it.name }.orEmpty()
+
     private fun awaitExportMessage(): String {
         BackupDialog.awaitTitle(BackupStrings.exportTitle, Await.LONG_TIMEOUT_MS)
         return Await.untilNotNull("the export result dialog carries a message", Await.LONG_TIMEOUT_MS) {
@@ -339,6 +383,7 @@ class ExportTest : BackupTestCase() {
 
         val EXCLUDED_KEYS = listOf(
             Preferences.backupFolderTreeUriKey,
+            Preferences.backupFolderInSubfolderKey,
             Preferences.firstInstallKey,
             Preferences.showFeaturesDialogKey,
             Preferences.showExitFullscreenTipKey,

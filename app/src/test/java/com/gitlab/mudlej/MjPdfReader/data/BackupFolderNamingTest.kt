@@ -5,6 +5,7 @@ package com.gitlab.mudlej.MjPdfReader.data
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -112,6 +113,36 @@ class BackupFolderNamingTest {
         assertTrue("a fresh unknown file must not be destroyed", mystery.exists())
         assertFalse("a 48h old unknown file is safe to drop", stale.exists())
         assertFalse("scratch files are always safe to drop", scratch.exists())
+    }
+
+    @Test
+    fun describeShowsTheSubfolderWhenTheFolderIsUsedInSubfolderMode() {
+        assertEquals(
+            "Documents/${BackupFolder.folderName}",
+            BackupFolder.describePath("primary:Documents", inSubfolder = true),
+        )
+    }
+
+    @Test
+    fun describeShowsThePickedFolderAloneWhenItIsUsedDirectly() {
+        assertEquals(
+            "Documents/Backups",
+            BackupFolder.describePath("primary:Documents/Backups", inSubfolder = false),
+        )
+    }
+
+    @Test
+    fun describeDoesNotRepeatASubfolderThePathAlreadyEndsWith() {
+        assertEquals(
+            "Documents/${BackupFolder.folderName}",
+            BackupFolder.describePath("primary:Documents/${BackupFolder.folderName}", inSubfolder = true),
+        )
+    }
+
+    @Test
+    fun describeReturnsNullForABlankUri() {
+        assertNull(BackupFolder.describe(null, inSubfolder = true))
+        assertNull(BackupFolder.describe("", inSubfolder = false))
     }
 
     private fun write(dir: File, name: String, modified: Long? = null): File {

@@ -14,9 +14,12 @@ private val lineBreakRun = Regex("""\s*\R\s*""")
 
 internal fun reflowQuote(text: String): String = text.trim().replace(lineBreakRun, " ")
 
+internal fun annotationColorKey(item: SweptHighlight): Int =
+    if (item.appOwned) item.color else HighlightPalette.nearest(item.color).colorValue
+
 internal fun filterAnnotations(items: List<SweptHighlight>, query: String, color: Int?): List<SweptHighlight> {
     var displayed = items
-    color?.let { selected -> displayed = displayed.filter { it.color == selected } }
+    color?.let { selected -> displayed = displayed.filter { annotationColorKey(it) == selected } }
     if (query.isNotBlank()) {
         displayed = displayed.filter { it.quotedText.contains(query, true) || it.note.contains(query, true) }
     }
@@ -60,7 +63,7 @@ internal fun buildAnnotationExport(
         val infoParts = mutableListOf(labels.page(item.pageIndex + 1))
         resolver(item.pageIndex)?.let(infoParts::add)
         labels.date(item.creationDate)?.let(infoParts::add)
-        labels.color?.let { infoParts.add(it(item.color)) }
+        labels.color?.let { infoParts.add(it(annotationColorKey(item))) }
         builder.appendLine(infoParts.joinToString(" | "))
         if (item.quotedText.isNotBlank()) {
             builder.appendExportSection(labels.sectionStart(labels.quote), item.quotedText.trim(), labels.sectionEnd(labels.quote))

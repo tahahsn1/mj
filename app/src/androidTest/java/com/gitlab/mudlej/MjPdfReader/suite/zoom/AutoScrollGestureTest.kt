@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.filters.LargeTest
 import android.os.SystemClock
+import android.view.View
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.suite.core.Await
@@ -93,7 +94,13 @@ class AutoScrollGestureTest : ZoomTestCase() {
         revealFullscreenOverlay()
         onView(withId(R.id.autoScrollButton)).perform(ViewActions.click())
         awaitDisplayed(R.id.autoScrollLayout)
-        onView(withId(R.id.toggleAutoScrollButton)).perform(ViewActions.click())
+        val tapped = TestEnvironment.onMainThread {
+            TestEnvironment.resumedActivity()
+                ?.findViewById<View>(R.id.toggleAutoScrollButton)
+                ?.takeIf { it.isShown && it.isEnabled }
+                ?.performClick()
+        }
+        assertEquals("the auto scroll toggle must be showing and take the tap", true as Boolean?, tapped)
         Await.until("the reader reports auto scrolling") { state().autoScrolling == true }
     }
 

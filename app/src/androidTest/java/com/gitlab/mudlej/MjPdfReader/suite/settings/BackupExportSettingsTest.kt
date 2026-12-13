@@ -161,6 +161,11 @@ class BackupExportSettingsTest : SettingsTestCase() {
             val summary = SettingsScreen.row(folderTitle).summaryOrEmpty()
             assertTrue(
                 "the summary names where backups are saved, it reads \"$summary\"",
+                summary.contains(tree.name),
+            )
+            assertFalse(
+                "the picked folder holds no ${BackupFolder.folderName} directory, so the summary must not " +
+                    "name one, it reads \"$summary\"",
                 summary.contains(BackupFolder.folderName),
             )
             assertEquals(

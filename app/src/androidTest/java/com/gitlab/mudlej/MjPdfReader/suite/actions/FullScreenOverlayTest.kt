@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
+import com.gitlab.mudlej.MjPdfReader.suite.annotationsave.SavePicker
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
 import com.gitlab.mudlej.MjPdfReader.suite.robot.ReaderRobot
 import com.gitlab.mudlej.MjPdfReader.suite.rules.SuiteRules
@@ -123,6 +124,40 @@ class FullScreenOverlayTest {
                 "the brightness slider must not be on screen when brightness is deselected",
                 FullScreenOverlay.isBrightnessControlVisible(),
             )
+        }
+    }
+
+    @Test
+    @TestId("ACT-67")
+    @TestDuration(DurationCategory.SHORT)
+    fun saveACopyOnTheOverlayOpensTheSystemSavePicker() {
+        ActionsPreferences.seedFullScreenOverlay(
+            selected = listOf(ConfigurableAction.EXIT_FULLSCREEN, ConfigurableAction.SAVE_COPY),
+            order = listOf(ConfigurableAction.EXIT_FULLSCREEN, ConfigurableAction.SAVE_COPY),
+        )
+
+        ActivityScenario.launch<MainActivity>(ReaderRobot.viewIntent(ActionsFixtures.uri(ActionsFixtures.NORMAL))).use {
+            act.awaitReady()
+
+            act.enterFullscreen()
+            act.revealOverlayColumn()
+            FullScreenOverlay.awaitColumnVisible()
+            FullScreenOverlay.awaitLabels(
+                listOf(
+                    ActionLabels.string(R.string.exit_fullscreen_button),
+                    ActionLabels.of(ConfigurableAction.SAVE_COPY),
+                )
+            )
+
+            FullScreenOverlay.tap(ActionLabels.of(ConfigurableAction.SAVE_COPY))
+
+            SavePicker.awaitShown()
+            assertTrue(
+                "the picker must offer a name ending in .pdf, it offered \"${SavePicker.prefilledFileName()}\"",
+                SavePicker.prefilledFileName().endsWith(".pdf"),
+            )
+            SavePicker.cancel()
+            act.awaitReady()
         }
     }
 }

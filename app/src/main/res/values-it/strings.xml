@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Scansione sotto il tuo controllo</string>
     <string name="features_home_scan_body">Scansiona l\'intero dispositivo o solo le cartelle che scegli.\nCambia impostazione in qualsiasi momento con Cerca PDF nel Menu della libreria.\nLa libreria si mantiene poi aggiornata automaticamente.</string>
     <string name="features_home_hidden_title">Libri nascosti</string>
-    <string name="features_home_hidden_body">Nascondi un libro per rimuoverlo dalla libreria senza toccare il file.\nI libri nascosti restano elencati nella schermata Cronologia di lettura.</string>
+    <string name="features_home_hidden_body">Nascondi un libro per rimuoverlo dalla libreria senza toccare il file.\nI libri nascosti sono elencati in Nascosti nel menu Home, dove possono essere di nuovo mostrati.</string>
     <string name="features_home_stats_title">Statistiche della libreria</string>
     <string name="features_home_stats_body">Apri Statistiche libreria dal menu home. Mostra:\nSpazio utilizzato dai tuoi PDF.\nPagine lette.\nUn conteggio per ogni stato di lettura.</string>
     <string name="features_home_disable_title">Salta la schermata home</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Il file è ancora in fase di identificazione, riprova tra un momento.</string>
     <string name="backup_folder_title">Cartella di backup</string>
     <string name="backup_folder_summary_set">I backup vengono salvati in %1$s.</string>
-    <string name="backup_folder_summary_unset">Scegli dove salvare i backup. Verrà creata una cartella MJ PDF all\'interno della posizione scelta.</string>
+    <string name="backup_folder_summary_unset">Scegli dove salvare i backup.</string>
     <string name="backup_export_saved_file">Salvato %1$s.</string>
     <string name="backup_folder_unavailable">La cartella di backup non è disponibile. Scegli una cartella per continuare.</string>
     <string name="auto_backup_title">Backup automatico giornaliero</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Questa pagina contiene troppo testo per essere estratto.</string>
     <string name="turn_page_by_volume_buttons_title">Gira pagina con i pulsanti del volume</string>
     <string name="turn_page_by_volume_buttons_summary">Passare alla pagina successiva o precedente utilizzando i pulsanti fisici del volume</string>
+    <string name="volume_buttons_scroll_by_screen_title">Scorri per schermate con i pulsanti del volume</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Spostarsi di una schermata invece di una pagina</string>
     <string name="show_scroll_handle_page_count_title">Mostra conteggio pagine nel cursore di scorrimento</string>
     <string name="show_scroll_handle_page_count_summary">Mostra il cursore di scorrimento come pagina corrente/totale pagine invece che solo pagina corrente.</string>
     <string name="show_app_bar_page_count_title">Mostra numero di pagina nella barra degli strumenti</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Menu della libreria</string>
     <string name="home_menu_view">Vista</string>
     <string name="home_menu_stats">Statistiche della libreria</string>
+    <string name="home_menu_action_stats">Statistiche</string>
+    <string name="home_menu_action_scanning">Cerca</string>
     <string name="home_stats_on_device">PDF sul dispositivo</string>
     <string name="home_stats_in_library">In libreria</string>
     <string name="home_stats_section_device">Dispositivo</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">Rimuovi dai recenti</string>
     <string name="home_hide_from_library">Nascondi dalla libreria</string>
     <string name="home_show_in_library">Mostra nella libreria</string>
+    <string name="home_hidden_title">Nascosti</string>
+    <string name="home_hidden_empty">Nessun libro nascosto</string>
     <string name="home_view_grid">Vista griglia</string>
     <string name="home_view_list">Vista elenco</string>
     <string name="home_grid_size">Dimensione griglia</string>

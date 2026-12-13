@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Mudlej. License is GPLv3. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/home_tab_recent"
+        android:icon="@drawable/ic_history"
+        android:title="@string/home_tab_recent" />
+
+    <item
+        android:id="@+id/home_tab_library"
+        android:icon="@drawable/ic_book_bookmark"
+        android:title="@string/home_tab_library" />
+
+    <item
+        android:id="@+id/home_tab_folders"
+        android:icon="@drawable/ic_folder"
+        android:title="@string/home_tab_folders" />
+</menu>

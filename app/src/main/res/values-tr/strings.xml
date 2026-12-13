@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Kontrolünüzde tarama</string>
     <string name="features_home_scan_body">Tüm cihazı veya yalnızca seçtiğiniz klasörleri tarayın.\nBunu Kitaplık Menüsü içindeki PDF\'leri Tara ile istediğiniz zaman değiştirin.\nKitaplık ardından kendini otomatik olarak güncel tutar.</string>
     <string name="features_home_hidden_title">Gizli kitaplar</string>
-    <string name="features_home_hidden_body">Dosyaya dokunmadan kitaplıktan kaldırmak için bir kitabı gizleyin.\nGizli kitaplar Okuma Geçmişi ekranında listelenmeye devam eder.</string>
+    <string name="features_home_hidden_body">Dosyaya dokunmadan kitaplıktan kaldırmak için bir kitabı gizleyin.\nGizli kitaplar Ana menüdeki Gizli altında listelenir ve oradan yeniden gösterilebilir.</string>
     <string name="features_home_stats_title">Kitaplık istatistikleri</string>
     <string name="features_home_stats_body">Ana sayfa menüsünden Kitaplık İstatistikleri\'ni açın. Şunları gösterir:\nPDF\'lerinizin kullandığı depolama alanı.\nOkunan sayfalar.\nHer okuma durumu için bir sayı.</string>
     <string name="features_home_disable_title">Ana ekranı atla</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Dosya hâlâ tanımlanıyor, bir süre sonra tekrar deneyin.</string>
     <string name="backup_folder_title">Yedekleme Klasörü</string>
     <string name="backup_folder_summary_set">Yedekler %1$s konumuna kaydedilir.</string>
-    <string name="backup_folder_summary_unset">Yedeklerin nereye kaydedileceğini seçin. Seçtiğiniz konumun içinde bir MJ PDF klasörü oluşturulur.</string>
+    <string name="backup_folder_summary_unset">Yedeklerin nereye kaydedileceğini seçin.</string>
     <string name="backup_export_saved_file">%1$s kaydedildi.</string>
     <string name="backup_folder_unavailable">Yedekleme klasörü kullanılamıyor. Devam etmek için bir klasör seçin.</string>
     <string name="auto_backup_title">Otomatik Günlük Yedekleme</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Bu sayfa çıkarılamayacak kadar çok metin içeriyor.</string>
     <string name="turn_page_by_volume_buttons_title">Sayfa Çevirme Ses Düğmeleri ile</string>
     <string name="turn_page_by_volume_buttons_summary">Fiziksel ses düğmelerini kullanarak bir sonraki veya önceki sayfaya geçin</string>
+    <string name="volume_buttons_scroll_by_screen_title">Ses Düğmeleriyle Ekran Ekran Kaydır</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Bir sayfa yerine bir ekran ilerleyin</string>
     <string name="show_scroll_handle_page_count_title">Kaydırma tutamacında sayfa sayısını göster</string>
     <string name="show_scroll_handle_page_count_summary">Kaydırma tutamacını yalnızca geçerli sayfa yerine geçerli sayfa/toplam sayfalar olarak göster.</string>
     <string name="show_app_bar_page_count_title">Araç Çubuğunda Sayfa Numarasını Göster</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Kitaplık Menüsü</string>
     <string name="home_menu_view">Görünüm</string>
     <string name="home_menu_stats">Kitaplık İstatistikleri</string>
+    <string name="home_menu_action_stats">İstatistikler</string>
+    <string name="home_menu_action_scanning">Tara</string>
     <string name="home_stats_on_device">Cihazdaki PDF\'ler</string>
     <string name="home_stats_in_library">Kitaplıkta</string>
     <string name="home_stats_section_device">Cihaz</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">Sonlardan Kaldır</string>
     <string name="home_hide_from_library">Kitaplıktan Gizle</string>
     <string name="home_show_in_library">Kitaplıkta Göster</string>
+    <string name="home_hidden_title">Gizli</string>
+    <string name="home_hidden_empty">Gizli kitap yok</string>
     <string name="home_view_grid">Izgara Görünümü</string>
     <string name="home_view_list">Liste Görünümü</string>
     <string name="home_grid_size">Izgara Boyutu</string>

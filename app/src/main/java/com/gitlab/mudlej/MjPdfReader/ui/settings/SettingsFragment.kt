@@ -333,14 +333,23 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         runCatching { requireContext().contentResolver.takePersistableUriPermission(uri, flags) }
         appPreferences.setBackupFolderTreeUri(uri.toString())
-        rebuildPreferences()
-        if (pendingExportToFolder) {
-            pendingExportToFolder = false
-            runBackupExport()
-        }
-        if (pendingAutoBackupEnable) {
-            pendingAutoBackupEnable = false
-            enableAutoBackup()
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                BackupFolder.resolve(appContext, appPreferences)
+            }
+            if (!isAdded) {
+                return@launch
+            }
+            rebuildPreferences()
+            if (pendingExportToFolder) {
+                pendingExportToFolder = false
+                runBackupExport()
+            }
+            if (pendingAutoBackupEnable) {
+                pendingAutoBackupEnable = false
+                enableAutoBackup()
+            }
         }
     }
 
@@ -519,7 +528,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             val appContext = requireContext().applicationContext
             val configuredFolderUri = appPreferences.getBackupFolderTreeUri()
             val folder = withContext(Dispatchers.IO) {
-                BackupFolder.resolve(appContext, configuredFolderUri)
+                BackupFolder.resolve(appContext, appPreferences)
             }
             if (folder == null) {
                 if (configuredFolderUri != null) {

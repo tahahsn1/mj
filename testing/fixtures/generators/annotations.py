@@ -58,6 +58,8 @@ PALETTE = {
 NON_PALETTE = 0xFF123456
 FOREIGN_GREEN = 0xFF00FF00
 FOREIGN_ORANGE = 0xFFFFA500
+FOREIGN_YELLOW = 0xFFFFFF00
+FOREIGN_TEXT_NOTE = "Simple test."
 
 FILLER = (
     "Memory is a promise the machine makes to itself, and the model is the "
@@ -400,6 +402,7 @@ def build(root):
     _arabic(root)
     _mixed_quote(root)
     _thirdparty(root)
+    _foreign_text(root)
     _scanned(root)
     _long_quote(root)
     _locked(root)
@@ -686,6 +689,52 @@ def _thirdparty(root):
         notes=0, quotes="empty on all three",
         annotation_page_indexes=[0, 1, 2],
         row_expand_arrow="invisible, nothing to reveal",
+    ).tag("annotations")
+
+
+def _foreign_text(root):
+    """One foreign highlight over the end of line 3 and the start of line 4.
+
+    Two partial line boxes cross the line break, which is what makes the quote
+    have to come from the page text and not from anything the file records.
+    """
+    from_words = "The fourth word of the third line opens the quote."
+    to_words = "Three words here and the rest of this line follows after them."
+    d = Document(title="Text From Another App")
+    p, rects = _text_page(d, "Leaf 1", {3: from_words, 4: to_words})
+    f = d.font(BODY_FONT)
+
+    third = from_words.split(" ")
+    x = LEFT + f.text_width(" ".join(third[:3]) + " ", BODY_SIZE)
+    rect3 = rects[3]
+    first = [x, rect3[1], rect3[2], rect3[3]]
+
+    fourth = to_words.split(" ")
+    x = LEFT + f.text_width(" ".join(fourth[:3]), BODY_SIZE)
+    rect4 = rects[4]
+    second = [LEFT, rect4[1], x, rect4[3]]
+
+    _foreign_highlight(p, [first, second], FOREIGN_YELLOW,
+                       contents=FOREIGN_TEXT_NOTE, title="Evince")
+    quote = " ".join(third[3:]) + " " + " ".join(fourth[:3])
+    path = out_path(root, "highlights-foreign-text.pdf")
+    d.save(path)
+    manifest.register(
+        "highlights-foreign-text.pdf", path,
+        "One page, one highlight written by another application: no MJGroup, no "
+        "MJQuote, T is Evince, contents 'Simple test.', C is 0xFFFF00. Its two "
+        "rectangles cover the fourth word to the end of line index 3 and the "
+        "start of line index 4 to its third word, so the quote has to be read "
+        "from the page text",
+        pages=1, outline_entries=0, highlight_annotations=1,
+        highlight_groups=1, app_owned=False, group_key="empty",
+        colour="0xFFFFFF00", creation_dates="absent", title_key="Evince",
+        quote_key="absent", quote=quote, note=FOREIGN_TEXT_NOTE,
+        rectangle_count=2, annotation_page_index=0,
+        line_3_text=from_words, line_4_text=to_words,
+        highlight_rects=[[round(v, 2) for v in first],
+                         [round(v, 2) for v in second]],
+        deepest_page_used="index 0",
     ).tag("annotations")
 
 

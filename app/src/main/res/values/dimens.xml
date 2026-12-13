@@ -38,7 +38,6 @@
     <dimen name="corner_popup">18dp</dimen>
     <dimen name="corner_open_pdf">18dp</dimen>
     <dimen name="corner_full">100dp</dimen>
-    <dimen name="corner_sheet_tile">20dp</dimen>
 
     <dimen name="icon_size_small">18dp</dimen>
     <dimen name="icon_size">24dp</dimen>

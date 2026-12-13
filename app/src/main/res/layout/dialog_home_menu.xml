@@ -197,84 +197,103 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/section_gap" />
 
-        <LinearLayout style="@style/Widget.App.Home.MenuTiles">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/home_menu_action_row_padding">
 
-            <LinearLayout style="@style/Widget.App.Home.MenuTileRow">
+            <LinearLayout
+                android:id="@+id/statsRow"
+                style="@style/Widget.App.Home.MenuAction">
 
-                <LinearLayout
-                    android:id="@+id/statsRow"
-                    style="@style/Widget.App.Home.MenuTile">
+                <ImageView
+                    style="@style/Widget.App.Home.MenuAction.Pill"
+                    android:src="@drawable/ic_stats" />
 
-                    <ImageView
-                        style="@style/Widget.App.Home.MenuTile.Icon"
-                        android:src="@drawable/ic_stats" />
-
-                    <TextView
-                        style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/home_menu_stats" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/scanLocationsRow"
-                    style="@style/Widget.App.Home.MenuTile"
-                    android:visibility="gone">
-
-                    <ImageView
-                        style="@style/Widget.App.Home.MenuTile.Icon"
-                        android:src="@drawable/ic_folder" />
-
-                    <TextView
-                        style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/home_scan_choice_title" />
-                </LinearLayout>
+                <TextView
+                    style="@style/Widget.App.Reader.ActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_menu_action_stats" />
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/openOnlineTileRow"
-                style="@style/Widget.App.Home.MenuTileRow">
+                android:id="@+id/scanLocationsRow"
+                style="@style/Widget.App.Home.MenuAction"
+                android:visibility="gone">
 
-                <LinearLayout
-                    android:id="@+id/openOnlineRow"
-                    style="@style/Widget.App.Home.MenuTile"
-                    android:visibility="gone">
+                <ImageView
+                    style="@style/Widget.App.Home.MenuAction.Pill"
+                    android:src="@drawable/search_icon" />
 
-                    <ImageView
-                        style="@style/Widget.App.Home.MenuTile.Icon"
-                        android:src="@drawable/ic_open_pdf" />
-
-                    <TextView
-                        style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/home_open_online" />
-                </LinearLayout>
+                <TextView
+                    style="@style/Widget.App.Reader.ActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_menu_action_scanning" />
             </LinearLayout>
 
-            <LinearLayout style="@style/Widget.App.Home.MenuTileRow">
+            <LinearLayout
+                android:id="@+id/hiddenRow"
+                style="@style/Widget.App.Home.MenuAction">
 
-                <LinearLayout
-                    android:id="@+id/settingsRow"
-                    style="@style/Widget.App.Home.MenuTile">
+                <ImageView
+                    style="@style/Widget.App.Home.MenuAction.Pill"
+                    android:src="@drawable/ic_hide" />
 
-                    <ImageView
-                        style="@style/Widget.App.Home.MenuTile.Icon"
-                        android:src="@drawable/ic_settings" />
+                <TextView
+                    style="@style/Widget.App.Reader.ActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_hidden_title" />
+            </LinearLayout>
 
-                    <TextView
-                        style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/settings" />
-                </LinearLayout>
+            <LinearLayout
+                android:id="@+id/openOnlineRow"
+                style="@style/Widget.App.Home.MenuAction"
+                android:visibility="gone">
 
-                <LinearLayout
-                    android:id="@+id/aboutRow"
-                    style="@style/Widget.App.Home.MenuTile">
+                <ImageView
+                    style="@style/Widget.App.Home.MenuAction.Pill"
+                    android:src="@drawable/ic_open_pdf" />
 
-                    <ImageView
-                        style="@style/Widget.App.Home.MenuTile.Icon"
-                        android:src="@drawable/info_icon" />
+                <TextView
+                    style="@style/Widget.App.Reader.ActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_open_online" />
+            </LinearLayout>
 
-                    <TextView
-                        style="@style/Widget.App.Home.MenuTile.Label"
-                        android:text="@string/action_about" />
-                </LinearLayout>
+            <LinearLayout
+                android:id="@+id/settingsRow"
+                style="@style/Widget.App.Home.MenuAction">
+
+                <ImageView
+                    style="@style/Widget.App.Home.MenuAction.Pill"
+                    android:src="@drawable/ic_settings" />
+
+                <TextView
+                    style="@style/Widget.App.Reader.ActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/aboutRow"
+                style="@style/Widget.App.Home.MenuAction">
+
+                <ImageView
+                    style="@style/Widget.App.Home.MenuAction.Pill"
+                    android:src="@drawable/info_icon" />
+
+                <TextView
+                    style="@style/Widget.App.Reader.ActionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_about" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

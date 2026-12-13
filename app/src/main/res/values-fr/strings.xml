@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Une analyse que vous contrôlez</string>
     <string name="features_home_scan_body">Analysez tout l\'appareil ou seulement les dossiers que vous choisissez.\nChangez-le à tout moment avec Rechercher des PDF dans le Menu de la bibliothèque.\nLa bibliothèque se tient ensuite à jour automatiquement.</string>
     <string name="features_home_hidden_title">Livres masqués</string>
-    <string name="features_home_hidden_body">Masquez un livre pour le retirer de la bibliothèque sans toucher au fichier.\nLes livres masqués restent listés dans l\'écran Historique de lecture.</string>
+    <string name="features_home_hidden_body">Masquez un livre pour le retirer de la bibliothèque sans toucher au fichier.\nLes livres masqués sont listés sous Masqués dans le menu Accueil, où ils peuvent être affichés à nouveau.</string>
     <string name="features_home_stats_title">Statistiques de la bibliothèque</string>
     <string name="features_home_stats_body">Ouvrez Statistiques de la bibliothèque depuis le menu d\'accueil. Elle affiche :\nLe stockage utilisé par vos PDF.\nLes pages lues.\nUn décompte pour chaque statut de lecture.</string>
     <string name="features_home_disable_title">Ignorer l\'écran d\'accueil</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Le fichier est encore en cours d\'identification, réessayez dans un instant.</string>
     <string name="backup_folder_title">Dossier de sauvegarde</string>
     <string name="backup_folder_summary_set">Les sauvegardes sont enregistrées dans %1$s.</string>
-    <string name="backup_folder_summary_unset">Choisissez où les sauvegardes sont enregistrées. Un dossier MJ PDF est créé dans l\'emplacement que vous choisissez.</string>
+    <string name="backup_folder_summary_unset">Choisissez où les sauvegardes sont enregistrées.</string>
     <string name="backup_export_saved_file">%1$s enregistré.</string>
     <string name="backup_folder_unavailable">Le dossier de sauvegarde n\'est pas disponible. Choisissez un dossier pour continuer.</string>
     <string name="auto_backup_title">Sauvegarde quotidienne automatique</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Cette page contient trop de texte pour être extrait.</string>
     <string name="turn_page_by_volume_buttons_title">Tourner la page par les boutons de volume</string>
     <string name="turn_page_by_volume_buttons_summary">Aller à la page suivante ou précédente en utilisant les boutons physiques de volume</string>
+    <string name="volume_buttons_scroll_by_screen_title">Défiler par écran avec les boutons de volume</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Se déplacer d\'un écran au lieu d\'une page</string>
     <string name="show_scroll_handle_page_count_title">Afficher le nombre de pages dans la poignée de défilement</string>
     <string name="show_scroll_handle_page_count_summary">Affiche la poignée de défilement sous forme page actuelle/nombre total de pages au lieu de la page actuelle seule.</string>
     <string name="show_app_bar_page_count_title">Afficher le numéro de page dans la barre d\'outils</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Menu de la bibliothèque</string>
     <string name="home_menu_view">Affichage</string>
     <string name="home_menu_stats">Statistiques de la bibliothèque</string>
+    <string name="home_menu_action_stats">Statistiques</string>
+    <string name="home_menu_action_scanning">Rechercher</string>
     <string name="home_stats_on_device">PDF sur l\'appareil</string>
     <string name="home_stats_in_library">Dans la bibliothèque</string>
     <string name="home_stats_section_device">Appareil</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">Retirer des récents</string>
     <string name="home_hide_from_library">Masquer de la bibliothèque</string>
     <string name="home_show_in_library">Afficher dans la bibliothèque</string>
+    <string name="home_hidden_title">Masqués</string>
+    <string name="home_hidden_empty">Aucun livre masqué</string>
     <string name="home_view_grid">Vue en grille</string>
     <string name="home_view_list">Vue en liste</string>
     <string name="home_grid_size">Taille de la grille</string>

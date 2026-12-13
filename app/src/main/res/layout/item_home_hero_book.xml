@@ -43,12 +43,11 @@
             <TextView
                 android:id="@+id/title"
                 android:textAlignment="viewStart"
+                style="@style/Widget.App.RowTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textAppearance="@style/TextAppearance.App.Home.HeroTitle"
-                android:textColor="?attr/colorOnSurface"
                 tools:text="Title of the PDF File" />
 
             <LinearLayout
@@ -58,13 +57,13 @@
                 android:orientation="horizontal">
 
                 <include
-                    android:id="@+id/progressLabel"
+                    android:id="@+id/pageCountLabel"
                     layout="@layout/home_meta_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
 
                 <include
-                    android:id="@+id/pageCountLabel"
+                    android:id="@+id/progressLabel"
                     layout="@layout/home_meta_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

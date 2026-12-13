@@ -117,7 +117,7 @@
     <string name="features_home_scan_title">スキャン範囲を指定</string>
     <string name="features_home_scan_body">端末全体、または選んだフォルダーだけをスキャンできます。\n「ライブラリメニュー」の「PDFをスキャン」からいつでも変更できます。\n以後、ライブラリは自動で最新の状態に保たれます。</string>
     <string name="features_home_hidden_title">非表示の本</string>
-    <string name="features_home_hidden_body">ファイルを変更せずに、ライブラリで本を非表示にできます。\n非表示にした本も「閲覧履歴」画面には表示されます。</string>
+    <string name="features_home_hidden_body">ファイルを変更せずに、ライブラリで本を非表示にできます。\n非表示にした本はホームメニューの「非表示」に一覧表示され、そこで再び表示できます。</string>
     <string name="features_home_stats_title">ライブラリの統計</string>
     <string name="features_home_stats_body">ホームメニューの「ライブラリの統計」で、次の情報を確認できます。\nPDFが使用しているストレージ容量。\n読んだページ数。\n読書状況ごとの本の数。</string>
     <string name="features_home_disable_title">ホーム画面をスキップ</string>
@@ -494,7 +494,7 @@
     <string name="bookmark_hash_unavailable">ファイルを識別中です。しばらくしてからもう一度お試しください。</string>
     <string name="backup_folder_title">バックアップフォルダー</string>
     <string name="backup_folder_summary_set">バックアップは%1$sに保存されます。</string>
-    <string name="backup_folder_summary_unset">バックアップの保存先を選びます。選択した場所にMJ PDFフォルダーが作成されます。</string>
+    <string name="backup_folder_summary_unset">バックアップの保存先を選びます。</string>
     <string name="backup_export_saved_file">%1$sを保存しました。</string>
     <string name="backup_folder_unavailable">バックアップフォルダーを利用できません。続行するにはフォルダーを選んでください。</string>
     <string name="auto_backup_title">毎日自動でバックアップ</string>
@@ -728,6 +728,8 @@
     <string name="page_text_too_large">このページはテキスト量が多すぎるため、抽出できません。</string>
     <string name="turn_page_by_volume_buttons_title">音量ボタンでページをめくる</string>
     <string name="turn_page_by_volume_buttons_summary">端末の音量ボタンで次のページや前のページに移動します</string>
+    <string name="volume_buttons_scroll_by_screen_title">音量ボタンで画面単位にスクロール</string>
+    <string name="volume_buttons_scroll_by_screen_summary">1ページの代わりに1画面ずつ移動します</string>
     <string name="show_scroll_handle_page_count_title">スクロールハンドルに総ページ数を表示</string>
     <string name="show_scroll_handle_page_count_summary">スクロールハンドルに、現在のページ番号だけでなく「現在のページ / 総ページ数」を表示します。</string>
     <string name="show_app_bar_page_count_title">ツールバーにページ番号を表示</string>
@@ -946,6 +948,8 @@
     <string name="home_menu_title">ライブラリメニュー</string>
     <string name="home_menu_view">表示</string>
     <string name="home_menu_stats">ライブラリの統計</string>
+    <string name="home_menu_action_stats">統計</string>
+    <string name="home_menu_action_scanning">スキャン</string>
     <string name="home_stats_on_device">端末内のPDF数</string>
     <string name="home_stats_in_library">ライブラリ内のPDF数</string>
     <string name="home_stats_section_device">端末</string>
@@ -992,6 +996,8 @@
     <string name="home_remove_from_recent">「最近」から削除</string>
     <string name="home_hide_from_library">ライブラリで非表示にする</string>
     <string name="home_show_in_library">ライブラリに表示</string>
+    <string name="home_hidden_title">非表示</string>
+    <string name="home_hidden_empty">非表示の本はありません</string>
     <string name="home_view_grid">グリッド表示</string>
     <string name="home_view_list">リスト表示</string>
     <string name="home_grid_size">グリッドのサイズ</string>

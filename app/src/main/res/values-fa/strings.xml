@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">پویشی که خودتان کنترل می‌کنید</string>
     <string name="features_home_scan_body">کل دستگاه یا فقط پوشه‌هایی که انتخاب می‌کنید را پویش کنید.\nهر زمان با «پویش برای PDF» در «منوی کتابخانه» آن را تغییر دهید.\nکتابخانه سپس خودش را به‌طور خودکار به‌روز نگه می‌دارد.</string>
     <string name="features_home_hidden_title">کتاب‌های پنهان</string>
-    <string name="features_home_hidden_body">کتابی را پنهان کنید تا بدون دست‌زدن به پرونده از کتابخانه حذف شود.\nکتاب‌های پنهان در صفحه تاریخچه خواندن فهرست‌شده باقی می‌مانند.</string>
+    <string name="features_home_hidden_body">کتابی را پنهان کنید تا بدون دست‌زدن به پرونده از کتابخانه حذف شود.\nکتاب‌های پنهان در بخش پنهان در منوی خانه فهرست می‌شوند و می‌توان آن‌ها را دوباره نمایش داد.</string>
     <string name="features_home_stats_title">آمار کتابخانه</string>
     <string name="features_home_stats_body">آمار کتابخانه را از منوی خانه باز کنید. این موارد را نشان می‌دهد:\nفضای استفاده‌شده توسط PDFهای شما.\nصفحات خوانده‌شده.\nشماری برای هر وضعیت خواندن.</string>
     <string name="features_home_disable_title">رد کردن صفحه اصلی</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">پرونده هنوز در حال شناسایی است، لحظه‌ای دیگر دوباره تلاش کنید.</string>
     <string name="backup_folder_title">پوشه پشتیبان</string>
     <string name="backup_folder_summary_set">پشتیبان‌ها در %1$s ذخیره می‌شوند.</string>
-    <string name="backup_folder_summary_unset">انتخاب کنید پشتیبان‌ها کجا ذخیره شوند. یک پوشه MJ PDF درون مکانی که انتخاب می‌کنید ساخته می‌شود.</string>
+    <string name="backup_folder_summary_unset">انتخاب کنید پشتیبان‌ها کجا ذخیره شوند.</string>
     <string name="backup_export_saved_file">%1$s ذخیره شد.</string>
     <string name="backup_folder_unavailable">پوشه پشتیبان در دسترس نیست. برای ادامه یک پوشه انتخاب کنید.</string>
     <string name="auto_backup_title">پشتیبان‌گیری روزانه خودکار</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">این صفحه متن بیش از حد زیادی برای استخراج دارد.</string>
     <string name="turn_page_by_volume_buttons_title">جابه‌جایی صفحه با دکمه‌های صدا</string>
     <string name="turn_page_by_volume_buttons_summary">با دکمه‌های فیزیکی صدا به صفحه پسین یا پیشین بروید.</string>
+    <string name="volume_buttons_scroll_by_screen_title">پیمایش به اندازه صفحه‌نمایش با دکمه‌های صدا</string>
+    <string name="volume_buttons_scroll_by_screen_summary">به‌جای یک صفحه، یک صفحه‌نمایش جابه‌جا شوید</string>
     <string name="show_scroll_handle_page_count_title">نمایش شمار صفحات در دستگیره پیمایش</string>
     <string name="show_scroll_handle_page_count_summary">دستگیره پیمایش را به‌جای فقط صفحه فعلی، به‌صورت صفحه فعلی/کل صفحات نشان دهید.</string>
     <string name="show_app_bar_page_count_title">نمایش شماره صفحه در نوار ابزار</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">منوی کتابخانه</string>
     <string name="home_menu_view">نما</string>
     <string name="home_menu_stats">آمار کتابخانه</string>
+    <string name="home_menu_action_stats">آمار</string>
+    <string name="home_menu_action_scanning">پویش</string>
     <string name="home_stats_on_device">PDFها روی دستگاه</string>
     <string name="home_stats_in_library">در کتابخانه</string>
     <string name="home_stats_section_device">دستگاه</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">حذف از موارد اخیر</string>
     <string name="home_hide_from_library">پنهان کردن از کتابخانه</string>
     <string name="home_show_in_library">نمایش در کتابخانه</string>
+    <string name="home_hidden_title">پنهان</string>
+    <string name="home_hidden_empty">کتاب پنهانی وجود ندارد</string>
     <string name="home_view_grid">نمای شبکه‌ای</string>
     <string name="home_view_list">نمای فهرستی</string>
     <string name="home_grid_size">اندازه شبکه</string>

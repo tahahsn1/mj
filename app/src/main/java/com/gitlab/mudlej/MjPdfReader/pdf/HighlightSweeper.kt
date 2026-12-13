@@ -16,6 +16,7 @@ data class SweptHighlight(
     val bounds: RectF? = null,
     val underline: Boolean = false,
     val pageNote: Boolean = false,
+    val appOwned: Boolean = true,
 )
 
 fun sweepPageAnnotations(extractor: PdfExtractor, pageIndex: Int): List<SweptHighlight>? {
@@ -61,6 +62,7 @@ private fun sweepHighlights(
                 creationDate = annotation.creationDate.takeIf { it.isNotBlank() },
                 bounds = annotation.bounds?.let { RectF(it) },
                 underline = annotation.isUnderline,
+                appOwned = annotation.isAppOwned,
             )
         )
     }

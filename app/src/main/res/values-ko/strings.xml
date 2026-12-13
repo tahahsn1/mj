@@ -429,6 +429,8 @@
     <string name="home_menu_title">라이브러리 메뉴</string>
     <string name="home_menu_view">보기</string>
     <string name="home_menu_stats">문서 보관함 통계</string>
+    <string name="home_menu_action_stats">통계</string>
+    <string name="home_menu_action_scanning">검색</string>
     <string name="home_stats_section_library">문서 보관함</string>
     <string name="home_open_online">온라인 PDF 열기</string>
     <string name="home_folders_hierarchy">폴더 계층</string>
@@ -453,6 +455,8 @@
     <string name="home_remove_from_recent">최근 목록에서 제거</string>
     <string name="home_hide_from_library">라이브러리에서 숨기기</string>
     <string name="home_show_in_library">라이브러리에 표시</string>
+    <string name="home_hidden_title">숨김</string>
+    <string name="home_hidden_empty">숨긴 책이 없습니다</string>
     <string name="home_view_grid">격자 보기</string>
     <string name="home_view_list">목록 보기</string>
     <string name="home_grid_size">격자 크기</string>
@@ -516,7 +520,7 @@
     <string name="auto_scroll_pause">자동 스크롤 일시정지</string>
     <string name="features_home_scan_body">기기 전체 또는 선택한 폴더에서 PDF 파일을 검색할 수 있습니다.\n문서 보관함 메뉴의 PDF 파일 검색에서 언제든지 범위를 변경할 수 있습니다.\n문서 보관함은 자동으로 최신 상태를 유지합니다.</string>
     <string name="features_home_hidden_title">숨긴 문서</string>
-    <string name="features_home_hidden_body">원본 파일을 삭제하지 않고 문서 보관함에서 문서를 숨길 수 있습니다.\n숨긴 문서는 읽기 기록 화면에서 확인할 수 있습니다.</string>
+    <string name="features_home_hidden_body">원본 파일을 삭제하지 않고 문서 보관함에서 문서를 숨길 수 있습니다.\n숨긴 문서는 홈 메뉴의 숨김에 나열되며, 여기서 다시 표시할 수 있습니다.</string>
     <string name="features_home_stats_body">홈 메뉴에서 문서 보관함 통계를 열면 다음 정보를 확인할 수 있습니다.\nPDF 파일이 사용하는 저장 공간\n읽은 페이지 수\n읽기 상태별 문서 수</string>
     <string name="features_home_disable_title">홈 화면 건너뛰기</string>
     <string name="features_home_disable_body">기존 방식이 더 편한가요? 고급 설정에서 홈 문서 보관함을 끄면 앱 실행 시 시스템 파일 선택 화면이 바로 열립니다.</string>
@@ -756,7 +760,7 @@
     <string name="delete_bookmark_confirm_message">\"%1$s\" 북마크를 삭제하시겠습니까?</string>
     <string name="bookmark_hash_unavailable">파일을 확인하는 중입니다. 잠시 후 다시 시도하세요.</string>
     <string name="backup_folder_summary_set">백업은 %1$s에 저장됩니다.</string>
-    <string name="backup_folder_summary_unset">백업을 저장할 위치를 선택하세요. 선택한 위치에 MJ PDF 폴더가 생성됩니다.</string>
+    <string name="backup_folder_summary_unset">백업을 저장할 위치를 선택하세요.</string>
     <string name="backup_export_saved_file">%1$s에 저장했습니다.</string>
     <string name="backup_folder_unavailable">백업 폴더를 사용할 수 없습니다. 계속하려면 폴더를 선택하세요.</string>
     <string name="auto_backup_summary">매일 설정과 읽기 기록을 백업 폴더로 내보냅니다. 저장된 비밀번호는 포함되지 않습니다.</string>
@@ -930,6 +934,8 @@
     <string name="selected_text">선택한 텍스트</string>
     <string name="page_text_too_large">이 페이지에는 추출하기에 너무 많은 텍스트가 있습니다.</string>
     <string name="turn_page_by_volume_buttons_summary">기기의 볼륨 버튼으로 다음 또는 이전 페이지로 이동합니다.</string>
+    <string name="volume_buttons_scroll_by_screen_title">볼륨 버튼으로 화면 단위 스크롤</string>
+    <string name="volume_buttons_scroll_by_screen_summary">한 페이지 대신 한 화면씩 이동합니다.</string>
     <string name="show_scroll_handle_page_count_summary">스크롤바에 현재 페이지만 표시하는 대신 현재 페이지/전체 페이지 수를 표시합니다.</string>
     <string name="show_app_bar_page_count_summary">PDF 제목 앞에 현재 페이지와 전체 페이지 수를 표시합니다.</string>
     <string name="text_mode_readable_line_length">읽기 편한 줄 길이</string>

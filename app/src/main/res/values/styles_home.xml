@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by Mudlej. License is GPLv3. -->
 <resources>
-    <style name="TextAppearance.App.Home.HeroTitle" parent="TextAppearance.App.TitleLarge">
-        <item name="android:textSize">@dimen/home_hero_title_size</item>
-    </style>
-
     <style name="TextAppearance.App.Home.ProgressRing" parent="TextAppearance.App.LabelSmall">
         <item name="android:textSize">@dimen/home_progress_ring_text_size</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -146,52 +142,23 @@
         <item name="iconGravity">textStart</item>
     </style>
 
-    <style name="Widget.App.Home.MenuTiles" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:paddingStart">@dimen/spacing_extra_large</item>
-        <item name="android:paddingEnd">@dimen/spacing_extra_large</item>
-        <item name="android:divider">@drawable/home_menu_tile_gap</item>
-        <item name="android:showDividers">middle</item>
-    </style>
-
-    <style name="Widget.App.Home.MenuTileRow" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:baselineAligned">false</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:divider">@drawable/home_menu_tile_gap</item>
-        <item name="android:showDividers">middle</item>
-    </style>
-
-    <style name="Widget.App.Home.MenuTile" parent="">
+    <style name="Widget.App.Home.MenuAction" parent="Widget.App.Reader.ActionTile">
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingTop">0dp</item>
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">@drawable/bg_sheet_tile</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
-        <item name="android:gravity">center</item>
-        <item name="android:minHeight">@dimen/touch_target</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:padding">@dimen/spacing_medium</item>
     </style>
 
-    <style name="Widget.App.Home.MenuTile.Icon" parent="Widget.App.IconTile">
-        <item name="android:layout_width">@dimen/home_menu_tile_icon</item>
-        <item name="android:layout_height">@dimen/home_menu_tile_icon</item>
-        <item name="android:padding">@dimen/home_menu_tile_icon_padding</item>
-    </style>
-
-    <style name="Widget.App.Home.MenuTile.Label" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/spacing_small</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textAlignment">center</item>
-        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
+    <style name="Widget.App.Home.MenuAction.Pill" parent="Widget.App.Reader.ActionPill">
+        <item name="android:layout_width">@dimen/home_menu_action_pill_width</item>
+        <item name="android:layout_height">@dimen/home_menu_action_pill_height</item>
+        <item name="android:paddingStart">@dimen/home_menu_action_pill_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/home_menu_action_pill_padding_horizontal</item>
+        <item name="android:paddingTop">@dimen/home_menu_action_pill_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/home_menu_action_pill_padding_vertical</item>
     </style>
 
     <style name="Widget.App.Home.OptionRow" parent="Widget.App.ListGroup.Row.InSheet">

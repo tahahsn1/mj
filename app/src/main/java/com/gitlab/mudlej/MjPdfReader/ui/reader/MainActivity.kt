@@ -547,11 +547,6 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         }
     }
 
-    // Intentional behavior:
-    // Once the user taps rotate, the app owns rotation for this document.
-    // The button toggles landscape and portrait only, with no automatic option.
-    // The lock clears when another document is opened, and when the app closes.
-    // It is deliberately not reapplied after an app restart; only Restore on the fullscreen bar brings it back.
     @SuppressLint("SourceLockedOrientationActivity")
     internal fun rotateScreen() {
         val showingLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -579,6 +574,15 @@ class MainActivity : AppCompatActivity(), ReaderUi {
         }
         requestedOrientation = lock
         vm.userOrientationLock = lock
+    }
+
+    internal fun releaseOrientationLock() {
+        if (pref.getAlwaysHorizontal()) {
+            return
+        }
+        pendingRotateCheck = null
+        vm.userOrientationLock = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

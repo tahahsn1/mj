@@ -31,6 +31,7 @@ object ListsFixtures {
     const val ARABIC = "highlights-arabic.pdf"
     const val HUGE = "highlights-huge.pdf"
     const val THIRDPARTY = "highlights-thirdparty.pdf"
+    const val FOREIGN_TEXT = "highlights-foreign-text.pdf"
     const val SCANNED = "highlights-scanned.pdf"
     const val LOCKED = "highlights-locked.pdf"
 
@@ -42,6 +43,10 @@ object ListsFixtures {
     const val NON_PALETTE = 0xFF123456.toInt()
     const val NON_PALETTE_CHIP = "#123456"
     const val THIRDPARTY_COLOR = 0xFF00FF00.toInt()
+
+    const val FOREIGN_TEXT_QUOTE =
+        "of the third line opens the quote. Three words here"
+    const val FOREIGN_TEXT_NOTE = "Simple test."
 
     const val RICH_TITLE = "The Memory Model"
     const val RICH_AUTHOR = "A. Writer"

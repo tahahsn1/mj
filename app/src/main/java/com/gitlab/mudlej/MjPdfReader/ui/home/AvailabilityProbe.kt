@@ -4,6 +4,7 @@ package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.content.Context
 import android.net.Uri
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.FileDestinationWriter
 import java.io.File
 
 enum class Availability {
@@ -29,7 +30,7 @@ class AvailabilityProbe(
     fun availabilityOf(uri: Uri): Availability {
         return when (uri.scheme) {
             "file" -> {
-                val readable = uri.path?.let { File(it).canRead() } == true
+                val readable = uri.path?.let { FileDestinationWriter.isReadableAfterRestore(File(it)) } == true
                 fileAvailability(readable, hasFullAccess)
             }
             "content" -> contentAvailability(uri)

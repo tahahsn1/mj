@@ -127,11 +127,12 @@
         android:contentDescription="@string/home_open_pdf"
         app:srcCompat="@drawable/ic_add" />
 
-    <com.google.android.material.tabs.TabLayout
+    <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/homeTabs"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/home_tabs_height"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:tabMode="fixed" />
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/home_tabs" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
