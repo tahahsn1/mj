@@ -235,6 +235,9 @@ static double triangleSide(double ax, double ay, double bx, double by, double px
 
 static bool isInsideTriangle(double ax, double ay, double bx, double by, double cx, double cy,
                              double px, double py) {
+    if (triangleSide(ax, ay, bx, by, cx, cy) == 0) {
+        return false;
+    }
     double first = triangleSide(ax, ay, bx, by, px, py);
     double second = triangleSide(bx, by, cx, cy, px, py);
     double third = triangleSide(cx, cy, ax, ay, px, py);
@@ -250,16 +253,61 @@ static bool isInsideQuad(const FS_QUADPOINTSF& quad, double px, double py) {
             || isInsideTriangle(quad.x2, quad.y2, quad.x3, quad.y3, quad.x4, quad.y4, px, py);
 }
 
+static const int QUOTE_MAX_PAGE_CHARS = 200000;
+static const size_t QUOTE_MAX_QUADS = 1024;
+static const long long QUOTE_PAGE_BUDGET = 5000000;
+
+struct QuotePageText {
+    FPDF_TEXTPAGE textPage = NULL;
+    bool loaded = false;
+    std::vector<double> centers;
+    std::vector<bool> hasCenter;
+    long long budget = QUOTE_PAGE_BUDGET;
+};
+
+static void loadQuotePageText(FPDF_PAGE page, QuotePageText& text) {
+    if (text.loaded) {
+        return;
+    }
+    text.loaded = true;
+    text.textPage = FPDFText_LoadPage(page);
+    if (text.textPage == NULL) {
+        return;
+    }
+    int charCount = FPDFText_CountChars(text.textPage);
+    if (charCount <= 0 || charCount > QUOTE_MAX_PAGE_CHARS) {
+        return;
+    }
+    text.centers.resize(static_cast<size_t>(charCount) * 2, 0.0);
+    text.hasCenter.resize(charCount, false);
+    for (int i = 0; i < charCount; i++) {
+        double left;
+        double right;
+        double bottom;
+        double top;
+        if (FPDFText_GetCharBox(text.textPage, i, &left, &right, &bottom, &top)) {
+            text.centers[static_cast<size_t>(i) * 2] = (left + right) / 2.0;
+            text.centers[static_cast<size_t>(i) * 2 + 1] = (bottom + top) / 2.0;
+            text.hasCenter[i] = true;
+        }
+    }
+}
+
 static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
-                                                    FPDF_TEXTPAGE textPage,
+                                                    QuotePageText& text,
                                                     const FS_RECTF& bounds) {
     std::vector<FPDF_WCHAR> quote;
-    if (textPage == NULL) {
+    FPDF_TEXTPAGE textPage = text.textPage;
+    int charCount = static_cast<int>(text.hasCenter.size());
+    if (textPage == NULL || charCount <= 0) {
         return quote;
     }
 
     std::vector<FS_QUADPOINTSF> quads;
     size_t quadCount = FPDFAnnot_CountAttachmentPoints(annot);
+    if (quadCount > QUOTE_MAX_QUADS) {
+        return quote;
+    }
     for (size_t q = 0; q < quadCount; q++) {
         FS_QUADPOINTSF quad;
         if (!FPDFAnnot_GetAttachmentPoints(annot, q, &quad)) {
@@ -280,10 +328,11 @@ static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
         quads.push_back(quad);
     }
 
-    int charCount = FPDFText_CountChars(textPage);
-    if (charCount <= 0) {
+    long long cost = static_cast<long long>(charCount) * static_cast<long long>(quads.size());
+    if (cost > text.budget) {
         return quote;
     }
+    text.budget -= cost;
 
     std::vector<int> runs;
     int runStart = -1;
@@ -291,17 +340,11 @@ static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
     int i = 0;
     while (i <= charCount) {
         bool keep = false;
-        if (i < charCount) {
-            double left;
-            double right;
-            double bottom;
-            double top;
-            if (FPDFText_GetCharBox(textPage, i, &left, &right, &bottom, &top)) {
-                double cx = (left + right) / 2.0;
-                double cy = (bottom + top) / 2.0;
-                for (size_t q = 0; q < quads.size() && !keep; q++) {
-                    keep = isInsideQuad(quads[q], cx, cy);
-                }
+        if (i < charCount && text.hasCenter[i]) {
+            double cx = text.centers[static_cast<size_t>(i) * 2];
+            double cy = text.centers[static_cast<size_t>(i) * 2 + 1];
+            for (size_t q = 0; q < quads.size() && !keep; q++) {
+                keep = isInsideQuad(quads[q], cx, cy);
             }
         }
         if (keep) {
@@ -595,8 +638,7 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
     }
 
     std::vector<jobject> annotations;
-    FPDF_TEXTPAGE textPage = NULL;
-    bool textPageTried = false;
+    QuotePageText quoteText;
     int annotCount = FPDFPage_GetAnnotCount(page);
     for (int i = 0; i < annotCount; i++) {
         FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
@@ -637,11 +679,8 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
         jstring groupString = wideToJString(env, getAnnotWideString(annot, "MJGroup"));
         std::vector<FPDF_WCHAR> quote = getAnnotWideString(annot, "MJQuote");
         if (quote.empty() && !isAppHighlightAnnotation(annot)) {
-            if (!textPageTried) {
-                textPage = FPDFText_LoadPage(page);
-                textPageTried = true;
-            }
-            quote = quoteUnderAnnotation(annot, textPage, bounds);
+            loadQuotePageText(page, quoteText);
+            quote = quoteUnderAnnotation(annot, quoteText, bounds);
         }
         jstring contentsString = wideToJString(env, quote);
         jstring noteString = wideToJString(env, getAnnotWideString(annot, "Contents"));
@@ -677,8 +716,8 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
         env->SetObjectArrayElement(result, i, annotations[i]);
         env->DeleteGlobalRef(annotations[i]);
     }
-    if (textPage != NULL) {
-        FPDFText_ClosePage(textPage);
+    if (quoteText.textPage != NULL) {
+        FPDFText_ClosePage(quoteText.textPage);
     }
     env->DeleteLocalRef(rectClass);
     env->DeleteLocalRef(hitClass);

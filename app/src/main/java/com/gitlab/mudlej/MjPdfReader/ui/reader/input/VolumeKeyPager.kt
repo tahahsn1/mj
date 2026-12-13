@@ -48,7 +48,7 @@ class VolumeKeyPager(
         if (binding.pdfView.isSwipeVertical()) {
             binding.pdfView.moveRelativeTo(0f, step)
         } else {
-            binding.pdfView.moveRelativeTo(step, 0f)
+            binding.pdfView.moveRelativeTo(if (binding.pdfView.isHorizontalReadingDirectionRtl) -step else step, 0f)
         }
         binding.pdfView.loadPages()
     }

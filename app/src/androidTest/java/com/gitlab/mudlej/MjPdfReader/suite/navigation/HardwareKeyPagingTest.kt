@@ -221,6 +221,40 @@ class HardwareKeyPagingTest {
         }
     }
 
+    @Test
+    @TestId("NAV-58")
+    fun theVolumeKeysScrollForwardInARightToLeftSidewaysDocument() {
+        SettingsSeeder.seed(Preferences.turnPageByVolumeButtonsKey, true)
+        SettingsSeeder.seed(Preferences.volumeButtonsScrollByScreenKey, true)
+        SettingsSeeder.seed(Preferences.pageSnapKey, false)
+        SettingsSeeder.seed(Preferences.horizontalScrollKey, true)
+
+        ActivityScenario.launch<MainActivity>(
+            ReaderRobot.viewIntent(NavigationFixtures.uri(NavigationFixtures.ARABIC_RTL)),
+        ).use {
+            navigation.awaitReady()
+            reader.awaitPageIndex(0)
+            assertEquals(
+                "the document must lay out right to left",
+                true as Boolean?,
+                reader.readState().readingDirectionRtl,
+            )
+
+            NavigationKeys.pressVolumeDown()
+            reader.awaitMotionSettled()
+            NavigationKeys.pressVolumeDown()
+            reader.awaitMotionSettled()
+            val forward = reader.readState().page ?: -1
+            assertTrue("two volume down presses must reach a later page, but the page is $forward", forward >= 1)
+
+            NavigationKeys.pressVolumeUp()
+            reader.awaitMotionSettled()
+            NavigationKeys.pressVolumeUp()
+            reader.awaitMotionSettled()
+            assertEquals("two volume up presses must return to the first page", 0 as Int?, reader.readState().page)
+        }
+    }
+
     private fun launchNormal(): ActivityScenario<MainActivity> =
         ActivityScenario.launch(ReaderRobot.viewIntent(NavigationFixtures.uri(NavigationFixtures.NORMAL)))
 
