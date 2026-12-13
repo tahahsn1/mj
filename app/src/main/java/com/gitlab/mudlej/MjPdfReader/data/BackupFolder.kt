@@ -23,6 +23,7 @@ object BackupFolder {
     private const val unknownSafetyFileAgeMillis = 24L * 60L * 60L * 1000L
     private val autoBackupNameRegex =
         Regex("mj-pdf-auto-backup-\\p{Nd}{8}(-\\p{Nd}{6})?( ?\\(\\p{Nd}+\\))?\\.json")
+    private val backupTmpNameRegex = Regex("mj-pdf-.*\\.json\\.tmp")
     private val safetySnapshotNameRegex = Regex("mj-pdf-pre-import-\\p{Nd}{8}-\\p{Nd}{6}\\.json")
 
     fun resolve(context: Context, treeUriString: String?): DocumentFile? {
@@ -100,7 +101,7 @@ object BackupFolder {
     fun sweepStaleTmpFiles(folder: DocumentFile) {
         val cutoff = System.currentTimeMillis() - staleTmpAgeMillis
         folder.listFiles()
-            .filter { it.isFile && it.name?.endsWith(".json.tmp") == true && it.lastModified() < cutoff }
+            .filter { it.isFile && it.name?.matches(backupTmpNameRegex) == true && it.lastModified() < cutoff }
             .forEach { it.delete() }
     }
 

@@ -229,6 +229,27 @@ static bool isQuoteWhitespace(FPDF_WCHAR value) {
     return value == 0x20 || value == 0x0A || value == 0x0D || value == 0x09;
 }
 
+static double triangleSide(double ax, double ay, double bx, double by, double px, double py) {
+    return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+}
+
+static bool isInsideTriangle(double ax, double ay, double bx, double by, double cx, double cy,
+                             double px, double py) {
+    double first = triangleSide(ax, ay, bx, by, px, py);
+    double second = triangleSide(bx, by, cx, cy, px, py);
+    double third = triangleSide(cx, cy, ax, ay, px, py);
+    bool hasNegative = first < 0 || second < 0 || third < 0;
+    bool hasPositive = first > 0 || second > 0 || third > 0;
+    return !(hasNegative && hasPositive);
+}
+
+static bool isInsideQuad(const FS_QUADPOINTSF& quad, double px, double py) {
+    return isInsideTriangle(quad.x1, quad.y1, quad.x2, quad.y2, quad.x3, quad.y3, px, py)
+            || isInsideTriangle(quad.x1, quad.y1, quad.x2, quad.y2, quad.x4, quad.y4, px, py)
+            || isInsideTriangle(quad.x1, quad.y1, quad.x3, quad.y3, quad.x4, quad.y4, px, py)
+            || isInsideTriangle(quad.x2, quad.y2, quad.x3, quad.y3, quad.x4, quad.y4, px, py);
+}
+
 static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
                                                     FPDF_TEXTPAGE textPage,
                                                     const FS_RECTF& bounds) {
@@ -237,22 +258,26 @@ static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
         return quote;
     }
 
-    std::vector<FS_RECTF> boxes;
+    std::vector<FS_QUADPOINTSF> quads;
     size_t quadCount = FPDFAnnot_CountAttachmentPoints(annot);
     for (size_t q = 0; q < quadCount; q++) {
         FS_QUADPOINTSF quad;
         if (!FPDFAnnot_GetAttachmentPoints(annot, q, &quad)) {
             continue;
         }
-        FS_RECTF box;
-        box.left = fmin(fmin(quad.x1, quad.x2), fmin(quad.x3, quad.x4));
-        box.right = fmax(fmax(quad.x1, quad.x2), fmax(quad.x3, quad.x4));
-        box.bottom = fmin(fmin(quad.y1, quad.y2), fmin(quad.y3, quad.y4));
-        box.top = fmax(fmax(quad.y1, quad.y2), fmax(quad.y3, quad.y4));
-        boxes.push_back(box);
+        quads.push_back(quad);
     }
-    if (boxes.empty()) {
-        boxes.push_back(bounds);
+    if (quads.empty()) {
+        FS_QUADPOINTSF quad;
+        quad.x1 = bounds.left;
+        quad.y1 = bounds.top;
+        quad.x2 = bounds.right;
+        quad.y2 = bounds.top;
+        quad.x3 = bounds.left;
+        quad.y3 = bounds.bottom;
+        quad.x4 = bounds.right;
+        quad.y4 = bounds.bottom;
+        quads.push_back(quad);
     }
 
     int charCount = FPDFText_CountChars(textPage);
@@ -274,9 +299,8 @@ static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
             if (FPDFText_GetCharBox(textPage, i, &left, &right, &bottom, &top)) {
                 double cx = (left + right) / 2.0;
                 double cy = (bottom + top) / 2.0;
-                for (size_t b = 0; b < boxes.size() && !keep; b++) {
-                    keep = boxes[b].left <= cx && cx <= boxes[b].right
-                            && boxes[b].bottom <= cy && cy <= boxes[b].top;
+                for (size_t q = 0; q < quads.size() && !keep; q++) {
+                    keep = isInsideQuad(quads[q], cx, cy);
                 }
             }
         }

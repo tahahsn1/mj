@@ -16,6 +16,7 @@ import com.gitlab.mudlej.MjPdfReader.data.entity.PdfRecord
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityHiddenBooksBinding
 import com.gitlab.mudlej.MjPdfReader.ui.lists.ListStateView
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class HiddenBooksActivity : AppCompatActivity() {
@@ -25,6 +26,7 @@ class HiddenBooksActivity : AppCompatActivity() {
     private val hiddenAdapter = HiddenBooksAdapter(::openInReader, ::showInLibrary)
     private var records: List<PdfRecord> = listOf()
     private lateinit var listState: ListStateView
+    private var loadJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +57,8 @@ class HiddenBooksActivity : AppCompatActivity() {
     }
 
     private fun loadRecords() {
-        lifecycleScope.launch {
+        loadJob?.cancel()
+        loadJob = lifecycleScope.launch {
             val sorted = pdfRepository.findHiddenRecords().sortedBy { it.fileName.lowercase() }
             showRecords(sorted)
         }
@@ -79,7 +82,7 @@ class HiddenBooksActivity : AppCompatActivity() {
     private fun showInLibrary(record: PdfRecord) {
         lifecycleScope.launch {
             pdfRepository.setHidden(record.hash, false)
-            showRecords(records.filterNot { it.hash == record.hash })
+            loadRecords()
         }
     }
 }
