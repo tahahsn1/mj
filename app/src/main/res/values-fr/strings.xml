@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Cette page contient trop de texte pour être extrait.</string>
     <string name="turn_page_by_volume_buttons_title">Tourner la page par les boutons de volume</string>
     <string name="turn_page_by_volume_buttons_summary">Aller à la page suivante ou précédente en utilisant les boutons physiques de volume</string>
+    <string name="volume_buttons_scroll_by_screen_title">Défiler par écran avec les boutons de volume</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Se déplacer d\'un écran au lieu d\'une page</string>
     <string name="show_scroll_handle_page_count_title">Afficher le nombre de pages dans la poignée de défilement</string>
     <string name="show_scroll_handle_page_count_summary">Affiche la poignée de défilement sous forme page actuelle/nombre total de pages au lieu de la page actuelle seule.</string>
     <string name="show_app_bar_page_count_title">Afficher le numéro de page dans la barre d\'outils</string>

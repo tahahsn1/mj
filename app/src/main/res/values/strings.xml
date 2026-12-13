@@ -765,6 +765,8 @@
     <string name="page_text_too_large">This page holds too much text to extract.</string>
     <string name="turn_page_by_volume_buttons_title">Turn Pages by Volume Buttons</string>
     <string name="turn_page_by_volume_buttons_summary">Go to the next or previous page using the physical volume buttons</string>
+    <string name="volume_buttons_scroll_by_screen_title">Volume Buttons Scroll by Screen</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Move one screen instead of one page</string>
     <string name="show_scroll_handle_page_count_title">Show Page Count in Scroll Handle</string>
     <string name="show_scroll_handle_page_count_summary">Show the scroll handle as current page/total pages instead of current page only.</string>
     <string name="show_app_bar_page_count_title">Show Page Number in Toolbar</string>

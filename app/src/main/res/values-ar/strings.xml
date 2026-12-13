@@ -733,6 +733,8 @@
     <string name="page_text_too_large">تحتوي هذه الصفحة على نص أكثر من أن يُستخرج.</string>
     <string name="turn_page_by_volume_buttons_title">تقليب الصفحات باستخدام أزرار الصوت</string>
     <string name="turn_page_by_volume_buttons_summary">الانتقال إلى الصفحة التالية أو السابقة باستخدام أزرار الصوت على جانب الهاتف</string>
+    <string name="volume_buttons_scroll_by_screen_title">التمرير بأزرار الصوت بمقدار شاشة</string>
+    <string name="volume_buttons_scroll_by_screen_summary">التحرك بمقدار شاشة واحدة بدلًا من صفحة واحدة</string>
     <string name="show_scroll_handle_page_count_title">عرض عدد الصفحات في مقبض التمرير</string>
     <string name="show_scroll_handle_page_count_summary">عرض مقبض التمرير كصفحة حالية/إجمالي الصفحات بدلًا من الصفحة الحالية فقط.</string>
     <string name="show_app_bar_page_count_title">إظهار رقم الصفحة في شريط الأدوات</string>

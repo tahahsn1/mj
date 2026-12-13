@@ -733,6 +733,8 @@
     <string name="page_text_too_large">На цій сторінці забагато тексту, щоб його витягнути.</string>
     <string name="turn_page_by_volume_buttons_title">Гортати сторінки кнопками гучності</string>
     <string name="turn_page_by_volume_buttons_summary">Гортайте сторінки фізичними кнопками гучності.</string>
+    <string name="volume_buttons_scroll_by_screen_title">Прокручувати кнопками гучності екранами</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Переміщайтеся на один екран замість однієї сторінки</string>
     <string name="show_scroll_handle_page_count_title">Показувати кількість сторінок у повзунку гортання</string>
     <string name="show_scroll_handle_page_count_summary">Змінити вигляд маркера гортання: показувати номер сторінки разом із загальною кількістю.</string>
     <string name="show_app_bar_page_count_title">Показувати номер сторінки в панелі застосунку</string>

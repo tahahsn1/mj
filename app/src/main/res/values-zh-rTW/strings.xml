@@ -733,6 +733,8 @@
     <string name="page_text_too_large">此頁面的文字過多，無法擷取。</string>
     <string name="turn_page_by_volume_buttons_title">用音量鍵翻頁</string>
     <string name="turn_page_by_volume_buttons_summary">使用實體音量鍵前往下一頁或上一頁</string>
+    <string name="volume_buttons_scroll_by_screen_title">用音量鍵按螢幕捲動</string>
+    <string name="volume_buttons_scroll_by_screen_summary">每次移動一螢幕而不是一頁</string>
     <string name="show_scroll_handle_page_count_title">在捲動控制中顯示頁數</string>
     <string name="show_scroll_handle_page_count_summary">將捲動控制顯示為「目前頁碼/總頁數」，而非僅顯示目前頁碼。</string>
     <string name="show_app_bar_page_count_title">在工具列中顯示頁碼</string>

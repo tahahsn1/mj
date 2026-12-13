@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Stránka obsahuje příliš mnoho textu pro extrakci.</string>
     <string name="turn_page_by_volume_buttons_title">Obracet stránky tlačítky hlasitosti</string>
     <string name="turn_page_by_volume_buttons_summary">Přejít na následující nebo předchozí stránku pomocí fyzických tlačítek hlasitosti</string>
+    <string name="volume_buttons_scroll_by_screen_title">Posouvat tlačítky hlasitosti po obrazovkách</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Posunout o jednu obrazovku místo jedné stránky</string>
     <string name="show_scroll_handle_page_count_title">Zobrazit počet stran v posuvníku</string>
     <string name="show_scroll_handle_page_count_summary">V posuvníku zobrazit aktuální stránku a celkový počet stran místo samotné aktuální stránky.</string>
     <string name="show_app_bar_page_count_title">Zobrazit číslo stránky na panelu nástrojů</string>

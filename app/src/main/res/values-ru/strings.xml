@@ -733,6 +733,8 @@
     <string name="page_text_too_large">На этой странице слишком много текста для извлечения.</string>
     <string name="turn_page_by_volume_buttons_title">Листать страницы кнопками громкости</string>
     <string name="turn_page_by_volume_buttons_summary">Перелистывайте на следующую или предыдущую страницу с помощью физических кнопок громкости</string>
+    <string name="volume_buttons_scroll_by_screen_title">Прокрутка кнопками громкости экранами</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Перемещаться на один экран вместо одной страницы</string>
     <string name="show_scroll_handle_page_count_title">Показывать количество страниц в ползунке прокрутки</string>
     <string name="show_scroll_handle_page_count_summary">Показывать ползунок прокрутки как текущая страница/всего страниц вместо только текущей страницы.</string>
     <string name="show_app_bar_page_count_title">Показывать номер страницы на панели инструментов</string>

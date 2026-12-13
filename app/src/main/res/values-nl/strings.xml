@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Deze pagina bevat te veel tekst om te extraheren.</string>
     <string name="turn_page_by_volume_buttons_title">Bladzijde omslaan met volumeknoppen</string>
     <string name="turn_page_by_volume_buttons_summary">Ga naar de volgende of vorige pagina met de volumeknoppen</string>
+    <string name="volume_buttons_scroll_by_screen_title">Scrollen per scherm met volumeknoppen</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Eén scherm verplaatsen in plaats van één pagina</string>
     <string name="show_scroll_handle_page_count_title">Aantal pagina\'s tonen in bladergreep</string>
     <string name="show_scroll_handle_page_count_summary">Toon de bladergreep als huidige pagina/totaal aantal pagina\'s in plaats van alleen de huidige pagina.</string>
     <string name="show_app_bar_page_count_title">Paginanummer tonen in werkbalk</string>

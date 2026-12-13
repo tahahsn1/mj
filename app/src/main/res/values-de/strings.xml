@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Diese Seite enthält zu viel Text zum Extrahieren.</string>
     <string name="turn_page_by_volume_buttons_title">Seite mit Lautstärketasten umblättern</string>
     <string name="turn_page_by_volume_buttons_summary">Mit den physischen Lautstärketasten zur nächsten oder vorherigen Seite gehen</string>
+    <string name="volume_buttons_scroll_by_screen_title">Mit Lautstärketasten bildschirmweise scrollen</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Um einen Bildschirm statt eine Seite bewegen</string>
     <string name="show_scroll_handle_page_count_title">Seitenanzahl im Scroll-Handle anzeigen</string>
     <string name="show_scroll_handle_page_count_summary">Scroll-Handle als aktuelle Seite/Gesamtseiten statt nur aktuelle Seite anzeigen.</string>
     <string name="show_app_bar_page_count_title">Seitenzahl in der Symbolleiste anzeigen</string>

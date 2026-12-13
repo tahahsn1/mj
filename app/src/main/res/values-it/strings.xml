@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Questa pagina contiene troppo testo per essere estratto.</string>
     <string name="turn_page_by_volume_buttons_title">Gira pagina con i pulsanti del volume</string>
     <string name="turn_page_by_volume_buttons_summary">Passare alla pagina successiva o precedente utilizzando i pulsanti fisici del volume</string>
+    <string name="volume_buttons_scroll_by_screen_title">Scorri per schermate con i pulsanti del volume</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Spostarsi di una schermata invece di una pagina</string>
     <string name="show_scroll_handle_page_count_title">Mostra conteggio pagine nel cursore di scorrimento</string>
     <string name="show_scroll_handle_page_count_summary">Mostra il cursore di scorrimento come pagina corrente/totale pagine invece che solo pagina corrente.</string>
     <string name="show_app_bar_page_count_title">Mostra numero di pagina nella barra degli strumenti</string>

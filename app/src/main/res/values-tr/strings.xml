@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Bu sayfa çıkarılamayacak kadar çok metin içeriyor.</string>
     <string name="turn_page_by_volume_buttons_title">Sayfa Çevirme Ses Düğmeleri ile</string>
     <string name="turn_page_by_volume_buttons_summary">Fiziksel ses düğmelerini kullanarak bir sonraki veya önceki sayfaya geçin</string>
+    <string name="volume_buttons_scroll_by_screen_title">Ses Düğmeleriyle Ekran Ekran Kaydır</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Bir sayfa yerine bir ekran ilerleyin</string>
     <string name="show_scroll_handle_page_count_title">Kaydırma tutamacında sayfa sayısını göster</string>
     <string name="show_scroll_handle_page_count_summary">Kaydırma tutamacını yalnızca geçerli sayfa yerine geçerli sayfa/toplam sayfalar olarak göster.</string>
     <string name="show_app_bar_page_count_title">Araç Çubuğunda Sayfa Numarasını Göster</string>

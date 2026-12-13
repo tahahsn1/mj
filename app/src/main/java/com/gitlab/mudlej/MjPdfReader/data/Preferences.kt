@@ -165,6 +165,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val searchZoomToResultKey = "searchZoomToResult"
         const val defaultTextModeKey = "defaultTextMode"
         const val turnPageByVolumeButtonsKey = "turnPageByVolumeButtons"
+        const val volumeButtonsScrollByScreenKey = "volumeButtonsScrollByScreen"
         const val showScrollHandlePageCountKey = "showScrollHandlePageCount"
         const val scrollHandlePageStepsKey = "scrollHandlePageSteps"
         const val showAppBarPageCountKey = "showAppBarPageCount"
@@ -289,6 +290,7 @@ class Preferences(private val prefMan: SharedPreferences) {
         const val searchZoomToResultDefault = false
         const val defaultTextModeDefault = false
         const val turnPageByVolumeButtonsDefault = false
+        const val volumeButtonsScrollByScreenDefault = false
         const val showScrollHandlePageCountDefault = false
         const val scrollHandlePageStepsDefault = false
         const val showAppBarPageCountDefault = false
@@ -379,7 +381,8 @@ class Preferences(private val prefMan: SharedPreferences) {
                 appFollowSystemThemeKey, pdfFollowSystemThemeKey, enableReloadButtonKey, screenOnKey,
                 spaceBetweenPagesKey, roundedPageCornersKey, removePageBordersKey, inlineTextSelectionKey, detectExistingHighlightsKey, underlineStyleKey,
                 searchIgnoreAccentsKey, searchZoomToResultKey, defaultTextModeKey,
-                turnPageByVolumeButtonsKey, showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
+                turnPageByVolumeButtonsKey, volumeButtonsScrollByScreenKey,
+                showScrollHandlePageCountKey, scrollHandlePageStepsKey, showAppBarPageCountKey,
                 alwaysHideMarginsKey, bottomBarEnabledKey, hideButtonsLabelsKey,
                 fullScreenInfoShowTimeKey, fullScreenInfoShowPdfNameKey,
                 fullScreenInfoShowPageNumberKey, fullScreenInfoShowReadingPercentageKey,
@@ -559,6 +562,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun getSearchZoomToResult() = safeGetBoolean(searchZoomToResultKey, searchZoomToResultDefault)
     fun getDefaultTextMode() = safeGetBoolean(defaultTextModeKey, defaultTextModeDefault)
     fun getTurnPageByVolumeButtons() = safeGetBoolean(turnPageByVolumeButtonsKey, turnPageByVolumeButtonsDefault)
+    fun getVolumeButtonsScrollByScreen() = safeGetBoolean(volumeButtonsScrollByScreenKey, volumeButtonsScrollByScreenDefault)
     fun getShowScrollHandlePageCount() = safeGetBoolean(showScrollHandlePageCountKey, showScrollHandlePageCountDefault)
     fun getScrollHandlePageSteps() = safeGetBoolean(scrollHandlePageStepsKey, scrollHandlePageStepsDefault)
     fun getShowAppBarPageCount() = safeGetBoolean(showAppBarPageCountKey, showAppBarPageCountDefault)
@@ -770,6 +774,7 @@ class Preferences(private val prefMan: SharedPreferences) {
     fun setSearchIgnoreAccents(value: Boolean) = prefMan.edit().putBoolean(searchIgnoreAccentsKey, value).apply()
     fun setDefaultTextMode(value: Boolean) = prefMan.edit().putBoolean(defaultTextModeKey, value).apply()
     fun setTurnPageByVolumeButtons(value: Boolean) = prefMan.edit().putBoolean(turnPageByVolumeButtonsKey, value).apply()
+    fun setVolumeButtonsScrollByScreen(value: Boolean) = prefMan.edit().putBoolean(volumeButtonsScrollByScreenKey, value).apply()
     fun setShowScrollHandlePageCount(value: Boolean) = prefMan.edit().putBoolean(showScrollHandlePageCountKey, value).apply()
     fun setScrollHandlePageSteps(value: Boolean) = prefMan.edit().putBoolean(scrollHandlePageStepsKey, value).apply()
     fun setShowAppBarPageCount(value: Boolean) = prefMan.edit().putBoolean(showAppBarPageCountKey, value).apply()

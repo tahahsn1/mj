@@ -728,6 +728,8 @@
     <string name="page_text_too_large">このページはテキスト量が多すぎるため、抽出できません。</string>
     <string name="turn_page_by_volume_buttons_title">音量ボタンでページをめくる</string>
     <string name="turn_page_by_volume_buttons_summary">端末の音量ボタンで次のページや前のページに移動します</string>
+    <string name="volume_buttons_scroll_by_screen_title">音量ボタンで画面単位にスクロール</string>
+    <string name="volume_buttons_scroll_by_screen_summary">1ページの代わりに1画面ずつ移動します</string>
     <string name="show_scroll_handle_page_count_title">スクロールハンドルに総ページ数を表示</string>
     <string name="show_scroll_handle_page_count_summary">スクロールハンドルに、現在のページ番号だけでなく「現在のページ / 総ページ数」を表示します。</string>
     <string name="show_app_bar_page_count_title">ツールバーにページ番号を表示</string>

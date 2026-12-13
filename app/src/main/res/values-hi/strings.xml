@@ -733,6 +733,8 @@
     <string name="page_text_too_large">इस पृष्ठ में निकालने के लिए बहुत अधिक पाठ है।</string>
     <string name="turn_page_by_volume_buttons_title">वॉल्यूम बटन से पृष्ठ पलटें</string>
     <string name="turn_page_by_volume_buttons_summary">शारीरिक वॉल्यूम बटन का उपयोग करके अगले या पिछले पृष्ठ पर जाएं</string>
+    <string name="volume_buttons_scroll_by_screen_title">वॉल्यूम बटन से स्क्रीन भर स्क्रॉल करें</string>
+    <string name="volume_buttons_scroll_by_screen_summary">एक पृष्ठ के बजाय एक स्क्रीन आगे बढ़ें</string>
     <string name="show_scroll_handle_page_count_title">स्क्रॉल हैंडल में पृष्ठ गणना दिखाएँ</string>
     <string name="show_scroll_handle_page_count_summary">स्क्रॉल हैंडल को केवल वर्तमान पृष्ठ के बजाय वर्तमान पृष्ठ/कुल पृष्ठों के रूप में दिखाएँ।</string>
     <string name="show_app_bar_page_count_title">टूलबार में पेज नंबर दिखाएं</string>

@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Ta strona zawiera zbyt dużo tekstu, aby go wyodrębnić.</string>
     <string name="turn_page_by_volume_buttons_title">Przewracaj strony przyciskami głośności</string>
     <string name="turn_page_by_volume_buttons_summary">Przejdź do następnej lub poprzedniej strony za pomocą fizycznych przycisków głośności</string>
+    <string name="volume_buttons_scroll_by_screen_title">Przewijanie przyciskami głośności o ekran</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Przesuń o jeden ekran zamiast jednej strony</string>
     <string name="show_scroll_handle_page_count_title">Pokazuj liczbę stron w uchwycie przewijania</string>
     <string name="show_scroll_handle_page_count_summary">Pokazuj uchwyt przewijania jako bieżąca strona/łączna liczba stron zamiast tylko bieżącej strony.</string>
     <string name="show_app_bar_page_count_title">Pokazuj numer strony na pasku narzędzi</string>

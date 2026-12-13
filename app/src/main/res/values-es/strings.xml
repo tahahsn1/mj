@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Esta página contiene demasiado texto para extraerlo.</string>
     <string name="turn_page_by_volume_buttons_title">Cambiar Página con Botones de Volumen</string>
     <string name="turn_page_by_volume_buttons_summary">Ir a la página siguiente o anterior usando los botones físicos de volumen</string>
+    <string name="volume_buttons_scroll_by_screen_title">Desplazar por Pantallas con Botones de Volumen</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Avanzar una pantalla en lugar de una página</string>
     <string name="show_scroll_handle_page_count_title">Mostrar conteo de páginas en el controlador de desplazamiento</string>
     <string name="show_scroll_handle_page_count_summary">Mostrar el controlador de desplazamiento como página actual/total de páginas en lugar de solo página actual.</string>
     <string name="show_app_bar_page_count_title">Mostrar Número de Página en la Barra de Herramientas</string>

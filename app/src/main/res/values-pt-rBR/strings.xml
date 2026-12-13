@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Esta página contém texto demais para ser extraído.</string>
     <string name="turn_page_by_volume_buttons_title">Virar Página pelos Botões de Volume</string>
     <string name="turn_page_by_volume_buttons_summary">Ir para a próxima ou página anterior usando os botões de volume físicos</string>
+    <string name="volume_buttons_scroll_by_screen_title">Rolar por Tela pelos Botões de Volume</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Avançar uma tela em vez de uma página</string>
     <string name="show_scroll_handle_page_count_title">Mostrar contagem de páginas no identificador de rolagem</string>
     <string name="show_scroll_handle_page_count_summary">Mostrar o identificador de rolagem como página atual/total de páginas em vez de apenas página atual.</string>
     <string name="show_app_bar_page_count_title">Mostrar Número da Página na Barra de Ferramentas</string>

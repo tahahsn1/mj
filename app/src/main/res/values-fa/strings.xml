@@ -733,6 +733,8 @@
     <string name="page_text_too_large">این صفحه متن بیش از حد زیادی برای استخراج دارد.</string>
     <string name="turn_page_by_volume_buttons_title">جابه‌جایی صفحه با دکمه‌های صدا</string>
     <string name="turn_page_by_volume_buttons_summary">با دکمه‌های فیزیکی صدا به صفحه پسین یا پیشین بروید.</string>
+    <string name="volume_buttons_scroll_by_screen_title">پیمایش صفحه‌به‌صفحه با دکمه‌های صدا</string>
+    <string name="volume_buttons_scroll_by_screen_summary">به‌جای یک صفحه، یک صفحه‌نمایش جابه‌جا شوید</string>
     <string name="show_scroll_handle_page_count_title">نمایش شمار صفحات در دستگیره پیمایش</string>
     <string name="show_scroll_handle_page_count_summary">دستگیره پیمایش را به‌جای فقط صفحه فعلی، به‌صورت صفحه فعلی/کل صفحات نشان دهید.</string>
     <string name="show_app_bar_page_count_title">نمایش شماره صفحه در نوار ابزار</string>

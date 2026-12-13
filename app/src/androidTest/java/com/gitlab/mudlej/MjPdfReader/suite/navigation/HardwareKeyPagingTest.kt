@@ -182,10 +182,52 @@ class HardwareKeyPagingTest {
         }
     }
 
+    @Test
+    @TestId("NAV-57")
+    fun theVolumeKeysScrollOneScreenWhenScrollByScreenIsOn() {
+        SettingsSeeder.seed(Preferences.turnPageByVolumeButtonsKey, true)
+        SettingsSeeder.seed(Preferences.volumeButtonsScrollByScreenKey, true)
+        SettingsSeeder.seed(Preferences.pageSnapKey, false)
+
+        launchNormal().use {
+            navigation.awaitReady()
+            reader.awaitPageIndex(0)
+            val before = reader.readState()
+            val viewHeight = before.viewHeight!!.toFloat()
+            val startOffsetY = before.offsetY ?: Float.NaN
+
+            NavigationKeys.pressVolumeDown()
+            reader.awaitMotionSettled()
+            val scrolled = reader.readState()
+
+            val moved = startOffsetY - (scrolled.offsetY ?: Float.NaN)
+            assertTrue(
+                "volume down must scroll between $SCREEN_STEP_MIN_FRACTION and $SCREEN_STEP_MAX_FRACTION " +
+                    "of the ${viewHeight}px view, but the offset went from $startOffsetY to ${scrolled.offsetY}",
+                moved >= SCREEN_STEP_MIN_FRACTION * viewHeight && moved <= SCREEN_STEP_MAX_FRACTION * viewHeight,
+            )
+
+            NavigationKeys.pressVolumeUp()
+            reader.awaitMotionSettled()
+            val returned = reader.readState()
+
+            assertEquals("volume up must stay on the first page", 0 as Int?, returned.page)
+            assertEquals(
+                "volume up must scroll back one screen",
+                startOffsetY,
+                returned.offsetY ?: Float.NaN,
+                RETURN_TOLERANCE_PX,
+            )
+        }
+    }
+
     private fun launchNormal(): ActivityScenario<MainActivity> =
         ActivityScenario.launch(ReaderRobot.viewIntent(NavigationFixtures.uri(NavigationFixtures.NORMAL)))
 
     private companion object {
         const val OVERRUN_PRESSES = 5
+        const val SCREEN_STEP_MIN_FRACTION = 0.8f
+        const val SCREEN_STEP_MAX_FRACTION = 1.0f
+        const val RETURN_TOLERANCE_PX = 2f
     }
 }

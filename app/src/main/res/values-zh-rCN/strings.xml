@@ -733,6 +733,8 @@
     <string name="page_text_too_large">此页面的文字过多，无法提取。</string>
     <string name="turn_page_by_volume_buttons_title">使用音量键翻页</string>
     <string name="turn_page_by_volume_buttons_summary">使用实体音量键前往下一页或上一页</string>
+    <string name="volume_buttons_scroll_by_screen_title">使用音量键按屏滚动</string>
+    <string name="volume_buttons_scroll_by_screen_summary">每次移动一屏而不是一页</string>
     <string name="show_scroll_handle_page_count_title">在滚动手柄中显示页数</string>
     <string name="show_scroll_handle_page_count_summary">让滚动手柄显示为当前页/总页数，而不仅仅是当前页。</string>
     <string name="show_app_bar_page_count_title">在工具栏中显示页码</string>
