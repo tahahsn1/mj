@@ -125,4 +125,24 @@ class AnnotationListLogicTest {
         assertEquals("#FFF176", annotationColorLabel(yellow and 0x00FFFFFF) { "unexpected palette" })
         assertEquals("#001234", annotationColorLabel(0x80001234.toInt()) { "unexpected palette" })
     }
+
+    @Test fun nearestPaletteMatchesTheClosestRgbColourAndIgnoresAlpha() {
+        assertEquals(HighlightPalette.YELLOW, HighlightPalette.nearest(0xFFFFFF00.toInt()))
+        assertEquals(HighlightPalette.GREEN, HighlightPalette.nearest(0xFF00FF00.toInt()))
+    }
+
+    @Test fun foreignHighlightsFilterByNameWhileAppOwnedOnesKeepTheirKey() {
+        val foreign = item("foreign", color = 0xFFFFFF00.toInt()).copy(appOwned = false)
+        val owned = item("owned", color = HighlightPalette.YELLOW.colorValue)
+        val items = listOf(foreign, owned)
+        assertEquals(HighlightPalette.YELLOW.colorValue, annotationColorKey(foreign))
+        assertEquals(HighlightPalette.YELLOW.colorValue, annotationColorKey(owned))
+        assertEquals(items, filterAnnotations(items, "", HighlightPalette.YELLOW.colorValue))
+    }
+
+    @Test fun anAppOwnedCustomColourKeepsItsHexKeyAndLabel() {
+        val value = item("entry", color = 0xFF123456.toInt())
+        assertEquals(0xFF123456.toInt(), annotationColorKey(value))
+        assertEquals("#123456", annotationColorLabel(annotationColorKey(value)) { "unexpected palette" })
+    }
 }

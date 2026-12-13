@@ -225,6 +225,107 @@ static bool isEditableHighlightAnnotation(FPDF_ANNOTATION annot, const std::vect
     return isAppHighlightAnnotation(annot) && wideEquals(getAnnotWideString(annot, "MJGroup"), group);
 }
 
+static bool isQuoteWhitespace(FPDF_WCHAR value) {
+    return value == 0x20 || value == 0x0A || value == 0x0D || value == 0x09;
+}
+
+static std::vector<FPDF_WCHAR> quoteUnderAnnotation(FPDF_ANNOTATION annot,
+                                                    FPDF_TEXTPAGE textPage,
+                                                    const FS_RECTF& bounds) {
+    std::vector<FPDF_WCHAR> quote;
+    if (textPage == NULL) {
+        return quote;
+    }
+
+    std::vector<FS_RECTF> boxes;
+    size_t quadCount = FPDFAnnot_CountAttachmentPoints(annot);
+    for (size_t q = 0; q < quadCount; q++) {
+        FS_QUADPOINTSF quad;
+        if (!FPDFAnnot_GetAttachmentPoints(annot, q, &quad)) {
+            continue;
+        }
+        FS_RECTF box;
+        box.left = fmin(fmin(quad.x1, quad.x2), fmin(quad.x3, quad.x4));
+        box.right = fmax(fmax(quad.x1, quad.x2), fmax(quad.x3, quad.x4));
+        box.bottom = fmin(fmin(quad.y1, quad.y2), fmin(quad.y3, quad.y4));
+        box.top = fmax(fmax(quad.y1, quad.y2), fmax(quad.y3, quad.y4));
+        boxes.push_back(box);
+    }
+    if (boxes.empty()) {
+        boxes.push_back(bounds);
+    }
+
+    int charCount = FPDFText_CountChars(textPage);
+    if (charCount <= 0) {
+        return quote;
+    }
+
+    std::vector<int> runs;
+    int runStart = -1;
+    int runLength = 0;
+    int i = 0;
+    while (i <= charCount) {
+        bool keep = false;
+        if (i < charCount) {
+            double left;
+            double right;
+            double bottom;
+            double top;
+            if (FPDFText_GetCharBox(textPage, i, &left, &right, &bottom, &top)) {
+                double cx = (left + right) / 2.0;
+                double cy = (bottom + top) / 2.0;
+                for (size_t b = 0; b < boxes.size() && !keep; b++) {
+                    keep = boxes[b].left <= cx && cx <= boxes[b].right
+                            && boxes[b].bottom <= cy && cy <= boxes[b].top;
+                }
+            }
+        }
+        if (keep) {
+            if (runStart < 0) {
+                runStart = i;
+            }
+            runLength++;
+        } else if (runStart >= 0) {
+            runs.push_back(runStart);
+            runs.push_back(runLength);
+            runStart = -1;
+            runLength = 0;
+        }
+        i++;
+    }
+
+    std::vector<FPDF_WCHAR> joined;
+    for (size_t r = 0; r + 1 < runs.size(); r += 2) {
+        int start = runs[r];
+        int length = runs[r + 1];
+        std::vector<unsigned short> buffer(length + 1, 0);
+        int written = FPDFText_GetText(textPage, start, length, buffer.data());
+        if (written <= 0) {
+            continue;
+        }
+        int usable = written - 1;
+        if (usable > length) {
+            usable = length;
+        }
+        if (!joined.empty()) {
+            joined.push_back(0x20);
+        }
+        for (int k = 0; k < usable; k++) {
+            joined.push_back(static_cast<FPDF_WCHAR>(buffer[k]));
+        }
+    }
+
+    size_t begin = 0;
+    size_t end = joined.size();
+    while (begin < end && isQuoteWhitespace(joined[begin])) {
+        begin++;
+    }
+    while (end > begin && isQuoteWhitespace(joined[end - 1])) {
+        end--;
+    }
+    return std::vector<FPDF_WCHAR>(joined.begin() + begin, joined.begin() + end);
+}
+
 extern "C" { //For JNI support
 
 JNI_FUNC(jboolean, PdfiumCore, nativeCreateHighlightAnnotation)(JNI_ARGS,
@@ -470,6 +571,8 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
     }
 
     std::vector<jobject> annotations;
+    FPDF_TEXTPAGE textPage = NULL;
+    bool textPageTried = false;
     int annotCount = FPDFPage_GetAnnotCount(page);
     for (int i = 0; i < annotCount; i++) {
         FPDF_ANNOTATION annot = FPDFPage_GetAnnot(page, i);
@@ -508,7 +611,15 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
                 | ((green & 0xFF) << 8)
                 | (blue & 0xFF);
         jstring groupString = wideToJString(env, getAnnotWideString(annot, "MJGroup"));
-        jstring contentsString = wideToJString(env, getAnnotWideString(annot, "MJQuote"));
+        std::vector<FPDF_WCHAR> quote = getAnnotWideString(annot, "MJQuote");
+        if (quote.empty()) {
+            if (!textPageTried) {
+                textPage = FPDFText_LoadPage(page);
+                textPageTried = true;
+            }
+            quote = quoteUnderAnnotation(annot, textPage, bounds);
+        }
+        jstring contentsString = wideToJString(env, quote);
         jstring noteString = wideToJString(env, getAnnotWideString(annot, "Contents"));
         jstring createdString = wideToJString(env, getAnnotWideString(annot, "CreationDate"));
         jboolean appOwned = isAppHighlightAnnotation(annot);
@@ -541,6 +652,9 @@ JNI_FUNC(jobjectArray, PdfiumCore, nativeGetHighlightAnnotations)(JNI_ARGS,
     for (jsize i = 0; i < static_cast<jsize>(annotations.size()); i++) {
         env->SetObjectArrayElement(result, i, annotations[i]);
         env->DeleteGlobalRef(annotations[i]);
+    }
+    if (textPage != NULL) {
+        FPDFText_ClosePage(textPage);
     }
     env->DeleteLocalRef(rectClass);
     env->DeleteLocalRef(hitClass);

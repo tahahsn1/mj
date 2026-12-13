@@ -42,6 +42,7 @@ import com.gitlab.mudlej.MjPdfReader.ui.usernotes.filterAnnotations
 import com.gitlab.mudlej.MjPdfReader.ui.usernotes.buildAnnotationExport
 import com.gitlab.mudlej.MjPdfReader.ui.usernotes.AnnotationExportLabels
 import com.gitlab.mudlej.MjPdfReader.ui.usernotes.annotationColorLabel
+import com.gitlab.mudlej.MjPdfReader.ui.usernotes.annotationColorKey
 import com.google.android.material.snackbar.Snackbar
 import com.shockwave.pdfium.PdfDocument
 import kotlinx.coroutines.Dispatchers
@@ -147,7 +148,7 @@ class UserHighlightsActivity : AppCompatActivity() {
     }
 
     private fun buildColorFilterChips() {
-        val colors = highlights.map { it.color }.distinct()
+        val colors = highlights.map(::annotationColorKey).distinct()
         if (colors.size < 2) {
             binding.colorFilterScroll.visibility = View.GONE
             return
