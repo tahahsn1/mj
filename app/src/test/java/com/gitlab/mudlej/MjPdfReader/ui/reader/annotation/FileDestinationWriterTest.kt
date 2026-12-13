@@ -179,6 +179,22 @@ class FileDestinationWriterTest {
     }
 
     @Test
+    fun aDocumentWithAnInterruptedReplaceReadsAsReadableAfterTheRestore() {
+        assertTrue(target.renameTo(aside))
+
+        assertTrue(FileDestinationWriter.isReadableAfterRestore(target))
+
+        assertOriginalPreserved()
+    }
+
+    @Test
+    fun aMissingDocumentWithNoAsideCopyIsNotReadable() {
+        assertTrue(target.delete())
+
+        assertFalse(FileDestinationWriter.isReadableAfterRestore(target))
+    }
+
+    @Test
     fun restoringLeavesAnExistingDocumentAlone() {
         aside.writeBytes("left behind".toByteArray())
 

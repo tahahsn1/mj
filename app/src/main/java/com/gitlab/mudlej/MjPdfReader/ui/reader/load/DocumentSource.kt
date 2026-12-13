@@ -18,9 +18,7 @@ internal class DocumentSource(private val context: Context) {
     suspend fun isReadable(uri: Uri): Boolean {
         return withContext(Dispatchers.IO) {
             if (uri.scheme == "file") {
-                uri.path?.let { File(it) }?.let { file ->
-                    file.canRead() || (FileDestinationWriter.restoreInterruptedReplace(file) && file.canRead())
-                } == true
+                uri.path?.let { FileDestinationWriter.isReadableAfterRestore(File(it)) } == true
             } else {
                 runCatching {
                     context.contentResolver.openInputStream(uri)?.use { } != null

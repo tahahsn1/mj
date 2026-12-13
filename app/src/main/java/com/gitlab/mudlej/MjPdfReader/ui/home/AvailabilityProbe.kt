@@ -30,9 +30,7 @@ class AvailabilityProbe(
     fun availabilityOf(uri: Uri): Availability {
         return when (uri.scheme) {
             "file" -> {
-                val readable = uri.path?.let { File(it) }?.let { file ->
-                    file.canRead() || (FileDestinationWriter.restoreInterruptedReplace(file) && file.canRead())
-                } == true
+                val readable = uri.path?.let { FileDestinationWriter.isReadableAfterRestore(File(it)) } == true
                 fileAvailability(readable, hasFullAccess)
             }
             "content" -> contentAvailability(uri)

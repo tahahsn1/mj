@@ -73,6 +73,14 @@ internal class FileDestinationWriter(
         private fun asideOf(target: File): File? =
             target.parentFile?.let { File(it, "${target.name}$ASIDE_SUFFIX") }
 
+        fun isReadableAfterRestore(file: File): Boolean {
+            if (file.canRead()) {
+                return true
+            }
+            restoreInterruptedReplace(file)
+            return file.canRead()
+        }
+
         fun restoreInterruptedReplace(target: File): Boolean = synchronized(replaceLock) {
             val aside = asideOf(target) ?: return false
             if (target.exists() || !aside.isFile || !aside.renameTo(target)) {
