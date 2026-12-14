@@ -1643,15 +1643,22 @@ public class PDFView extends RelativeLayout {
             relativeCenterPointInStripYOffset = centerPointInStripYOffset / pdfFile.getMaxPageHeight();
         }
 
+        float oldCrossPageLength = toCurrentScale(pdfFile.getMaxPageHeight());
+        float oldCrossOffset = currentYOffset;
+
         animationManager.stopAll();
         pdfFile.recalculatePageSizes(new Size(w, h));
+        if (zoom < getMinZoom()) {
+            zoom = getMinZoom();
+        }
 
         if (swipeVertical) {
             currentXOffset = -relativeCenterPointInStripXOffset * pdfFile.getMaxPageWidth() + w * 0.5f;
             currentYOffset = -relativeCenterPointInStripYOffset * pdfFile.getDocLen(zoom) + h * 0.5f;
         } else {
             currentXOffset = -relativeCenterPointInStripXOffset * pdfFile.getDocLen(zoom) + w * 0.5f;
-            currentYOffset = -relativeCenterPointInStripYOffset * pdfFile.getMaxPageHeight() + h * 0.5f;
+            currentYOffset = ViewportMath.crossOffsetAfterResize(
+                    oldCrossOffset, oldCrossPageLength, oldh, toCurrentScale(pdfFile.getMaxPageHeight()), h);
         }
         moveTo(currentXOffset, currentYOffset);
         loadPageByOffset();
@@ -3056,6 +3063,20 @@ public class PDFView extends RelativeLayout {
         return pdfFile.getPageSize(pageIndex);
     }
 
+    public float getPageCrossOffset(int pageIndex) {
+        if (pdfFile == null) {
+            return 0f;
+        }
+        return pdfFile.getSecondaryPageOffset(pageIndex, zoom);
+    }
+
+    public float getCrossContentLength() {
+        if (pdfFile == null) {
+            return 0f;
+        }
+        return toCurrentScale(swipeVertical ? pdfFile.getMaxPageWidth() : pdfFile.getMaxPageHeight());
+    }
+
     public int getCurrentPage() {
         return currentPage;
     }
@@ -3088,7 +3109,7 @@ public class PDFView extends RelativeLayout {
     }
 
     private float validZoom(float value) {
-        return ViewportMath.validZoom(value, minZoom, maxZoom);
+        return ViewportMath.validZoom(value, getMinZoom(), maxZoom);
     }
 
     private static boolean isUsable(float value) {
@@ -4033,7 +4054,7 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean isZooming() {
-        return zoom != minZoom;
+        return zoom != getMinZoom();
     }
 
     public void setDefaultPage(int defaultPage) {   // changed by User
@@ -4063,10 +4084,25 @@ public class PDFView extends RelativeLayout {
             return;
         }
         float fitHeightZoom = getHeight() / pageHeight;
-        zoomWithAnimation(MathUtils.limit(fitHeightZoom, minZoom, NORMAL_SCALE));
+        zoomWithAnimation(MathUtils.limit(fitHeightZoom, getMinZoom(), NORMAL_SCALE));
+    }
+
+    private void zoomToNormalOnTappedPage(float centerX, float centerY) {
+        int page = pdfFile.getPageAtOffset(-currentXOffset + centerX, zoom);
+        float targetX = -ViewportMath.snapOffsetForPage(pdfFile, getWidth(), getHeight(), NORMAL_SCALE, false, page, SnapEdge.CENTER);
+        float ratio = NORMAL_SCALE / zoom;
+        float pivotX = ViewportMath.pivotForZoom(currentXOffset, targetX, ratio, centerX);
+        float targetY = ViewportMath.clampTargetYOffset(pdfFile, getWidth(), getHeight(), NORMAL_SCALE, false,
+                centerY - (centerY - currentYOffset) * ratio);
+        animationManager.startZoomAnimation(pivotX, centerY, zoom, NORMAL_SCALE, new PointF(targetX, targetY));
     }
 
     public void zoomWithAnimation(float centerX, float centerY, float scaleTo) {
+        if (pdfFile != null && !swipeVertical && zoom > 0 && zoom < NORMAL_SCALE && scaleTo == NORMAL_SCALE
+                && validZoom(scaleTo) == NORMAL_SCALE) {
+            zoomToNormalOnTappedPage(centerX, centerY);
+            return;
+        }
         animationManager.startZoomAnimation(centerX, centerY, zoom, validZoom(scaleTo));
     }
 
@@ -4141,7 +4177,10 @@ public class PDFView extends RelativeLayout {
     }
 
     public float getMinZoom() {
-        return minZoom;
+        if (pdfFile == null) {
+            return minZoom;
+        }
+        return ViewportMath.effectiveMinZoom(minZoom, getHeight(), pdfFile.getMaxPageHeight(), swipeVertical);
     }
 
     public void setMinZoom(float minZoom) {
@@ -4591,7 +4630,7 @@ public class PDFView extends RelativeLayout {
 
     private void appendDebugMotion(StringBuilder out) {
         debugPut(out, "zoom", debugFloat(zoom));
-        debugPut(out, "minZoom", debugFloat(minZoom));
+        debugPut(out, "minZoom", debugFloat(getMinZoom()));
         debugPut(out, "midZoom", debugFloat(midZoom));
         debugPut(out, "maxZoom", debugFloat(maxZoom));
         debugPut(out, "offsetX", debugFloat(currentXOffset));
