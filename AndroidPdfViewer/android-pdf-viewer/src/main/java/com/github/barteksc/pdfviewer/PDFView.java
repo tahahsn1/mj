@@ -4054,7 +4054,7 @@ public class PDFView extends RelativeLayout {
     }
 
     public boolean isZooming() {
-        return zoom != minZoom;
+        return zoom != getMinZoom();
     }
 
     public void setDefaultPage(int defaultPage) {   // changed by User
