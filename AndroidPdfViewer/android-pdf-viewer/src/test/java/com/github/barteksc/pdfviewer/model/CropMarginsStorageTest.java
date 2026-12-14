@@ -14,6 +14,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class CropMarginsStorageTest {
@@ -101,5 +102,72 @@ public class CropMarginsStorageTest {
         assertFalse(margins.isFullPage());
         assertFalse(new CropMargins(null, null, Collections.singletonMap(2, CropBounds.fullPage())).isFullPage());
         assertTrue(CropMargins.fullPage().isFullPage());
+    }
+
+    @Test
+    public void marginsThatFitTheStorageLimitAreKeptAsTheyAre() {
+        CropBounds document = CropBounds.of(0.1f, 0.1f, 0.9f, 0.9f);
+        Map<Integer, CropBounds> pages = new LinkedHashMap<>();
+        pages.put(3, CropBounds.of(0.2f, 0.2f, 0.8f, 0.8f));
+        CropMargins margins = new CropMargins(document, document, pages);
+
+        assertSame(margins, margins.withinStorageLimit());
+        assertSame(margins, margins.withinStorageLimit(margins.toStorageString().length()));
+    }
+
+    @Test
+    public void aDocumentWithSixtyThousandPageCropsIsStoredUnderTheLimit() {
+        CropBounds document = CropBounds.of(0.1f, 0.1f, 0.9f, 0.9f);
+        Map<Integer, CropBounds> pages = new LinkedHashMap<>();
+        for (int page = 0; page < 60_000; page++) {
+            pages.put(page, CropBounds.of(0.2f, 0.2f, 0.8f, 0.8f));
+        }
+        CropMargins margins = new CropMargins(document, document, pages);
+        assertTrue(margins.toStorageString().length() > 2 * 1024 * 1024);
+
+        CropMargins stored = margins.withinStorageLimit();
+
+        assertTrue(stored.toStorageString().length() <= CropMargins.MAX_STORAGE_LENGTH);
+        assertTrue(document.isSimilarTo(stored.getEvenCrop(), 0f));
+        assertTrue(stored.getPageCrops().isEmpty());
+    }
+
+    @Test
+    public void overTheLimitPageCropsThatShowMoreThanTheDocumentCropAreKeptAndTighterOnesDropped() {
+        CropBounds even = CropBounds.of(0.1f, 0.1f, 0.9f, 0.9f);
+        CropBounds odd = CropBounds.of(0.2f, 0.1f, 0.95f, 0.9f);
+        CropBounds tighter = CropBounds.of(0.3f, 0.3f, 0.7f, 0.7f);
+        CropBounds wider = CropBounds.of(0.05f, 0.1f, 0.9f, 0.9f);
+        Map<Integer, CropBounds> pages = new LinkedHashMap<>();
+        pages.put(1, tighter);
+        pages.put(2, wider);
+        pages.put(4, CropBounds.fullPage());
+        pages.put(5, even);
+        pages.put(6, tighter);
+        CropMargins margins = new CropMargins(even, odd, pages);
+
+        CropMargins stored = margins.withinStorageLimit(margins.toStorageString().length() - 1);
+
+        assertEquals(Arrays.asList(2, 4, 5), new ArrayList<>(stored.getPageCrops().keySet()));
+        assertTrue(wider.isSimilarTo(stored.forDocumentPage(2), 0f));
+        assertTrue(stored.forDocumentPage(4).isFullPage());
+        assertTrue(even.isSimilarTo(stored.forDocumentPage(5), 0f));
+        assertTrue(odd.isSimilarTo(stored.forDocumentPage(1), 0f));
+        assertTrue(even.isSimilarTo(stored.forDocumentPage(6), 0f));
+    }
+
+    @Test
+    public void whenEvenTheWiderPageCropsDoNotFitNoMarginsAreHidden() {
+        CropBounds document = CropBounds.of(0.1f, 0.1f, 0.9f, 0.9f);
+        Map<Integer, CropBounds> pages = new LinkedHashMap<>();
+        for (int page = 0; page < 10; page++) {
+            pages.put(page, CropBounds.fullPage());
+        }
+        CropMargins margins = new CropMargins(document, document, pages);
+
+        CropMargins stored = margins.withinStorageLimit(100);
+
+        assertTrue(stored.isFullPage());
+        assertTrue(stored.toStorageString().length() <= 100);
     }
 }

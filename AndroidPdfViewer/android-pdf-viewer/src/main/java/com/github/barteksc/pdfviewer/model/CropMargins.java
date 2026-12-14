@@ -14,6 +14,7 @@ import java.util.TreeMap;
 public final class CropMargins {
 
     public static final int STORAGE_VERSION = 7;
+    public static final int MAX_STORAGE_LENGTH = 512 * 1024;
 
     private static final String PART_SEPARATOR = ";";
     private static final String PAGE_CROP_SEPARATOR = "|";
@@ -121,6 +122,28 @@ public final class CropMargins {
 
     public boolean hasParitySplit() {
         return !evenCrop.isSimilarTo(oddCrop, 0.0001f);
+    }
+
+    public CropMargins withinStorageLimit() {
+        return withinStorageLimit(MAX_STORAGE_LENGTH);
+    }
+
+    CropMargins withinStorageLimit(int maxLength) {
+        if (toStorageString().length() <= maxLength) {
+            return this;
+        }
+        Map<Integer, CropBounds> widerPageCrops = new TreeMap<>();
+        for (Map.Entry<Integer, CropBounds> entry : pageCrops.entrySet()) {
+            CropBounds documentCrop = (entry.getKey() & 1) == 0 ? evenCrop : oddCrop;
+            if (!documentCrop.contains(entry.getValue())) {
+                widerPageCrops.put(entry.getKey(), entry.getValue());
+            }
+        }
+        CropMargins reduced = new CropMargins(version, evenCrop, oddCrop, widerPageCrops);
+        if (reduced.toStorageString().length() <= maxLength) {
+            return reduced;
+        }
+        return fullPage();
     }
 
     public String toStorageString() {

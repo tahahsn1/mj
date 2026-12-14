@@ -70,14 +70,19 @@ abstract class AppDatabase : RoomDatabase() {
                 } else {
                     File(context.cacheDir, DATABASE_NAME).absolutePath
                 }
-                val created = Room.databaseBuilder(context, AppDatabase::class.java, databaseName)
-                    .addMigrations(AppDatabaseMigrations.MIGRATION_7_TO_8)
-                    .addMigrations(AppDatabaseMigrations.MIGRATION_10_TO_11)
-                    .addMigrations(AppDatabaseMigrations.MIGRATION_14_TO_15)
-                    .build()
+                val created = build(context, databaseName)
                 INSTANCE = created
                 return created
             }
+        }
+
+        internal fun build(context: Context, databaseName: String): AppDatabase {
+            return Room.databaseBuilder(context, AppDatabase::class.java, databaseName)
+                .addMigrations(AppDatabaseMigrations.MIGRATION_7_TO_8)
+                .addMigrations(AppDatabaseMigrations.MIGRATION_10_TO_11)
+                .addMigrations(AppDatabaseMigrations.MIGRATION_14_TO_15)
+                .addCallback(OversizedCropMargins.clearWhenTheDatabaseOpens)
+                .build()
         }
 
         private fun moveDatabaseOutOfCacheDir(context: Context): Boolean {

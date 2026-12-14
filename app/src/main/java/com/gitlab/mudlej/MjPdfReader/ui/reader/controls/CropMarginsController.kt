@@ -85,7 +85,7 @@ class CropMarginsController(
         ReaderTestHooks.cropDetectionStarted()
 
         run.job = scope.launch(Dispatchers.Default) {
-            val result = detect(run)
+            val result = detect(run)?.withinStorageLimit()
             if (result == null || run.cancelFlag.get()) {
                 withContext(Dispatchers.Main) {
                     finishDetection(run, ReaderTestHooks.CROP_CANCELLED)

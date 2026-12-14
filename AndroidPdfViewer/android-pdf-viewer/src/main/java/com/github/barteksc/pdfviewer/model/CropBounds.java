@@ -79,6 +79,14 @@ public final class CropBounds {
                 && Math.abs(bottom - FULL_BOTTOM) < FULL_PAGE_EPSILON;
     }
 
+    public boolean contains(CropBounds other) {
+        return other != null
+                && other.left >= left
+                && other.top >= top
+                && other.right <= right
+                && other.bottom <= bottom;
+    }
+
     public boolean isSimilarTo(CropBounds other, float epsilon) {
         return other != null
                 && Math.abs(left - other.left) <= epsilon
