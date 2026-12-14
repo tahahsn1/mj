@@ -1,0 +1,8 @@
+MJ PDF 3.2.3 : défilement plus fluide, Masquer les marges amélioré et corrections :
+• Pages défilent, se projettent et zooment régulièrement
+• Masquer les marges garde petits caractères, tableaux et notes
+• Mode Horizontal dézoome pour voir une page entière
+• Écran Masqués au menu d'accueil et nouvelle barre d'accueil
+• Réglage Icône de l'application et Thème Saphir
+• Boutons de volume défilent par écran
+• Moins de plantages sur PDF longs ou fichiers endommagés

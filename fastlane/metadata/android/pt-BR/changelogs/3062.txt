@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: rolagem mais suave, Ocultar margens melhorado e correções:
+• As páginas rolam, deslizam e ampliam de forma uniforme
+• Ocultar margens mantém letras pequenas, tabelas e notas
+• O modo Horizontal afasta o zoom para mostrar a página inteira
+• Tela de Ocultos no menu Início e nova barra da Início
+• Ajuste de Ícone do app e Tema de cores Safira
+• Os botões de volume podem rolar por tela
+• Fim dos travamentos em PDFs longos ou ao imprimir arquivos danificados

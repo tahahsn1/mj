@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: płynniejsze przewijanie, lepsze Hide Margins i poprawki:
+• Strony przewijają się, przesuwają i powiększają równomiernie
+• Hide Margins zachowuje drobny druk, tabele i przypisy
+• Tryb poziomy oddala widok, aby pokazać całą stronę
+• Ukryte w menu głównym i nowy pasek nawigacji
+• Ikona aplikacji i Motyw kolorystyczny Szafir
+• Przyciski głośności przewijają o ekran
+• Koniec awarii w długich PDF-ach i przy drukowaniu

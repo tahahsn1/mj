@@ -1,3 +1,41 @@
+* 3.2.3
+  * Scrolling:
+    * Pages move by fractions of a pixel while they scroll, fling or zoom, so slow motion is even, and they rest on whole pixels, so text stays sharp.
+    * A fling follows the screen's own frame times and moves from its first frame.
+    * Text stays sharper while Auto Scroll moves the page.
+  * Hide Margins:
+    * Small type, tables, footnotes and totals below the main text are no longer cut off, and light colored text is kept.
+    * Repeated headers, footers and page numbers are removed, and page frames, rules and specks are ignored.
+    * A page with little on it is cropped to its own content.
+    * Margins are detected again the first time a PDF is opened with Hide Margins after the update.
+  * Reading modes:
+    * Horizontal mode zooms out until a whole page fits the screen height, and shows the top of the page after the screen is turned.
+    * In Single Page mode, and in Horizontal mode with Page Snap, Auto Scroll moves down the page, rests briefly at its end and then turns the page.
+    * The Auto Scroll buttons show sideways icons when it moves sideways.
+    * The scroll handle lies flat along the bottom in sideways layouts.
+    * In landscape, the Full Screen Buttons list keeps its full height with the other controls beside it, and it shows a scrollbar.
+  * Home:
+    * A Hidden screen in the Home menu lists the hidden books: a tap opens a book, and the eye button shows it in the Library again.
+    * The Home tabs are now a Material 3 Expressive navigation bar.
+    * The Home menu shows its entries as one row of icons with short labels.
+    * Library category labels shrink to fit at large font sizes.
+    * The Continue Reading card uses the same text style and order as the rows below it.
+  * Settings:
+    * App Icon, under Appearance, switches the launcher icon to the icon of version 3.2.0, 3.0, 2 or 1, on Android 8 and later.
+    * Sapphire, a new Color Theme built from the blue of the app icon.
+    * Volume Buttons Scroll by Screen: a volume press scrolls 90% of the screen instead of moving a page.
+    * Save a Copy can be added to the Full Screen Buttons.
+    * Backups are written straight into the picked backup folder. An MJ PDF folder that is already there keeps being used.
+  * Highlights:
+    * Highlights made by other apps show their text in My Highlights, and their color is named after the nearest highlight color.
+  * Fixes:
+    * A very long PDF no longer crashes after Hide Margins, and the Library no longer comes up empty afterwards.
+    * Printing a file with a broken page no longer crashes in the print screen.
+    * The Text Mode selection menu no longer crashes on Xiaomi phones.
+    * Rotate no longer keeps the reader in landscape after Exit Fullscreen.
+    * Copied, shared and searched Chinese text from fonts with an embedded CMap is no longer turned into Korean letters, and their vertical columns are drawn vertically.
+    * Search marks no longer shift on Korean text.
+    * On Android 12, a saved PDF no longer shows its old content after the system file picker opens.
 * 3.2.2
   * Speed:
     * My Highlights and My Notes read a PDF once and then open right away, also after a new highlight or note is saved.

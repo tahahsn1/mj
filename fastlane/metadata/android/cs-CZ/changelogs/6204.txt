@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: plynulejší posouvání, lepší Skrýt okraje a opravy:
+• Stránky se posouvají, přetahují a přibližují rovnoměrně
+• Skrýt okraje zachová drobné písmo, tabulky a poznámky
+• Vodorovný režim oddálí zobrazení na celou stránku
+• Obrazovka Skryté v nabídce Domů a nová lišta Domů
+• Nastavení Ikona aplikace a Barevný motiv Safír
+• Tlačítky hlasitosti lze posouvat po obrazovkách
+• Konec pádů u velmi dlouhých PDF a při tisku poškozených souborů
