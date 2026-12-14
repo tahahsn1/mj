@@ -35,8 +35,8 @@ import com.gitlab.mudlej.MjPdfReader.ui.home.HomeTab
 import com.gitlab.mudlej.MjPdfReader.ui.home.LibraryAdapter
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanPhase
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.search.SearchView
-import com.google.android.material.tabs.TabLayout
 import org.hamcrest.CoreMatchers.allOf
 
 class HomeRobot : Robot() {
@@ -264,11 +264,15 @@ class HomeRobot : Robot() {
     fun folders(): HomePage = page(HomeTab.FOLDERS)
 
     fun tabTexts(): List<String> = onMain {
-        val tabs = requireView<TabLayout>(R.id.homeTabs)
-        (0 until tabs.tabCount).map { tabs.getTabAt(it)?.text?.toString().orEmpty() }
+        val menu = requireView<BottomNavigationView>(R.id.homeTabs).menu
+        (0 until menu.size()).map { menu.getItem(it).title.toString() }
     }
 
-    fun selectedTabIndex(): Int = onMain { requireView<TabLayout>(R.id.homeTabs).selectedTabPosition }
+    fun selectedTabIndex(): Int = onMain {
+        val tabs = requireView<BottomNavigationView>(R.id.homeTabs)
+        val menu = tabs.menu
+        (0 until menu.size()).firstOrNull { menu.getItem(it).itemId == tabs.selectedItemId } ?: -1
+    }
 
     fun currentPagerItem(): Int = onMain { requireView<ViewPager2>(R.id.homePager).currentItem }
 
@@ -277,7 +281,7 @@ class HomeRobot : Robot() {
             onMain {
                 val pager = requireView<ViewPager2>(R.id.homePager)
                 pager.currentItem == tab.ordinal &&
-                    requireView<TabLayout>(R.id.homeTabs).selectedTabPosition == tab.ordinal &&
+                    selectedTabIndex() == tab.ordinal &&
                     pager.scrollState == ViewPager2.SCROLL_STATE_IDLE && !pager.isLayoutRequested
             }
         }
@@ -285,9 +289,10 @@ class HomeRobot : Robot() {
 
     fun selectTab(tab: HomeTab): HomePage {
         onMain {
-            val tabs = requireView<TabLayout>(R.id.homeTabs)
-            tabs.getTabAt(tab.ordinal)?.select()
+            val tabs = requireView<BottomNavigationView>(R.id.homeTabs)
+            val item = tabs.menu.getItem(tab.ordinal)
                 ?: throw ConditionTimeoutException("Home carries no ${tab.name} tab at index ${tab.ordinal}")
+            tabs.selectedItemId = item.itemId
         }
         awaitPagerItem(tab)
         waitForIdle()

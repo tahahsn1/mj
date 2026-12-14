@@ -176,6 +176,19 @@ class HighlightsListContentTest : ListsTestCase() {
                 List(3) { ListsFixtures.THIRDPARTY_COLOR },
                 list.allColorStrips(),
             )
+            val quotes = listOf(
+                "The first passage another application chose to mark.",
+                "The second passage another application chose to mark.",
+                "The third passage another application chose to mark.",
+            )
+            quotes.forEachIndexed { position, quote ->
+                list.scrollTo(position)
+                assertEquals(
+                    "row $position reads the page text under its highlight",
+                    "\u201C$quote\u201D",
+                    list.rowPrimaryText(position),
+                )
+            }
             (0 until list.itemCount()).forEach { position ->
                 list.scrollTo(position)
                 assertEquals(
@@ -206,6 +219,39 @@ class HighlightsListContentTest : ListsTestCase() {
                 View.VISIBLE,
                 list.rowExpandArrowVisibility(0),
             )
+        }
+    }
+
+    @Test
+    @TestId("LIST-64")
+    @TestDuration(DurationCategory.NORMAL)
+    fun otherAppHighlightShowsPageTextNoteAndColorName() {
+        SettingsSeeder.seed(Preferences.detectExistingHighlightsKey, false)
+        openReader(ListsFixtures.FOREIGN_TEXT) { _, _ ->
+            val list = openHighlightsAndScan()
+
+            assertEquals("adapter item count", 1, list.itemCount())
+            list.scrollTo(0)
+            assertEquals(
+                "the row quote is read from the page text under the highlight",
+                "\u201C${ListsFixtures.FOREIGN_TEXT_QUOTE}\u201D",
+                list.rowPrimaryText(0),
+            )
+            list.tapExpandArrow(0)
+            list.scrollTo(0)
+            assertTrue("the expanded row reveals its note", list.rowSecondaryVisible(0))
+            assertEquals(
+                "the note written by the other application",
+                ListsFixtures.FOREIGN_TEXT_NOTE,
+                list.rowSecondaryText(0),
+            )
+            if (list.colorFilterVisible()) {
+                assertEquals(
+                    "a foreign highlight is named by the nearest palette colour",
+                    listOf(list.string(R.string.all), list.string(R.string.color_yellow)),
+                    list.colorChipLabels(),
+                )
+            }
         }
     }
 }

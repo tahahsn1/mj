@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">स्कैनिंग जो आप नियंत्रित करते हैं</string>
     <string name="features_home_scan_body">पूरे डिवाइस को स्कैन करें या केवल उन फ़ोल्डरों को जिन्हें आप चुनते हैं।\nलाइब्रेरी मेनू में PDF के लिए स्कैन करें से इसे कभी भी बदलें।\nफिर लाइब्रेरी खुद को स्वचालित रूप से अद्यतन रखती है।</string>
     <string name="features_home_hidden_title">छुपी हुई किताबें</string>
-    <string name="features_home_hidden_body">फ़ाइल को छुए बिना किसी किताब को लाइब्रेरी से हटाने के लिए उसे छुपाएं।\nछुपी हुई किताबें पढ़ने का इतिहास स्क्रीन में सूचीबद्ध रहती हैं।</string>
+    <string name="features_home_hidden_body">फ़ाइल को छुए बिना किसी किताब को लाइब्रेरी से हटाने के लिए उसे छुपाएं।\nछुपी हुई किताबें होम मेन्यू में छुपी हुई के अंतर्गत सूचीबद्ध होती हैं, जहां इन्हें फिर से दिखाया जा सकता है।</string>
     <string name="features_home_stats_title">लाइब्रेरी आँकड़े</string>
     <string name="features_home_stats_body">होम मेनू से लाइब्रेरी आँकड़े खोलें। यह दिखाता है:\nआपकी PDF द्वारा इस्तेमाल किया गया स्टोरेज।\nपढ़े गए पृष्ठ।\nहर पढ़ने की स्थिति के लिए एक गिनती।</string>
     <string name="features_home_disable_title">होम स्क्रीन छोड़ें</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">फ़ाइल की पहचान अभी भी हो रही है, कुछ देर बाद फिर से कोशिश करें।</string>
     <string name="backup_folder_title">बैकअप फ़ोल्डर</string>
     <string name="backup_folder_summary_set">बैकअप %1$s में सहेजे जाते हैं।</string>
-    <string name="backup_folder_summary_unset">चुनें कि बैकअप कहाँ सहेजे जाते हैं। आपके चुने गए स्थान के अंदर एक MJ PDF फ़ोल्डर बनाया जाता है।</string>
+    <string name="backup_folder_summary_unset">चुनें कि बैकअप कहाँ सहेजे जाते हैं।</string>
     <string name="backup_export_saved_file">%1$s सहेजा गया।</string>
     <string name="backup_folder_unavailable">बैकअप फ़ोल्डर उपलब्ध नहीं है। जारी रखने के लिए एक फ़ोल्डर चुनें।</string>
     <string name="auto_backup_title">स्वचालित दैनिक बैकअप</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">इस पृष्ठ में निकालने के लिए बहुत अधिक पाठ है।</string>
     <string name="turn_page_by_volume_buttons_title">वॉल्यूम बटन से पृष्ठ पलटें</string>
     <string name="turn_page_by_volume_buttons_summary">शारीरिक वॉल्यूम बटन का उपयोग करके अगले या पिछले पृष्ठ पर जाएं</string>
+    <string name="volume_buttons_scroll_by_screen_title">वॉल्यूम बटन से स्क्रीन भर स्क्रॉल करें</string>
+    <string name="volume_buttons_scroll_by_screen_summary">एक पृष्ठ के बजाय एक स्क्रीन आगे बढ़ें</string>
     <string name="show_scroll_handle_page_count_title">स्क्रॉल हैंडल में पृष्ठ गणना दिखाएँ</string>
     <string name="show_scroll_handle_page_count_summary">स्क्रॉल हैंडल को केवल वर्तमान पृष्ठ के बजाय वर्तमान पृष्ठ/कुल पृष्ठों के रूप में दिखाएँ।</string>
     <string name="show_app_bar_page_count_title">टूलबार में पेज नंबर दिखाएं</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">लाइब्रेरी मेनू</string>
     <string name="home_menu_view">दृश्य</string>
     <string name="home_menu_stats">लाइब्रेरी आँकड़े</string>
+    <string name="home_menu_action_stats">आँकड़े</string>
+    <string name="home_menu_action_scanning">स्कैन</string>
     <string name="home_stats_on_device">डिवाइस पर PDF</string>
     <string name="home_stats_in_library">लाइब्रेरी में</string>
     <string name="home_stats_section_device">डिवाइस</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">हाल ही में से हटाएं</string>
     <string name="home_hide_from_library">लाइब्रेरी से छुपाएं</string>
     <string name="home_show_in_library">लाइब्रेरी में दिखाएं</string>
+    <string name="home_hidden_title">छुपी हुई</string>
+    <string name="home_hidden_empty">कोई छुपी हुई किताब नहीं</string>
     <string name="home_view_grid">ग्रिड दृश्य</string>
     <string name="home_view_list">सूची दृश्य</string>
     <string name="home_grid_size">ग्रिड आकार</string>

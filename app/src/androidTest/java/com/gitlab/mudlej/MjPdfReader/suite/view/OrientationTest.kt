@@ -39,6 +39,24 @@ class OrientationTest : ViewTestCase() {
     }
 
     @Test
+    @TestId("VIEW-81")
+    @TestDuration(DurationCategory.SHORT)
+    fun exitingFullscreenHandsRotationBackToTheSystem() {
+        seedLongOverlayDelay()
+        openReader()
+        lockToLandscape()
+
+        exitFullscreenFromOverlay()
+
+        awaitRequestedOrientation(
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED,
+            "leaving fullscreen releases the rotation lock",
+        )
+        TestEnvironment.uiDevice.setOrientationNatural()
+        awaitConfigurationOrientation(Configuration.ORIENTATION_PORTRAIT)
+    }
+
+    @Test
     @TestId("VIEW-53")
     @TestDuration(DurationCategory.SHORT)
     fun theRotationLockClearsWhenADifferentDocumentIsOpened() {

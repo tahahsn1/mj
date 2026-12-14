@@ -79,7 +79,7 @@ class ExportFolderTest : BackupTestCase() {
                 json.record(BackupHashes.ONE)!!.getString("password"),
             )
             assertEquals(
-                "The MJ PDF folder should hold exactly one JSON file",
+                "The backup folder should hold exactly one JSON file",
                 1,
                 BackupTree.manualBackups(tree).size,
             )

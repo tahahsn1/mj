@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import com.gitlab.mudlej.MjPdfReader.core.io.UriCanonicalizer
 import com.gitlab.mudlej.MjPdfReader.data.OnlineDocumentStore
+import com.gitlab.mudlej.MjPdfReader.ui.reader.annotation.FileDestinationWriter
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,7 +18,7 @@ internal class DocumentSource(private val context: Context) {
     suspend fun isReadable(uri: Uri): Boolean {
         return withContext(Dispatchers.IO) {
             if (uri.scheme == "file") {
-                uri.path?.let { File(it).canRead() } == true
+                uri.path?.let { FileDestinationWriter.isReadableAfterRestore(File(it)) } == true
             } else {
                 runCatching {
                     context.contentResolver.openInputStream(uri)?.use { } != null

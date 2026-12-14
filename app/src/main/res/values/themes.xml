@@ -120,7 +120,6 @@
         <item name="searchViewStyle">@style/Widget.App.SearchView.ActionBar</item>
         <item name="materialTimePickerTheme">@style/ThemeOverlay.App.MaterialTimePicker</item>
         <item name="materialSearchBarStyle">@style/Widget.App.SearchBar</item>
-        <item name="tabStyle">@style/Widget.App.TabLayout</item>
         <item name="actionModeStyle">@style/Widget.App.ActionMode</item>
         <item name="actionModeCloseButtonStyle">@style/Widget.App.ActionMode.CloseButton</item>
         <item name="preferenceTheme">@style/ThemeOverlay.App.Preference</item>

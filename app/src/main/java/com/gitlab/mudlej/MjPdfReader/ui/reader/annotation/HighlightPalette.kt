@@ -32,5 +32,35 @@ enum class HighlightPalette(
         fun fromName(value: String): HighlightPalette? = entries.firstOrNull { it.name == value }
 
         fun fromColor(colorValue: Int): HighlightPalette? = entries.firstOrNull { it.colorValue == colorValue }
+
+        fun nearest(colorValue: Int): HighlightPalette {
+            val target = toLab(colorValue)
+            return entries.minBy { labDistance(toLab(it.colorValue), target) }
+        }
+
+        private fun labDistance(first: DoubleArray, second: DoubleArray): Double {
+            val lightness = first[0] - second[0]
+            val greenRed = first[1] - second[1]
+            val blueYellow = first[2] - second[2]
+            return lightness * lightness + greenRed * greenRed + blueYellow * blueYellow
+        }
+
+        private fun toLab(colorValue: Int): DoubleArray {
+            val red = linear(colorValue shr 16 and 0xFF)
+            val green = linear(colorValue shr 8 and 0xFF)
+            val blue = linear(colorValue and 0xFF)
+            val x = labCurve((0.4124 * red + 0.3576 * green + 0.1805 * blue) / 0.95047)
+            val y = labCurve(0.2126 * red + 0.7152 * green + 0.0722 * blue)
+            val z = labCurve((0.0193 * red + 0.1192 * green + 0.9505 * blue) / 1.08883)
+            return doubleArrayOf(116 * y - 16, 500 * (x - y), 200 * (y - z))
+        }
+
+        private fun linear(channel: Int): Double {
+            val value = channel / 255.0
+            return if (value <= 0.04045) value / 12.92 else Math.pow((value + 0.055) / 1.055, 2.4)
+        }
+
+        private fun labCurve(value: Double): Double =
+            if (value > 0.008856) Math.cbrt(value) else 7.787 * value + 16.0 / 116.0
     }
 }

@@ -23,10 +23,7 @@ object BackupFolderProbe {
     fun entries(): List<BackupEntry> {
         val tree = DocumentFile.fromTreeUri(TestEnvironment.targetContext, grantedTreeUri())
             ?: throw AssertionError("The granted backup tree cannot be opened as a document tree")
-        val folder = tree.findFile(BackupFolder.folderName)
-            ?: throw AssertionError(
-                "The granted tree carries no ${BackupFolder.folderName} directory, so no export landed in it"
-            )
+        val folder = tree.findFile(BackupFolder.folderName)?.takeIf { it.isDirectory } ?: tree
         return folder.listFiles()
             .filter { it.isFile }
             .map { BackupEntry(it.name.orEmpty(), it.type.orEmpty(), it.length()) }

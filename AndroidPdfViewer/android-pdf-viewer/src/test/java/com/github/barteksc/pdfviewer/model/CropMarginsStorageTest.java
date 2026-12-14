@@ -26,7 +26,7 @@ public class CropMarginsStorageTest {
         pages.put(2, CropBounds.fullPage());
         pages.put(5, even);
         String stored = new CropMargins(even, odd, pages).toStorageString();
-        assertEquals("6;0.100000,0.200000,0.800000,0.900000;0.200000,0.100000,0.900000,0.800000;"
+        assertEquals("7;0.100000,0.200000,0.800000,0.900000;0.200000,0.100000,0.900000,0.800000;"
                 + "2:0.000000,0.000000,1.000000,1.000000|5:0.100000,0.200000,0.800000,0.900000"
                 + "|9:0.200000,0.100000,0.900000,0.800000", stored);
         CropMargins restored = CropMargins.fromStorageString(stored);
@@ -51,18 +51,18 @@ public class CropMarginsStorageTest {
 
     @Test
     public void malformedDocumentAndPageEntriesRejectTheEntireStoredCrop() {
-        for (String value : new String[]{"5;0,0,1,1;0,0,1,1;", "6;0,0,1,1;0,0,1,1",
-                "6; 0.1,0,1,1;0,0,1,1;", "6;NaN,0,1,1;0,0,1,1;",
-                "6;0,0,1,1;0,0,1.1,1;", "6;0,0,1,1;0,0,1,1;-1:0,0,1,1",
-                "6;0,0,1,1;0,0,1,1;1:a||2:b", "6;0,0,1,1;0,0,1,1;1:0,0,1,1||2:0,0,1,1",
-                "6;0,0,1,1;0,0,1,1;:0,0,1,1", "6;0,0,1,1;0,0,1,1;1:-0.1,0,1,1"}) {
+        for (String value : new String[]{"6;0,0,1,1;0,0,1,1;", "7;0,0,1,1;0,0,1,1",
+                "7; 0.1,0,1,1;0,0,1,1;", "7;NaN,0,1,1;0,0,1,1;",
+                "7;0,0,1,1;0,0,1.1,1;", "7;0,0,1,1;0,0,1,1;-1:0,0,1,1",
+                "7;0,0,1,1;0,0,1,1;1:a||2:b", "7;0,0,1,1;0,0,1,1;1:0,0,1,1||2:0,0,1,1",
+                "7;0,0,1,1;0,0,1,1;:0,0,1,1", "7;0,0,1,1;0,0,1,1;1:-0.1,0,1,1"}) {
             assertNull(value, CropMargins.fromStorageString(value));
         }
     }
 
     @Test
     public void pageIndexWithLeadingPlusIsAcceptedAndStoredWithoutThePlus() {
-        CropMargins margins = CropMargins.fromStorageString("6;0,0,1,1;0,0,1,1;+3:0.1,0.2,0.8,0.9");
+        CropMargins margins = CropMargins.fromStorageString("7;0,0,1,1;0,0,1,1;+3:0.1,0.2,0.8,0.9");
         assertNotNull(margins);
         assertEquals(Collections.singleton(3), margins.getPageCrops().keySet());
         assertTrue(CropBounds.of(0.1f, 0.2f, 0.8f, 0.9f).isSimilarTo(margins.forDocumentPage(3), 0f));

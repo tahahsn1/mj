@@ -183,6 +183,7 @@ class BackupSettingsRangeTest {
             Preferences.homeBadgeStatusKey,
             Preferences.goToPageGridColumnsKey,
             Preferences.backupFolderTreeUriKey,
+            Preferences.backupFolderInSubfolderKey,
             Preferences.autoBackupEnabledKey,
             Preferences.autoBackupHourKey,
             Preferences.autoBackupMinuteKey,

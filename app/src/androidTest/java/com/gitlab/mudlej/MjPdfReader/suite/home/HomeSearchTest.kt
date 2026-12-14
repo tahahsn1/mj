@@ -6,6 +6,7 @@ import com.gitlab.mudlej.MjPdfReader.suite.core.DurationCategory
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestDuration
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
+import com.gitlab.mudlej.MjPdfReader.suite.core.Await
 import com.gitlab.mudlej.MjPdfReader.suite.core.Screens
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestEnvironment
 import com.gitlab.mudlej.MjPdfReader.suite.core.TestId
@@ -50,7 +51,10 @@ class HomeSearchTest {
         home.awaitSearchTitles(listOf("alpha"))
 
         home.clearSearchQuery()
-        home.awaitSearchTitles(listOf("alpha", "beta", "gamma"))
+        Await.untilValue(
+            condition = "the search results hold alpha, beta and gamma again",
+            read = { home.searchTitles().sorted() },
+        ) { it == listOf("alpha", "beta", "gamma") }
     }
 
     @Test

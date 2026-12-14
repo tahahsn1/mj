@@ -100,6 +100,30 @@ public class CropMarginDetectorAggregateTest {
     }
 
     @Test
+    public void pageTooSparseToSampleStillShowsItsContentOutsideTheDocumentCrop() {
+        List<CropMarginDetector.Sample> samples = alternating(4, 4, 0.2f, 0.2f);
+        samples.add(new CropMarginDetector.Sample(8, null, CropBounds.of(0.3f, 0.9f, 0.5f, 0.92f)));
+        samples.add(new CropMarginDetector.Sample(9, null, CropBounds.of(0.3f, 0.5f, 0.5f, 0.52f)));
+        CropMargins margins = CropMarginDetector.aggregateWithExclusions(samples);
+        assertBounds(margins.forDocumentPage(8), 0.185f, 0.185f, 0.815f, 0.935f);
+        assertBounds(margins.forDocumentPage(9), 0.185f, 0.185f, 0.815f, 0.815f);
+        assertEquals(Collections.singleton(8), margins.getPageCrops().keySet());
+    }
+
+    @Test
+    public void sparsePageIsCroppedEvenWhenTheDocumentCropIsTheFullPage() {
+        List<CropMarginDetector.Sample> samples = new ArrayList<>();
+        for (int page = 0; page < 8; page++) {
+            samples.add(new CropMarginDetector.Sample(page, CropBounds.of(0.005f, 0.005f, 0.995f, 0.995f)));
+        }
+        samples.add(new CropMarginDetector.Sample(8, CropBounds.of(0.2f, 0.2f, 0.8f, 0.5f)));
+        CropMargins margins = CropMarginDetector.aggregateWithExclusions(samples);
+        assertTrue(margins.getEvenCrop().isFullPage());
+        assertEquals(Collections.singleton(8), margins.getPageCrops().keySet());
+        assertBounds(margins.forDocumentPage(8), 0.185f, 0.185f, 0.815f, 0.515f);
+    }
+
+    @Test
     public void tighterPageGetsAnOverrideOnlyWhenItSavesFivePercent() {
         List<CropMarginDetector.Sample> samples = alternating(4, 4, 0.2f, 0.2f);
         samples.add(new CropMarginDetector.Sample(8, CropBounds.of(0.26f, 0.26f, 0.74f, 0.74f)));

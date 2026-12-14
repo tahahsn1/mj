@@ -20,7 +20,7 @@ public final class CropMarginDetection {
     public static CropMargins detect(PdfiumCore core, PdfDocument doc, int pageCount,
                                      ProgressListener progress, CancellationSignal cancel) {
         int total = Math.max(0, pageCount);
-        List<CropMarginDetector.Sample> samples = new ArrayList<>();
+        List<CropMarginDetector.PageScan> scans = new ArrayList<>();
         CropMarginDetector.ScanBuffers buffers = new CropMarginDetector.ScanBuffers();
         Bitmap bitmap = null;
         notifyProgress(progress, 0, total);
@@ -63,11 +63,7 @@ public final class CropMarginDetection {
                     }
                 }
 
-                if (scan == null) {
-                    samples.add(new CropMarginDetector.Sample(pageIndex, null, null));
-                } else {
-                    samples.add(new CropMarginDetector.Sample(pageIndex, scan.bounds, scan.exclusionBounds));
-                }
+                scans.add(scan);
                 notifyProgress(progress, pageIndex + 1, total);
                 if (!pauseBetweenPages(pageIndex, total, cancel)) {
                     return null;
@@ -79,7 +75,7 @@ public final class CropMarginDetection {
             }
         }
 
-        return CropMarginDetector.aggregateWithExclusions(samples);
+        return CropMarginDetector.detect(scans);
     }
 
     private static boolean pauseBetweenPages(int pageIndex, int total, CancellationSignal cancel) {

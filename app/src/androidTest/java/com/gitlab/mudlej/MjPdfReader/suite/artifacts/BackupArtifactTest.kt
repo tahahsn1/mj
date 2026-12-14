@@ -745,6 +745,7 @@ class BackupArtifactTest {
             Preferences.showExitFullscreenTipKey,
             Preferences.lastSeenVersionCodeKey,
             Preferences.backupFolderTreeUriKey,
+            Preferences.backupFolderInSubfolderKey,
             Preferences.autoBackupLastRunKey,
             Preferences.autoBackupLastErrorKey,
             Preferences.autoBackupErrorAcknowledgedRunKey,

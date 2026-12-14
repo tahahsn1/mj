@@ -46,6 +46,12 @@ class PdfRepository(private val database: AppDatabase) {
 
     fun observeRecords(): Flow<List<PdfRecord>> = database.pdfRecordDao().observeAll().distinctUntilChanged()
 
+    suspend fun findHiddenRecords(): List<PdfRecord> {
+        return withContext(Dispatchers.IO) {
+            database.pdfRecordDao().findHidden()
+        }
+    }
+
     suspend fun upsertRecords(records: List<PdfRecord>) {
         safeWrite {
             database.pdfRecordDao().insertAll(records)

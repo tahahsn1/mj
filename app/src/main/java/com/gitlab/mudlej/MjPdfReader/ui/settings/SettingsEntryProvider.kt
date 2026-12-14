@@ -356,6 +356,14 @@ internal class SettingsEntryProvider(
             ),
             switchEntry(
                 page = SettingsPage.CUSTOMIZE_CONTROLS,
+                titleRes = R.string.volume_buttons_scroll_by_screen_title,
+                key = Preferences.volumeButtonsScrollByScreenKey,
+                defaultValue = Preferences.volumeButtonsScrollByScreenDefault,
+                summaryRes = R.string.volume_buttons_scroll_by_screen_summary,
+                keywords = listOf("volume", "buttons", "scroll", "screen", "e-ink"),
+            ),
+            switchEntry(
+                page = SettingsPage.CUSTOMIZE_CONTROLS,
                 titleRes = R.string.turn_page_by_mouse_buttons_title,
                 key = Preferences.turnPageByMouseButtonsKey,
                 defaultValue = Preferences.turnPageByMouseButtonsDefault,

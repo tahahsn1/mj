@@ -31,15 +31,20 @@ class BackupFolderRetentionTest {
     }
 
     @Test
-    fun sweepDeletesOnlyOldJsonTemporaryFiles() {
+    fun sweepDeletesOnlyOldBackupTemporaryFiles() {
         val dir = temporaryFolder.newFolder()
-        write(dir, "old.json.tmp", 1_000L)
-        write(dir, "fresh.json.tmp", 4_102_444_800_000L)
+        write(dir, "mj-pdf-backup-20260101-000000.json.tmp", 1_000L)
+        write(dir, "mj-pdf-auto-backup-20260101-000000.json.tmp", 1_000L)
+        write(dir, "mj-pdf-backup-20260102-000000.json.tmp", 4_102_444_800_000L)
+        write(dir, "report.json.tmp", 1_000L)
         write(dir, "unrelated.tmp", 1_000L)
 
         BackupFolder.sweepStaleTmpFiles(DocumentFile.fromFile(dir))
 
-        assertEquals(setOf("fresh.json.tmp", "unrelated.tmp"), dir.listFiles()!!.map { it.name }.toSet())
+        assertEquals(
+            setOf("mj-pdf-backup-20260102-000000.json.tmp", "report.json.tmp", "unrelated.tmp"),
+            dir.listFiles()!!.map { it.name }.toSet(),
+        )
     }
 
     private fun write(dir: File, name: String, modified: Long) {

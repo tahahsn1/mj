@@ -59,7 +59,6 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.search.SearchView
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.tabs.TabLayoutMediator
 import java.io.File
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
@@ -248,6 +247,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             binding.homeStatusBarScrim.updateLayoutParams { height = topInset }
             insets
         }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.homeTabs) { _, insets -> insets }
     }
 
     private fun createCoreServices(): Boolean {
@@ -446,40 +446,40 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         }
         binding.homePager.offscreenPageLimit = HomeTab.entries.size - 1
 
-        TabLayoutMediator(binding.homeTabs, binding.homePager) { tab, position ->
-            tab.setIcon(
-                when (HomeTab.entries[position]) {
-                    HomeTab.RECENT -> R.drawable.ic_history
-                    HomeTab.LIBRARY -> R.drawable.ic_book_bookmark
-                    HomeTab.FOLDERS -> R.drawable.ic_folder
-                }
-            )
-            tab.setText(
-                when (HomeTab.entries[position]) {
-                    HomeTab.RECENT -> R.string.home_tab_recent
-                    HomeTab.LIBRARY -> R.string.home_tab_library
-                    HomeTab.FOLDERS -> R.string.home_tab_folders
-                }
-            )
-        }.attach()
-        binding.homeTabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
-                binding.homeHeadline.text = tab.text
+        binding.homeTabs.setOnItemSelectedListener { item ->
+            val tab = HomeTab.entries.first { menuRes(it) == item.itemId }
+            if (binding.homePager.currentItem != tab.ordinal) {
+                binding.homePager.currentItem = tab.ordinal
             }
-            override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
-            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
-        })
-        binding.homeHeadline.text = binding.homeTabs.getTabAt(binding.homeTabs.selectedTabPosition)?.text
-
+            binding.homeHeadline.text = item.title
+            true
+        }
         binding.homePager.setCurrentItem(pref.getHomeTab().ordinal, false)
+        syncTabsToPage(pref.getHomeTab())
         binding.homePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 pref.setHomeTab(HomeTab.entries[position])
+                syncTabsToPage(HomeTab.entries[position])
                 selectionController.finish()
                 updateBackState()
                 rendering.republishDebugState()
             }
         })
+    }
+
+    private fun syncTabsToPage(tab: HomeTab) {
+        if (binding.homeTabs.selectedItemId != menuRes(tab)) {
+            binding.homeTabs.selectedItemId = menuRes(tab)
+        }
+        binding.homeHeadline.text = binding.homeTabs.menu.findItem(menuRes(tab))?.title
+    }
+
+    private fun menuRes(tab: HomeTab): Int {
+        return when (tab) {
+            HomeTab.RECENT -> R.id.home_tab_recent
+            HomeTab.LIBRARY -> R.id.home_tab_library
+            HomeTab.FOLDERS -> R.id.home_tab_folders
+        }
     }
 
     private fun updateBackState() {

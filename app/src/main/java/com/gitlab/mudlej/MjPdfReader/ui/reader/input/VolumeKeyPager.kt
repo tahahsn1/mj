@@ -17,6 +17,19 @@ class VolumeKeyPager(
         if (!pref.getTurnPageByVolumeButtons()) {
             return false
         }
+        if (pref.getVolumeButtonsScrollByScreen() && !binding.pdfView.isPageSnap()) {
+            return when (keyCode) {
+                KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                    scroll(-SCREEN_STEP_FRACTION)
+                    true
+                }
+                KeyEvent.KEYCODE_VOLUME_UP -> {
+                    scroll(SCREEN_STEP_FRACTION)
+                    true
+                }
+                else -> false
+            }
+        }
         return when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
                 binding.pdfView.jumpTo(binding.pdfView.getPageAfterRowStep(pdf.pageNumber, 1))
@@ -28,5 +41,19 @@ class VolumeKeyPager(
             }
             else -> false
         }
+    }
+
+    private fun scroll(fraction: Float) {
+        val step = fraction * if (binding.pdfView.isSwipeVertical()) binding.pdfView.height else binding.pdfView.width
+        if (binding.pdfView.isSwipeVertical()) {
+            binding.pdfView.moveRelativeTo(0f, step)
+        } else {
+            binding.pdfView.moveRelativeTo(if (binding.pdfView.isHorizontalReadingDirectionRtl) -step else step, 0f)
+        }
+        binding.pdfView.loadPages()
+    }
+
+    private companion object {
+        const val SCREEN_STEP_FRACTION = 0.9f
     }
 }

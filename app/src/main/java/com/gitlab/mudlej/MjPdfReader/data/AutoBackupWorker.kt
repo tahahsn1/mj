@@ -74,7 +74,7 @@ class AutoBackupWorker(
         if (!preferences.getAutoBackupEnabled()) {
             return Result.success()
         }
-        val folder = BackupFolder.resolve(applicationContext, preferences.getBackupFolderTreeUri())
+        val folder = BackupFolder.resolve(applicationContext, preferences)
         if (folder == null) {
             preferences.setAutoBackupLastResult(
                 System.currentTimeMillis(),

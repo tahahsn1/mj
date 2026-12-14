@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Scannen dat jij bepaalt</string>
     <string name="features_home_scan_body">Scan het hele apparaat of alleen de mappen die je kiest.\nWijzig dit op elk moment met Scannen naar PDF\'s in het Bibliotheekmenu.\nDe bibliotheek houdt zichzelf daarna automatisch bijgewerkt.</string>
     <string name="features_home_hidden_title">Verborgen boeken</string>
-    <string name="features_home_hidden_body">Verberg een boek om het uit de bibliotheek te halen zonder het bestand aan te raken.\nVerborgen boeken blijven vermeld in het scherm Leesgeschiedenis.</string>
+    <string name="features_home_hidden_body">Verberg een boek om het uit de bibliotheek te halen zonder het bestand aan te raken.\nVerborgen boeken staan vermeld onder Verborgen in het Home-menu, waar ze weer getoond kunnen worden.</string>
     <string name="features_home_stats_title">Bibliotheekstatistieken</string>
     <string name="features_home_stats_body">Open Bibliotheekstatistieken via het startmenu. Dit toont:\nOpslag gebruikt door je PDF\'s.\nGelezen pagina\'s.\nEen aantal voor elke leesstatus.</string>
     <string name="features_home_disable_title">Startscherm overslaan</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Het bestand wordt nog geïdentificeerd, probeer het straks opnieuw.</string>
     <string name="backup_folder_title">Back-upmap</string>
     <string name="backup_folder_summary_set">Back-ups worden opgeslagen in %1$s.</string>
-    <string name="backup_folder_summary_unset">Kies waar back-ups worden opgeslagen. Er wordt een map MJ PDF aangemaakt in de locatie die je kiest.</string>
+    <string name="backup_folder_summary_unset">Kies waar back-ups worden opgeslagen.</string>
     <string name="backup_export_saved_file">%1$s opgeslagen.</string>
     <string name="backup_folder_unavailable">De back-upmap is niet beschikbaar. Kies een map om verder te gaan.</string>
     <string name="auto_backup_title">Automatische dagelijkse back-up</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Deze pagina bevat te veel tekst om te extraheren.</string>
     <string name="turn_page_by_volume_buttons_title">Bladzijde omslaan met volumeknoppen</string>
     <string name="turn_page_by_volume_buttons_summary">Ga naar de volgende of vorige pagina met de volumeknoppen</string>
+    <string name="volume_buttons_scroll_by_screen_title">Scrollen per scherm met volumeknoppen</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Eén scherm verplaatsen in plaats van één pagina</string>
     <string name="show_scroll_handle_page_count_title">Aantal pagina\'s tonen in bladergreep</string>
     <string name="show_scroll_handle_page_count_summary">Toon de bladergreep als huidige pagina/totaal aantal pagina\'s in plaats van alleen de huidige pagina.</string>
     <string name="show_app_bar_page_count_title">Paginanummer tonen in werkbalk</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Bibliotheekmenu</string>
     <string name="home_menu_view">Weergave</string>
     <string name="home_menu_stats">Bibliotheekstatistieken</string>
+    <string name="home_menu_action_stats">Statistieken</string>
+    <string name="home_menu_action_scanning">Scannen</string>
     <string name="home_stats_on_device">PDF\'s op apparaat</string>
     <string name="home_stats_in_library">In bibliotheek</string>
     <string name="home_stats_section_device">Apparaat</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">Verwijderen uit Recent</string>
     <string name="home_hide_from_library">Verbergen uit bibliotheek</string>
     <string name="home_show_in_library">Tonen in bibliotheek</string>
+    <string name="home_hidden_title">Verborgen</string>
+    <string name="home_hidden_empty">Geen verborgen boeken</string>
     <string name="home_view_grid">Rasterweergave</string>
     <string name="home_view_list">Lijstweergave</string>
     <string name="home_grid_size">Rastergrootte</string>

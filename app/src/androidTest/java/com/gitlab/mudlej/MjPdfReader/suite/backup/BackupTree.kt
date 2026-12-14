@@ -74,11 +74,12 @@ object BackupTree {
         return path.removePrefix(root).split(File.separator).filter { it.isNotBlank() }
     }
 
-    fun folderIn(directory: File): File = File(directory, BackupFolder.folderName)
+    fun folderIn(directory: File): File =
+        File(directory, BackupFolder.folderName).takeIf { it.isDirectory } ?: directory
 
-    fun folderExists(directory: File): Boolean = folderIn(directory).isDirectory
+    fun folderExists(directory: File): Boolean = File(directory, BackupFolder.folderName).isDirectory
 
-    fun createFolderIn(directory: File): File = folderIn(directory).also { it.mkdirs() }
+    fun createFolderIn(directory: File): File = File(directory, BackupFolder.folderName).also { it.mkdirs() }
 
     fun files(directory: File): List<File> =
         folderIn(directory).listFiles()?.filter { it.isFile }?.sortedBy { it.name }.orEmpty()
@@ -135,13 +136,20 @@ object BackupTree {
 
     fun assertNoFolderCreated(directory: File, windowMs: Long = Await.SHORT_TIMEOUT_MS) {
         Await.assertThroughout(
-            condition = "no ${BackupFolder.folderName} directory appears in ${directory.absolutePath}",
+            condition = "backups land straight in ${directory.absolutePath} and no " +
+                "${BackupFolder.folderName} directory is created there",
             windowMs = windowMs,
         ) { !folderExists(directory) }
     }
 
-    fun seed(directory: File, name: String, content: ByteArray, lastModified: Long? = null): File {
-        val folder = createFolderIn(directory)
+    fun seed(
+        directory: File,
+        name: String,
+        content: ByteArray,
+        lastModified: Long? = null,
+        legacy: Boolean = false,
+    ): File {
+        val folder = if (legacy) createFolderIn(directory) else directory
         val target = File(folder, name)
         Fixtures.pushBytes(content, target)
         lastModified?.let { Fixtures.setLastModified(target, it) }
@@ -149,11 +157,11 @@ object BackupTree {
     }
 
     fun requireEmpty(directory: File) {
-        val existing = if (folderExists(directory)) fileNames(directory) else emptyList()
+        val existing = files(directory).map { it.name }
         if (existing.isNotEmpty()) {
             throw ConditionTimeoutException(
-                "This test's own tree ${directory.absolutePath} was expected to start empty but its " +
-                    "${BackupFolder.folderName} directory already holds $existing"
+                "This test's own tree ${directory.absolutePath} was expected to start empty but it " +
+                    "already holds $existing"
             )
         }
     }

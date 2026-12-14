@@ -100,12 +100,12 @@ public class CropMarginDetectionLoopTest extends PdfiumTestSupport.InitializedTe
         doThrow(new IllegalStateException("page render failed")).when(core)
                 .renderPageBitmap(document, bitmap, 0, 0, 0, 20, 20, false);
         List<Integer> progress = new ArrayList<>();
-        List<CropMarginDetector.Sample> captured = new ArrayList<>();
+        List<CropMarginDetector.PageScan> captured = new ArrayList<>();
         try (MockedStatic<Bitmap> factory = mockStatic(Bitmap.class);
              MockedStatic<CropMarginDetector> detector = mockStatic(CropMarginDetector.class,
                      org.mockito.Mockito.CALLS_REAL_METHODS)) {
             factory.when(() -> Bitmap.createBitmap(20, 20, Bitmap.Config.ARGB_8888)).thenReturn(bitmap);
-            detector.when(() -> CropMarginDetector.aggregateWithExclusions(any())).thenAnswer(invocation -> {
+            detector.when(() -> CropMarginDetector.detect(any())).thenAnswer(invocation -> {
                 captured.addAll(invocation.getArgument(0));
                 return invocation.callRealMethod();
             });
@@ -114,11 +114,11 @@ public class CropMarginDetectionLoopTest extends PdfiumTestSupport.InitializedTe
             assertNotNull(margins);
             assertEquals(Arrays.asList(0, 1, 2), progress);
             assertEquals(2, captured.size());
-            assertEquals(0, captured.get(0).documentPage);
-            assertNull(captured.get(0).bounds);
-            assertNull(captured.get(0).exclusionBounds);
-            assertEquals(1, captured.get(1).documentPage);
-            assertBounds(captured.get(1).bounds, 0.2f, 0.2f, 0.8f, 0.8f);
+            assertNull(captured.get(0));
+            assertEquals(0.2f, captured.get(1).body.left, 0.00001f);
+            assertEquals(0.2f, captured.get(1).body.top, 0.00001f);
+            assertEquals(0.8f, captured.get(1).body.right, 0.00001f);
+            assertEquals(0.8f, captured.get(1).body.bottom, 0.00001f);
             verify(core).closePage(document, 0);
             verify(core).closePage(document, 1);
             verify(bitmap).recycle();

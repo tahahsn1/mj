@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Skanowanie pod Twoją kontrolą</string>
     <string name="features_home_scan_body">Skanuj całe urządzenie lub tylko wybrane foldery.\nZmień to w dowolnym momencie za pomocą opcji Skanuj w poszukiwaniu plików PDF w Menu biblioteki.\nBiblioteka aktualizuje się później automatycznie.</string>
     <string name="features_home_hidden_title">Ukryte książki</string>
-    <string name="features_home_hidden_body">Ukryj książkę, aby usunąć ją z biblioteki bez naruszania pliku.\nUkryte książki nadal widnieją na ekranie Historia czytania.</string>
+    <string name="features_home_hidden_body">Ukryj książkę, aby usunąć ją z biblioteki bez naruszania pliku.\nUkryte książki są wymienione w sekcji Ukryte w menu Głównym, gdzie można je ponownie pokazać.</string>
     <string name="features_home_stats_title">Statystyki biblioteki</string>
     <string name="features_home_stats_body">Otwórz Statystyki biblioteki z menu głównego. Pokazuje:\nMiejsce zajmowane przez Twoje pliki PDF.\nPrzeczytane strony.\nLiczbę dla każdego statusu czytania.</string>
     <string name="features_home_disable_title">Pomiń ekran główny</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Plik jest wciąż identyfikowany, spróbuj ponownie za chwilę.</string>
     <string name="backup_folder_title">Folder kopii zapasowej</string>
     <string name="backup_folder_summary_set">Kopie zapasowe są zapisywane w %1$s.</string>
-    <string name="backup_folder_summary_unset">Wybierz, gdzie zapisywane są kopie zapasowe. Folder MJ PDF zostanie utworzony w wybranej lokalizacji.</string>
+    <string name="backup_folder_summary_unset">Wybierz, gdzie zapisywane są kopie zapasowe.</string>
     <string name="backup_export_saved_file">Zapisano %1$s.</string>
     <string name="backup_folder_unavailable">Folder kopii zapasowej jest niedostępny. Wybierz folder, aby kontynuować.</string>
     <string name="auto_backup_title">Automatyczna codzienna kopia zapasowa</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Ta strona zawiera zbyt dużo tekstu, aby go wyodrębnić.</string>
     <string name="turn_page_by_volume_buttons_title">Przewracaj strony przyciskami głośności</string>
     <string name="turn_page_by_volume_buttons_summary">Przejdź do następnej lub poprzedniej strony za pomocą fizycznych przycisków głośności</string>
+    <string name="volume_buttons_scroll_by_screen_title">Przewijanie przyciskami głośności o ekran</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Przesuń o jeden ekran zamiast jednej strony</string>
     <string name="show_scroll_handle_page_count_title">Pokazuj liczbę stron w uchwycie przewijania</string>
     <string name="show_scroll_handle_page_count_summary">Pokazuj uchwyt przewijania jako bieżąca strona/łączna liczba stron zamiast tylko bieżącej strony.</string>
     <string name="show_app_bar_page_count_title">Pokazuj numer strony na pasku narzędzi</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Menu biblioteki</string>
     <string name="home_menu_view">Widok</string>
     <string name="home_menu_stats">Statystyki biblioteki</string>
+    <string name="home_menu_action_stats">Statystyki</string>
+    <string name="home_menu_action_scanning">Skanuj</string>
     <string name="home_stats_on_device">Pliki PDF na urządzeniu</string>
     <string name="home_stats_in_library">W bibliotece</string>
     <string name="home_stats_section_device">Urządzenie</string>
@@ -1012,6 +1016,8 @@
     <string name="home_remove_from_recent">Usuń z ostatnich</string>
     <string name="home_hide_from_library">Ukryj z biblioteki</string>
     <string name="home_show_in_library">Pokaż w bibliotece</string>
+    <string name="home_hidden_title">Ukryte</string>
+    <string name="home_hidden_empty">Brak ukrytych książek</string>
     <string name="home_view_grid">Widok siatki</string>
     <string name="home_view_list">Widok listy</string>
     <string name="home_grid_size">Rozmiar siatki</string>

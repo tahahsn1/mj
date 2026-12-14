@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Сканирование под вашим контролем</string>
     <string name="features_home_scan_body">Сканируйте всё устройство или только выбранные папки.\nИзмените это в любой момент с помощью пункта «Сканировать PDF» в «Меню библиотеки».\nПосле этого библиотека будет автоматически поддерживаться в актуальном состоянии.</string>
     <string name="features_home_hidden_title">Скрытые книги</string>
-    <string name="features_home_hidden_body">Скройте книгу, чтобы убрать её из библиотеки, не трогая сам файл.\nСкрытые книги остаются в списке экрана «История чтения».</string>
+    <string name="features_home_hidden_body">Скройте книгу, чтобы убрать её из библиотеки, не трогая сам файл.\nСкрытые книги перечислены в разделе «Скрытые» меню «Главная», где их можно снова показать.</string>
     <string name="features_home_stats_title">Статистика библиотеки</string>
     <string name="features_home_stats_body">Откройте «Статистику библиотеки» в меню главного экрана. Она показывает:\nМесто, занятое вашими PDF.\nПрочитанные страницы.\nКоличество по каждому статусу чтения.</string>
     <string name="features_home_disable_title">Пропустить главный экран</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Файл всё ещё определяется, попробуйте ещё раз через мгновение.</string>
     <string name="backup_folder_title">Папка резервных копий</string>
     <string name="backup_folder_summary_set">Резервные копии сохраняются в %1$s.</string>
-    <string name="backup_folder_summary_unset">Выберите, куда сохранять резервные копии. Внутри выбранного места будет создана папка MJ PDF.</string>
+    <string name="backup_folder_summary_unset">Выберите, куда сохранять резервные копии.</string>
     <string name="backup_export_saved_file">Сохранено %1$s.</string>
     <string name="backup_folder_unavailable">Папка резервных копий недоступна. Выберите папку, чтобы продолжить.</string>
     <string name="auto_backup_title">Автоматическое ежедневное резервное копирование</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">На этой странице слишком много текста для извлечения.</string>
     <string name="turn_page_by_volume_buttons_title">Листать страницы кнопками громкости</string>
     <string name="turn_page_by_volume_buttons_summary">Перелистывайте на следующую или предыдущую страницу с помощью физических кнопок громкости</string>
+    <string name="volume_buttons_scroll_by_screen_title">Прокрутка кнопками громкости экранами</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Перемещаться на один экран вместо одной страницы</string>
     <string name="show_scroll_handle_page_count_title">Показывать количество страниц в ползунке прокрутки</string>
     <string name="show_scroll_handle_page_count_summary">Показывать ползунок прокрутки как текущая страница/всего страниц вместо только текущей страницы.</string>
     <string name="show_app_bar_page_count_title">Показывать номер страницы на панели инструментов</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Меню библиотеки</string>
     <string name="home_menu_view">Вид</string>
     <string name="home_menu_stats">Статистика библиотеки</string>
+    <string name="home_menu_action_stats">Статистика</string>
+    <string name="home_menu_action_scanning">Сканировать</string>
     <string name="home_stats_on_device">PDF на устройстве</string>
     <string name="home_stats_in_library">В библиотеке</string>
     <string name="home_stats_section_device">Устройство</string>
@@ -1012,6 +1016,8 @@
     <string name="home_remove_from_recent">Удалить из недавних</string>
     <string name="home_hide_from_library">Скрыть из библиотеки</string>
     <string name="home_show_in_library">Показать в библиотеке</string>
+    <string name="home_hidden_title">Скрытые</string>
+    <string name="home_hidden_empty">Нет скрытых книг</string>
     <string name="home_view_grid">Вид сеткой</string>
     <string name="home_view_list">Вид списком</string>
     <string name="home_grid_size">Размер сетки</string>

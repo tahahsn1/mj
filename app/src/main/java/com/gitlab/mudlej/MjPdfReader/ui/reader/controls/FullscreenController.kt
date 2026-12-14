@@ -29,6 +29,7 @@ internal class FullscreenController(
     private val updateBottomBarVisibility: () -> Unit,
     private val applyPageFrame: () -> Unit,
     private val lockOrientation: (Int) -> Unit,
+    private val releaseOrientationLock: () -> Unit,
     private val documentFullscreenSettingsStore: FullscreenSettingsStore,
     private val setHideMargins: (Boolean) -> Unit,
     private val setAsideJumpBackPopups: () -> () -> Unit,
@@ -55,6 +56,7 @@ internal class FullscreenController(
         else {
             memoryBar.dismiss()
             memory.onLeave(currentSettings())
+            releaseOrientationLock()
             vm.isFullScreenToggled = false
             showSystemUi()
             fullScreenOptionsManager.showAllTemporarilyOrHide()

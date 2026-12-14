@@ -123,6 +123,7 @@ enum class ConfigurableAction(
             USER_BOOKMARKS,
             RELOAD,
             SHARE,
+            SAVE_COPY,
             PRINT,
             SCREENSHOT,
             INCOGNITO,
@@ -267,6 +268,7 @@ enum class ConfigurableAction(
             BOOKMARK_PAGE,
             USER_BOOKMARKS,
             SHARE,
+            SAVE_COPY,
             PRINT,
             INCOGNITO,
         )

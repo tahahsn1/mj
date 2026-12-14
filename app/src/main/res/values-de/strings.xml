@@ -118,7 +118,7 @@
     <string name="features_home_scan_title">Scannen unter Ihrer Kontrolle</string>
     <string name="features_home_scan_body">Scannen Sie das gesamte Gerät oder nur ausgewählte Ordner.\nÄndern Sie dies jederzeit über Nach PDFs suchen im Bibliotheksmenü.\nDie Bibliothek hält sich danach automatisch aktuell.</string>
     <string name="features_home_hidden_title">Ausgeblendete Bücher</string>
-    <string name="features_home_hidden_body">Blenden Sie ein Buch aus, um es aus der Bibliothek zu entfernen, ohne die Datei zu verändern.\nAusgeblendete Bücher bleiben im Leseverlauf-Bildschirm aufgelistet.</string>
+    <string name="features_home_hidden_body">Blenden Sie ein Buch aus, um es aus der Bibliothek zu entfernen, ohne die Datei zu verändern.\nAusgeblendete Bücher sind im Home-Menü unter Ausgeblendet aufgelistet, wo sie wieder angezeigt werden können.</string>
     <string name="features_home_stats_title">Bibliotheksstatistik</string>
     <string name="features_home_stats_body">Öffnen Sie Bibliotheksstatistik im Startmenü. Sie zeigt:\nVon Ihren PDFs belegten Speicher.\nGelesene Seiten.\nEine Anzahl für jeden Lesestatus.</string>
     <string name="features_home_disable_title">Startbildschirm überspringen</string>
@@ -495,7 +495,7 @@
     <string name="bookmark_hash_unavailable">Die Datei wird noch identifiziert, versuchen Sie es gleich noch einmal.</string>
     <string name="backup_folder_title">Sicherungsordner</string>
     <string name="backup_folder_summary_set">Sicherungen werden unter %1$s gespeichert.</string>
-    <string name="backup_folder_summary_unset">Wählen Sie, wo Sicherungen gespeichert werden. An dem gewählten Ort wird ein MJ-PDF-Ordner erstellt.</string>
+    <string name="backup_folder_summary_unset">Wählen Sie, wo Sicherungen gespeichert werden.</string>
     <string name="backup_export_saved_file">%1$s gespeichert.</string>
     <string name="backup_folder_unavailable">Der Sicherungsordner ist nicht verfügbar. Wählen Sie einen Ordner, um fortzufahren.</string>
     <string name="auto_backup_title">Automatische tägliche Sicherung</string>
@@ -733,6 +733,8 @@
     <string name="page_text_too_large">Diese Seite enthält zu viel Text zum Extrahieren.</string>
     <string name="turn_page_by_volume_buttons_title">Seite mit Lautstärketasten umblättern</string>
     <string name="turn_page_by_volume_buttons_summary">Mit den physischen Lautstärketasten zur nächsten oder vorherigen Seite gehen</string>
+    <string name="volume_buttons_scroll_by_screen_title">Mit Lautstärketasten bildschirmweise scrollen</string>
+    <string name="volume_buttons_scroll_by_screen_summary">Um einen Bildschirm statt eine Seite bewegen</string>
     <string name="show_scroll_handle_page_count_title">Seitenanzahl im Scroll-Handle anzeigen</string>
     <string name="show_scroll_handle_page_count_summary">Scroll-Handle als aktuelle Seite/Gesamtseiten statt nur aktuelle Seite anzeigen.</string>
     <string name="show_app_bar_page_count_title">Seitenzahl in der Symbolleiste anzeigen</string>
@@ -951,6 +953,8 @@
     <string name="home_menu_title">Bibliotheksmenü</string>
     <string name="home_menu_view">Ansicht</string>
     <string name="home_menu_stats">Bibliotheksstatistik</string>
+    <string name="home_menu_action_stats">Statistik</string>
+    <string name="home_menu_action_scanning">Suchen</string>
     <string name="home_stats_on_device">PDFs auf dem Gerät</string>
     <string name="home_stats_in_library">In der Bibliothek</string>
     <string name="home_stats_section_device">Gerät</string>
@@ -1002,6 +1006,8 @@
     <string name="home_remove_from_recent">Aus Zuletzt entfernen</string>
     <string name="home_hide_from_library">Aus Bibliothek ausblenden</string>
     <string name="home_show_in_library">In Bibliothek anzeigen</string>
+    <string name="home_hidden_title">Ausgeblendet</string>
+    <string name="home_hidden_empty">Keine ausgeblendeten Bücher</string>
     <string name="home_view_grid">Rasteransicht</string>
     <string name="home_view_list">Listenansicht</string>
     <string name="home_grid_size">Rastergröße</string>

@@ -104,6 +104,110 @@ class FileDestinationWriterTest {
         assertOriginalPreserved()
     }
 
+    @Test
+    fun replacingInStepsLeavesTheNewDocumentAndNoExtraFiles() {
+        assertTrue(write(FileDestinationWriter(target, movesOldAside = true)) { it.write(annotated) })
+
+        assertArrayEquals(annotated, target.readBytes())
+        assertFalse(saving.exists())
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun replacingInStepsRemovesAnAsideCopyLeftByAnEarlierSave() {
+        aside.writeBytes("left behind".toByteArray())
+
+        assertTrue(write(FileDestinationWriter(target, movesOldAside = true)) { it.write(annotated) })
+
+        assertArrayEquals(annotated, target.readBytes())
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun aFailedMoveAsidePreservesTheOriginal() {
+        val writer = FileDestinationWriter(target, movesOldAside = true) { _, _ -> false }
+
+        assertFalse(write(writer) { it.write(annotated) })
+
+        assertOriginalPreserved()
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun aFailedSecondStepPutsTheOriginalBack() {
+        val writer = FileDestinationWriter(target, movesOldAside = true) { from, destination ->
+            from != saving && from.renameTo(destination)
+        }
+
+        assertFalse(write(writer) { it.write(annotated) })
+
+        assertOriginalPreserved()
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun aFailedRetryKeepsTheAsideCopyWhenTheDocumentIsMissing() {
+        assertTrue(target.renameTo(aside))
+        val writer = FileDestinationWriter(target, movesOldAside = true) { _, _ -> false }
+
+        assertFalse(write(writer) { it.write(annotated) })
+
+        assertArrayEquals(original, aside.readBytes())
+        assertFalse(target.exists())
+        assertFalse(saving.exists())
+    }
+
+    @Test
+    fun aRetryWithTheDocumentMissingInstallsTheNewOneAndRemovesTheAsideCopy() {
+        assertTrue(target.renameTo(aside))
+
+        assertTrue(write(FileDestinationWriter(target, movesOldAside = true)) { it.write(annotated) })
+
+        assertArrayEquals(annotated, target.readBytes())
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun anInterruptedReplaceIsRestoredFromTheAsideCopy() {
+        assertTrue(target.renameTo(aside))
+        saving.writeBytes(annotated)
+
+        assertTrue(FileDestinationWriter.restoreInterruptedReplace(target))
+
+        assertOriginalPreserved()
+        assertFalse(aside.exists())
+    }
+
+    @Test
+    fun aDocumentWithAnInterruptedReplaceReadsAsReadableAfterTheRestore() {
+        assertTrue(target.renameTo(aside))
+
+        assertTrue(FileDestinationWriter.isReadableAfterRestore(target))
+
+        assertOriginalPreserved()
+    }
+
+    @Test
+    fun aMissingDocumentWithNoAsideCopyIsNotReadable() {
+        assertTrue(target.delete())
+
+        assertFalse(FileDestinationWriter.isReadableAfterRestore(target))
+    }
+
+    @Test
+    fun restoringLeavesAnExistingDocumentAlone() {
+        aside.writeBytes("left behind".toByteArray())
+
+        assertFalse(FileDestinationWriter.restoreInterruptedReplace(target))
+
+        assertArrayEquals(original, target.readBytes())
+        assertTrue(aside.exists())
+    }
+
+    private val saving: File get() = File(target.parentFile, "document.pdf.saving")
+
+    private val aside: File get() = File(target.parentFile, "document.pdf.saving.old")
+
     private fun write(
         writer: FileDestinationWriter = FileDestinationWriter(target),
         bytes: (OutputStream) -> Unit,
