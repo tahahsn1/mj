@@ -106,8 +106,8 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
                 right = edgeMargin;
             }
         } else {
-            width = HANDLE_SHORT;
-            height = HANDLE_LONG;
+            width = HANDLE_LONG;
+            height = HANDLE_SHORT;
             if (inverted) { // top
                 align = ALIGN_PARENT_TOP;
                 top = edgeMargin;
@@ -180,11 +180,16 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
         }
         float pdfViewSize = pdfView.isSwipeVertical() ? pdfView.getHeight() : pdfView.getWidth();
         float minPos = pdfView.isSwipeVertical() ? topReachLimit : 0;
-        float target = scrollPosition(position, pdfViewSize, minPos, Util.getDP(context, HANDLE_SHORT));
+        float target = scrollPosition(position, pdfViewSize, minPos, handleAxisSize());
         if (Float.isNaN(target)) {
             return;
         }
         setPositionAbsolute(target);
+    }
+
+    private float handleAxisSize() {
+        boolean vertical = pdfView == null || pdfView.isSwipeVertical();
+        return Util.getDP(context, vertical ? HANDLE_SHORT : HANDLE_LONG);
     }
 
     private void setPosition(float pos) {
@@ -204,8 +209,8 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
         float minPos = pdfView.isSwipeVertical() ? topReachLimit : 0;
         if (pos < minPos) {
             pos = minPos;
-        } else if (pos > pdfViewSize - Util.getDP(context, HANDLE_SHORT)) {
-            pos = pdfViewSize - Util.getDP(context, HANDLE_SHORT);
+        } else if (pos > pdfViewSize - handleAxisSize()) {
+            pos = pdfViewSize - handleAxisSize();
         }
 
         if (pdfView.isSwipeVertical()) {
@@ -382,7 +387,7 @@ public class DefaultScrollHandle extends RelativeLayout implements ScrollHandle 
             pos = getX();
         }
         float minPos = pdfView.isSwipeVertical() ? topReachLimit : 0;
-        return computePositionOffset(pos, pdfViewSize, minPos, Util.getDP(context, HANDLE_SHORT));
+        return computePositionOffset(pos, pdfViewSize, minPos, handleAxisSize());
     }
 
     static float computePositionOffset(float pos, float viewSize, float minPos, float handleSize) {

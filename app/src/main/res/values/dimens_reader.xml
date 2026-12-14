@@ -38,6 +38,9 @@
     <dimen name="reader_overlay_pill_padding_vertical">@dimen/spacing_small</dimen>
     <dimen name="reader_overlay_info_max_width">280dp</dimen>
     <dimen name="reader_overlay_slider_min_width">200dp</dimen>
+    <dimen name="reader_overlay_controls_min_width">320dp</dimen>
+    <dimen name="reader_prompt_max_width">400dp</dimen>
+    <dimen name="reader_auto_scroll_shortest_rest">48dp</dimen>
     <dimen name="reader_overlay_value_min_width">56dp</dimen>
     <dimen name="reader_toolbar_padding">@dimen/spacing_extra_small</dimen>
     <dimen name="reader_bottom_bar_gap">@dimen/top_bar_reader_pill_inset_bottom</dimen>

@@ -74,5 +74,79 @@ class AutoScrollStateTest {
         assertNull(state.frameDistance())
     }
 
+    @Test fun aPageWithRoomToScrollKeepsScrolling() {
+        val paged = PagedAutoScroll()
+        repeat(50) {
+            assertEquals(PagedAutoScroll.Step.SCROLL, paged.advance(-30f, canScroll = true, viewLength = 100, shortestRest = 10))
+        }
+    }
+
+    @Test fun aPageThatFitsTheViewRestsForOneViewLengthThenTurns() {
+        val paged = PagedAutoScroll()
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(
+            "the next page starts its own rest",
+            PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10),
+        )
+    }
+
+    @Test fun aPageScrolledToItsEndRestsOnlyBriefly() {
+        val paged = PagedAutoScroll()
+        repeat(5) { paged.advance(-30f, canScroll = true, viewLength = 100, shortestRest = 10) }
+        assertEquals(
+            "after scrolling more than a view length, only the shortest rest is left",
+            PagedAutoScroll.Step.WAIT, paged.advance(-6f, canScroll = false, viewLength = 100, shortestRest = 10),
+        )
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(-6f, canScroll = false, viewLength = 100, shortestRest = 10))
+    }
+
+    @Test fun aShortScrollLeavesTheRestOfTheViewLengthToRest() {
+        val paged = PagedAutoScroll()
+        paged.advance(-30f, canScroll = true, viewLength = 100, shortestRest = 10)
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+    }
+
+    @Test fun reverseTravelCountsTowardsTheRest() {
+        val paged = PagedAutoScroll()
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(60f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(60f, canScroll = false, viewLength = 100, shortestRest = 10))
+    }
+
+    @Test fun aTallPageScrollsFromItsTopToItsBottom() {
+        val range = PageScrollRange.of(pageStart = 0f, pageLength = 2000f, viewLength = 800f, contentLength = 2000f)
+        assertEquals(0f, range.start, 0f)
+        assertEquals(1200f, range.end, 0f)
+        assertTrue(range.canScroll(position = 600f, forward = true))
+        assertFalse("the page bottom is reached", range.canScroll(position = 1200f, forward = true))
+        assertFalse("the page top is reached", range.canScroll(position = 0f, forward = false))
+        assertEquals("a step must stop at the page bottom", 1200f, range.advance(position = 1190f, distance = -30f), 0f)
+        assertEquals("a reverse step must stop at the page top", 0f, range.advance(position = 10f, distance = 30f), 0f)
+    }
+
+    @Test fun aShortPageAmongTallerOnesStaysCenteredAndDoesNotScroll() {
+        val range = PageScrollRange.of(pageStart = 750f, pageLength = 500f, viewLength = 800f, contentLength = 2000f)
+        assertEquals("the short page must sit in the middle of the view", 600f, range.start, 0f)
+        assertEquals(600f, range.end, 0f)
+        assertFalse(range.canScroll(position = 600f, forward = true))
+        assertFalse(range.canScroll(position = 600f, forward = false))
+        assertTrue("a view left above the page must scroll down to it", range.canScroll(position = 0f, forward = true))
+    }
+
+    @Test fun aMediumPageAmongTallerOnesScrollsOnlyThroughItself() {
+        val range = PageScrollRange.of(pageStart = 500f, pageLength = 1000f, viewLength = 800f, contentLength = 2000f)
+        assertEquals(500f, range.start, 0f)
+        assertEquals(700f, range.end, 0f)
+    }
+
+    @Test fun contentThatFitsTheViewNeverScrolls() {
+        val range = PageScrollRange.of(pageStart = 0f, pageLength = 600f, viewLength = 800f, contentLength = 600f)
+        assertFalse(range.canScroll(position = -100f, forward = false))
+        assertFalse("a centered page sits at a negative position and must still not scroll", range.canScroll(position = -100f, forward = true))
+        assertFalse(range.canScroll(position = 0f, forward = true))
+    }
+
     private fun state() = AutoScrollState { 1L }.apply { setScrollBy(-0.1) }
 }

@@ -8,6 +8,7 @@ import com.shockwave.pdfium.util.SizeF;
 final class ViewportMath {
     static final float LINK_TARGET_TOP_FRACTION = 0.15f;
     static final float LINK_TARGET_LEFT_FRACTION = 0.1f;
+    static final float SMALLEST_FIT_ZOOM = 0.1f;
 
     interface Layout {
         int getRowOfPage(int page);
@@ -335,6 +336,29 @@ final class ViewportMath {
         }
 
         return new float[]{offsetX, offsetY};
+    }
+
+    static float effectiveMinZoom(float minZoom, int viewHeight, float maxPageHeight, boolean swipeVertical) {
+        if (swipeVertical || viewHeight <= 0 || !isUsable(maxPageHeight) || maxPageHeight <= 0) {
+            return minZoom;
+        }
+        float fitHeightZoom = viewHeight / maxPageHeight;
+        return Math.max(SMALLEST_FIT_ZOOM, Math.min(minZoom, fitHeightZoom));
+    }
+
+    static float crossOffsetAfterResize(float oldOffset, float oldPageLength, int oldViewLength, float newPageLength, int newViewLength) {
+        if (oldPageLength <= oldViewLength || oldPageLength <= 0) {
+            return 0f;
+        }
+        float relativeCenter = (-oldOffset + oldViewLength * 0.5f) / oldPageLength;
+        return -relativeCenter * newPageLength + newViewLength * 0.5f;
+    }
+
+    static float pivotForZoom(float offset, float targetOffset, float zoomRatio, float fallback) {
+        if (Math.abs(1f - zoomRatio) < 0.0001f) {
+            return fallback;
+        }
+        return (targetOffset - offset * zoomRatio) / (1f - zoomRatio);
     }
 
     static float validZoom(float value, float minZoom, float maxZoom) {
