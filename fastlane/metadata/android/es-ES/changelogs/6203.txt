@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: desplazamiento más fluido, Ocultar márgenes mejorado y correcciones:
+• Las páginas se desplazan, deslizan y amplían sin saltos
+• Ocultar márgenes conserva texto pequeño, tablas y notas al pie
+• El modo Horizontal aleja la vista a una página entera
+• Pantalla de Ocultos en el menú de inicio y nueva barra
+• Ajuste de Icono de la aplicación y Tema Zafiro
+• Los botones de volumen desplazan entre pantallas
+• Sin cierres en PDF largos ni al imprimir archivos dañados

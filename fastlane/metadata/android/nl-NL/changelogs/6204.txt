@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: soepeler scrollen, betere Marges verbergen en fixes:
+• Pagina's scrollen, vegen en zoomen gelijkmatig
+• Marges verbergen houdt kleine letters, tabellen en voetnoten
+• Horizontaal zoomt uit tot een hele pagina
+• Verborgen scherm in het startmenu, en een nieuwe startbalk
+• Instelling App-pictogram en een Saffier-kleurthema
+• Volumeknoppen kunnen per scherm scrollen
+• Geen crashes meer bij lange PDF's of beschadigde bestanden

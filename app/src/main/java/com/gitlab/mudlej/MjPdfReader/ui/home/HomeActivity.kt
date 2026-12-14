@@ -3,8 +3,11 @@
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.view.Gravity
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
@@ -237,17 +240,28 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
 
     private fun setupWindowChrome() {
         WindowChrome.matchSystemBarIcons(this, window)
+        paintStripBelowHomeTabs(0)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+            paintStripBelowHomeTabs(bars.bottom)
             val topInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
             binding.appBarLayout.updatePadding(top = topInset)
             binding.homeStatusBarScrim.updateLayoutParams { height = topInset }
             insets
         }
         ViewCompat.setOnApplyWindowInsetsListener(binding.homeTabs) { _, insets -> insets }
+    }
+
+    private fun paintStripBelowHomeTabs(height: Int) {
+        val barColor = MaterialColors.getColor(binding.homeTabs, com.google.android.material.R.attr.colorSurfaceContainer)
+        window.navigationBarColor = barColor
+        binding.root.background = LayerDrawable(arrayOf(ColorDrawable(barColor))).apply {
+            setLayerGravity(0, Gravity.BOTTOM)
+            setLayerHeight(0, height)
+        }
     }
 
     private fun createCoreServices(): Boolean {

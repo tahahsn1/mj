@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: smoother scrolling, better Hide Margins, and fixes:
+• Pages scroll, fling and zoom evenly
+• Hide Margins keeps small type, tables and footnotes
+• Horizontal mode zooms out to show a whole page
+• Hidden screen in the Home menu, and a new Home bar
+• App Icon setting and a Sapphire Color Theme
+• Volume buttons can scroll by screen
+• No more crashes on very long PDFs or when printing damaged files

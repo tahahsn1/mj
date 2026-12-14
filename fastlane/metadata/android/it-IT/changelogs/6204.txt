@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: scorrimento più fluido, Nascondi margini migliorato e correzioni:
+• Le pagine scorrono, si aprono e si ingrandiscono in modo uniforme
+• Nascondi margini conserva caratteri piccoli, tabelle e note
+• La modalità Orizzontale riduce lo zoom per mostrare tutta la pagina
+• Schermata Nascosti nel menu Home e nuova barra Home
+• Impostazione Icona app e Tema colore Zaffiro
+• I tasti volume scorrono per schermate
+• Nessun arresto anomalo su PDF lunghi o stampa di file danneggiati
