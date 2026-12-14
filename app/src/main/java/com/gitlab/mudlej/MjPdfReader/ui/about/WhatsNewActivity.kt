@@ -102,10 +102,12 @@ class WhatsNewActivity : AppCompatActivity() {
         Section(
             R.string.whats_new_section_update,
             listOf(
-                Change(R.drawable.ic_highlight, R.string.whats_new_fast_lists_title, R.string.whats_new_fast_lists_body),
-                Change(R.drawable.ic_text, R.string.whats_new_smooth_selection_title, R.string.whats_new_smooth_selection_body),
-                Change(R.drawable.ic_display_settings, R.string.whats_new_page_borders_title, R.string.whats_new_page_borders_body),
-                Change(R.drawable.ic_translate, R.string.whats_new_korean_icon_title, R.string.whats_new_korean_icon_body),
+                Change(R.drawable.ic_swap_vert, R.string.whats_new_smooth_scrolling_title, R.string.whats_new_smooth_scrolling_body),
+                Change(R.drawable.ic_crop_margins, R.string.whats_new_hide_margins_title, R.string.whats_new_hide_margins_body),
+                Change(R.drawable.ic_auto_scroll, R.string.whats_new_reading_modes_title, R.string.whats_new_reading_modes_body),
+                Change(R.drawable.ic_hide, R.string.whats_new_hidden_screen_title, R.string.whats_new_hidden_screen_body),
+                Change(R.drawable.ic_color_palate, R.string.whats_new_app_icon_title, R.string.whats_new_app_icon_body),
+                Change(R.drawable.ic_volume_up, R.string.whats_new_more_controls_title, R.string.whats_new_more_controls_body),
                 Change(R.drawable.info_icon, R.string.whats_new_update_fixes_title, R.string.whats_new_update_fixes_body),
             ),
         ),

@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: flüssigeres Scrollen, bessere Ränder ausblenden und Fehlerbehebungen:
+• Seiten scrollen, wischen und zoomen gleichmäßig
+• Ränder ausblenden behält kleine Schrift, Tabellen und Fußnoten
+• Horizontal-Modus zoomt heraus und zeigt eine ganze Seite
+• Ausgeblendet-Bildschirm im Home-Menü und eine neue Home-Leiste
+• Einstellung App-Symbol und ein Farbthema Saphir
+• Lautstärketasten scrollen bildschirmweise
+• Keine Abstürze mehr bei sehr langen PDFs oder beim Drucken beschädigter Dateien

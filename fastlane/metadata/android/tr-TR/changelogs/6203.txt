@@ -1,0 +1,8 @@
+MJ PDF 3.2.3: daha akıcı kaydırma, daha iyi Kenar boşluklarını gizle ve düzeltmeler:
+• Sayfalar eşit şekilde kayar, fırlar ve yakınlaşır
+• Kenar boşluklarını gizle küçük yazıları, tabloları ve dipnotları korur
+• Yatay mod tüm sayfayı göstermek için uzaklaştırır
+• Ana Sayfa menüsünde Gizli ekran ve yeni bir Ana Sayfa çubuğu
+• Uygulama Simgesi ayarı ve Safir Renk Teması
+• Ses düğmeleri ekran ekran kaydırabilir
+• Çok uzun PDF'lerde ve hasarlı dosyaları yazdırırken artık çökme yok

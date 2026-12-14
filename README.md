@@ -5,7 +5,7 @@
 **MJ PDF** is a fast, simple, powerful and totally private PDF reader made by [Mudlej](https://mudlej.com).
 
 [![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.2.2-2ea44f.svg)](change_log.md)
+[![Version](https://img.shields.io/badge/Version-3.2.3-2ea44f.svg)](change_log.md)
 [![API](https://img.shields.io/badge/API-23%2B-brightgreen.svg)](https://developer.android.com/about/versions/marshmallow)
 [![Google Play](https://img.shields.io/badge/Google_Play-Available-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.gitlab.mudlej.MjPdfReader)
 [![F-Droid](https://img.shields.io/f-droid/v/com.gitlab.mudlej.MjPdfReader?logo=f-droid&label=F-Droid)](https://f-droid.org/packages/com.gitlab.mudlej.MjPdfReader/)
@@ -123,9 +123,9 @@ The native libraries are built locally with `just build-native`. [SETUP.md](SETU
 The code is in four modules: `app` (the application), `AndroidPdfViewer` (rendering, gestures, selection and highlights), `PdfiumAndroid` (the PDFium bindings) and `macrobenchmark` (performance benchmarks).
 
 ## Testing
-MJ PDF has **4,317 tests** in all:
-- **1,721 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
-- **2,019 unit tests** check the logic underneath in seconds.
+MJ PDF has **4,442 tests** in all:
+- **1,735 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
+- **2,122 unit tests** check the logic underneath in seconds.
 - **62 golden screenshots** catch any rendering change, pixel by pixel.
 
 [TESTING.md](TESTING.md) has the full suite, its areas and how to run it.
@@ -135,12 +135,12 @@ Lines of code at each layer of MJ PDF, from the app down to the PDF engine, as o
 
 | Layer | Language | Code | Tests | Total |
 |---|---|--:|--:|--:|
-| App | Kotlin | 48,138 | 125,283 | 173,421 |
-| Viewer library | Java | 14,735 | 6,765 | 21,500 |
-| PDFium bindings | Java, C++ | 6,313 | 323 | 6,636 |
-| PDFium patches | C++ | 1,745 | 3,985 | 5,730 |
-| Tooling | Python | 24,654 | 8,715 | 33,369 |
-| **Total** | | **95,585** | **145,071** | **240,656** |
+| App | Kotlin | 49,053 | 126,426 | 175,479 |
+| Viewer library | Java | 15,439 | 7,572 | 23,011 |
+| PDFium bindings | Java, C++ | 6,477 | 323 | 6,800 |
+| PDFium patches | C++ | 1,752 | 4,155 | 5,907 |
+| Tooling | Python | 24,754 | 8,804 | 33,558 |
+| **Total** | | **97,475** | **147,280** | **244,755** |
 
 Counts are non-blank, non-comment lines in the repository. They leave out upstream PDFium and its public headers, and the PDFium patches count only the lines they add.
 
