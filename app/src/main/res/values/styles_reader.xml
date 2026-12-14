@@ -64,7 +64,10 @@
         <item name="android:elevation">@dimen/elevation_level2</item>
         <item name="android:requiresFadingEdge">vertical</item>
         <item name="android:fadingEdgeLength">@dimen/reader_overlay_panel_fading_edge</item>
-        <item name="android:scrollbars">none</item>
+        <item name="android:scrollbars">vertical</item>
+        <item name="android:fadeScrollbars">false</item>
+        <item name="android:scrollbarSize">@dimen/spacing_extra_small</item>
+        <item name="android:scrollbarThumbVertical">@drawable/bg_reader_overlay_scrollbar</item>
     </style>
 
     <style name="Widget.App.Reader.OverlayPill" parent="">

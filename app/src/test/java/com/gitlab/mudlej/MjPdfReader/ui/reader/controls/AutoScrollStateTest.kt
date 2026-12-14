@@ -74,5 +74,46 @@ class AutoScrollStateTest {
         assertNull(state.frameDistance())
     }
 
+    @Test fun aPageWithRoomToScrollKeepsScrolling() {
+        val paged = PagedAutoScroll()
+        repeat(50) {
+            assertEquals(PagedAutoScroll.Step.SCROLL, paged.advance(-30f, canScroll = true, viewLength = 100, shortestRest = 10))
+        }
+    }
+
+    @Test fun aPageThatFitsTheViewRestsForOneViewLengthThenTurns() {
+        val paged = PagedAutoScroll()
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(
+            "the next page starts its own rest",
+            PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10),
+        )
+    }
+
+    @Test fun aPageScrolledToItsEndRestsOnlyBriefly() {
+        val paged = PagedAutoScroll()
+        repeat(5) { paged.advance(-30f, canScroll = true, viewLength = 100, shortestRest = 10) }
+        assertEquals(
+            "after scrolling more than a view length, only the shortest rest is left",
+            PagedAutoScroll.Step.WAIT, paged.advance(-6f, canScroll = false, viewLength = 100, shortestRest = 10),
+        )
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(-6f, canScroll = false, viewLength = 100, shortestRest = 10))
+    }
+
+    @Test fun aShortScrollLeavesTheRestOfTheViewLengthToRest() {
+        val paged = PagedAutoScroll()
+        paged.advance(-30f, canScroll = true, viewLength = 100, shortestRest = 10)
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(-40f, canScroll = false, viewLength = 100, shortestRest = 10))
+    }
+
+    @Test fun reverseTravelCountsTowardsTheRest() {
+        val paged = PagedAutoScroll()
+        assertEquals(PagedAutoScroll.Step.WAIT, paged.advance(60f, canScroll = false, viewLength = 100, shortestRest = 10))
+        assertEquals(PagedAutoScroll.Step.TURN, paged.advance(60f, canScroll = false, viewLength = 100, shortestRest = 10))
+    }
+
     private fun state() = AutoScrollState { 1L }.apply { setScrollBy(-0.1) }
 }

@@ -90,4 +90,43 @@ public class ViewportMathTest extends PdfiumTestSupport.InitializedTest {
         assertEquals(2, ViewportMath.getPageAtPositionOffset(file, 2, 0.5f));
         assertEquals(0, ViewportMath.getPageAtPositionOffset(file, 2, 1));
     }
+
+    @Test
+    public void sidewaysPagesTallerThanTheViewCanZoomOutUntilOneFits() {
+        assertEquals("a 2707 px page in an 827 px view needs less than the usual floor to fit",
+                827f / 2707f, ViewportMath.effectiveMinZoom(0.5f, 827, 2707f, false), 0.0001f);
+        assertEquals("a page that already fits keeps the usual floor",
+                0.5f, ViewportMath.effectiveMinZoom(0.5f, 1960, 1340f, false), 0f);
+        assertEquals("vertical scrolling keeps the usual floor",
+                0.5f, ViewportMath.effectiveMinZoom(0.5f, 827, 2707f, true), 0f);
+        assertEquals("the floor never drops below the smallest fit zoom",
+                ViewportMath.SMALLEST_FIT_ZOOM, ViewportMath.effectiveMinZoom(0.5f, 100, 100000f, false), 0f);
+        assertEquals("a view without a height keeps the usual floor",
+                0.5f, ViewportMath.effectiveMinZoom(0.5f, 0, 2707f, false), 0f);
+    }
+
+    @Test
+    public void aPageThatFitBeforeAResizeStartsAtItsTop() {
+        assertEquals("a page centered in the old view must show its top in the new one",
+                0f, ViewportMath.crossOffsetAfterResize(310f, 1340f, 1960, 2707f, 827), 0f);
+    }
+
+    @Test
+    public void aPageLargerThanTheOldViewKeepsItsCenterAfterAResize() {
+        float offset = ViewportMath.crossOffsetAfterResize(-500f, 2000f, 1000, 4000f, 600);
+        assertEquals("the point at the old view center must stay at the new view center",
+                -1700f, offset, 0.001f);
+    }
+
+    @Test
+    public void zoomPivotLandsOnTheWantedOffset() {
+        float offset = -640f;
+        float target = -2119f;
+        float ratio = 1f / 0.306f;
+        float pivot = ViewportMath.pivotForZoom(offset, target, ratio, 0f);
+        assertEquals("zooming around the pivot must end at the target offset",
+                target, pivot - (pivot - offset) * ratio, 0.01f);
+        assertEquals("an unchanged zoom falls back to the touch point",
+                123f, ViewportMath.pivotForZoom(offset, target, 1f, 123f), 0f);
+    }
 }

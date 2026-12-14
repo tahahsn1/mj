@@ -2,9 +2,12 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.reader.controls
 
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.updatePadding
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
@@ -21,6 +24,7 @@ internal class FullscreenMemoryBar(private val root: View) {
         onRestore: () -> Unit,
         onStartFresh: () -> Unit,
         onHideForSession: () -> Unit,
+        onShown: (View) -> Unit,
         onGone: () -> Unit,
     ) {
         active?.dismiss()
@@ -41,6 +45,7 @@ internal class FullscreenMemoryBar(private val root: View) {
             }
         })
         val bar = snackbar.view as ViewGroup
+        centerHorizontally(bar)
         val content = SnackbarFullscreenMemoryBinding.inflate(LayoutInflater.from(bar.context), bar, false)
         content.snackbarText.text = message
         alignFirstLineWithIcon(content)
@@ -53,12 +58,21 @@ internal class FullscreenMemoryBar(private val root: View) {
         content.fullscreenMemoryRestore.setOnClickListener(answer(onRestore))
         snackbar.replaceContent(content.root)
         snackbar.show()
+        onShown(snackbar.view)
     }
 
     fun dismiss() {
         val snackbar = active ?: return
         active = null
         snackbar.dismiss()
+    }
+
+    private fun centerHorizontally(bar: View) {
+        val gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        when (val params = bar.layoutParams) {
+            is CoordinatorLayout.LayoutParams -> params.gravity = gravity
+            is FrameLayout.LayoutParams -> params.gravity = gravity
+        }
     }
 
     private fun promptFor(settings: List<FullscreenSetting>): String {

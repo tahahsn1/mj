@@ -38,6 +38,7 @@ internal class FullscreenController(
     private var searchBarTopBottomInWindow = 0
     private val memory = FullscreenMemory(documentFullscreenSettingsStore, vm.fullscreenMemoryEntry)
     private val memoryBar = FullscreenMemoryBar(binding.root)
+    private val overlayBottomLayout = OverlayBottomLayout(binding)
 
     init {
         ViewCompat.setOnApplyWindowInsetsListener(binding.fullScreenButtonsLayout) { view, insets ->
@@ -92,7 +93,11 @@ internal class FullscreenController(
             onRestore = { applySettings(memory.restore()) },
             onStartFresh = memory::startFresh,
             onHideForSession = memory::hideForSession,
-            onGone = bringBackJumpBackPopups,
+            onShown = overlayBottomLayout::promptShown,
+            onGone = {
+                overlayBottomLayout.promptGone()
+                bringBackJumpBackPopups()
+            },
         )
     }
 

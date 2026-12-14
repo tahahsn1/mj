@@ -16,6 +16,8 @@ data class ReadingLayout(
     val overridden: Map<String, Int>,
 )
 
+fun ReadingLayout.turnsPagesInAutoScroll(): Boolean = swipeHorizontal && pageSnap
+
 fun resolveReadingLayout(pref: Preferences): ReadingLayout {
     var fitPolicy = pref.getPageFitPolicy().libraryPolicy
     var swipeHorizontal = pref.getHorizontalScroll()

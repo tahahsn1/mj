@@ -10,6 +10,7 @@ import android.view.View
 import com.gitlab.mudlej.MjPdfReader.R
 import com.gitlab.mudlej.MjPdfReader.data.Preferences
 import com.gitlab.mudlej.MjPdfReader.data.resolveReadingLayout
+import com.gitlab.mudlej.MjPdfReader.data.turnsPagesInAutoScroll
 import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.ReaderViewModel
 import kotlin.math.absoluteValue
@@ -33,6 +34,7 @@ class AutoScrollManager(
     private val state = AutoScrollState(System::nanoTime)
     private var lastPagesLoadMs = 0L
     private var frameScheduled = false
+    private val pagedScroll = PagedAutoScroll()
 
     private val frameRunnable = object : Runnable {
         override fun run() {
@@ -42,6 +44,7 @@ class AutoScrollManager(
     }
 
     fun setup() {
+        syncDirectionIcons()
         setSpeed(vm.doc.autoScrollSpeed ?: preferences.getScrollSpeed())
 
         binding.autoScrollButton.setOnClickListener { toggleControls() }
@@ -104,6 +107,7 @@ class AutoScrollManager(
     }
 
     private fun showControls() {
+        syncDirectionIcons()
         binding.autoScrollLayout.visibility = View.VISIBLE
         binding.autoScrollSpeedText.visibility = View.VISIBLE
         binding.autoScrollButton.isChecked = true
@@ -154,6 +158,7 @@ class AutoScrollManager(
     }
 
     private fun start() {
+        pagedScroll.reset()
         cancelFrame()
         state.resetFrame()
         lastPagesLoadMs = 0L
@@ -178,13 +183,18 @@ class AutoScrollManager(
         if (!vm.isAutoScrolling || state.pausedByInteraction) {
             return
         }
+        val layout = resolveReadingLayout(preferences)
+        if (layout.turnsPagesInAutoScroll()) {
+            onPagedFrame()
+            return
+        }
         if (!state.shouldContinue(binding.pdfView.positionOffset)) {
             stop()
             return
         }
 
         state.frameDistance { distance ->
-            if (resolveReadingLayout(preferences).swipeHorizontal) {
+            if (layout.swipeHorizontal) {
                 binding.pdfView.moveSteadilyRelativeTo(distance, 0F)
             }
             else {
@@ -199,6 +209,55 @@ class AutoScrollManager(
         else if (vm.isAutoScrolling) {
             stop()
         }
+    }
+
+    private fun onPagedFrame() {
+        val pdfView = binding.pdfView
+        var reachedEnd = false
+        val shortestRest = pdfView.resources.getDimensionPixelSize(R.dimen.reader_auto_scroll_shortest_rest)
+        state.frameDistance { distance ->
+            val forward = distance < 0
+            val canScroll = pdfView.canScrollVertically(if (forward) 1 else -1)
+            val pageLength = pdfView.toCurrentScale(pdfView.getPageSize(pdfView.currentPage).height)
+            val restLength = minOf(pdfView.height.toFloat(), pageLength).roundToInt()
+            when (pagedScroll.advance(distance, canScroll, restLength, shortestRest)) {
+                PagedAutoScroll.Step.SCROLL -> {
+                    pdfView.moveSteadilyRelativeTo(0F, distance)
+                    loadPagesThrottled()
+                }
+                PagedAutoScroll.Step.WAIT -> Unit
+                PagedAutoScroll.Step.TURN -> reachedEnd = !turnPage(forward)
+            }
+        }
+        if (reachedEnd) {
+            stop()
+        }
+        else if (vm.isAutoScrolling) {
+            scheduleFrame()
+        }
+    }
+
+    private fun turnPage(forward: Boolean): Boolean {
+        val pdfView = binding.pdfView
+        val target = pdfView.currentPage + if (forward) 1 else -1
+        if (target < 0 || target >= pdfView.pageCount) {
+            return false
+        }
+        pdfView.jumpTo(target, false)
+        pdfView.moveTo(pdfView.currentXOffset, if (forward) 0F else -Float.MAX_VALUE)
+        pdfView.loadPages()
+        return true
+    }
+
+    private fun syncDirectionIcons() {
+        val layout = resolveReadingLayout(preferences)
+        val sideways = layout.swipeHorizontal && !layout.turnsPagesInAutoScroll()
+        binding.autoScrollButton.setIconResource(
+            if (sideways) R.drawable.ic_auto_scroll_horizontal else R.drawable.ic_auto_scroll
+        )
+        binding.reverseScrollDirectionButton.setIconResource(
+            if (sideways) R.drawable.ic_reverse_direction_horizontal else R.drawable.ic_reverse_direction
+        )
     }
 
     private fun loadPagesThrottled() {
@@ -234,6 +293,32 @@ class AutoScrollManager(
             vm.doc.autoScrollSpeed = speed
             onSpeedChanged(speed)
         }
+    }
+}
+
+internal class PagedAutoScroll {
+    enum class Step { SCROLL, WAIT, TURN }
+
+    private var scrolledDistance = 0F
+    private var restedDistance = 0F
+
+    fun reset() {
+        scrolledDistance = 0F
+        restedDistance = 0F
+    }
+
+    fun advance(distance: Float, canScroll: Boolean, viewLength: Int, shortestRest: Int): Step {
+        if (canScroll) {
+            scrolledDistance += distance.absoluteValue
+            restedDistance = 0F
+            return Step.SCROLL
+        }
+        restedDistance += distance.absoluteValue
+        if (restedDistance < maxOf(shortestRest.toFloat(), viewLength - scrolledDistance)) {
+            return Step.WAIT
+        }
+        reset()
+        return Step.TURN
     }
 }
 
