@@ -68,6 +68,10 @@
     {
       "file": "tounicode-compact-maps.patch",
       "sha256": "1e11b64864404cdeebab97b520f35487c327b4973cff21f05915ceae3865e12f"
+    },
+    {
+      "file": "embedded-cmap-unicode-and-wmode.patch",
+      "sha256": "e3df8eff02e5686048cf10d7e2b96d774fe5f97ad81a2aeabc69bf06e966769b"
     }
   ]
 }
