@@ -38,9 +38,10 @@ internal class FullscreenMemoryBar(private val root: View) {
         active = snackbar
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                if (active === transientBottomBar) {
-                    active = null
+                if (active != null && active !== transientBottomBar) {
+                    return
                 }
+                active = null
                 onGone()
             }
         })

@@ -217,12 +217,12 @@ class AutoScrollManager(
         val shortestRest = pdfView.resources.getDimensionPixelSize(R.dimen.reader_auto_scroll_shortest_rest)
         state.frameDistance { distance ->
             val forward = distance < 0
-            val canScroll = pdfView.canScrollVertically(if (forward) 1 else -1)
-            val pageLength = pdfView.toCurrentScale(pdfView.getPageSize(pdfView.currentPage).height)
-            val restLength = minOf(pdfView.height.toFloat(), pageLength).roundToInt()
-            when (pagedScroll.advance(distance, canScroll, restLength, shortestRest)) {
+            val range = pageScrollRange(pdfView.currentPage)
+            val position = -pdfView.currentYOffset
+            val restLength = minOf(pdfView.height.toFloat(), range.pageLength).roundToInt()
+            when (pagedScroll.advance(distance, range.canScroll(position, forward), restLength, shortestRest)) {
                 PagedAutoScroll.Step.SCROLL -> {
-                    pdfView.moveSteadilyRelativeTo(0F, distance)
+                    pdfView.moveSteadilyRelativeTo(0F, position - range.advance(position, distance))
                     loadPagesThrottled()
                 }
                 PagedAutoScroll.Step.WAIT -> Unit
@@ -244,9 +244,20 @@ class AutoScrollManager(
             return false
         }
         pdfView.jumpTo(target, false)
-        pdfView.moveTo(pdfView.currentXOffset, if (forward) 0F else -Float.MAX_VALUE)
+        val range = pageScrollRange(target)
+        pdfView.moveTo(pdfView.currentXOffset, -(if (forward) range.start else range.end))
         pdfView.loadPages()
         return true
+    }
+
+    private fun pageScrollRange(page: Int): PageScrollRange {
+        val pdfView = binding.pdfView
+        return PageScrollRange.of(
+            pageStart = pdfView.getPageCrossOffset(page),
+            pageLength = pdfView.toCurrentScale(pdfView.getPageSize(page).height),
+            viewLength = pdfView.height.toFloat(),
+            contentLength = pdfView.crossContentLength,
+        )
     }
 
     private fun syncDirectionIcons() {
@@ -292,6 +303,43 @@ class AutoScrollManager(
         if (notify) {
             vm.doc.autoScrollSpeed = speed
             onSpeedChanged(speed)
+        }
+    }
+}
+
+internal class PageScrollRange private constructor(
+    val start: Float,
+    val end: Float,
+    val pageLength: Float,
+    private val contentFitsView: Boolean,
+) {
+
+    fun canScroll(position: Float, forward: Boolean): Boolean {
+        if (contentFitsView) {
+            return false
+        }
+        return if (forward) position < end - REACHED_TOLERANCE else position > start + REACHED_TOLERANCE
+    }
+
+    fun advance(position: Float, distance: Float): Float {
+        return if (distance < 0) minOf(position - distance, end) else maxOf(position - distance, start)
+    }
+
+    companion object {
+        private const val REACHED_TOLERANCE = 0.5F
+
+        fun of(pageStart: Float, pageLength: Float, viewLength: Float, contentLength: Float): PageScrollRange {
+            val limit = (contentLength - viewLength).coerceAtLeast(0F)
+            if (pageLength <= viewLength) {
+                val centered = (pageStart - (viewLength - pageLength) / 2).coerceIn(0F, limit)
+                return PageScrollRange(centered, centered, pageLength, contentLength <= viewLength)
+            }
+            return PageScrollRange(
+                pageStart.coerceIn(0F, limit),
+                (pageStart + pageLength - viewLength).coerceIn(0F, limit),
+                pageLength,
+                false,
+            )
         }
     }
 }

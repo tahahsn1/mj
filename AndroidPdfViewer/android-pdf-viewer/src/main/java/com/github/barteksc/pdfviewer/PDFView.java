@@ -3063,6 +3063,20 @@ public class PDFView extends RelativeLayout {
         return pdfFile.getPageSize(pageIndex);
     }
 
+    public float getPageCrossOffset(int pageIndex) {
+        if (pdfFile == null) {
+            return 0f;
+        }
+        return pdfFile.getSecondaryPageOffset(pageIndex, zoom);
+    }
+
+    public float getCrossContentLength() {
+        if (pdfFile == null) {
+            return 0f;
+        }
+        return toCurrentScale(swipeVertical ? pdfFile.getMaxPageWidth() : pdfFile.getMaxPageHeight());
+    }
+
     public int getCurrentPage() {
         return currentPage;
     }
@@ -4084,7 +4098,8 @@ public class PDFView extends RelativeLayout {
     }
 
     public void zoomWithAnimation(float centerX, float centerY, float scaleTo) {
-        if (pdfFile != null && !swipeVertical && zoom > 0 && zoom < NORMAL_SCALE && scaleTo == NORMAL_SCALE) {
+        if (pdfFile != null && !swipeVertical && zoom > 0 && zoom < NORMAL_SCALE && scaleTo == NORMAL_SCALE
+                && validZoom(scaleTo) == NORMAL_SCALE) {
             zoomToNormalOnTappedPage(centerX, centerY);
             return;
         }
