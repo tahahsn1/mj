@@ -1,0 +1,216 @@
+diff --git a/core/fpdfapi/font/cpdf_cidfont.cpp b/core/fpdfapi/font/cpdf_cidfont.cpp
+index 285efd60b737fe69287a06a8b8537b6edf137e43..e4b42eb9b35ba21d90c7108008936a51c060b8b2 100644
+--- a/core/fpdfapi/font/cpdf_cidfont.cpp
++++ b/core/fpdfapi/font/cpdf_cidfont.cpp
+@@ -462,7 +462,12 @@ bool CPDF_CIDFont::Load() {
+         pdfium::MakeRetain<CPDF_StreamAcc>(pdfium::WrapRetain(pEncodingStream));
+     pAcc->LoadAllDataFiltered();
+     pdfium::span<const uint8_t> span = pAcc->GetSpan();
+-    cmap_ = pdfium::MakeRetain<CPDF_CMap>(span);
++    auto embedded_cmap = pdfium::MakeRetain<CPDF_CMap>(span);
++    RetainPtr<const CPDF_Dictionary> cmap_dict = pEncodingStream->GetDict();
++    if (cmap_dict->KeyExist("WMode")) {
++      embedded_cmap->SetVertical(cmap_dict->GetIntegerFor("WMode") != 0);
++    }
++    cmap_ = std::move(embedded_cmap);
+   } else {
+     DCHECK(pEncoding->IsName());
+     ByteString cmap = pEncoding->GetString();
+diff --git a/core/fpdfapi/font/cpdf_cmap.cpp b/core/fpdfapi/font/cpdf_cmap.cpp
+index ecbca3d55667caf340c9f021d0424f34efd20ae2..ccf3130cd6ac0257f19b2bf201cd4e7606cfb266 100644
+--- a/core/fpdfapi/font/cpdf_cmap.cpp
++++ b/core/fpdfapi/font/cpdf_cmap.cpp
+@@ -313,6 +313,7 @@ CPDF_CMap::CPDF_CMap(pdfium::span<const uint8_t> spEmbeddedData)
+     }
+     parser.ParseWord(word);
+   }
++  loaded_ = true;
+ }
+ 
+ CPDF_CMap::~CPDF_CMap() = default;
+diff --git a/fpdfsdk/fpdf_text_embeddertest.cpp b/fpdfsdk/fpdf_text_embeddertest.cpp
+index 19b01bea9ed6179370ace2ab2dc477587ff9d59d..f61211e591758f6edf08bfe2bd689bcc8bf9cdc5 100644
+--- a/fpdfsdk/fpdf_text_embeddertest.cpp
++++ b/fpdfsdk/fpdf_text_embeddertest.cpp
+@@ -4229,3 +4229,39 @@ TEST_F(FPDFTextEmbedderTest, CombiningMarkWiderThanBaseInk) {
+   EXPECT_EQ(2, FPDFText_GetSchCount(search.get()));
+   EXPECT_FALSE(FPDFText_FindNext(search.get()));
+ }
++
++TEST_F(FPDFTextEmbedderTest, EmbeddedCMapWithoutToUnicodeMapsThroughCharset) {
++  ASSERT_TRUE(OpenDocument("embedded_cmap_gbk_wmode.pdf"));
++  ScopedPage page = LoadScopedPage(0);
++  ASSERT_TRUE(page);
++  ScopedFPDFTextPage text_page(FPDFText_LoadPage(page.get()));
++  ASSERT_TRUE(text_page);
++  ASSERT_EQ(8, FPDFText_CountChars(text_page.get()));
++  static constexpr unsigned short kExpectedText[] = {
++      0x9EC4, 0x4FCA, 0x6BC5, '\r', '\n', 0x9EC4, 0x4FCA, 0x6BC5, 0};
++  unsigned short buffer[9] = {};
++  EXPECT_EQ(9, FPDFText_GetText(text_page.get(), 0, 8, buffer));
++  EXPECT_THAT(buffer, ElementsAreArray(kExpectedText));
++}
++
++TEST_F(FPDFTextEmbedderTest, EmbeddedCMapStreamWModeSetsWritingMode) {
++  ASSERT_TRUE(OpenDocument("embedded_cmap_gbk_wmode.pdf"));
++  ScopedPage page = LoadScopedPage(0);
++  ASSERT_TRUE(page);
++  ScopedFPDFTextPage text_page(FPDFText_LoadPage(page.get()));
++  ASSERT_TRUE(text_page);
++  ASSERT_EQ(8, FPDFText_CountChars(text_page.get()));
++  double x[8];
++  double y[8];
++  for (int i = 0; i < 8; ++i) {
++    ASSERT_TRUE(FPDFText_GetCharOrigin(text_page.get(), i, &x[i], &y[i]));
++  }
++  EXPECT_DOUBLE_EQ(x[0], x[1]);
++  EXPECT_DOUBLE_EQ(x[1], x[2]);
++  EXPECT_NEAR(20.0, y[0] - y[1], 0.01);
++  EXPECT_NEAR(20.0, y[1] - y[2], 0.01);
++  EXPECT_DOUBLE_EQ(y[5], y[6]);
++  EXPECT_DOUBLE_EQ(y[6], y[7]);
++  EXPECT_NEAR(20.0, x[6] - x[5], 0.01);
++  EXPECT_NEAR(20.0, x[7] - x[6], 0.01);
++}
+diff --git a/testing/resources/embedded_cmap_gbk_wmode.in b/testing/resources/embedded_cmap_gbk_wmode.in
+new file mode 100644
+index 0000000000000000000000000000000000000000..8888db13356304efde19c5c83a875db6379c2d43
+--- /dev/null
++++ b/testing/resources/embedded_cmap_gbk_wmode.in
+@@ -0,0 +1,136 @@
++{{header}}
++{{object 1 0}} <<
++  /Type /Catalog
++  /Pages 2 0 R
++>>
++endobj
++{{object 2 0}} <<
++  /Type /Pages
++  /Count 1
++  /Kids [3 0 R]
++  /MediaBox [0 0 300 300]
++>>
++endobj
++{{object 3 0}} <<
++  /Type /Page
++  /Parent 2 0 R
++  /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>
++  /Contents 4 0 R
++>>
++endobj
++{{object 4 0}} <<
++  {{streamlen}}
++>>
++stream
++BT /F1 20 Tf 1 0 0 1 50 250 Tm <bbc6bfa1d2e3> Tj ET
++BT /F2 20 Tf 1 0 0 1 100 50 Tm <bbc6bfa1d2e3> Tj ET
++endstream
++endobj
++{{object 5 0}} <<
++  /Type /Font
++  /Subtype /Type0
++  /BaseFont /STSong-Light
++  /Encoding 8 0 R
++  /DescendantFonts [7 0 R]
++>>
++endobj
++{{object 6 0}} <<
++  /Type /Font
++  /Subtype /Type0
++  /BaseFont /STSong-Light
++  /Encoding 9 0 R
++  /DescendantFonts [7 0 R]
++>>
++endobj
++{{object 7 0}} <<
++  /Type /Font
++  /Subtype /CIDFontType0
++  /BaseFont /STSong-Light
++  /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 2 >>
++  /FontDescriptor 10 0 R
++  /DW 1000
++>>
++endobj
++{{object 8 0}} <<
++  /Type /CMap
++  /CMapName /Founder-GBK-EUC-H
++  /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 2 >>
++  /WMode 1
++  {{streamlen}}
++>>
++stream
++/CIDInit /ProcSet findresource begin
++12 dict begin
++begincmap
++/CIDSystemInfo 3 dict dup begin
++  /Registry (Adobe) def
++  /Ordering (GB1) def
++  /Supplement 2 def
++end def
++/CMapName /Founder-GBK-EUC-H def
++/CMapType 1 def
++/WMode 0 def
++2 begincodespacerange
++<00> <80>
++<8140> <FEFE>
++endcodespacerange
++3 begincidchar
++<bbc6> 2011
++<bfa1> 2350
++<d2e3> 4202
++endcidchar
++endcmap
++CMapName currentdict /CMap defineresource pop
++end
++end
++endstream
++endobj
++{{object 9 0}} <<
++  /Type /CMap
++  /CMapName /Founder-GBK-EUC-H
++  /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 2 >>
++  {{streamlen}}
++>>
++stream
++/CIDInit /ProcSet findresource begin
++12 dict begin
++begincmap
++/CIDSystemInfo 3 dict dup begin
++  /Registry (Adobe) def
++  /Ordering (GB1) def
++  /Supplement 2 def
++end def
++/CMapName /Founder-GBK-EUC-H def
++/CMapType 1 def
++/WMode 0 def
++2 begincodespacerange
++<00> <80>
++<8140> <FEFE>
++endcodespacerange
++3 begincidchar
++<bbc6> 2011
++<bfa1> 2350
++<d2e3> 4202
++endcidchar
++endcmap
++CMapName currentdict /CMap defineresource pop
++end
++end
++endstream
++endobj
++{{object 10 0}} <<
++  /Type /FontDescriptor
++  /FontName /STSong-Light
++  /Flags 6
++  /FontBBox [0 -200 1000 900]
++  /ItalicAngle 0
++  /Ascent 880
++  /Descent -120
++  /CapHeight 880
++  /StemV 80
++>>
++endobj
++{{xref}}
++{{trailer}}
++{{startxref}}
++%%EOF
