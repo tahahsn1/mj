@@ -31,6 +31,24 @@ class BackupImportMappingTest {
     }
 
     @Test
+    fun cropMarginsTooLargeToReadBackAreLeftOutOfARestoredRecord() {
+        val limit = com.github.barteksc.pdfviewer.model.CropMargins.MAX_STORAGE_LENGTH
+        val records = BackupImportMapping.toRecords(
+            listOf(
+                BackupPdfRecord(hash = "huge", uri = "content://books/huge",
+                    cropMargins = "7".repeat(limit + 1), cropMarginsVersion = 7),
+                BackupPdfRecord(hash = "largest", uri = "content://books/largest",
+                    cropMargins = "7".repeat(limit), cropMarginsVersion = 7),
+            ),
+        )
+
+        assertNull(records[0].cropMargins)
+        assertEquals(0, records[0].cropMarginsVersion)
+        assertEquals(limit, records[1].cropMargins?.length)
+        assertEquals(7, records[1].cropMarginsVersion)
+    }
+
+    @Test
     fun validRecordsPreserveTheirReadingAndDocumentSettings() {
         val date = LocalDateTime.of(2026, 10, 1, 12, 30)
         val backup = BackupPdfRecord(hash = "book", pageNumber = 40, length = 120, fileName = "Book",

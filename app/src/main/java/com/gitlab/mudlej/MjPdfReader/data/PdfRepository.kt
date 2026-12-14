@@ -613,6 +613,9 @@ class PdfRepository(private val database: AppDatabase) {
     }
 
     suspend fun setCropMargins(fileHash: String, cropMargins: String, version: Int) {
+        if (!OversizedCropMargins.fits(cropMargins)) {
+            return
+        }
         safeWrite {
             database.pdfRecordDao().updateCropMargins(fileHash, cropMargins, version)
         }
