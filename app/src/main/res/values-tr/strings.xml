@@ -58,7 +58,7 @@
     <string name="whats_new_app_icon_title">Uygulama Simgesi ve Safir</string>
     <string name="whats_new_app_icon_body">Ayarlar\'daki Uygulama Simgesi ile önceki bir MJ PDF simgesi seçin ve yeni Safir Renk Teması\'nı deneyin.</string>
     <string name="whats_new_more_controls_title">Daha fazla kontrol</string>
-    <string name="whats_new_more_controls_body">Ses Düğmeleriyle Ekran Ekran Kaydır her basışta bir ekran ilerler, Bir Kopyasını Kaydet Tam Ekran Düğmelerine eklendi ve yedekler doğrudan seçtiğiniz klasöre gider.</string>
+    <string name="whats_new_more_controls_body">Ses Düğmeleri her basışta bir ekran kaydırır, Bir Kopyasını Kaydet Tam Ekran Düğmelerine eklendi ve yedekler doğrudan seçtiğiniz klasöre gider.</string>
     <string name="whats_new_update_fixes_title">Düzeltmeler</string>
     <string name="whats_new_update_fixes_body">Çok uzun PDF\'lerde Kenar boşluklarını gizle sonrası, hasarlı dosyaları yazdırırken ve Xiaomi telefonlarda Metin modu seçim menüsünde artık çökme yok. Kopyalanan Çince metin ve Korece arama işaretleri de düzeltildi.</string>
     <string name="whats_new_section_reading">Okuma</string>
@@ -735,10 +735,14 @@
     <string name="selected_text">Seçilen metin</string>
     <string name="copy_page_text">Sayfanın Metnini Kopyala</string>
     <string name="page_text_too_large">Bu sayfa çıkarılamayacak kadar çok metin içeriyor.</string>
-    <string name="turn_page_by_volume_buttons_title">Sayfa Çevirme Ses Düğmeleri ile</string>
-    <string name="turn_page_by_volume_buttons_summary">Fiziksel ses düğmelerini kullanarak bir sonraki veya önceki sayfaya geçin</string>
-    <string name="volume_buttons_scroll_by_screen_title">Ses Düğmeleriyle Ekran Ekran Kaydır</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Bir sayfa yerine bir ekran ilerleyin</string>
+    <string name="volume_buttons_title">Ses Düğmeleri</string>
+    <string name="volume_buttons_summary">Okurken ses düğmelerinin ne yapacağını seçin.</string>
+    <string name="volume_buttons_off">Kapalı</string>
+    <string name="volume_buttons_off_brief">Ses düzeyini değiştir</string>
+    <string name="volume_buttons_turn_pages">Sayfa Çevir</string>
+    <string name="volume_buttons_turn_pages_brief">Her basışta bir sayfa</string>
+    <string name="volume_buttons_scroll_by_screen">Ekran Ekran Kaydır</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Her basışta bir ekran</string>
     <string name="show_scroll_handle_page_count_title">Kaydırma tutamacında sayfa sayısını göster</string>
     <string name="show_scroll_handle_page_count_summary">Kaydırma tutamacını yalnızca geçerli sayfa yerine geçerli sayfa/toplam sayfalar olarak göster.</string>
     <string name="show_app_bar_page_count_title">Araç Çubuğunda Sayfa Numarasını Göster</string>
