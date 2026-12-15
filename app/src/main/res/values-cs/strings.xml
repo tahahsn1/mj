@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Ikona aplikace a Safír</string>
     <string name="whats_new_app_icon_body">V Nastavení si pomocí Ikony aplikace vyberte některou z dřívějších ikon MJ PDF a vyzkoušejte nový Barevný motiv Safír.</string>
     <string name="whats_new_more_controls_title">Více ovládání</string>
-    <string name="whats_new_more_controls_body">Posouvat tlačítky hlasitosti po obrazovkách posune jednu obrazovku na stisk, Uložit kopii přibylo mezi tlačítka Celé obrazovky a zálohy se ukládají přímo do složky, kterou vyberete.</string>
+    <string name="whats_new_more_controls_body">Tlačítka hlasitosti umí posouvat o jednu obrazovku na stisk, Uložit kopii přibylo mezi tlačítka Celé obrazovky a zálohy se ukládají přímo do složky, kterou vyberete.</string>
     <string name="whats_new_update_fixes_title">Opravy</string>
     <string name="whats_new_update_fixes_body">Konec pádů po Skrýt okraje u velmi dlouhých PDF, při tisku poškozených souborů i v nabídce Výběr textu v Textovém režimu na telefonech Xiaomi. Opraveno je také kopírování čínského textu a korejské značky ve vyhledávání.</string>
     <string name="whats_new_section_look">Nový vzhled</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Rychlým přejetím přejít na následující nebo předchozí stránku.</string>
     <string name="scroll_handle_page_steps_title">Posuvník přeskakuje po stranách</string>
     <string name="scroll_handle_page_steps_summary">Tažením posuvníku se přesouvá vždy o celou stranu a na každé straně zůstává stejné místo.</string>
+    <string name="volume_buttons_title">Tlačítka hlasitosti</string>
+    <string name="volume_buttons_summary">Co dělají tlačítka hlasitosti při čtení.</string>
+    <string name="volume_buttons_off">Vypnuto</string>
+    <string name="volume_buttons_off_brief">Mění hlasitost</string>
+    <string name="volume_buttons_turn_pages">Obracet stránky</string>
+    <string name="volume_buttons_turn_pages_brief">Jedna stránka na stisk</string>
+    <string name="volume_buttons_scroll_by_screen">Posouvat po obrazovkách</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Jedna obrazovka na stisk</string>
     <string name="turn_page_by_mouse_buttons_title">Obracet stránky tlačítky myši</string>
     <string name="turn_page_by_mouse_buttons_summary">Tlačítka myši Zpět a Vpřed mění stránky. Při vypnutí zavírá tlačítko Zpět čtečku.</string>
     <string name="browser_scroll_mode_title">Posouvání jako v prohlížeči</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Vybraný text</string>
     <string name="copy_page_text">Text stránky</string>
     <string name="page_text_too_large">Stránka obsahuje příliš mnoho textu pro extrakci.</string>
-    <string name="turn_page_by_volume_buttons_title">Obracet stránky tlačítky hlasitosti</string>
-    <string name="turn_page_by_volume_buttons_summary">Přejít na následující nebo předchozí stránku pomocí fyzických tlačítek hlasitosti</string>
-    <string name="volume_buttons_scroll_by_screen_title">Posouvat tlačítky hlasitosti po obrazovkách</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Posunout o jednu obrazovku místo jedné stránky</string>
     <string name="show_scroll_handle_page_count_title">Zobrazit počet stran v posuvníku</string>
     <string name="show_scroll_handle_page_count_summary">V posuvníku zobrazit aktuální stránku a celkový počet stran místo samotné aktuální stránky.</string>
     <string name="show_app_bar_page_count_title">Zobrazit číslo stránky na panelu nástrojů</string>

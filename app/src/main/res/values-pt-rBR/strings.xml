@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Ícone do app e Safira</string>
     <string name="whats_new_app_icon_body">Escolha um ícone anterior do MJ PDF em Ícone do app nas Configurações e experimente o novo Tema de cores Safira.</string>
     <string name="whats_new_more_controls_title">Mais controles</string>
-    <string name="whats_new_more_controls_body">Rolar por Tela pelos Botões de Volume avança uma tela por toque, Salvar uma Cópia entra nos Botões de Tela Cheia, e os backups vão direto para a pasta que você escolher.</string>
+    <string name="whats_new_more_controls_body">Botões de Volume rolam uma tela por toque, Salvar uma Cópia entra nos Botões de Tela Cheia, e os backups vão direto para a pasta que você escolher.</string>
     <string name="whats_new_update_fixes_title">Correções</string>
     <string name="whats_new_update_fixes_body">Chega de travamentos após Ocultar margens em PDFs muito longos, ao imprimir arquivos danificados ou no menu de seleção do Modo texto em celulares Xiaomi. A cópia de texto em chinês e as marcas de busca em coreano também foram corrigidas.</string>
     <string name="whats_new_section_look">Um novo visual</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Execute um deslize rápido para pular diretamente para a próxima página</string>
     <string name="scroll_handle_page_steps_title">Identificador de rolagem por página</string>
     <string name="scroll_handle_page_steps_summary">Arraste o identificador de rolagem para avançar uma página inteira por vez, mantendo o mesmo ponto em cada página.</string>
+    <string name="volume_buttons_title">Botões de Volume</string>
+    <string name="volume_buttons_summary">O que os botões de volume fazem durante a leitura.</string>
+    <string name="volume_buttons_off">Desativado</string>
+    <string name="volume_buttons_off_brief">Mudam o volume</string>
+    <string name="volume_buttons_turn_pages">Virar Páginas</string>
+    <string name="volume_buttons_turn_pages_brief">Uma página por toque</string>
+    <string name="volume_buttons_scroll_by_screen">Rolar por Tela</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Uma tela por toque</string>
     <string name="turn_page_by_mouse_buttons_title">Virar Página com Botões do Mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">Os botões voltar e avançar do mouse trocam de página. Quando desativado, o botão voltar do mouse fecha o leitor.</string>
     <string name="browser_scroll_mode_title">Rolagem Estilo Navegador</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Texto selecionado</string>
     <string name="copy_page_text">Copiar Texto da Página</string>
     <string name="page_text_too_large">Esta página contém texto demais para ser extraído.</string>
-    <string name="turn_page_by_volume_buttons_title">Virar Página pelos Botões de Volume</string>
-    <string name="turn_page_by_volume_buttons_summary">Ir para a próxima ou página anterior usando os botões de volume físicos</string>
-    <string name="volume_buttons_scroll_by_screen_title">Rolar por Tela pelos Botões de Volume</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Avançar uma tela em vez de uma página</string>
     <string name="show_scroll_handle_page_count_title">Mostrar contagem de páginas no identificador de rolagem</string>
     <string name="show_scroll_handle_page_count_summary">Mostrar o identificador de rolagem como página atual/total de páginas em vez de apenas página atual.</string>
     <string name="show_app_bar_page_count_title">Mostrar Número da Página na Barra de Ferramentas</string>

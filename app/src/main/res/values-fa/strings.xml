@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">نماد برنامه و یاقوت کبود</string>
     <string name="whats_new_app_icon_body">با گزینه نماد برنامه در تنظیمات یکی از نمادهای قبلی MJ PDF را انتخاب کنید و پوسته رنگی یاقوت کبود را امتحان کنید.</string>
     <string name="whats_new_more_controls_title">کنترل‌های بیشتر</string>
-    <string name="whats_new_more_controls_body">پیمایش به اندازه صفحه‌نمایش با دکمه‌های صدا با هر فشار یک صفحه جابه‌جا می‌شود، ذخیره رونوشت به دکمه‌های تمام‌صفحه اضافه شده، و پشتیبان‌ها مستقیماً در پوشه‌ای که انتخاب می‌کنید ذخیره می‌شوند.</string>
+    <string name="whats_new_more_controls_body">دکمه‌های صدا با هر فشار یک صفحه‌نمایش جابه‌جا می‌شوند، ذخیره رونوشت به دکمه‌های تمام‌صفحه اضافه شده، و پشتیبان‌ها مستقیماً در پوشه‌ای که انتخاب می‌کنید ذخیره می‌شوند.</string>
     <string name="whats_new_update_fixes_title">رفع اشکال‌ها</string>
     <string name="whats_new_update_fixes_body">دیگر پس از پنهان کردن حاشیه‌ها در فایل‌های PDF خیلی طولانی، هنگام چاپ فایل‌های آسیب‌دیده، یا در منوی انتخاب متن در گوشی‌های شیائومی از کار نمی‌افتد. رونویسی متن چینی و علامت‌های جستجوی کره‌ای هم درست شده است.</string>
     <string name="whats_new_section_look">ظاهری تازه</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">با کشیدن سریع به صفحه بعد بروید.</string>
     <string name="scroll_handle_page_steps_title">حرکت صفحه‌به‌صفحه دستگیره پیمایش</string>
     <string name="scroll_handle_page_steps_summary">با کشیدن دستگیره پیمایش هر بار یک صفحه کامل جابه‌جا شوید و همان جای هر صفحه حفظ شود.</string>
+    <string name="volume_buttons_title">دکمه‌های صدا</string>
+    <string name="volume_buttons_summary">کار دکمه‌های صدا هنگام مطالعه.</string>
+    <string name="volume_buttons_off">خاموش</string>
+    <string name="volume_buttons_off_brief">تغییر صدا</string>
+    <string name="volume_buttons_turn_pages">جابه‌جایی صفحه</string>
+    <string name="volume_buttons_turn_pages_brief">هر فشار یک صفحه</string>
+    <string name="volume_buttons_scroll_by_screen">پیمایش صفحه‌نمایش</string>
+    <string name="volume_buttons_scroll_by_screen_brief">هر فشار یک صفحه‌نمایش</string>
     <string name="turn_page_by_mouse_buttons_title">ورق زدن صفحه با دکمه‌های ماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">دکمه‌های پیش و پس ماوس صفحات را تغییر می‌دهند. وقتی خاموش است، دکمه پس ماوس خواننده را می‌بندد.</string>
     <string name="browser_scroll_mode_title">پیمایش شبیه مرورگر</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">متن انتخاب‌شده</string>
     <string name="copy_page_text">رونویسی متن صفحه</string>
     <string name="page_text_too_large">این صفحه متن بیش از حد زیادی برای استخراج دارد.</string>
-    <string name="turn_page_by_volume_buttons_title">جابه‌جایی صفحه با دکمه‌های صدا</string>
-    <string name="turn_page_by_volume_buttons_summary">با دکمه‌های فیزیکی صدا به صفحه پسین یا پیشین بروید.</string>
-    <string name="volume_buttons_scroll_by_screen_title">پیمایش به اندازه صفحه‌نمایش با دکمه‌های صدا</string>
-    <string name="volume_buttons_scroll_by_screen_summary">به‌جای یک صفحه، یک صفحه‌نمایش جابه‌جا شوید</string>
     <string name="show_scroll_handle_page_count_title">نمایش شمار صفحات در دستگیره پیمایش</string>
     <string name="show_scroll_handle_page_count_summary">دستگیره پیمایش را به‌جای فقط صفحه فعلی، به‌صورت صفحه فعلی/کل صفحات نشان دهید.</string>
     <string name="show_app_bar_page_count_title">نمایش شماره صفحه در نوار ابزار</string>

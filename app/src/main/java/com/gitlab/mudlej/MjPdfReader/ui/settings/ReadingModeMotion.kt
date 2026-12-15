@@ -38,12 +38,12 @@ internal object ReadingModeMotion {
 
     fun variant(page: Int): Int = Math.floorMod(page, PAGE_VARIANTS)
 
-    private fun step(loop: Float, start: Float, ease: (Float) -> Float): Float {
+    fun step(loop: Float, start: Float, ease: (Float) -> Float): Float {
         if (loop <= start) return 0f
         return ease(((loop - start) / (1f - start)).coerceAtMost(1f))
     }
 
-    private fun easeOut(x: Float): Float {
+    fun easeOut(x: Float): Float {
         val rest = 1f - x
         return 1f - rest * rest * rest
     }

@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Icono de la aplicación y Zafiro</string>
     <string name="whats_new_app_icon_body">Elige un icono anterior de MJ PDF con Icono de la aplicación en Configuración, y prueba el nuevo Tema de color Zafiro.</string>
     <string name="whats_new_more_controls_title">Más controles</string>
-    <string name="whats_new_more_controls_body">Desplazar por Pantallas con Botones de Volumen avanza una pantalla por pulsación, Guardar copia se une a los botones de Pantalla completa, y las copias de seguridad van directamente a la carpeta que elijas.</string>
+    <string name="whats_new_more_controls_body">Botones de Volumen permite desplazar una pantalla por pulsación, Guardar copia se une a los botones de Pantalla completa, y las copias de seguridad van directamente a la carpeta que elijas.</string>
     <string name="whats_new_update_fixes_title">Correcciones</string>
     <string name="whats_new_update_fixes_body">Se acabaron los cierres tras Ocultar márgenes en PDF muy largos, al imprimir archivos dañados o en el menú de selección del Modo texto en móviles Xiaomi. También se corrigen el texto copiado en chino y las marcas de búsqueda en coreano.</string>
     <string name="whats_new_section_look">Un aspecto nuevo</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Realizar un deslizamiento rápido para saltar directamente a la siguiente página</string>
     <string name="scroll_handle_page_steps_title">Controlador de desplazamiento por páginas</string>
     <string name="scroll_handle_page_steps_summary">Arrastra el controlador de desplazamiento para avanzar una página completa cada vez, manteniendo el mismo punto en cada página.</string>
+    <string name="volume_buttons_title">Botones de Volumen</string>
+    <string name="volume_buttons_summary">Qué hacen los botones de volumen al leer.</string>
+    <string name="volume_buttons_off">Desactivado</string>
+    <string name="volume_buttons_off_brief">Cambiar el volumen</string>
+    <string name="volume_buttons_turn_pages">Cambiar Página</string>
+    <string name="volume_buttons_turn_pages_brief">Una página por pulsación</string>
+    <string name="volume_buttons_scroll_by_screen">Desplazar por Pantallas</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Una pantalla por pulsación</string>
     <string name="turn_page_by_mouse_buttons_title">Cambiar Página con Botones del Ratón</string>
     <string name="turn_page_by_mouse_buttons_summary">Los botones de retroceso y avance del ratón cambian de página. Cuando está desactivado, el botón de retroceso del ratón cierra el lector.</string>
     <string name="browser_scroll_mode_title">Desplazamiento al Estilo Navegador</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Texto seleccionado</string>
     <string name="copy_page_text">Copiar Texto de la Página</string>
     <string name="page_text_too_large">Esta página contiene demasiado texto para extraerlo.</string>
-    <string name="turn_page_by_volume_buttons_title">Cambiar Página con Botones de Volumen</string>
-    <string name="turn_page_by_volume_buttons_summary">Ir a la página siguiente o anterior usando los botones físicos de volumen</string>
-    <string name="volume_buttons_scroll_by_screen_title">Desplazar por Pantallas con Botones de Volumen</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Avanzar una pantalla en lugar de una página</string>
     <string name="show_scroll_handle_page_count_title">Mostrar conteo de páginas en el controlador de desplazamiento</string>
     <string name="show_scroll_handle_page_count_summary">Mostrar el controlador de desplazamiento como página actual/total de páginas en lugar de solo página actual.</string>
     <string name="show_app_bar_page_count_title">Mostrar Número de Página en la Barra de Herramientas</string>

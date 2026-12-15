@@ -91,11 +91,9 @@ class SettingsSwitchesTest : SettingsTestCase() {
     @TestId("SET-17")
     fun theControlSwitchesPersistTheInputAndStartupChoices() {
         launchSettingsOn(SettingsPage.CUSTOMIZE_CONTROLS).use {
-            flip(R.string.turn_page_by_volume_buttons_title, true)
             flip(R.string.turn_page_by_mouse_buttons_title, false)
             flip(R.string.auto_full_screen, true)
 
-            SettingsPrefs.awaitBoolean(Preferences.turnPageByVolumeButtonsKey, true)
             SettingsPrefs.awaitBoolean(Preferences.turnPageByMouseButtonsKey, false)
             SettingsPrefs.awaitBoolean(Preferences.autoFullScreenKey, true)
         }

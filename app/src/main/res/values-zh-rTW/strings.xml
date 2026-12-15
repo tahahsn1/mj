@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">應用程式圖示與藍寶石</string>
     <string name="whats_new_app_icon_body">在設定中用應用程式圖示選擇舊版 MJ PDF 圖示，並試試新的藍寶石配色主題。</string>
     <string name="whats_new_more_controls_title">更多控制</string>
-    <string name="whats_new_more_controls_body">用音量鍵按螢幕捲動每按一次移動一螢幕，儲存副本加入全螢幕按鈕，備份會直接存到你選的資料夾。</string>
+    <string name="whats_new_more_controls_body">音量鍵可按螢幕捲動，每按一次移動一螢幕，另存副本加入全螢幕按鈕，備份會直接存到你選的資料夾。</string>
     <string name="whats_new_update_fixes_title">修正</string>
     <string name="whats_new_update_fixes_body">在超長 PDF 使用隱藏邊距後、列印損壞的檔案時，或小米手機的文字模式選取選單，都不再當機。複製中文文字與韓文搜尋標記也修好了。</string>
     <string name="whats_new_section_look">全新風貌</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">快速滑動以直接跳到下一頁</string>
     <string name="scroll_handle_page_steps_title">捲動控制按頁移動</string>
     <string name="scroll_handle_page_steps_summary">拖曳捲動控制時每次移動一整頁，並在每頁保持相同位置。</string>
+    <string name="volume_buttons_title">音量鍵</string>
+    <string name="volume_buttons_summary">閱讀時音量鍵的功能。</string>
+    <string name="volume_buttons_off">關閉</string>
+    <string name="volume_buttons_off_brief">調整音量</string>
+    <string name="volume_buttons_turn_pages">翻頁</string>
+    <string name="volume_buttons_turn_pages_brief">按一下翻一頁</string>
+    <string name="volume_buttons_scroll_by_screen">按螢幕捲動</string>
+    <string name="volume_buttons_scroll_by_screen_brief">按一下捲一螢幕</string>
     <string name="turn_page_by_mouse_buttons_title">用滑鼠按鈕翻頁</string>
     <string name="turn_page_by_mouse_buttons_summary">滑鼠的上一頁／下一頁按鈕可用來翻頁。關閉時，滑鼠的返回按鈕會關閉閱讀器。</string>
     <string name="browser_scroll_mode_title">類瀏覽器捲動</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">已選取的文字</string>
     <string name="copy_page_text">複製頁面文字</string>
     <string name="page_text_too_large">此頁面的文字過多，無法擷取。</string>
-    <string name="turn_page_by_volume_buttons_title">用音量鍵翻頁</string>
-    <string name="turn_page_by_volume_buttons_summary">使用實體音量鍵前往下一頁或上一頁</string>
-    <string name="volume_buttons_scroll_by_screen_title">用音量鍵按螢幕捲動</string>
-    <string name="volume_buttons_scroll_by_screen_summary">每次移動一螢幕而不是一頁</string>
     <string name="show_scroll_handle_page_count_title">在捲動控制中顯示頁數</string>
     <string name="show_scroll_handle_page_count_summary">將捲動控制顯示為「目前頁碼/總頁數」，而非僅顯示目前頁碼。</string>
     <string name="show_app_bar_page_count_title">在工具列中顯示頁碼</string>
