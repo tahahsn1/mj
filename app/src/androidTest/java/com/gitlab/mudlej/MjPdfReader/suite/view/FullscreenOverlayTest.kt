@@ -8,6 +8,8 @@ import android.view.View
 import androidx.test.runner.lifecycle.Stage
 import com.gitlab.mudlej.MjPdfReader.suite.core.ActivityWatcher
 import com.gitlab.mudlej.MjPdfReader.suite.actions.FullScreenOverlay
+import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationDialogs
+import com.gitlab.mudlej.MjPdfReader.suite.annotations.AnnotationDump
 import com.gitlab.mudlej.MjPdfReader.ui.reader.MainActivity
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -343,6 +345,32 @@ class FullscreenOverlayTest : ViewTestCase() {
         }
     }
 
+    @Test
+    @TestId("VIEW-86")
+    @TestDuration(DurationCategory.NORMAL)
+    fun addNoteFromTheOverlayPlacesANoteAndStaysInFullscreen() {
+        seedLongOverlayDelay()
+        SettingsSeeder.seed(
+            Preferences.fullScreenOverlayActionsKey,
+            ConfigurableAction.defaultFullScreenOverlayActionIds + ConfigurableAction.ADD_NOTE.id,
+        )
+        openReader()
+        enterFullscreenWithOverlay()
+        val addNote = ViewUi.string(R.string.add_note)
+
+        FullScreenOverlay.tap(addNote)
+        AnnotationDialogs.awaitTitle(addNote)
+        AnnotationDialogs.typeIntoEditor(OVERLAY_NOTE_TEXT)
+        AnnotationDialogs.pressPositive()
+
+        val selected = AnnotationDump.awaitSelectedNote()
+        val note = AnnotationDump.awaitNote(selected.page, "the page holds the note added from the overlay") {
+            it.group == selected.group
+        }
+        assertEquals(OVERLAY_NOTE_TEXT, note.text)
+        ViewUi.awaitActionBar(showing = false)
+    }
+
     private fun awaitSearchBarGap(situation: String, expected: Int) {
         Await.untilValue(
             condition = "the search bar sits $expected px below the status bar, the cutout and the toolbar $situation",
@@ -367,5 +395,6 @@ class FullscreenOverlayTest : ViewTestCase() {
         const val BRISK_SCROLL_SPEED = 60
         const val FIRST_PAGE_PERCENTAGE = 5
         const val NORMAL_DOCUMENT_TITLE = "normal"
+        const val OVERLAY_NOTE_TEXT = "A note from full screen"
     }
 }
