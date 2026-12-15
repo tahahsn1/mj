@@ -60,7 +60,7 @@
     <string name="whats_new_app_icon_title">App Icon and Sapphire</string>
     <string name="whats_new_app_icon_body">Choose an earlier MJ PDF icon with App Icon in Settings, and try the new Sapphire Color Theme.</string>
     <string name="whats_new_more_controls_title">More controls</string>
-    <string name="whats_new_more_controls_body">Volume Buttons Scroll by Screen moves one screen per press, Save a Copy joins the Full Screen Buttons, and backups go straight into the folder you pick.</string>
+    <string name="whats_new_more_controls_body">Volume Buttons can scroll one screen per press, Save a Copy joins the Full Screen Buttons, and backups go straight into the folder you pick.</string>
     <string name="whats_new_update_fixes_title">Fixes</string>
     <string name="whats_new_update_fixes_body">No more crashes after Hide Margins on very long PDFs, when printing damaged files, or in the Text Mode selection menu on Xiaomi phones. Copied Chinese text and Korean search marks are fixed too.</string>
     <string name="whats_new_section_reading">Reading</string>
@@ -767,10 +767,14 @@
     <string name="selected_text">Selected Text</string>
     <string name="copy_page_text">Page Text</string>
     <string name="page_text_too_large">This page holds too much text to extract.</string>
-    <string name="turn_page_by_volume_buttons_title">Turn Pages by Volume Buttons</string>
-    <string name="turn_page_by_volume_buttons_summary">Go to the next or previous page using the physical volume buttons</string>
-    <string name="volume_buttons_scroll_by_screen_title">Volume Buttons Scroll by Screen</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Move one screen instead of one page</string>
+    <string name="volume_buttons_title">Volume Buttons</string>
+    <string name="volume_buttons_summary">What the volume buttons do while reading.</string>
+    <string name="volume_buttons_off">Off</string>
+    <string name="volume_buttons_off_brief">Change the volume</string>
+    <string name="volume_buttons_turn_pages">Turn Pages</string>
+    <string name="volume_buttons_turn_pages_brief">One page per press</string>
+    <string name="volume_buttons_scroll_by_screen">Scroll by Screen</string>
+    <string name="volume_buttons_scroll_by_screen_brief">One screen per press</string>
     <string name="show_scroll_handle_page_count_title">Show Page Count in Scroll Handle</string>
     <string name="show_scroll_handle_page_count_summary">Show the scroll handle as current page/total pages instead of current page only.</string>
     <string name="show_app_bar_page_count_title">Show Page Number in Toolbar</string>

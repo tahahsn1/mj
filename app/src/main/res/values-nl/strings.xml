@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">App-pictogram en Saffier</string>
     <string name="whats_new_app_icon_body">Kies een ouder MJ PDF-pictogram via App-pictogram in Instellingen, en probeer het nieuwe kleurthema Saffier.</string>
     <string name="whats_new_more_controls_title">Meer bediening</string>
-    <string name="whats_new_more_controls_body">Scrollen per scherm met volumeknoppen gaat één scherm per keer, Een kopie opslaan staat nu bij de knoppen voor Volledig scherm, en back-ups gaan meteen naar de map die je kiest.</string>
+    <string name="whats_new_more_controls_body">Met Volumeknoppen kun je één scherm per keer scrollen, Een kopie opslaan staat nu bij de knoppen voor Volledig scherm, en back-ups gaan meteen naar de map die je kiest.</string>
     <string name="whats_new_update_fixes_title">Oplossingen</string>
     <string name="whats_new_update_fixes_body">Geen crashes meer na Marges verbergen bij heel lange PDF\'s, bij het afdrukken van beschadigde bestanden of in het selectiemenu van Tekstmodus op Xiaomi-telefoons. Gekopieerde Chinese tekst en Koreaanse zoekmarkeringen zijn ook gerepareerd.</string>
     <string name="whats_new_section_look">Een nieuwe look</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Met een snelle veeg direct naar de volgende pagina gaan</string>
     <string name="scroll_handle_page_steps_title">Bladergreep per pagina</string>
     <string name="scroll_handle_page_steps_summary">Sleep de bladergreep om telkens een hele pagina te verspringen, op dezelfde plek op elke pagina.</string>
+    <string name="volume_buttons_title">Volumeknoppen</string>
+    <string name="volume_buttons_summary">Wat de volumeknoppen doen tijdens het lezen.</string>
+    <string name="volume_buttons_off">Uit</string>
+    <string name="volume_buttons_off_brief">Volume wijzigen</string>
+    <string name="volume_buttons_turn_pages">Bladzijden omslaan</string>
+    <string name="volume_buttons_turn_pages_brief">Eén pagina per keer</string>
+    <string name="volume_buttons_scroll_by_screen">Scrollen per scherm</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Eén scherm per keer</string>
     <string name="turn_page_by_mouse_buttons_title">Pagina\'s omslaan met muisknoppen</string>
     <string name="turn_page_by_mouse_buttons_summary">De terug- en vooruitknop van de muis wisselen van pagina. Indien uitgeschakeld sluit de terugknop van de muis de lezer.</string>
     <string name="browser_scroll_mode_title">Bladeren zoals in een browser</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Geselecteerde tekst</string>
     <string name="copy_page_text">Paginatekst kopiëren</string>
     <string name="page_text_too_large">Deze pagina bevat te veel tekst om te extraheren.</string>
-    <string name="turn_page_by_volume_buttons_title">Bladzijde omslaan met volumeknoppen</string>
-    <string name="turn_page_by_volume_buttons_summary">Ga naar de volgende of vorige pagina met de volumeknoppen</string>
-    <string name="volume_buttons_scroll_by_screen_title">Scrollen per scherm met volumeknoppen</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Eén scherm verplaatsen in plaats van één pagina</string>
     <string name="show_scroll_handle_page_count_title">Aantal pagina\'s tonen in bladergreep</string>
     <string name="show_scroll_handle_page_count_summary">Toon de bladergreep als huidige pagina/totaal aantal pagina\'s in plaats van alleen de huidige pagina.</string>
     <string name="show_app_bar_page_count_title">Paginanummer tonen in werkbalk</string>

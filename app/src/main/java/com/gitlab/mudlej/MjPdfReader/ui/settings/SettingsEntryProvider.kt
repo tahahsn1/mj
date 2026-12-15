@@ -346,22 +346,14 @@ internal class SettingsEntryProvider(
             shortMenuActionsEntry(),
             bottomBarEntry(),
             fullScreenButtonsEntry(),
-            switchEntry(
+            SettingEntry(
                 page = SettingsPage.CUSTOMIZE_CONTROLS,
-                titleRes = R.string.turn_page_by_volume_buttons_title,
-                key = Preferences.turnPageByVolumeButtonsKey,
-                defaultValue = Preferences.turnPageByVolumeButtonsDefault,
-                summaryRes = R.string.turn_page_by_volume_buttons_summary,
-                keywords = listOf("volume", "buttons", "page turn"),
-            ),
-            switchEntry(
-                page = SettingsPage.CUSTOMIZE_CONTROLS,
-                titleRes = R.string.volume_buttons_scroll_by_screen_title,
-                key = Preferences.volumeButtonsScrollByScreenKey,
-                defaultValue = Preferences.volumeButtonsScrollByScreenDefault,
-                summaryRes = R.string.volume_buttons_scroll_by_screen_summary,
-                keywords = listOf("volume", "buttons", "scroll", "screen", "e-ink"),
-            ),
+                titleRes = R.string.volume_buttons_title,
+                summaryRes = R.string.volume_buttons_summary,
+                keywords = listOf("volume", "buttons", "page turn", "scroll", "screen", "e-ink"),
+            ) { breadcrumb ->
+                volumeButtonsPreference(breadcrumb)
+            },
             switchEntry(
                 page = SettingsPage.CUSTOMIZE_CONTROLS,
                 titleRes = R.string.turn_page_by_mouse_buttons_title,

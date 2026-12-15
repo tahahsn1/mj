@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Значок застосунку та Сапфір</string>
     <string name="whats_new_app_icon_body">Виберіть попередній значок MJ PDF у Налаштуваннях, а також спробуйте нову Кольорову тему Сапфір.</string>
     <string name="whats_new_more_controls_title">Більше керування</string>
-    <string name="whats_new_more_controls_body">Прокручувати кнопками гучності екранами переміщує на один екран за натискання, Зберегти копію додано до кнопок на весь екран, а резервні копії одразу зберігаються в обраній теці.</string>
+    <string name="whats_new_more_controls_body">Кнопки гучності прокручують екранами на одне натискання, Зберегти копію додано до кнопок на весь екран, а резервні копії одразу зберігаються в обраній теці.</string>
     <string name="whats_new_update_fixes_title">Виправлення</string>
     <string name="whats_new_update_fixes_body">Більше немає збоїв після Приховати поля у дуже довгих PDF, під час друку пошкоджених файлів чи в меню вибору Текстового режиму на телефонах Xiaomi. Також виправлено копіювання китайського тексту та позначки пошуку корейською.</string>
     <string name="whats_new_section_look">Новий вигляд</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Швидко змахніть, щоб одразу перейти до наступної сторінки.</string>
     <string name="scroll_handle_page_steps_title">Повзунок гортання по сторінках</string>
     <string name="scroll_handle_page_steps_summary">Перетягування повзунка гортання переміщує на цілу сторінку за раз і зберігає те саме місце на кожній сторінці.</string>
+    <string name="volume_buttons_title">Кнопки гучності</string>
+    <string name="volume_buttons_summary">Що роблять кнопки гучності під час читання.</string>
+    <string name="volume_buttons_off">Вимкнено</string>
+    <string name="volume_buttons_off_brief">Змінювати гучність</string>
+    <string name="volume_buttons_turn_pages">Гортати сторінки</string>
+    <string name="volume_buttons_turn_pages_brief">Одна сторінка за натискання</string>
+    <string name="volume_buttons_scroll_by_screen">Прокручувати екранами</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Один екран за натискання</string>
     <string name="turn_page_by_mouse_buttons_title">Гортати сторінки кнопками миші</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки миші «назад» і «вперед» гортають сторінки. Якщо цю функцію вимкнено, кнопка «назад» закриває переглядач.</string>
     <string name="browser_scroll_mode_title">Гортання як у у браузері</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Виділений текст</string>
     <string name="copy_page_text">Витягнути текст</string>
     <string name="page_text_too_large">На цій сторінці забагато тексту, щоб його витягнути.</string>
-    <string name="turn_page_by_volume_buttons_title">Гортати сторінки кнопками гучності</string>
-    <string name="turn_page_by_volume_buttons_summary">Гортайте сторінки фізичними кнопками гучності.</string>
-    <string name="volume_buttons_scroll_by_screen_title">Прокручувати кнопками гучності екранами</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Переміщайтеся на один екран замість однієї сторінки</string>
     <string name="show_scroll_handle_page_count_title">Показувати кількість сторінок у повзунку гортання</string>
     <string name="show_scroll_handle_page_count_summary">Змінити вигляд маркера гортання: показувати номер сторінки разом із загальною кількістю.</string>
     <string name="show_app_bar_page_count_title">Показувати номер сторінки в панелі застосунку</string>

@@ -63,7 +63,7 @@
     <string name="whats_new_app_icon_title">アプリアイコンとサファイア</string>
     <string name="whats_new_app_icon_body">設定のアプリアイコンで以前の MJ PDF アイコンを選べます。新しいサファイアのカラーテーマもお試しください。</string>
     <string name="whats_new_more_controls_title">操作の追加</string>
-    <string name="whats_new_more_controls_body">音量ボタンで画面単位にスクロールは1回押すごとに1画面分移動します。全画面表示のボタンにコピーを保存が加わり、バックアップは選んだフォルダーに直接保存されます。</string>
+    <string name="whats_new_more_controls_body">音量ボタンでは1回押すごとに1画面分スクロールできます。全画面表示のボタンにコピーを保存が加わり、バックアップは選んだフォルダーに直接保存されます。</string>
     <string name="whats_new_update_fixes_title">修正</string>
     <string name="whats_new_update_fixes_body">非常に長い PDF で余白を非表示にした後や、破損したファイルの印刷時、Xiaomi の端末でのテキストモードの選択メニューでクラッシュしなくなりました。コピーした中国語の文字と韓国語の検索マークも修正しました。</string>
     <string name="whats_new_section_look">新しいデザイン</string>
@@ -464,6 +464,14 @@
     <string name="fling_summary">すばやくスワイプすると、次または前のページに移動します。</string>
     <string name="scroll_handle_page_steps_title">スクロールハンドルをページ単位で移動</string>
     <string name="scroll_handle_page_steps_summary">スクロールハンドルをドラッグすると1ページずつ移動し、各ページで同じ位置を保ちます。</string>
+    <string name="volume_buttons_title">音量ボタン</string>
+    <string name="volume_buttons_summary">読書中に音量ボタンで行う操作です。</string>
+    <string name="volume_buttons_off">オフ</string>
+    <string name="volume_buttons_off_brief">音量を変更</string>
+    <string name="volume_buttons_turn_pages">ページめくり</string>
+    <string name="volume_buttons_turn_pages_brief">1回押すごとに1ページ</string>
+    <string name="volume_buttons_scroll_by_screen">画面スクロール</string>
+    <string name="volume_buttons_scroll_by_screen_brief">1回押すごとに1画面</string>
     <string name="turn_page_by_mouse_buttons_title">マウスのボタンでページをめくる</string>
     <string name="turn_page_by_mouse_buttons_summary">マウスの戻る・進むボタンでページを移動します。オフの場合、マウスの戻るボタンでビューアーを閉じます。</string>
     <string name="browser_scroll_mode_title">ブラウザーのようにスクロール</string>
@@ -730,10 +738,6 @@
     <string name="selected_text">選択したテキスト</string>
     <string name="copy_page_text">ページのテキスト</string>
     <string name="page_text_too_large">このページはテキスト量が多すぎるため、抽出できません。</string>
-    <string name="turn_page_by_volume_buttons_title">音量ボタンでページをめくる</string>
-    <string name="turn_page_by_volume_buttons_summary">端末の音量ボタンで次のページや前のページに移動します</string>
-    <string name="volume_buttons_scroll_by_screen_title">音量ボタンで画面単位にスクロール</string>
-    <string name="volume_buttons_scroll_by_screen_summary">1ページの代わりに1画面ずつ移動します</string>
     <string name="show_scroll_handle_page_count_title">スクロールハンドルに総ページ数を表示</string>
     <string name="show_scroll_handle_page_count_summary">スクロールハンドルに、現在のページ番号だけでなく「現在のページ / 総ページ数」を表示します。</string>
     <string name="show_app_bar_page_count_title">ツールバーにページ番号を表示</string>

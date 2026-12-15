@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Icona app e Zaffiro</string>
     <string name="whats_new_app_icon_body">Scegli una delle icone MJ PDF precedenti con Icona app nelle Impostazioni, e prova il nuovo Tema colore Zaffiro.</string>
     <string name="whats_new_more_controls_title">Più controlli</string>
-    <string name="whats_new_more_controls_body">Scorri per schermate con i pulsanti del volume avanza di una schermata a ogni pressione, Salva copia si aggiunge ai pulsanti di Schermo intero e i backup vanno direttamente nella cartella che scegli.</string>
+    <string name="whats_new_more_controls_body">I pulsanti del volume possono scorrere di una schermata a ogni pressione, Salva copia si aggiunge ai pulsanti di Schermo intero e i backup vanno direttamente nella cartella che scegli.</string>
     <string name="whats_new_update_fixes_title">Correzioni</string>
     <string name="whats_new_update_fixes_body">Niente più arresti anomali dopo Nascondi margini su PDF molto lunghi, durante la stampa di file danneggiati o nel menu di selezione della Modalità testo sui telefoni Xiaomi. Corretti anche il testo cinese copiato e i segni di ricerca in coreano.</string>
     <string name="whats_new_section_look">Un nuovo aspetto</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Esegui un rapido scorrimento per passare direttamente alla pagina successiva</string>
     <string name="scroll_handle_page_steps_title">Cursore di scorrimento a pagine intere</string>
     <string name="scroll_handle_page_steps_summary">Trascina il cursore di scorrimento per spostarti di una pagina intera alla volta, mantenendo lo stesso punto su ogni pagina.</string>
+    <string name="volume_buttons_title">Pulsanti del volume</string>
+    <string name="volume_buttons_summary">Cosa fanno i pulsanti del volume durante la lettura.</string>
+    <string name="volume_buttons_off">Disattivato</string>
+    <string name="volume_buttons_off_brief">Cambia il volume</string>
+    <string name="volume_buttons_turn_pages">Gira pagina</string>
+    <string name="volume_buttons_turn_pages_brief">Una pagina a pressione</string>
+    <string name="volume_buttons_scroll_by_screen">Scorri per schermate</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Una schermata a pressione</string>
     <string name="turn_page_by_mouse_buttons_title">Cambia pagina con i pulsanti del mouse</string>
     <string name="turn_page_by_mouse_buttons_summary">I pulsanti avanti e indietro del mouse cambiano pagina. Se disattivata, il pulsante indietro del mouse chiude il lettore.</string>
     <string name="browser_scroll_mode_title">Scorrimento in stile browser</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Testo selezionato</string>
     <string name="copy_page_text">Copia il testo della pagina</string>
     <string name="page_text_too_large">Questa pagina contiene troppo testo per essere estratto.</string>
-    <string name="turn_page_by_volume_buttons_title">Gira pagina con i pulsanti del volume</string>
-    <string name="turn_page_by_volume_buttons_summary">Passare alla pagina successiva o precedente utilizzando i pulsanti fisici del volume</string>
-    <string name="volume_buttons_scroll_by_screen_title">Scorri per schermate con i pulsanti del volume</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Spostarsi di una schermata invece di una pagina</string>
     <string name="show_scroll_handle_page_count_title">Mostra conteggio pagine nel cursore di scorrimento</string>
     <string name="show_scroll_handle_page_count_summary">Mostra il cursore di scorrimento come pagina corrente/totale pagine invece che solo pagina corrente.</string>
     <string name="show_app_bar_page_count_title">Mostra numero di pagina nella barra degli strumenti</string>

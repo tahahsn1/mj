@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">أيقونة التطبيق وياقوت أزرق</string>
     <string name="whats_new_app_icon_body">اختر أيقونة MJ PDF السابقة من أيقونة التطبيق في الإعدادات، وجرب سمة الألوان الجديدة ياقوت أزرق.</string>
     <string name="whats_new_more_controls_title">المزيد من أدوات التحكم</string>
-    <string name="whats_new_more_controls_body">يحرك التمرير بأزرار الصوت بمقدار شاشة شاشة واحدة لكل ضغطة، وينضم حفظ نسخة إلى أزرار شاشة كاملة، وتحفظ النسخ الاحتياطية مباشرة في المجلد الذي تختاره.</string>
+    <string name="whats_new_more_controls_body">تستطيع أزرار الصوت التمرير بمقدار شاشة واحدة لكل ضغطة، وينضم حفظ نسخة إلى أزرار شاشة كاملة، وتحفظ النسخ الاحتياطية مباشرة في المجلد الذي تختاره.</string>
     <string name="whats_new_update_fixes_title">إصلاحات</string>
     <string name="whats_new_update_fixes_body">لا مزيد من الأعطال بعد إخفاء الهوامش في ملفات PDF الطويلة جدًا، أو عند طباعة ملفات تالفة، أو في قائمة تحديد وضع النص على هواتف شاومي. كما أُصلح النص الصيني المنسوخ وعلامات البحث الكورية.</string>
     <string name="whats_new_section_look">مظهر جديد</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">الانتقال للصفحة التالية أو السابقة بحركة بسيطة</string>
     <string name="scroll_handle_page_steps_title">تحريك مقبض التمرير صفحةً صفحة</string>
     <string name="scroll_handle_page_steps_summary">اسحب مقبض التمرير للانتقال صفحة كاملة في كل مرة مع الحفاظ على الموضع نفسه في كل صفحة.</string>
+    <string name="volume_buttons_title">أزرار الصوت</string>
+    <string name="volume_buttons_summary">ما تفعله أزرار الصوت أثناء القراءة.</string>
+    <string name="volume_buttons_off">إيقاف</string>
+    <string name="volume_buttons_off_brief">تغيير الصوت</string>
+    <string name="volume_buttons_turn_pages">تقليب الصفحات</string>
+    <string name="volume_buttons_turn_pages_brief">صفحة لكل ضغطة</string>
+    <string name="volume_buttons_scroll_by_screen">التمرير بمقدار شاشة</string>
+    <string name="volume_buttons_scroll_by_screen_brief">شاشة لكل ضغطة</string>
     <string name="turn_page_by_mouse_buttons_title">تقليب الصفحات بأزرار الماوس</string>
     <string name="turn_page_by_mouse_buttons_summary">يغيّر زرا الرجوع والتقدم في الماوس الصفحات. عند الإيقاف، يغلق زر الرجوع في الماوس القارئ.</string>
     <string name="browser_scroll_mode_title">التمرير على طريقة المتصفح</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">النص المحدد</string>
     <string name="copy_page_text">نسخ نص الصفحة</string>
     <string name="page_text_too_large">تحتوي هذه الصفحة على نص أكثر من أن يُستخرج.</string>
-    <string name="turn_page_by_volume_buttons_title">تقليب الصفحات باستخدام أزرار الصوت</string>
-    <string name="turn_page_by_volume_buttons_summary">الانتقال إلى الصفحة التالية أو السابقة باستخدام أزرار الصوت على جانب الهاتف</string>
-    <string name="volume_buttons_scroll_by_screen_title">التمرير بأزرار الصوت بمقدار شاشة</string>
-    <string name="volume_buttons_scroll_by_screen_summary">التحرك بمقدار شاشة واحدة بدلًا من صفحة واحدة</string>
     <string name="show_scroll_handle_page_count_title">عرض عدد الصفحات في مقبض التمرير</string>
     <string name="show_scroll_handle_page_count_summary">عرض مقبض التمرير كصفحة حالية/إجمالي الصفحات بدلًا من الصفحة الحالية فقط.</string>
     <string name="show_app_bar_page_count_title">إظهار رقم الصفحة في شريط الأدوات</string>

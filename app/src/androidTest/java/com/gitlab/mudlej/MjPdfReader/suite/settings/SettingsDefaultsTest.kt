@@ -63,7 +63,10 @@ class SettingsDefaultsTest : SettingsTestCase() {
 
             openPageAndAssert(SettingsPage.CUSTOMIZE_CONTROLS) {
                 assertSwitch(R.string.open_full_menu, false)
-                assertSwitch(R.string.turn_page_by_volume_buttons_title, false)
+                assertSummaryStartsWith(
+                    R.string.volume_buttons_title,
+                    SettingsStrings.of(R.string.volume_buttons_off),
+                )
                 assertSwitch(R.string.turn_page_by_mouse_buttons_title, true)
                 assertSwitch(R.string.auto_full_screen, false)
                 assertSummary(R.string.hide_delay_title, SettingsStrings.hideDelayLabel(Preferences.hideDelayDefault))

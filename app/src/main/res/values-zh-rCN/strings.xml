@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">应用图标和蓝宝石</string>
     <string name="whats_new_app_icon_body">在设置里用应用图标选择旧的 MJ PDF 图标，还可以试试新的蓝宝石配色主题。</string>
     <string name="whats_new_more_controls_title">更多控制</string>
-    <string name="whats_new_more_controls_body">使用音量键按屏滚动时，每按一次移动一屏，保存副本加入了全屏按钮，备份会直接存入你选择的文件夹。</string>
+    <string name="whats_new_more_controls_body">音量键可以每次按屏滚动一屏，保存副本加入了全屏按钮，备份会直接存入你选择的文件夹。</string>
     <string name="whats_new_update_fixes_title">修复</string>
     <string name="whats_new_update_fixes_body">修复了超长 PDF 使用隐藏页边距后、打印损坏文件时，以及小米手机文字模式选择菜单中的崩溃。复制中文文字和韩文搜索标记的问题也已修复。</string>
     <string name="whats_new_section_look">全新外观</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">快速滚动以直接跳转至下一页</string>
     <string name="scroll_handle_page_steps_title">滚动手柄按页移动</string>
     <string name="scroll_handle_page_steps_summary">拖动滚动手柄时每次移动一整页，并在每页保持相同位置。</string>
+    <string name="volume_buttons_title">音量键</string>
+    <string name="volume_buttons_summary">阅读时音量键的作用。</string>
+    <string name="volume_buttons_off">关闭</string>
+    <string name="volume_buttons_off_brief">照常调节音量</string>
+    <string name="volume_buttons_turn_pages">翻页</string>
+    <string name="volume_buttons_turn_pages_brief">每次一页</string>
+    <string name="volume_buttons_scroll_by_screen">按屏滚动</string>
+    <string name="volume_buttons_scroll_by_screen_brief">每次一屏</string>
     <string name="turn_page_by_mouse_buttons_title">使用鼠标按钮翻页</string>
     <string name="turn_page_by_mouse_buttons_summary">鼠标的前进和后退按钮用于翻页。关闭时，鼠标后退按钮将关闭阅读器。</string>
     <string name="browser_scroll_mode_title">类浏览器滚动</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">选中的文字</string>
     <string name="copy_page_text">复制页面文字</string>
     <string name="page_text_too_large">此页面的文字过多，无法提取。</string>
-    <string name="turn_page_by_volume_buttons_title">使用音量键翻页</string>
-    <string name="turn_page_by_volume_buttons_summary">使用实体音量键前往下一页或上一页</string>
-    <string name="volume_buttons_scroll_by_screen_title">使用音量键按屏滚动</string>
-    <string name="volume_buttons_scroll_by_screen_summary">每次移动一屏而不是一页</string>
     <string name="show_scroll_handle_page_count_title">在滚动手柄中显示页数</string>
     <string name="show_scroll_handle_page_count_summary">让滚动手柄显示为当前页/总页数，而不仅仅是当前页。</string>
     <string name="show_app_bar_page_count_title">在工具栏中显示页码</string>
