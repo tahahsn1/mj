@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">App-Symbol und Saphir</string>
     <string name="whats_new_app_icon_body">Wähle unter Einstellungen mit App-Symbol ein früheres MJ PDF Symbol, und probiere das neue Farbthema Saphir aus.</string>
     <string name="whats_new_more_controls_title">Mehr Steuerung</string>
-    <string name="whats_new_more_controls_body">Mit Lautstärketasten bildschirmweise scrollen bewegt sich pro Tastendruck um einen Bildschirm, Speichern tritt zu den Vollbild-Schaltflächen hinzu, und Sicherungen landen direkt im gewählten Ordner.</string>
+    <string name="whats_new_more_controls_body">Lautstärketasten können pro Tastendruck einen Bildschirm scrollen, Speichern tritt zu den Vollbild-Schaltflächen hinzu, und Sicherungen landen direkt im gewählten Ordner.</string>
     <string name="whats_new_update_fixes_title">Fehlerbehebungen</string>
     <string name="whats_new_update_fixes_body">Keine Abstürze mehr nach Ränder ausblenden bei sehr langen PDFs, beim Drucken beschädigter Dateien oder im Auswahlmenü des Textmodus auf Xiaomi-Handys. Kopierter chinesischer Text und koreanische Suchmarkierungen sind ebenfalls repariert.</string>
     <string name="whats_new_section_look">Ein neues Aussehen</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Führe eine schnelle Wischbewegung aus, um direkt zur nächsten Seite zu springen</string>
     <string name="scroll_handle_page_steps_title">Scroll-Handle springt seitenweise</string>
     <string name="scroll_handle_page_steps_summary">Beim Ziehen des Scroll-Handles jeweils um eine ganze Seite springen und dieselbe Stelle auf jeder Seite beibehalten.</string>
+    <string name="volume_buttons_title">Lautstärketasten</string>
+    <string name="volume_buttons_summary">Was die Lautstärketasten beim Lesen tun.</string>
+    <string name="volume_buttons_off">Aus</string>
+    <string name="volume_buttons_off_brief">Lautstärke ändern</string>
+    <string name="volume_buttons_turn_pages">Seite umblättern</string>
+    <string name="volume_buttons_turn_pages_brief">Eine Seite pro Druck</string>
+    <string name="volume_buttons_scroll_by_screen">Bildschirm scrollen</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Ein Bildschirm pro Druck</string>
     <string name="turn_page_by_mouse_buttons_title">Seiten mit Maustasten umblättern</string>
     <string name="turn_page_by_mouse_buttons_summary">Die Zurück- und Vorwärtstasten der Maus wechseln die Seite. Wenn deaktiviert, schließt die Zurück-Taste der Maus den Reader.</string>
     <string name="browser_scroll_mode_title">Browserartiges Scrollen</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Ausgewählter Text</string>
     <string name="copy_page_text">Seitentext kopieren</string>
     <string name="page_text_too_large">Diese Seite enthält zu viel Text zum Extrahieren.</string>
-    <string name="turn_page_by_volume_buttons_title">Seite mit Lautstärketasten umblättern</string>
-    <string name="turn_page_by_volume_buttons_summary">Mit den physischen Lautstärketasten zur nächsten oder vorherigen Seite gehen</string>
-    <string name="volume_buttons_scroll_by_screen_title">Mit Lautstärketasten bildschirmweise scrollen</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Um einen Bildschirm statt eine Seite bewegen</string>
     <string name="show_scroll_handle_page_count_title">Seitenanzahl im Scroll-Handle anzeigen</string>
     <string name="show_scroll_handle_page_count_summary">Scroll-Handle als aktuelle Seite/Gesamtseiten statt nur aktuelle Seite anzeigen.</string>
     <string name="show_app_bar_page_count_title">Seitenzahl in der Symbolleiste anzeigen</string>

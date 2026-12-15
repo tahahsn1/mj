@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Значок приложения и Сапфир</string>
     <string name="whats_new_app_icon_body">Выберите прежний значок MJ PDF в настройке «Значок приложения» и попробуйте новую цветовую тему «Сапфир».</string>
     <string name="whats_new_more_controls_title">Больше управления</string>
-    <string name="whats_new_more_controls_body">Прокрутка кнопками громкости экранами листает на один экран за нажатие, «Сохранить копию» появилась в кнопках полного экрана, а резервные копии сохраняются сразу в выбранную папку.</string>
+    <string name="whats_new_more_controls_body">Кнопки громкости прокручивают на один экран за нажатие, «Сохранить копию» появилась в кнопках полного экрана, а резервные копии сохраняются сразу в выбранную папку.</string>
     <string name="whats_new_update_fixes_title">Исправления</string>
     <string name="whats_new_update_fixes_body">Больше никаких сбоев после скрытия полей в очень длинных PDF, при печати повреждённых файлов и в меню выделения текстового режима на телефонах Xiaomi. Также исправлены копирование китайского текста и метки поиска на корейском.</string>
     <string name="whats_new_section_look">Новый вид</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Выполните быстрый свайп для перехода непосредственно на следующую страницу</string>
     <string name="scroll_handle_page_steps_title">Ползунок прокрутки по страницам</string>
     <string name="scroll_handle_page_steps_summary">Перетаскивание ползунка прокрутки перемещает на целую страницу за раз, сохраняя то же место на каждой странице.</string>
+    <string name="volume_buttons_title">Кнопки громкости</string>
+    <string name="volume_buttons_summary">Что делают кнопки громкости при чтении.</string>
+    <string name="volume_buttons_off">Выключено</string>
+    <string name="volume_buttons_off_brief">Менять громкость</string>
+    <string name="volume_buttons_turn_pages">Листать страницы</string>
+    <string name="volume_buttons_turn_pages_brief">Одна страница за нажатие</string>
+    <string name="volume_buttons_scroll_by_screen">Прокрутка экранами</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Один экран за нажатие</string>
     <string name="turn_page_by_mouse_buttons_title">Листать страницы кнопками мыши</string>
     <string name="turn_page_by_mouse_buttons_summary">Кнопки мыши «назад» и «вперёд» переключают страницы. Когда отключено, кнопка «назад» мыши закрывает читалку.</string>
     <string name="browser_scroll_mode_title">Прокрутка как в браузере</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Выделенный текст</string>
     <string name="copy_page_text">Копировать текст страницы</string>
     <string name="page_text_too_large">На этой странице слишком много текста для извлечения.</string>
-    <string name="turn_page_by_volume_buttons_title">Листать страницы кнопками громкости</string>
-    <string name="turn_page_by_volume_buttons_summary">Перелистывайте на следующую или предыдущую страницу с помощью физических кнопок громкости</string>
-    <string name="volume_buttons_scroll_by_screen_title">Прокрутка кнопками громкости экранами</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Перемещаться на один экран вместо одной страницы</string>
     <string name="show_scroll_handle_page_count_title">Показывать количество страниц в ползунке прокрутки</string>
     <string name="show_scroll_handle_page_count_summary">Показывать ползунок прокрутки как текущая страница/всего страниц вместо только текущей страницы.</string>
     <string name="show_app_bar_page_count_title">Показывать номер страницы на панели инструментов</string>

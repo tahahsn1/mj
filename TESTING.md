@@ -4,11 +4,11 @@ MJ PDF is tested end to end on real Android, not mocked. The suite drives the ac
 
 ## End to end tests
 
-**1,735 end to end tests** in 389 classes, covering all 14 areas of the app:
+**1,737 end to end tests** in 390 classes, covering all 14 areas of the app:
 
 | Area | Tests | Area | Tests |
 |---|--:|---|--:|
-| History, settings and backup | 230 | Privacy and security | 110 |
+| History, settings and backup | 232 | Privacy and security | 110 |
 | Reader display and gestures | 207 | Reader navigation | 110 |
 | Text mode and selection | 178 | App entry and onboarding | 98 |
 | Home and library | 175 | Rendering and performance | 70 |
@@ -26,7 +26,7 @@ In November 2026, the full suite passed five times in a row on ten emulators, wi
 
 ## Unit tests
 
-**2,122 JVM unit tests** underneath the screens, running in seconds without an emulator: 1,581 for the app, 507 for the viewer library and 34 for the PDFium bindings. They pin the decisions the end to end suite cannot reach one input at a time: page layout and coordinate math, the tile cache and render queue, crop margin detection, the backup codec and import validation, document identity hashing, search snippets, text mode reflow, reader history, settings search and the Arabic text normalization. 57 of them document suspected bugs that await a decision and are skipped until then. See [testing/jvm-tests.md](testing/jvm-tests.md).
+**2,134 JVM unit tests** underneath the screens, running in seconds without an emulator: 1,593 for the app, 507 for the viewer library and 34 for the PDFium bindings. They pin the decisions the end to end suite cannot reach one input at a time: page layout and coordinate math, the tile cache and render queue, crop margin detection, the backup codec and import validation, document identity hashing, search snippets, text mode reflow, reader history, settings search and the Arabic text normalization. 57 of them document suspected bugs that await a decision and are skipped until then. See [testing/jvm-tests.md](testing/jvm-tests.md).
 
 ## More layers
 

@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">ऐप आइकन और नीलम</string>
     <string name="whats_new_app_icon_body">सेटिंग्स में ऐप आइकन से पुराना MJ PDF आइकन चुनें, और नई नीलम कलर थीम आज़माएँ।</string>
     <string name="whats_new_more_controls_title">और कंट्रोल</string>
-    <string name="whats_new_more_controls_body">वॉल्यूम बटन से स्क्रीन भर स्क्रॉल करें हर दबाने पर एक स्क्रीन आगे बढ़ाता है, प्रति सहेजें पूर्ण स्क्रीन बटन में जुड़ गया है, और बैकअप सीधे आपके चुने फ़ोल्डर में जाता है।</string>
+    <string name="whats_new_more_controls_body">वॉल्यूम बटन हर दबाने पर एक स्क्रीन आगे बढ़ा सकते हैं, प्रति सहेजें पूर्ण स्क्रीन बटन में जुड़ गया है, और बैकअप सीधे आपके चुने फ़ोल्डर में जाता है।</string>
     <string name="whats_new_update_fixes_title">सुधार</string>
     <string name="whats_new_update_fixes_body">बहुत लंबी पीडीएफ पर मार्जिन छुपाएँ के बाद, खराब फाइल प्रिंट करते समय, या Xiaomi फोन पर टेक्स्ट मोड के चयन मेन्यू में अब और क्रैश नहीं होंगे। कॉपी किया गया चीनी टेक्स्ट और कोरियाई खोज चिह्न भी ठीक हो गए हैं।</string>
     <string name="whats_new_section_look">नया रूप</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">अगले पृष्ठ पर सीधे जाने के लिए एक तेज़ स्वाइप करें</string>
     <string name="scroll_handle_page_steps_title">स्क्रॉल हैंडल पृष्ठ दर पृष्ठ चले</string>
     <string name="scroll_handle_page_steps_summary">स्क्रॉल हैंडल खींचने पर एक बार में पूरा एक पृष्ठ आगे बढ़ें, हर पृष्ठ पर वही स्थान बना रहे।</string>
+    <string name="volume_buttons_title">वॉल्यूम बटन</string>
+    <string name="volume_buttons_summary">पढ़ते समय वॉल्यूम बटन क्या करें।</string>
+    <string name="volume_buttons_off">बंद</string>
+    <string name="volume_buttons_off_brief">वॉल्यूम बदलें</string>
+    <string name="volume_buttons_turn_pages">पृष्ठ पलटें</string>
+    <string name="volume_buttons_turn_pages_brief">हर दबाने पर एक पृष्ठ</string>
+    <string name="volume_buttons_scroll_by_screen">स्क्रीन भर स्क्रॉल</string>
+    <string name="volume_buttons_scroll_by_screen_brief">हर दबाने पर एक स्क्रीन</string>
     <string name="turn_page_by_mouse_buttons_title">माउस बटन से पेज पलटें</string>
     <string name="turn_page_by_mouse_buttons_summary">माउस के आगे-पीछे के बटन पेज बदलते हैं। बंद होने पर, माउस का बैक बटन रीडर को बंद कर देता है।</string>
     <string name="browser_scroll_mode_title">ब्राउज़र जैसी स्क्रॉलिंग</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">चयनित पाठ</string>
     <string name="copy_page_text">पृष्ठ का पाठ कॉपी करें</string>
     <string name="page_text_too_large">इस पृष्ठ में निकालने के लिए बहुत अधिक पाठ है।</string>
-    <string name="turn_page_by_volume_buttons_title">वॉल्यूम बटन से पृष्ठ पलटें</string>
-    <string name="turn_page_by_volume_buttons_summary">शारीरिक वॉल्यूम बटन का उपयोग करके अगले या पिछले पृष्ठ पर जाएं</string>
-    <string name="volume_buttons_scroll_by_screen_title">वॉल्यूम बटन से स्क्रीन भर स्क्रॉल करें</string>
-    <string name="volume_buttons_scroll_by_screen_summary">एक पृष्ठ के बजाय एक स्क्रीन आगे बढ़ें</string>
     <string name="show_scroll_handle_page_count_title">स्क्रॉल हैंडल में पृष्ठ गणना दिखाएँ</string>
     <string name="show_scroll_handle_page_count_summary">स्क्रॉल हैंडल को केवल वर्तमान पृष्ठ के बजाय वर्तमान पृष्ठ/कुल पृष्ठों के रूप में दिखाएँ।</string>
     <string name="show_app_bar_page_count_title">टूलबार में पेज नंबर दिखाएं</string>

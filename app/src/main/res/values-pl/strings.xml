@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Ikona aplikacji i Szafir</string>
     <string name="whats_new_app_icon_body">Wybierz wcześniejszą ikonę MJ PDF w opcji Ikona aplikacji w Ustawieniach i wypróbuj nowy Motyw kolorystyczny Szafir.</string>
     <string name="whats_new_more_controls_title">Więcej ustawień</string>
-    <string name="whats_new_more_controls_body">Przewijanie przyciskami głośności o ekran przesuwa o jeden ekran na naciśnięcie, Zapisz kopię dołącza do przycisków pełnego ekranu, a kopie zapasowe trafiają prosto do wybranego folderu.</string>
+    <string name="whats_new_more_controls_body">Przyciski głośności mogą przewijać o jeden ekran na naciśnięcie, Zapisz kopię dołącza do przycisków pełnego ekranu, a kopie zapasowe trafiają prosto do wybranego folderu.</string>
     <string name="whats_new_update_fixes_title">Poprawki</string>
     <string name="whats_new_update_fixes_body">Koniec z awariami po Hide Margins w bardzo długich PDF-ach, przy drukowaniu uszkodzonych plików oraz w menu zaznaczania w Trybie tekstowym na telefonach Xiaomi. Naprawiono też kopiowanie chińskiego tekstu i znaki wyszukiwania po koreańsku.</string>
     <string name="whats_new_section_look">Nowy wygląd</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Wykonaj szybkie przesunięcie, aby przejść bezpośrednio do następnej strony</string>
     <string name="scroll_handle_page_steps_title">Uchwyt przewijania skacze o stronę</string>
     <string name="scroll_handle_page_steps_summary">Przeciąganie uchwytu przewijania przesuwa o całą stronę naraz i zachowuje to samo miejsce na każdej stronie.</string>
+    <string name="volume_buttons_title">Przyciski głośności</string>
+    <string name="volume_buttons_summary">Co robią przyciski głośności podczas czytania.</string>
+    <string name="volume_buttons_off">Wyłączone</string>
+    <string name="volume_buttons_off_brief">Zmieniaj głośność</string>
+    <string name="volume_buttons_turn_pages">Przewracaj strony</string>
+    <string name="volume_buttons_turn_pages_brief">Jedna strona na naciśnięcie</string>
+    <string name="volume_buttons_scroll_by_screen">Przewijaj ekran</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Jeden ekran na naciśnięcie</string>
     <string name="turn_page_by_mouse_buttons_title">Przewracaj strony przyciskami myszy</string>
     <string name="turn_page_by_mouse_buttons_summary">Przyciski wstecz i dalej myszy zmieniają strony. Gdy wyłączone, przycisk wstecz myszy zamyka czytnik.</string>
     <string name="browser_scroll_mode_title">Przewijanie jak w przeglądarce</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Zaznaczony tekst</string>
     <string name="copy_page_text">Kopiuj tekst strony</string>
     <string name="page_text_too_large">Ta strona zawiera zbyt dużo tekstu, aby go wyodrębnić.</string>
-    <string name="turn_page_by_volume_buttons_title">Przewracaj strony przyciskami głośności</string>
-    <string name="turn_page_by_volume_buttons_summary">Przejdź do następnej lub poprzedniej strony za pomocą fizycznych przycisków głośności</string>
-    <string name="volume_buttons_scroll_by_screen_title">Przewijanie przyciskami głośności o ekran</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Przesuń o jeden ekran zamiast jednej strony</string>
     <string name="show_scroll_handle_page_count_title">Pokazuj liczbę stron w uchwycie przewijania</string>
     <string name="show_scroll_handle_page_count_summary">Pokazuj uchwyt przewijania jako bieżąca strona/łączna liczba stron zamiast tylko bieżącej strony.</string>
     <string name="show_app_bar_page_count_title">Pokazuj numer strony na pasku narzędzi</string>

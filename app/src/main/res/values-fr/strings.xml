@@ -64,7 +64,7 @@
     <string name="whats_new_app_icon_title">Icône de l\'application et Saphir</string>
     <string name="whats_new_app_icon_body">Choisissez une ancienne icône de MJ PDF avec Icône de l\'application dans les Réglages, et essayez le nouveau Thème de couleurs Saphir.</string>
     <string name="whats_new_more_controls_title">Plus de contrôles</string>
-    <string name="whats_new_more_controls_body">Défiler par écran avec les boutons de volume avance d\'un écran par appui, Enregistrer une copie rejoint les boutons du Plein écran, et les sauvegardes vont directement dans le dossier choisi.</string>
+    <string name="whats_new_more_controls_body">Boutons de volume permet de défiler d\'un écran par appui, Enregistrer une copie rejoint les boutons du Plein écran, et les sauvegardes vont directement dans le dossier choisi.</string>
     <string name="whats_new_update_fixes_title">Corrections</string>
     <string name="whats_new_update_fixes_body">Plus de plantages après Masquer les marges sur des PDF très longs, lors de l\'impression de fichiers endommagés, ou dans le menu de sélection du Mode texte sur les téléphones Xiaomi. Le texte chinois copié et les marques de recherche en coréen sont aussi corrigés.</string>
     <string name="whats_new_section_look">Un nouveau look</string>
@@ -465,6 +465,14 @@
     <string name="fling_summary">Effectuez un glissement rapide pour passer directement à la page suivante</string>
     <string name="scroll_handle_page_steps_title">Poignée de défilement page par page</string>
     <string name="scroll_handle_page_steps_summary">Faire glisser la poignée de défilement avance d\'une page entière à la fois, en gardant le même endroit sur chaque page.</string>
+    <string name="volume_buttons_title">Boutons de volume</string>
+    <string name="volume_buttons_summary">Ce que font les boutons de volume pendant la lecture.</string>
+    <string name="volume_buttons_off">Désactivé</string>
+    <string name="volume_buttons_off_brief">Changer le volume</string>
+    <string name="volume_buttons_turn_pages">Tourner la page</string>
+    <string name="volume_buttons_turn_pages_brief">Une page par appui</string>
+    <string name="volume_buttons_scroll_by_screen">Défiler par écran</string>
+    <string name="volume_buttons_scroll_by_screen_brief">Un écran par appui</string>
     <string name="turn_page_by_mouse_buttons_title">Tourner les pages avec les boutons de la souris</string>
     <string name="turn_page_by_mouse_buttons_summary">Les boutons précédent et suivant de la souris changent de page. Lorsque désactivé, le bouton précédent de la souris ferme le lecteur.</string>
     <string name="browser_scroll_mode_title">Défilement façon navigateur</string>
@@ -735,10 +743,6 @@
     <string name="selected_text">Texte sélectionné</string>
     <string name="copy_page_text">Copier le texte de la page</string>
     <string name="page_text_too_large">Cette page contient trop de texte pour être extrait.</string>
-    <string name="turn_page_by_volume_buttons_title">Tourner la page par les boutons de volume</string>
-    <string name="turn_page_by_volume_buttons_summary">Aller à la page suivante ou précédente en utilisant les boutons physiques de volume</string>
-    <string name="volume_buttons_scroll_by_screen_title">Défiler par écran avec les boutons de volume</string>
-    <string name="volume_buttons_scroll_by_screen_summary">Se déplacer d\'un écran au lieu d\'une page</string>
     <string name="show_scroll_handle_page_count_title">Afficher le nombre de pages dans la poignée de défilement</string>
     <string name="show_scroll_handle_page_count_summary">Affiche la poignée de défilement sous forme page actuelle/nombre total de pages au lieu de la page actuelle seule.</string>
     <string name="show_app_bar_page_count_title">Afficher le numéro de page dans la barre d\'outils</string>

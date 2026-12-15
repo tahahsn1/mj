@@ -28,7 +28,9 @@ import com.gitlab.mudlej.MjPdfReader.data.SharedCopyMode
 import com.gitlab.mudlej.MjPdfReader.data.TapToTurnZones
 import com.gitlab.mudlej.MjPdfReader.data.WebSearchEngine
 import com.gitlab.mudlej.MjPdfReader.data.getReadingMode
+import com.gitlab.mudlej.MjPdfReader.data.getVolumeButtonsMode
 import com.gitlab.mudlej.MjPdfReader.data.readingModePreferenceKey
+import com.gitlab.mudlej.MjPdfReader.data.volumeButtonsPreferenceKey
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryInstaller
 import com.gitlab.mudlej.MjPdfReader.data.translation.DictionaryStore
 import com.gitlab.mudlej.MjPdfReader.data.translation.TranslationApps
@@ -359,6 +361,24 @@ internal class SettingsPreferenceFactory(
                 val manager = this@SettingsPreferenceFactory.fragment.childFragmentManager
                 if (manager.findFragmentByTag(ReadingModeDialogFragment.TAG) == null) {
                     ReadingModeDialogFragment().show(manager, ReadingModeDialogFragment.TAG)
+                }
+                true
+            }
+        }
+    }
+
+    fun volumeButtonsPreference(breadcrumb: String?): Preference {
+        return SettingsRowPreference(context).apply {
+            title = getString(R.string.volume_buttons_title)
+            key = volumeButtonsPreferenceKey
+            summary = formatSummary(breadcrumb, appPreferences.getVolumeButtonsMode().let {
+                "${getString(it.labelRes)}\n${getString(it.briefRes)}"
+            })
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                val manager = this@SettingsPreferenceFactory.fragment.childFragmentManager
+                if (manager.findFragmentByTag(VolumeButtonsDialogFragment.TAG) == null) {
+                    VolumeButtonsDialogFragment().show(manager, VolumeButtonsDialogFragment.TAG)
                 }
                 true
             }

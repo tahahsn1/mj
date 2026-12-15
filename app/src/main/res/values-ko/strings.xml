@@ -238,6 +238,14 @@
     <string name="double_tap_to_exit">뒤로 버튼 두 번 눌러 종료</string>
     <string name="always_open_first_page_title">항상 첫 페이지에서 열기</string>
     <string name="snap">페이지 맞춤 스크롤</string>
+    <string name="volume_buttons_title">볼륨 버튼</string>
+    <string name="volume_buttons_summary">읽는 동안 볼륨 버튼의 동작을 정합니다.</string>
+    <string name="volume_buttons_off">끄기</string>
+    <string name="volume_buttons_off_brief">볼륨 조절</string>
+    <string name="volume_buttons_turn_pages">페이지 넘기기</string>
+    <string name="volume_buttons_turn_pages_brief">누를 때마다 한 페이지</string>
+    <string name="volume_buttons_scroll_by_screen">화면 단위 스크롤</string>
+    <string name="volume_buttons_scroll_by_screen_brief">누를 때마다 한 화면</string>
     <string name="turn_page_by_mouse_buttons_title">마우스 버튼으로 페이지 넘기기</string>
     <string name="browser_scroll_mode_title">한 방향 스크롤</string>
     <string name="jump_back">뒤로 이동</string>
@@ -319,7 +327,6 @@
     <string name="search_zoom_to_result_title">검색 결과 확대</string>
     <string name="default_text_mode">기본적으로 텍스트 모드로 열기</string>
     <string name="copy_page_text">페이지 텍스트</string>
-    <string name="turn_page_by_volume_buttons_title">볼륨 버튼으로 페이지 넘기기</string>
     <string name="show_scroll_handle_page_count_title">스크롤바에 전체 페이지 수 표시</string>
     <string name="show_app_bar_page_count_title">도구 모음에 페이지 번호 표시</string>
     <string name="text_mode">텍스트 모드</string>
@@ -937,9 +944,6 @@
     <string name="default_text_mode_summary">PDF를 열면 즉시 텍스트 모드로 전환합니다.</string>
     <string name="selected_text">선택한 텍스트</string>
     <string name="page_text_too_large">이 페이지에는 추출하기에 너무 많은 텍스트가 있습니다.</string>
-    <string name="turn_page_by_volume_buttons_summary">기기의 볼륨 버튼으로 다음 또는 이전 페이지로 이동합니다.</string>
-    <string name="volume_buttons_scroll_by_screen_title">볼륨 버튼으로 화면 단위 스크롤</string>
-    <string name="volume_buttons_scroll_by_screen_summary">한 페이지 대신 한 화면씩 이동합니다.</string>
     <string name="show_scroll_handle_page_count_summary">스크롤바에 현재 페이지만 표시하는 대신 현재 페이지/전체 페이지 수를 표시합니다.</string>
     <string name="show_app_bar_page_count_summary">PDF 제목 앞에 현재 페이지와 전체 페이지 수를 표시합니다.</string>
     <string name="text_mode_readable_line_length">읽기 편한 줄 길이</string>
