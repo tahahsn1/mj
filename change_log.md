@@ -24,7 +24,7 @@
     * App Icon, under Appearance, switches the launcher icon to the icon of version 3.2.0, 3.0, 2 or 1, on Android 8 and later.
     * Sapphire, a new Color Theme built from the blue of the app icon.
     * Volume Buttons replaces Turn Pages by Volume Buttons and adds Scroll by Screen, where a press scrolls 90% of the screen instead of moving a page.
-    * Save a Copy can be added to the Full Screen Buttons.
+    * Save a Copy and Add Note can be added to the Full Screen Buttons.
     * Backups are written straight into the picked backup folder. An MJ PDF folder that is already there keeps being used.
   * Highlights:
     * Highlights made by other apps show their text in My Highlights, and their color is named after the nearest highlight color.

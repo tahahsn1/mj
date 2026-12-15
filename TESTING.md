@@ -4,12 +4,12 @@ MJ PDF is tested end to end on real Android, not mocked. The suite drives the ac
 
 ## End to end tests
 
-**1,737 end to end tests** in 390 classes, covering all 14 areas of the app:
+**1,738 end to end tests** in 390 classes, covering all 14 areas of the app:
 
 | Area | Tests | Area | Tests |
 |---|--:|---|--:|
 | History, settings and backup | 232 | Privacy and security | 110 |
-| Reader display and gestures | 207 | Reader navigation | 110 |
+| Reader display and gestures | 208 | Reader navigation | 110 |
 | Text mode and selection | 178 | App entry and onboarding | 98 |
 | Home and library | 175 | Rendering and performance | 70 |
 | Annotations and forms | 151 | Document intake | 63 |

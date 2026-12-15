@@ -123,8 +123,8 @@ The native libraries are built locally with `just build-native`. [SETUP.md](SETU
 The code is in four modules: `app` (the application), `AndroidPdfViewer` (rendering, gestures, selection and highlights), `PdfiumAndroid` (the PDFium bindings) and `macrobenchmark` (performance benchmarks).
 
 ## Testing
-MJ PDF has **4,456 tests** in all:
-- **1,737 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
+MJ PDF has **4,457 tests** in all:
+- **1,738 end to end tests** drive the real app on emulators from Android 9 to the newest release, the way a person does: tapping, rotating, killing the process mid-task and checking what survives.
 - **2,134 unit tests** check the logic underneath in seconds.
 - **62 golden screenshots** catch any rendering change, pixel by pixel.
 
