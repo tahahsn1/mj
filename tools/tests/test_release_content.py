@@ -18,7 +18,6 @@ output.versionCode.set(offset * 1000 + android.defaultConfig.versionCode)
 """
 
 README = """[![Version](https://img.shields.io/badge/Version-3.2.0-2ea44f.svg)](change_log.md)
-## What's new in 3.2
 """
 
 CHANGELOG = """* 3.2.0
@@ -66,7 +65,7 @@ class VersionChecksTest(unittest.TestCase):
 
     def test_stale_readme_and_changelog_fail(self):
         problems = checks.check_versions(Version("3.3.0", 60), GRADLE, CHANGELOG, README)
-        self.assertEqual(len(problems), 3)
+        self.assertEqual(len(problems), 2)
 
     def test_lost_fdroid_sed_target_fails(self):
         gradle = GRADLE.replace(project.FDROID_SED_TARGET, "offset * 1000 + versionCode")

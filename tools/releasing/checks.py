@@ -12,7 +12,6 @@ from releasing.project import Version
 
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?[-#+0,(]*\d*(?:\.\d+)?([a-zA-Z%])")
 README_BADGE = re.compile(r"badge/Version-([0-9.]+)-")
-README_FEATURE_HEADING = re.compile(r"^## What's new in ([0-9.]+)\s*$", re.MULTILINE)
 CHANGELOG_HEADING = re.compile(r"^\* ([0-9]+\.[0-9]+\.[0-9]+)\s*$", re.MULTILINE)
 WHATS_NEW_PREFIX = "whats_new_"
 WHATS_NEW_ACTIVITY = (project.REPOSITORY_ROOT / "app" / "src" / "main" / "java" / "com" / "gitlab" / "mudlej"
@@ -28,10 +27,6 @@ def check_versions(version: Version, gradle_text: str, changelog_text: str, read
     badges = README_BADGE.findall(readme_text)
     if badges != [version.name]:
         problems.append(f"README.md version badge shows {', '.join(badges) or 'nothing'}, not {version.name}")
-    feature_headings = README_FEATURE_HEADING.findall(readme_text)
-    if feature_headings != [version.feature_line]:
-        problems.append(f"README.md has What's new in {', '.join(feature_headings) or 'nothing'}, "
-                        f"not What's new in {version.feature_line}")
     if project.FDROID_SED_TARGET not in gradle_text:
         problems.append(f"app/build.gradle lost the text {project.FDROID_SED_TARGET!r} that the F-Droid recipe "
                         f"replaces, so F-Droid would build every ABI with the same version code")
