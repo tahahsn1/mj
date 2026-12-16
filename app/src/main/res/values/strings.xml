@@ -1193,4 +1193,22 @@
     <string name="auto_scroll_faster">Faster</string>
     <string name="auto_scroll_play">Start Auto Scroll</string>
     <string name="auto_scroll_pause">Pause Auto Scroll</string>
+
+    <string name="export_pages_title">Export pages</string>
+    <string name="export_pages_action">Export</string>
+    <string name="export_mode_current">Current / single page</string>
+    <string name="export_mode_range">Page range</string>
+    <string name="export_start_page">From page</string>
+    <string name="export_end_page">To page</string>
+    <string name="export_format">Format</string>
+    <string name="invalid_page_range">Enter a valid page range (1–%1$d)</string>
+    <string name="export_succeeded">Export completed</string>
+    <string name="page_export_failed">Failed to export pages</string>
+    <string name="home_copy_action">Copy</string>
+    <string name="home_move_action">Move</string>
+    <string name="home_copy_result">Copied %1$d of %2$d</string>
+    <string name="home_move_result">Moved %1$d of %2$d</string>
 </resources>
+```[cite: 33]
+
+مورد دوم: `mj / app / src / main / res / layout / dialog_page_export.xml` — بفرما تا کد کاملش را بدهم.
