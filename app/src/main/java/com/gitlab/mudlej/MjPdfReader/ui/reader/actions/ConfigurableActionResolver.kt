@@ -40,6 +40,7 @@ class ConfigurableActionResolver(
         val toggleCropMargins: () -> Unit,
         val toggleDualPage: () -> Unit,
         val screenshot: () -> Unit,
+        val exportPages: () -> Unit,
         val switchTheme: () -> Unit,
         val navigateBack: () -> Unit,
         val navigateForward: () -> Unit,
@@ -109,6 +110,7 @@ class ConfigurableActionResolver(
                 },
             )
             ConfigurableAction.SCREENSHOT -> action.configured(fileAvailable, handlers.screenshot)
+            ConfigurableAction.EXPORT_PAGES -> action.configured(fileAvailable, handlers.exportPages)
             ConfigurableAction.SWITCH_THEME -> action.configured(
                 fileAvailable,
                 handlers.switchTheme,
@@ -182,3 +184,6 @@ class ConfigurableActionResolver(
         return true
     }
 }
+```[cite: 15]
+
+آماده مورد ششم (ReaderComposition.kt) هستم.
