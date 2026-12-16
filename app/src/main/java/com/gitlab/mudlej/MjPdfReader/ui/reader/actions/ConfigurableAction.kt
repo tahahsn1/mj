@@ -287,5 +287,3 @@ enum class ConfigurableAction(
     }
 }
 ```[cite: 14]
-
-آماده مورد پنجم (`ConfigurableActionResolver.kt`) هستم.
