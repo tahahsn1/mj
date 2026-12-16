@@ -51,6 +51,8 @@ class RecordOptionsDialog(
     private val permissionManager: PermissionManager,
     private val scope: CoroutineScope,
     private val onOpenIncognito: (HomeItem) -> Unit,
+    private val onCopyItem: (HomeItem) -> Unit,
+    private val onMoveItem: (HomeItem) -> Unit,
     private val onAddToHomeScreen: (HomeItem) -> Unit,
     private val onChanged: () -> Unit,
 ) {
@@ -160,6 +162,16 @@ class RecordOptionsDialog(
         binding.openIncognitoRow.setOnClickListener {
             dialog.dismiss()
             onOpenIncognito(item)
+        }
+
+        binding.copyRow.setOnClickListener {
+            dialog.dismiss()
+            onCopyItem(item)
+        }
+
+        binding.moveRow.setOnClickListener {
+            dialog.dismiss()
+            onMoveItem(item)
         }
 
         binding.sharePdfRow.setOnClickListener {
@@ -500,3 +512,6 @@ internal fun infoLine(
         else -> sizeText.orEmpty()
     }
 }
+```[cite: 8]
+
+محتوای فعلی `HomeActivity.kt` را بفرست تا نسخه نهایی و کاملش را با اتصال `FileTransferController` بنویسم.
