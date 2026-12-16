@@ -104,6 +104,7 @@ class ReaderMenu(
     private fun toolsSection(): List<ReaderAction> {
         return listOfNotNull(
             action(ConfigurableAction.SCREENSHOT),
+            action(ConfigurableAction.EXPORT_PAGES),
             action(ConfigurableAction.EXTRACT_TEXT),
             action(ConfigurableAction.LINKS_IN_FILE),
             action(ConfigurableAction.ADD_SIGNATURE),
@@ -163,3 +164,6 @@ class ReaderMenu(
         }
     }
 }
+```[cite: 11]
+
+آماده مورد هشتم (`mj / app / src / main / res / menu / home_action_mode.xml`) هستم.
