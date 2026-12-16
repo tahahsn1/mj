@@ -43,6 +43,7 @@ import com.gitlab.mudlej.MjPdfReader.data.setDualPageStep
 import com.gitlab.mudlej.MjPdfReader.ui.about.AboutActivity
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.ConfigurableActionResolver
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.FullScreenButtonController
+import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PageExportController
 import com.gitlab.mudlej.MjPdfReader.ui.reader.actions.PageTextCopier
 import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPin
 import com.gitlab.mudlej.MjPdfReader.ui.homescreen.HomeScreenPinner
@@ -279,6 +280,13 @@ class ReaderComposition(
         binding,
         doc,
         { fullScreenOptionsManager.showAllTemporarilyOrHide() },
+        { uri, displayName -> activity.shareImage(uri, displayName) },
+    )
+    val pageExportController: PageExportController = PageExportController(
+        activity,
+        binding,
+        doc,
+        scope,
         { uri, displayName -> activity.shareImage(uri, displayName) },
     )
 
@@ -830,6 +838,7 @@ class ReaderComposition(
             toggleCropMargins = activity::toggleCropMargins,
             toggleDualPage = ::toggleDualPageMode,
             screenshot = { screenshotController.takeScreenshot() },
+            exportPages = ::exportPages,
             switchTheme = ::switchPdfTheme,
             navigateBack = { readerHistory.goBack() },
             navigateForward = { readerHistory.goForward() },
@@ -1117,6 +1126,13 @@ class ReaderComposition(
         }
         val uri = doc.uri ?: return
         homeScreenPinner.pin(HomeScreenPin(uri, doc.fileHash, doc.getTitle()))
+    }
+
+    private fun exportPages() {
+        if (!ui.checkHasFile()) {
+            return
+        }
+        pageExportController.showExportDialog()
     }
 
     private fun saveCopy() {
