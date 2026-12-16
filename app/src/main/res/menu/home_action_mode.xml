@@ -4,6 +4,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/copyBatchOption"
+        android:icon="@drawable/ic_copy"
+        android:title="@string/home_copy_action"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/moveBatchOption"
+        android:icon="@drawable/ic_folder"
+        android:title="@string/home_move_action"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/statusBatchOption"
         android:icon="@drawable/ic_book_bookmark"
         android:title="@string/home_set_status"
