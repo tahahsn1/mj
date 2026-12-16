@@ -165,5 +165,3 @@ class ReaderMenu(
     }
 }
 ```[cite: 11]
-
-آماده مورد هشتم (`mj / app / src / main / res / menu / home_action_mode.xml`) هستم.
