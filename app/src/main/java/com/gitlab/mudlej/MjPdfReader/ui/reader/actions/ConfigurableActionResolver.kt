@@ -185,5 +185,3 @@ class ConfigurableActionResolver(
     }
 }
 ```[cite: 15]
-
-آماده مورد ششم (ReaderComposition.kt) هستم.
