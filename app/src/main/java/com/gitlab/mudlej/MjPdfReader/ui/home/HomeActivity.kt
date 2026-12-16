@@ -84,6 +84,7 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
     private lateinit var libraryController: HomeLibraryController
     private lateinit var libraryScanner: LibraryScanner
     private lateinit var selectionController: HomeSelectionController
+    private lateinit var fileTransferController: FileTransferController
     private lateinit var relocateController: RelocateController
     private lateinit var copyCleanupController: CopyCleanupController
     private lateinit var menuDialog: HomeMenuDialog
@@ -112,6 +113,12 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             }
         }
     }
+
+    private val transferFolderPicker =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val uri = if (result.resultCode == RESULT_OK) result.data?.data else null
+            fileTransferController.handlePickedFolder(uri)
+        }
 
     private val scanLocationsPicker =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -320,6 +327,17 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             scope = lifecycleScope,
             onChanged = { rendering.invalidateAvailability() },
         )
+        fileTransferController = FileTransferController(
+            activity = this,
+            pdfRepository = pdfRepository,
+            libraryScanner = libraryScanner,
+            scope = lifecycleScope,
+            folderPickerLauncher = transferFolderPicker,
+            onCompleted = {
+                selectionController.finish()
+                rendering.refresh()
+            },
+        )
         recordOptionsDialog = RecordOptionsDialog(
             activity = this,
             pdfRepository = pdfRepository,
@@ -336,6 +354,8 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
                     incognito = true,
                 )
             },
+            onCopyItem = { item -> fileTransferController.start(FileTransferMode.COPY, listOf(item)) },
+            onMoveItem = { item -> fileTransferController.start(FileTransferMode.MOVE, listOf(item)) },
             onAddToHomeScreen = { item -> homeScreenPinner.pin(HomeScreenPin(item.uri, item.coverKey, item.title)) },
             onChanged = { rendering.refresh() },
         )
@@ -368,6 +388,8 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
             currentItems = ::selectableItems,
             currentContext = ::selectionContext,
             onSelectionChanged = ::notifySelectionChanged,
+            onCopyBatch = { items -> fileTransferController.start(FileTransferMode.COPY, items) },
+            onMoveBatch = { items -> fileTransferController.start(FileTransferMode.MOVE, items) },
             onStatusBatch = ::statusBatch,
             onRemoveRecentBatch = ::removeRecentBatch,
             onHideBatch = ::hideBatch,
@@ -801,3 +823,4 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         const val EXTRA_OPEN_ONLINE_DIALOG = "openOnlineDialog"
     }
 }
+```[cite: 6]
