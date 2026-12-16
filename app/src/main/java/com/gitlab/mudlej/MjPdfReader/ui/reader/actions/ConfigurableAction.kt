@@ -34,6 +34,7 @@ enum class ConfigurableAction(
         R.string.dual_page_availability_note,
     ),
     SCREENSHOT("screenshot", R.string.screenshot, R.drawable.ic_screenshot),
+    EXPORT_PAGES("export_pages", R.string.export_pages_title, R.drawable.ic_save),
     TOGGLE_LABELS("toggle_labels", R.string.hide_labels, R.drawable.ic_double_arrow_left),
     SWITCH_THEME("switch_theme", R.string.switch_theme, R.drawable.ic_toggle_theme),
     JUMP_BACK("nav_back", R.string.jump_back, R.drawable.ic_jump_back),
@@ -93,6 +94,7 @@ enum class ConfigurableAction(
             RELOAD,
             SHARE,
             SAVE_COPY,
+            EXPORT_PAGES,
             PRINT,
             ADD_TO_HOME_SCREEN,
             SCREENSHOT,
@@ -125,6 +127,7 @@ enum class ConfigurableAction(
             RELOAD,
             SHARE,
             SAVE_COPY,
+            EXPORT_PAGES,
             PRINT,
             SCREENSHOT,
             INCOGNITO,
@@ -160,6 +163,7 @@ enum class ConfigurableAction(
             RELOAD,
             SHARE,
             SAVE_COPY,
+            EXPORT_PAGES,
             PRINT,
             ADD_TO_HOME_SCREEN,
             SCREENSHOT,
@@ -199,6 +203,7 @@ enum class ConfigurableAction(
             FULLSCREEN,
             READING_DIRECTION,
             SCREENSHOT,
+            EXPORT_PAGES,
             EXTRACT_TEXT,
             LINKS_IN_FILE,
             ADD_SIGNATURE,
@@ -271,6 +276,7 @@ enum class ConfigurableAction(
             ADD_NOTE,
             SHARE,
             SAVE_COPY,
+            EXPORT_PAGES,
             PRINT,
             INCOGNITO,
         )
@@ -280,3 +286,6 @@ enum class ConfigurableAction(
         }
     }
 }
+```[cite: 14]
+
+آماده مورد پنجم (`ConfigurableActionResolver.kt`) هستم.
