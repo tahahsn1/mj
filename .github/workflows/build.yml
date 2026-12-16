@@ -40,6 +40,38 @@ jobs:
         if: steps.cache-native.outputs.cache-hit != 'true'
         run: python3 build_dependencies.py --abi arm64-v8a
 
+      - name: Configure Google Maven Central Mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def mirrorUrl = URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+
+          def replaceMavenCentral = { repos ->
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url?.toString() ?: ""
+                      if (url.startsWith("https://repo.maven.apache.org/maven2") ||
+                          url.startsWith("https://repo1.maven.org/maven2")) {
+                          repo.setUrl(mirrorUrl)
+                      }
+                  }
+              }
+          }
+
+          beforeSettings { settings ->
+              replaceMavenCentral(settings.pluginManagement.repositories)
+              replaceMavenCentral(settings.dependencyResolutionManagement.repositories)
+              replaceMavenCentral(settings.buildscript.repositories)
+          }
+
+          allprojects {
+              buildscript {
+                  replaceMavenCentral(repositories)
+              }
+              replaceMavenCentral(repositories)
+          }
+          EOF
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
