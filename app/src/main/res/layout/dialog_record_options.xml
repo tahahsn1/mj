@@ -232,6 +232,64 @@
                 android:layout_marginBottom="@dimen/list_group_gap">
 
                 <com.google.android.material.listitem.ListItemCardView
+                    android:id="@+id/copyRow"
+                    style="@style/Widget.App.Home.OptionRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            style="@style/Widget.App.Home.OptionRow.Icon"
+                            android:src="@drawable/ic_copy" />
+
+                        <TextView
+                            style="@style/Widget.App.Home.OptionRow.Label"
+                            android:text="@string/home_copy_action" />
+                    </LinearLayout>
+                </com.google.android.material.listitem.ListItemCardView>
+            </com.google.android.material.listitem.ListItemLayout>
+
+            <com.google.android.material.listitem.ListItemLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/list_group_gap">
+
+                <com.google.android.material.listitem.ListItemCardView
+                    android:id="@+id/moveRow"
+                    style="@style/Widget.App.Home.OptionRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            style="@style/Widget.App.Home.OptionRow.Icon"
+                            android:src="@drawable/ic_folder" />
+
+                        <TextView
+                            style="@style/Widget.App.Home.OptionRow.Label"
+                            android:text="@string/home_move_action" />
+                    </LinearLayout>
+                </com.google.android.material.listitem.ListItemCardView>
+            </com.google.android.material.listitem.ListItemLayout>
+
+            <com.google.android.material.listitem.ListItemLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/list_group_gap">
+
+                <com.google.android.material.listitem.ListItemCardView
                     android:id="@+id/sharePdfRow"
                     style="@style/Widget.App.Home.OptionRow"
                     android:layout_width="match_parent"
@@ -354,3 +412,4 @@
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
+```[cite: 6]
