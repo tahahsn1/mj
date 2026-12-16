@@ -34,7 +34,7 @@ jobs:
           path: |
             PdfiumAndroid/src/main/jniLibs
             build_dependencies/.cache
-          key: native-arm64-${{ hashFiles('build_dependencies.py', 'build_dependencies/**') }}
+          key: native-arm64-v1
 
       - name: Build Native PDFium (arm64-v8a)
         if: steps.cache-native.outputs.cache-hit != 'true'
