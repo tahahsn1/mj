@@ -18,6 +18,8 @@ class HomeSelectionController(
     private val currentItems: () -> List<HomeItem>,
     private val currentContext: () -> SelectionContext,
     private val onSelectionChanged: () -> Unit,
+    private val onCopyBatch: (List<HomeItem>) -> Unit,
+    private val onMoveBatch: (List<HomeItem>) -> Unit,
     private val onStatusBatch: (List<HomeItem>) -> Unit,
     private val onRemoveRecentBatch: (List<HomeItem>) -> Unit,
     private val onHideBatch: (List<HomeItem>) -> Unit,
@@ -124,6 +126,8 @@ class HomeSelectionController(
             return true
         }
         when (item.itemId) {
+            R.id.copyBatchOption -> onCopyBatch(items)
+            R.id.moveBatchOption -> onMoveBatch(items)
             R.id.statusBatchOption -> onStatusBatch(items)
             R.id.removeRecentBatchOption -> onRemoveRecentBatch(items)
             R.id.hideBatchOption -> onHideBatch(items)
@@ -153,3 +157,4 @@ class HomeSelectionController(
         }
     }
 }
+```[cite: 7]
