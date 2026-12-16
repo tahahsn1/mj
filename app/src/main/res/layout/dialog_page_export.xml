@@ -5,9 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="4dp">
+    android:paddingHorizontal="@dimen/spacing_extra_large"
+    android:paddingTop="@dimen/spacing_large"
+    android:paddingBottom="@dimen/spacing_small">
 
     <RadioGroup
         android:id="@+id/exportModeGroup"
@@ -16,38 +16,39 @@
         android:orientation="vertical">
 
         <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/exportModeCurrent"
+            android:id="@+id/exportCurrentPageRadio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/export_mode_current" />
 
         <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/exportModeRange"
+            android:id="@+id/exportRangeRadio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/export_mode_range" />
     </RadioGroup>
 
     <LinearLayout
-        android:id="@+id/pageRangeContainer"
+        android:id="@+id/exportRangeContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/spacing_medium"
         android:baselineAligned="false"
         android:orientation="horizontal"
         android:visibility="gone">
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/exportStartPageLayout"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="@dimen/spacing_small"
             android:layout_weight="1"
             android:hint="@string/export_start_page">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/startPageInput"
+                android:id="@+id/exportStartPageInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="number"
@@ -55,15 +56,16 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/exportEndPageLayout"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="@dimen/spacing_small"
             android:layout_weight="1"
             android:hint="@string/export_end_page">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/endPageInput"
+                android:id="@+id/exportEndPageInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="number"
@@ -72,17 +74,17 @@
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+        android:id="@+id/exportFormatLayout"
+        style="@style/Widget.App.TextInputLayout.Dropdown"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/spacing_large"
         android:hint="@string/export_format">
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
-            android:id="@+id/exportFormatInput"
+            android:id="@+id/exportFormatDropdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
-
 </LinearLayout>
