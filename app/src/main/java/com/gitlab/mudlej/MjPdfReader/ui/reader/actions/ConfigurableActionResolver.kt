@@ -184,4 +184,3 @@ class ConfigurableActionResolver(
         return true
     }
 }
-```[cite: 15]
