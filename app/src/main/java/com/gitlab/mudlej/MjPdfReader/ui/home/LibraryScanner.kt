@@ -2,125 +2,171 @@
 
 package com.gitlab.mudlej.MjPdfReader.ui.home
 
-import android.content.Context
-import android.database.ContentObserver
-import android.os.Handler
-import android.os.Looper
-import android.provider.MediaStore
-import com.gitlab.mudlej.MjPdfReader.BuildConfig
-import com.gitlab.mudlej.MjPdfReader.data.AppDatabase
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.view.View
+import androidx.activity.result.ActivityResultLauncher
+import androidx.documentfile.provider.DocumentFile
+import com.gitlab.mudlej.MjPdfReader.R
+import com.gitlab.mudlej.MjPdfReader.core.io.DocumentIdentity
+import com.gitlab.mudlej.MjPdfReader.core.io.DocumentRemover
+import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
+import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
-import com.gitlab.mudlej.MjPdfReader.data.entity.SourceFingerprint
-import com.gitlab.mudlej.MjPdfReader.data.entity.fingerprint
-import com.gitlab.mudlej.MjPdfReader.ui.home.metadata.MetadataMemorySample
-import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryIndex
-import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryScanCoordinator
-import com.gitlab.mudlej.MjPdfReader.ui.home.scan.MetadataResult
-import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanEvent
+import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryScanner
 import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanRefreshReason
+import com.google.android.material.snackbar.Snackbar
 import java.io.File
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
-class LibraryScanner private constructor(
-    private val context: Context,
-    private val repository: PdfRepository,
+enum class FileTransferMode {
+    COPY,
+    MOVE,
+}
+
+private data class PendingTransfer(
+    val mode: FileTransferMode,
+    val items: List<HomeItem>,
+)
+
+class FileTransferController(
+    private val activity: Activity,
+    private val pdfRepository: PdfRepository,
+    private val libraryScanner: LibraryScanner,
+    private val scope: CoroutineScope,
+    private val folderPickerLauncher: ActivityResultLauncher<Intent>,
+    private val onCompleted: () -> Unit,
 ) {
-    private val coordinator = LibraryScanCoordinator(context, repository)
-    val index: StateFlow<LibraryIndex> = coordinator.index
-    private var observer: ContentObserver? = null
-    private val observerOwners = HashSet<Any>()
+    private var pending: PendingTransfer? = null
 
-    fun refresh(reason: ScanRefreshReason = ScanRefreshReason.FOREGROUND) = coordinator.refresh(reason)
-
-    fun onStorageAccessChanged(hasFullAccess: Boolean) {
-        coordinator.post(ScanEvent.StorageAccessChanged(hasFullAccess))
-    }
-
-    fun onScopeChanged(previousRoots: List<String>?) {
-        coordinator.post(ScanEvent.ScopeChanged(previousRoots?.toList()))
-    }
-
-    fun resumeMetadataDispatch() = coordinator.resumeMetadataDispatch()
-
-    fun startObserving(owner: Any) {
-        if (!observerOwners.add(owner) || observer != null) return
-        val newObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = coordinator.debounceObserverChange()
-        }
-        context.contentResolver.registerContentObserver(
-            MediaStore.Files.getContentUri(EXTERNAL_VOLUME),
-            true,
-            newObserver,
-        )
-        observer = newObserver
-    }
-
-    fun stopObserving(owner: Any) {
-        if (!observerOwners.remove(owner) || observerOwners.isNotEmpty()) return
-        observer?.let { context.contentResolver.unregisterContentObserver(it) }
-        observer = null
-    }
-
-    suspend fun findPathByHash(hash: String): String? = withTimeoutOrNull(RELINK_TIMEOUT_MS) {
-        withContext(Dispatchers.IO) {
-            repository.findScannedPdfsByHash(hash).firstOrNull { File(it.path).canRead() }?.path
-        }
-    }
-
-    fun onFileRemoved(path: String) = coordinator.post(ScanEvent.FileRemoved(path))
-
-    fun onFileRenamed(oldPath: String, newPath: String) =
-        coordinator.post(ScanEvent.FileRenamed(oldPath, newPath))
-
-    fun onHashComputed(fingerprint: SourceFingerprint, hash: String) =
-        coordinator.post(ScanEvent.HashComputed(fingerprint, hash))
-
-    fun fingerprintFor(path: String): SourceFingerprint? =
-        index.value.entries.firstOrNull { it.path == path }?.fingerprint
-
-    fun libraryEntries(snapshot: LibraryIndex) = coordinator.libraryEntries(snapshot)
-
-    fun injectStaleMetadataResultForTest(
-        fingerprint: SourceFingerprint,
-        hash: String?,
-        pageCount: Int,
-    ) {
-        if (!BuildConfig.DEBUG) return
-        coordinator.post(
-            ScanEvent.WorkerResult(
-                MetadataResult(
-                    generation = index.value.generation - 1L,
-                    connectionToken = Long.MIN_VALUE,
-                    fingerprint = fingerprint,
-                    hash = hash,
-                    pageCount = pageCount,
-                    failure = null,
-                    sourceChanged = false,
-                    sample = MetadataMemorySample(0, 0, 0, false, 0, 0),
-                    workerPid = 0,
-                    workerInstance = 0,
-                    maxActiveDocuments = 0,
-                )
+    fun start(mode: FileTransferMode, items: List<HomeItem>) {
+        if (items.isEmpty() || pending != null) return
+        pending = PendingTransfer(mode = mode, items = items)
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+            addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
             )
-        )
-    }
-    companion object {
-        private const val RELINK_TIMEOUT_MS = 2_000L
-        private const val EXTERNAL_VOLUME = "external"
-
-        @Volatile
-        private var INSTANCE: LibraryScanner? = null
-
-        fun getInstance(context: Context): LibraryScanner {
-            INSTANCE?.let { return it }
-            synchronized(this) {
-                INSTANCE?.let { return it }
-                val app = context.applicationContext
-                return LibraryScanner(app, PdfRepository(AppDatabase.getInstance(app))).also { INSTANCE = it }
-            }
         }
+        runCatching { folderPickerLauncher.launch(intent) }.onFailure {
+            pending = null
+            AppSnackbar.make(
+                activity.findViewById(android.R.id.content),
+                R.string.toast_pick_file_error,
+                Snackbar.LENGTH_LONG,
+            ).show()
+        }
+    }
+
+    fun handlePickedFolder(treeUri: Uri?) {
+        val current = pending
+        pending = null
+        if (current == null || treeUri == null) return
+
+        runCatching {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            activity.contentResolver.takePersistableUriPermission(treeUri, flags)
+        }
+
+        val rootView = activity.findViewById<View>(android.R.id.content)
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                executeTransfer(current.mode, current.items, treeUri)
+            }
+            onCompleted()
+            val message = when (current.mode) {
+                FileTransferMode.COPY -> activity.getString(
+                    R.string.home_copy_result,
+                    result.succeeded,
+                    current.items.size,
+                )
+                FileTransferMode.MOVE -> activity.getString(
+                    R.string.home_move_result,
+                    result.succeeded,
+                    current.items.size,
+                )
+            }
+            AppSnackbar.make(rootView, message, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    private data class TransferSummary(val succeeded: Int)
+
+    private suspend fun executeTransfer(
+        mode: FileTransferMode,
+        items: List<HomeItem>,
+        treeUri: Uri,
+    ): TransferSummary {
+        val destDir = DocumentFile.fromTreeUri(activity, treeUri) ?: return TransferSummary(0)
+        var succeeded = 0
+
+        for (item in items) {
+            val rawName = runCatching { getFileName(activity, item.uri) }.getOrNull()
+                ?.takeIf { it.isNotBlank() }
+                ?: "${item.title}.pdf"
+            val fileName = if (rawName.endsWith(".pdf", ignoreCase = true)) rawName else "$rawName.pdf"
+
+            val targetDoc = destDir.findFile(fileName)
+                ?: destDir.createFile("application/pdf", fileName)
+                ?: continue
+
+            val copiedOk = runCatching {
+                val input = activity.contentResolver.openInputStream(item.uri) ?: return@runCatching false
+                val output = activity.contentResolver.openOutputStream(targetDoc.uri, "wt") ?: run {
+                    input.close()
+                    return@runCatching false
+                }
+                input.use { src ->
+                    output.use { dst ->
+                        val copied = src.copyTo(dst)
+                        if (copied <= 0) throw IOException("Empty copy for $fileName")
+                    }
+                }
+                true
+            }.getOrDefault(false)
+
+            if (!copiedOk) {
+                runCatching { DocumentsContract.deleteDocument(activity.contentResolver, targetDoc.uri) }
+                continue
+            }
+
+            if (mode == FileTransferMode.MOVE) {
+                val removal = DocumentRemover.remove(activity, item.uri)
+                if (!removal.deleted) {
+                    continue
+                }
+                removal.path?.let { libraryScanner.onFileRemoved(it) }
+                val newUri = targetDoc.uri
+                val newPath = newUri.path
+                if (!item.isScanOnly) {
+                    val newHash = DocumentIdentity.of(activity, newUri)?.identity ?: item.hash
+                    pdfRepository.copyOrUpdateRecordIdentity(
+                        oldHash = item.hash,
+                        newHash = newHash,
+                        replacingSourceFile = true,
+                        destinationUri = newUri,
+                        fileName = fileName.removeSuffix(".pdf"),
+                    )
+                }
+                newPath?.let { path ->
+                    if (File(path).exists()) {
+                        libraryScanner.onFileRemoved(path)
+                    }
+                }
+            }
+            succeeded++
+        }
+
+        if (mode == FileTransferMode.MOVE && succeeded > 0) {
+            libraryScanner.refresh(ScanRefreshReason.MANUAL)
+        }
+        return TransferSummary(succeeded)
     }
 }
