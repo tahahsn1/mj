@@ -512,6 +512,3 @@ internal fun infoLine(
         else -> sizeText.orEmpty()
     }
 }
-```[cite: 8]
-
-محتوای فعلی `HomeActivity.kt` را بفرست تا نسخه نهایی و کاملش را با اتصال `FileTransferController` بنویسم.
