@@ -157,4 +157,3 @@ class HomeSelectionController(
         }
     }
 }
-```[cite: 7]
