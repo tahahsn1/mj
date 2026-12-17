@@ -15,8 +15,7 @@ import com.gitlab.mudlej.MjPdfReader.core.io.DocumentRemover
 import com.gitlab.mudlej.MjPdfReader.core.io.getFileName
 import com.gitlab.mudlej.MjPdfReader.core.ui.AppSnackbar
 import com.gitlab.mudlej.MjPdfReader.data.PdfRepository
-import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryScanner
-import com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanRefreshReason
+import com.gitlab.mudlej.MjPdfReader.ui.home.scan.LibraryScannerimport com.gitlab.mudlej.MjPdfReader.ui.home.scan.ScanRefreshReason
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java.io.IOException
