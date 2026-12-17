@@ -27,9 +27,12 @@ import com.gitlab.mudlej.MjPdfReader.databinding.ActivityMainBinding
 import com.gitlab.mudlej.MjPdfReader.ui.reader.DocumentState
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -65,10 +68,10 @@ class PageExportController(
 
         val dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_page_export, null, false)
         val modeGroup = dialogView.findViewById<RadioGroup>(R.id.exportModeGroup)
-        val rangeContainer = dialogView.findViewById<View>(R.id.pageRangeContainer)
-        val startInput = dialogView.findViewById<EditText>(R.id.startPageInput)
-        val endInput = dialogView.findViewById<EditText>(R.id.endPageInput)
-        val formatDropdown = dialogView.findViewById<AutoCompleteTextView>(R.id.exportFormatInput)
+        val rangeContainer = dialogView.findViewById<View>(R.id.exportRangeContainer)
+        val startInput = dialogView.findViewById<EditText>(R.id.exportStartPageInput)
+        val endInput = dialogView.findViewById<EditText>(R.id.exportEndPageInput)
+        val formatDropdown = dialogView.findViewById<AutoCompleteTextView>(R.id.exportFormatDropdown)
 
         startInput.setText(currentPage1Based.toString())
         endInput.setText(currentPage1Based.toString())
@@ -78,7 +81,7 @@ class PageExportController(
         formatDropdown.setText(PageExportFormat.PNG.label, false)
 
         modeGroup.setOnCheckedChangeListener { _, checkedId ->
-            val isRange = checkedId == R.id.exportModeRange
+            val isRange = checkedId == R.id.exportRangeRadio
             rangeContainer.visibility = if (isRange) View.VISIBLE else View.GONE
             if (!isRange) {
                 startInput.setText(currentPage1Based.toString())
@@ -92,7 +95,7 @@ class PageExportController(
             .setPositiveButton(R.string.export_pages_action) { _, _ ->
                 val selectedLabel = formatDropdown.text?.toString().orEmpty()
                 val format = PageExportFormat.entries.firstOrNull { it.label == selectedLabel } ?: PageExportFormat.PNG
-                val isRange = modeGroup.checkedRadioButtonId == R.id.exportModeRange
+                val isRange = modeGroup.checkedRadioButtonId == R.id.exportRangeRadio
                 val start = if (isRange) startInput.text.toString().toIntOrNull() ?: currentPage1Based else currentPage1Based
                 val end = if (isRange) endInput.text.toString().toIntOrNull() ?: start else start
 
@@ -180,9 +183,11 @@ class PageExportController(
                 } else {
                     Bitmap.CompressFormat.JPEG
                 }
-                if (!bitmap.compress(compressFormat, request.quality, out)) {
+                val buffer = ByteArrayOutputStream()
+                if (!bitmap.compress(compressFormat, request.quality, buffer)) {
                     throw IOException("Failed to compress exported page bitmap")
                 }
+                ByteArrayInputStream(buffer.toByteArray()).use { input -> input.copyTo(out) }
             }
         }
     }
@@ -209,7 +214,9 @@ class PageExportController(
             }
             val fileName = "${pdf.name.removeSuffix(".pdf")}_${rangeSuffix}.pdf"
             return saveToMediaStoreOrCache(fileName, request.format.mimeType) { out ->
-                outPdf.writeTo(out)
+                val buffer = ByteArrayOutputStream()
+                outPdf.writeTo(buffer)
+                ByteArrayInputStream(buffer.toByteArray()).use { input -> input.copyTo(out) }
             }
         } finally {
             outPdf.close()
@@ -219,7 +226,7 @@ class PageExportController(
     private fun saveToMediaStoreOrCache(
         fileName: String,
         mimeType: String,
-        write: (FileOutputStream) -> Unit,
+        write: (OutputStream) -> Unit,
     ): Uri {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
@@ -232,9 +239,7 @@ class PageExportController(
                 ?: throw IOException("Failed to create MediaStore entry for $fileName")
             try {
                 resolver.openOutputStream(uri)?.use { stream ->
-                    (stream as? FileOutputStream)?.let(write) ?: write(
-                        FileOutputStream(activity.cacheDir.resolve(fileName)).also { stream.copyTo(it) }
-                    )
+                    write(stream)
                 } ?: throw IOException("Failed to open output stream for $uri")
                 return uri
             } catch (e: Throwable) {
@@ -248,7 +253,7 @@ class PageExportController(
             throw IOException("Cannot create export directory $exportDir")
         }
         val outFile = File(exportDir, fileName)
-        FileOutputStream(outFile).use(write)
+        FileOutputStream(outFile).use { stream -> write(stream) }
         return Uri.fromFile(outFile)
     }
 
