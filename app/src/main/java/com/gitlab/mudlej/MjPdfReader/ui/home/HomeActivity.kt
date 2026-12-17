@@ -823,4 +823,3 @@ class HomeActivity : AppCompatActivity(), HomeItemFunctions {
         const val EXTRA_OPEN_ONLINE_DIALOG = "openOnlineDialog"
     }
 }
-```[cite: 6]
