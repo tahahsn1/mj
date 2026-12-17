@@ -164,4 +164,3 @@ class ReaderMenu(
         }
     }
 }
-```[cite: 11]
