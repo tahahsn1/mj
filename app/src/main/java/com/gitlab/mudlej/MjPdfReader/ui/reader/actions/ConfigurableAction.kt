@@ -286,4 +286,3 @@ enum class ConfigurableAction(
         }
     }
 }
-```[cite: 14]
